@@ -111,7 +111,7 @@ class Structure(unittest.TestCase):
                                                                 "status": "resolved", "definition": DEF["id"],
                                                                 "step": "own_chapter", "chain": [DEF["id"]],
                                                                 "candidates": [DEF["id"]]}]}]}}
-        sources = aggregate._sources(table, {DEF["id"]: DEF, nested["id"]: nested}, nested["id"])
+        sources = aggregate._sources(table, {DEF["id"]: DEF, nested["id"]: nested}, nested["id"], ONTO)
         self.assertEqual(set(sources), {nested["id"], DEF["id"]})
         rec = record(aid="DEF-TST-900A-020::cart")
         rec["definition"], rec["term"] = nested["id"], "cart"

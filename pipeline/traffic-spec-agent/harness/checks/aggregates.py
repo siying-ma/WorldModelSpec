@@ -19,7 +19,7 @@ Each class exactly once; no class that is not a road-user class of the ontology,
 aggregate (no nesting); an included or excluded status quotes words that decide it, an
 unresolved one the closest words and a reason; every quote verbatim in the posted text it names,
 which is the controlling definition, a definition its cross-references or nested defined terms
-reach, or, for a law-local aggregate, the law itself.
+reach, a posted definition a class contract cites, or, for a law-local aggregate, the law itself.
 
 `excluded` means the definition leaves the class out. `covered` means the definition admits members
 of the class only as members of other classes the same mapping includes, so the class's own label
@@ -196,14 +196,14 @@ def record_defects(rec: dict, onto: Ontology, allowed_sources: dict[str, str]) -
             errs += _named_kind_defects(c, where, onto)
         elif COVER_KEYS & set(c):
             errs.append(f"{where}: only a covered class carries `covered_by`, and `basis` only a covered class or an included "
-                        "one whose contract names its members as the defined kind")
+                        "one whose contract states its legal classification")
         qs = c.get("quotes")
         if not isinstance(qs, list) or not qs:
             errs.append(f"{where}: quotes the controlling words"); continue
         for q in qs:
             src = q.get("definition") if isinstance(q, dict) else None
             if src not in allowed_sources:
-                errs.append(f"{where}: quotes `{src}`, which is not its controlling definition or resolved definition dependency")
+                errs.append(f"{where}: quotes `{src}`, which is not its controlling definition, a resolved definition dependency or a definition a class contract cites")
             elif not _verbatim(q.get("words", ""), allowed_sources[src]):
                 errs.append(f"{where}: the quote \"{_ws(q.get('words'))[:80]}\" is not verbatim in `{src}`")
         if c.get("status") == "unresolved" and not _ws(c.get("reason")):
@@ -213,8 +213,8 @@ def record_defects(rec: dict, onto: Ontology, allowed_sources: dict[str, str]) -
 
 def _named_kind_defects(c: dict, where: str, onto: Ontology) -> list[str]:
     """An included classification's `basis`: the words of its own contract, quoted verbatim, that
-    name its members as the kind the definition defines (the proof that the presumption of legal
-    status by identification reaches it); a non-empty list naming only the class itself."""
+    state its legal classification under the definition (the proof that the source's classification
+    reaches it); a non-empty list naming only the class itself."""
     basis = c.get("basis")
     if not isinstance(basis, list) or not basis:
         return [f"{where}: `basis` quotes the class's own contract words that name its members as the defined kind"]

@@ -1,6 +1,11 @@
 """Legal aggregates of a run: the planner's representation selection and class mappings, and their
 admission by one independent semantic gate, before any node may claim one.
 
+Both sessions are shown, beside the definitions an aggregate's resolution reaches, the posted
+definitions of the run's corpus that the road-user class contracts cite: a class carries a legal
+kind only under the definitions its contract cites, so the mapping and its verification read their
+words and may quote them.
+
 1. Select and derive (planner sessions, `prompts/plan_aggregates.md`): for every (posted
    definition, term) the resolution table resolves, a representation — `aggregate` (the definition
    denotes an extensional set of tracked road-user classes), `not_aggregate`, or `gap` — and, for each aggregate,
@@ -32,7 +37,8 @@ admission by one independent semantic gate, before any node may claim one.
 3. Persist: `aggregate_certificates.jsonl` keeps the proposal, any retry, the admitted record, the
    exact verifier requests and responses, the model and effort and every input digest; only the
    admitted record enters the run's reading, and `aggregate_input_manifest.json` records, per
-   admitted id, the digests of its inputs: the posted definitions its resolution reaches, its
+   admitted id, the digests of its inputs: the posted definitions its resolution reaches and those
+   the class contracts cite (`cited_definitions`), its
    explicit and nested-definition resolution graph, the precedence configuration, the road-user
    classes and their contracts, its
    selection row, the two prompts, and the planner's and verifier's models and efforts. All three are
@@ -56,6 +62,7 @@ claim closes the law.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from ..agents import render
@@ -110,10 +117,10 @@ def inputs_of(run: Run, rec_or_entry: dict, table: dict, defs_by_id: dict, onto:
     definition = rec_or_entry.get("definition") or ""
     if checks.law_local(aid):
         law_id = aid.split(":", 1)[0]
-        sources = {law_id: _ws(laws[law_id].text)} if laws and law_id in laws else {}
+        sources = ({law_id: _ws(laws[law_id].text)} if laws and law_id in laws else {}) | cited_definitions(onto, defs_by_id)
         row = None
     else:
-        sources = _sources(table, defs_by_id, definition)
+        sources = _sources(table, defs_by_id, definition, onto)
         row = next((r for r in (load_selection(run) if selection is None else selection).values() if r.get("target") == aid), None)
     return {"definitions": checks.digest(sources), "resolution": checks.digest(checks.resolution_of(table, definition)),
             "precedence": definitions_mod.precedence_hash(run), "ontology": checks.ontology_digest(onto), "selection": checks.digest(row),
@@ -395,9 +402,20 @@ def _classes_block(onto: Ontology) -> str:
     return "### The classes of road users of the ontology\n\n" + "\n".join(f"- `{c}`: {onto.contract(c)}" for c in checks.road_user_classes(onto)) + "\n"
 
 
-def _sources(table: dict, defs_by_id: dict[str, dict], definition: str) -> dict[str, str]:
+def cited_definitions(onto: Ontology, defs_by_id: dict[str, dict]) -> dict[str, str]:
+    """The posted definitions the road-user class contracts cite, id → text: a definition of the
+    run's corpus whose source (its `source` field, as `<code> <section>`) a class contract names as a
+    whole citation."""
+    contracts = " ".join(onto.contract(c) for c in checks.road_user_classes(onto))
+    return {i: _ws(d.get("text")) for i, d in sorted(defs_by_id.items())
+            if _ws(d.get("source")) and re.search(r"(?<![\w.])" + re.escape(_ws(d.get("source"))) + r"(?![\w])", contracts)}
+
+
+def _sources(table: dict, defs_by_id: dict[str, dict], definition: str, onto: Ontology) -> dict[str, str]:
+    """What an aggregate's mapping may quote: the posted definitions its resolution reaches, then those
+    the class contracts cite."""
     return {d: _ws(defs_by_id[d].get("text")) for d in definitions_mod.source_ids(table, definition)
-            if d in defs_by_id}
+            if d in defs_by_id} | cited_definitions(onto, defs_by_id)
 
 
 def _uses_block(pairs: dict[tuple[str, str], list[str]]) -> str:
@@ -407,13 +425,16 @@ def _uses_block(pairs: dict[tuple[str, str], list[str]]) -> str:
     return "### The defined terms the laws use\n\n" + ("\n".join(out) or "(none)") + "\n"
 
 
-def _defs_block(pairs, table, defs_by_id) -> str:
+def _defs_block(pairs, table, defs_by_id, onto: Ontology) -> str:
     ids = []
     for (d, _t) in pairs:
         for x in definitions_mod.source_ids(table, d):
             if x not in ids:
                 ids.append(x)
-    return "### The posted definitions\n\n" + "\n".join(f"- `{i}`: {_ws(defs_by_id[i].get('text'))}" for i in ids if i in defs_by_id) + "\n"
+    cited = {i: v for i, v in cited_definitions(onto, defs_by_id).items() if i not in ids}
+    return ("### The posted definitions\n\n" + "\n".join(f"- `{i}`: {_ws(defs_by_id[i].get('text'))}" for i in ids if i in defs_by_id) + "\n"
+            + ("\n### The posted definitions the class contracts cite\n\n" + "\n".join(f"- `{i}`: {v}" for i, v in cited.items()) + "\n"
+               if cited else ""))
 
 
 def _answer_defects(a: dict, pairs, table, defs_by_id, onto, want_pairs: set) -> list[str]:
@@ -438,7 +459,7 @@ def _answer_defects(a: dict, pairs, table, defs_by_id, onto, want_pairs: set) ->
             errs.append(f"aggregate `{aid}`: derived twice"); continue
         by_id[aid] = rec
         row = next(r for r in sel.values() if r["target"] == aid)
-        errs += checks.record_defects(rec, onto, _sources(table, defs_by_id, row["definition"]))
+        errs += checks.record_defects(rec, onto, _sources(table, defs_by_id, row["definition"], onto))
     errs += [f"aggregate `{t}`: selected but not derived" for t in sorted(targets - set(by_id))]
     return errs
 
@@ -501,7 +522,7 @@ def select_and_derive(run: Run, table: dict, defs: list[dict], onto: Ontology, w
         return {}, [], []
     existing = load_selection(run) if shown is None else shown
     prompt = render.render("plan_aggregates.md", {
-        "definitions": _defs_block(pairs, table, defs_by_id),
+        "definitions": _defs_block(pairs, table, defs_by_id, onto),
         "uses": _uses_block(pairs),
         "classes": _classes_block(onto),
         "selection": "### Rows already selected (read-only)\n\n" + ("\n".join(f"- `{r['definition']}` / \"{r['term']}\": {r['representation']}"
@@ -517,7 +538,7 @@ def select_and_derive(run: Run, table: dict, defs: list[dict], onto: Ontology, w
     recs = []
     for rec in answer.get("aggregates") or []:
         row = next((r for r in sel.values() if r.get("representation") == "aggregate" and r.get("target") == rec.get("aggregate_id")), None)
-        if row and not checks.record_defects(rec, onto, _sources(table, defs_by_id, row["definition"])):
+        if row and not checks.record_defects(rec, onto, _sources(table, defs_by_id, row["definition"], onto)):
             recs.append(rec)
     return sel, recs, errs
 
@@ -641,10 +662,10 @@ def admit(run: Run, recs: list[dict], table: dict, defs: list[dict], onto: Ontol
             notes.append(f"law-local aggregate `{aid}`: the plan wrote another mapping under its id; gated again")
         if checks.law_local(aid):
             law_id = aid.split(":", 1)[0]
-            sources = {law_id: _ws(laws[law_id].text)} if laws and law_id in laws else {}
+            sources = ({law_id: _ws(laws[law_id].text)} if laws and law_id in laws else {}) | cited_definitions(onto, defs_by_id)
             row = None
         else:
-            sources = _sources(table, defs_by_id, rec.get("definition") or "")
+            sources = _sources(table, defs_by_id, rec.get("definition") or "", onto)
             row = next((r for r in selection.values() if r.get("target") == aid), None)
         digests = {"definition_digest": checks.digest(sources), "ontology_digest": checks.ontology_digest(onto),
                    "selection_digest": checks.digest(row), "resolution_digest": checks.digest(checks.resolution_of(table, rec.get("definition") or "")),

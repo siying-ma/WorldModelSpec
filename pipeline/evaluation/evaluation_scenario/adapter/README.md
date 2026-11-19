@@ -536,10 +536,10 @@ authority. The ones CARLA needs:
   equipment, and until then the adapter lists the class in `unobserved_classes`. A class whose contract
   states a legal classification is written only where the source confirms that the road user is of
   that kind under the definition the contract cites (the pipeline trusts that and checks no evidence
-  of it): `bicycle` (NRS 484A.025), `moped` (NRS 484A.125 and NRS 486.038), `motorcycle`
+  of it): `bicycle` (NRS 484A.025), `moped` (NRS 484A.125 or NRS 486.038), `motorcycle`
   (NRS 484A.135), `trimobile` (NRS 486.057), `bus` (NRS 484A.030), `school_bus` (NRS 484A.230),
   `taxicab` (NRS 484A.270), `tour_or_shuttle_bus` (LVMC 11.02.150), `truck` (NRS 484A.305),
-  `electric_bicycle` (NRS 484B.017), `electric_scooter` (NRS 484B.018, NRS 484A.082 and
+  `electric_bicycle` (NRS 484B.017), `electric_scooter` (NRS 484B.018, NRS 484A.082 or
   NRS 482.0295), `pedestrian` (NRS 484A.165) and `emergency_vehicle` (NRS 484A.020). For
   `bicycle`, `moped`, `trimobile`, `truck`, `electric_bicycle`, `electric_scooter`, `pedestrian`
   and `emergency_vehicle` the contract also states completeness: the class is written for every road
@@ -548,7 +548,9 @@ authority. The ones CARLA needs:
   for a road user the source cannot decide; a complete class list without it then means not a
   member. No class implies another: `school_bus`, `transit_bus` and `tour_or_shuttle_bus` list `bus`
   as well only where the source confirms a bus under NRS 484A.030, and `trimobile` lists
-  `motorcycle` as well only where the source confirms a motorcycle under NRS 484A.135. A
+  `motorcycle` as well only where the source confirms a motorcycle under NRS 484A.135. The definitions listed for `moped`, and those for `electric_scooter`, state the same conditions,
+  so confirmation under one of them is confirmation under each. `emergency_vehicle` and
+  `official_vehicle` are written only for a road user the source classifies as a motor vehicle. A
   `taxicab`'s markings describe the class and are no evidence of the passenger count or the charge
   NRS 484A.270 states. `trimobile` is a motor vehicle with handlebars and a saddle seat designed to
   travel with three wheels on the ground, at least one power driven; a motorcycle with a sidecar is
