@@ -54,7 +54,8 @@ support is admitted as unresolved, never changed by it.
    admitting clause, an exception or a closed enumeration decides a class; where the words decide
    neither, the class is `unresolved` with the closest words and a `reason` saying why they do not
    decide it. A class is never included or excluded by what such words usually mean elsewhere.
-   `excluded` means the definition leaves the class out: no member of it is admitted.
+   `excluded` means the definition leaves the class out: no member of it is admitted. A class none
+   of whose members the words admit is `excluded`, never `covered`: coverage needs admitted members.
 2a. **Covered: a class admitted only through narrower included classes.** A source lists every
    class that applies to a road user, and a class it cannot settle it marks unobserved; no class
    implies another. So where the definition admits members of a class only as members of other
