@@ -101,6 +101,12 @@ class TrainingContracts(unittest.TestCase):
         for c in (moped, scooter):
             self.assertIn("marking the class unobserved where it cannot decide", c)
 
+    def test_the_electric_bicycle_classification_needs_both_definitions(self):
+        self.assertEqual(len(cited_by("ru.electric_bicycle")), 3)
+        bike = ONTO.contract("ru.electric_bicycle")
+        self.assertIn("lists it for every road user it confirms under both", bike)
+        self.assertIn("marks the class unobserved where the two disagree on the road user", bike)
+
     def test_official_and_emergency_vehicles_are_motor_vehicles(self):
         self.assertTrue(ONTO.contract("ru.official_vehicle").startswith("a motor vehicle in official or contracted road service"))
         self.assertIn("a motor vehicle of a class the jurisdiction designates as emergency", ONTO.contract("ru.emergency_vehicle"))
