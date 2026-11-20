@@ -68,7 +68,12 @@ support is admitted as unresolved, never changed by it.
    each one you mark `included` or `unresolved`, never `excluded` or `covered`), quotes in `quotes`
    the definition words that admit its members only as those classes, quotes in `basis`, verbatim, the class contracts above that make the coverage complete
    (each naming the class it quotes: the covered class or a covering one), and says in `reason` why
-   every member the words admit within the class carries a covering class. Coverage is never
+   every member the words admit within the class carries a covering class, naming a member the words
+   admit: a road user that the class's contract describes and that meets the words. A reason that
+   says only that any member the words could admit would carry a covering class names no admitted
+   member. If the words and the class contract establish that no member is admitted, mark the class
+   `excluded`; if they do not decide whether a member is admitted, mark it `unresolved`, not
+   `covered`. Coverage is never
    inferred from a class's name, or because a source can label a class of the same name: it rests
    on the definition's words and the contracts. Where the words admit members of the class that no
    class you mark `included` or `unresolved` carries, the class is `included` if they admit all of
