@@ -229,6 +229,7 @@ def ru_bicycle (s : Scene) (x : TrackId) : Option Bool := hasClass s x .bicycle
 def ru_electric_bicycle (s : Scene) (x : TrackId) : Option Bool := hasClass s x .electricBicycle
 def ru_electric_scooter (s : Scene) (x : TrackId) : Option Bool := hasClass s x .electricScooter
 def ru_pedestrian (s : Scene) (x : TrackId) : Option Bool := hasClass s x .pedestrian
+def ru_motorized_wheelchair (s : Scene) (x : TrackId) : Option Bool := hasClass s x .motorizedWheelchair
 def ru_pedestrian_with_white_cane_or_guide_animal (s : Scene) (x : TrackId) : Option Bool := hasClass s x .pedestrianWithWhiteCaneOrGuideAnimal
 def ru_child (s : Scene) (x : TrackId) : Option Bool := hasClass s x .child
 def ru_emergency_vehicle (s : Scene) (x : TrackId) : Option Bool := hasClass s x .emergencyVehicle

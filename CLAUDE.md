@@ -334,11 +334,13 @@ feature is not better for being there, and one whose use cannot be stated is rem
   - **Every class is classified.** Every road-user class of the active ontology split is included,
     excluded, covered or unresolved, quoting the deciding definition words. Excluded means the
     definition leaves the class out. Covered means the definition admits members of the class only
-    as members of named included classes, which a trace lists beside it: the class's own label adds
-    no membership evidence. A covered class names its covering classes and quotes the class
+    as members of named classes the mapping includes or leaves unresolved, which a trace lists beside
+    it: the class's own label adds no membership evidence, and a road user carrying an unresolved
+    covering class stays unknown. A covered class names its covering classes and quotes the class
     contracts that make the coverage complete; it is never inferred from a class's name. The
     evaluator reads only the included and unresolved classes. A covered class is in neither list, and
-    becomes unresolved when a class covering it is not finally admitted as included.
+    becomes unresolved when a class covering it is finally admitted neither as included nor as
+    unresolved.
   - **Digests.** The accepted mapping records its definition and ontology digests. A change to
     either invalidates the mapping and every affected review, including the witnesses of accepted
     nodes that reference it.

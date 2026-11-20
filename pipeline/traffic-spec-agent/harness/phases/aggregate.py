@@ -29,8 +29,9 @@ words and may quote them.
    `unresolved`. A contradiction returns the whole mapping once to the planner with the gate's
    feedback; the new mapping is checked and verified again, and a class still contradicted becomes
    `unresolved` (`gate_contradiction`). A covered class is checked again on the final statuses:
-   every class it names in `covered_by` must still be `included`, otherwise it becomes `unresolved`
-   (`cover_target_not_admitted`), since its coverage rested on that class's admission. A verifier
+   every class it names in `covered_by` must still be `included` or `unresolved`, the two lists the
+   evaluator reads, otherwise it becomes `unresolved` (`cover_target_not_admitted`), since its
+   coverage rested on the road users carrying that class being decided by it. A verifier
    answer malformed after its re-ask, like a verifier session that cannot be launched, raises
    `SessionUnavailable`: nothing is admitted, and the resume verifies again under the session's
    retry budget. No admission is ever made from a transport or protocol failure.
@@ -629,11 +630,11 @@ def gate(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: 
                                            "reason": _ws(verdicts.get(c, {}).get("reason"))})
     by_class = {x["class"]: x for x in current["classifications"]}
     for c in sorted(c for c, s in statuses.items() if s == "covered"):    # a downgrade here changes no included class
-        lost = [t for t in by_class[c].get("covered_by") or [None] if statuses.get(t) != "included"]
+        lost = [t for t in by_class[c].get("covered_by") or [None] if statuses.get(t) not in ("included", "unresolved")]
         if lost:
             statuses[c] = "unresolved"
             cert["downgrades"].append({"class": c, "why": "cover_target_not_admitted",
-                                       "reason": f"its covering class(es) {lost} are not admitted as included"})
+                                       "reason": f"its covering class(es) {lost} are admitted neither as included nor as unresolved"})
     return _finish(cert, current, statuses, digests)
 
 

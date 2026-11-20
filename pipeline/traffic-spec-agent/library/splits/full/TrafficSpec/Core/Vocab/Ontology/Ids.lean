@@ -26,6 +26,7 @@ def atomIds : List String := [
   "ru.electric_bicycle",
   "ru.electric_scooter",
   "ru.pedestrian",
+  "ru.motorized_wheelchair",
   "ru.pedestrian_with_white_cane_or_guide_animal",
   "ru.child",
   "ru.emergency_vehicle",

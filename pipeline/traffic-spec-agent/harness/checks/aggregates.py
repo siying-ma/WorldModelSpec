@@ -22,9 +22,9 @@ which is the controlling definition, a definition its cross-references or nested
 reach, a posted definition a class contract cites, or, for a law-local aggregate, the law itself.
 
 `excluded` means the definition leaves the class out. `covered` means the definition admits members
-of the class only as members of other classes the same mapping includes, so the class's own label
+of the class only as members of other classes the same mapping includes or leaves unresolved, so the class's own label
 adds no membership evidence: a covered class names those classes in `covered_by` (at least one,
-never itself, each proposed `included`), quotes in `basis`, verbatim, the class contracts that make
+never itself, each proposed `included` or `unresolved`), quotes in `basis`, verbatim, the class contracts that make
 the coverage complete (of the covered class or of a covering one), and gives a reason. Only a
 covered class carries `covered_by` and `basis`. A reading entry lists the classes included and
 unresolved, which is all the evaluator reads, and the covered ones with their covering classes for
@@ -230,13 +230,14 @@ def _named_kind_defects(c: dict, where: str, onto: Ontology) -> list[str]:
 
 def _cover_defects(c: dict, where: str, cls: list, onto: Ontology, classes: set[str]) -> list[str]:
     """A covered classification's own fields: `covered_by` names at least one other road-user class,
-    each proposed `included` in the same mapping (so no covered class rests on another covered one);
+    each proposed `included` or `unresolved` in the same mapping (so no covered class rests on an
+    excluded or another covered one);
     `basis` quotes, verbatim, the contract of the covered class or of a covering one; a reason."""
     errs = []
     by = c.get("covered_by")
     proposed = {x.get("class"): x.get("status") for x in cls if isinstance(x, dict)}
     if not isinstance(by, list) or not by or not all(isinstance(t, str) for t in by):
-        errs.append(f"{where}: `covered_by` is a non-empty list of the included classes that cover it")
+        errs.append(f"{where}: `covered_by` is a non-empty list of the included or unresolved classes that cover it")
         by = []
     if len(set(by)) != len(by):
         errs.append(f"{where}: `covered_by` names a class twice")
@@ -245,8 +246,8 @@ def _cover_defects(c: dict, where: str, cls: list, onto: Ontology, classes: set[
             errs.append(f"{where}: `covered_by` names the class itself")
         elif t not in classes:
             errs.append(f"{where}: `covered_by` names `{t}`, which is not a road-user class of the ontology")
-        elif proposed.get(t) != "included":
-            errs.append(f"{where}: `covered_by` names `{t}`, which the mapping does not include (it is {proposed.get(t)})")
+        elif proposed.get(t) not in ("included", "unresolved"):
+            errs.append(f"{where}: `covered_by` names `{t}`, which the mapping neither includes nor leaves unresolved (it is {proposed.get(t)})")
     basis = c.get("basis")
     if not isinstance(basis, list) or not basis:
         errs.append(f"{where}: `basis` quotes the class contracts that make the coverage complete")

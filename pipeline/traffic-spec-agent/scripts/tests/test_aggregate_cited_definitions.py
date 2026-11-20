@@ -92,14 +92,14 @@ class TrainingContracts(unittest.TestCase):
 
     def test_the_moped_and_scooter_classifications_hold_under_any_listed_definition(self):
         self.assertEqual(len(cited_by("ru.moped")), 2)
-        self.assertEqual(len(cited_by("ru.electric_scooter")), 3)
+        self.assertEqual(len(cited_by("ru.electric_scooter")), 4)
         moped, scooter = ONTO.contract("ru.moped"), ONTO.contract("ru.electric_scooter")
         self.assertIn("this holds of these two definitions only", moped)
         self.assertIn("under either of them", moped)
         self.assertIn("this holds of these three definitions only", scooter)
-        self.assertIn("under any of them", scooter)
-        for c in (moped, scooter):
-            self.assertIn("marking the class unobserved where it cannot decide", c)
+        self.assertIn("marks the class unobserved where the two disagree on the road user", scooter)
+        self.assertIn("marking the class unobserved where it cannot decide", moped)
+        self.assertIn("as it does where it cannot decide", scooter)
 
     def test_the_electric_bicycle_classification_needs_both_definitions(self):
         self.assertEqual(len(cited_by("ru.electric_bicycle")), 3)

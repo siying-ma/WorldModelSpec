@@ -519,9 +519,16 @@ authority. The ones CARLA needs:
 - **RoadUserClass**: `motor_vehicle`, `motorcycle`, `moped`, `bus`, `transit_bus`, `school_bus`,
   `taxicab`, `tour_or_shuttle_bus`, `limousine`, `truck`, `commercial_motor_vehicle`,
   `trailer`, `vehicle_combination`, `bicycle`, `electric_bicycle`, `electric_scooter`,
-  `pedestrian`, `pedestrian_with_white_cane_or_guide_animal`, `child`,
+  `pedestrian`, `pedestrian_with_white_cane_or_guide_animal`, `child`, `motorized_wheelchair`,
   `emergency_vehicle`, `fire_apparatus`, `official_vehicle`, `tow_car`,
-  `rail_vehicle`, `trimobile`. `tour_bus_or_limousine` and `trailer_or_combination` no longer exist: a tour or
+  `rail_vehicle`, `trimobile`. `motorized_wheelchair` is a person in a motorized wheelchair, tracked as one road user
+  with the chair, and written for every such road user the source confirms (listed in
+  `unobserved_classes` where it cannot decide); the class says how the person moves and replaces none
+  of the person's other classes, so a person in a motorized wheelchair the source confirms a pedestrian is
+  `pedestrian` as well. `transit_bus` is written for every road user the source classifies as a motor
+  vehicle in public transit service (listed in `unobserved_classes` where it cannot decide; its livery or
+  route is no condition of it), and `commercial_motor_vehicle` only for a road user the source classifies
+  as a motor vehicle. `tour_bus_or_limousine` and `trailer_or_combination` no longer exist: a tour or
   shuttle bus is `tour_or_shuttle_bus`, a limousine `limousine`; a drawn unit tracked on its own is
   `trailer`, a drawing vehicle and what it draws tracked as one body `vehicle_combination` (beside
   the drawing vehicle's own classes). `tow_car` is a vehicle built or equipped for towing or roadside
@@ -538,22 +545,23 @@ authority. The ones CARLA needs:
   that kind under the definition the contract cites (the pipeline trusts that and checks no evidence
   of it): `bicycle` (NRS 484A.025), `moped` (NRS 484A.125 or NRS 486.038), `motorcycle`
   (NRS 484A.135), `trimobile` (NRS 486.057), `bus` (NRS 484A.030), `school_bus` (NRS 484A.230),
-  `taxicab` (NRS 484A.270), `tour_or_shuttle_bus` (LVMC 11.02.150), `truck` (NRS 484A.305),
-  `electric_bicycle` (NRS 484B.017 and LVMC 11.02.082), `electric_scooter` (NRS 484B.018, NRS 484A.082 or
-  NRS 482.0295), `pedestrian` (NRS 484A.165) and `emergency_vehicle` (NRS 484A.020). For
-  `bicycle`, `moped`, `trimobile`, `truck`, `electric_bicycle`, `electric_scooter`, `pedestrian`
-  and `emergency_vehicle` the contract also states completeness: the class is written for every road
-  user the source so confirms, beside any other class it writes for that road user (a person in a
-  motorized wheelchair is `pedestrian` whatever else it is), and is listed in `unobserved_classes`
+  `taxicab` (NRS 484A.270), `tour_or_shuttle_bus` (LVMC 11.02.150), `limousine` (LVMC 11.02.090),
+  `truck` (NRS 484A.305), `electric_bicycle` (NRS 484B.017 and LVMC 11.02.082), `electric_scooter`
+  (NRS 484B.018, NRS 484A.082 or NRS 482.0295, and LVMC 11.02.083), `pedestrian` (NRS 484A.165) and
+  `emergency_vehicle` (NRS 484A.020). For every one of them the contract also states completeness,
+  for the definition it cites and no other: the class is written for every road
+  user the source so confirms, beside any other class it writes for that road user, and is listed in `unobserved_classes`
   for a road user the source cannot decide; a complete class list without it then means not a
   member. No class implies another: `school_bus`, `transit_bus` and `tour_or_shuttle_bus` list `bus`
   as well only where the source confirms a bus under NRS 484A.030, and `trimobile` lists
-  `motorcycle` as well only where the source confirms a motorcycle under NRS 484A.135. The definitions listed for `moped`, and those for `electric_scooter`, state the same conditions,
+  `motorcycle` as well only where the source confirms a motorcycle under NRS 484A.135. The definitions listed for `moped`, and the three NRS definitions listed for `electric_scooter`, state the same conditions,
   so confirmation under one of them is confirmation under each. `electric_bicycle` needs confirmation under both of its
-  definitions, and is listed in `unobserved_classes` where the two disagree on the road user. `emergency_vehicle` and
-  `official_vehicle` are written only for a road user the source classifies as a motor vehicle. A
-  `taxicab`'s markings describe the class and are no evidence of the passenger count or the charge
-  NRS 484A.270 states. `trimobile` is a motor vehicle with handlebars and a saddle seat designed to
+  definitions, and `electric_scooter` under the NRS definitions and LVMC 11.02.083 alike; each is listed in
+  `unobserved_classes` where they disagree on the road user. `motorcycle` is written only where the source
+  confirms the seat or saddle as well. `emergency_vehicle` and
+  `official_vehicle` are written only for a road user the source classifies as a motor vehicle. No
+  marking, livery or seat count is a condition of `taxicab`, `bus`, `school_bus`, `tour_or_shuttle_bus`
+  or `limousine`: the source's confirmation under the cited definition is. `trimobile` is a motor vehicle with handlebars and a saddle seat designed to
   travel with three wheels on the ground, at least one power driven; a motorcycle with a sidecar is
   not one. Data exported before this class (2026-11-18), delivery 1108
   among it, does not classify trimobiles: its manifest does not list `ru.trimobile`, so the atom is

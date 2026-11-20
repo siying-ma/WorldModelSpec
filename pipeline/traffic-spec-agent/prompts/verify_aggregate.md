@@ -30,9 +30,9 @@ For each class, exactly one:
   the class (an admitting clause, or a closed enumeration naming it) and no exception that removes
   it; for `excluded`, an exception or a closed enumeration that leaves it out, or admitting words
   that reach no member of the class as its contract describes it; for `covered`, admitting words
-  that reach members of the class only as members of the classes in `covered_by`, each proposed
-  `included`, and contracts (quoted in `basis`) under which every member the words admit within the
-  class carries one of those classes; for `unresolved`, the words decide neither inclusion,
+  that can reach members of the class only as members of the classes in `covered_by`, each proposed
+  `included` or `unresolved`, and contracts (quoted in `basis`) under which every member the words
+  may admit within the class carries one of those classes; for `unresolved`, the words decide neither inclusion,
   exclusion nor coverage of the class as its contract describes it. An exception removes
   a class only where it names the class or describes what the class's contract describes; an
   exception about something no class of the ontology covers leaves the other classes decided.
@@ -45,7 +45,9 @@ settle; no class implies another. A covered class is therefore one whose own lab
 membership evidence: a qualifying road user is shown by a covering class. A coverage claim is
 supported only on the posted words and the class contracts: not on a class's name, and not because
 a source can label a class of the same name. Where the words admit a member of the class that
-carries none of the covering classes, the coverage is not supported.
+carries none of the covering classes, the coverage is not supported. A covering class may itself be
+`unresolved`: the coverage then claims only that every member the words may admit carries it, never
+that a road user carrying it is admitted.
 
 Identity and the legal kind it carries (an approved reading with a trust boundary): a source
 declares the classes of a road user on evidence of its own, lists every class it so decides, and
