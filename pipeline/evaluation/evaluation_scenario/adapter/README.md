@@ -519,13 +519,11 @@ authority. The ones CARLA needs:
 - **RoadUserClass**: `motor_vehicle`, `motorcycle`, `moped`, `bus`, `transit_bus`, `school_bus`,
   `taxicab`, `tour_or_shuttle_bus`, `limousine`, `truck`, `commercial_motor_vehicle`,
   `trailer`, `vehicle_combination`, `bicycle`, `electric_bicycle`, `electric_scooter`,
-  `pedestrian`, `pedestrian_with_white_cane_or_guide_animal`, `child`, `motorized_wheelchair`,
+  `pedestrian`, `pedestrian_with_white_cane_or_guide_animal`, `child`,
   `emergency_vehicle`, `fire_apparatus`, `official_vehicle`, `tow_car`,
-  `rail_vehicle`, `trimobile`. `motorized_wheelchair` is a person in a motorized wheelchair, tracked as one road user
-  with the chair, and written for every such road user the source confirms (listed in
-  `unobserved_classes` where it cannot decide); the class says how the person moves and replaces none
-  of the person's other classes, so a person in a motorized wheelchair the source confirms a pedestrian is
-  `pedestrian` as well. `transit_bus` is written for every road user the source classifies as a motor
+  `rail_vehicle`, `trimobile`. A person in a manual or motorized wheelchair, or on a device the
+  jurisdiction treats as on foot, is one road user, the person, written `pedestrian` and never a vehicle
+  class; the chair or device is no road user of its own. `transit_bus` is written for every road user the source classifies as a motor
   vehicle in public transit service (listed in `unobserved_classes` where it cannot decide; its livery or
   route is no condition of it), and `commercial_motor_vehicle` only for a road user the source classifies
   as a motor vehicle. `tour_bus_or_limousine` and `trailer_or_combination` no longer exist: a tour or

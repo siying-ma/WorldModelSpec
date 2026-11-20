@@ -222,7 +222,8 @@ def _named_kind_defects(c: dict, where: str, onto: Ontology) -> list[str]:
     for b in basis:
         k = b.get("class") if isinstance(b, dict) else None
         if k != c.get("class"):
-            errs.append(f"{where}: an included class's `basis` quotes its own contract, not `{k}`")
+            errs.append(f"{where}: an included class's `basis` quotes only that class's own contract: remove the entry that quotes `{k}`, "
+                        f"and where a `basis` is needed, quote the contract of `{c.get('class')}` itself")
         elif not _verbatim(b.get("words", ""), onto.contract(k)):
             errs.append(f"{where}: the basis \"{_ws(b.get('words'))[:80]}\" is not verbatim in the contract of `{k}`")
     return errs

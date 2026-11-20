@@ -179,7 +179,8 @@ class Schema(unittest.TestCase):
         spec["basis"] = [{"class": SPECIFIC, "words": contract_words(SPECIFIC)}]
         self.assertEqual(self.defects(rec), [])
         spec["basis"] = [{"class": GENERIC, "words": contract_words(GENERIC)}]
-        self.assertTrue(any("quotes its own contract" in e for e in self.defects(rec)))
+        self.assertIn(f"`basis` quotes only that class's own contract: remove the entry that quotes `{GENERIC}`, "
+                      f"and where a `basis` is needed, quote the contract of `{SPECIFIC}` itself", " ".join(self.defects(rec)))
         spec["basis"] = [{"class": SPECIFIC, "words": "a vehicle that carries goods for hire"}]
         self.assertTrue(any("not verbatim in the contract" in e for e in self.defects(rec)))
         spec["basis"] = []
@@ -377,19 +378,6 @@ class CoreProjection(Base):
         validate_phase._session = Verifier({"*": "supported"})
         entry, _ = aggregate.gate(self.run, mapping(covered_by=["ru.bus"]), SOURCES, ONTO, self.run.dir, lambda *_a: None, {"d": "x"})
         self.assertEqual(lean_membership([entry], [(AID, user([GENERIC]))]), ["U"])
-
-    def test_a_person_in_a_motorized_wheelchair_is_the_only_pedestrian_left_unknown(self):
-        """A vehicle-like aggregate that leaves the motorized wheelchair unresolved and covers the
-        pedestrian classes by it: a pedestrian without the chair is no member, one with it, or whose
-        chair is unobserved, is unknown, and an included class still decides true."""
-        ped, chair, child, cane = "ru.pedestrian", "ru.motorized_wheelchair", "ru.child", "ru.pedestrian_with_white_cane_or_guide_animal"
-        self.admit(mapping(), Verifier({"*": "supported"}))
-        entry = {**self.entry(), "included": [GENERIC], "unresolved": [chair],
-                 "covered": [{"class": c, "covered_by": [chair], "quotes": [], "basis": []} for c in (ped, child, cane)]}
-        cases = [(user([ped]), "F"), (user([ped, chair]), "U"), (user([ped], [chair]), "U"), (user([ped, chair, GENERIC]), "T"),
-                 (user([ped, child]), "F"), (user([ped, child, chair]), "U"), (user([ped, child], [chair]), "U"),
-                 (user([ped, cane]), "F"), (user([ped, cane, chair]), "U"), (user([ped, cane], [chair]), "U")]
-        self.assertEqual(lean_membership([entry], [(AID, u) for u, _v in cases]), [v for _u, v in cases])
 
 
 if __name__ == "__main__":

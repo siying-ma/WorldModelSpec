@@ -26,7 +26,6 @@ inductive RoadUserClass
   | electricBicycle
   | electricScooter
   | pedestrian
-  | motorizedWheelchair
   | pedestrianWithWhiteCaneOrGuideAnimal
   | child
   | emergencyVehicle
@@ -57,7 +56,6 @@ def ofString (s : String) : Option RoadUserClass :=
   | "electric_bicycle" => some .electricBicycle
   | "electric_scooter" => some .electricScooter
   | "pedestrian" => some .pedestrian
-  | "motorized_wheelchair" => some .motorizedWheelchair
   | "pedestrian_with_white_cane_or_guide_animal" => some .pedestrianWithWhiteCaneOrGuideAnimal
   | "child" => some .child
   | "emergency_vehicle" => some .emergencyVehicle
@@ -85,7 +83,6 @@ def toString : RoadUserClass → String
   | .electricBicycle => "electric_bicycle"
   | .electricScooter => "electric_scooter"
   | .pedestrian => "pedestrian"
-  | .motorizedWheelchair => "motorized_wheelchair"
   | .pedestrianWithWhiteCaneOrGuideAnimal => "pedestrian_with_white_cane_or_guide_animal"
   | .child => "child"
   | .emergencyVehicle => "emergency_vehicle"

@@ -182,17 +182,6 @@ def fleet : Scene := scene [] [shuttle, limo, semi, rig, wrecker, unsure]
 #guard RoadUserClass.ofString "trailer_or_combination" = none
 #guard ru_tow_car (decodeScene "{\"t\": 0, \"users\": [{\"track\": 5, \"classes\": [\"motor_vehicle\", \"tow_car\"]}]}") 5 = some true
 
--- a person in a motorized wheelchair: a pedestrian as well, the chair a class of its own
-def chairUser : RoadUser := { track := 7, classes := some [.pedestrian, .motorizedWheelchair] }
-def walker : RoadUser := { track := 8, classes := some [.pedestrian] }
-def sidewalk : Scene := scene [] [chairUser, walker]
-#guard ru_motorized_wheelchair sidewalk 7 = some true
-#guard ru_pedestrian sidewalk 7 = some true
-#guard ru_motorized_wheelchair sidewalk 8 = some false
-#guard ru_aggregate sidewalk 7 [.motorizedWheelchair] = some true
-#guard ru_aggregate sidewalk 8 [.motorizedWheelchair] = some false
-#guard RoadUserClass.ofString "motorized_wheelchair" = some .motorizedWheelchair
-
 -- the trimobile: a motorcycle as well; unobserved is unknown, and a complete class list without it
 -- decides it false
 def trike : RoadUser := { track := 1, classes := some [.motorcycle, .trimobile] }
