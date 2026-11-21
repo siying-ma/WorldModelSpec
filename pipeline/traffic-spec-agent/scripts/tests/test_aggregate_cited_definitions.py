@@ -107,10 +107,17 @@ class TrainingContracts(unittest.TestCase):
         self.assertIn("lists it for every road user it confirms under both", bike)
         self.assertIn("marks the class unobserved where the two disagree on the road user", bike)
 
-    def test_official_and_emergency_vehicles_are_motor_vehicles(self):
+    def test_official_vehicles_are_motor_vehicles_and_emergency_vehicles_their_definition(self):
         self.assertTrue(ONTO.contract("ru.official_vehicle").startswith("a motor vehicle in official or contracted road service"))
-        self.assertIn("a motor vehicle of a class the jurisdiction designates as emergency", ONTO.contract("ru.emergency_vehicle"))
-        self.assertIn("never shows any of them", ONTO.contract("ru.emergency_vehicle"))
+        emergency = ONTO.contract("ru.emergency_vehicle")
+        self.assertIn("lists it for every road user it so confirms", emergency)
+        self.assertNotIn("declares only where", emergency)
+        self.assertIn("never shows any of them", emergency)
+
+    def test_the_motorcycle_classification_needs_both_definitions(self):
+        moto = ONTO.contract("ru.motorcycle")
+        self.assertIn("lists it for every road user it confirms under both", moto)
+        self.assertIn("marks the class unobserved where the two disagree on the road user", moto)
 
 
 if __name__ == "__main__":
