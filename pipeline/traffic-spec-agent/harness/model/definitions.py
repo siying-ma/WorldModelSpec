@@ -20,13 +20,16 @@ An inline citation `[DEF-…]` is read apart from the words and removed before m
 law's term resolves, the same precedence is applied from each reached definition's own place to
 the defined terms its text uses. This finite dependency graph supplies the posted meanings needed
 to interpret nested words; it does not make an unrelated definition elsewhere in the same code
-applicable.
+applicable. The table also records, for every posted definition, the defined terms its own words
+use, resolved the same way but one level deep (`uses`), for a reader that holds a definition for
+another reason and needs the meaning of a word in it.
 
 The operator may declare nested edges that are not expanded (`withhold_nested_edges`, empty by
 default): each is a pair of posted definition ids, the definition whose words use a term (`from`)
 and the definition that term resolves to (`to`). Exactly the declared edges are withheld: such an
 edge is recorded `withheld` and not traversed, so the `to` definition joins neither the sources nor
-the digest of what reaches it only through that edge. Every other edge is expanded as above.
+the digest of what reaches it only through that edge, and its row in `uses` is `withheld` too.
+Every other edge is expanded as above.
 
 For a term a law uses, the first step that finds a candidate decides:
 - `inline_or_section`: a definition the law cites inline; else a section-only definition of the
@@ -327,6 +330,26 @@ def _resolve_term(term: str, where: Place | None, inline: set[str], by_term: dic
             "candidates": [found[0].definition]} | ({"why": broken} if broken else {})
 
 
+def _uses(source: str, defs_by_id: dict[str, dict], by_term: dict[str, list[Candidate]], by_id: dict[str, list[Candidate]],
+          all_terms: list[str], config: dict, posted: set[str], withhold: set[tuple[str, str]]) -> list[dict]:
+    """The defined terms the text of `source` uses, each resolved by the declared precedence from the
+    source's own place; the term the record itself defines is not a use, and a use the precedence
+    withholds is recorded `withheld`."""
+    text = str(defs_by_id.get(source, {}).get("text", ""))
+    where = place_of(source, config)
+    inline = set(_INLINE.findall(text))
+    defined_here = {c.term for c in by_id.get(source, [])}
+    out = []
+    for term, how, said in matches(text, all_terms):
+        if term in defined_here:
+            continue
+        row = {"from": source, **_resolve_term(term, where, inline, by_term, by_id, config, posted), **_found(how, said)}
+        if row["status"] == "resolved" and (source, row["definition"]) in withhold:
+            row = {**row, "status": "withheld"}
+        out.append(row)
+    return out
+
+
 def _dependencies(first_chain: list[str], defs_by_id: dict[str, dict], cands: list[Candidate],
                   config: dict, posted: set[str]) -> list[dict]:
     """The transitive defined-term edges used by the definitions in `first_chain`.
@@ -347,17 +370,10 @@ def _dependencies(first_chain: list[str], defs_by_id: dict[str, dict], cands: li
         if source in expanded:
             return
         expanded.add(source)
-        text = str(defs_by_id.get(source, {}).get("text", ""))
-        where = place_of(source, config)
-        inline = set(_INLINE.findall(text))
-        defined_here = {c.term for c in by_id.get(source, [])}
-        for term, how, said in matches(text, all_terms):
-            if term in defined_here:
-                continue
-            row = {"from": source, **_resolve_term(term, where, inline, by_term, by_id, config, posted), **_found(how, said)}
+        for row in _uses(source, defs_by_id, by_term, by_id, all_terms, config, posted, withhold):
             reached = list(row.get("chain") or [])
-            if row["status"] == "resolved" and (source, row["definition"]) in withhold:
-                out.append({**row, "status": "withheld"})
+            if row["status"] == "withheld":
+                out.append(row)
                 continue
             back = next((d for d in reached if d in ancestors + (source,)), None)
             if back:
@@ -395,18 +411,22 @@ def _found(how: str, words: str) -> dict:
 
 
 def resolve_table(laws: list[corpus.Law], defs: list[dict], config: dict) -> dict:
-    """The persisted shape: compact law rows and one nested-term dependency graph per root
-    definition. A definition used by hundreds of laws is resolved once, never copied hundreds of
-    times."""
+    """The persisted shape: compact law rows, one nested-term dependency graph per root definition,
+    and for every posted definition the defined terms its own words use, one level deep. A
+    definition used by hundreds of laws is resolved once, never copied hundreds of times."""
     cands = extract(defs, config)
     posted = {str(d.get("id")) for d in defs}
     defs_by_id = {str(d.get("id")): d for d in defs}
     law_rows = {law.id: resolve_law(law, cands, config, posted) for law in laws}
     roots = {row["definition"]: list(row["chain"])
              for rows in law_rows.values() for row in rows if row["status"] == "resolved"}
+    by_term, by_id = _indexes(cands)
+    withhold = withheld_edges(config)
+    uses = {i: _uses(i, defs_by_id, by_term, by_id, sorted(by_term), config, posted, withhold) for i in sorted(defs_by_id)}
     return {"laws": law_rows,
             "dependencies": {definition: _dependencies(chain, defs_by_id, cands, config, posted)
-                             for definition, chain in sorted(roots.items())}}
+                             for definition, chain in sorted(roots.items())},
+            "uses": {i: rows for i, rows in uses.items() if rows}}
 
 
 def row_for_definition(table: dict, definition: str) -> dict | None:
@@ -417,6 +437,12 @@ def row_for_definition(table: dict, definition: str) -> dict | None:
             if row.get("status") == "resolved" and row.get("definition") == definition:
                 return row
     return None
+
+
+def uses_of(table: dict, definition: str) -> list[dict]:
+    """One level of the defined terms a posted definition's own words use, as the table resolved them;
+    the definitions reached are not read for further terms."""
+    return list(table.get("uses", {}).get(definition, []))
 
 
 def source_ids(table: dict, definition: str) -> list[str]:

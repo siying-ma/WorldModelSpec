@@ -430,7 +430,7 @@ class LawLocalBinding(unittest.TestCase):
         aid = "TST-900B-100:s1::wagon"
         calls = []
 
-        def gate(run_, rec, sources, onto, out_dir, retry, digests):
+        def gate(run_, rec, sources, onto, out_dir, retry, digests, uses=None):
             calls.append(rec)
             return aggregate._finish({"aggregate_id": aid, "proposal": rec, "retry": None, "exchanges": [], "downgrades": [], **digests},
                                      rec, {c["class"]: c["status"] for c in rec["classifications"]}, digests)

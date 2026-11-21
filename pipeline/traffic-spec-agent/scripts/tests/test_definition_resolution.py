@@ -419,6 +419,33 @@ def withhold_table(edges, text="A power scooter shall halt.", defs=WITHHOLD_DEFS
     return D.resolve_table([law("STA-900B-100", text)], defs, {**CONFIG, "withhold_nested_edges": edges})
 
 
+class OneLevelUses(unittest.TestCase):
+    """`uses`: for every posted definition, the defined terms its own words use, resolved by the
+    declared precedence and read one level deep."""
+
+    def test_a_definition_records_the_terms_its_own_words_use_and_no_further(self):
+        cart = D.uses_of(withhold_table([]), "DEF-STA-900A-030")
+        self.assertEqual({r["term"]: r["definition"] for r in cart},
+                         {"wagon": "DEF-STA-900A-010", "power scooter": "DEF-STA-900A-020"})
+        self.assertTrue(all(r["from"] == "DEF-STA-900A-030" and r["status"] == "resolved" for r in cart))
+
+    def test_a_withheld_edge_is_withheld_in_uses_and_acts_on_its_from_alone(self):
+        table = withhold_table([EDGE])
+        self.assertEqual({r["term"]: r["status"] for r in D.uses_of(table, "DEF-STA-900A-020")}, {"wagon": "withheld"})
+        self.assertEqual({r["term"]: r["status"] for r in D.uses_of(table, "DEF-STA-900A-030")}["wagon"], "resolved")
+
+    def test_on_the_training_corpus_each_declared_edge_is_one_the_resolver_makes(self):
+        laws_file = Path(D.__file__).resolve().parents[2] / "laws" / "example" / "train" / "laws.jsonl"
+        laws, defs, config = corpus.load_laws(laws_file), corpus.load_definitions(laws_file), D.load_precedence()
+        table, declared = D.resolve_table(laws, defs, config), D.withheld_edges(config)
+        for frm, to in declared:
+            rows = [r for r in D.uses_of(table, frm) if r["definition"] == to]
+            self.assertTrue(rows, (frm, to))
+            self.assertTrue(all(r["status"] == "withheld" for r in rows), (frm, to))
+        self.assertFalse([r for rows in table["uses"].values() for r in rows
+                          if r["status"] == "withheld" and (r["from"], r["definition"]) not in declared])
+
+
 class WithheldNestedEdges(unittest.TestCase):
     """The operator's option `withhold_nested_edges`: exactly the declared (from, to) edges are
     withheld; every other edge, however it reads, is expanded."""

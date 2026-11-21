@@ -203,7 +203,7 @@ def record_defects(rec: dict, onto: Ontology, allowed_sources: dict[str, str]) -
         for q in qs:
             src = q.get("definition") if isinstance(q, dict) else None
             if src not in allowed_sources:
-                errs.append(f"{where}: quotes `{src}`, which is not its controlling definition, a resolved definition dependency or a definition a class contract cites")
+                errs.append(f"{where}: quotes `{src}`, which is not its controlling definition, a resolved definition dependency, a definition a class contract cites or the meaning of a word a cited definition uses")
             elif not _verbatim(q.get("words", ""), allowed_sources[src]):
                 errs.append(f"{where}: the quote \"{_ws(q.get('words'))[:80]}\" is not verbatim in `{src}`")
         if c.get("status") == "unresolved" and not _ws(c.get("reason")):
