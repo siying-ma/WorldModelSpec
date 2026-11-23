@@ -1,0 +1,657 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S single-call law review output (approved contract; runtime checks also required)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "obligations",
+    "rule_extra_conditions"
+  ],
+  "$defs": {
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "path"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      }
+    },
+    "distinction": {
+      "enum": [
+        "action",
+        "place",
+        "time_or_order",
+        "road_users",
+        "feasibility",
+        "none"
+      ]
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "term",
+        "atom",
+        "grounding",
+        "grounding_source",
+        "status"
+      ],
+      "properties": {
+        "term": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "atom": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "grounding": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1600
+        },
+        "grounding_source": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "status": {
+          "enum": [
+            "grounded",
+            "ungrounded",
+            "gap"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "grounded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "grounding": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1600
+              },
+              "grounding_source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            }
+          }
+        }
+      ]
+    },
+    "assessment": {
+      "type": "object",
+      "required": [
+        "rating",
+        "location",
+        "reason",
+        "reading_adopted"
+      ],
+      "properties": {
+        "rating": {
+          "enum": [
+            "full_match",
+            "minor_deviation",
+            "major_deviation",
+            "cannot_rate"
+          ]
+        },
+        "location": {
+          "oneOf": [
+            {
+              "const": "missing"
+            },
+            {
+              "$ref": "#/$defs/location"
+            }
+          ]
+        },
+        "related_locations": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "reading_adopted": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "distinction_changed": {
+          "$ref": "#/$defs/distinction"
+        },
+        "approved_abstraction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section",
+            "quote"
+          ],
+          "properties": {
+            "section": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            }
+          }
+        },
+        "cannot_rate_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "rating_under_proposed_reading": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reading_id",
+            "reading_status",
+            "rating",
+            "reason"
+          ],
+          "properties": {
+            "reading_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "reading_status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "rating": {
+              "enum": [
+                "full_match",
+                "minor_deviation",
+                "major_deviation",
+                "cannot_rate"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "rating": {
+                "const": "major_deviation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "distinction_changed"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rating": {
+                "const": "minor_deviation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "approved_abstraction"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rating": {
+                "const": "cannot_rate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cannot_rate_reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rating": {
+                "enum": [
+                  "full_match",
+                  "minor_deviation"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "location": {
+                "$ref": "#/$defs/location"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "occasion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_quote",
+        "each",
+        "quote"
+      ],
+      "properties": {
+        "event_quote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1600
+        },
+        "each": {
+          "enum": [
+            "each",
+            "first",
+            "open"
+          ]
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1600
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "each": {
+                "const": "open"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "quote": {
+                "const": ""
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "event_quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1600
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1600
+              }
+            }
+          }
+        }
+      ]
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation",
+        "anchor_quote"
+      ],
+      "properties": {
+        "relation": {
+          "enum": [
+            "before",
+            "after",
+            "during",
+            "none"
+          ]
+        },
+        "anchor_quote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1600
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "none"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "anchor_quote": {
+                "const": ""
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "anchor_quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1600
+              }
+            }
+          }
+        }
+      ]
+    },
+    "time_rating": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/assessment"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "distinction_changed": {
+              "const": "time_or_order"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "condition": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/assessment"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "quote",
+            "quote_source",
+            "terms"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "kind": {
+              "enum": [
+                "subject",
+                "precondition",
+                "exception",
+                "required_conduct",
+                "bound"
+              ]
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            },
+            "quote_source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "occurrence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "terms": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 24,
+              "items": {
+                "$ref": "#/$defs/term"
+              }
+            },
+            "occasion": {
+              "$ref": "#/$defs/occasion"
+            },
+            "order": {
+              "$ref": "#/$defs/order"
+            },
+            "occasion_rating": {
+              "$ref": "#/$defs/time_rating"
+            },
+            "order_rating": {
+              "$ref": "#/$defs/time_rating"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "required_conduct"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "occasion",
+                  "order",
+                  "occasion_rating",
+                  "order_rating"
+                ]
+              },
+              "else": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "occasion"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "order"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "occasion_rating"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "order_rating"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "combination": {
+      "$ref": "#/$defs/assessment",
+      "unevaluatedProperties": false
+    },
+    "extra": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "location",
+        "effect",
+        "distinction_changed",
+        "reason",
+        "law_context"
+      ],
+      "properties": {
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "related_locations": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "effect": {
+          "enum": [
+            "narrows",
+            "widens",
+            "changes_result"
+          ]
+        },
+        "distinction_changed": {
+          "enum": [
+            "action",
+            "place",
+            "time_or_order",
+            "road_users",
+            "feasibility",
+            "none"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "law_context": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "quote",
+                "quote_source"
+              ],
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1600
+                },
+                "quote_source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "occurrence": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "obligations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "quote",
+          "quote_source",
+          "conditions",
+          "combination"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1600
+          },
+          "quote_source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "occurrence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "conditions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "combination": {
+            "$ref": "#/$defs/combination"
+          }
+        }
+      }
+    },
+    "rule_extra_conditions": {
+      "type": "array",
+      "maxItems": 48,
+      "items": {
+        "$ref": "#/$defs/extra"
+      }
+    }
+  }
+}
