@@ -466,8 +466,12 @@ class Classification(unittest.TestCase):
         self.assertEqual(stage.scoring_version_at(paths.REPO), label_check.scoring_version())
         from harness.phases import review
         self.assertTrue({f"prompts/{p}" for p in review.CONCEPT_REVIEW_PROMPTS} <= stage.FORBIDDEN_FILES)
-        for rel in stage.FORBIDDEN_FILES - {handoff.DOCTOR_TOOL}:
-            self.assertTrue((paths.REPO / rel).is_file(), rel)
+        from harness.phases import s_review
+        missing = sorted(rel for rel in stage.FORBIDDEN_FILES - {handoff.DOCTOR_TOOL} if not (paths.REPO / rel).is_file())
+        self.assertTrue(set(missing) <= set(s_review.SOURCES), missing)       # only the reviewer's own files, installed with it,
+        if missing:                                                            # and while one is missing it refuses every use
+            self.assertIn("not installed whole", s_review.refusal())
+        self.assertTrue(set(s_review.SOURCES) | {"harness/phases/s_review.py"} <= stage.FORBIDDEN_FILES)
 
 
 class Scope(unittest.TestCase):

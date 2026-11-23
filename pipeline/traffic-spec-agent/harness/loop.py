@@ -224,7 +224,8 @@ def launch_refusal(opts: Options) -> str | None:
     (`policy_defects`, the test a resume applies to the saved one), never coerced; the concept reviewer
     and the aggregate verifier must be named, the reviewer a second vendor's model with its key set;
     a run-wide Claude or total limit needs every role's cap; a reviewer is named only by a review or
-    labels launch, and registered; and `check_options`."""
+    labels launch, and registered; a review launch, and a labels launch that repairs (its candidates
+    review the laws they reach), name the reviewer's and the total budgets; and `check_options`."""
     bad = policy_defects(acceptance_policy(opts))
     if bad:
         return ("the acceptance policy given is not legal (" + "; ".join(bad) + "): pass --label_repair as a flag, "
@@ -242,6 +243,10 @@ def launch_refusal(opts: Options) -> str | None:
     if opts.review_stage and not opts.dry_run and (opts.behaviour_review_budget_usd is None or opts.total_budget_usd is None):
         return ("a review launch calls the reviewer's models: give --behaviour_review_budget_usd and --total_budget_usd "
                 "(no global default is an unlimited one)")
+    if (opts.label_stage and opts.label_repair and opts.mode != "test" and not opts.dry_run
+            and (opts.behaviour_review_budget_usd is None or opts.total_budget_usd is None)):
+        return ("a labels launch with --label_repair reviews every law its repairs reach again, inside their candidates: give "
+                "--behaviour_review_budget_usd and --total_budget_usd (no global default is an unlimited one)")
     uncapped = [k for k in ("session_budget_usd", "repair_budget_usd", "judge_budget_usd") if getattr(opts, k) is None]
     if (opts.claude_budget_usd is not None or opts.total_budget_usd is not None) and uncapped:
         return (f"--claude_budget_usd and --total_budget_usd need {', '.join('--' + k for k in uncapped)}: "
@@ -1637,7 +1642,8 @@ def launch_kind(opts: Options) -> str | None:
 def stage_launch_refusal(stage: dict, opts: Options) -> str | None:
     """Why a launch with options `opts` may not run in the active stage `stage` (its `open` row), or
     None: it must be one of the split launches, of a kind the stage allows, and its acceptance policy
-    the stage's."""
+    the stage's; a labels launch that repairs under `review: required` needs the reviewer the run
+    fixed, usable here (its candidates review every law they reach)."""
     kind = launch_kind(opts)
     if kind is None:
         return stages.UNSPLIT_REFUSAL
@@ -1645,7 +1651,14 @@ def stage_launch_refusal(stage: dict, opts: Options) -> str | None:
     if not isinstance(kinds, list) or kind not in kinds:
         return (f"the active stage `{stage.get('stage_id')}` ({stage.get('stage_kind')}) allows the launch kinds {kinds!r}, and this "
                 f"is a `{kind}` launch: another kind of launch runs only in a stage entered by a transition")
-    return stage_policy_refusal(stage, opts)
+    why = stage_policy_refusal(stage, opts)
+    pol = stage.get("acceptance_policy") or {}
+    if why is None and kind == "labels" and opts.label_repair and pol.get("review") == "required" and not opts.dry_run:
+        from .phases import behaviour_review
+        r = behaviour_review.reviewer_refusal_of(pol.get("review_config") or {})
+        if r:
+            return f"in the active stage `{stage.get('stage_id')}`, a labels launch that repairs needs the run's reviewer: {r}"
+    return why
 
 
 def input_refusal(run: Run, opts: Options) -> None:
