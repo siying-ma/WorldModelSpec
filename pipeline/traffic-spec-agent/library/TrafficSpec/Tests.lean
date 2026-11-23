@@ -27,11 +27,14 @@ import TrafficSpec.Tests.Chains
 import TrafficSpec.Tests.PathSearch
 import TrafficSpec.Tests.HistoryBoundary
 import TrafficSpec.Tests.RegionOffsetAlong
+import TrafficSpec.Tests.RegionGapAlong
 import TrafficSpec.Tests.ApproachChain
 import TrafficSpec.Tests.EvalFast
 import TrafficSpec.Tests.HeadingSince
 import TrafficSpec.Tests.Attributes
 import TrafficSpec.Tests.SignedPlaces
+import TrafficSpec.Tests.GovernsCrossing
 import TrafficSpec.Tests.RuleSets
+import TrafficSpec.Tests.Monotone
 import TrafficSpec.Tests.SampledDuration
 import TrafficSpec.Tests.RoadProfile

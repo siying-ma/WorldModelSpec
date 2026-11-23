@@ -24,6 +24,13 @@ applicable. The table also records, for every posted definition, the defined ter
 use, resolved the same way but one level deep (`uses`), for a reader that holds a definition for
 another reason and needs the meaning of a word in it.
 
+The operator may declare the meaning of a word the corpus uses but posts no definition of
+(`declared_meanings`, empty by default): each is a term and the posted definition whose meaning it
+takes, wherever a law or a definition uses it. A declared term is matched like a defined one and
+resolves to its definition at the step `declared_meaning`, before every other step, in a corpus that
+posts that definition (in one that does not, the word stays undefined); a term a posted definition
+already defines makes the configuration unreadable.
+
 The operator may declare nested edges that are not expanded (`withhold_nested_edges`, empty by
 default): each is a pair of posted definition ids, the definition whose words use a term (`from`)
 and the definition that term resolves to (`to`). Exactly the declared edges are withheld: such an
@@ -101,6 +108,7 @@ class Candidate:
     section_only: bool
     place: Place
     cites: list[str] = field(default_factory=list)
+    declared: bool = False
 
 
 class PrecedenceError(ValueError):
@@ -131,6 +139,7 @@ def load_precedence(path: Path | None = None) -> dict:
         if len(set(chapters)) != len(chapters):
             raise PrecedenceError(f"{path}: code `{name}` declares `fallback_chapters` {chapters!r}, which names a chapter twice")
     withheld_edges(config, path)
+    declared_meanings(config, path)
     return config
 
 
@@ -146,6 +155,21 @@ def withheld_edges(config: dict, path: Path | str = "precedence") -> set[tuple[s
         raise PrecedenceError(f"{path}: `withhold_nested_edges` {edges!r} is not a list of distinct "
                               "{\"from\": <definition id>, \"to\": <definition id>} edges (leave it empty to expand every edge)")
     return set(pairs)
+
+
+def declared_meanings(config: dict, path: Path | str = "precedence") -> dict[str, str]:
+    """The declared `declared_meanings` as term (in its tokens) ↦ definition id; `PrecedenceError`
+    unless the value is a list of objects with exactly the keys `term` and `definition`, each a
+    non-empty string, no term declared twice."""
+    rows = config.get("declared_meanings", [])
+    ok = isinstance(rows, list) and all(
+        isinstance(r, dict) and set(r) == {"term", "definition"} and all(isinstance(r[k], str) and r[k].strip() for k in r)
+        for r in rows)
+    out = {" ".join(tokens(r["term"])): r["definition"] for r in rows} if ok else {}
+    if not ok or len(out) != len(rows) or not all(out):
+        raise PrecedenceError(f"{path}: `declared_meanings` {rows!r} is not a list of {{\"term\": <word>, \"definition\": "
+                              "<definition id>}} with each term once (leave it empty to declare none)")
+    return out
 
 
 def precedence_digest(path: Path | None = None) -> str:
@@ -197,6 +221,13 @@ def extract(defs: list[dict], config: dict) -> list[Candidate]:
                 term = " ".join(tokens(t))
                 if term:
                     out.append(Candidate(str(d["id"]), term, verb, section_only, where, [c for c in cites if c]))
+    defined, by_id = {c.term for c in out}, {str(d.get("id")): d for d in defs}
+    for term, ident in declared_meanings(config).items():
+        if term in defined:
+            raise PrecedenceError(f"declared meaning of {term!r}: a posted definition already defines the term")
+        where = place_of(ident, config)
+        if ident in by_id and where is not None:      # a corpus that does not post the definition leaves the word undefined
+            out.append(Candidate(ident, term, "declared", False, where, declared=True))
     return out
 
 
@@ -293,8 +324,10 @@ def _resolve_term(term: str, where: Place | None, inline: set[str], by_term: dic
     """Resolve one known defined term at `where` by the operator's declared precedence."""
     cs = by_term.get(term, [])
     step, found = None, []
-    for s in config.get("steps", []):
-        if s == "inline_or_section":
+    for s in (["declared_meaning"] if any(c.declared for c in cs) else []) + list(config.get("steps", [])):
+        if s == "declared_meaning":
+            found = [c for c in cs if c.declared]
+        elif s == "inline_or_section":
             found = [c for c in cs if c.definition in inline] or \
                     [c for c in cs if c.section_only and where and
                      (c.place.code, c.place.chapter, c.place.section) == (where.code, where.chapter, where.section)]

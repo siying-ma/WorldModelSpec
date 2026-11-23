@@ -7,9 +7,11 @@ situations its words provide for (a conduct its duty requires, an act it permits
 nodes read through `required_by` or a composition naming the case; a line that only permits is a
 permission node. The validator holds the records to Core's vocabulary, to the case anchoring and to
 the strata; the gate holds the rule's operators and cases to the record and each case to the rule's
-own verdicts on its witnesses (positive and negative controls); the label check passes the sets that
-may lack a rule to the monitor. The gate cases run on real Lean; they are skipped where the
-toolchain or the built Core is absent."""
+own verdicts on its witnesses (positive and negative controls); a node reading an operator has each
+witness expecting a decided verdict run again with the operators ranging over the rules the gate
+registers instead of the witness's own members, and one left unknown there is reported with its
+reasons, never failed; the label check passes the sets that may lack a rule to the monitor. The gate cases run on real Lean; they are
+skipped where the toolchain or the built Core is absent."""
 import copy
 import json
 import tempfile
@@ -269,6 +271,74 @@ class LabelCheck(unittest.TestCase):
         self.assertEqual(lc.incomplete_sets({"L1": {"nodes": ["A"]}, "L2": {"nodes": ["B"]}}, {**acc, "B": {"fenced": {"reason": "x"}}}), both)
         self.assertEqual(lc.incomplete_sets({"L2": {"nodes": ["B", "C"]}}, {"B": {}}), [])                         # no set is read
 
+    def test_a_set_waits_only_on_a_node_that_could_join_it(self):
+        from harness.phases import label_check as lc
+        reads = [{"op": "required_by", "conduct": "halt"}, {"op": "lawful", "scope": "every"},
+                 {"op": "lawful", "scope": "subject_class", "aggregate": "TST-D1::walker"},
+                 {"op": "lawful", "scope": "purpose", "purpose": "device_instruction"},
+                 {"op": "lawful", "scope": "as_class_purpose", "aggregate": "TST-D1::walker", "purpose": "device_instruction"}]
+        acc = {"TST_A": {"node_id": "TST_A", "binders": [], "rule_sets": reads}}
+        ledger = {"TST-L1": {"nodes": ["TST_A"]}, "TST-L2": {"nodes": ["TST_B"]}}
+        every, halt = "#lawful:every", "#requiredBy:halt"
+        cls, purp, both = "#lawful:class:TST-D1::walker", "#lawful:purpose:device_instruction", \
+            "#lawful:aspurpose:device_instruction:TST-D1::walker"
+
+        def node(**over) -> dict:
+            return {"node_id": "TST_B", "binders": [{"name": "s", "class_elements": ["ru.aggregate=TST-D2::car"]}],
+                    "subject": {"binder": "s", "class_elements": ["ru.aggregate=TST-D2::car"]},
+                    "elements": [], "cases": [], "purposes": [], "operationalizations": [], **over}
+
+        def sets(*versions) -> list[str]:
+            return lc.incomplete_sets(ledger, acc, {"TST_B": list(versions)})
+        self.assertEqual(sets(node()), [every])                                             # another subject, no case, no purpose
+        self.assertEqual(sets(node(cases=[{"name": "c", "kind": "requires", "conduct": "halt"}])), [every, halt])
+        self.assertEqual(sets(node(cases=[{"name": "c", "kind": "permits"}])), [every])
+        self.assertEqual(sets(node(purposes=[{"purpose": "device_instruction"}])), [every, purp])
+        self.assertEqual(sets(node(purposes=[{"purpose": "standing_or_parking"}])), [every])
+        walker = node(binders=[{"name": "s", "class_elements": ["ru.aggregate=TST-D1::walker"]}],
+                      subject={"binder": "s", "class_elements": ["ru.aggregate=TST-D1::walker"]})
+        self.assertEqual(sets(walker), [cls, every])
+        self.assertEqual(sets({**walker, "purposes": [{"purpose": "device_instruction"}]}), [both, cls, every, purp])
+        self.assertEqual(sets(node(elements=[{"span": "x", "atoms": ["ru.aggregate=TST-D1::walker"]}])), [cls, every])   # any claim of it
+        self.assertEqual(sets(node(permission=True, cases=[{"name": "c", "kind": "permits"}])), [])          # a permission is in no set
+        self.assertEqual(sets(node(operationalizations=[{"span": "x", "surrogate": True}])), [])            # nor is a surrogate
+        self.assertEqual(sets(node(permission=True), node()), [every])                     # any version that could join counts
+        everything = sorted([halt, every, cls, purp, both])
+        self.assertEqual(sets(), everything)                                                # a node with no record
+        self.assertEqual(lc.incomplete_sets(ledger, acc), everything)                        # no versions known at all
+        self.assertEqual(lc.incomplete_sets(ledger, acc, {}), everything)
+        self.assertEqual(sets(node(cases="requires halt")), everything)                    # a field not of the record's shape
+        self.assertEqual(sets({"node_id": "TST_B"}), everything)                            # not a node record
+        self.assertEqual(lc.incomplete_sets({**ledger, "TST-L3": {"nodes": []}}, acc, {"TST_B": [node(permission=True)]}), everything)
+        fenced = {**acc, "TST_B": {**node(), "fenced": {"reason": "gate"}}}
+        self.assertEqual(lc.incomplete_sets(ledger, fenced), everything)                     # a fenced node with no version listed
+        self.assertEqual(lc.incomplete_sets(ledger, fenced, {"TST_B": [fenced["TST_B"]]}), [every])
+        self.assertEqual(lc.incomplete_sets(ledger, {**acc, "TST_B": node()}, {}), [])       # every node accepted
+
+    def test_a_run_lists_every_recorded_version(self):
+        from harness.phases import label_check as lc
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "iter-001" / "plan").mkdir(parents=True)
+            (d / "iter-002" / "code" / "TST_B").mkdir(parents=True)
+            planned = {"node_id": "TST_B", "binders": [], "purposes": [{"purpose": "device_instruction"}]}
+            coded = {"node_id": "TST_B", "binders": [], "cases": [{"name": "c", "kind": "requires", "conduct": "halt"}]}
+            (d / "iter-001" / "plan" / "blueprint.jsonl").write_text(
+                json.dumps({"concept_id": "drv.tst.x"}) + "\n" + json.dumps(planned) + "\n", encoding="utf-8")
+            (d / "iter-002" / "code" / "TST_B" / "node.json").write_text(json.dumps(coded), encoding="utf-8")
+            held = {"node_id": "TST_B", "binders": [], "permission": True}
+            acc = {"TST_A": {"node_id": "TST_A", "binders": [], "rule_sets": [{"op": "lawful", "scope": "purpose", "purpose": "device_instruction"},
+                                                                              {"op": "lawful", "scope": "purpose", "purpose": "standing_or_parking"}]}}
+            run = mock.Mock(dir=d, deferred_nodes=[held], all_nodes=lambda: acc)
+            got = lc.node_versions(run, ["TST_B", "TST_C"])
+            self.assertEqual(got, {"TST_B": [held, planned, coded], "TST_C": []})
+            (d / "state.json").write_text(json.dumps({"ledger": [{"law": "TST-L1", "nodes": ["TST_A"]},
+                                                                 {"law": "TST-L2", "nodes": ["TST_B"]}]}), encoding="utf-8")
+            self.assertEqual(lc.run_incomplete(run), ["#lawful:purpose:device_instruction"])
+            (d / "iter-001" / "plan" / "blueprint.jsonl").write_text("{not json\n", encoding="utf-8")
+            self.assertIsNone(lc.node_versions(run, ["TST_B"]))                                # an unreadable plan hides no version
+            self.assertEqual(lc.run_incomplete(run), ["#lawful:purpose:device_instruction", "#lawful:purpose:standing_or_parking"])
+
 
 # --- the gate, on real Lean -------------------------------------------------------------------------
 CALLER = "TEST_RULESET_9"
@@ -378,14 +448,17 @@ MEMBER_RECORD = {
                   {"name": "stop_wait_for_walker_creep", "expected": "violated"}]}
 
 
-def run_gate(node: str, rule: str, witness: str, rec: dict) -> gate.Verdict:
+def run_gate(node: str, rule: str, witness: str, rec: dict, library: dict[str, str] | None = None) -> gate.Verdict:
+    """The gate on one node, its registry the node and the rules of `library` (id ↦ rule source)."""
     with tempfile.TemporaryDirectory() as t:
         lib, work, dirs = _library(t)
-        files = [nodeid.rule_path(node), nodeid.witness_path(node)]
-        own = {f"import {nodeid.rule_module(node)}", f"import {nodeid.witness_module(node)}"}
-        for rel, src in zip(files, [rule, witness]):
+        others = sorted(library or {})
+        files = [nodeid.rule_path(i) for i in others] + [nodeid.rule_path(node), nodeid.witness_path(node)]
+        own = {f"import {nodeid.rule_module(i)}" for i in others} | {f"import {nodeid.rule_module(node)}", f"import {nodeid.witness_module(node)}"}
+        for rel, src in zip(files, [library[i] for i in others] + [rule, witness]):
             (lib / rel).parent.mkdir(parents=True, exist_ok=True)
             (lib / rel).write_text(src, encoding="utf-8")
+        (work / "registry.json").write_text(json.dumps({"nodes": others, "concepts": []}))
         (Path(t) / "reading.json").write_text(json.dumps({"params": [], "aggregates": []}))
         with mock.patch.multiple(paths, **dirs), mock.patch.object(gate, "repo_digest", lambda *a, **k: {}), \
                 mock.patch.object(gate, "_toolchain", Ran(files, own)):
@@ -395,9 +468,30 @@ def run_gate(node: str, rule: str, witness: str, rec: dict) -> gate.Verdict:
 @unittest.skipUnless(P.TOOLCHAIN, P.SKIP)
 class Gate(unittest.TestCase):
 
-    def test_a_caller_gated_on_its_own_members(self):
+    def test_a_caller_gated_on_its_own_members_and_the_runs_library(self):
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, {MEMBER: MEMBER_RULE})
+        self.assertEqual(v.verdict, "OK", v.details)
+        self.assertNotIn(gate.REAL_SET, v.extras)
+
+    def test_a_library_that_leaves_the_reading_unknown_is_reported_and_the_gate_passes(self):
+        # no rule of the run declares a case requiring a halt: `required_by` is unknown wherever the halt matters
         v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD)
         self.assertEqual(v.verdict, "OK", v.details)
+        found = v.extras[gate.REAL_SET]
+        self.assertEqual(sorted(f["witness"] for f in found), ["branch_1", "forbid"], found)
+        self.assertTrue(all(f["sets"] == ["#requiredBy:halt"] and f["cause"] == "no_member"
+                            and "no rule of the library declares a case requiring halt" in f["reasons"][0] for f in found), found)
+        self.assertIn("reported, not judged: 2 witness(es) not decided with the run's library as the rule-set members", v.details)
+
+    def test_a_library_deciding_otherwise_than_the_witness_is_reported_not_failed(self):
+        # the run's member requires the halt without a pedestrian: `forbid` is compliant there, decided, not unknown
+        always = rule_source(MEMBER, ".tt", "halted", CASE)
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, {MEMBER: always})
+        self.assertEqual(v.verdict, "OK", v.details)
+        found = v.extras.get(gate.REAL_SET, [])
+        self.assertEqual([(f["witness"], f["expected"], f["got"], f["cause"]) for f in found],
+                         [("forbid", "violated", "compliant", "decided_other")])
+        self.assertTrue(found[0]["library"].startswith("library "))
 
     def test_an_operator_the_record_does_not_declare(self):
         rec = copy.deepcopy(CALLER_RECORD)

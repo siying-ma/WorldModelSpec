@@ -58,6 +58,16 @@ def task_context(run: Run, kind: str, ident: str, raw: dict, reading: Reading, c
 
 #: The composed nodes a task's key was computed with, beside its verdict (`run_code`).
 COMPOSED = "composed.json"
+#: The digest of the skeletons the harness wrote for a task's session (`_record_skeleton`).
+SKELETON = "skeleton.json"
+#: How many of a task's session gate runs were not counted against its budget (`_gate_from_cli`).
+UNCOUNTED = "gate_runs_uncounted.txt"
+
+
+def _record_skeleton(work: Path, rels: tuple[str, ...]) -> None:
+    """Keep the digest of the skeletons just written, so the session's gate can tell a run on the
+    untouched skeletons."""
+    (work / SKELETON).write_text(json.dumps({"digest": _files_digest(rels)}), encoding="utf-8")
 
 
 def _finished_verdict(d: Path, rels: tuple[str, ...], context: str | None = None, required=()) -> gate.Verdict | None:
@@ -393,6 +403,7 @@ def run_code(run: Run, node: Node, reading: Reading, registry: dict | None = Non
                            lambda: rollback(node.id, baseline, d))
     rule_rel, wit_rel = rels
     rule_text, wit_text = write_skeletons(node)
+    _record_skeleton(d, rels)
     if not run.opts.dry_run:
         with lean.library_lock(paths.LIBRARY):
             index_sync.write_index(only_nodes=only_nodes, only_concepts=only_concepts)
@@ -446,8 +457,11 @@ def run_code(run: Run, node: Node, reading: Reading, registry: dict | None = Non
 
 def gate_from_cli(run_id: str, node_id: str) -> gate.Verdict:
     """The gate as the coding session calls it: counted against the budget, never authoritative, its
-    verdict kept as `last_gate.json` for a relaunch after a cut-off. `node_id` is a node id or a
-    concept id. A session coding in a candidate (its environment names the candidate's directory)
+    verdict kept as `last_gate.json` for a relaunch after a cut-off, with the digest of the candidate
+    it ran on. A run on files identical to the skeletons the harness wrote, or to the candidate of the
+    session's previous gate run, is not counted, up to as many such runs as the budget allows; after
+    those, it counts like any other, so a session's gate runs are at most twice its budget. `node_id`
+    is a node id or a concept id. A session coding in a candidate (its environment names the candidate's directory)
     gates in the candidate: its library, its scope and its task directories."""
     import os
     from .candidate import CANDIDATE_ENV, CANDIDATE_ITER
@@ -474,7 +488,12 @@ def _gate_from_cli(run_id: str, node_id: str, root: Path, pattern: str = "iter-*
     baseline = json.loads((d / "baseline.json").read_text(encoding="utf-8"))
     opts = json.loads((run_root / "options.json").read_text(encoding="utf-8"))
     used = int((d / "gate_runs.txt").read_text().strip() or 0)
-    (d / "gate_runs.txt").write_text(str(used + 1), encoding="utf-8")
+    rels = ((nodeid.concept_path(node_id), nodeid.concept_witness_path(node_id)) if nodeid.is_concept_id(node_id)
+            else (nodeid.rule_path(node_id), nodeid.witness_path(node_id)))
+    now = _files_digest(rels)
+    free = _uncounted(d, now, used, opts["gate_budget"])
+    if free is None:
+        (d / "gate_runs.txt").write_text(str(used + 1), encoding="utf-8")
     rd = Reading(reading or paths.local(opts["reading"]))
     catalogue = concepts if concepts is not None else cli_catalogue(run_id)
     if nodeid.is_concept_id(node_id):
@@ -485,8 +504,35 @@ def _gate_from_cli(run_id: str, node_id: str, root: Path, pattern: str = "iter-*
         node = Node(json.loads((d / "node.json").read_text(encoding="utf-8")))
         v = gate.run_gate(node, rd, baseline, d, used, opts["gate_budget"], accepted_concepts=catalogue,
                           acquisition=opts.get("acquisition_profile"))
-    (d / "last_gate.json").write_text(json.dumps({"verdict": v.verdict, "details": v.details[:8]}, ensure_ascii=False), encoding="utf-8")
+    if free is not None:
+        v.details.append(free)
+    (d / "last_gate.json").write_text(json.dumps({"verdict": v.verdict, "details": v.details[:8], "candidate": now},
+                                                 ensure_ascii=False), encoding="utf-8")
     return v
+
+
+def _uncounted(d: Path, now: str | None, used: int, budget: int) -> str | None:
+    """Whether a session's gate run on files of digest `now` goes uncounted: they are identical
+    to the skeletons the harness wrote (`SKELETON`) or to the candidate of the previous gate run
+    (`last_gate.json`), the budget is not spent, and fewer such runs than the budget went uncounted
+    before. Returns the note the run's verdict carries, and records the run in `UNCOUNTED`; None
+    when the run counts."""
+    if now is None or used >= budget:
+        return None
+    def digest(name: str, key: str) -> str | None:
+        try:
+            return json.loads((d / name).read_text(encoding="utf-8")).get(key)
+        except (OSError, ValueError, AttributeError):
+            return None
+    same = ("the skeletons the harness wrote" if digest(SKELETON, "digest") == now else
+            "the files of your previous gate run" if digest("last_gate.json", "candidate") == now else None)
+    f = d / UNCOUNTED
+    spent = int(f.read_text().strip() or 0) if f.exists() else 0
+    if same is None or spent >= budget:
+        return None
+    f.write_text(str(spent + 1), encoding="utf-8")
+    return (f"this run was not counted against the budget: the two files are identical to {same} "
+            f"({budget - spent - 1} more such run(s) go uncounted; after that they count)")
 
 
 def cli_catalogue(run_id: str) -> dict[str, dict]:
@@ -564,6 +610,7 @@ def run_code_concept(run: Run, rec: ConceptRecord, reading: Reading, registry: d
     c_rel, w_rel = rels
     posted = (definitions_mod.source_record(run, rec.get("definition")) or {}).get("text") if rec.get("definition") else None
     c_text, w_text = write_concept_skeletons(rec, posted)
+    _record_skeleton(d, rels)
     if not run.opts.dry_run:
         with lean.library_lock(paths.LIBRARY):
             index_sync.write_index(only_nodes=only_nodes, only_concepts=only_concepts)

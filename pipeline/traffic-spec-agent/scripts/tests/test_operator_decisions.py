@@ -165,8 +165,9 @@ class DrivingDistinctions(unittest.TestCase):
     def test_each_prompt_states_the_list(self):
         for name in ("plan", "node_repair", "concept_repair"):
             text = " ".join((paths.REPO / "prompts" / f"{name}.md").read_text(encoding="utf-8").split())
-            self.assertIn("where it is required, its time or order", text, name)
-            self.assertIn("whether a plan can be carried out", text, name)
+            for phrase in ("requires or forbids", "where it is required", "its time or order",
+                           "the road users it concerns", "whether a plan can be carried out"):
+                self.assertIn(phrase, text, name)
 
 
 if __name__ == "__main__":

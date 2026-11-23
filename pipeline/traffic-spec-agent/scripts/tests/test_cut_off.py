@@ -137,7 +137,8 @@ class Wiring(unittest.TestCase):
                     mock.patch.object(gate, "run_gate", lambda *a, **k: gate.Verdict("CHECK_FAIL", ["scenario x errs"])), \
                     mock.patch.object(code_phase, "cli_catalogue", lambda run_id: {}):
                 code_phase.gate_from_cli("r", "L_1")
-            self.assertEqual(json.loads((task / "last_gate.json").read_text()), {"verdict": "CHECK_FAIL", "details": ["scenario x errs"]})
+            self.assertEqual(json.loads((task / "last_gate.json").read_text()), {"verdict": "CHECK_FAIL", "details": ["scenario x errs"],
+                                                                                 "candidate": None})
             self.assertEqual((task / "gate_runs.txt").read_text(), "3")
 
 

@@ -394,6 +394,7 @@ class Cli:
                                       {r["recording_id"]: ds.expected_sha256(r["recording_id"]) for r in rows},
                                       jobs=lc.SOURCE_CHECK_JOBS)
         frozen_sha = hashlib.sha256((run.dir / "frozen" / "manifest.json").read_bytes()).hexdigest()
+        incomplete = lc.run_incomplete(run)
         for law in wanted:
             entry = ledger.get(law, {})
             rules = sorted(entry.get("nodes") or [])                 # the law's final plan, accepted or not
@@ -401,7 +402,7 @@ class Cli:
                            for r in rules if r not in accepted}
             chk = lc.check_law(law, rules, {r: law for r in rules}, ds, bin_ / "monitor", bin_ / "explain",
                                run.reading_file, lim, out_dir / "explain", unavailable,
-                               lc.incomplete_sets(ledger, run.all_nodes()),
+                               incomplete,
                                {i for i, rec in run.all_nodes().items() if rec.get("permission")})
             chk.source_check = source_check.summary({r["recording_id"]: sources.get(r["recording_id"]) for r in rows if r["law_id"] == law})
             (out_dir / "laws").mkdir(parents=True, exist_ok=True)

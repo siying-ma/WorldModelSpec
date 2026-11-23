@@ -11,9 +11,11 @@ open TrafficSpec Units TrafficSpec.Semantics TrafficSpec.Tests.Semantics
 def structureKinds : List StructureKind :=
   atomIds.filterMap fun id => if id.startsWith "st." then StructureKind.ofString (id.drop 3).toString else none
 #guard structureKinds.filter (·.parent?.isSome) =
-  [.roadway, .lane, .shoulder, .oneWayRoadway, .intersection, .bicycleLaneOrPath, .reservedLane, .centreTurnLane, .turnLane]
+  [.roadway, .lane, .shoulder, .oneWayRoadway, .intersection, .bicycleLaneOrPath, .reservedLane, .centreTurnLane, .turnLane,
+   .rampLane]
 #guard structureKinds.filter (·.isAbstract) = [.travelRegion]
 #guard StructureKind.parent? .turnLane = some .lane
+#guard StructureKind.parent? .rampLane = some .lane
 #guard StructureKind.parent? .oneWayRoadway = some .roadway
 #guard StructureKind.parent? .bicycleLaneOrPath = some .travelRegion
 #guard StructureKind.parent? .sidewalk = none
@@ -23,11 +25,13 @@ def structureKinds : List StructureKind :=
 def st (id : Nat) (k : StructureKind) (u : List StructureKind := []) : Structure := { id := id, kind := k, unobservedKinds := u }
 
 -- forward, and never in reverse, between siblings, or by lying on a way
-#guard [StructureKind.turnLane, .reservedLane, .centreTurnLane].all fun k => (st 1 k).isOfKind .lane = some true
+#guard [StructureKind.turnLane, .reservedLane, .centreTurnLane, .rampLane].all fun k => (st 1 k).isOfKind .lane = some true
 #guard (st 1 .oneWayRoadway).isOfKind .roadway = some true
-#guard [StructureKind.turnLane, .reservedLane, .centreTurnLane].all fun k => (st 1 .lane).isOfKind k = some false
+#guard [StructureKind.turnLane, .reservedLane, .centreTurnLane, .rampLane].all fun k => (st 1 .lane).isOfKind k = some false
 #guard (st 1 .roadway).isOfKind .oneWayRoadway = some false
 #guard (st 1 .turnLane).isOfKind .reservedLane = some false
+#guard (st 1 .rampLane).isOfKind .turnLane = some false && (st 1 .turnLane).isOfKind .rampLane = some false
+#guard (st 1 .lane [.rampLane]).isOfKind .rampLane = none && (st 1 .roadway [.rampLane]).isOfKind .rampLane = some false
 #guard (st 1 .turnLane).isOfKind .centreTurnLane = some false
 #guard (st 1 .reservedLane).isOfKind .turnLane = some false
 #guard (st 1 .centreTurnLane).isOfKind .reservedLane = some false

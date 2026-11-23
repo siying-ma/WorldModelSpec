@@ -293,8 +293,10 @@ class AllRequirementsAtOnce(unittest.TestCase):
 
     def test_a_gap_names_every_defect(self):
         rec = {**copy.deepcopy(NODE), "gaps": [{"span": "s1", "kind": "atom", "proposal": "`kin.speed` for the words"}]}
+        self.assertTrue(any("gaps[0].nearest" in e for e in validate_a.schema_errors("L_1", copy.deepcopy(rec), validate_a.NODE_SCHEMA)))
+        rec["gaps"][0].update(distinction="action", changes=" ", nearest=[{"id": "kin.speed", "why": "w"}])
         errs, gaps = validate_a.check_closed_set(Node(rec), ONTO)
-        self.assertTrue(any("nearest" in e for e in errs) and any("already has" in e for e in errs))
+        self.assertTrue(any("`changes` empty" in e for e in errs) and any("already has" in e for e in errs), errs)
         self.assertEqual(gaps, [])
 
 

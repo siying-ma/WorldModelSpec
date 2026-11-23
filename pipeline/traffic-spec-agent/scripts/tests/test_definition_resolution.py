@@ -529,5 +529,44 @@ class WithheldNestedEdges(unittest.TestCase):
         self.assertTrue(any(r["status"] == "withheld" for rows in on["dependencies"].values() for r in rows))
 
 
+class DeclaredMeanings(unittest.TestCase):
+    """A word the corpus uses but defines nowhere takes the posted definition the operator declares
+    for it, wherever it is used; a word a posted definition defines, or an unposted definition, is
+    refused where the precedence is read."""
+
+    def config(self, rows):
+        return {**CONFIG, "declared_meanings": rows}
+
+    def test_a_declared_word_resolves_to_its_definition_everywhere(self):
+        cfg = self.config([{"term": "Carriage", "definition": "DEF-STA-900A-010"}])
+        for i in ("STA-900C-001", "MUNI-77-40-001"):
+            with self.subTest(law=i):
+                got = {r["term"]: r for r in D.resolve_table([law(i, "A carriage shall halt.")], DEFS, cfg)["laws"][i]}
+                self.assertEqual((got["carriage"]["status"], got["carriage"]["definition"], got["carriage"]["step"]),
+                                 ("resolved", "DEF-STA-900A-010", "declared_meaning"))
+
+    def test_without_the_declaration_the_word_has_no_definition(self):
+        self.assertNotIn("carriage", rows(law("STA-900C-001", "A carriage shall halt.")))
+
+    def test_a_defined_word_is_refused(self):
+        with self.assertRaisesRegex(D.PrecedenceError, "already defines"):
+            D.extract(DEFS, self.config([{"term": "wagon", "definition": "DEF-STA-900A-020"}]))
+
+    def test_a_corpus_that_does_not_post_the_definition_leaves_the_word_undefined(self):
+        cfg = self.config([{"term": "carriage", "definition": "DEF-STA-999-001"}])
+        self.assertFalse(any(c.declared for c in D.extract(DEFS, cfg)))
+        self.assertNotIn("carriage", {r["term"] for r in D.resolve_table([law("STA-900C-001", "A carriage shall halt.")], DEFS, cfg)["laws"]["STA-900C-001"]})
+
+    def test_the_option_is_checked_where_it_is_loaded(self):
+        import json, tempfile
+        for value in ("x", [{"term": "a"}], [{"term": "a", "definition": ""}], [{"term": "a", "definition": "b", "why": "c"}],
+                      [{"term": "a", "definition": "b"}, {"term": "A", "definition": "c"}]):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "precedence.json"
+                path.write_text(json.dumps(self.config(value)), encoding="utf-8")
+                with self.assertRaisesRegex(D.PrecedenceError, "declared_meanings"):
+                    D.load_precedence(path)
+
+
 if __name__ == "__main__":
     unittest.main()

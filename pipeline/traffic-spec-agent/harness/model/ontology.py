@@ -17,7 +17,8 @@ NOT_KINDS: dict[str, frozenset[str]] = {
     "st": frozenset({"st.lane_direction", "st.lane_adjacency", "st.lane_connectivity", "st.lane_enters", "st.lane_marking",
                      "st.lane_width", "st.curvature", "st.grade", "st.sight_distance", "st.region_geometry",
                      "st.on_way", "st.entrance_of", "st.sight_along_way"}),
-    "dev": frozenset({"dev.governs", "dev.governs_sidewalk", "dev.governs_parking_space", "dev.position", "dev.inoperative"}),
+    "dev": frozenset({"dev.governs", "dev.governs_sidewalk", "dev.governs_parking_space", "dev.governs_crossing",
+                     "dev.position", "dev.inoperative"}),
 }
 ANCHORS = {"rel.occupies", "st.region_geometry"}   # the relations that tie a feature of the scene to the subject
 AGGREGATE = "ru.aggregate"                          # the atom a legal aggregate word is claimed as

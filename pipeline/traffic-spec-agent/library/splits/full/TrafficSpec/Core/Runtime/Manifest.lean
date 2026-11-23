@@ -233,6 +233,7 @@ def device (id : String) (d : Device) : Option Device :=
   | "dev.governs" => some { d with governs := [], governsObserved := false }
   | "dev.governs_sidewalk" => some { d with governsSidewalk := none }
   | "dev.governs_parking_space" => some { d with governsParkingSpace := none }
+  | "dev.governs_crossing" => some { d with governsCrossing := none }
   | "dev.position" => some { d with position := none }
   | "dev.inoperative" => some { d with inoperative := none }
   | _ =>

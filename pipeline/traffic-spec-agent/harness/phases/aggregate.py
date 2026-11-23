@@ -416,24 +416,36 @@ def cited_definitions(onto: Ontology, defs_by_id: dict[str, dict]) -> dict[str, 
 
 
 def cited_uses(table: dict, onto: Ontology, defs_by_id: dict[str, dict]) -> list[dict]:
-    """The meanings of the defined terms the cited definitions use, one level deep: for each cited
-    definition (`from`), each term its words use that the table resolves to posted definitions
-    (`chain`), with the classes whose contracts cite it. A withheld use is left out, and a definition
-    reached is not read for further terms."""
+    """The meanings of the defined terms the cited definitions use, followed through the meanings
+    reached: for each definition read (`from`), each term its words use as the table resolves it from
+    that definition's own place, with its precedence step, its status and the definitions it reaches
+    (`chain`). `via` is the path of definitions read from a cited one to `from`, and `classes` the
+    classes whose contracts cite the first of them. A use the precedence withholds is kept with the
+    status `withheld` and never followed; a definition is read once, so a cycle stops."""
     contracts = {c: onto.contract(c) for c in checks.road_user_classes(onto)}
+    queue = [(x, [x]) for x in cited_definitions(onto, defs_by_id)]
+    read = {x for x, _ in queue}
     out = []
-    for x in cited_definitions(onto, defs_by_id):
-        classes = sorted(c for c, k in contracts.items() if _cites(k, _ws(defs_by_id[x].get("source"))))
+    while queue:
+        x, via = queue.pop(0)
+        classes = sorted(c for c, k in contracts.items() if _cites(k, _ws(defs_by_id[via[0]].get("source"))))
         for r in definitions_mod.uses_of(table, x):
-            if r.get("status") == "resolved" and r.get("chain") and all(d in defs_by_id for d in r["chain"]):
-                out.append({"from": x, "term": r["term"], "chain": list(r["chain"]), "classes": classes})
+            if r.get("status") not in ("resolved", "withheld") or not r.get("chain") or not all(d in defs_by_id for d in r["chain"]):
+                continue
+            out.append({"from": x, "term": r["term"], "status": r["status"], "step": r.get("step"), "chain": list(r["chain"]),
+                        "via": via, "classes": classes})
+            if r["status"] == "resolved":
+                for d in r["chain"]:
+                    if d not in read:
+                        read.add(d)
+                        queue.append((d, via + [d]))
     return out
 
 
 def cited_sources(table: dict, onto: Ontology, defs_by_id: dict[str, dict]) -> dict[str, str]:
     """The cited definitions, then the definitions their words' meanings reach (`cited_uses`)."""
     return cited_definitions(onto, defs_by_id) | {d: _ws(defs_by_id[d].get("text")) for u in cited_uses(table, onto, defs_by_id)
-                                                  for d in u["chain"]}
+                                                  if u["status"] == "resolved" for d in u["chain"]}
 
 
 def _sources(table: dict, defs_by_id: dict[str, dict], definition: str, onto: Ontology) -> dict[str, str]:
@@ -450,19 +462,26 @@ def evidence_digest(sources: dict[str, str], table: dict, onto: Ontology, defs_b
 
 
 def _meanings_block(uses: list[dict], defs_by_id: dict[str, dict], shown: set[str]) -> str:
-    """The meanings `cited_uses` reaches, each with the word and the cited definition it explains;
-    the text of one not shown above it is given here."""
+    """The meanings `cited_uses` reaches, each with the word and the definition it explains, and the
+    uses the precedence withholds; the text of a meaning not shown above it is given here."""
     if not uses:
         return ""
     by_def: dict[str, list[str]] = {}
+    held = []
     for u in uses:
+        whose = (f"cited by {', '.join(f'`{c}`' for c in u['classes'])}" if len(u["via"]) == 1
+                 else "itself the meaning of a word listed here")
+        if u["status"] == "withheld":
+            held.append(f"- \"{u['term']}\" in `{u['from']}` ({whose}): the precedence withholds "
+                        f"{', '.join(f'`{d}`' for d in u['chain'])} as its meaning, and no definition here explains it")
+            continue
         for d in u["chain"]:
-            by_def.setdefault(d, []).append(f"\"{u['term']}\" in `{u['from']}` (cited by {', '.join(f'`{c}`' for c in u['classes'])})")
+            by_def.setdefault(d, []).append(f"\"{u['term']}\" in `{u['from']}` ({whose})")
     lines = [f"- `{d}`, the meaning of {'; of '.join(fors)}" + ("" if d in shown else f": {_ws(defs_by_id[d].get('text'))}")
              for d, fors in by_def.items()]
     return ("\n### The meanings of the defined words the cited definitions use\n\n"
-            "Each definition here is the meaning of the word named, in the cited definition named, and of no other word: "
-            "listed here, it explains nothing in any other definition.\n\n" + "\n".join(lines) + "\n")
+            "Each definition here is the meaning of the word named, in the definition named, and of no other word: "
+            "listed here, it explains nothing in any other definition.\n\n" + "\n".join(lines + held) + "\n")
 
 
 def _uses_block(pairs: dict[tuple[str, str], list[str]]) -> str:

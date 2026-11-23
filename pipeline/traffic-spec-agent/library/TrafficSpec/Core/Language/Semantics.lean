@@ -195,6 +195,7 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "dev_governs", [d, r] => pure (b (dev_governs s (← ent d) (← ent r)) name)
   | "dev_governs_sidewalk", [d, r] => pure (b (dev_governs_sidewalk s (← ent d) (← ent r)) name)
   | "dev_governs_parking_space", [d, r] => pure (b (dev_governs_parking_space s (← ent d) (← ent r)) name)
+  | "dev_governs_crossing", [d, r] => pure (b (dev_governs_crossing s (← ent d) (← ent r)) name)
   | "dev_inoperative", [d] => pure (b (dev_inoperative s (← ent d)) name)
   -- signals emitted
   | "sig_turn_indicator", [x, k] => pure (eqEnum (sig_turn_indicator s (← ent x)) (← enumLit TurnIndicatorState.ofString k) name)
@@ -277,7 +278,7 @@ where
     "dev_zone_sign_kind", "dev_zone_sign_end", "dev_railway_signal_or_gate_lights",
     "dev_railway_signal_or_gate_gate", "dev_railway_signal_or_gate_bell", "dev_human_direction_role",
     "dev_human_direction_indication", "dev_governs", "dev_governs_sidewalk",
-    "dev_governs_parking_space", "dev_inoperative",
+    "dev_governs_parking_space", "dev_governs_crossing", "dev_inoperative",
     "sig_turn_indicator", "sig_brake_lamp", "sig_hazard", "sig_headlamp", "sig_position_lamp",
     "sig_warning_lamp", "sig_siren", "sig_horn", "sig_hand_signal",
     "sig_door_open", "sig_compression_brake", "env_darkness", "env_precipitation", "env_wet_road",
@@ -388,7 +389,7 @@ def atomArgSorts (name : String) : Option (List (Option EntityKind)) :=
   match name with
   | "rel_occupies" => some [t, r]
   | "ru_aggregate" => some [t, none]
-  | "dev_governs" | "dev_governs_sidewalk" | "dev_governs_parking_space" => some [d, r]
+  | "dev_governs" | "dev_governs_sidewalk" | "dev_governs_parking_space" | "dev_governs_crossing" => some [d, r]
   | "st_region_geometry_distance" | "st_sight_along_way" => some [t, r]
   | "st_curvature" | "st_grade" => some [t]
   | "st_lane_adjacency" => some [r, none, r]

@@ -443,7 +443,7 @@ class NodeHarness(unittest.TestCase):
         v, _out, phases = node_gate(replay=stop_in_adequacy)
         self.assertEqual((v.verdict, phases), ("GATE_TIMEOUT", BOTH), v.details)
         self.assertEqual(v.details[0], TIMEOUT.replace("900s", "897s"))
-        self.assertRegex(v.details[1], r"^the witness phase took \d+ s of the 900 s deadline; the adequacy phase had the \d+ s left$")
+        self.assertRegex(v.details[1], rf"^the witness phase took \d+ s of the {int(gate.GATE_DEADLINE)} s deadline; the adequacy phase had the \d+ s left$")
         self.assertEqual(v.details[2], "the evaluation was stopped in the adequacy check")
         self.assertRegex(v.details[3], r"^5 witness\(es\) passed and 0 did not")
         self.assertRegex(v.details[4], rf"^the adequacy check began [\d.]+ s after the adequacy phase's program started and did not finish: "
@@ -591,16 +591,17 @@ class SharedDeadline(unittest.TestCase):
         return "", "ADEQ_SIZE\tL_1\t3\t2\nDONE\n"
 
     def test_the_rest_of_the_deadline(self):
-        self.spent(850.0)
+        self.spent(gate.GATE_DEADLINE - 50.0)
         self.assertEqual(gate.adequacy_phase(self.work, self.toolchain, "DONE_WITNESSES\n"), "ADEQ_SIZE\tL_1\t3\t2\nDONE\n")
         self.assertEqual(self.asked, [{"phase": "adequacy", "timeout": 50.0}])
         self.assertTrue((self.work / "gate_harness.out").read_text().endswith("DONE\n"))
 
     def test_nothing_left(self):
-        self.spent(900.0)
-        v = gate.adequacy_phase(self.work, self.toolchain, "TIME\tchecks\t1\nTIME\tlint\t1\nTIME\twitnesses\t899000\nDONE_WITNESSES\n")
+        d = int(gate.GATE_DEADLINE)
+        self.spent(float(d))
+        v = gate.adequacy_phase(self.work, self.toolchain, f"TIME\tchecks\t1\nTIME\tlint\t1\nTIME\twitnesses\t{(d - 1) * 1000}\nDONE_WITNESSES\n")
         self.assertEqual(v.verdict, gate.GATE_TIMEOUT)
-        self.assertEqual(v.details[0], "the witness phase took 900 s of the 900 s deadline; none was left for the adequacy check")
+        self.assertEqual(v.details[0], f"the witness phase took {d} s of the {d} s deadline; none was left for the adequacy check")
         self.assertEqual(self.asked, [])
 
 

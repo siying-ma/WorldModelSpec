@@ -32,6 +32,7 @@ inductive StructureKind
   | reservedLane
   | centreTurnLane
   | turnLane
+  | rampLane
   | parkingSpace
   | curbZone
   | transitStop
@@ -71,6 +72,7 @@ def ofString (s : String) : Option StructureKind :=
   | "reserved_lane" => some .reservedLane
   | "centre_turn_lane" => some .centreTurnLane
   | "turn_lane" => some .turnLane
+  | "ramp_lane" => some .rampLane
   | "parking_space" => some .parkingSpace
   | "curb_zone" => some .curbZone
   | "transit_stop" => some .transitStop
@@ -107,6 +109,7 @@ def toString : StructureKind → String
   | .reservedLane => "reserved_lane"
   | .centreTurnLane => "centre_turn_lane"
   | .turnLane => "turn_lane"
+  | .rampLane => "ramp_lane"
   | .parkingSpace => "parking_space"
   | .curbZone => "curb_zone"
   | .transitStop => "transit_stop"
@@ -129,6 +132,7 @@ def parent? : StructureKind → Option StructureKind
   | .reservedLane => some .lane
   | .centreTurnLane => some .lane
   | .turnLane => some .lane
+  | .rampLane => some .lane
   | _ => none
 /-- Every kind this kind refines, nearest first: its parent, the parent's parent, and so on. -/
 def ancestors : StructureKind → List StructureKind
@@ -141,13 +145,14 @@ def ancestors : StructureKind → List StructureKind
   | .reservedLane => [.lane, .travelRegion]
   | .centreTurnLane => [.lane, .travelRegion]
   | .turnLane => [.lane, .travelRegion]
+  | .rampLane => [.lane, .travelRegion]
   | _ => []
 /-- Whether the kind is abstract (its contract's **Abstract.** mark): the union of the kinds refining it. -/
 def isAbstract : StructureKind → Bool
   | .travelRegion => true
   | _ => false
 /-- Every structure kind, in ontology order. -/
-def all : List StructureKind := [.highway, .travelRegion, .roadway, .lane, .centreLine, .roadEdge, .shoulder, .sidewalk, .medianOrDivider, .oneWayRoadway, .intersection, .crosswalk, .stopLine, .drivewayOrAlleyEntrance, .alley, .crest, .railwayCrossing, .railwayTrack, .controlledAccess, .elevatedStructure, .bicycleLaneOrPath, .reservedLane, .centreTurnLane, .turnLane, .parkingSpace, .curbZone, .transitStop, .safetyZone, .pedestrianGradeSeparation, .fireHydrant, .fireStationEntrance, .roundabout, .obstruction, .impassableSection]
+def all : List StructureKind := [.highway, .travelRegion, .roadway, .lane, .centreLine, .roadEdge, .shoulder, .sidewalk, .medianOrDivider, .oneWayRoadway, .intersection, .crosswalk, .stopLine, .drivewayOrAlleyEntrance, .alley, .crest, .railwayCrossing, .railwayTrack, .controlledAccess, .elevatedStructure, .bicycleLaneOrPath, .reservedLane, .centreTurnLane, .turnLane, .rampLane, .parkingSpace, .curbZone, .transitStop, .safetyZone, .pedestrianGradeSeparation, .fireHydrant, .fireStationEntrance, .roundabout, .obstruction, .impassableSection]
 end StructureKind
 
 /-- `st.lane_marking` **type** — generated from ATOMS.md; do not edit. -/

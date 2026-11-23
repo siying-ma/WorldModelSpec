@@ -218,9 +218,10 @@ mutual
     /-- Road user `who` complies here with every rule of `scope` engaged for it: each rule's
         verdict here, with `who` its subject and its other binders any other road users of the
         scene, pairwise distinct, is compliant or not applicable. The scope is drawn from the run's
-        rules that are no surrogate and no permission. Never true where that is not known: unknown
-        where the scope holds no rule, where the run declares the scope incomplete, or where a rule
-        of the scope whose subject class `who` meets is left out because it uses `lawful` itself. -/
+        rules that are no surrogate and no permission, those that read `lawful` themselves
+        included: their verdicts are the least fixed point, so a verdict that depends on itself
+        stays unknown. Never true where that is not known: unknown where the scope holds no rule,
+        where the run declares the scope incomplete, or where such a verdict is unknown. -/
     | lawful (scope : RuleScope) (who : String)
     /-- The case `name` that rule `id` declares holds (its binders' classes, its applicability and
         the case's situation), its binders mapped as for `ruleApplies`: the specific situation a

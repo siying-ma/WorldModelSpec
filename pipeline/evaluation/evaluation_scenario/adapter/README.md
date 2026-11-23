@@ -343,15 +343,15 @@ lamps also need the modified generator.
 | `id`, `kind` | natural, enum, **required** | `kind` from StructureKind (§4.6) |
 | `boundary` | [[x, y], …] | polygon, world frame; needed for occupancy and every distance-to-region |
 | `position` | [x, y] | reference point of a point-like structure |
-| `lane` | {`direction` [x, y], `left`, `right` (neighbour lane ids in the same direction), `ordinal` (1 = leftmost), `count` (lanes in this direction), `leads_to` [lane ids], `enters_intersection` (the intersection region this carrier is an approach to; Entrance carriers, below), `marking_left`, `marking_right` ([type, colour]), `width` m} | on a lane, reserved lane, turn lane, centre turn lane or bicycle lane or path. `direction` and `enters_intersection` alone may also be written on a roadway, one-way roadway or shoulder a vehicle travels in (a road written without lane regions); a centre turn lane has no `direction`. `enters_intersection` is written only on an entrance carrier (Entrance carriers, below). A direction is local to its region (write a bend or a loop as segments); regions that overlap or cross may have different directions; a place no region carries a direction for has none — never infer one. `direction` may have any non-zero length: it is read normalised. A zero vector reads unknown, and the hand-written trace check rejects it |
+| `lane` | {`direction` [x, y], `left`, `right` (neighbour lane ids in the same direction), `ordinal` (1 = leftmost), `count` (lanes in this direction), `leads_to` [lane ids], `enters_intersection` (the intersection region this carrier is an approach to; Entrance carriers, below), `marking_left`, `marking_right` ([type, colour]), `width` m} | on a lane, reserved lane, turn lane, centre turn lane, ramp lane or bicycle lane or path. `direction` and `enters_intersection` alone may also be written on a roadway, one-way roadway or shoulder a vehicle travels in (a road written without lane regions); a centre turn lane has no `direction`. `enters_intersection` is written only on an entrance carrier (Entrance carriers, below). A direction is local to its region (write a bend or a loop as segments); regions that overlap or cross may have different directions; a place no region carries a direction for has none — never infer one. `direction` may have any non-zero length: it is read normalised. A zero vector reads unknown, and the hand-written trace check rejects it |
 | `unobserved_kinds` | [kind] | kinds the source cannot tell for this region; refinement-aware (Kind refinement, below) |
 | `ways` | [highway region ids] | the public ways (`highway` regions) this region lies on (`st.on_way`): a lane, roadway, shoulder, crosswalk, stop line or median its road's; a junction every highway whose road connects there |
-| `entrance_of` | [carrier ids] | on a `stop_line` or a `crosswalk` only: the entrance carriers (Entrance carriers, below) whose entrance into an intersection this line or crossing marks (`st.entrance_of`), exactly that entrance: the line or crossing a vehicle approaching through the carrier halts at or before, not a line near the carrier or on its way. One line may list several carriers (several lanes, or lanes and a segment or a bicycle lane beside them), and a carrier may have a stop line and a crosswalk. Write the complete list when the source observes it (`[]` when it observes that the line marks none): a carrier the list omits is then read as not marked by it. Omit the key when the source cannot tell; it is then read as unknown, never as "this carrier has no stop line". Each id is a structure in the same scene of kind `lane` or a kind refining it (reserved, turn or centre turn lane), or `roadway`, `one_way_roadway`, `shoulder` or `bicycle_lane_or_path`. The intersection is not written here: it is the carrier's own `enters_intersection`, and a rule reads both on the same carrier, so listing a roadway that carries no `enters_intersection` gives it no entrance (which intersection stays unknown) |
+| `entrance_of` | [carrier ids] | on a `stop_line` or a `crosswalk` only: the entrance carriers (Entrance carriers, below) whose entrance into an intersection this line or crossing marks (`st.entrance_of`), exactly that entrance: the line or crossing a vehicle approaching through the carrier halts at or before, not a line near the carrier or on its way. One line may list several carriers (several lanes, or lanes and a segment or a bicycle lane beside them), and a carrier may have a stop line and a crosswalk. Write the complete list when the source observes it (`[]` when it observes that the line marks none): a carrier the list omits is then read as not marked by it. Omit the key when the source cannot tell; it is then read as unknown, never as "this carrier has no stop line". Each id is a structure in the same scene of kind `lane` or a kind refining it (reserved, turn, centre turn or ramp lane), or `roadway`, `one_way_roadway`, `shoulder` or `bicycle_lane_or_path`. The intersection is not written here: it is the carrier's own `enters_intersection`, and a rule reads both on the same carrier, so listing a roadway that carries no `enters_intersection` gives it no entrance (which intersection stays unknown) |
 | others | `paved`, `opening`, `marked`, `sight_distance` (m), `reserved_class`, `turn_side`, `parking_angle`, `designation`, `angle_marking` and `axis` (Parking spaces, below), `curb_kind`, `curb_colour`, `obstruction_kind`, `entrance_kind` and `private` (Entrances, below), `railway_kind` (Railway tracks, below), `protected` | omit what CARLA lacks. `obstruction_kind` includes `sidewalk_elevator_or_chute` (a freight lift or chute opening in the sidewalk). `protected` is written on a `hose` obstruction only: `true` where a cover or bridge is laid over the hose, `false` where it lies bare; absent, unknown |
 
 **Entrance carriers.** `enters_intersection` (`st.lane_enters`) names the intersection a directed
 approach carrier runs into at its entrance end. A carrier is a lane or a kind refining it (reserved,
-turn or centre turn lane), or a `roadway`, `one_way_roadway`, `shoulder` or `bicycle_lane_or_path`
+turn, centre turn or ramp lane), or a `roadway`, `one_way_roadway`, `shoulder` or `bicycle_lane_or_path`
 the source records as a directed approach segment: the stretch one direction of travel uses to
 reach one junction, with its entrance end at that junction.
 - Writing `enters_intersection` on a roadway, one-way roadway, shoulder or bicycle lane or path
@@ -406,13 +406,42 @@ length, on, beside or across the highway, so that the distance from a body to th
 the track meets the roadway. `railway_kind` is `railroad` or `streetcar` (`st.railway_track`
 **kind**); absent, which it is is unknown. A track is written whether or not a rail vehicle is on it.
 
+**Ramp lanes.** A `ramp_lane` region (`st.ramp_lane`) is an entrance or exit lane: a lane by which
+vehicles enter a roadway's through lanes or leave them, either an acceleration or deceleration lane
+alongside the through lanes or a lane of a ramp. It refines `lane` (Kind refinement, below) and
+carries the `lane` key as any lane does.
+- The kind is written on any highway. It does not say that the lane lies on a controlled-access
+  highway: that is the `controlled_access` region's (`st.controlled_access`), which a rule reads
+  beside it. Do not label a lane `ramp_lane` because it lies on a controlled-access highway, nor
+  leave one out because it does not.
+- A lane designated only for turning at an intersection (a right- or left-turn pocket) is a `turn_lane`, not a
+  `ramp_lane`, even where it begins as a deceleration lane; a lane by which vehicles leave the through
+  lanes for a ramp or another roadway, or join them from one, is a `ramp_lane`.
+- A source that cannot tell entrance and exit lanes from other lanes leaves the kind unknown by the
+  refinement rule: it labels those lanes `lane` and lists `ramp_lane` in their `unobserved_kinds`,
+  or declares `st.ramp_lane` absent in the manifest. Those lanes are then lanes whose ramp-lane
+  membership is unknown; never write `ramp_lane` from a guess, and never write a lane known to be an
+  entrance or exit lane as a plain `lane` without that mark.
+- **The line between a ramp lane and its neighbour** (`st.lane_marking`). Write each lane's marking
+  of each side as the source records it for that lane, the ramp lane's as for any lane. A rule reads
+  the record of the lane and side it names and trusts it; the pipeline does not compare it with the
+  neighbour's record of the facing side. A side the source does not record is omitted (it reads
+  unknown); never fill it by copying the neighbour's record. Two lanes whose records of their shared
+  line disagree are a data-quality defect for the source to correct.
+- **Neighbours, ordinal and count, reported per delivery** (`st.lane_adjacency`). The pipeline sets
+  no rule on whether an entrance or exit lane is among a through lane's neighbours or counts in its
+  ordinal and count. Each delivery states, for each map it uses, whether the adapter's output
+  includes entrance, exit, on-ramp and off-ramp lanes in the neighbours, the ordinal and the count
+  of the through lanes beside them, since rules that read the leftmost or rightmost lane, or the
+  number of lanes, decide differently on the two.
+
 **Kind refinement.** Some kinds refine another (`StructureKind.parent?` in
 `library/TrafficSpec/Core/Vocab/Ontology/Structure.lean`):
 
 | Kind | Refines |
 |---|---|
 | `one_way_roadway` | `roadway` |
-| `reserved_lane`, `centre_turn_lane`, `turn_lane` | `lane` |
+| `reserved_lane`, `centre_turn_lane`, `turn_lane`, `ramp_lane` | `lane` |
 | `roadway`, `lane`, `shoulder`, `intersection`, `bicycle_lane_or_path` | `travel_region` (abstract) |
 
 - Label each region with its most specific kind. A region of a refining kind counts as its parent:
@@ -452,6 +481,15 @@ CARLA mapping:
   `waypoint_junction_id` of the next driving node). A lane inside a junction has none. Together
   with `governs` this is how a rule reads which intersection a signal controls: the device governs
   the lane, the lane enters the intersection.
+- **Ramp lanes (not verified on the CARLA version in use).** CARLA's map lane types include entry,
+  exit, on-ramp and off-ramp lanes (`carla.LaneType.Entry`, `Exit`, `OnRamp`, `OffRamp`), besides
+  `Driving`; a waypoint query returns `Driving` lanes only unless asked otherwise
+  (`Map.get_waypoint(..., lane_type=...)` defaults to `Driving`). Where the adapter writes a lane of
+  one of these types, it writes it as `ramp_lane`. This guide sets no rule on whether such a lane is
+  among a through lane's neighbours or in its ordinal and count (`st.lane_adjacency`): those are
+  written as the map gives them. Where the map draws an entrance or exit lane as an ordinary
+  `Driving` lane, the source cannot tell it: list `ramp_lane` in the `unobserved_kinds` of those
+  lanes, or declare `st.ramp_lane` absent, as the refinement rule above says.
 - **Intersections.** `carla.Junction.bounding_box` as a polygon. It is a superset of the junction,
   so the manifest says `estimate:junction_bounding_box`.
 - **Crosswalks.** `Map.get_crosswalks()`, one polygon per closed loop of points.
@@ -475,10 +513,11 @@ CARLA mapping:
 | `governs` | [region ids] | the travel regions whose traffic the device controls: the lanes (`controlsTrafficOf` edges, or the landmark's affected waypoints), a bicycle lane or path, or a roadway, one-way roadway or shoulder written without lane regions; or the intersection, where the source reports the device as controlling the junction itself (read as that and nothing more). Never a highway, a controlled-access region or a region no vehicle travels in. Write `[]` when the source observes that the device governs nothing; omit the key when the source cannot tell (read as unknown) |
 | `governs_sidewalk` | [region ids] | on a `regulatory_sign` whose `code` is `bicycles_prohibited` or `bicycle_ebike_escooter_prohibited` only: the `sidewalk` regions the sign governs, as the source records them (`dev.governs_sidewalk`). Write the complete list where the source records them (`[]` where it records that the sign governs none); omit the key where it does not record them, which reads unknown. Never derive it from the sign's position, a distance, or the lanes in `governs`. Admission refuses the trace when the key names a region that is not a `sidewalk` of the scene, or when it names any region on another device or another code (an absent `code` included) |
 | `governs_parking_space` | [region ids] | on a `regulatory_sign` whose `code` is `angle_parking` only: the `parking_space` regions the sign governs, as the source records them (`dev.governs_parking_space`); written and refused as `governs_sidewalk` is, with `parking_space` for `sidewalk` |
+| `governs_crossing` | [region ids] | on a `pedestrian_signal` or `traffic_signal` only: the crosswalk ids (`crosswalk` regions, `st.crosswalk`) whose pedestrian crossing this head directs, as the source records it (`dev.governs_crossing`); on a `traffic_signal` head only where the source's record states that its indications direct pedestrians on that crosswalk. Write `[]` only where the source records that the head directs no crosswalk; omit the key where the source does not know (the relation is then unknown). Never inferred from the head's position, facing, distance, `governs`, the absence of a pedestrian head, or marking. |
 | `legend_angle` | number (degrees) or `"none"` | on an `angle_parking` sign: the angle of parking its legend states, or `"none"` where the source confirms that the legend states no angle (`dev.regulatory_sign` **legend_angle**). Omit the key where the source does not read the legend's angle: that is unknown, never `"none"` |
 | `indications` | [indication] | what a signal shows now. CARLA `TrafficLightState`: Red → `circular_red`, Yellow → `circular_yellow`, Green → `circular_green`, Off → `dark`, Unknown → `unknown`. |
 | `speed_value`, `speed_kind` | m/s, `maximum`/`minimum`/`structure_maximum`/`zone` | speed-limit landmarks: the value converted from the landmark unit to m/s |
-| `inoperative`, `flashing`, `active`, `uncovered`, `ped_state`, `countdown`, `lane_control`, `zone_kind`, `is_end`, `rail_lights`, `gate`, `bell`, `human_role`, `human_indication` | | see `Decode.lean`; omit what CARLA lacks. `human_role` includes `fire_official`, the fire department official in command at a fire; never write another role for that person |
+| `inoperative`, `flashing`, `active`, `uncovered`, `ped_state`, `countdown`, `lane_control`, `zone_kind`, `is_end`, `rail_lights`, `gate`, `bell`, `human_role`, `human_indication` | | see `Decode.lean`; omit what CARLA lacks. A source that supplies `dev.pedestrian_signal` supplies `governs_crossing` too, and declares it in the manifest as its own capability (`dev.governs_crossing`). `human_role` includes `fire_official`, the fire department official in command at a fire; never write another role for that person |
 | `code` | SignCode | a `regulatory_sign`'s catalogue code (`dev.regulatory_sign`). Two codes need a reading of the legend: `lamps_on` for a sign directing vehicles' lamps to be lit, `parking_permitted` for a sign permitting parking (write its hours, duration or class in `conditions`); both need `governs` naming the regions the sign applies to. `bicycle_ebike_escooter_prohibited` is a sign prohibiting riding a bicycle, an electric bicycle or an electric scooter, exactly these three; `bicycles_prohibited` concerns bicycles alone, and neither is written for the other. Absent: the code is unknown, never read as a different code |
 | `conditions` | {windows, min_occupancy, …} | a sign's legend as read: `{}` for a sign known to state no restriction (the regulation holds at every time and for every road user); omitted only when the legend is not read, which leaves every condition on the sign unknown. Never omit it for a sign known to be unconditional. |
 | `on_track`, `red_flashing`, `amber_flashing`, `stop_arm` | | full split only (school-bus signal) |
@@ -571,7 +610,7 @@ authority. The ones CARLA needs:
 - **StructureKind**: `highway`, `roadway`, `lane`, `centre_line`, `road_edge`, `shoulder`,
   `sidewalk`, `median_or_divider`, `one_way_roadway`, `intersection`, `crosswalk`, `stop_line`,
   `driveway_or_alley_entrance`, `alley`, `crest`, `railway_crossing`, `railway_track`, `controlled_access`,
-  `elevated_structure`, `bicycle_lane_or_path`, `reserved_lane`, `centre_turn_lane`, `turn_lane`,
+  `elevated_structure`, `bicycle_lane_or_path`, `reserved_lane`, `centre_turn_lane`, `turn_lane`, `ramp_lane`,
   `parking_space`, `curb_zone`, `transit_stop`, `safety_zone`, `pedestrian_grade_separation`,
   `fire_hydrant`, `fire_station_entrance`, `roundabout`, `obstruction`, `impassable_section`; the decoder also spells the
   abstract `travel_region`, which a trace never writes (§4.5, Kind refinement)
@@ -683,7 +722,7 @@ signal that governs them controls that intersection.
   "facts": [ "<fact id>", ... ] }
 ```
 
-- **List every atom id.** There are 140 in the full ontology, read from
+- **List every atom id.** There are 142 in the full ontology, read from
   `library/splits/full/TrafficSpec/Core/Vocab/Ontology/Ids.lean`. An id the manifest omits counts
   as `absent`, and the monitor warns that the manifest is not complete.
 - `st.travel_region` is abstract: no source declares it, and its entry has no effect. Whether a

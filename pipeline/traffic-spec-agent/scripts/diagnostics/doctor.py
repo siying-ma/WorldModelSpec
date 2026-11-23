@@ -223,7 +223,8 @@ class Doctor:
         sys.path.insert(0, str(self.repo))
         runner = importlib.import_module("harness.agents.runner")
         flags = list(getattr(runner, "ISOLATION_FLAGS", []))
-        src = ("harness/agents/runner.py → ISOLATION_FLAGS, run_claude", "harness/phases/*.py → session.run(deny=…)")
+        src = ("harness/agents/runner.py → ISOLATION_FLAGS, run_claude, session_settings", "harness/agents/shell_guard.py → decide",
+               "harness/phases/*.py → session.run(deny=…)")
         need = {"--setting-sources", "--strict-mcp-config", "--disable-slash-commands"}
         missing = sorted(need - set(flags))
         if missing:
@@ -249,6 +250,23 @@ class Doctor:
                 if r.startswith("Bash(") and "*" in r]
         if wild:
             return Result("session isolation", FAIL, f"a shell rule carries a wildcard: {wild}", src)
+        # the shell runs only the allowed command's exact argument list: the guard is registered for
+        # every session with a shell, refuses every suffixed form and keeps an admitted call in the foreground
+        guard = importlib.import_module("harness.agents.shell_guard")
+        gate_cmd = "python -m harness gate --run_id r --node_id n"
+        hooks = runner.session_settings([f"Bash({gate_cmd})"], [], ["Read", "Bash"]).get("hooks", {}).get("PreToolUse", [])
+        if not any(h.get("matcher") == "Bash" and any(guard.hook_command([gate_cmd]) == x.get("command") for x in h.get("hooks", []))
+                   for h in hooks):
+            return Result("session isolation", FAIL, "a session with a shell is launched without the shell guard", src)
+        def refused(cmd: str, **extra) -> bool:
+            a = guard.decide({"tool_name": "Bash", "tool_input": {"command": cmd, **extra}}, [gate_cmd])
+            return bool(a) and a["hookSpecificOutput"]["permissionDecision"] == "deny"
+        suffixed = [gate_cmd + t for t in (" | head -0; true", " 2>&1", " >/dev/null 2>&1 && false", " || true", " &", "; ls",
+                                           " --help", " $(true)", " # x")] + ["cd . && " + gate_cmd, "ls", "grep -n x f"]
+        admitted = [c for c in suffixed if not refused(c)]
+        background = guard.decide({"tool_name": "Bash", "tool_input": {"command": gate_cmd, "timeout": 10, "run_in_background": True}}, [gate_cmd])
+        if admitted or refused(gate_cmd) or (background or {}).get("hookSpecificOutput", {}).get("updatedInput") != {"command": gate_cmd}:
+            return Result("session isolation", FAIL, f"the shell guard admits a suffixed command or refuses or backgrounds the exact one: {admitted}", src)
         if not any(r.startswith("Read(") and ".claude" in r for r in sess.deny_rules("code")):
             return Result("session isolation", FAIL, "the Claude configuration and memory directory is not denied to reading", src)
         # the rules admit what each session exists to write, and deny the run's records
@@ -266,7 +284,7 @@ class Doctor:
                 [str(p.relative_to(self.repo)) for a, d, p in must_refuse if permitted(a, d, "Write", p)]
         if wrong:
             return Result("session isolation", FAIL, f"the write rules admit or refuse the wrong paths: {wrong}", src)
-        return Result("session isolation", OK, f"{len(need)} isolation flags; allow-list permissions; plan and code sessions jailed to their task directory with one exact shell command; readers and judges have no tool; reviewers have only the harness's checks and submission", src)
+        return Result("session isolation", OK, f"{len(need)} isolation flags; allow-list permissions; plan and code sessions jailed to their task directory with one exact shell command, matched on its whole argument list; readers and judges have no tool; reviewers have only the harness's checks and submission", src)
 
     def prompts_are_law_free(self) -> Result:
         """The templates, and the text the harness generates into every prompt whatever the run's

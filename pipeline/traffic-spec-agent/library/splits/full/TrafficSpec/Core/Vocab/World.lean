@@ -213,6 +213,9 @@ structure Device where
   /-- The parking spaces an `angle_parking` sign governs, as recorded: complete where `some`; `none`
       where the source does not record them. -/
   governsParkingSpace : Option (List RegionId) := none
+  /-- The crosswalks whose pedestrian crossing a pedestrian or traffic signal head directs, as
+      recorded: complete where `some`; `none` where the source does not record them. -/
+  governsCrossing : Option (List RegionId) := none
   onTrack : Option TrackId := none                  -- a device carried by a road user (school bus)
   indications : Option (List SignalIndication) := none
   uncovered : Option Bool := none
@@ -353,6 +356,7 @@ def references (s : Scene) : List Reference :=
   ++ (s.devices.flatMap fun d => d.governs.map fun r => { place := s!"device {d.id} governs", kind := .region, id := r })
   ++ (s.devices.flatMap fun d => (d.governsSidewalk.getD []).map fun r => { place := s!"device {d.id} governs_sidewalk", kind := .region, id := r })
   ++ (s.devices.flatMap fun d => (d.governsParkingSpace.getD []).map fun r => { place := s!"device {d.id} governs_parking_space", kind := .region, id := r })
+  ++ (s.devices.flatMap fun d => (d.governsCrossing.getD []).map fun r => { place := s!"device {d.id} governs_crossing", kind := .region, id := r })
   ++ (s.devices.flatMap fun d => d.onTrack.toList.map fun t => { place := s!"device {d.id} on_track", kind := .track, id := t })
   ++ (s.structures.flatMap Structure.references)
   ++ (s.users.flatMap fun u => (u.sightAlongWay.getD []).map fun (w, _) =>

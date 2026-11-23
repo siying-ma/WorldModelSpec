@@ -18,8 +18,8 @@
                     "links": [[old, new]...]? } ] }
   Field names follow the structures of World.lean in snake_case; see the decoders below. A
   device's `governs` absent or null is not observed (`governsObserved` false, so whether it
-  governs a region is unknown); `[]` is observed and governs nothing; `governs_sidewalk` and
-  `governs_parking_space` are read the same way. A sign's `legend_angle` is a number or `"none"`
+  governs a region is unknown); `[]` is observed and governs nothing; `governs_sidewalk`,
+  `governs_parking_space` and `governs_crossing` are read the same way. A sign's `legend_angle` is a number or `"none"`
   (the legend states no angle); absent or null, it is not recorded. A structure's `entrance_of`
   is read the same way: absent or null, which carriers it marks is not observed (`entranceObserved`
   false); `[]` is observed and marks none. An intent record has exactly its four keys, and a
@@ -243,6 +243,7 @@ def device (path : String) (j : Json) : D Device := do
          governsObserved := (field? j "governs").isSome
          governsSidewalk := ← optList j path "governs_sidewalk" nat
          governsParkingSpace := ← optList j path "governs_parking_space" nat
+         governsCrossing := ← optList j path "governs_crossing" nat
          onTrack := ← opt j path "on_track" nat
          indications := ← optList j path "indications" (enum SignalIndication.ofString)
          uncovered := ← opt j path "uncovered" bool

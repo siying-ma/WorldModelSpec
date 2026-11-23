@@ -411,9 +411,16 @@ every change; its repair goals do not apply: a review repair has the goal below.
 ## Output
 
 `record.jsonl`: one line, the revised node record in the schema below (the harness attaches
-`node_id`, `law_refs` and `segmentation` from the planned record), or one line
-`{"withdraw": {"span": "<span id>", "kind": "atom" | "operator" | "plan" | "concept", "missing": "<what is
-lacking>", "nearest": ["<nearest id>: <the clause that excludes the span>"]}}`. Of the kinds: `atom` and
+`node_id`, `law_refs` and `segmentation` from the planned record), or one line of one of these shapes:
+
+```text
+{"withdraw": {"span": "<span id>", "kind": "atom" | "operator", "missing": "<what is lacking>", "distinction": "action" | "place" | "time_or_order" | "road_users" | "feasibility", "changes": "<how the missing distinction changes the verdict>", "nearest": [{"id": "<nearest id>", "why": "<why its contract or semantics cannot carry the span>"}]}}
+{"withdraw": {"span": "<span id>", "kind": "plan" | "concept", "missing": "<what must be replanned or which concept contract fails>"}}
+```
+
+With kind `atom` or `operator`, state `distinction`, `changes`, and a separate `why` for each nearest
+id as a gap does. Each reason must explain the driving distinction in its own words; a placeholder,
+the proposal repeated as `changes`, an id alone, or a repeated `why` is returned for repair. Of the kinds: `atom` and
 `operator` say the vocabulary lacks what the span needs — the harness files the gap and blocks the
 law for the operator; `plan` says the text needs another cut — the law goes back to the planner,
 with no gap; `concept` says a concept the node calls computes what its own contract excludes — write
@@ -429,7 +436,7 @@ that keeps a defect returns the law to the planner.
 During a law-level label repair, write instead:
 - `record.jsonl`: one line per record you revise, each whole and carrying its own id: a node record
   in the schema below with its `node_id` (the harness keeps its `law_refs` and `segmentation`), or a
-  concept record in the concept schema below; a withdrawal is the line above with the node's
+  concept record in the concept schema below; a withdrawal is a line of a shape above with the node's
   `node_id` beside `withdraw`. A record you leave as it is is not written; with nothing to revise,
   the file is left out.
 - `lean.diff`, where Label feedback lets you write Lean: one unified diff over the files shown,
@@ -448,7 +455,7 @@ subject{binder, class_elements},
 elements[{span, atoms, derived, justification, source_spans (only on an element whose words are borrowed: the `definition` reference spans they come from, each one's quote repeated in the justification)}], operationalizations[{span, standard, concepts,
 params, convention, surrogate}], assumptions[{span, id, meaning}], intentions[{span, id, meaning}],
 facts[{span, id, meaning, kind, subjects, true_when, false_when} (a reused id: span and id only)],
-compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability)} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
+compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability), reads (exception, condition, unless of a rule that declares cases: "case" | "rule")} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
 rule_sets[{span, op: "required_by" | "lawful", who, conduct (required_by), scope: "every" | "subject_class" | "as_class" | "purpose" | "as_class_purpose" (lawful), aggregate (subject_class, as_class, as_class_purpose), purpose (purpose, as_class_purpose), why}], cases[{span, name, kind: "requires" | "permits", conduct (requires), situation}], permission (a permission node only: true), purposes[{purpose, span, why}], residues[{span, why, scope}],
 narrowings[{span, why, kind ("reading", "observable_reading" with `category`: "intention" | "perception" | "status" | "purpose" | "agency", or "abstraction" with `abstraction`: an id of the ontology's catalogue of approved abstractions), gap (a rejected gap id of this law whose decision this reading follows, where the gap table shows one)}] (a `reading` on obligation or standard spans the record carries; an `observable_reading` also on a trigger, subject, condition or exception span; an `abstraction` on the span whose words it omits),
 exception_kinds[{span (each `exception` span), kind: "meets_duty" | "lifts_duty"}],
@@ -456,7 +463,7 @@ binders[{name, class_elements}], applicability, obligation, params,
 param_proposals[{name, unit, value, convention, source}],
 scenarios[{name: "forbid" | "permit" | "idle" | "blind" | "branch_<n>" | "occasion_<span>" | "occasion_<span>_outside" | "history_boundary", expected, narrative, masked (blind only, a list), boundary (history_boundary only)}],
 occasion{act (a concept id, or a list of them for alternative acts), boundary: "window" | "event" (absent: "window"), window (boundary "window"), onset{words, atoms, derived, justification} (boundary "event"), recognition (boundary "event"), gap (boundary "event", only where the formula language cannot write it: the span of an `operator` gap), under_way{words, atoms, derived, justification}, spans{"<span id>": "at_recognition" | "some_moment" | "throughout"}} (rule 4e only),
-literals[{span, text, value, unit}], gaps[{span, kind: "atom" | "operator", proposal, nearest}],
+literals[{span, text, value, unit}], gaps[{span, kind: "atom" | "operator", proposal, distinction: "action" | "place" | "time_or_order" | "road_users" | "feasibility", changes, nearest[{id, why}]}],
 gap_resolutions[{gap, span, basis}]
 ```
 

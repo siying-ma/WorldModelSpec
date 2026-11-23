@@ -190,31 +190,103 @@ def _limit(memory_gb: float):
     return set_limit
 
 
-def incomplete_sets(ledger: dict[str, dict], accepted: dict[str, dict]) -> list[str]:
+def could_join(entry: dict, versions: list | None) -> bool:
+    """Whether a node outside the library could add a rule to the set a rule-set operator `entry`
+    (`op`, `conduct`, `scope`, `aggregate`, `purpose`) reads, judged on every recorded version of the
+    node (`versions`): it could when any version could, and when no version is known. A version is
+    judged on what the gate holds the rule written from it to, against the rules Core's set holds:
+    a permission or a surrogate is in no set; a `required_by` holds the rules declaring a case
+    requiring its conduct; a `lawful` holds every rule (`every`), the rules declaring its purpose
+    (`purpose`), the rules whose subject class names its aggregate (`subject_class`, `as_class`),
+    which a rule reads only where its record claims `ru.aggregate=<aggregate>`, or both
+    (`as_class_purpose`). A version that is not a node record, or whose field is not of the record's
+    shape, could."""
+    from ..model.blueprint import Node
+    for v in versions or [None]:
+        if not isinstance(v, dict) or not isinstance(v.get("binders"), list) \
+                or any(not isinstance(v.get(k, []), list) for k in ("cases", "purposes", "operationalizations")):
+            return True
+        if v.get("permission") is True or any(isinstance(o, dict) and o.get("surrogate") is True for o in v.get("operationalizations", [])):
+            continue
+        if entry.get("op") == "required_by":
+            if any(isinstance(c, dict) and c.get("kind") == "requires" and c.get("conduct") == entry.get("conduct") for c in v.get("cases", [])):
+                return True
+            continue
+        scope = entry.get("scope", "every")
+        purposed = scope not in ("purpose", "as_class_purpose") or \
+            any(isinstance(p, dict) and p.get("purpose") == entry.get("purpose") for p in v.get("purposes", []))
+        classed = scope not in ("subject_class", "as_class", "as_class_purpose") or \
+            f"ru.aggregate={entry.get('aggregate')}" in Node(v).claimed_atoms()
+        if purposed and classed:
+            return True
+    return False
+
+
+def incomplete_sets(ledger: dict[str, dict], accepted: dict[str, dict], versions: dict[str, list[dict]] | None = None) -> list[str]:
     """The rule-set ids (`#requiredBy:<conduct>`, `#lawful:…`) an accepted record reads whose set may
-    lack a rule: some law of the run has a node that is not accepted, or no node at all, and nothing
-    accepted says what that law's rules would be. The monitor then never counts such a set as
-    deciding: a `requiredBy` there is never false and a `lawful` never true, unknown instead. An
+    lack a rule: some law of the run has no node, or has a node that is not accepted or is fenced and
+    that could add a rule to the set (`could_join`, on that node's recorded versions in `versions`;
+    a node with none listed, or every node when `versions` is None, could). A set no such node could
+    add to is complete, whatever else the run left open. The monitor never counts an incomplete set
+    as deciding: a `requiredBy` there is never false and a `lawful` never true, unknown instead. An
     operator with no composition id (`rule_set_id`) raises `ValueError`, never a set left out."""
     from ..checks.gate import rule_set_id
-    read = set()
+    read: dict[str, dict] = {}
     for ident, rec in accepted.items():
         for x in [] if rec.get("fenced") else [x for x in rec.get("rule_sets", []) or [] if isinstance(x, dict)]:
             try:
-                read.add(rule_set_id(x))
+                read.setdefault(rule_set_id(x), x)
             except ValueError as e:
                 raise ValueError(f"accepted record `{ident}`: {e}") from None
-    read = sorted(read)
-    missing = any(not e.get("nodes") or any(n not in accepted or accepted[n].get("fenced") for n in e.get("nodes") or [])
-                  for e in ledger.values())
-    return read if missing else []
+    out: set[str] = set()
+    for e in ledger.values():
+        if not e.get("nodes"):
+            return sorted(read)
+        for n in e["nodes"]:
+            if n not in accepted or accepted[n].get("fenced"):
+                vs = None if versions is None else versions.get(n)
+                out |= {i for i, x in read.items() if i not in out and could_join(x, vs)}
+    return sorted(out)
 
 
-def run_incomplete(run) -> list[str]:
-    """`incomplete_sets` of a run: its ledger (`state.json`) and its accepted records."""
-    f = Path(run.dir) / "state.json"
-    ledger = {e["law"]: e for e in (json.loads(f.read_text(encoding="utf-8")).get("ledger") or [])} if f.exists() else {}
-    return incomplete_sets(ledger, run.all_nodes())
+def node_versions(run, ids) -> dict[str, list[dict]] | None:
+    """Every version the run records of each node in `ids`: its held record, its accepted record
+    (a fenced one), the record each coding task coded, and its record in each validated plan. None
+    when a file that may hold one cannot be read, so that no version is taken to be missing."""
+    want = set(ids)
+    out: dict[str, list[dict]] = {i: [] for i in want}
+
+    def add(rec) -> None:
+        if isinstance(rec, dict) and rec.get("node_id") in want:
+            out[rec["node_id"]].append(rec)
+    for rec in list(getattr(run, "deferred_nodes", None) or []) + [r for i, r in run.all_nodes().items() if i in want]:
+        add(rec)
+    try:
+        for it in sorted(Path(run.dir).glob("iter-*")):
+            for i in sorted(want):
+                if (it / "code" / i / "node.json").exists():
+                    add(json.loads((it / "code" / i / "node.json").read_text(encoding="utf-8")))
+            if (it / "plan" / "blueprint.jsonl").exists():
+                for line in (it / "plan" / "blueprint.jsonl").read_text(encoding="utf-8").splitlines():
+                    if line.strip():
+                        add(json.loads(line))
+    except (OSError, ValueError):
+        return None
+    return out
+
+
+def run_incomplete(run, live=None) -> list[str]:
+    """`incomplete_sets` of a run: its ledger (the loop's `live` ledger, else `state.json`), its accepted
+    records, and the recorded versions of every node of its ledger that is not accepted or is fenced
+    (`node_versions`)."""
+    if live is not None:
+        ledger = {law: {"nodes": list(e.nodes)} for law, e in live.entries.items()}
+    else:
+        f = Path(run.dir) / "state.json"
+        ledger = {e["law"]: e for e in (json.loads(f.read_text(encoding="utf-8")).get("ledger") or [])} if f.exists() else {}
+    accepted = run.all_nodes()
+    open_ = [n for e in ledger.values() for n in e.get("nodes") or [] if n not in accepted or accepted[n].get("fenced")]
+    return incomplete_sets(ledger, accepted, node_versions(run, open_))
 
 
 def run_rule(monitor: Path, files: dict[str, Path], rule: str, reading: Path,

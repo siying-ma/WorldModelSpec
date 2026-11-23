@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..agents import render, session
-from ..checks import gate
+from ..checks import gate, validate_a
 from ..lean import surface
 from ..model import acquisition, blueprint, corpus, definitions as definitions_mod, nodeid, ontology
 from ..model.blueprint import ConceptRecord, Node, normalize_concept
@@ -95,11 +95,15 @@ def request_errors(reqs) -> list[str]:
     return out
 
 
-def read_output(d: Path, nodes: dict[str, dict]) -> Output:
+def read_output(d: Path, nodes: dict[str, dict], onto=None, concept_ids: set[str] | frozenset = frozenset()) -> Output:
     """The one reader of a label repair's output. A node record keeps the `law_refs` and the
     segmentation of the run's record of its id (`nodes`, the candidate's); a node id the run does not
-    hold is a new cut, the planner's (a withdrawal of kind `plan`)."""
+    hold is a new cut, the planner's (a withdrawal of kind `plan`). With `onto`, a withdrawal that
+    files a gap (kind `atom` or `operator`) is held to the gap's reasons
+    (`validate_a.withdraw_reason_defects`, the nearest ids among the ontology's, `concept_ids` and the
+    formula language's), each defect an error of the output."""
     out = Output()
+    constructors = validate_a.formula_constructors() if onto is not None else set()
     f = d / "record.jsonl"
     for i, line in enumerate([l for l in f.read_text(encoding="utf-8").splitlines() if l.strip()] if f.exists() else [], 1):
         try:
@@ -112,7 +116,10 @@ def read_output(d: Path, nodes: dict[str, dict]) -> Output:
             if r.get("node_id") not in nodes:
                 out.errors.append(f"line {i}: a withdrawal names the `node_id` of a node of the run ({r.get('node_id')!r} is none)"); continue
             w = r["withdraw"]
-            out.withdrawals.append({"node_id": r["node_id"], "withdraw": dict(w) if isinstance(w, dict) else {"missing": str(w)}})
+            wd = dict(w) if isinstance(w, dict) else {"missing": str(w)}
+            if onto is not None:
+                out.errors += [f"line {i}: {e}" for e in validate_a.withdraw_reason_defects(r["node_id"], wd, onto, set(concept_ids), constructors)]
+            out.withdrawals.append({"node_id": r["node_id"], "withdraw": wd})
         elif isinstance(r.get("concept_id"), str):
             out.records.append(ConceptRecord({**normalize_concept(r)}))
         elif isinstance(r.get("node_id"), str):
@@ -415,7 +422,7 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
                         label="session" + attempt, allow=allow(d, txn), deny=session.deny_rules("plan", run.opts.run_id),
                         tools=session.REPAIR_TOOLS, env=session.harness_env(),
                         relaunch=lambda: [(d / n).unlink(missing_ok=True) for n in OUTPUT_FILES])
-        out = read_output(d, txn.view.all_nodes())
+        out = read_output(d, txn.view.all_nodes(), onto, set(txn.view.all_concepts()))
         (d / "validation.txt").write_text("\n".join(out.errors) or "accept", encoding="utf-8")
         if not out.errors or attempt:
             return d, out
@@ -994,8 +1001,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     for w in gaps:
         n = Node(txn.view.all_nodes().get(w["node_id"]) or {"node_id": w["node_id"], "law_refs": [law.id]})
         span = w["withdraw"].get("span")
-        gid, _decided = _file_gap(gap_ledger, {"span": span, "kind": w["withdraw"].get("kind"), "proposal": w["withdraw"].get("missing", ""),
-                                               "nearest": w["withdraw"].get("nearest", []), "span_text": n.spans().get(span, {}).get("text", ""),
+        gid, _decided = _file_gap(gap_ledger, {**validate_a.withdrawal_gap(w["withdraw"]), "span_text": n.spans().get(span, {}).get("text", ""),
                                                "law_refs": [law.id], "node_id": n.id}, run.opts.run_id, run.iteration, gaps_filed)
         ledger.block(law.id, [gid], [f"label repair withdrew span {span}: {w['withdraw'].get('missing', '')}"])
     return "dependency_report" if result == "pending" else result

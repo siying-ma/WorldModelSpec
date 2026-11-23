@@ -43,8 +43,8 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
   formal sorts (a road user, a literal spelling, a count), where a literal formal may appear, and how
   a call fills the formals. A concept you plan is written in it.
 - **Library summary** — published and currently planned nodes: id, law refs, binders, atoms claimed,
-  build availability and law state. A published node need not belong to a formally accepted law. The
-  build column states whether it is available for building now; a row marked “not composable” is not
+  the cases each declares, build availability and law state. A published node need not belong to a
+  formally accepted law. The build column states whether it is available for building now; a row marked “not composable” is not
   a usable build dependency and does not permit inlining that law’s content.
 - **Concept catalogue** — accepted concepts: id, contract, formals, parameters, the atoms each
   reads, how many nodes use it. A node calls a catalogued concept by its id; a notion no entry
@@ -492,6 +492,16 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
      compliance with law" beside a prohibition of that conduct). It holds where a case of some rule
      of the library requiring that conduct of `who` holds there, and is false where none does: a
      rule that is not engaged excuses nothing.
+   - Where an exception depends on complying with an explicitly identified source of instructions,
+     read the instruction from the atoms that record that source, its applicable association with
+     `who`, and the rules that give the instruction its effect. The source's presence alone does not
+     establish an instruction to halt. A generic exception based on compliance with other rules uses
+     `required_by` where it names neither a particular rule nor an instruction source; an exception
+     naming a particular rule follows rule 5. Where the words join these alternatives by “or”, read
+     their disjunction, retaining each alternative's conditions. Whether an instruction requires
+     `who` to halt, and where, follows its observed content and the applicable rules; missing
+     content or association leaves that alternative unknown. A shared concept may carry this reading
+     but is not presupposed.
    - `op: lawful`, with a `scope` and `who`: words that require, or presuppose, that a road user
      complies with the rules that bind it ("lawfully" naming no rule; the rules "applicable to" a
      class of road users). `scope: every` is every rule; `subject_class` with an `aggregate` id the
@@ -514,6 +524,13 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    case holds only where the node applies. `kind: requires`, on the obligation span, with a
    `conduct` of Core's `Conduct`: where the duty requires its subject to show that conduct at the
    observation (to be at rest, to remain at rest), read by another node's `required_by`.
+   A node declares a `requires` case for a conduct of Core's `Conduct` wherever its applicable duty
+   requires its subject to show that conduct at the observation: in the same external situation,
+   failure to show it would violate that duty. The case holds whether or not the subject actually
+   shows the conduct, and only while that requirement is in force. Requiring something else as well
+   does not remove the case; merely permitting or forbidding the conduct creates no `requires` case
+   for it. The node makes this declaration whether or not another node that may read it is known:
+   `required_by` ranges over every such case of the library.
    `kind: permits`, on a permission, exception or condition span: a situation in which the node
    permits an act. A node that reads a rule-set operator declares no `requires` case. The gate runs
    control checks of every case against the node's own verdicts on its witnesses (they are checks,
@@ -535,7 +552,9 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    node `as: exception` (or `unless`) naming in `case` the case of it that provides otherwise,
    never its whole applicability: a node that merely applies provides nothing otherwise. The
    composition stays a dependency on that node. A case the target does not declare is returned to
-   the target's plan; it is never read as absent.
+   the target's plan; it is never read as absent. An `exception`, `condition` or `unless`
+   composition of a rule that declares cases states in `reads` what its words cite: `case`, naming
+   that case in `case`, or `rule`, where they cite the rule as a whole.
    **Permissions.** A line that only permits ("may …") with no duty is a permission node
    (`permission: true`): its "may" span has role `permission`, it has no obligation span, and it
    declares the `permits` cases other nodes cite. It is never violated and never a prohibition of
@@ -633,14 +652,14 @@ node_id, law_refs, subject{binder, class_elements}, segmentation[{id, text, role
 elements[{span, atoms, derived, justification, source_spans (only on an element whose words are borrowed: the `definition` reference spans they come from, each one's quote repeated in the justification)}], operationalizations[{span, standard, concepts,
 params, convention, surrogate}], assumptions[{span, id, meaning}], intentions[{span, id, meaning}],
 facts[{span, id, meaning, kind: "duty" | "permit" | "assignment" | "membership" | "consent" | "emergency" | "map_record", subjects: "user" | "user_pair" | "user_region" | "region", true_when, false_when} (a reused id: span and id only)],
-compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability)} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
+compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability), reads (exception, condition, unless of a rule that declares cases: "case" | "rule")} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
 rule_sets[{span, op: "required_by" | "lawful", who, conduct (required_by), scope: "every" | "subject_class" | "as_class" | "purpose" | "as_class_purpose" (lawful), aggregate (subject_class, as_class, as_class_purpose), purpose (purpose, as_class_purpose), why}], cases[{span, name, kind: "requires" | "permits", conduct (requires), situation}], permission (a permission node only: true), purposes[{purpose, span, why}], residues[{span, why, scope ("none" only, and only on a trigger/subject/condition/exception span that imposes no observable condition)}],
 exception_kinds[{span (each `exception` span), kind: "meets_duty" | "lifts_duty"}],
 binders[{name, class_elements}], applicability, obligation, params, narrowings[{span, why, kind ("reading", the default, "observable_reading" with `category`: "intention" | "perception" | "status" | "purpose" | "agency", or "abstraction" with `abstraction`: an id of the ontology's catalogue of approved abstractions), gap (a rejected gap id of this law whose decision this reading follows, where the gap table shows one)}],
 scenarios[{name: "forbid" | "permit" | "idle" | "blind" | "branch_<n>" | "occasion_<span>" | "occasion_<span>_outside" | "history_boundary", expected: "violated" | "compliant" | "not_applicable" | "unknown", narrative, masked: ["<atom id>", …] (blind only, a list), boundary (history_boundary only: the approach its trace lacks)}],
 occasion{act (a concept id, or a list of them for alternative acts), boundary: "window" | "event" (absent: "window"), window (boundary "window"), onset{words, atoms, derived, justification} (boundary "event"), recognition (boundary "event"), gap (boundary "event", only where the formula language cannot write it: the span of an `operator` gap), under_way{words, atoms, derived, justification}, spans{"<span id>": "at_recognition" | "some_moment" | "throughout"}} (rule 4b only),
 literals[{span, text, value, unit}], param_proposals[{name, unit, value, convention, source}],
-gaps[{span, kind: "atom" | "operator", proposal, nearest}],
+gaps[{span, kind: "atom" | "operator", proposal, distinction: "action" | "place" | "time_or_order" | "road_users" | "feasibility", changes, nearest[{id, why}]}],
 gap_resolutions[{gap, span, basis}]
 ```
 
@@ -659,9 +678,12 @@ it. Such a record names, in `gap_resolutions`, each such gap: its id, the span t
 words, and the basis of the new representation (the atom or revision that retired it, or the
 reading the rejection allows). A record that leaves out the gap of an earlier record on the same
 words of the law, without naming a gap the operator has decided, is returned.
-A gap's proposal names the distinction of the driving task the missing atom or operator would
-decide: the action the law requires or forbids, where it is required, its time or order, the
-road users it concerns, or whether a plan can be carried out. That a word has no atom of its own is
+A gap states in `distinction` the distinction of the driving task the missing atom or operator
+would decide: the action the law requires or forbids (`action`), where it is required (`place`),
+its time or order (`time_or_order`), the road users it concerns (`road_users`), or whether a plan
+can be carried out (`feasibility`); in `changes`, how the verdict changes with it; and, for
+each id in `nearest`, in `why`, why that id cannot carry the span. A gap missing one of these is
+returned to you. That a word has no atom of its own is
 never, by itself, a reason for a gap; a word a convention of the ontology's section on what is not
 an atom reads is no gap.
 

@@ -115,10 +115,18 @@ def concept_catalogue(run: Run) -> str:
     return text + f"\nConcept families (the fixed grammar `drv.<family>.<name>`): {', '.join(nodeid.CONCEPT_FAMILIES)}.\n"
 
 
+def cases_cell(rec: dict) -> str:
+    """The cases a node record declares, for a table cell: each one's name, kind and situation
+    (whitespace normalised, `|` escaped), or `none`."""
+    out = [f"`{c.get('name')}` ({c.get('kind')}): {' '.join(str(c.get('situation', '')).split())}"
+           for c in rec.get("cases") or [] if isinstance(c, dict)]
+    return "; ".join(out).replace("\\", "\\\\").replace("|", "\\|") if out else "none"
+
+
 def library_summary(run: Run, pending: list[dict] | None = None) -> str:
     """The published nodes with two states apart: whether a node may be composed now (`build`, the
     run's availability rule `Run.provider_code`, never its law's formal acceptance) and its law's
-    ledger state (`law`)."""
+    ledger state (`law`); every node, published or planned, with the cases it declares."""
     from ..store.state import Availability, USABLE
     from ..store.ledger import Entry, _load
     entries = run.law_entries if run.law_entries is not None else _load(run.ledger_file, Entry, "law")
@@ -129,14 +137,15 @@ def library_summary(run: Run, pending: list[dict] | None = None) -> str:
         code = av.code(n["node_id"], None)
         build = "composable (build)" if code == USABLE else f"not composable: {code}"
         law = (entries.get(Node(n).law).state if entries.get(Node(n).law) else "inherited")
-        rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n['binders'])} | {', '.join(atoms)} | {build} | {law} |")
+        rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n['binders'])} | {', '.join(atoms)} | "
+                    f"{cases_cell(n)} | {build} | {law} |")
     for n in pending or []:
         atoms = sorted(Node(n).claimed_atoms())
         rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n.get('binders', []))} | {', '.join(atoms)} | "
-                    "not composable: planned this iteration, not yet published | planned |")
+                    f"{cases_cell(n)} | not composable: planned this iteration, not yet published | planned |")
     if not rows:
         return "(the library carries no accepted node yet)\n"
-    return "\n".join(["| node | law | binders | atoms claimed | build | law state |", "|---|---|---|---|---|---|"] + rows) + "\n"
+    return "\n".join(["| node | law | binders | atoms claimed | cases declared | build | law state |", "|---|---|---|---|---|---|---|"] + rows) + "\n"
 
 
 def pending_concepts_table(pending: list[dict] | None) -> str:
@@ -675,9 +684,10 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
     with their states and what the records compose), the verdict, the coder's result note and final
     files, the ontology, the catalogue and the reading, and writes a revised record (segmentation unchanged) or a
     withdrawal to `record.jsonl` in its own directory. The record is validated in the plan's
-    context (the law's accepted and held siblings) with one re-ask; `validation.txt` records the
-    outcome, and a re-ask keeps the first attempt's record, verdict and the re-ask's prompt beside
-    it (`_reask`). Returns the directory."""
+    context (the law's accepted and held siblings) with one re-ask, and a withdrawal that files a gap
+    (kind `atom` or `operator`) is held to the gap's reasons (`validate_a.withdraw_reason_defects`)
+    with one re-ask; `validation.txt` records the outcome, and a re-ask keeps the first attempt's
+    record, verdict and the re-ask's prompt beside it (`_reask`). Returns the directory."""
     from ..checks import validate_a
     from ..model.blueprint import Node
     d = run.iter / "repair" / node.id
@@ -717,8 +727,11 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
         "anchors": ontology.anchors_text(onto), "aggregate_atom": ontology.AGGREGATE})
     prompt += (f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `record.jsonl` there with the Write tool: one JSON "
                "object, the revised node record (the harness attaches `node_id`, `law_refs` and `segmentation` itself), or a withdrawal "
-               "`{\"withdraw\": {\"span\": \"<span id>\", \"kind\": \"atom\" | \"operator\" | \"plan\" | \"concept\", \"missing\": \"<what is lacking>\", "
-               "\"nearest\": [\"<nearest id>: <the clause that excludes the span>\"]}}` (with `concept`, also `dependency_defect.json` as the "
+               "`{\"withdraw\": {\"span\": \"<span id>\", \"kind\": \"atom\" | \"operator\", \"missing\": \"<what is lacking>\", "
+               "\"distinction\": \"action\" | \"place\" | \"time_or_order\" | \"road_users\" | \"feasibility\", \"changes\": \"<how the missing "
+               "distinction changes the verdict>\", \"nearest\": [{\"id\": \"<nearest id>\", \"why\": \"<why its contract or semantics cannot "
+               "carry the span>\"}]}}` or `{\"withdraw\": {\"span\": \"<span id>\", \"kind\": \"plan\" | \"concept\", \"missing\": \"<what must be "
+               "replanned or which concept contract fails>\"}}` (with `concept`, also `dependency_defect.json` as the "
                "Output says). Everything you may know is in this prompt: you read no "
                "file and the shell runs nothing.\n")
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
@@ -738,6 +751,14 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
             if bad:                                       # a report in the wrong form is returned once, before anything is run
                 ask = _reask(d, prompt + "\n\n## Defects of your report\n\nWrite `dependency_defect.json` again without these defects:\n" + "".join(f"- {e}\n" for e in bad))
                 continue
+        if rep.kind == "withdrawn" and (rep.withdrawal or {}).get("kind") in blueprint.GAP_KINDS:
+            # a withdrawal that files a gap states the gap's reasons, held to the gap's own check
+            errs = validate_a.withdraw_reason_defects(node.id, rep.withdrawal, onto, set(run.all_concepts()), validate_a.formula_constructors())
+            (d / "validation.txt").write_text("\n".join(errs) or "accept", encoding="utf-8")
+            if not errs or attempt:
+                return d
+            ask = _reask(d, prompt + "\n\n## Defects of your previous record\n\nThe validator returned it. Write `record.jsonl` again without these defects:\n" + "".join(f"- {e}\n" for e in errs))
+            continue
         if rep.kind in ("withdrawn", "missing"):
             return d
         if rep.kind == "malformed":
@@ -774,8 +795,9 @@ class Repair:
     """What a repair session's `record.jsonl` says: `revised` (its record in `records`), `withdrawn`
     (its `withdrawal`, `{span, kind, missing, nearest, ...}` or `{missing}`, and for a concept split the
     replacement records in `records`), `missing` (no record written) or `malformed` (the parser's
-    `message`). `validation` is the validator's verdict on a revised record: None before it ran, []
-    when it accepted, else the defects (a record that stayed malformed after the re-ask is one)."""
+    `message`). `validation` is the validator's verdict on a revised record, or on a withdrawal that
+    files a gap: None before it ran, [] when it accepted, else the defects (a record that stayed
+    malformed after the re-ask is one)."""
     kind: str
     records: list = field(default_factory=list)
     withdrawal: dict | None = None

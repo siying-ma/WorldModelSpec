@@ -27,11 +27,24 @@ FAKE = {d["id"]: d for d in (WAGON, CART, BARROW)}
 TABLE = {"laws": {"TST-900B-100": [{"term": "wagon", "status": "resolved", "definition": WAGON["id"], "step": "general_chapter",
                                     "chain": [WAGON["id"]], "candidates": [WAGON["id"]]}]}}
 AID = "DEF-TST-900A-010::wagon"
-#: The cart's definition uses "motor vehicle", resolved to the motor vehicle's definition; a second use is withheld.
-WITH_USES = {**FAKE, MOTOR["id"]: MOTOR}
-TABLE_USES = {**TABLE, "uses": {CART["id"]: [
-    {"from": CART["id"], "term": "motor vehicle", "status": "resolved", "definition": MOTOR["id"], "chain": [MOTOR["id"]]},
-    {"from": CART["id"], "term": "barrow", "status": "withheld", "definition": BARROW["id"], "chain": [BARROW["id"]]}]}}
+SCOOTER = {"id": "DEF-TST-900A-040", "title": "", "source": "TST 900A.040",
+           "text": "“Scooter” means a device with a handlebar that is not a motor vehicle."}
+#: The cart's definition uses "motor vehicle", resolved to the motor vehicle's definition; its use of
+#: "barrow" is withheld. The motor vehicle's definition uses "scooter", whose definition uses "motor
+#: vehicle" again (a cycle) and "barrow", which is posted above but resolved for neither of them.
+WITH_USES = {**FAKE, MOTOR["id"]: MOTOR, SCOOTER["id"]: SCOOTER}
+TABLE_USES = {**TABLE, "uses": {
+    CART["id"]: [
+        {"from": CART["id"], "term": "motor vehicle", "status": "resolved", "step": "own_chapter", "definition": MOTOR["id"],
+         "chain": [MOTOR["id"]]},
+        {"from": CART["id"], "term": "barrow", "status": "withheld", "step": "own_chapter", "definition": BARROW["id"],
+         "chain": [BARROW["id"]]}],
+    MOTOR["id"]: [
+        {"from": MOTOR["id"], "term": "scooter", "status": "resolved", "step": "own_chapter", "definition": SCOOTER["id"],
+         "chain": [SCOOTER["id"]]}],
+    SCOOTER["id"]: [
+        {"from": SCOOTER["id"], "term": "motor vehicle", "status": "resolved", "step": "own_chapter", "definition": MOTOR["id"],
+         "chain": [MOTOR["id"]]}]}}
 
 
 class StubOntology:
@@ -92,19 +105,27 @@ class CitedDefinitions(unittest.TestCase):
 
 
 class MeaningsOfCitedWords(unittest.TestCase):
-    """The defined words a cited definition uses: their meanings join the evidence one level deep,
-    each named with the word and the cited definition it explains, and the associations enter the digest."""
+    """The defined words a cited definition uses: their meanings join the evidence, followed through the
+    meanings reached, each named with the word and the definition it explains; a withheld use stays
+    withheld, and the associations enter the digest."""
 
     def setUp(self):
         p = mock.patch.object(checks, "road_user_classes", return_value=list(StubOntology.contracts))
         p.start()
         self.addCleanup(p.stop)
 
-    def test_a_cited_definition_brings_the_meaning_of_its_word_and_no_withheld_one(self):
-        self.assertEqual(aggregate.cited_uses(TABLE_USES, StubOntology(), WITH_USES),
-                         [{"from": CART["id"], "term": "motor vehicle", "chain": [MOTOR["id"]], "classes": ["ru.cart"]}])
+    def test_the_meanings_are_followed_through_the_meanings_reached_and_a_cycle_stops(self):
+        uses = aggregate.cited_uses(TABLE_USES, StubOntology(), WITH_USES)
+        self.assertEqual([(u["from"], u["term"], u["status"], u["chain"], u["via"]) for u in uses], [
+            (CART["id"], "motor vehicle", "resolved", [MOTOR["id"]], [CART["id"]]),
+            (CART["id"], "barrow", "withheld", [BARROW["id"]], [CART["id"]]),
+            (MOTOR["id"], "scooter", "resolved", [SCOOTER["id"]], [CART["id"], MOTOR["id"]]),
+            (SCOOTER["id"], "motor vehicle", "resolved", [MOTOR["id"]], [CART["id"], MOTOR["id"], SCOOTER["id"]])])
+        self.assertTrue(all(u["classes"] == ["ru.cart"] and u["step"] == "own_chapter" for u in uses))
+
+    def test_a_withheld_use_is_not_followed_and_brings_no_text(self):
         sources = aggregate._sources(TABLE_USES, WITH_USES, WAGON["id"], StubOntology())
-        self.assertEqual(list(sources), [WAGON["id"], CART["id"], MOTOR["id"]])
+        self.assertEqual(list(sources), [WAGON["id"], CART["id"], MOTOR["id"], SCOOTER["id"]])
 
     def test_without_a_cited_definition_its_words_bring_nothing(self):
         bare = {"ru.barrow": StubOntology.contracts["ru.barrow"]}
@@ -113,21 +134,27 @@ class MeaningsOfCitedWords(unittest.TestCase):
 
     def test_both_sessions_are_told_which_word_each_meaning_explains(self):
         block = aggregate._defs_block({(WAGON["id"], "wagon"): ["TST-900B-100"]}, TABLE_USES, WITH_USES, StubOntology())
-        self.assertIn(f"- `{MOTOR['id']}`, the meaning of \"motor vehicle\" in `{CART['id']}` (cited by `ru.cart`): "
-                      f"{MOTOR['text']}", block)
+        self.assertIn(f"- `{MOTOR['id']}`, the meaning of \"motor vehicle\" in `{CART['id']}` (cited by `ru.cart`); "
+                      f"of \"motor vehicle\" in `{SCOOTER['id']}` (itself the meaning of a word listed here): {MOTOR['text']}", block)
+        self.assertIn(f"- `{SCOOTER['id']}`, the meaning of \"scooter\" in `{MOTOR['id']}` (itself the meaning of a word listed here): "
+                      f"{SCOOTER['text']}", block)
+        self.assertIn(f"- \"barrow\" in `{CART['id']}` (cited by `ru.cart`): the precedence withholds `{BARROW['id']}` as its "
+                      "meaning, and no definition here explains it", block)
         self.assertIn("explains nothing in any other definition", block)
-        self.assertNotIn(BARROW["id"], block)
+        self.assertNotIn(BARROW["text"], block)
         shown = aggregate._meanings_block(aggregate.cited_uses(TABLE_USES, StubOntology(), WITH_USES), WITH_USES, {MOTOR["id"]})
-        self.assertIn(f"- `{MOTOR['id']}`, the meaning of \"motor vehicle\" in `{CART['id']}` (cited by `ru.cart`)\n", shown)
+        self.assertIn(f"- `{MOTOR['id']}`, the meaning of \"motor vehicle\" in `{CART['id']}` (cited by `ru.cart`); "
+                      f"of \"motor vehicle\" in `{SCOOTER['id']}` (itself the meaning of a word listed here)\n", shown)
 
     def test_the_association_enters_the_admission_digest(self):
         with tempfile.TemporaryDirectory() as d:
             run = FakeRun(Path(d))
             entry = {"aggregate_id": AID, "definition": WAGON["id"]}
             before = aggregate.inputs_of(run, entry, TABLE_USES, WITH_USES, StubOntology(), None)
-            rows = [dict(r) for r in TABLE_USES["uses"][CART["id"]]]
-            rows[0]["term"] = "vehicle"
-            after = aggregate.inputs_of(run, entry, {**TABLE_USES, "uses": {CART["id"]: rows}}, WITH_USES, StubOntology(), None)
+            rows = [dict(r) for r in TABLE_USES["uses"][SCOOTER["id"]]]
+            rows[0]["status"] = "withheld"
+            after = aggregate.inputs_of(run, entry, {**TABLE_USES, "uses": {**TABLE_USES["uses"], SCOOTER["id"]: rows}},
+                                        WITH_USES, StubOntology(), None)
             self.assertEqual({k for k in before if before[k] != after[k]}, {"definitions"})
 
 

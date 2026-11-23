@@ -13,7 +13,7 @@
   its index in the full argument list.
 
   The probes: two regions of every pair of kinds Core admits as labels (`labels`), one road user
-  (position, heading, extent) and two devices whose control is observed; a device argument is tried
+  (position, heading, extent) and three devices whose control is observed; a device argument is tried
   with each. A probe trace is admitted
   when `Admission.defects` and `TraceLint.checkTrace` are both empty after
   `TraceLint.completeOccupancy`.
@@ -110,6 +110,8 @@ def fields : List (String × (Scene → Scene)) :=
        { d with kind := .regulatorySign, code := some .bicyclesProhibited, governsSidewalk := some ((d.governsSidewalk.getD []) ++ [r]) }))
   ++ ([1, 2].map fun (r : RegionId) => (s!"device 2 governs_parking_space region {r}", onDevice 2 fun d =>
        { d with kind := .regulatorySign, code := some .angleParking, governsParkingSpace := some ((d.governsParkingSpace.getD []) ++ [r]) }))
+  ++ ([1, 2].map fun (r : RegionId) => (s!"device 3 governs_crossing region {r}", onDevice 3 fun d =>
+       { d with kind := .pedestrianSignal, governsCrossing := some ((d.governsCrossing.getD []) ++ [r]) }))
   ++ ([1, 2].map fun (r : RegionId) => (s!"user sight_along_way region {r}", fun (s : Scene) =>
        { s with users := s.users.map fun u => { u with sightAlongWay := some ((u.sightAlongWay.getD []) ++ [(r, q 100)]) } }))
   ++ [("user occupancy_observed", fun (s : Scene) => { s with occupancyObserved := [1] })]
@@ -120,7 +122,8 @@ def base (ka kb : StructureKind) : Scene :=
     structures := [{ id := 1, kind := ka, position := some (q 0, q 0), boundary := some square },
                    { id := 2, kind := kb, position := some (q 0, q 0), boundary := some square }]
     devices := [{ id := 1, kind := default, position := some (q 0, q 0), governs := [], governsObserved := true },
-                { id := 2, kind := default, position := some (q 0, q 0), governs := [], governsObserved := true }] }
+                { id := 2, kind := default, position := some (q 0, q 0), governs := [], governsObserved := true },
+                { id := 3, kind := default, position := some (q 0, q 0), governs := [], governsObserved := true }] }
 
 def admit (s : Scene) : Option Scene :=
   let τ := TraceLint.completeOccupancy [s]
@@ -144,7 +147,7 @@ def argLists (g : Sig) : List (List Primitives.DArg) :=
     | [], _ => [[]]
     | .region :: rest, k => (go rest (k + 1)).map (.v (k + 1) :: ·)
     | .track :: rest, k => (go rest k).map (.v 1 :: ·)
-    | .device :: rest, k => [1, 2].flatMap fun d => (go rest k).map (.v d :: ·)
+    | .device :: rest, k => [1, 2, 3].flatMap fun d => (go rest k).map (.v d :: ·)
     | .literal ss :: rest, k => ss.flatMap fun l => (go rest k).map (.s l :: ·)
   go g.args 0
 

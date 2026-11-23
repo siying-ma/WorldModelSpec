@@ -269,7 +269,7 @@ def unlessRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (k 
   match rules.find? (·.id == sc.rule), Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
   | some r, .ok S0 =>
     (r.cases[k]?).map fun c =>
-      let S := { S0 with setRules := some (sc.setMembers.map (Concept.expandRule concepts)) }
+      let S := S0.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) []
       let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
       let ctx := S.ctx g.binding
       let cv := (RuleSet.caseRule r c).engagedAll ctx
@@ -304,6 +304,21 @@ def unlessControls (rules : List Rule) (sc : Scenario) (concepts : List Concept)
       (if rows.all (fun (_, (_, x)) => x == .t) then []
        else [s!"in {sc.name}, with the applicability of `{rid}` removed, the case does not hold where `{rid}` applied: the witness does not show that the suspension alone removes it"])
   | _, _ => [s!"not verified: {sc.name} is not evaluated (its rule, its case or its trace)"]
+
+/-- Witness `sc` run with its rule-set operators ranging over `lib` instead of its own members: the
+    decided tag Core's `Scenario.run` confirms there, else `unknown` with the error of the run that
+    expected the witness's own tag. -/
+def realSetRun (rules lib : List Rule) (sc : Scenario) (concepts : List Concept) : String × String :=
+  let real : Scenario := { sc with setMembers := lib }
+  let holds := fun (x : Verdict) => match ({ real with expected := x } : Scenario).run rules concepts with
+    | .ok _ => true
+    | .error _ => false
+  match real.run rules concepts with
+  | .ok v => (v.tag, "")
+  | .error e =>
+    match [Verdict.compliant, .violated, .notApplicable].find? holds with
+    | some x => (x.tag, "")
+    | none => ("unknown", (e.replace "\\t" " ").replace "\\n" " ")
 end TrafficSpec
 """
 
@@ -321,7 +336,7 @@ _PHASES = """  if !args.isEmpty && args != ["adequacy"] then throw (IO.userError
 PHASE_END = {"witnesses": "DONE_WITNESSES", "adequacy": "DONE"}
 #: The deadline of a gate's evaluation, in seconds: the witness phase's run has it whole, and the
 #: adequacy phase's run what the witness phase left of it.
-GATE_DEADLINE = 900.0
+GATE_DEADLINE = 1800.0
 
 
 def _unless_lean(checks: list[dict]) -> str:
@@ -425,6 +440,13 @@ def main (args : List String) : IO Unit := do
     out.flush
     IO.println s!"TIME\\tscenario:{{sc.name}}\\t{{(← IO.monoMsNow) - tSc}}"
     out.flush
+  if !(r.formulas.flatMap Formula.ruleSets).isEmpty then
+    let lib := rules.filter (·.id != r.id)
+    for sc in scs' do
+      if sc.expected.tag != "unknown" then
+        let (got, why) := realSetRun rules lib sc allConcepts
+        IO.println s!"REALSET\\t{{sc.name}}\\t{{sc.expected.tag}}\\t{{got}}\\t{{why}}"
+        out.flush
   for sc in scs' do
     for k in List.range r.cases.length do
       let (defects, controls) := Scenario.caseControls rules sc allConcepts k
@@ -842,6 +864,7 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
         if name not in {s[0] for s in scen} and not cut.stopped:
             fails.append(f"{name}: no witness of that name")
     fails += boundary_defects({r[0] for r in col("BOUNDARY")}, {n for n, s in planned.items() if s.get("boundary")})
+    real_set = real_set_findings(node, scen, col("REALSET"), cut.stopped, library_version(lib)) if node.get("rule_sets") else []
     fails += witness_trace_defects(col)
     fails += [] if cut.stopped else case_defects(node, col("CASEDEFECT"), col("CASE"))
     fails += [] if cut.stopped else [f"{r[0]}: {r[1]}" for r in col("PAIRDEFECT") if len(r) > 1]
@@ -858,9 +881,12 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     if adeq:
         return Verdict("VACUOUS", adeq)
     return Verdict("OK", [f"{len(scen)} witnesses, {len(used)} names, composes {col('COMPOSES')[0][0] or 'nothing'}"]
-                   + ([f"narrowings declared by the coder: {len(narrowings)}"] if narrowings else []),
+                   + ([f"narrowings declared by the coder: {len(narrowings)}"] if narrowings else [])
+                   + ([f"reported, not judged: {len(real_set)} witness(es) not decided with the run's library as the rule-set "
+                       "members"] if real_set else []),
                    extras={"rule_json": json.loads(col("RULEJSON")[0][0]),
-                           **({"narrowings_added": narrowings} if narrowings else {})})
+                           **({"narrowings_added": narrowings} if narrowings else {}),
+                           **({REAL_SET: real_set} if real_set else {})})
 
 
 def owner_name(n: str) -> str:
@@ -988,6 +1014,102 @@ def rule_set_id(entry: dict) -> str:
         return f"#lawful:aspurpose:{name('purpose')}:{name('aggregate')}"
     raise ValueError(f"rule-set operator {entry!r}: scope {scope!r} is none of Core's (every, subject_class, as_class, purpose, "
                      "as_class_purpose)")
+
+
+#: The key of a verdict's `extras` under which the gate reports what the run's library leaves undecided.
+REAL_SET = "real_set_unknown"
+#: Unknown reasons that say the witness's trace lacks what a rule read: an atom not observed, a gap in
+#: the observations, a window past the trace, a lost track, or a declaration the scene did not make.
+UNOBSERVED_REASONS = ("absent_atom:", "sampling_gap:", "window_truncated:", "identity_gap:", "assumption_missing:",
+                      "intention_missing:", "fact_missing:")
+#: The unknown reason Core gives where a composed rule, a member of a rule set among them, is unknown.
+MEMBER_REASON = "composition_unknown:"
+
+
+def real_set_findings(node: Node, scen: list[list[str]], rows: list[list[str]], stopped: bool, library: str = "") -> list[dict]:
+    """A node that reads a rule-set operator, run against the run's library, reported and never
+    judged: every witness expecting a decided verdict is run again with the operators ranging over
+    the rules its gate registers (the run's library, `integrate.set_library`) in place of the
+    witness's own members (`REALSET` rows: name, expected, the tag there, the error). Each witness
+    unknown there is one finding: `witness`, `expected`, `sets` (the composition ids), `reasons` (the
+    unknown reasons Core gave, or its error where it gave none) and `cause`, which tells what the
+    reasons show (`real_set_reason_kind`): `unobserved` (each says the witness's trace lacks what a
+    rule read: the witness cannot decide), `no_member` (each says no rule of the library is in the
+    set), `set_member` (each says a set member, or another composed rule, is unknown, or no rule is in
+    the set), `mixed` (a missing observation beside a member's verdict or an empty set) or `other`.
+    A decided witness without its row is a finding of cause `not_run`, unless the phase was stopped at
+    its deadline. A witness the run's library decides otherwise than its own members (another decided
+    tag) is a finding of cause `decided_other`, with that tag (`got`). Every finding names the
+    `library` it was run against (`library_version`). A finding changes no verdict and routes nothing."""
+    ids = sorted({rule_set_id(x) for x in node.get("rule_sets", []) if isinstance(x, dict)})
+    out, seen = [], set()
+    for r in rows:
+        name, expected, got, why = (list(r) + ["", "", "", ""])[:4]
+        seen.add(name)
+        if got != "unknown":
+            if expected not in ("", "unknown") and got not in ("", expected):
+                out.append({"witness": name, "expected": expected, "got": got, "sets": ids, "reasons": [],
+                            "cause": "decided_other", "library": library})
+            continue
+        m = _GOT.search(why)
+        reasons = [x.strip() for x in m[3].split(", ") if x.strip()] if m else [why.strip()]
+        kinds = {real_set_reason_kind(x) for x in reasons}
+        if len(kinds) == 1:
+            cause = kinds.pop()
+        elif "unobserved" in kinds and kinds - {"unobserved"} <= {"set_member", "no_member"}:
+            cause = "mixed"
+        elif kinds <= {"set_member", "no_member"}:
+            cause = "set_member"
+        else:
+            cause = "other"
+        out.append({"witness": name, "expected": expected, "sets": ids, "reasons": reasons, "cause": cause, "library": library})
+    if not stopped:
+        out += [{"witness": s[0], "expected": s[1], "sets": ids, "reasons": [], "cause": "not_run", "library": library} for s in scen
+                if len(s) > 1 and s[1] != "unknown" and s[0] not in seen]
+    return out
+
+
+def real_set_reason_kind(reason: str) -> str:
+    """What one unknown reason (or error) of a witness run against the run's library shows:
+    `unobserved` (the witness's trace lacks what a rule read), `no_member` (Core reports that no rule
+    of the library is in the set), `set_member` (another composed rule, a set member among them, is
+    unknown) or `other`."""
+    if reason.startswith(UNOBSERVED_REASONS):
+        return "unobserved"
+    if "no rule of the library declares" in reason or "holds no rule of the library" in reason:
+        return "no_member"
+    return "set_member" if reason.startswith(MEMBER_REASON) else "other"
+
+
+#: What each cause of a reported finding says, in the operator's words.
+REAL_SET_CAUSES = {"unobserved": "the witness's trace lacks what the library's members read: the witness cannot decide",
+                   "set_member": "a member of the set is unknown on the witness",
+                   "mixed": "both a missing observation in the witness and a member unknown on it",
+                   "no_member": "no rule of the run's library is in the set",
+                   "not_run": "not run with the run's library",
+                   "decided_other": "the run's library decides it otherwise than the witness's own members",
+                   "other": "a reason that is neither a missing observation nor a member's verdict"}
+
+
+def real_set_notes(ident: str, findings: list[dict]) -> list[str]:
+    """The operator's lines for the findings of `real_set_findings` on node `ident`: one per witness,
+    with its reasons and their cause, the verdict the run's library gives where it decides otherwise,
+    and the library's version; a report that blocks, fences and routes nothing."""
+    return [f"`{ident}` (rule-set reader, reported only): witness `{f.get('witness')}` expects {f.get('expected')} with its own set "
+            f"members; with the run's library{' ' + f['library'] if f.get('library') else ''} as the members of "
+            f"{', '.join(f.get('sets') or [])} "
+            + (f"it is {f.get('got')} — " if f.get("cause") == "decided_other" else "it is not decided — ")
+            + f"{REAL_SET_CAUSES.get(f.get('cause'), f.get('cause'))}"
+            + (f" ({'; '.join(f.get('reasons'))[:300]})" if f.get("reasons") else "") for f in findings]
+
+
+def library_version(lib: Path) -> str:
+    """The version of the rules and concepts a gate registers: a digest of the text of every rule and
+    concept file of the library, by path."""
+    h = hashlib.sha256()
+    for f in sorted([*(lib / "TrafficSpec" / "Rules").rglob("*.lean"), *(lib / "TrafficSpec" / "Concepts").rglob("*.lean")]):
+        h.update(str(f.relative_to(lib)).encode()); h.update(b"\0"); h.update(f.read_bytes())
+    return "library " + h.hexdigest()[:12]
 
 
 def rule_set_defects(node: Node) -> list[str]:
@@ -1428,7 +1550,8 @@ LOOKBACK_OPERATORS = {"holds_for", "at_last"}
 LOOKBACK_PRIMITIVE_PARAMS = {"prim_heading_change": 0}
 #: Every primitive that takes no look-back parameter; with the table above it covers every primitive.
 NO_LOOKBACK_PRIMITIVES = {"prim_closest_approach_within", "prim_closest_approach_time", "prim_closest_approach_distance",
-                          "prim_conditions_hold", "prim_region_lateral_offset", "prim_region_offset_along"}
+                          "prim_conditions_hold", "prim_region_lateral_offset", "prim_region_offset_along",
+                          "prim_region_gap_along"}
 
 
 #: The operators that integrate over sampling intervals, with the key of their step bound in Core's

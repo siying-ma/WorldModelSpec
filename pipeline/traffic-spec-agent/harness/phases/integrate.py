@@ -330,10 +330,13 @@ def set_members(nodes: dict[str, dict], fenced: dict, exclude: set[str]) -> dict
             for m, r in sorted(nodes.items()) if m not in exclude}
 
 
-def library_digest(run: Run, exclude: set[str]) -> str:
+def library_digest(run: Run, exclude: set[str], incomplete: list[str] | None = None) -> str:
     """The digest of `set_members` of the run's library now: what a law reading a rule-set operator was
-    label-checked against."""
-    return _digest(set_members(run.all_nodes(), getattr(run, "fenced", {}) or {}, exclude))[:24]
+    checked against. With `incomplete`, the sets the label check counts as incomplete
+    (`label_check.run_incomplete`) enter it too, so an open law re-planned so that it could join a set
+    changes it, as a member does."""
+    members = set_members(run.all_nodes(), getattr(run, "fenced", {}) or {}, exclude)
+    return _digest(members if incomplete is None else {"members": members, "incomplete": sorted(incomplete)})[:24]
 
 
 def context_version(run: Run, kind: str, ident: str, reading: Reading, base: dict, seen: frozenset = frozenset(),
@@ -523,12 +526,22 @@ def fence_closure(run: Run) -> list[str]:
     return added
 
 
+def set_library(run: Run) -> list[str]:
+    """The rules a rule-set operator ranges over in the run, as its label monitor registers them:
+    every node of the view that is not fenced."""
+    fenced = getattr(run, "fenced", {}) or {}
+    return sorted(i for i in run.all_nodes() if i not in fenced)
+
+
 def admission_selection(run: Run, kind: str, ident: str) -> dict:
     """What one record's admission gate registers: the record, the nodes it composes and, through
     them, theirs, and every concept those nodes or it call, directly or through other concepts.
     Nothing else of the library enters its build, so an unrelated record that does not compile is
-    not this record's verdict. `missing` names the composed ids the view holds no record of: they
-    are never silently dropped, and a caller that needs the whole closure treats them as an error."""
+    not this record's verdict, except for a node that reads a rule-set operator: its gate evaluates
+    its witnesses with the operators ranging over the run's library (`set_library`), so that library
+    and every concept are registered too. `missing` names the composed ids the view holds no record
+    of: they are never silently dropped, and a caller that needs the whole closure treats them as an
+    error."""
     from ..model.blueprint import ConceptRecord
     from ..loop import concept_deps, concept_closure
     nodes, concepts = run.all_nodes(), run.all_concepts()
@@ -540,18 +553,25 @@ def admission_selection(run: Run, kind: str, ident: str) -> dict:
         seen |= frontier
         frontier = {c.get("rule") for i in frontier if i in nodes for c in Node(nodes[i]).dependencies()} - seen
     used = {c for i in seen if i in nodes for c in concept_deps(Node(nodes[i]))}
+    missing = sorted(i for i in seen if i not in nodes and i != ident)
+    if (nodes.get(ident) or {}).get("rule_sets"):
+        return {"nodes": sorted((seen & (set(nodes) | {ident})) | set(set_library(run))), "concepts": sorted(concepts), "keep": [ident],
+                "missing": missing}
     return {"nodes": sorted(seen & (set(nodes) | {ident})), "concepts": sorted(concept_closure(used, refs) & set(concepts)), "keep": [ident],
-            "missing": sorted(i for i in seen if i not in nodes and i != ident)}
+            "missing": missing}
 
 
 def record_admitted(run: Run, records: list[tuple[str, str]], reading: Reading, base: dict, iteration: int) -> None:
     """Enter in the admission cache each record (`(kind, id)`) the run's own gate accepted in this
-    iteration, under the key the next loop start's admission recheck computes, so that recheck runs
-    no gate for it while nothing its verdict rests on has changed. A fenced record is left out."""
+    iteration, under the key the next admission recheck computes, so that recheck runs no gate for it
+    while nothing its verdict rests on has changed. A fenced record is left out, and so is a node that
+    reads a rule-set operator: its gate held it to the library its session was given, which the
+    iteration's integration changed, so the recheck holds it to the library as it is now."""
     from ..store import jsonl
     cache = read_admission(run)
+    nodes = run.all_nodes()
     for kind, ident in records:
-        if ident not in run.fenced:
+        if ident not in run.fenced and not (kind == "node" and (nodes.get(ident) or {}).get("rule_sets")):
             cache[ident] = verdict_entry(cache.get(ident), admission_key(run, kind, ident, reading, base), "OK",
                                          [f"accepted by the run's own gate in iteration {iteration}"])
     jsonl.write_atomic(run.dir / "admission.json", json.dumps(cache, indent=1, ensure_ascii=False))
@@ -620,7 +640,8 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     providers (`dependency_blocker`): it stays, naming the provider that still blocks it, until every
     provider is usable; then it is lifted and the record is held to its own recheck here under its
     current key. Every other fence (`context`, a concept's `dependency_defect`, a fence without a key)
-    stays. Returns {id: verdict} of the records fenced here.
+    stays. Returns {id: verdict} of the records fenced here. What a gate that ran reports on a node
+    reading a rule-set operator against the run's library (`gate.real_set_notes`) is added to `notes`.
 
     With `unjudged`, a gate that exceeded its deadline is no judgement: the record gets no evidence
     and is not fenced, its timeout entry counts it (`timeouts` + 1, `timeout_seconds` summed) under the
@@ -712,6 +733,7 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
             if v.verdict in (gate.INFRA, gate.GATE_TIMEOUT, "BUDGET_EXHAUSTED"):
                 raise AdmissionUnavailable(f"`{ident}`: the gate did not judge it ({v.verdict}: {'; '.join(v.details[:2])})")
             verdict, details = v.verdict, v.details[:6]
+            notes.extend(gate.real_set_notes(ident, v.extras.get(gate.REAL_SET, [])))
             cache[ident] = verdict_entry(hit, key, verdict, details)
             jsonl.write_atomic(cache_file, json.dumps(cache, indent=1, ensure_ascii=False))
         if verdict != "OK":

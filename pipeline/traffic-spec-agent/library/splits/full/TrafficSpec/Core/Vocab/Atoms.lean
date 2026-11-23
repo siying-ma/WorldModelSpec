@@ -393,6 +393,7 @@ def st_reserved_lane_class (s : Scene) (r : RegionId) : Option ReservedClass := 
 def st_centre_turn_lane (s : Scene) (r : RegionId) : Option Bool := isKind s r .centreTurnLane
 def st_turn_lane (s : Scene) (r : RegionId) : Option Bool := isKind s r .turnLane
 def st_turn_lane_side (s : Scene) (r : RegionId) : Option TurnSide := (s.structure? r).bind (·.turnSide)
+def st_ramp_lane (s : Scene) (r : RegionId) : Option Bool := isKind s r .rampLane
 def st_parking_space (s : Scene) (r : RegionId) : Option Bool := isKind s r .parkingSpace
 def st_parking_space_angle (s : Scene) (r : RegionId) : Option Q := (s.structure? r).bind (·.parkingAngle)
 def st_parking_space_designation (s : Scene) (r : RegionId) : Option ParkingDesignation := (s.structure? r).bind (·.designation)
@@ -522,6 +523,8 @@ def dev_governs_sidewalk (s : Scene) (d : DeviceId) (r : RegionId) : Option Bool
   (s.device d).bind fun dv => dv.governsSidewalk.map (·.contains r)
 def dev_governs_parking_space (s : Scene) (d : DeviceId) (r : RegionId) : Option Bool :=
   (s.device d).bind fun dv => dv.governsParkingSpace.map (·.contains r)
+def dev_governs_crossing (s : Scene) (d : DeviceId) (r : RegionId) : Option Bool :=
+  (s.device d).bind fun dv => dv.governsCrossing.map (·.contains r)
 def dev_position (s : Scene) (d : DeviceId) : Option Vec := (s.device d).bind (·.position)
 def dev_inoperative (s : Scene) (d : DeviceId) : Option Bool := (s.device d).bind (·.inoperative)
 /-- The devices of a kind present in the scene. -/

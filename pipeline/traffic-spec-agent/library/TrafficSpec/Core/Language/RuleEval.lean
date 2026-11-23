@@ -8,9 +8,10 @@
   names the parameters and aggregates the reading lacks, over the rule and the rules it composes,
   with their concept calls expanded; `Concept.checkReading` the aggregates a concept's body names.
 
-  `RuleSet` evaluates `requiredBy` and `lawful` against the library: which rules each ranges over
-  (the strata that keep them free of cycles), and the formula over those rules it stands for; and
-  which rules, and so which approved abstractions, a rule's verdict reads.
+  `RuleSet` evaluates `requiredBy` and `lawful` against the library: which rules each ranges over,
+  the formula over those rules it stands for, and which rules, and so which approved abstractions,
+  a rule's verdict reads. `lawfulFix` gives every `lawful` leaf its value: the least fixed point
+  over the rules of its scope that read `lawful` themselves.
 
   `Concept.check` holds a concept to the same standard on every admissible instantiation of
   its formals, with its calls expanded. `Concept.callDefects` holds every concept call to the
@@ -61,16 +62,10 @@ def inScope (r : Rule) : RuleScope → Bool
     | some b => (Formula.aggregateIds b.cls).contains a
     | none => false
 
-/-- The rules of `lib` in a scope that a `lawful` reads: no surrogate, no permission, no reserved
-    id. Those that use no `lawful` are its members; the others are left out by the strata. -/
-def inLawfulScope (lib : List Rule) (s : RuleScope) : List Rule :=
-  lib.filter fun r => !r.surrogate && !r.permission && !r.id.startsWith "#" && inScope r s
-
-/-- The rules a `lawful s` ranges over: those of its scope that use no `lawful`; they may use
-    `requiredBy`, whose rules use no operator, so the sets stand in three strata and none reaches
-    back to a rule that reads it. -/
+/-- The rules a `lawful s` ranges over: every rule of `lib` in the scope that is no surrogate, no
+    permission and has no reserved id, those that use `lawful` themselves (its readers) included. -/
 def lawfulMembers (lib : List Rule) (s : RuleScope) : List Rule :=
-  (inLawfulScope lib s).filter fun r => !usesLawful lib r
+  lib.filter fun r => !r.surrogate && !r.permission && !r.id.startsWith "#" && inScope r s
 
 /-- The rules a rule-set leaf ranges over in `lib`; none for any other formula. -/
 def membersOf (lib : List Rule) : Formula → List Rule
@@ -140,10 +135,12 @@ def unknownLeaf (why : String) : Formula := .rule s!"#unknown:{why}" []
 
 /-- What a rule-set composition id stands for over `lib`, with `who` the one variable it reads:
     the formula over the rules it ranges over, and the rules that formula composes beside `lib`;
-    or why it decides nothing (an empty set, an id no operator has). A rule of a `lawful` scope
-    left out by the strata is read through its subject class: where `who` meets it, the result is
-    unknown, since that rule's verdict is not known. -/
-def expansion (lib : List Rule) (id : String) : Except String (Formula × List Rule) :=
+    or why it decides nothing (an empty set, an id no operator has). A `lawful` stands for the rules
+    of its scope that `keep` selects (all by default). With `readers`, a rule of the scope that uses
+    `lawful` itself is composed like any other; without, it is read through its subject class: where
+    `who` meets it, the result is unknown (the first round of `lawfulFix`). -/
+def expansion (lib : List Rule) (id : String) (readers : Bool := true) (keep : Rule → Bool := fun _ => true) :
+    Except String (Formula × List Rule) :=
   match RuleSet.ofId id with
   | some (.requiredBy k _) =>
     let cs := (caseMembers lib k).flatMap fun r => (r.cases.filter (requires k)).map (caseRule r)
@@ -152,15 +149,15 @@ def expansion (lib : List Rule) (id : String) : Except String (Formula × List R
       | b :: bs => others true (bs.map (·.name)) fun m => .ruleApplies p.id ((b.name, "who") :: m)
       | [] => .ff), cs)
   | some (.lawful s _) =>
-    let ms := lawfulMembers lib s
-    let left := (inLawfulScope lib s).filter (usesLawful lib ·)
-    if ms.isEmpty && left.isEmpty then .error s!"{id}: the scope holds no rule of the library" else
+    let all := lawfulMembers lib s
+    if all.isEmpty then .error s!"{id}: the scope holds no rule of the library" else
+    let (ms, left) := if readers then (all.filter keep, []) else (all.filter keep).partition (!usesLawful lib ·)
     let asCls := match s with | .asClass _ | .asClassPurpose _ _ => true | _ => false
     let ts := if asCls then ms.map asClassRule else ms
     let leftOut := left.map fun r =>
       match r.binders.head? with
-      | some b => if asCls then unknownLeaf s!"{r.id} is in the scope but uses `lawful` itself"
-                  else .implies (Concept.substF { vars := [(b.name, .var "who")], params := [], tag := "scope" } b.cls) (unknownLeaf s!"{r.id} is in the scope but uses `lawful` itself")
+      | some b => if asCls then unknownLeaf s!"{r.id} is in the scope and reads `lawful`; its verdict here is not settled"
+                  else .implies (Concept.substF { vars := [(b.name, .var "who")], params := [], tag := "scope" } b.cls) (unknownLeaf s!"{r.id} is in the scope and reads `lawful`; its verdict here is not settled")
       | none => .tt
     .ok (allOf (ts.map (fun p => match p.binders with
       | b :: bs => others false (bs.map (·.name)) fun m => .rule p.id ((b.name, "who") :: m)
@@ -538,15 +535,37 @@ def checkReading (rules : List Rule) (r : Rule) (ρ : Reading) (cs : List Concep
 
 end Rule
 
+/-- The value of `lawful` leaves, per set id and the road user bound to `who`. -/
+abbrev LawfulValues := Std.HashMap (String × TrackId) (Array R)
+
+/-- The value of rule-set id `id` for the road user `β'` binds to `who`: its expansion over the
+    rules the operator ranges over (`sets`, where a witness names them, else `rules`), with `readers`
+    and `keep` as `RuleSet.expansion` takes them, evaluated with `compose` over those rules and the
+    ones the expansion composes; unknown, with the reason, where the set decides nothing. -/
+def setEval (rules : List Rule) (sets : Option (List Rule)) (d : Primitives.Ctx)
+    (compose : List Rule → String → List (String × String) → Binding → Bool → Array R)
+    (id : String) (β' : Binding) (readers : Bool) (keep : Rule → Bool := fun _ => true) : Array R :=
+  match RuleSet.expansion (sets.getD rules) id readers keep with
+  | .error why => Array.replicate d.n (R.u (.compositionUnknown why))
+  | .ok (φ, extra) =>
+    let rules' := extra ++ (match sets with | some fs => fs ++ rules | none => rules)
+    Rule.evalRuleFormula { d := d, β := β', compose := compose rules' } φ
+
+/-- A set's value where the run declares it `incomplete` (its id): a `requiredBy` is never false
+    and a `lawful` never true there, unknown instead; elsewhere the value itself. -/
+def setMask (incomplete : List String) (id : String) (v : Array R) : Array R :=
+  -- an incomplete set may lack the rule that would require the conduct, or that is broken
+  let undecidable : Tri := if id.startsWith "#requiredBy:" then .f else .t
+  if incomplete.contains id then v.map fun x => if x.v == undecidable then R.u (.compositionUnknown s!"{id}: the run declares this set incomplete") else x
+  else v
+
 /-- Rule composition over a library, with fuel bounding the nesting depth. The composed rule's
     binders are bound through `map` (inner binder ↦ caller variable); an unmapped binder is an
     unbound variable, an unknown id is `compositionUnknown`. `engaged` selects the composed
-    rule's applicability (for an exception or a condition) over its compliance. A rule-set id
-    (`RuleSet`) is its expansion over the rules the operator ranges over (`sets`, where a witness
-    names them, else `rules`), evaluated with `who` bound; a set that decides nothing is
-    `compositionUnknown` with the reason; where the run declares a set `incomplete` (its id), a
-    `requiredBy` is never false and a `lawful` never true there, unknown instead. A case id is that rule's case (`RuleSet.caseRule`). -/
-def composeWith (rules : List Rule) (sets : Option (List Rule)) (incomplete : List String) (d : Primitives.Ctx) :
+    rule's applicability (for an exception or a condition) over its compliance. A `lawful` id
+    whose value `lv` holds for the road user is that value; any other rule-set id (`RuleSet`) is
+    `setEval` without readers, masked by `setMask`. A case id is that rule's case (`RuleSet.caseRule`). -/
+def composeWith (rules : List Rule) (sets : Option (List Rule)) (incomplete : List String) (lv : Thunk LawfulValues) (d : Primitives.Ctx) :
     Nat → String → List (String × String) → Binding → Bool → Array R
   | 0, id, _, _, _ => Array.replicate d.n (R.u (.compositionUnknown id))
   | fuel + 1, id, map, β, engaged =>
@@ -560,34 +579,83 @@ def composeWith (rules : List Rule) (sets : Option (List Rule)) (incomplete : Li
         match r.cases.find? (·.name == n) with
         | none => Array.replicate d.n (R.u (.compositionUnknown s!"{rid} declares no case `{n}`"))
         | some cs =>
-          let c : Semantics.SemCtx := { d := d, β := β', compose := composeWith rules sets incomplete d fuel }
+          let c : Semantics.SemCtx := { d := d, β := β', compose := composeWith rules sets incomplete lv d fuel }
           (RuleSet.caseRule r cs).engagedAll c
     | none =>
     if id.startsWith "#" && !(rules.any (·.id == id)) then
-      let lib := sets.getD rules
-      match RuleSet.expansion lib id with
-      | .error why => Array.replicate d.n (R.u (.compositionUnknown why))
-      | .ok (φ, extra) =>
-        let rules' := extra ++ (match sets with | some fs => fs ++ rules | none => rules)
-        let c : Semantics.SemCtx := { d := d, β := β', compose := composeWith rules' sets incomplete d fuel }
-        let v := Rule.evalRuleFormula c φ
-        -- an incomplete set may lack the rule that would require the conduct, or that is broken
-        let undecidable : Tri := if id.startsWith "#requiredBy:" then .f else .t
-        if incomplete.contains id then v.map fun x => if x.v == undecidable then R.u (.compositionUnknown s!"{id}: the run declares this set incomplete") else x
-        else v
+      match if id.startsWith "#lawful:" then (β'.track "who").bind fun w => lv.get.get? (id, w) else none with
+      | some v => v
+      | none => setMask incomplete id (setEval rules sets d (fun rs => composeWith rs sets incomplete lv d fuel) id β' false)
     else
     match rules.find? (·.id == id) with
     | none => Array.replicate d.n (R.u (.compositionUnknown id))
     | some r =>
-      let c : Semantics.SemCtx := { d := d, β := β', compose := composeWith rules sets incomplete d fuel }
+      let c : Semantics.SemCtx := { d := d, β := β', compose := composeWith rules sets incomplete lv d fuel }
       if engaged then r.engagedAll c else r.asRAll c
 
+/-- The composition depth of an evaluation over `rules` and `sets`: twice their size and the
+    rule-set operators' depth. -/
+def contextFuel (rules : List Rule) (sets : Option (List Rule)) : Nat :=
+  2 * (rules.length + (sets.map List.length).getD 0) + 6
+
+/-- The reason a value of set `id` that an earlier round of `lawfulFix` decided is unknown: a
+    later round would have changed it. -/
+def fixChanged (id : String) : UnknownReason :=
+  .compositionUnknown s!"{id}: a value an earlier round of the fixed point decided would change"
+
+/-- A round's values `new` of set `id` against the round before, `old`, per observation: `new`
+    where `old` is unknown, or decided as `new` is; unknown (`fixChanged`) where `old` is decided
+    and `new` differs, and from then on. -/
+def keepDecided (id : String) (old new : Array R) : Array R :=
+  Array.zipWith (fun o x =>
+    if o.why == [fixChanged id] then o
+    else if o.v == .u || o.v == x.v then x else R.u (fixChanged id)) old new
+
+/-- The value of every `lawful` leaf `rules` and the set rules read, for every road user of the
+    trace: Kleene's least fixed point over the rules of each scope that use `lawful` themselves
+    (readers). Round 0 reads each reader as unknown where `who` meets its subject class (unknown
+    throughout for a scope read as a class); round k + 1 composes every reader like any other rule
+    of its scope, each `lawful` leaf the reader reads taking its round-k value, held to the round
+    before by `keepDecided`. The scope's other rules read no `lawful` and are evaluated once. The
+    rounds stop when one changes no value, or after `rounds` where given. A value changes at most
+    twice (unknown to decided, decided to unknown for good), so at most twice the number of values,
+    plus one, rounds are made. Without a reader in any scope read, round 0 is the result. -/
+def lawfulFix (rules : List Rule) (sets : Option (List Rule)) (incomplete : List String) (d : Primitives.Ctx)
+    (rounds : Option Nat := none) : LawfulValues :=
+  let lib := sets.getD rules
+  let ids := ((rules ++ lib).flatMap fun r => r.formulas.flatMap Formula.ruleSets).filterMap
+    (fun φ => match φ with | .lawful .. => RuleSet.idOf φ | _ => none) |>.eraseDups
+  let users := (d.scenes.toList.flatMap (·.tracks)).eraseDups
+  let keys := ids.flatMap fun id => users.map (id, ·)
+  let fuel := contextFuel rules sets
+  let reader := fun r => RuleSet.usesLawful lib r
+  let part (lv : LawfulValues) (readers : Bool) (keep : Rule → Bool) : String × TrackId → Array R := fun (id, w) =>
+    setEval rules sets d (fun rs => composeWith rs sets incomplete (Thunk.pure lv) d fuel) id ⟨[("who", .track w)]⟩ readers keep
+  let settled : List ((String × TrackId) × Array R) := keys.map fun k => (k, part {} true (!reader ·) k)
+  let value (k : String × TrackId) (m rest : Array R) : Array R := setMask incomplete k.1 (Temporal.zipAnd m rest)
+  let lv0 : LawfulValues := settled.foldl (fun acc (k, m) => acc.insert k (value k m (part {} false reader k))) {}
+  let hasReaders := ids.any fun id => match RuleSet.ofId id with
+    | some (.lawful s _) => (RuleSet.lawfulMembers lib s).any reader
+    | _ => false
+  let rec go (bound : Nat) (lv : LawfulValues) : LawfulValues :=
+    match bound with
+    | 0 => lv
+    | b + 1 =>
+      let (lv', moved) := settled.foldl (fun (acc : LawfulValues × Bool) (k, m) =>
+        let old := lv.getD k #[]
+        let new := keepDecided k.1 old (value k m (part lv true reader k))
+        (acc.1.insert k new, acc.2 || (Array.zipWith (fun o x => o.v != x.v) old new).any fun b => b)) ({}, false)
+      if moved then go b lv' else lv'
+  if hasReaders then go (rounds.getD (2 * keys.length * d.n + 1)) lv0 else lv0
+
 /-- The evaluation context for a rule set over an indexed trace: composition resolves against
-    `rules`, nested at most twice the library's size and the strata of the rule-set operators
-    deep; the rule-set operators range over `sets` where a witness names them, else over `rules`. -/
+    `rules`, nested at most `contextFuel` deep; the rule-set operators range over `sets` where a
+    witness names them, else over `rules`; a `lawful` leaf takes its value from `lv`, computed
+    by `lawfulFix` when first read where not given. -/
 def Rule.context (rules : List Rule) (d : Primitives.Ctx) (β : Binding) (sets : Option (List Rule) := none)
-    (incomplete : List String := []) : Semantics.SemCtx :=
-  { d := d, β := β, compose := composeWith rules sets incomplete d (2 * (rules.length + (sets.map List.length).getD 0) + 6) }
+    (incomplete : List String := []) (lv : Option (Thunk LawfulValues) := none) : Semantics.SemCtx :=
+  let lv := lv.getD (Thunk.mk fun _ => lawfulFix rules sets incomplete d)
+  { d := d, β := β, compose := composeWith rules sets incomplete lv d (contextFuel rules sets) }
 
 namespace Concept
 open Semantics

@@ -74,6 +74,18 @@ class SetReaders(unittest.TestCase):
         self.run.fenced["M"] = {"reason": "re-planned"}
         self.assertEqual(loop.invalidate_set_readers(self.run, self.led, []), ["L-R"])
 
+    def test_an_open_law_planned_to_join_the_set_invalidates_too(self):
+        plan = Path(self.t.name) / "iter-001" / "plan"
+        plan.mkdir(parents=True)
+        write = lambda cases: (plan / "blueprint.jsonl").write_text(
+            json.dumps({"node_id": "O", "law_refs": ["L-O"], "binders": [], "cases": cases}) + "\n", encoding="utf-8")
+        write([{"name": "c", "kind": "requires", "conduct": "yield"}])
+        led = ledger_with(self.t.name, {"L-R": ["R"], "L-M": ["M"], "L-O": ["O"]}, {"L-O": "planned"})
+        loop.record_set_digest(self.run, led, "L-R")
+        self.assertEqual(loop.invalidate_set_readers(self.run, led, []), [])
+        write([{"name": "c", "kind": "requires", "conduct": "halt"}])                      # now it could join `requiredBy halt`
+        self.assertEqual(loop.invalidate_set_readers(self.run, led, []), ["L-R"])
+
     def test_a_law_reading_no_set_is_never_invalidated(self):
         self.run.label_states["L-M"] = {"set_digest": "x"}
         self.assertEqual(loop.invalidate_set_readers(self.run, self.led, []), [])

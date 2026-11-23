@@ -3,7 +3,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from ..model import acquisition, nodeid
-from ..model.blueprint import (Node, ConceptRecord, span_offsets, PLANNED_NARROWING_KINDS, ABSTRACTION, ROLES, SUBSTANTIVE, SCENARIOS, GAP_KINDS, SCOPE_GAP, AS_KINDS, DEFINITION, concepts_of,
+from ..model.blueprint import (Node, ConceptRecord, span_offsets, PLANNED_NARROWING_KINDS, ABSTRACTION, ROLES, SUBSTANTIVE, SCENARIOS, GAP_KINDS, GAP_DISTINCTIONS, SCOPE_GAP, AS_KINDS, DEFINITION, concepts_of,
+                               CASE_READING_KINDS, COMPOSITION_READS,
                                RULE_SET_OPS, RULE_SCOPES, standard_scenarios, CASE_KINDS, CASE_SPAN_ROLES, EXCEPTION_KINDS,
                                stop_witness_names, purpose_witness_names, unless_case_checks,
                         normalize_verdict, CONCEPT_SCENARIOS, CONCEPT_KINDS, ARG_SORTS)
@@ -358,8 +359,7 @@ def check_closed_set(node: Node, onto: Ontology, concept_ids: set[str] | None = 
         if g.get("kind") not in GAP_KINDS:
             errs.append(f"{node.id}: gap kind {g.get('kind')!r} not in {sorted(GAP_KINDS)}")
         before = len(errs)                      # a gap with a defect below is not filed; every defect is named
-        if not g.get("proposal") or not g.get("nearest"):
-            errs.append(f"{node.id}: gap for span {g.get('span')} lacks a proposal or its nearest atoms")
+        errs += gap_reason_defects(node.id, g, onto, concept_ids, constructors)
         proposal = str(g.get("proposal") or "")
         named = re.match(r"\s*\|?\s*`((?:ru|kin|st|dev|sig|env|rel|prim)\.[a-z_]+)`", proposal)
         if g.get("kind") == "atom" and named and onto.knows(named.group(1)):
@@ -371,6 +371,123 @@ def check_closed_set(node: Node, onto: Ontology, concept_ids: set[str] | None = 
         if len(errs) == before:
             gaps.append(g)
     return errs, gaps
+
+
+#: The fewest words a gap's `changes` and each `nearest[].why` state of their own (an id they repeat not counted).
+REASON_MIN_WORDS = 5
+#: Words that stand in for a reason without giving one, compared after case and punctuation are dropped.
+REASON_PLACEHOLDERS = frozenset({"", "na", "n a", "none", "nil", "null", "same", "same as above", "as above", "see above", "idem", "ditto",
+                                 "tbd", "todo", "unknown", "not applicable", "nothing", "no reason"})
+
+
+def _plain(text: str) -> str:
+    """Text compared as words: lower case, every run of characters other than letters and digits one space."""
+    return " ".join(re.findall(r"[0-9a-z]+", str(text).lower()))
+
+
+def reason_content_defect(text, ident: str = "") -> str | None:
+    """Why a stated reason gives no content, or None: a placeholder (`REASON_PLACEHOLDERS`, or no letter
+    or digit at all), or fewer than `REASON_MIN_WORDS` words once the id it explains (`ident`, with or
+    without backticks) is taken out; a word is a run of characters holding a letter or a digit."""
+    text = str(text or "")
+    if _plain(text) in REASON_PLACEHOLDERS:
+        return f"is a placeholder ({text.strip()[:40]!r}), not a reason"
+    rest = text.replace(f"`{ident}`", " ").replace(ident, " ") if ident else text
+    words = [w for w in rest.split() if re.search(r"[0-9A-Za-z]", w)]
+    if len(words) < REASON_MIN_WORDS:
+        return (f"states {len(words)} word(s) of its own" + (f" beside the id `{ident}`" if ident else "")
+                + f", fewer than {REASON_MIN_WORDS}: say it in a sentence")
+    return None
+
+
+def gap_reason_defects(nid: str, g: dict, onto: Ontology, concept_ids: set[str], constructors: set[str],
+                       changes_required: bool = True) -> list[str]:
+    """The reasons a gap states, each one empty or without content returned to its planner to write
+    (the record schema requires the fields: `distinction`, the distinction of the driving task the
+    missing atom or operator would change; `changes`, how the verdict changes with it; `nearest`, each
+    nearest id with `why` it cannot carry the span): a proposal; in `changes` and in every `why`, a
+    reason with content (`reason_content_defect`; a distinction's words alone are too few), `changes`
+    not the proposal again and no `why` the same as an earlier one; and each nearest id once, an id of the ontology, the
+    concept catalogue or the formula language. Without `changes_required`, a gap that states no
+    `changes` is not returned for it."""
+    span, errs = g.get("span"), []
+    if not str(g.get("proposal") or "").strip():
+        errs.append(f"{nid}: gap for span {span} has no proposal")
+    changes = str(g.get("changes") or "")
+    if not changes.strip():
+        if changes_required:
+            errs.append(f"{nid}: gap for span {span} leaves `changes` empty: say how the verdict changes with the {g.get('distinction')} "
+                        "distinction (the situation the nearest ids decide otherwise, and the verdict the words give there)")
+    elif (bad := reason_content_defect(changes)) is not None:
+        errs.append(f"{nid}: gap for span {span}: `changes` {bad}; say how the verdict changes with the {g.get('distinction')} "
+                    "distinction (the situation the nearest ids decide otherwise, and the verdict the words give there)")
+    elif _plain(changes) == _plain(g.get("proposal") or ""):
+        errs.append(f"{nid}: gap for span {span}: `changes` repeats the proposal: say how the verdict changes with the "
+                    f"{g.get('distinction')} distinction (the situation the nearest ids decide otherwise, and the verdict the words give "
+                    "there)")
+    seen: set[str] = set()
+    whys: dict[str, str] = {}
+    for x in g.get("nearest") or []:
+        ident = str(x.get("id") or "") if isinstance(x, dict) else str(x)
+        bare = re.sub(r"^\.?(?:Formula|Term|Measure)?\.?", "", ident)
+        if ident in seen:
+            errs.append(f"{nid}: gap for span {span} names `{ident}` twice in `nearest`")
+        seen.add(ident)
+        if not (onto.knows(ident) or ident in concept_ids or ident.startswith(AGGREGATE) or bare in constructors):
+            errs.append(f"{nid}: gap for span {span} names `{ident}` in `nearest`, which is no id of the ontology, the concept "
+                        "catalogue or the formula language")
+        why = str(x.get("why") or "") if isinstance(x, dict) else ""
+        if not why.strip():
+            errs.append(f"{nid}: gap for span {span} leaves `why` of `{ident}` in `nearest` empty: say why it cannot carry the span")
+        elif (bad := reason_content_defect(why, ident)) is not None:
+            errs.append(f"{nid}: gap for span {span}: `why` of `{ident}` in `nearest` {bad}; say why it cannot carry the span")
+        elif _plain(why) in whys:
+            errs.append(f"{nid}: gap for span {span}: `why` of `{ident}` in `nearest` is the `why` of `{whys[_plain(why)]}` again: say "
+                        "why this id cannot carry the span")
+        else:
+            whys[_plain(why)] = ident
+    return errs
+
+
+#: Whether a repair's withdrawal of kind `atom` or `operator` may leave out `distinction` and
+#: `changes`. The repair prompts ask for both, so it may not; what it states is checked either way.
+WITHDRAW_LEGACY_SHAPE = False
+
+
+def withdrawal_gap(wd: dict) -> dict:
+    """A repair's withdrawal of kind `atom` or `operator` as the gap it files: its `missing` is the
+    proposal, its `distinction` and `changes` are kept as stated, and each `nearest` entry is
+    `{id, why}`; an entry written as a string `"<id>: <why>"` is split at its first `": "` (backticks
+    around the id dropped), one without it is an id with no `why`."""
+    raw = wd.get("nearest")
+    near = []
+    for x in raw if isinstance(raw, list) else [raw] if raw else []:
+        if isinstance(x, dict):
+            near.append({"id": str(x.get("id") or ""), "why": str(x.get("why") or "")})
+        else:
+            ident, _sep, why = str(x).partition(": ")
+            near.append({"id": ident.strip().strip("`"), "why": why.strip()})
+    return {"span": wd.get("span"), "kind": wd.get("kind"), "proposal": wd.get("missing", ""), "nearest": near,
+            **{k: wd[k] for k in ("distinction", "changes") if wd.get(k) is not None}}
+
+
+def withdraw_reason_defects(nid: str, wd: dict, onto: Ontology, concept_ids: set[str], constructors: set[str]) -> list[str]:
+    """The reasons a repair's withdrawal of kind `atom` or `operator` states, held to the gap's own
+    check (`gap_reason_defects` on `withdrawal_gap`) before it files a gap: a `distinction` of the
+    driving task (`GAP_DISTINCTIONS`), `changes`, and at least one nearest id with its `why`. While
+    `WITHDRAW_LEGACY_SHAPE` holds, a withdrawal that leaves out `distinction` or `changes` is not
+    returned for that. A withdrawal of another kind files no gap and is not checked here."""
+    if wd.get("kind") not in GAP_KINDS:
+        return []
+    g, errs = withdrawal_gap(wd), []
+    span = wd.get("span")
+    if "distinction" in g or not WITHDRAW_LEGACY_SHAPE:
+        if g.get("distinction") not in GAP_DISTINCTIONS:
+            errs.append(f"{nid}: the withdrawal of span {span} states `distinction` {g.get('distinction')!r}; one of "
+                        f"{', '.join(sorted(GAP_DISTINCTIONS))}: the distinction of the driving task the missing {wd.get('kind')} would change")
+    if not g["nearest"]:
+        errs.append(f"{nid}: the withdrawal of span {span} names no nearest id: name each with why it cannot carry the span")
+    return errs + gap_reason_defects(nid, g, onto, concept_ids, constructors, changes_required=not WITHDRAW_LEGACY_SHAPE)
 
 
 def formula_constructors() -> set[str]:
@@ -1231,6 +1348,52 @@ def missing_case(node_id: str, rule, case) -> str:
     return f"{node_id}: composes case `{case}` of `{rule}`, which declares no such case"
 
 
+def declared_cases(target: Node) -> str:
+    """The cases a rule declares, by name and kind, for a defect or a note."""
+    return ", ".join(f"`{x.get('name')}` ({x.get('kind')})" for x in target.get("cases", []) or [] if isinstance(x, dict))
+
+
+def case_citation_defects(node: Node, c: dict, target: Node) -> list[str]:
+    """What an execution composition states it reads of its target: a case the target declares,
+    named in `case` (`reads: "case"`, which the named case states by itself), or the target rule as a
+    whole (`reads: "rule"`). An exception, a condition or an unless composing a rule that declares
+    cases states one of the two; neither is presumed. A compliance reads the target's verdict and
+    states neither."""
+    reads, case, span = c.get("reads"), c.get("case"), c.get("span")
+    if c.get("as") not in CASE_READING_KINDS:
+        if case is not None:
+            return [f"{node.id}: composition on span {span} names a case and is `{c.get('as')}`; a case is read as an exception, a condition or an unless"]
+        if reads is not None:
+            return [f"{node.id}: composition on span {span} states `reads` and is `{c.get('as')}`; only an exception, a condition or an unless "
+                    "reads a case or a rule's applicability"]
+        return []
+    if reads == "rule" and case is not None:
+        return [f"{node.id}: composition on span {span} reads `{target.id}` as a whole (`reads: \"rule\"`) and names its case `{case}`: "
+                "state one of the two"]
+    if reads == "case" and case is None:
+        return [f"{node.id}: composition on span {span} states `reads: \"case\"` and names no `case`: name the case of `{target.id}` "
+                f"the words cite (it declares {declared_cases(target) or 'none'})"]
+    if case is not None and not any(x.get("name") == case for x in target.get("cases", []) or [] if isinstance(x, dict)):
+        return [missing_case(node.id, target.id, case)]
+    if reads is None and case is None and declared_cases(target):
+        return [f"{node.id}: composition on span {span} composes `{target.id}` as {c.get('as')}, which declares the cases "
+                f"{declared_cases(target)}, and does not state what it reads: name in `case` the case the words cite "
+                "(`reads: \"case\"`), or state `reads: \"rule\"` where they cite the rule as a whole"]
+    return []
+
+
+def whole_rule_notes(node: Node, known: dict[str, Node]) -> list[str]:
+    """Notes for the operator, never a return: each composition that reads as a whole
+    (`reads: "rule"`) a rule declaring cases."""
+    out = []
+    for c in node.dependencies():
+        target = known.get(c.get("rule"))
+        if c.get("reads") == "rule" and c.get("as") in CASE_READING_KINDS and target is not None and declared_cases(target):
+            out.append(f"{node.id}: composition on span {c.get('span')} reads `{target.id}` as a whole (as {c.get('as')}), although it "
+                       f"declares the cases {declared_cases(target)}")
+    return out
+
+
 def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, str] | None = None) -> list[str]:
     """Each composition's kind and target: an execution dependency names a rule that resolves; a
     `definition` reference is checked against its source (`check_definition_reference`)."""
@@ -1269,11 +1432,7 @@ def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, st
             errs.append(f"{node.id}: composes `{target.id}`, {fence_words(target.get('fenced'))}: its law is planned again, compose its new node")
         elif target.get("superseded"):
             errs.append(f"{node.id}: composes `{target.id}`, which its law's current plan no longer lists (superseded): compose a node of that plan")
-        if c.get("case") is not None:
-            if c.get("as") not in ("exception", "condition", "unless"):
-                errs.append(f"{node.id}: composition on span {c.get('span')} names a case and is `{c.get('as')}`; a case is read as an exception, a condition or an unless")
-            elif not any(x.get("name") == c.get("case") for x in target.get("cases", []) or [] if isinstance(x, dict)):
-                errs.append(missing_case(node.id, target.id, c.get("case")))
+        errs += case_citation_defects(node, c, target)
         names = {b["name"] for b in target.get("binders", [])}
         mapped = set((c.get("map") or {}).keys())
         if mapped != names:
@@ -1691,7 +1850,7 @@ def validate(nodes: list[Node], laws: dict[str, Law], onto: Ontology, reading: R
         errs += check_rule_sets(n, conducts, purposes)
         errs += check_exception_kinds(n)
         lifted = lifted_case_gaps(n, known)
-        notes = role_class_notes(n, known, reading, onto) + [f"{n.id}: {g['proposal']}" for g in lifted]
+        notes = role_class_notes(n, known, reading, onto) + whole_rule_notes(n, known) + [f"{n.id}: {g['proposal']}" for g in lifted]
         errs += check_reference_positions(n, law, set(laws) | {m.law for m in known.values()}, known, by_law[law.id])
         scope = outside_duty_gaps(n, law, set(laws) | {m.law for m in known.values()}) + lifted
         errs += check_source_spans(n)
@@ -1787,7 +1946,7 @@ NODE_SCHEMA = {
     "intentions?": [{"span": "id", "id": "id", "meaning?": "str"}],
     "facts?": [{"span": "id", "id": "id", "meaning?": "str", "kind?": "str", "subjects?": "str", "true_when?": "str", "false_when?": "str"}],
     "compositions?": [{"span": "id", "rule?": "id", "map?": {"*": "str"}, "as": "str", "scopes?": "id", "source?": "id", "quote?": "str", "why?": "str",
-                       "case?": "id"}],
+                       "case?": "id", "reads?": COMPOSITION_READS}],
     "rule_sets?": [{"span": "id", "op": RULE_SET_OPS, "who": "id", "conduct?": "str", "scope?": RULE_SCOPES, "aggregate?": "id",
                     "purpose?": "str", "why?": "str"}],
     "purposes?": [{"purpose": "str", "span": "id", "why": "str"}],
@@ -1805,7 +1964,8 @@ NODE_SCHEMA = {
                   "under_way?": {"words?": "str", "atoms?": ["id"], "derived?": ["id"], "params?": ["id"], "justification?": "str"}},
     "literals?": [{"span": "id", "text": "str", "value?": "any", "unit?": "str"}],
     "param_proposals?": [{"name": "id", "unit?": "str", "value?": "any", "convention?": "any", "source?": "any"}],
-    "gaps?": [{"span": "id", "kind?": "str", "proposal?": "any", "nearest?": "any"}],
+    "gaps?": [{"span": "id", "kind?": "str", "proposal?": "any", "distinction": GAP_DISTINCTIONS, "changes": "str",
+               "nearest": [{"id": "id", "why": "str"}, 1]}],
     "gap_resolutions?": [{"gap": "id", "span": "id", "basis?": "str"}],
 }
 CONCEPT_SCHEMA = {

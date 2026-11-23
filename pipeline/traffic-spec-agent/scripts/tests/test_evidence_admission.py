@@ -382,6 +382,7 @@ class TracePlace(unittest.TestCase):
         self.assertIn("`users[].kin`", review.trace_place("rel_contact_structure"))
         self.assertEqual(review.trace_place("dev_governs_sidewalk"), "`devices[].governs_sidewalk`")
         self.assertEqual(review.trace_place("dev_governs_parking_space"), "`devices[].governs_parking_space`")
+        self.assertEqual(review.trace_place("dev_governs_crossing"), "`devices[].governs_crossing`")
         self.assertEqual(review.trace_place("dev_regulatory_sign_legend_angle"), "`devices[].legend_angle`")
         self.assertEqual(review.trace_place("dev_regulatory_sign_legend_angle_stated"), "`devices[].legend_angle`")
         self.assertEqual(review.trace_place("st_parking_space_angle_marking"), "`structures[].angle_marking`")

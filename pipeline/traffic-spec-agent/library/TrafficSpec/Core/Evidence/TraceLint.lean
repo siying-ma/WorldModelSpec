@@ -18,7 +18,7 @@
     appearance outside its state (`Device.staticPart`);
   - one representation of direction and control: a designated direction (`lane.direction`) is
     carried only by a structure a vehicle travels in (`directionKinds`: a lane, reserved lane,
-    turn lane, bicycle lane or path, roadway, one-way roadway or shoulder; a centre turn lane
+    turn lane, ramp lane, bicycle lane or path, roadway, one-way roadway or shoulder; a centre turn lane
     carries none), and is not the zero vector; each carrier stands on its own, and carriers that
     overlap or cross may carry different directions. A device whose control is observed governs
     only the travel regions whose traffic it controls, or an intersection, read as control of the
@@ -139,7 +139,7 @@ private def devices (τ : Trace) : List String :=
 /-- The structure kinds a vehicle travels in that may carry a designated direction. A centre turn
     lane, shared by both directions, carries none. -/
 def directionKinds : List StructureKind :=
-  [.lane, .reservedLane, .turnLane, .bicycleLaneOrPath, .roadway, .oneWayRoadway, .shoulder]
+  [.lane, .reservedLane, .turnLane, .rampLane, .bicycleLaneOrPath, .roadway, .oneWayRoadway, .shoulder]
 
 /-- The structure kinds a device may govern: the kinds refining the travel region, the regions
     whose traffic it controls and an intersection, read as control of the junction itself and of
@@ -170,9 +170,11 @@ def regionArgKinds : List ((String × Nat) × Option (List StructureKind)) :=
    (("dev_governs", 1), some governedKinds),
    (("st_sight_along_way", 1), some (refining StructureKind.sightWays)),
    (("prim_region_offset_along", 2), some directionKinds),
+   (("prim_region_gap_along", 2), some directionKinds),
    (("rel_contact_structure", 1), some contactStructureKinds),
    (("dev_governs_sidewalk", 1), some (refining [.sidewalk])),
-   (("dev_governs_parking_space", 1), some (refining [.parkingSpace]))]
+   (("dev_governs_parking_space", 1), some (refining [.parkingSpace])),
+   (("dev_governs_crossing", 1), some (refining [.crosswalk]))]
   ++ ([("st_lane_enters", 1), ("rel_occupies", 1), ("st_road_edge_paved", 0), ("st_shoulder_paved", 0),
        ("st_median_or_divider_opening", 0), ("st_crosswalk_marked", 0), ("st_reserved_lane_class", 0),
        ("st_turn_lane_side", 0), ("st_parking_space_designation", 0), ("st_parking_space_angle_marking", 0), ("st_curb_zone_kind", 0),
@@ -183,7 +185,8 @@ def regionArgKinds : List ((String × Nat) × Option (List StructureKind)) :=
        ("st_on_way", 1), ("st_lane_marking", 0), ("st_lane_marking_left", 0), ("st_lane_marking_right", 0),
        ("st_lane_adjacency_ordinal", 0), ("st_lane_adjacency_count", 0), ("st_lane_width", 0),
        ("st_sight_distance", 0), ("st_parking_space_angle", 0), ("st_parking_space_axis", 0), ("st_region_geometry", 0),
-       ("st_region_geometry_distance", 1), ("prim_region_lateral_offset", 1), ("prim_region_offset_along", 1)]
+       ("st_region_geometry_distance", 1), ("prim_region_lateral_offset", 1), ("prim_region_offset_along", 1),
+       ("prim_region_gap_along", 1)]
       ++ StructureKind.all.map fun k => (s!"st_{k}", 0)).map (·, none)
 
 private def representation (τ : Trace) : List String :=
@@ -197,7 +200,7 @@ private def representation (τ : Trace) : List String :=
         | none => []
         | some v =>
           (if directionKinds.contains st.kind then []
-           else [s!"{at_ s}: structure {st.id} ({st.kind.toString}) carries lane.direction; only a lane, reserved lane, turn lane, bicycle lane or path, roadway, one-way roadway or shoulder does"])
+           else [s!"{at_ s}: structure {st.id} ({st.kind.toString}) carries lane.direction; only a lane, reserved lane, turn lane, ramp lane, bicycle lane or path, roadway, one-way roadway or shoulder does"])
           ++ (if Q.isZero v.1 && Q.isZero v.2 then [s!"{at_ s}: structure {st.id} lane.direction is the zero vector"] else []))
     ++ (s.structures.filterMap fun st =>
       if firstStructure st.id != some s.t || (st.lane.bind (·.entersIntersection)).isNone || carrierKinds.contains st.kind then none
@@ -210,7 +213,7 @@ private def representation (τ : Trace) : List String :=
       else dv.governs.filterMap fun r => match s.structure? r with
         | some st =>
           if governedKinds.contains st.kind then none
-          else some s!"{at_ s}: device {dv.id} governs structure {r} ({st.kind.toString}); a device governs the travel regions whose traffic it controls (a lane, reserved lane, turn lane, centre turn lane, bicycle lane or path, roadway, one-way roadway or shoulder) or an intersection"
+          else some s!"{at_ s}: device {dv.id} governs structure {r} ({st.kind.toString}); a device governs the travel regions whose traffic it controls (a lane, reserved lane, turn lane, centre turn lane, ramp lane, bicycle lane or path, roadway, one-way roadway or shoulder) or an intersection"
         | none => none
 
 -- ---------------------------------------------------------------------------------------------

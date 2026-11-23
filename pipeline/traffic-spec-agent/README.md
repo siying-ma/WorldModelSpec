@@ -882,7 +882,9 @@ first launch (`results/<run>/handoff/imported.json` records that, locally).
    it, directly or through others; one nothing uses
    waits, returned, until a plan claims it again. A withdrawn or split concept returns every law
    whose held nodes claim it now to the planner (a withdrawal files a gap for the operator to see,
-   which blocks nothing); a node repair's withdrawn span files a gap. Laws whose
+   which blocks nothing); a node repair's withdrawn span files a gap, once the withdrawal's reasons
+   pass the gap's own check (asked once more with the defects; one that keeps a defect returns the
+   law; a label repair's withdrawal is held to the same check). Laws whose
    nodes wait on a repair stay `planned` on hold, uncharged. A repair that keeps a defect returns the
    law with the reasons that sent the node to repair ahead of the repair's own, and the law's held
    nodes go back with it. A revised record the validator returns is asked for once more, with the
@@ -905,7 +907,12 @@ first launch (`results/<run>/handoff/imported.json` records that, locally).
    span read while the act is under way, an `occasion_<span>` witness where it holds for part of the
    act and an `occasion_<span>_outside` witness where it holds only outside it, with different
    verdicts), and proposes a gap where no contract carries a span, still mapping the span to its
-   nearest atoms. It is shown the ontology, the catalogue and the formula language: an atom gap may
+   nearest atoms; the gap states the distinction of the driving task it would change, how the
+   verdict changes with it, and why each nearest id cannot carry the span, each reason in at least
+   five words of its own (no placeholder, no `changes` that only repeats the proposal or the
+   distinction, no `why` that only names its id or repeats another's), or the validator returns
+   it. An exception, condition or unless composing a rule that declares cases states whether it
+   reads one of them or the rule as a whole (`reads`). It is shown the ontology, the catalogue and the formula language: an atom gap may
    not propose an atom the ontology has, nor an operator gap an operator the language has. A law
    planned again is shown every node of its latest plan, those never coded included, with each later
    repaired or coded version, its state (the validator's, the gate's and the review's verdicts,
@@ -987,11 +994,14 @@ witness expecting unknown what its manifest masks),
 `VACUOUS` (a leaf no decided witness exercises; `blind` does not count), `GATE_TIMEOUT` (the harness
 ran out of time evaluating the formulas, the details giving the part it was stopped in, the witnesses
 that passed, did not pass or never ran with their times, and for the adequacy check its size, or a
-resource failure or a panic recurred in isolation), `OK`;
+resource failure or a panic recurred in isolation), `OK` (for a node reading a rule-set operator,
+each witness that is not decided once the operators range over the run's library instead of the
+witness's own members is reported to the operator, with Core's unknown reasons and whether they show a
+missing observation in the witness or a member's verdict; the report changes no verdict);
 a session that spends its gate runs ends `BUDGET_EXHAUSTED`. A `GATE_TIMEOUT` judges the evaluation,
 not the mapping: it never accepts and never counts a plan, node or concept attempt. The record is held,
 and the next iteration gates its saved candidate again, without a session, at the same deadline (the
-gate harness's 900 s) when the candidate's context (the record, what it calls and composes, the
+gate harness's 1800 s) when the candidate's context (the record, what it calls and composes, the
 reading values it reads, Core, the ontology, the gate's implementation) is unchanged, or codes it again
 when that changed. A second one holds it for the operator; a panic holds it at once as a Core defect.
 A held node blocks its law on `decision:<law>`; a held concept blocks every law whose nodes reach it,
@@ -1013,7 +1023,7 @@ The gate harness runs in two phases of one program. The first evaluates everythi
 including the witnesses (for a concept, its supersession check too); the gate then runs every check
 that comes before adequacy on that output, in the order and with the verdicts above, and only when
 none rejects does the second phase run the adequacy check, the costliest part. Both phases share the
-900 s: the second has what the first left. When the first phase is stopped at the deadline, the same
+1800 s: the second has what the first left. When the first phase is stopped at the deadline, the same
 checks run on the rows it printed: a row that already decides a rejection gives that verdict (a
 witness that never ran is named and never counted as passed); only when none does is the verdict
 `GATE_TIMEOUT`, as it is for a stop in the second phase. Every toolchain call of a gate is recorded in the
@@ -1077,7 +1087,11 @@ is known of it.
 **Definitions and aggregates.** Which posted definition applies to a law's words is resolved
 mechanically (`harness/model/definitions.py`) from the run's `laws.jsonl` and the `definitions.jsonl`
 beside it, by the operator's declared precedence (`config/definition_precedence.json`, option
-`--definition_precedence`): a definition the law cites inline or a section-only one of its section,
+`--definition_precedence`): first, for a word the corpus uses but defines nowhere, the posted
+definition the operator declares for it (`declared_meanings`: term and definition id; a word a
+posted definition defines is refused, and in a corpus that does not post the declared definition the
+word stays undefined); then a definition the law cites
+inline or a section-only one of its section,
 then its own chapter, then its code's general chapter, then the code it falls back to, in the
 chapters it declares for that code (`fallback_chapters`, in order, a later chapter searched only when
 the one before holds no candidate) or, when the field is absent, that code's general chapter (a

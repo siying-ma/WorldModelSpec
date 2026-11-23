@@ -56,6 +56,10 @@ def canonicalScene (cm : List (TrackId × TrackId)) (s : Scene) : Scene :=
 -- ---------------------------------------------------------------------------------------------
 -- Setup: the canonical, indexed trace and the rule set
 -- ---------------------------------------------------------------------------------------------
+/-- What a setup's `lawful` values are computed from beside the trace: the rules, the set rules,
+    the incomplete sets and the aggregate overrides. -/
+abbrev LawfulKey := List String × Option (List String) × List String × List (TrackId × String × Bool)
+
 structure Setup where
   rules : List Rule
   d : Primitives.Ctx
@@ -63,11 +67,23 @@ structure Setup where
   cm : List (TrackId × TrackId) := []
   setRules : Option (List Rule) := none     -- what the rule-set operators range over, where not the rules
   incomplete : List String := []            -- the rule-set ids the run declares incomplete
+  /-- `lawfulFix` over the fields named by `lawfulFor`, computed once, when first read. -/
+  lawful : Thunk LawfulValues := Thunk.pure {}
+  lawfulFor : Option LawfulKey := none
+
+def Setup.lawfulKey (S : Setup) : LawfulKey :=
+  (S.rules.map (·.id), S.setRules.map (·.map (·.id)), S.incomplete, S.d.aggregateOverrides)
+
+/-- `S` with the rule-set operators ranging over `sets` (where not the rules) and the sets the run
+    declares incomplete, its `lawful` values computed for them. -/
+def Setup.withSets (S : Setup) (sets : Option (List Rule)) (incomplete : List String) : Setup :=
+  let S' := { S with setRules := sets, incomplete := incomplete }
+  { S' with lawful := Thunk.mk fun _ => lawfulFix S'.rules sets incomplete S'.d, lawfulFor := some S'.lawfulKey }
 
 def Setup.mk' (rules : List Rule) (τ : Trace) (ρ : Reading) (gap : Q) : Setup :=
   let arr := τ.toArray
   let cm := canonMap arr gap
-  { rules := rules, d := Primitives.Ctx.mk' (τ.map (canonicalScene cm)) ρ, gap := gap, cm := cm }
+  Setup.withSets { rules := rules, d := Primitives.Ctx.mk' (τ.map (canonicalScene cm)) ρ, gap := gap, cm := cm } none []
 
 /-- The setup of a trace every evaluation reaches: built only when `Admission.defects` finds no
     defect in the trace as written, else the defects. -/
@@ -78,7 +94,10 @@ def Setup.admit (rules : List Rule) (τ : Trace) (ρ : Reading) (gap : Q) : Exce
 
 def Setup.n (S : Setup) : Nat := S.d.n
 def Setup.scenes (S : Setup) : Array Scene := S.d.scenes
-def Setup.ctx (S : Setup) (β : Binding) : SemCtx := Rule.context S.rules S.d β S.setRules S.incomplete
+/-- The evaluation context for a binding; the stored `lawful` values where they were computed for
+    the setup's current fields, else computed again. -/
+def Setup.ctx (S : Setup) (β : Binding) : SemCtx :=
+  Rule.context S.rules S.d β S.setRules S.incomplete (if S.lawfulFor == some S.lawfulKey then some S.lawful else none)
 def Setup.tracks (S : Setup) : List TrackId := (S.scenes.toList.flatMap (·.tracks)).eraseDups
 /-- First and last instant at which a canonical identity is present. -/
 def Setup.span (S : Setup) (t : TrackId) : Option (Nat × Nat) :=

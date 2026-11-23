@@ -66,8 +66,26 @@ ISOLATION_FLAGS = ["--setting-sources", "", "--strict-mcp-config", "--disable-sl
 #: a tool and, for a file tool, an absolute path (`Read(//abs/dir/**)`) or, for the shell, one
 #: exact command with no wildcard (a wildcard would also admit `command && anything`). Reading is
 #: allowed anywhere inside the working directory whatever the rules say, so a session's working
-#: directory holds only what it may read.
+#: directory holds only what it may read. The CLI still admits a compound command whose parts are
+#: each an allowed command or one it classes as read-only, so a session with a shell also runs
+#: under the shell guard (`shell_guard`), which admits a shell call only when its whole argument
+#: list is one the `Bash(…)` rules name.
 PERMISSION_FLAGS = ["--permission-mode", "default", "--permission-prompts", "none"]
+
+
+def session_settings(allow: Optional[list[str]], deny: Optional[list[str]], tools: Optional[list[str]]) -> dict:
+    """The settings a session is launched with (`--settings`): `deny` as permission rules, and, for a
+    session whose tool set has the shell, the shell guard as a PreToolUse hook on it, given the
+    commands the `Bash(<command>)` rules of `allow` name (none: every shell call is refused)."""
+    from . import shell_guard
+    out: dict = {}
+    if deny:
+        out["permissions"] = {"deny": list(deny)}
+    if "Bash" in (tools or []):
+        shell = [r[len("Bash("):-1] for r in (allow or []) if r.startswith("Bash(") and r.endswith(")")]
+        out["hooks"] = {"PreToolUse": [{"matcher": "Bash", "hooks": [
+            {"type": "command", "command": shell_guard.hook_command(shell), "timeout": 60}]}]}
+    return out
 
 
 def run_claude(
@@ -87,7 +105,8 @@ def run_claude(
     """Run one headless Claude session.
 
     `allow` is the complete list of what the session may do (`Read(//abs/dir/**)`,
-    `Write(//abs/file)`, `Bash(<one exact command>)`); every other tool use is denied. `deny`
+    `Write(//abs/file)`, `Bash(<one exact command>)`); every other tool use is denied, and a shell
+    call runs only as one of those exact commands (`session_settings`). `deny`
     adds rules that hold even where a rule would allow; `tools` is the session's whole tool set
     (`--tools`; none when empty), so a tool the CLI adds later is never available unasked. The CLI's
     auto memory is off: a session's only guidance is its prompt.
@@ -112,8 +131,9 @@ def run_claude(
         cmd += ["--effort", effort]
     if max_budget_usd is not None:
         cmd += ["--max-budget-usd", f"{max_budget_usd:.2f}"]
-    if deny:
-        cmd += ["--settings", json.dumps({"permissions": {"deny": list(deny)}})]
+    settings = session_settings(allow, deny, tools)
+    if settings:
+        cmd += ["--settings", json.dumps(settings)]
     cmd += ["--tools", ",".join(tools or [])]
 
     # The prompt goes on STDIN, never in argv.

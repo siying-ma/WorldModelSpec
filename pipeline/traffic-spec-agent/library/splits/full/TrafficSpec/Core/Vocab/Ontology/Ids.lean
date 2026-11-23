@@ -89,6 +89,7 @@ def atomIds : List String := [
   "st.reserved_lane",
   "st.centre_turn_lane",
   "st.turn_lane",
+  "st.ramp_lane",
   "st.parking_space",
   "st.curb_zone",
   "st.transit_stop",
@@ -119,6 +120,7 @@ def atomIds : List String := [
   "dev.governs",
   "dev.governs_sidewalk",
   "dev.governs_parking_space",
+  "dev.governs_crossing",
   "dev.position",
   "dev.inoperative",
   "sig.turn_indicator",
@@ -158,7 +160,8 @@ def primitiveIds : List String := [
   "prim.closest_approach_distance",
   "prim.conditions_hold",
   "prim.region_lateral_offset",
-  "prim.region_offset_along"
+  "prim.region_offset_along",
+  "prim.region_gap_along"
 ]
 
 end TrafficSpec

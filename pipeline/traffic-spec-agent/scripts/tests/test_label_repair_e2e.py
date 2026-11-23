@@ -531,7 +531,7 @@ FILING_RECS = TWO_RECS[1:3] + [("r8a", "L-8", "compliant", False, v("L_8", "viol
 REQUEST = {"type": "semantic", "object": "label", "target": "r5a", "words": "not applicable", "evidence": "r5a: the derivation"}
 FILING_ANSWERS = {("L-5", "repair-01", "session"): files(**{"change_request.json": json.dumps([REQUEST])}),
                   ("L-8", "repair-01", "session"): files(**{"record.jsonl": json.dumps(
-                      {"node_id": "L_8", "withdraw": {"kind": "atom", "span": "s1", "missing": "a lamp state", "nearest": []}})})}
+                      {"node_id": "L_8", "withdraw": {"kind": "atom", "span": "s1", "missing": "a lamp state", "distinction": "action", "changes": "a halt beside a lamp in the named state is forbidden, and beside one in another state it is not", "nearest": ["sig.warning_lamp: it tells whether a warning lamp is lit, not the lamp state the words name"]}})})}
 
 
 def gap_then_commit_world():
@@ -544,7 +544,7 @@ def gap_then_commit_world():
 
 GAP_RECS = [("r3a", "L-3", "compliant", False, v("L_3", "violated"))] + TWO_RECS[1:3]
 GAP_ANSWERS = {("L-3", "repair-01", "session"): files(**{"record.jsonl": json.dumps(
-                   {"node_id": "L_3", "withdraw": {"kind": "atom", "span": "s1", "missing": "a lamp state", "nearest": []}})}),
+                   {"node_id": "L_3", "withdraw": {"kind": "atom", "span": "s1", "missing": "a lamp state", "distinction": "action", "changes": "a halt beside a lamp in the named state is forbidden, and beside one in another state it is not", "nearest": ["sig.warning_lamp: it tells whether a warning lamp is lit, not the lamp state the words name"]}})}),
                ("L-5", "repair-01", "session"): FIX5}
 
 

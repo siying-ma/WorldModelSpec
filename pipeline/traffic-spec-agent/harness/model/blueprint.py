@@ -74,6 +74,10 @@ EXECUTION_KINDS = {"exception", "condition", "compliance", "unless"}
 #: with their own atoms; nothing of the source is executed, so it is no dependency.
 DEFINITION = "definition"
 AS_KINDS = EXECUTION_KINDS | {DEFINITION}
+#: What an `exception`, `condition` or `unless` composition reads of a rule that declares cases
+#: (`reads`): one of its cases, named in `case`, or the rule as a whole (its applicability).
+CASE_READING_KINDS = {"exception", "condition", "unless"}
+COMPOSITION_READS = {"case", "rule"}
 #: Words that name no rule but the rules of the library as a whole are a rule-set operator on their
 #: span (`rule_sets`), never a composition and never a dependency: `required_by` (Core's
 #: `Formula.requiredBy`: some rule requires the conduct of the road user here) or `lawful`
@@ -92,6 +96,10 @@ NARROWING_KINDS = {"reading", "observable_reading", "no_atom", "no_operator", AB
 PLANNED_NARROWING_KINDS = {"reading", "observable_reading", ABSTRACTION}
 CONCEPT_NARROWING_KINDS = {"reading", "no_atom", "no_operator"}
 GAP_KINDS = {"atom", "operator"}   # the two ways the frozen vocabulary can fail a span: no atom (or enumeration value) carries it; no operator expresses it
+#: The distinctions of the driving task a gap a record carries may change (`distinction`): the action
+#: the law requires or forbids, where it is required, its time or order, the road users it concerns,
+#: and whether a plan can be carried out. A word without an atom of its own is none of them.
+GAP_DISTINCTIONS = {"action", "place", "time_or_order", "road_users", "feasibility"}
 #: The kind of the gap the harness itself files, never a plan: a duty given only by laws outside the
 #: corpus, a question of the corpus's scope for the operator.
 SCOPE_GAP = "scope"

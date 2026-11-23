@@ -37,7 +37,7 @@ from scripts.tests.test_candidate import Base, Txn, files, node_rec, standard, w
 from scripts.tests.test_review_routing import ONTO
 
 TEXT = "shall stop. shall yield."
-GAP = {"span": "s1", "kind": "atom", "proposal": "| `ru.disabled_test` | a vehicle that cannot move |", "nearest": ["kin.speed"]}
+GAP = {"span": "s1", "kind": "atom", "proposal": "| `ru.disabled_test` | a vehicle that cannot move |", "distinction": "action", "changes": "a disabled vehicle is not owed the duty", "nearest": [{"id": "kin.speed", "why": "a speed is no disablement"}]}
 
 
 def gapped(nid: str, law: str, text: str = "shall stop.") -> dict:
@@ -479,7 +479,7 @@ class CandidateRefusal(Base):
             with Txn(run) as txn:
                 with self.assertRaisesRegex(cand.ChangeRefused, r"carries a gap on span\(s\) \['o1'\]"):
                     txn.apply([cand.Change("node", NN, node_rec(NN, [CB], gaps=[{"span": "o1", "kind": "atom", "proposal": "x",
-                                                                                   "nearest": ["kin.speed"]}]), files("node", NN, "v2"))])
+                                                                                   "distinction": "action", "changes": "a disabled vehicle is not owed the duty", "nearest": [{"id": "kin.speed", "why": "a speed is no disablement"}]}]), files("node", NN, "v2"))])
                 txn.apply([cand.Change("node", NN, node_rec(NN, [CB]), files("node", NN, "v2"))])    # without the gap it is applied
 
 
@@ -549,7 +549,7 @@ class Withdrawal(unittest.TestCase):
         self.assertTrue(any("not on this law" in e for e in errs), errs)
 
     def test_a_record_that_keeps_the_gap_or_does_not_carry_the_words_asks_nothing(self):
-        keeps = withdrawing(gaps=[{"span": "s1", "kind": "atom", "proposal": "p", "nearest": ["kin.speed"]}])
+        keeps = withdrawing(gaps=[{"span": "s1", "kind": "atom", "proposal": "p", "distinction": "action", "changes": "a disabled vehicle is not owed the duty", "nearest": [{"id": "kin.speed", "why": "a speed is no disablement"}]}])
         self.assertEqual(self.check(keeps, [ledger_row()]), [])
         sibling = withdrawing(segmentation=[{"id": "s0", "role": "boilerplate", "text": "A "},
                                             {"id": "s1", "role": "sibling", "text": "disabled vehicle"},
