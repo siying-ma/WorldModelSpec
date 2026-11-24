@@ -1,0 +1,267 @@
+"""The installed output schema of the rule reviewer S: the approved file byte for byte, a valid draft 2020-12
+schema whose bounds agree with the answer checks; the approved valid and rejected instances (the single-call
+contract's eighteen and the occasion and order addition's eleven, with every required conduct carrying its occasion,
+order and their two ratings); and the synthetic occasion and order cases through the answer checks."""
+import copy
+import hashlib
+import json
+import unittest
+
+from jsonschema import Draft202012Validator
+
+from harness.phases import s_checks as K
+
+#: sha256 of the approved single-call output schema.
+SCHEMA_SHA256 = "3fc8c28cfeb77581b51d0360edd8f5f953e9e544abef9b7559f55ffd2611831c"
+V = Draft202012Validator(K.schema())
+
+LOC = {"rule": "N1", "path": "obl"}
+
+
+def rating(r="full_match", loc=None, **kw):
+    a = {"rating": r, "location": LOC if loc is None else loc, "reason": "why", "reading_adopted": ""}
+    if r == "major_deviation":
+        a["distinction_changed"] = "action"
+    if r == "minor_deviation":
+        a["approved_abstraction"] = {"section": "§8.1", "quote": "read through the measure"}
+    if r == "cannot_rate":
+        a["cannot_rate_reason"] = "undecidable"
+    a.update(kw)
+    return a
+
+
+def time_rating(r="full_match", loc=None, **kw):
+    a = rating(r, loc, **kw)
+    if r == "major_deviation" and "distinction_changed" not in kw:
+        a["distinction_changed"] = "time_or_order"
+    return a
+
+
+TERM = {"term": "driver", "atom": None, "grounding": "every person who drives", "grounding_source": "def:driver",
+        "status": "grounded"}
+TIME = {"occasion": {"event_quote": "entering", "each": "each", "quote": "each time"},
+        "order": {"relation": "before", "anchor_quote": "entering"},
+        "occasion_rating": time_rating(), "order_rating": time_rating()}
+
+
+def cond(kind="subject", r=None, cid="c1", **kw):
+    c = dict(r or rating(), id=cid, kind=kind, quote="A driver", quote_source="T-1", terms=[dict(TERM)])
+    if kind == "required_conduct":
+        c.update(copy.deepcopy(TIME))
+    c.update(kw)
+    return c
+
+
+def answer(conds=None, comb=None, extras=None):
+    ob = {"id": "o1", "quote": "A driver shall stop", "quote_source": "T-1",
+          "conditions": conds if conds is not None else [cond(), cond("required_conduct", cid="c2")]}
+    if comb is not False:
+        ob["combination"] = comb or rating()
+    return {"obligations": [ob], "rule_extra_conditions": extras if extras is not None else []}
+
+
+def errors(a):
+    return list(V.iter_errors(a))
+
+
+def keywords(a):
+    """Every schema keyword an instance fails, its sub-errors included."""
+    out, todo = set(), errors(a)
+    while todo:
+        e = todo.pop()
+        out.add(e.validator)
+        todo += list(e.context or [])
+    return out
+
+
+class File(unittest.TestCase):
+    def test_bytes_are_the_approved_file(self):
+        self.assertEqual(hashlib.sha256(K.SCHEMA_PATH.read_bytes()).hexdigest(), SCHEMA_SHA256)
+
+    def test_valid_draft_2020_12(self):
+        Draft202012Validator.check_schema(K.schema())
+        self.assertEqual(K.schema()["$schema"], "https://json-schema.org/draft/2020-12/schema")
+
+    def test_condition_bound_agrees_with_the_schema(self):
+        """The schema admits up to obligations × conditions per obligation; the answer check's bound lies below that,
+        so it bites, and at least one condition is always required."""
+        s = K.schema()
+        obs = s["properties"]["obligations"]
+        per = obs["items"]["properties"]["conditions"]
+        self.assertEqual((obs["minItems"], per["minItems"]), (1, 1))
+        self.assertLess(K.MAX_CONDITIONS, obs["maxItems"] * per["maxItems"])
+        self.assertEqual((obs["maxItems"], per["maxItems"], K.MAX_CONDITIONS), (24, 40, 400))
+
+
+class SingleCallInstances(unittest.TestCase):
+    """Six valid and twelve rejected instances of the single-call contract."""
+
+    VALID = {
+        "full match": answer(),
+        "major, missing": answer([cond(), cond("required_conduct", rating("major_deviation", "missing"), cid="c2")]),
+        "unsupported minor": answer([cond(r=rating("minor_deviation", approved_abstraction={"section": "§8.0",
+                                                                                            "quote": "an introduction"})),
+                                     cond("required_conduct", cid="c2")]),
+        "minor with approval": answer([cond(r=rating("minor_deviation")), cond("required_conduct", cid="c2")]),
+        "cannot rate": answer([cond(r=rating("cannot_rate", "missing")), cond("required_conduct", cid="c2")]),
+        "added condition without supporting quote": answer(extras=[
+            {"location": LOC, "effect": "narrows", "distinction_changed": "place", "reason": "added", "law_context": None}]),
+    }
+
+    def test_valid(self):
+        for name, a in self.VALID.items():
+            self.assertEqual(errors(a), [], name)
+            rc = [c for ob in a["obligations"] for c in ob["conditions"] if c["kind"] == "required_conduct"]
+            self.assertTrue(rc and all({"occasion", "order", "occasion_rating", "order_rating"} <= set(c) for c in rc), name)
+
+    def rejected(self):
+        a = answer()
+        out = {}
+        x = copy.deepcopy(a); x["note"] = 1; out["unknown field at the top"] = x
+        x = copy.deepcopy(a); x["obligations"][0]["note"] = 1; out["unknown field in an obligation"] = x
+        x = copy.deepcopy(a); x["obligations"][0]["conditions"][0]["note"] = 1; out["unknown field in a condition"] = x
+        x = copy.deepcopy(a); x["obligations"][0]["combination"]["note"] = 1; out["unknown field in a combination"] = x
+        out["no combination"] = answer(comb=False)
+        x = copy.deepcopy(a); del x["obligations"][0]["conditions"][0]["reason"]; out["rating without reason"] = x
+        r = rating("major_deviation"); del r["distinction_changed"]
+        out["major without distinction"] = answer([cond(r=r), cond("required_conduct", cid="c2")])
+        r = rating("minor_deviation"); del r["approved_abstraction"]
+        out["minor without approved abstraction"] = answer([cond(r=r), cond("required_conduct", cid="c2")])
+        r = rating("cannot_rate"); del r["cannot_rate_reason"]
+        out["cannot rate without reason"] = answer([cond(r=r), cond("required_conduct", cid="c2")])
+        out["full match located missing"] = answer([cond(r=rating(loc="missing")), cond("required_conduct", cid="c2")])
+        out["minor located missing"] = answer([cond(r=rating("minor_deviation", "missing")), cond("required_conduct", cid="c2")])
+        out["grounded term with empty source"] = answer([cond(terms=[dict(TERM, grounding_source="")]),
+                                                         cond("required_conduct", cid="c2")])
+        return out
+
+    EXPECT = {"unknown field at the top": "additionalProperties", "unknown field in an obligation": "additionalProperties",
+              "unknown field in a condition": "unevaluatedProperties", "unknown field in a combination": "unevaluatedProperties",
+              "no combination": "required", "rating without reason": "required", "major without distinction": "required",
+              "minor without approved abstraction": "required", "cannot rate without reason": "required",
+              "full match located missing": "type", "minor located missing": "type",
+              "grounded term with empty source": "minLength"}
+
+    def test_rejected(self):
+        r = self.rejected()
+        self.assertEqual(sorted(r), sorted(self.EXPECT))
+        for name, a in r.items():
+            self.assertIn(self.EXPECT[name], keywords(a), name)
+
+
+class OccasionOrderInstances(unittest.TestCase):
+    """One valid instance, nine rejected, and one valid instance with a time rating major located missing."""
+
+    def conduct(self, **kw):
+        return cond("required_conduct", cid="c2", **kw)
+
+    def test_valid(self):
+        self.assertEqual(errors(answer([cond(), self.conduct()])), [])
+        a = answer([cond(), self.conduct(occasion_rating=time_rating("major_deviation", "missing"))])
+        self.assertEqual(errors(a), [])
+
+    def test_rejected(self):
+        c = self.conduct()
+        no_occ = {k: v for k, v in c.items() if k != "occasion"}
+        no_ord_r = {k: v for k, v in c.items() if k != "order_rating"}
+        r = time_rating("major_deviation"); del r["distinction_changed"]
+        cases = {
+            "no occasion": no_occ,
+            "order rating distinction action": self.conduct(order_rating=time_rating("major_deviation", distinction_changed="action")),
+            "each not open, quote empty": self.conduct(occasion={"event_quote": "entering", "each": "each", "quote": ""}),
+            "relation none with anchor": self.conduct(order={"relation": "none", "anchor_quote": "entering"}),
+            "time rating unknown field": self.conduct(order_rating=dict(time_rating(), note=1)),
+            "time major without distinction": self.conduct(occasion_rating=r),
+            "time full match located missing": self.conduct(order_rating=time_rating(loc="missing")),
+            "no order rating": no_ord_r,
+        }
+        expect = ("required", "const", "minLength", "const", "unevaluatedProperties", "required", "type", "required", "not")
+        rejected = [answer([cond(), x]) for x in cases.values()]
+        rejected.append(answer([cond(occasion=copy.deepcopy(TIME["occasion"])), c]))      # a subject with an occasion
+        self.assertEqual(len(rejected), 9)
+        for name, a, kw in zip(list(cases) + ["subject with occasion"], rejected, expect):
+            self.assertIn(kw, keywords(a), name)
+
+
+LAW = "A driver shall stop before entering the place each time the driver enters it."
+CTX = {"law_id": "T-1", "version": "v0", "closure": ["A", "B"],
+       "sources": {"T-1": LAW, "def:driver": "Driver means every person who drives a vehicle."},
+       "kinds": {"T-1": "law", "def:driver": "definition"},
+       "approved": {},
+       "index": [{"rule": r, "path": p} for r, p in (("A", "obl"), ("A", "obl.trigger"), ("A", "obl.since.bound"),
+                                                     ("B", "obl"), ("B", "obl.trigger"), ("B", "obl.within.length"))]}
+
+
+class SyntheticOccasionOrder(unittest.TestCase):
+    """A duty to stop before entering a place, attached to each entry. Rule A bounds its look-back by the previous exit;
+    rule B looks back a fixed length; a variant of A has no trigger for the entry."""
+
+    def run_answer(self, rule, occ=None, order=None, main=None):
+        L = lambda p: {"rule": rule, "path": p}  # noqa: E731
+        subject = {"id": "c1", "kind": "subject", "quote": "A driver", "quote_source": "T-1", "occurrence": 1,
+                   "terms": [{"term": "driver", "atom": None, "grounding": "every person who drives",
+                              "grounding_source": "def:driver", "status": "grounded"}],
+                   "rating": "full_match", "location": L("obl"), "reason": "same", "reading_adopted": ""}
+        conduct = dict(main or {"rating": "full_match", "location": L("obl"), "reason": "same", "reading_adopted": ""},
+                       id="c2", kind="required_conduct", quote="shall stop", quote_source="T-1",
+                       terms=[{"term": "stop", "atom": None, "grounding": "", "grounding_source": "", "status": "ungrounded"}],
+                       occasion={"event_quote": "entering the place", "each": "each", "quote": "each time"},
+                       order={"relation": "before", "anchor_quote": "entering the place"},
+                       occasion_rating=occ or {"rating": "full_match", "location": L("obl.trigger"), "reason": "each entry",
+                                               "reading_adopted": ""},
+                       order_rating=order or {"rating": "full_match", "location": L("obl.since.bound" if rule == "A"
+                                                                                    else "obl.within.length"),
+                                              "reason": "bounded by the previous exit", "reading_adopted": ""})
+        a = {"obligations": [{"id": "o1", "quote": "A driver shall stop before entering the place", "quote_source": "T-1",
+                              "conditions": [subject, conduct],
+                              "combination": {"rating": "full_match", "location": L("obl"), "reason": "same",
+                                              "reading_adopted": ""}}],
+             "rule_extra_conditions": []}
+        self.assertEqual(errors(a), [])
+        p = K.answer_problems(a, CTX)
+        self.assertEqual(p, [])
+        d = K.derive(a, CTX)
+        return a, d, sorted(f["kind"] for f in d["findings"])
+
+    def test_rule_a_no_finding(self):
+        _a, d, kinds = self.run_answer("A")
+        self.assertEqual((kinds, [h["kind"] for h in d["holes"]]), ([], ["ungrounded"]))
+
+    def test_rule_b_order_finding_on_the_look_back(self):
+        _a, d, kinds = self.run_answer("B", order={"rating": "major_deviation", "location": {"rule": "B", "path": "obl.within.length"},
+                                                   "distinction_changed": "time_or_order", "reason": "fixed length",
+                                                   "reading_adopted": ""})
+        f = d["findings"][0]
+        self.assertEqual((kinds, f["location"], f["distinction_changed"], f["law_quote"]),
+                         (["order"], {"rule": "B", "path": "obl.within.length"}, "time_or_order", "entering the place"))
+
+    def test_rule_a_without_trigger_occasion_finding(self):
+        _a, d, kinds = self.run_answer("A", occ={"rating": "major_deviation", "location": "missing",
+                                                 "distinction_changed": "time_or_order", "reason": "no trigger",
+                                                 "reading_adopted": ""})
+        self.assertEqual((kinds, d["findings"][0]["location"]), (["occasion"], "missing"))
+
+    def test_main_missing_gives_no_sub_findings(self):
+        _a, d, kinds = self.run_answer("A", main={"rating": "major_deviation", "location": "missing",
+                                                  "distinction_changed": "action", "reason": "absent",
+                                                  "reading_adopted": ""},
+                                       occ={"rating": "major_deviation", "location": "missing",
+                                            "distinction_changed": "time_or_order", "reason": "no trigger",
+                                            "reading_adopted": ""})
+        self.assertEqual(kinds, ["missing_condition"])
+        self.assertEqual(d["findings"][0]["attached"]["occasion_rating"]["rating"], "major_deviation")
+
+    def test_schema_invalid_variants(self):
+        a, _d, _k = self.run_answer("A")
+        x = copy.deepcopy(a)
+        del x["obligations"][0]["conditions"][1]["order_rating"]
+        self.assertNotEqual(errors(x), [])
+        x = copy.deepcopy(a)
+        x["obligations"][0]["conditions"][0]["occasion"] = {"event_quote": "", "each": "open", "quote": ""}
+        self.assertNotEqual(errors(x), [])
+        got, p = K.check_answer(json.dumps(x), "completed", CTX)
+        self.assertEqual((got, K.disposition(p, None)), (None, "s_failed"))
+
+
+if __name__ == "__main__":
+    unittest.main()
