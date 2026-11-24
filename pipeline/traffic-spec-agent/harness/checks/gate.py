@@ -241,7 +241,7 @@ partial def occF : TrafficSpec.Formula → List (List String)
   | .cmp l _ r =>                        -- a comparison relates magnitudes, not entities: no tie
     if isZeroLit l || isZeroLit r then (occT l ++ occT r).flatMap (·.map fun v => [v]) else occT l ++ occT r
   | .derived _ as ps => argVars as :: ps.flatMap occT
-  | .rule _ m | .ruleApplies _ m => [("$" :: m.map (·.2))]
+  | .rule _ m | .ruleApplies _ m | .ruleCase _ _ m => [("$" :: m.map (·.2))]
   | .requiredBy _ w | .lawful _ w => [["$", w]]
   | .not φ | .always φ | .eventually φ => occF φ
   | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ => occF φ ++ occF ψ

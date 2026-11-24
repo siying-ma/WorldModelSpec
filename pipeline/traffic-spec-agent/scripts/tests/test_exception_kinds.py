@@ -9,9 +9,12 @@ expresses: the harness files an operator gap for it and the record is not coded
 The gate cases run on real Lean: a crossing prohibition whose exception (a marked crosswalk)
 meets the duty, its `permits` case and a caller reading that case, and a prohibition whose
 exception (within an intersection) lifts it; they are skipped where the toolchain or the built Core
-is absent."""
+is absent. The gate's variable connectivity, also on real Lean, anchors a road user that a caller
+quantifies and reaches only through the map of a case it reads, as it anchors one reached through a
+composition's applicability, and still refuses a quantified road user nothing ties."""
 import copy
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -264,6 +267,34 @@ class Gate(unittest.TestCase):
         v, rows = run_gate(LIFT, {nodeid.rule_path(LIFT): LIFT_RULE, nodeid.witness_path(LIFT): LIFT_WITNESS}, LIFT_RECORD, [LIFT])
         self.assertEqual(v.verdict, "OK", v.details)
         self.assertEqual(scen(rows)["branch_1"], "not_applicable")   # crossing within the intersection
+
+
+
+def occ_groups(*formulas: str) -> list[list[list[str]]]:
+    """The gate's occurrence groups (`occF`) of each Lean formula, computed by Lean."""
+    evals = "\n".join(f'#eval IO.println (String.intercalate ";" ((occF ({f})).map (String.intercalate ",")))' for f in formulas)
+    src = f"import TrafficSpec.Core\n{gate._OCC_DEFS}\nopen TrafficSpec\n{evals}\n"
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "Occ.lean"
+        f.write_text(src)
+        p = subprocess.run(["lake", "env", "lean", str(f)], cwd=paths.LIBRARY, capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    return [[g.split(",") for g in line.split(";")] for line in p.stdout.strip().splitlines()[-len(formulas):]]
+
+
+@unittest.skipUnless(P.TOOLCHAIN, P.SKIP)
+class CaseReadAnchoring(unittest.TestCase):
+    PED = '(.atom "ru_pedestrian" [.var "p"] [])'
+
+    def test_a_road_user_reached_only_through_a_case_read_is_anchored(self):
+        case, applies, alone = occ_groups(
+            f'.existsUser "p" (.and {self.PED} (.not (.ruleCase "{CROSS}" "in_marked_crosswalk" [("subject", "p")])))',
+            f'.existsUser "p" (.and {self.PED} (.not (.ruleApplies "{CROSS}" [("subject", "p")])))',
+            f'.existsUser "p" {self.PED}')
+        self.assertIn(["$", "p"], case)
+        self.assertEqual(case, applies)                         # a case read ties its map as a composition does
+        self.assertEqual(gate.unanchored_variables(case, ["subject"]), [])
+        self.assertEqual(gate.unanchored_variables(alone, ["subject"]), ["p"])   # nothing ties it: still refused
 
 
 if __name__ == "__main__":
