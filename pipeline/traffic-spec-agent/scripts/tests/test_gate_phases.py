@@ -569,6 +569,17 @@ class TheGeneratedHarnesses(unittest.TestCase):
             self.assertTrue(src.rstrip().endswith('IO.println "DONE_WITNESSES"'))
         self.assertLess(concept.index("TIME\\twitnesses"), concept.index("DIFF\\t"))
 
+    def test_the_run_with_the_library_is_a_node_harness_phase_of_its_own(self):
+        node = gate._harness_source("L_1", Path("/r.json"), ("", ""))
+        concept = gate._concept_harness_source("drv.motion.halted_a", Path("/r.json"), ("", ""))
+        branch = node.index('if args == ["realset"] then')
+        self.assertLess(node.index('IO.println "DONE"\n    return'), branch)
+        self.assertLess(branch, node.index("realSetRun rules lib sc allConcepts"))
+        self.assertLess(node.index('IO.println "DONE_REALSET"\n    return'), node.index("SCEN\\t"))
+        self.assertEqual(node.count("REALSET\\t"), 1)                        # no row of it in the witness phase
+        self.assertIn('args != ["adequacy"] && args != ["realset"]', node)
+        self.assertNotIn("realset", concept)
+
 
 class SharedDeadline(unittest.TestCase):
     """The adequacy phase runs with what the witness phase left of the deadline."""
@@ -603,6 +614,72 @@ class SharedDeadline(unittest.TestCase):
         self.assertEqual(v.verdict, gate.GATE_TIMEOUT)
         self.assertEqual(v.details[0], f"the witness phase took {d} s of the {d} s deadline; none was left for the adequacy check")
         self.assertEqual(self.asked, [])
+
+
+class RealSetPhase(unittest.TestCase):
+    """The run of a rule-set reader's witnesses with the run's library: after every judged check,
+    within what the witness and adequacy phases left of the deadline, and reported whatever it gives."""
+
+    SCEN = [["forbid", "violated", "violated", "ok"], ["permit", "compliant", "compliant", "ok"],
+            ["blind", "unknown", "unknown", "ok"], ["idle", "not_applicable", "not_applicable", "ok"]]
+    ROWS = "REALSET\tforbid\tviolated\tunknown\tforbid: expected violated, got unknown [composition_unknown:#lawful:every]\n"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.work = Path(self.tmp.name)
+        self.asked, self.answer = [], ("", "")
+        self.node = Node({"node_id": "L_1", "rule_sets": [{"span": "e1", "op": "lawful", "scope": "every", "who": "v"}]})
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def spent(self, witnesses: float, adequacy: float):
+        with open(self.work / "toolchain.jsonl", "a") as f:
+            for phase, seconds in (("build", 300.0), ("harness", witnesses), ("harness_adequacy", adequacy)):
+                f.write(json.dumps({"phase": phase, "seconds": seconds}) + "\n")
+
+    def toolchain(self, **k):
+        self.asked.append(k)
+        return self.answer
+
+    def phase(self):
+        return gate.real_set_phase(self.work, self.toolchain, self.node, self.SCEN, "library abc")
+
+    def test_the_rest_of_the_deadline_and_every_row(self):
+        self.spent(100.0, 300.0)
+        self.answer = ("", self.ROWS + "REALSET\tpermit\tcompliant\tcompliant\t\nREALSET\tidle\tnot_applicable\tnot_applicable\t\n"
+                           "TIME\trealset\t12\nDONE_REALSET\n")
+        found = self.phase()
+        self.assertEqual(self.asked, [{"phase": "realset", "timeout": gate.GATE_DEADLINE - 400.0}])
+        self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "set_member")])
+        self.assertTrue((self.work / "gate_harness.out").read_text().endswith("DONE_REALSET\n"))
+
+    def test_a_stop_at_the_deadline_reports_the_rows_after_it_not_run(self):
+        self.spent(100.0, 300.0)
+        self.answer = ("", "TIMEOUT: lake env lean exceeded 1400s\n" + self.ROWS)
+        found = self.phase()
+        self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "set_member"), ("permit", "not_run"), ("idle", "not_run")])
+        self.assertEqual(found[1]["reasons"], [f"stopped at the gate's deadline, with the {gate.GATE_DEADLINE - 400.0:.0f} s the judged phases left"])
+
+    def test_nothing_left_runs_nothing_and_reports_every_witness_not_run(self):
+        self.spent(gate.GATE_DEADLINE - 300.0, 300.0)
+        found = self.phase()
+        self.assertEqual(self.asked, [])
+        self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "not_run"), ("permit", "not_run"), ("idle", "not_run")])
+        self.assertIn("none was left for the run's library", found[0]["reasons"][0])
+
+    def test_a_run_that_did_not_evaluate_is_reported_never_the_verdict(self):
+        self.spent(100.0, 300.0)
+        for v in (gate.Verdict(gate.GATE_TIMEOUT, ["the evaluation failed twice on a resource limit (SIGKILL)"]),
+                  gate.Verdict(gate.INFRA, ["could not run 'lake'"])):
+            self.answer = v
+            found = self.phase()
+            self.assertEqual({f["cause"] for f in found}, {"not_run"})
+            self.assertIn(f"did not evaluate ({v.verdict}: ", found[0]["reasons"][0])
+        self.answer = ("", "uncaught exception: boom\n" + self.ROWS)
+        found = self.phase()
+        self.assertEqual([f["cause"] for f in found], ["set_member", "not_run", "not_run"])
+        self.assertIn("ended before it finished: uncaught exception: boom", found[1]["reasons"][0])
 
 
 class AdequacyPhaseToolchain(unittest.TestCase):
@@ -646,6 +723,18 @@ class AdequacyPhaseToolchain(unittest.TestCase):
     def test_a_deadline_before_any_row_is_the_gates_to_classify(self):
         late = (124, "TIMEOUT: lake env lean exceeded 3s")
         self.assertEqual(self.run_with(late), ("", late[1]))
+
+    def test_a_report_phase_is_read_as_it_ended_and_never_reproduced(self):
+        for ended in ((-9, "REALSET\tforbid\tviolated\tunknown\t"), (0, "PANIC at x\nREALSET\tforbid\tviolated\tunknown\t"),
+                      (1, "uncaught exception: boom"), (124, "TIMEOUT: lake env lean exceeded 42s")):
+            runs, self.calls = [ended], []
+
+            def run(lib, f, timeout=None, args=()):
+                self.calls.append((timeout, args))
+                return runs.pop(0)
+            lean.lean_run = run
+            got = gate._toolchain(self.work, ["T"], set(), ("X.",), self.work / "gate_harness.lean", phase="realset", timeout=42.0)
+            self.assertEqual((got, self.calls), (("", ended[1]), [(42.0, ("realset",))]))
 
 
 NODE_ROWS = [TIMEOUT, "DECL\t{}", "RULEJSON\t{}", "ATOMS\tkin_speed", "MANIFEST\tforbid\t", "MANIFEST\tpermit\t", "MANIFEST\tidle\t",

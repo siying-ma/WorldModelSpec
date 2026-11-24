@@ -13,8 +13,11 @@ The real loop, ledgers, admission recheck, fence closure and availability run on
 of `test_recovery`; only sessions and gate verdicts are scripted."""
 import collections
 import json
+import threading
+import time
 import unittest
 from contextlib import ExitStack
+from pathlib import Path
 from unittest import mock
 
 from harness import loop
@@ -332,3 +335,94 @@ class OldRejectionNewTimeout(unittest.TestCase):
             out = recheck(f)
             self.assertNotIn("L_40", out["run"].fenced)
             self.assertEqual(codes(out["run"], ["L_40"]), {"L_40": UNJUDGED})
+
+
+class ConcurrentRecheck(unittest.TestCase):
+    """Admission gates run side by side, up to `workers`: a record's gate begins only once the gates
+    of the records it composes or calls have ended, and the recheck decides what one gate at a time
+    decides: the same gates run, the same entries, fences, lines and result."""
+
+    def decide(self, f, workers: int, saved: dict, hold: dict | None = None) -> tuple[dict, list]:
+        for p, b in saved.items():                                # the run as the reference left it
+            p.write_bytes(b)
+        from harness.checks import gate
+        scripted, spans, lock = gate.run_gate, [], threading.Lock()
+
+        def timed(n, reading, baseline, d, *a, **k):
+            """The scripted gate, held open while others start beside it, and its scope check made as
+            the real gate makes it, on the baseline its recheck took and the tolerance its task
+            directory lists when the check runs."""
+            t0 = time.monotonic()
+            time.sleep((hold or {}).get(n.id, 0.2))
+            stray = gate.scope_stray(baseline, set(), Path(d))
+            v = scripted(n, reading, baseline, d, *a, **k)
+            with lock:
+                spans.append((n.id, t0, time.monotonic(), stray))
+            return v
+        run, led = loaded(f)
+        sem = loop.semantic_inputs(options(f))
+        unjudged, notes = [], []
+        before = collections.Counter(f.w.admitted)
+        with mock.patch.object(gate, "run_gate", timed):
+            failed = integrate.admission_recheck(run, Reading(run.reading_file), {"core": sem["core"], "ontology": sem["ontology"]},
+                                                 unjudged, notes, workers=workers)
+        strip = lambda e: {k: v for k, v in e.items() if k not in ("last", "timeout_seconds")}
+        self.assertEqual([(i, x) for i, _s, _e, x in spans if x], [])     # no gate sees another's task files as out of scope
+        spans = [(i, s, e) for i, s, e, _x in spans]
+        return ({"failed": failed, "unjudged": unjudged, "notes": notes, "fenced": run.fenced,
+                 "admission": {k: strip(v) for k, v in admission().items()},
+                 "gated": sorted((collections.Counter(f.w.admitted) - before).elements())}, spans)
+
+    def test_side_by_side_as_one_at_a_time(self):
+        w = chain_world(second_provider=True)                    # A, D ← B ← C
+        with Fixture(w) as f:
+            self.assertEqual(f.drive(1), ["complete"])
+            change_gate(f, "# a new gate\n")                     # every key changes: every record is gated again
+            w.admission.update({"L_40": "GATE_TIMEOUT", "L_43": "WITNESS_FAIL"})
+            self.assertIsNotNone(integrate._repo_key(paths.RESULTS / "r" / "admission", directory=True))
+            saved = {p: p.read_bytes() for p in (paths.RESULTS / "r" / "admission.json", paths.LIBRARY / ".inactive.json") if p.exists()}
+            one, _ = self.decide(f, 1, saved)
+            four, spans = self.decide(f, 4, saved)
+            self.assertEqual(four, one)
+            self.assertEqual(one["gated"], ["L_40", "L_43"])          # B and C are fenced through D: no gate of theirs
+            self.assertEqual(sorted(one["fenced"]), ["L_41", "L_42", "L_43"])
+            self.assertTrue(any("`L_40`: not judged at this launch" in x for x in one["unjudged"]), one["unjudged"])
+            (a, a0, a1), (d, d0, d1) = sorted(spans)
+            self.assertLess(max(a0, d0), min(a1, d1))                 # A's and D's gates overlapped
+
+    def test_a_record_waits_for_what_it_composes(self):
+        w = chain_world(second_provider=True)
+        with Fixture(w) as f:
+            self.assertEqual(f.drive(1), ["complete"])
+            change_gate(f, "# a new gate\n")
+            out, spans = self.decide(f, 4, {})
+            self.assertEqual(out["gated"], ["L_40", "L_41", "L_42", "L_43"])
+            at = {i: (s, e) for i, s, e in spans}
+            self.assertLessEqual(max(at["L_40"][1], at["L_43"][1]), at["L_41"][0])
+            self.assertLessEqual(at["L_41"][1], at["L_42"][0])
+            self.assertLess(max(at["L_40"][0], at["L_43"][0]), min(at["L_40"][1], at["L_43"][1]))
+
+    def test_a_gate_tolerates_the_gates_started_beside_it_while_it_runs(self):
+        """Two workers, three records composing nothing: the third gate starts, and its task directory
+        is written, while the second, held longer, is still running; that gate's own tolerance list
+        is rewritten then too, and its scope check, made after both, finds nothing out of scope."""
+        w = World({"L-50": "shall a.", "L-51": "shall b.", "L-52": "shall c."})
+        w.plans = {law: [node(law.replace("-", "_"), text, law)] for law, text in w.laws.items()}
+        with Fixture(w) as f:
+            self.assertEqual(f.drive(1), ["complete"])
+            change_gate(f, "# a new gate\n")
+            out, spans = self.decide(f, 2, {}, hold={"L_50": 0.2, "L_51": 0.8, "L_52": 0.2})
+            at = {i: (s, e) for i, s, e in spans}
+            self.assertEqual(out["gated"], ["L_50", "L_51", "L_52"])
+            self.assertLess(at["L_52"][0], at["L_51"][1])            # the third began while the second ran
+
+    def test_a_gate_that_did_not_run_stops_the_recheck_after_the_running_gates(self):
+        w = chain_world(second_provider=True)
+        with Fixture(w) as f:
+            self.assertEqual(f.drive(1), ["complete"])
+            change_gate(f, "# a new gate\n")
+            w.admission["L_40"] = "INFRA"
+            before = collections.Counter(w.admitted)
+            with self.assertRaises(integrate.AdmissionUnavailable):
+                self.decide(f, 4, {})
+            self.assertEqual(sorted((collections.Counter(w.admitted) - before).elements()), ["L_40", "L_43"])

@@ -453,8 +453,11 @@ MEMBER_RECORD = {
                   {"name": "stop_wait_for_walker_creep", "expected": "violated"}, {"name": "in_junction", "expected": "compliant"}]}
 
 
-def run_gate(node: str, rule: str, witness: str, rec: dict, library: dict[str, str] | None = None) -> gate.Verdict:
-    """The gate on one node, its registry the node and the rules of `library` (id ↦ rule source)."""
+def run_gate(node: str, rule: str, witness: str, rec: dict, library: dict[str, str] | None = None, replay=None,
+             seen: dict | None = None) -> gate.Verdict:
+    """The gate on one node, its registry the node and the rules of `library` (id ↦ rule source);
+    `replay` rewrites a phase's output before the gate reads it (`Ran`); `seen`, when given, receives
+    the phases run and the harness output the task directory keeps."""
     with tempfile.TemporaryDirectory() as t:
         lib, work, dirs = _library(t)
         others = sorted(library or {})
@@ -465,9 +468,13 @@ def run_gate(node: str, rule: str, witness: str, rec: dict, library: dict[str, s
             (lib / rel).write_text(src, encoding="utf-8")
         (work / "registry.json").write_text(json.dumps({"nodes": others, "concepts": []}))
         (Path(t) / "reading.json").write_text(json.dumps({"params": [], "aggregates": []}))
+        ran = Ran(files, own, replay)
         with mock.patch.multiple(paths, **dirs), mock.patch.object(gate, "repo_digest", lambda *a, **k: {}), \
-                mock.patch.object(gate, "_toolchain", Ran(files, own)):
-            return gate.run_gate(Node(copy.deepcopy(rec)), Reading(Path(t) / "reading.json"), {}, work, 0, 5, accepted_concepts={})
+                mock.patch.object(gate, "_toolchain", ran):
+            v = gate.run_gate(Node(copy.deepcopy(rec)), Reading(Path(t) / "reading.json"), {}, work, 0, 5, accepted_concepts={})
+        if seen is not None:
+            seen.update(phases=ran.phases, out=(work / "gate_harness.out").read_text())
+        return v
 
 
 @unittest.skipUnless(P.TOOLCHAIN, P.SKIP)
@@ -487,6 +494,37 @@ class Gate(unittest.TestCase):
         self.assertTrue(all(f["sets"] == ["#requiredBy:halt"] and f["cause"] == "no_member"
                             and "no rule of the library declares a case requiring halt" in f["reasons"][0] for f in found), found)
         self.assertIn("reported, not judged: 2 witness(es) not decided with the run's library as the rule-set members", v.details)
+
+    def test_the_run_with_the_library_follows_every_judged_check(self):
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, seen=seen)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["witnesses", "adequacy", "realset"]), v.details)
+        lines = seen["out"].splitlines()
+        self.assertLess(lines.index("DONE_WITNESSES"), lines.index("DONE"))
+        self.assertLess(lines.index("DONE"), min(i for i, l in enumerate(lines) if l.startswith("REALSET\t")))
+        self.assertEqual(lines[-1], "DONE_REALSET")
+        self.assertEqual([l.split("\t")[1] for l in lines if l.startswith("REALSET\t")], ["forbid", "permit", "idle", "branch_1"])
+
+    def test_a_run_with_the_library_stopped_at_its_deadline_leaves_the_verdict_standing(self):
+        """The run with the library is stopped after its first row: the judged checks all passed, so
+        the verdict is OK; the row printed is reported, the witnesses after it are reported not run."""
+        def stopped(phase: str, out: str) -> str:
+            if phase != "realset":
+                return out
+            lines = out.splitlines()
+            k = next(i for i, l in enumerate(lines) if l.startswith("REALSET\t"))
+            return "\n".join(["TIMEOUT: lake env lean --run /w/standalone.lean exceeded 1400s"] + lines[:k + 1]) + "\n"
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, replay=stopped, seen=seen)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["witnesses", "adequacy", "realset"]), v.details)
+        found = {f["witness"]: f for f in v.extras[gate.REAL_SET]}
+        self.assertEqual(sorted(found), ["branch_1", "forbid", "idle", "permit"])
+        self.assertEqual(found["forbid"]["cause"], "no_member")
+        for w in ("permit", "idle", "branch_1"):
+            self.assertEqual(found[w]["cause"], "not_run", found[w])
+            self.assertRegex(found[w]["reasons"][0], r"^stopped at the gate's deadline, with the \d+ s the judged phases left$")
+        self.assertIn("reported, not judged: 4 witness(es) not decided with the run's library as the rule-set members", v.details)
+        self.assertIn("not run with the run's library", gate.real_set_notes(CALLER, [found["idle"]])[0])
 
     def test_a_library_deciding_otherwise_than_the_witness_is_reported_not_failed(self):
         # the run's member requires the halt without a pedestrian: `forbid` is compliant there, decided, not unknown

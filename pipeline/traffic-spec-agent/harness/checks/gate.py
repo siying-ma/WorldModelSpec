@@ -201,8 +201,9 @@ def scope_stray(baseline: dict[str, str], own: set[str], work: Path) -> list[str
     record's own files among them only when declared); a gate there whose library is not the
     candidate's is out of scope as a whole. A changed file that is the atomic-write temporary file
     (`ATOMIC_WRITE_SIBLING`) of a tolerated file in the same directory is tolerated with it: a session
-    beside this task may be writing that file at the moment of the digest. It tolerates no other file,
-    and nothing is removed."""
+    beside this task may be writing that file at the moment of the digest. A tolerated entry ending
+    in `/` is a task directory another task writes beside this one: every file under it is
+    tolerated. It tolerates no other file, and nothing is removed."""
     if _CANDIDATE is None:
         now = repo_digest()
         tolerated = own | task_concurrent(work)
@@ -212,7 +213,8 @@ def scope_stray(baseline: dict[str, str], own: set[str], work: Path) -> list[str
         now = repo_digest(_CANDIDATE.root)
         tolerated = set(_CANDIDATE.write_set)
     changed = {p for p in (set(now) | set(baseline)) - GENERATED if now.get(p) != baseline.get(p)}
-    return sorted(p for p in changed - tolerated if _atomic_write_target(p) not in tolerated)
+    dirs = tuple(t for t in tolerated if t.endswith("/"))
+    return sorted(p for p in changed - tolerated if _atomic_write_target(p) not in tolerated and not p.startswith(dirs))
 
 
 _OCC_DEFS = '''-- Variable connectivity: each atom, derived-concept or measure occurrence groups the variables it
@@ -339,20 +341,29 @@ def realSetRun (rules lib : List Rule) (sc : Scenario) (concepts : List Concept)
 end TrafficSpec
 """
 
-#: The two phases of a gate harness, one program: run with no argument it prints everything up to
+#: The phases of a gate harness, one program: run with no argument it prints everything up to
 #: and including the witnesses and ends with `DONE_WITNESSES`; run with `adequacy` it prints the
 #: adequacy check (`ADEQ_SIZE` per rule it checks: its leaves and the witnesses expecting a decided
 #: verdict; `TIME adequacy_start`, ms after `main` began; `ADEQ` rows; `TIME adequacy`) and ends
-#: with `DONE`. The gate runs the second phase only when its checks of the first reject nothing.
-#: Every `TIME`, `SCEN` and `ADEQ` row is flushed as it is printed, so a run stopped at the
-#: deadline keeps the rows before it.
-_PHASES = """  if !args.isEmpty && args != ["adequacy"] then throw (IO.userError s!"unknown phase {args}")
+#: with `DONE`. A node's harness has a third phase, `realset`, the report-only run of its witnesses
+#: with its rule-set operators ranging over the run's library (`REALSET` rows; `TIME realset`),
+#: ending with `DONE_REALSET`. The gate runs each phase only when its checks of the ones before
+#: reject nothing. Every `TIME`, `SCEN`, `ADEQ` and `REALSET` row is flushed as it is printed, so a
+#: run stopped at the deadline keeps the rows before it.
+def _phases(*extra: str) -> str:
+    """The head of a harness's `main`: the phases it accepts (`adequacy` and `extra`), the output
+    handle and the time `main` began."""
+    allowed = " && ".join(f'args != ["{p}"]' for p in ("adequacy", *extra))
+    return f"""  if !args.isEmpty && {allowed} then throw (IO.userError s!"unknown phase {{args}}")
   let out ← IO.getStdout
   let tMain ← IO.monoMsNow"""
 #: The line that ends each phase's output.
-PHASE_END = {"witnesses": "DONE_WITNESSES", "adequacy": "DONE"}
-#: The deadline of a gate's evaluation, in seconds: the witness phase's run has it whole, and the
-#: adequacy phase's run what the witness phase left of it.
+PHASE_END = {"witnesses": "DONE_WITNESSES", "adequacy": "DONE", "realset": "DONE_REALSET"}
+#: Phases whose rows are reported and judge nothing: their run is read as far as it got, never
+#: reproduced in isolation, and nothing it gives becomes the gate's verdict.
+REPORT_PHASES = {"realset"}
+#: The deadline of a gate's evaluation, in seconds: the witness phase's run has it whole, the
+#: adequacy phase's run what the witness phase left of it, and the real-library phase's what both left.
 GATE_DEADLINE = 1800.0
 
 
@@ -382,7 +393,7 @@ import {nodeid.witness_module(node_id)}
 {relations.lean_defs()}
 {index_sync.WITNESS_RUN_DEFS}
 def main (args : List String) : IO Unit := do
-{_PHASES}
+{_phases("realset")}
   let r := {rns}.rule
   let scs := {wns}.scenarios
   let rules := (allRules.filter (·.id != r.id)) ++ [r]
@@ -400,6 +411,19 @@ def main (args : List String) : IO Unit := do
     IO.println s!"TIME\\tadequacy\\t{{(← IO.monoMsNow) - tAdq}}"
     out.flush
     IO.println "DONE"
+    return
+  if args == ["realset"] then
+    let tReal ← IO.monoMsNow
+    if !(r.formulas.flatMap Formula.ruleSets).isEmpty then
+      let lib := rules.filter (·.id != r.id)
+      for sc in scs' do
+        if sc.expected.tag != "unknown" then
+          let (got, why) := realSetRun rules lib sc allConcepts
+          IO.println s!"REALSET\\t{{sc.name}}\\t{{sc.expected.tag}}\\t{{got}}\\t{{why}}"
+          out.flush
+    IO.println s!"TIME\\trealset\\t{{(← IO.monoMsNow) - tReal}}"
+    out.flush
+    IO.println "DONE_REALSET"
     return
   let decl := Json.mkObj [
     ("id", r.id), ("laws", Json.arr (r.laws.map Json.str).toArray),
@@ -457,13 +481,6 @@ def main (args : List String) : IO Unit := do
     out.flush
     IO.println s!"TIME\\tscenario:{{sc.name}}\\t{{(← IO.monoMsNow) - tSc}}"
     out.flush
-  if !(r.formulas.flatMap Formula.ruleSets).isEmpty then
-    let lib := rules.filter (·.id != r.id)
-    for sc in scs' do
-      if sc.expected.tag != "unknown" then
-        let (got, why) := realSetRun rules lib sc allConcepts
-        IO.println s!"REALSET\\t{{sc.name}}\\t{{sc.expected.tag}}\\t{{got}}\\t{{why}}"
-        out.flush
   for sc in scs' do
     for k in List.range r.cases.length do
       let (defects, controls) := Scenario.caseControls rules sc allConcepts k
@@ -563,8 +580,8 @@ def _toolchain(work: Path, targets: list[str], own: set[str], namespaces: tuple[
                register: "Callable[[], None] | None" = None, phase: str = "witnesses",
                timeout: float = GATE_DEADLINE) -> "Verdict | tuple[str, str]":
     """Build the candidate and run one phase of its harness (`PHASE_END`): the witness phase after the
-    build, the adequacy phase on the build the witness phase made, with `timeout` the deadline of the
-    run. The build holds the library lock, after `register`
+    build, the adequacy and real-library phases on the build the witness phase made, with `timeout`
+    the deadline of the run. The build holds the library lock, after `register`
     has written the registries it builds; the harness run reads no generated file and holds the
     evaluation lock shared, so it runs beside other gates' evaluations and the reviews. Returns the
     (build, harness) outputs (the build's empty in the adequacy phase), or the verdict a failure is
@@ -579,7 +596,9 @@ def _toolchain(work: Path, targets: list[str], own: set[str], namespaces: tuple[
       once in isolation, holding the evaluation lock exclusive across the phase's build and run, so
       that no other evaluation's load is charged to the candidate: reproduced, it is the
       candidate's (`GATE_TIMEOUT`, a panic also in `extras`, a possible Core defect); not
-      reproduced, the isolated run's outputs stand."""
+      reproduced, the isolated run's outputs stand;
+    - a report phase's run (`REPORT_PHASES`) returns its output however it ended, for the gate to
+      read as far as it got."""
     lib = paths.LIBRARY
     generated = {**{g: lib / g for g in GENERATED_LIB}, str(harness.resolve()): harness}
     first: dict | None = None
@@ -618,6 +637,8 @@ def _toolchain(work: Path, targets: list[str], own: set[str], namespaces: tuple[
                 except lean.LeanUnavailable as e:
                     return Verdict(INFRA, [str(e)])
             h = _record(work, "harness" if witnesses else f"harness_{phase}", hcode, hout, time.monotonic() - t0)
+        if phase in REPORT_PHASES:
+            return out, hout
         evaluated = bool(re.search(r"^[A-Z_]+\t", hout, re.M))
         if h["stop"] in ("run_stop", "stop_signal") or (h["stop"] == "deadline" and not evaluated and witnesses):
             return Verdict(INFRA, [f"the gate harness was stopped ({h['stop']}) before it evaluated the candidate"])
@@ -877,7 +898,6 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
         if name not in {s[0] for s in scen} and not cut.stopped:
             fails.append(f"{name}: no witness of that name")
     fails += boundary_defects({r[0] for r in col("BOUNDARY")}, {n for n, s in planned.items() if s.get("boundary")})
-    real_set = real_set_findings(node, scen, col("REALSET"), cut.stopped, library_version(lib)) if node.get("rule_sets") else []
     fails += witness_trace_defects(col)
     fails += [] if cut.stopped else case_defects(node, col("CASEDEFECT"), col("CASE"))
     fails += [] if cut.stopped else [f"{r[0]}: {r[1]}" for r in col("PAIRDEFECT") if len(r) > 1]
@@ -893,6 +913,8 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     adeq = [r[1] for r in (l.split("\t") for l in adequacy.splitlines()) if r[0] == "ADEQ" and len(r) > 1]
     if adeq:
         return Verdict("VACUOUS", adeq)
+    # 9. the report against the run's library, once every judged check passed: it changes no verdict
+    real_set = real_set_phase(work, toolchain, node, scen, library_version(lib)) if node.get("rule_sets") else []
     return Verdict("OK", [f"{len(scen)} witnesses, {len(used)} names, composes {col('COMPOSES')[0][0] or 'nothing'}"]
                    + ([f"narrowings declared by the coder: {len(narrowings)}"] if narrowings else [])
                    + ([f"reported, not judged: {len(real_set)} witness(es) not decided with the run's library as the rule-set "
@@ -1039,7 +1061,31 @@ UNOBSERVED_REASONS = ("absent_atom:", "sampling_gap:", "window_truncated:", "ide
 MEMBER_REASON = "composition_unknown:"
 
 
-def real_set_findings(node: Node, scen: list[list[str]], rows: list[list[str]], stopped: bool, library: str = "") -> list[dict]:
+def real_set_phase(work: Path, toolchain: Callable, node: Node, scen: list[list[str]], library: str) -> list[dict]:
+    """The harness's real-library phase (`realset`), run once every judged check has passed, with
+    what the witness and adequacy phases left of `GATE_DEADLINE`, and its findings
+    (`real_set_findings`). It judges nothing: whatever its run gives (every row, the rows printed
+    before that deadline, a run that failed or did not start, or no time left), the verdict stands,
+    and each decided witness without its row is reported not run, with why."""
+    spent = _harness_seconds(work) + _harness_seconds(work, "harness_adequacy")
+    left = GATE_DEADLINE - spent
+    if left <= 0:
+        return real_set_findings(node, scen, [], f"the judged phases took {spent:.0f} s of the {GATE_DEADLINE:.0f} s deadline; "
+                                                 "none was left for the run's library", library)
+    ran = toolchain(phase="realset", timeout=left)
+    if isinstance(ran, Verdict):
+        return real_set_findings(node, scen, [], f"the run with the run's library did not evaluate ({ran.verdict}: "
+                                                 f"{'; '.join(ran.details[:1])[:200]})", library)
+    _out, rout = ran
+    _save_output(work, "realset", rout)
+    rows = [l.split("\t")[1:] for l in rout.splitlines() if l.startswith("REALSET\t")]
+    cut = ("" if ended(rout, "realset") else
+           f"stopped at the gate's deadline, with the {left:.0f} s the judged phases left" if lean.timed_out(rout) else
+           "the run with the run's library ended before it finished: " + "; ".join(rout.splitlines()[:2])[:200])
+    return real_set_findings(node, scen, rows, cut, library)
+
+
+def real_set_findings(node: Node, scen: list[list[str]], rows: list[list[str]], cut: str = "", library: str = "") -> list[dict]:
     """A node that reads a rule-set operator, run against the run's library, reported and never
     judged: every witness expecting a decided verdict is run again with the operators ranging over
     the rules its gate registers (the run's library, `integrate.set_library`) in place of the
@@ -1050,9 +1096,9 @@ def real_set_findings(node: Node, scen: list[list[str]], rows: list[list[str]], 
     rule read: the witness cannot decide), `no_member` (each says no rule of the library is in the
     set), `set_member` (each says a set member, or another composed rule, is unknown, or no rule is in
     the set), `mixed` (a missing observation beside a member's verdict or an empty set) or `other`.
-    A decided witness without its row is a finding of cause `not_run`, unless the phase was stopped at
-    its deadline. A witness the run's library decides otherwise than its own members (another decided
-    tag) is a finding of cause `decided_other`, with that tag (`got`). Every finding names the
+    A decided witness without its row is a finding of cause `not_run`, its reasons `cut` (why the
+    phase did not finish) when one is given. A witness the run's library decides otherwise than its
+    own members (another decided tag) is a finding of cause `decided_other`, with that tag (`got`). Every finding names the
     `library` it was run against (`library_version`). A finding changes no verdict and routes nothing."""
     ids = sorted({rule_set_id(x) for x in node.get("rule_sets", []) if isinstance(x, dict)})
     out, seen = [], set()
@@ -1076,9 +1122,8 @@ def real_set_findings(node: Node, scen: list[list[str]], rows: list[list[str]], 
         else:
             cause = "other"
         out.append({"witness": name, "expected": expected, "sets": ids, "reasons": reasons, "cause": cause, "library": library})
-    if not stopped:
-        out += [{"witness": s[0], "expected": s[1], "sets": ids, "reasons": [], "cause": "not_run", "library": library} for s in scen
-                if len(s) > 1 and s[1] != "unknown" and s[0] not in seen]
+    out += [{"witness": s[0], "expected": s[1], "sets": ids, "reasons": [cut] if cut else [], "cause": "not_run", "library": library}
+            for s in scen if len(s) > 1 and s[1] != "unknown" and s[0] not in seen]
     return out
 
 
@@ -1486,11 +1531,12 @@ def not_run(rows: list[list[str]]) -> list[str]:
     return [f"{n} ({rule})" if rule else n for n, rule in listed if (n, rule) not in ran]
 
 
-def _harness_seconds(work: Path) -> float:
-    """The wall time of the task's latest witness-phase run, as `toolchain.jsonl` records it."""
+def _harness_seconds(work: Path, phase: str = "harness") -> float:
+    """The wall time of the task's latest run of a harness phase (the witness phase's by default), as
+    `toolchain.jsonl` records it."""
     f = work / "toolchain.jsonl"
     rows = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()] if f.exists() else []
-    return next((float(r.get("seconds") or 0.0) for r in reversed(rows) if r.get("phase") == "harness"), 0.0)
+    return next((float(r.get("seconds") or 0.0) for r in reversed(rows) if r.get("phase") == phase), 0.0)
 
 
 def adequacy_phase(work: Path, toolchain: Callable, hout: str) -> "Verdict | str":
@@ -1930,7 +1976,7 @@ import {nodeid.concept_witness_module(cid)}
 {relations.lean_defs()}
 {index_sync.WITNESS_RUN_DEFS}
 def main (args : List String) : IO Unit := do
-{_PHASES}
+{_phases()}
   let c := {ns}.concept
   let cs := (allConcepts.filter (·.id != c.id)) ++ [c]
   let insts := {wns}.instances
