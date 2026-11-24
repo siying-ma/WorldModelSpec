@@ -454,5 +454,30 @@ class Settlements(unittest.TestCase):
             self.assertEqual(b.unresolved, {})
 
 
+class CompositionNotices(unittest.TestCase):
+    """The operator's notice of an accepted composition says what it does by its kind, the case it
+    names and the span it scopes: an exception lifts the rule, an unless suspends one span, a
+    condition confines the rule, a compliance reads the other rule's verdict."""
+
+    def node(self):
+        return Node({"node_id": "TEST_CN_1", "law_refs": ["TEST-CN-1"],
+                     "segmentation": [{"id": "o1", "role": "obligation", "text": "shall stop"},
+                                      {"id": "e1", "role": "exception", "text": "unless signalled"},
+                                      {"id": "r1", "role": "reference", "text": "except as provided in [TEST-CN-2]"}]})
+
+    def test_each_kind_is_worded_by_what_it_does(self):
+        n = self.node()
+        effect = lambda **c: loop.composition_effect(n, {"span": "r1", "rule": "TEST_CN_2", **c})
+        self.assertEqual(effect(**{"as": "exception"}), " — where `TEST_CN_2` applies, this rule does not apply")
+        self.assertEqual(effect(**{"as": "exception", "case": "proceed"}),
+                         " — where case `proceed` of `TEST_CN_2` holds, this rule does not apply")
+        self.assertEqual(effect(**{"as": "unless", "scopes": "e1", "case": "proceed"}),
+                         " — span e1 (the exception it scopes) does not hold where case `proceed` of `TEST_CN_2` holds")
+        self.assertEqual(effect(**{"as": "condition"}), " — this rule applies only where `TEST_CN_2` applies")
+        self.assertEqual(effect(**{"as": "compliance"}), " — both rules can flag the same episode")
+        for kind in ("exception", "unless", "condition"):
+            self.assertNotIn("never both flag", effect(**{"as": kind, "scopes": "e1"}))
+
+
 if __name__ == "__main__":
     unittest.main()
