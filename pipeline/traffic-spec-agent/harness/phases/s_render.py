@@ -294,7 +294,7 @@ def children(f):
     if set(f) == {"rises"}:
         return [("rises", f["rises"])], "RISES"
     if "defined_when" in f:
-        return [("defined_when.body", f["body"])], f"DEFINED_WHEN {term(f['defined_when'])}:"
+        return [("defined_when.body", f["body"])], f"DEFINED_WHEN {inline(f['defined_when'])}:"
     return [], None
 
 

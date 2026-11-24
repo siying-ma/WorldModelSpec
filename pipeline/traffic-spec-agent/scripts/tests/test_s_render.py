@@ -295,6 +295,11 @@ class Rendering(Base):
             "obl  DURATION_WITHIN length param<p.w> step 1/2 second: the time the body held in the window behind, as the samples "
             "show it, >= param<p.b>", "  obl.duration_within.body  kin_stopped(s)"])
         self.assertEqual(sorted(idx), ["obl", "obl.duration_within.body"])
+        f = {"defined_when": {"not": {"atom": "dev_traffic_signal_shows", "args": [{"var": "d"}, {"lit": "unknown"}], "params": []}},
+             "body": {"atom": "kin_stopped", "args": [{"var": "s"}], "params": []}}
+        text, idx = s_render.render_formula(f, "obl")                                  # its condition is a formula, never a term
+        self.assertEqual(text.split("\n"), ['obl  DEFINED_WHEN NOT (dev_traffic_signal_shows(d, "unknown")):',
+                                            "  obl.defined_when.body  kin_stopped(s)"])
 
 
 class Approved(Base):
