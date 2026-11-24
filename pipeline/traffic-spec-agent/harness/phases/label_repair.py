@@ -34,11 +34,14 @@ failed shown to the law's next repair.
 A repair that has not ended (a part that did not run, a report not decided) stays the law's active
 repair, in its own directory whatever the iteration: taken up again without a new session while
 what it was asked on is unchanged, asked again in a new directory once a commit changed it.
-Under `review: required` the same session is the repair of the law's review findings as well
-(`review_repair`): a law with training data is shown its label evidence and its findings in one
-session with one attempt counter, a law without its findings alone; the candidate is kept only
-when neither side regresses and one improves, and a dispute of a finding holds the law for the
-operator.
+Under `review: required` the same session is the repair of the law's review findings as well, on
+the line `review_repair.line_of` gives: a law with findings and label evidence to repair is shown
+both in one session with one attempt counter, kept only when neither side regresses and one
+improves; a law with label evidence and no finding has the ordinary label repair, shown no finding;
+a law with findings and no label evidence is shown its findings alone. A dispute of a finding holds
+the law for the operator. On every line the candidate is reviewed again (`review_repair.review_check`)
+for the target and every law it reaches that holds a review credential or a finding result, and a
+regression there keeps it from being committed.
 """
 from __future__ import annotations
 
@@ -447,12 +450,17 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
     """The session for a law, with one re-ask on an unreadable output; returns its directory and output.
     The law's active repair is taken up while what it was asked on (`input_digest`) is unchanged;
     asked on what a commit has since changed, its answer is set aside, uncharged, and a new session asked.
-    With `row`, a review row standing on findings, the session is shown them (`review_repair.evidence_of`)
-    and the prompt's `review_findings` section, and may answer with a dispute of one of them."""
+    The prompt's sections follow the `line` (`review_repair.line_of`) exactly: on the joint and review
+    lines the session is shown `row`, the review row standing on findings (`review_repair.evidence_of`),
+    and the `review_findings` section, and may answer with a dispute of one of them; on the joint line
+    the `joint_repair` section, on the review line the `review_repair_goal` section with the label
+    results the law already has as non-regression context (`review_repair.label_context`); on the
+    label line none of them."""
     from .plan import _repair_attempts
     from . import review_repair
     st = run.label_states[law.id]
-    findings = review_repair.evidence_of(run, row) if row is not None else ""
+    shown = line in ("joint", "review")
+    findings = review_repair.evidence_of(run, row, review_repair.label_context(run, law.id) if line == "review" else None) if shown else ""
     parts = prompt_parts(run, txn, law, defs, onto, repairs, line, row, findings)
     key = input_digest(run, parts, st, findings)
     if st.get("active") and st["active"].get("input") != key:
@@ -466,10 +474,10 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
     d.mkdir(parents=True, exist_ok=True)
     write_records(txn, {l.id: l for l in corpus.load_laws(run.opts.laws)})
     prompt = render.render("node_repair.md", parts, sections={
-        "review_findings": row is not None,
-        "review_repair_goal": row is not None and line != "joint",
+        "review_findings": shown,
+        "review_repair_goal": line == "review",
         "joint_repair": line == "joint",
-    }) + where_to_write(d, txn, review_findings=row is not None)
+    }) + where_to_write(d, txn, review_findings=shown)
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     ask, attempts = _repair_attempts(d, prompt)
     out = Output(errors=["no session ran"])
@@ -797,9 +805,8 @@ def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str]) -> t
 # One repair, and the repairs of an iteration
 # ---------------------------------------------------------------------------------------------
 def awaiting(run, ledger) -> list[str]:
-    """The planned laws with a repair to make now (`review_repair.repairable`: a label repair, or under
-    `review: required` the joint repair of a law with training data or the review repair of one
-    without), in ledger order; a law whose active repair waits on a law not yet accepted (`waits_on`)
+    """The planned laws with a repair to make now (`review_repair.repairable`: a law with a repair line,
+    `review_repair.line_of`), in ledger order; a law whose active repair waits on a law not yet accepted (`waits_on`)
     is not one until that law is, and a law outside the active stage's scope is not one in that stage."""
     from ..loop import in_scope, label_scope
     from . import review_repair
@@ -984,12 +991,17 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     session), `refused` (an unreadable output), `unavailable` (a part did not run; nothing charged),
     `waiting` (a change composes a node of a law not yet accepted; nothing charged, `Waiting`), and,
     on the joint and review lines (`review_repair.line_of`), `dispute` (the session disputed a review
-    finding: the law is held for the operator). A candidate whose review leaves an old finding's target
+    finding: the law is held for the operator). A law with no repair line is refused (`ValueError`)
+    before anything opens. A candidate whose review leaves an old finding's target
     pending or uncovered is `rolled_back` like any other: one attempt counted, and the targets not
     confirmed, with why, kept in its `last_repair` (`coverage`) and shown to the next session.
-    On the joint line the label hook keeps every law's label results with no goal of its own, the
-    review side re-reviews the target and every law it reaches (`review_repair.review_check`), and a
-    candidate that passes both is kept only by `review_repair.keep`; on the review line no label check of the target is made.
+    Under `review: required` the review side re-reviews, on every line, the target and every law it
+    reaches that holds a review credential or a finding result (`review_repair.review_check`), and a
+    regression there fails the candidate. On the label line the label hook judges the target's goal
+    and the candidate is kept on it; on the joint line the label hook keeps every law's label results
+    with no goal of its own and a candidate that passes both is kept only by `review_repair.keep`; on
+    the review line the target's labels, where it has training data, and every reached law's are kept
+    with no goal, and the candidate is kept only by `review_repair.keep`.
     Every way out closes or rolls back its candidate."""
     from .candidate import SCHEDULING, Candidate, ChangeRefused, CommitRefused, concept_review
     from . import review_repair
@@ -997,7 +1009,10 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     (st.get("active") or {}).pop("waits", None)
     run.law_entries = ledger.entries                    # the transaction copies the caller's live ledger
     repairs = int(st.get("repairs", 0))
-    line = review_repair.line_of(run, law.id)
+    from . import behaviour_review, training_data
+    line = review_repair.line_of(run, ledger, law.id)
+    if line is None:
+        raise ValueError(f"`{law.id}` has no repair line: its review stands on no finding and its labels on no evidence to repair")
     prior = label_check.committed_checks(run.dir, run.label_states)
     plans = {e.law: list(e.nodes) for e in ledger.entries.values()}      # every law's authoritative final plan
     lgoal = label_check.goal_for(st["outcome"]) if line == "label" or st.get("outcome") in ("mismatch", "undecided") else None
@@ -1005,13 +1020,14 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
         hook = label_check.label_hook(training, prior, plans, target=law.id, goal=lgoal)
     elif line == "joint":                               # the label side's progress is judged with the review's (`keep`)
         hook = label_check.label_hook(training, prior, plans, target=law.id, goal=None)
-    else:                                               # no label check of its own; every law it reaches keeps its labels
-        hook = label_check.label_hook(training, prior, plans)
+    else:                                               # no label goal; the target, with training data, and every law it reaches keep their labels
+        hook = label_check.label_hook(training, prior, plans, target=law.id if training_data.has_training_data(run.dir, law.id) else None,
+                                      goal=None)
     hooks = (concept_review, hook)
     row, record = None, {}
     if line != "label":
-        s_now = review_repair.review_of(run, ledger, law.id)
-        row = s_now.get("row") if s_now.get("class") == review_repair.FINDING else None
+        row = review_repair.review_of(run, ledger, law.id).get("row")
+    if behaviour_review.required(run):                  # every line keeps the review results of the target and of each law it reaches
         hooks += (review_repair.review_check(run, ledger, plans, law.id, row, review_repair.initiator(law.id, line, repairs + 1), record),)
 
     def keeps(txn) -> tuple[bool, str]:
@@ -1289,7 +1305,7 @@ def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_
         while ledger.entries[law].state == "planned" and review_repair.repairable(run, ledger, law):
             limit = review_repair.attempt_limit(run, law)
             if int(run.label_states[law].get("repairs", 0)) >= limit:
-                if review_repair.line_of(run, law) == "label":
+                if review_repair.line_of(run, ledger, law) == "label":
                     ledger.block(law, [f"decision:{law}"], [f"its own label repair attempts are spent (--label_repair_attempts, {limit}); "
                                                              "the law still disagrees with its labels"])
                     to_user.append(f"`{law}`: its label repairs are spent and it still disagrees with its labels; held for you")

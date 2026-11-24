@@ -1,22 +1,30 @@
-"""The repair of a law's rule-review findings in the labels stage, on one of two lines fixed by the
-run's training-data table (`training_data`).
+"""The repair of a law's rule-review findings in the labels stage, on the line fixed by the run's
+training-data table (`training_data`), the law's own review and its label state.
 
 Reason: a law's review findings and its label mismatches are two kinds of evidence against the same
-rules; repaired apart, each repair can undo the other's work and is paid twice. A law with training
-data therefore answers both in one session, and a law without is repaired on its findings alone and
-accepted on a clean review, counted apart.
+rules; repaired apart, each repair can undo the other's work and is paid twice. A law that has both
+therefore answers both in one session; a law with only one kind answers that kind, and every
+candidate keeps the established results of the other.
 
 The lines (`line_of`), under `review: required`:
-- `joint`, a law with training data: one repair session shown the label evidence and the review
-  findings together, with one attempt counter (the label repair's, `--label_repair_attempts`). A
-  candidate is kept only when neither the review of the law nor its label check regresses and at least
-  one of them improves (`keep`); the law is accepted only when both are clean: a clean review (`clean`)
-  and an aligned label check.
-- `review`, a law without training data: no label check; the findings go to the repair session alone,
-  counted against the review configuration's `repair_attempts`. A candidate must meet the complete
-  review goal before it is kept, and the law is accepted, with the disposition
-  `accepted_without_training_data`, when its review allows it (`route_without_data`); it is never
-  counted as `unverified`.
+- `joint`, a law with training data whose review stands on findings and whose label check left
+  evidence to repair (a mismatch or an undecided recording): one repair session shown the label
+  evidence and the review findings together, with one attempt counter (the label repair's,
+  `--label_repair_attempts`). A candidate is kept only when neither the review of the law nor its
+  label check regresses and at least one of them improves (`keep`); the law is accepted only when
+  both are clean: a clean review (`clean`) and an aligned label check.
+- `label`, a law with training data and label evidence to repair, whose review stands on no
+  finding: the ordinary label repair, shown neither findings nor the joint goal, kept on its label
+  goal; its candidate is reviewed by the review hook like any other (below), the target included,
+  so a candidate whose review of any affected law regresses is never kept.
+- `review`, a law whose review stands on findings with no label evidence to repair (one without
+  training data, or one whose label check is aligned or unverified): the findings go to the repair
+  session alone, counted against the review configuration's `repair_attempts`. A candidate must meet
+  the complete review goal before it is kept, and every law it reaches, the target included where
+  it has training data, keeps its label results. A law without training data is accepted, with the
+  disposition `accepted_without_training_data`, when its review allows it (`route_without_data`); it
+  is never label-checked and never counted as `unverified`.
+A law with neither findings nor label evidence to repair has no repair line.
 Without `review: required` every repair is a label repair (`label`), as before.
 
 The review side of a candidate (`review_check`). The review hook (`behaviour_review.review_hook`)
@@ -103,13 +111,25 @@ def read_dispute(d: Path, keys) -> tuple[Dispute | None, list[str]]:
 
 # -- the line of a law ---------------------------------------------------------------------------------
 
-def line_of(run, law: str) -> str:
-    """The repair line of `law`: `label` without `review: required`; else `joint` when the run's frozen
-    training-data table says it has training data, `review` when it says it has none."""
+def line_of(run, ledger, law: str) -> str | None:
+    """The repair line of `law` (see the module's description): `label` without `review: required`;
+    under it, from the run's frozen training-data table, the law's own review (`review_of`) and its
+    label state, where label evidence to repair is a label state `awaiting_label_repair` of a law with
+    training data: `joint` with findings and that evidence, `label` with that evidence and no finding,
+    `review` with findings and no such evidence, None with neither."""
     from . import behaviour_review
     if not behaviour_review.required(run):
         return "label"
-    return "joint" if training_data.has_training_data(run.dir, law) else "review"
+    labels = training_data.has_training_data(run.dir, law) and label_evidence(run, law)
+    if review_of(run, ledger, law).get("class") == FINDING:
+        return "joint" if labels else "review"
+    return "label" if labels else None
+
+
+def label_evidence(run, law: str) -> bool:
+    """Whether the law's last label check left evidence to repair: its label state awaits its label
+    repair (a mismatch or an undecided recording)."""
+    return (run.label_states.get(law) or {}).get("state") == "awaiting_label_repair"
 
 
 def review_of(run, ledger, law: str) -> dict:
@@ -142,12 +162,12 @@ def blocked(run) -> str | None:
 
 
 def repairable(run, ledger, law: str) -> bool:
-    """Whether `law` (planned) has a repair to make now: one already active is taken up again; without
-    `review: required`, a law awaiting its label repair; under it, on the joint line a law awaiting its
-    label repair whose review allows it or stands on findings, or a law whose label check is aligned and
-    whose review stands on findings (`awaiting_review`); on the review line a law awaiting its review
-    repair whose review stands on findings. No repair starts while the reviewer cannot be asked, nor
-    before the run's training-data table is written."""
+    """Whether `law` (planned) has a repair to make now: without `review: required`, a law awaiting its
+    label repair; under it, a law with a repair line (`line_of`): one already active is taken up
+    again; on the joint line always; on the label line once its review allows it; on the review line a
+    law without training data awaiting its review repair, or one with training data whose label check
+    left it awaiting its review. No repair starts while the reviewer cannot be asked, nor before the
+    run's training-data table is written."""
     from . import behaviour_review
     st = run.label_states.get(law) or {}
     state = st.get("state")
@@ -155,23 +175,25 @@ def repairable(run, ledger, law: str) -> bool:
         return state == "awaiting_label_repair"
     if not training_data.written(run.dir) or state not in ("awaiting_label_repair", "awaiting_review", AWAITING) or blocked(run):
         return False
-    if st.get("active"):
+    line = line_of(run, ledger, law)
+    if line is None:
+        return False
+    if st.get("active") or line == "joint":
         return True
-    finding = review_of(run, ledger, law).get("class") == FINDING
-    if line_of(run, law) == "review":
-        return state == AWAITING and finding
-    if state == "awaiting_label_repair":
-        return finding or behaviour_review.ready(run, ledger, law)
-    return state == "awaiting_review" and finding
+    if line == "label":
+        return behaviour_review.ready(run, ledger, law)
+    return state == ("awaiting_review" if training_data.has_training_data(run.dir, law) else AWAITING)
 
 
 def attempt_limit(run, law: str, opts=None) -> int:
-    """The law's one attempt limit: the review configuration's `repair_attempts` on the review line,
-    the label repair's `--label_repair_attempts` otherwise (of the launch's `opts`, the run's by default)."""
+    """The law's one attempt limit, by its line (`line_of`), which the label state alone decides here:
+    the label repair's `--label_repair_attempts` (of the launch's `opts`, the run's by default) on the
+    joint and label lines (without `review: required`, or a law with training data and label evidence
+    to repair), the review configuration's `repair_attempts` on the review line (any other law)."""
     from . import behaviour_review
-    if line_of(run, law) == "review":
-        return int(behaviour_review.config(run).get("repair_attempts", 0))
-    return int((opts or run.opts).label_repair_attempts)
+    if not behaviour_review.required(run) or (training_data.has_training_data(run.dir, law) and label_evidence(run, law)):
+        return int((opts or run.opts).label_repair_attempts)
+    return int(behaviour_review.config(run).get("repair_attempts", 0))
 
 
 def initiator(law: str, line: str, attempt: int) -> str:
