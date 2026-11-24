@@ -158,13 +158,13 @@ def repairable(run, ledger, law: str) -> bool:
     return state == "awaiting_review" and finding
 
 
-def attempt_limit(run, law: str) -> int:
+def attempt_limit(run, law: str, opts=None) -> int:
     """The law's one attempt limit: the review configuration's `repair_attempts` on the review line,
-    the label repair's `--label_repair_attempts` otherwise."""
+    the label repair's `--label_repair_attempts` otherwise (of the launch's `opts`, the run's by default)."""
     from . import behaviour_review
     if line_of(run, law) == "review":
         return int(behaviour_review.config(run).get("repair_attempts", 0))
-    return int(run.opts.label_repair_attempts)
+    return int((opts or run.opts).label_repair_attempts)
 
 
 def initiator(law: str, line: str, attempt: int) -> str:

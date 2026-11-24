@@ -168,18 +168,26 @@ class Policy(Base):
         full = dict(reviewer_model="x", aggregate_verifier_model="y", allow_same_vendor=True)
         self.assertRegex(loop.launch_refusal(Options(**base, review_stage=True, behaviour_reviewer="fake", **full)) or "",
                          "behaviour_review_budget_usd")
-        labels = Options(**base, label_stage=True, label_dataset="d", **full)           # decision 12: a repairing labels launch
-        self.assertRegex(loop.launch_refusal(labels) or "", "labels launch with --label_repair")
-        self.assertRegex(loop.launch_refusal(replace(labels, behaviour_review_budget_usd=1.0)) or "", "total_budget_usd")
-        ok = replace(labels, behaviour_review_budget_usd=1.0, total_budget_usd=9.0, session_budget_usd=1.0, repair_budget_usd=1.0,
-                     judge_budget_usd=1.0)
-        self.assertNotRegex(loop.launch_refusal(ok) or "", "labels launch")
-        self.assertNotRegex(loop.launch_refusal(replace(labels, label_repair=False)) or "", "labels launch")
+        labels = Options(**base, label_stage=True, label_dataset="d", **full)           # a run's review policy is its stage's
+        self.assertNotRegex(loop.launch_refusal(labels) or "", "labels launch")
+
+    def test_a_repairing_labels_launch_under_review_names_the_budgets(self):
+        """Decision 12: under `review: required` a labels launch that repairs names the reviewer's and the
+        total budgets; under `review: none` it does not need them."""
+        fake_reviewer.install()
+        labels = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, label_stage=True,
+                         label_dataset="d")
+        row = {"stage_id": "L1", "launch_kinds": ["labels"], "acceptance_policy": policy()}
+        self.assertRegex(loop.stage_launch_refusal(row, labels) or "", "labels launch with --label_repair")
+        self.assertRegex(loop.stage_launch_refusal(row, replace(labels, behaviour_review_budget_usd=1.0)) or "", "total_budget_usd")
+        self.assertIsNone(loop.stage_launch_refusal(row, replace(labels, behaviour_review_budget_usd=1.0, total_budget_usd=9.0)))
+        none = {"stage_id": "L1", "launch_kinds": ["labels"], "acceptance_policy": policy("none")}
+        self.assertNotRegex(loop.stage_launch_refusal(none, labels) or "", "labels launch")
 
     def test_a_repairing_labels_launch_needs_the_fixed_reviewer(self):
         fake_reviewer.install()
         opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, label_stage=True,
-                       label_dataset="d")
+                       label_dataset="d", behaviour_review_budget_usd=1.0, total_budget_usd=9.0)
         row = {"stage_id": "L1", "launch_kinds": ["labels"], "acceptance_policy": policy()}
         self.assertIsNone(loop.stage_launch_refusal(row, opts))
         fake_reviewer.install("fake-v2")                                             # the same name, another implementation

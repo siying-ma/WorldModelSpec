@@ -224,8 +224,8 @@ def launch_refusal(opts: Options) -> str | None:
     (`policy_defects`, the test a resume applies to the saved one), never coerced; the concept reviewer
     and the aggregate verifier must be named, the reviewer a second vendor's model with its key set;
     a run-wide Claude or total limit needs every role's cap; a reviewer is named only by a review or
-    labels launch, and registered; a review launch, and a labels launch that repairs (its candidates
-    review the laws they reach), name the reviewer's and the total budgets; and `check_options`."""
+    labels launch, and registered; a review launch names the reviewer's and the total budgets (a
+    labels launch that repairs under `review: required` too, `stage_launch_refusal`); and `check_options`."""
     bad = policy_defects(acceptance_policy(opts))
     if bad:
         return ("the acceptance policy given is not legal (" + "; ".join(bad) + "): pass --label_repair as a flag, "
@@ -243,10 +243,6 @@ def launch_refusal(opts: Options) -> str | None:
     if opts.review_stage and not opts.dry_run and (opts.behaviour_review_budget_usd is None or opts.total_budget_usd is None):
         return ("a review launch calls the reviewer's models: give --behaviour_review_budget_usd and --total_budget_usd "
                 "(no global default is an unlimited one)")
-    if (opts.label_stage and opts.label_repair and opts.mode != "test" and not opts.dry_run
-            and (opts.behaviour_review_budget_usd is None or opts.total_budget_usd is None)):
-        return ("a labels launch with --label_repair reviews every law its repairs reach again, inside their candidates: give "
-                "--behaviour_review_budget_usd and --total_budget_usd (no global default is an unlimited one)")
     uncapped = [k for k in ("session_budget_usd", "repair_budget_usd", "judge_budget_usd") if getattr(opts, k) is None]
     if (opts.claude_budget_usd is not None or opts.total_budget_usd is not None) and uncapped:
         return (f"--claude_budget_usd and --total_budget_usd need {', '.join('--' + k for k in uncapped)}: "
@@ -1643,7 +1639,8 @@ def stage_launch_refusal(stage: dict, opts: Options) -> str | None:
     """Why a launch with options `opts` may not run in the active stage `stage` (its `open` row), or
     None: it must be one of the split launches, of a kind the stage allows, and its acceptance policy
     the stage's; a labels launch that repairs under `review: required` needs the reviewer the run
-    fixed, usable here (its candidates review every law they reach)."""
+    fixed, usable here, and the reviewer's and the total budgets (its candidates review every law they
+    reach)."""
     kind = launch_kind(opts)
     if kind is None:
         return stages.UNSPLIT_REFUSAL
@@ -1654,6 +1651,9 @@ def stage_launch_refusal(stage: dict, opts: Options) -> str | None:
     why = stage_policy_refusal(stage, opts)
     pol = stage.get("acceptance_policy") or {}
     if why is None and kind == "labels" and opts.label_repair and pol.get("review") == "required" and not opts.dry_run:
+        if opts.mode != "test" and (opts.behaviour_review_budget_usd is None or opts.total_budget_usd is None):
+            return ("a labels launch with --label_repair under `review: required` reviews every law its repairs reach again, inside "
+                    "their candidates: give --behaviour_review_budget_usd and --total_budget_usd (no global default is an unlimited one)")
         from .phases import behaviour_review
         r = behaviour_review.reviewer_refusal_of(pol.get("review_config") or {})
         if r:
@@ -1790,10 +1790,11 @@ def _run_loop(opts: Options) -> dict:
         from .phases import label_check
         training = label_check.training_context(run.dir, [l.id for l in corpus.load_laws(opts.laws)], Path(opts.label_dataset))
         from .phases import training_data              # which laws have training data: frozen with the comparison set
-        try:
-            training_data.ensure(run.dir, [l.id for l in corpus.load_laws(opts.laws)], training.fixed)
-        except training_data.TableError as e:
-            raise SystemExit(f"[loop] {e}")
+        if getattr(training, "fixed", None) is not None:
+            try:
+                training_data.ensure(run.dir, [l.id for l in corpus.load_laws(opts.laws)], training.fixed)
+            except training_data.TableError as e:
+                raise SystemExit(f"[loop] {e}")
     gap_gate(run, opts)
     if not run.reading_file.exists():
         shutil.copy2(opts.reading, run.reading_file)      # the operator's base reading; the run admits its aggregates
@@ -3490,7 +3491,7 @@ def label_work(run: Run, opts: Options, ledger: Ledger) -> list[str]:
     for law in label_repair_phase.awaiting(run, ledger):
         if not in_scope(scope, law):
             continue
-        spent = int(run.label_states[law].get("repairs", 0)) >= review_repair.attempt_limit(run, law)
+        spent = int(run.label_states[law].get("repairs", 0)) >= review_repair.attempt_limit(run, law, opts)
         if (budget_left or spent) and law not in out:
             out.append(law)
     return sorted(out)
@@ -3583,7 +3584,7 @@ def stage_pause(run: Run, opts: Options, ledger: Ledger, concept_ledger: Concept
     scope = label_scope(run)
     from .phases import review_repair
     unfunded = [law for law in label_repair_phase.awaiting(run, ledger)
-                if in_scope(scope, law) and int(run.label_states[law].get("repairs", 0)) < review_repair.attempt_limit(run, law)]
+                if in_scope(scope, law) and int(run.label_states[law].get("repairs", 0)) < review_repair.attempt_limit(run, law, opts)]
     used = label_repair_phase.used(run)
     if unfunded and used >= opts.label_repair_budget:
         return "paused_budget", (f"the run-wide label repair count is spent: option --label_repair_budget, used {used} of its limit "
