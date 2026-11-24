@@ -35,7 +35,7 @@ from ..store import budget, paths
 NAME = "s"
 MODEL = "gpt-6.1-sol"
 EFFORT = "high"
-MAX_OUTPUT_TOKENS = 12000
+MAX_OUTPUT_TOKENS = 32000
 #: The answer's bound in UTF-8 bytes: a longer answer is invalid as a whole.
 ANSWER_BYTES = 131072
 SAMPLES = 1
