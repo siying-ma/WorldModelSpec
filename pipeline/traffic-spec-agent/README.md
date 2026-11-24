@@ -1179,7 +1179,13 @@ composition and its map stand, and its law is blocked on what the provider waits
 law's gaps or decision tokens, and `decision:<law>` for a law closed as failed. It reopens with them:
 a gap decision strikes the gap, and `reopen` of a law decides its `decision:<law>` token, reopening
 every law left waiting on nothing. The caller's own defects (a wrong map, a target of a law that
-does not wait) are charged as usual. A law with no record yet is planned past a named law that waits
+does not wait) are charged as usual. A composition naming a case its target does not declare returns
+the caller, and the target goes back to its planner with the request, no attempt counted for either
+(a caller with another defect is charged for that one): at most `case_requests.LIMIT` returns per
+caller, target, case and target version, then a gap on the caller; while the caller's or the target's
+records compose a law that waits for the operator, or the target's own law waits, the target is held
+with that wait instead (an accepted one keeps its acceptance), the request counts no return, and a
+caller returned only for case requests is held with it. A law with no record yet is planned past a named law that waits
 for the operator, with that law's text, since its reference may only borrow words; a law that never
 entered planning is listed in `summary.json` (`never_planned`).
 Once a law is returned or closed in an iteration, none of its nodes is coded in that iteration; a

@@ -2357,7 +2357,13 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             """The returned law's outcome once no law of the batch can still close under it."""
             vs = by_law_verdicts[law]
             unavail, own = waits_of(law)
-            if unavail:
+            asked = [r for v in vs if v.kind == "return" for r in v.reasons]
+            if asked and all(validate_a.MISSING_CASE.match(r) for r in asked) and not any(
+                    v.node.id in repaired_ids for v in vs if v.kind == "return"):
+                # only case requests: the request is its own budget (`route_case_targets`), never the caller's attempts
+                ledger.return_uncharged(law, asked)
+                notes.append(f"`{law}`: returned for case requests only, no attempt counted")
+            elif unavail:
                 ledger.return_law(law, own + [f"composes {sorted(unavail)}, whose law waits for the operator: that composition stands, "
                                               "and the law waits for it once the defects above are fixed"], run.iteration)
             elif law in kept_claims:
@@ -2394,7 +2400,8 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                 cycle_held.add(law)
                 notes.append(f"`{law}`: {why}")
                 run.pending_notices.append(f"`{law}`: {why} (python -m harness reopen {opts.run_id} --laws {law})")
-        case_gapped = route_missing_cases(run, ledger, gap_ledger, by_law_verdicts, law_of_id, opts.run_id, notes, to_user, gaps_filed)
+        case_gapped, case_pending = route_missing_cases(run, ledger, gap_ledger, by_law_verdicts, law_of_id, opts.run_id, notes, to_user,
+                                                        gaps_filed)
         rest = sorted(law for law, vs in by_law_verdicts.items() if law in ledger.entries and law not in cycle_held and law not in case_gapped
                       and not any(v.kind == validate_a.FAIL for v in vs) and any(v.kind == "return" for v in vs))
         while rest:
@@ -2434,6 +2441,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                 routed += back
                 waits[n.id] = got
             prog["gap_routes"][law] = {"nodes": [v.node.id for v in carrying], "gaps": ids, "routed": routed, "waits": waits}
+        route_case_targets(run, ledger, case_pending, by_law_verdicts, law_of_id, unavailable, prog["gap_routes"], notes, to_user, opts.run_id)
         # the pins: each validated record names the version of every other law's node it was planned on
         plan_now = active_plan_records(run, node_ledger, [v.node for v in verdicts])   # every record the validator knew
         # a held record keeps the pin it was planned with, or has none: only the plan's records and the repairs' new ones are pinned
@@ -3941,18 +3949,19 @@ def label_route(run: Run, ledger: Ledger, training, to_user: list[str]) -> dict[
 
 
 def route_missing_cases(run: Run, ledger: Ledger, gap_ledger, by_law_verdicts: dict, law_of_id, run_id: str,
-                        notes: list[str], to_user: list[str], gaps_filed: list) -> set[str]:
-    """Each returned record that composes a case its target does not declare (`validate_a.MISSING_CASE`):
-    the target goes back to its planner with the request, at most `case_requests.LIMIT` times per
-    (caller, target, case) and target version, each such return counting one of the target's plan
-    attempts (an accepted target loses its acceptance first); past the limit a gap naming the caller,
-    the target, the case, the version and the returns is filed on the caller, which is blocked on it.
-    Returns the laws so blocked."""
+                        notes: list[str], to_user: list[str], gaps_filed: list) -> tuple[set[str], list[dict]]:
+    """Each returned record that composes a case its target does not declare (`validate_a.MISSING_CASE`),
+    before the batch's returned laws are settled: a request whose `case_requests.LIMIT` returns of the
+    target's version were made files a gap naming the caller, the target, the case, the version and the
+    returns on the caller, which is blocked on it, uncharged; every other request is left for
+    `route_case_targets`, once this iteration's gap routes are known. Returns the laws so blocked and
+    the requests left, one per (caller, target, case)."""
     from .phases import case_requests
     path = run.dir / "case_requests.json"
     state = case_requests.load(path)
     nodes = run.all_nodes()
     blocked: set[str] = set()
+    pending: dict[str, dict] = {}
     for law, vs in sorted(by_law_verdicts.items()):
         for v in vs:
             if v.kind != "return":
@@ -3962,28 +3971,97 @@ def route_missing_cases(run: Run, ledger: Ledger, gap_ledger, by_law_verdicts: d
                 if not m:
                     continue
                 caller, target, case = m["node"], m["rule"], m["case"]
-                tlaw = law_of_id(target)
                 version = case_requests.target_version(nodes, target)
-                action, n = case_requests.decide(state, caller, target, case, version)
-                if action == "return" and tlaw in ledger.entries and tlaw != law:
-                    why = (f"`{caller}` reads case `{case}` of `{target}`, which declares no such case: declare it where the words of "
-                           f"`{target}` provide for it (request {n} of {case_requests.LIMIT} for this version)")
-                    if ledger.entries[tlaw].state == "accepted":
-                        revoke_law(run, ledger, tlaw, why, [[target, caller, "case requested"]])
-                    ledger.return_law(tlaw, [why], run.iteration)
-                    notes.append(f"`{tlaw}`: returned to its planner — {why}")
-                elif action == "gap":
-                    gid, _decided = _file_gap(gap_ledger, {
-                        "span": case, "kind": "case", "law_refs": [law], "node_id": caller,
-                        "span_text": f"case {case} of {target}",
-                        "proposal": (f"`{caller}` reads case `{case}` of `{target}` (version {version}), which declares no such case after "
-                                     f"{n} returns of that version to its planner"), "nearest": []}, run_id, run.iteration, gaps_filed)
-                    ledger.block(law, [gid], [f"gap {gid}: `{caller}` reads case `{case}` of `{target}`, which its planner did not declare "
-                                              f"after {n} returns"])
-                    blocked.add(law)
-                    to_user.append(f"gap {gid}: `{caller}` reads case `{case}` of `{target}`, undeclared after {n} returns; `{law}` waits on it")
+                if not case_requests.spent(state, caller, target, case, version):
+                    pending.setdefault(case_requests.key(caller, target, case), {
+                        "law": law, "node": v.node, "caller": caller, "target": target, "case": case, "version": version})
+                    continue
+                _action, n = case_requests.decide(state, caller, target, case, version)
+                gid, _decided = _file_gap(gap_ledger, {
+                    "span": case, "kind": "case", "law_refs": [law], "node_id": caller,
+                    "span_text": f"case {case} of {target}",
+                    "proposal": (f"`{caller}` reads case `{case}` of `{target}` (version {version}), which declares no such case after "
+                                 f"{n} returns of that version to its planner"), "nearest": []}, run_id, run.iteration, gaps_filed)
+                ledger.block(law, [gid], [f"gap {gid}: `{caller}` reads case `{case}` of `{target}`, which its planner did not declare "
+                                          f"after {n} returns"])
+                blocked.add(law)
+                to_user.append(f"gap {gid}: `{caller}` reads case `{case}` of `{target}`, undeclared after {n} returns; `{law}` waits on it")
     case_requests.save(path, state)
-    return blocked
+    return blocked, list(pending.values())
+
+
+def route_case_targets(run: Run, ledger: Ledger, pending: list[dict], by_law_verdicts: dict, law_of_id,
+                       unavailable: dict[str, set[str]], gap_routes: dict, notes: list[str], to_user: list[str], run_id: str) -> None:
+    """The targets of the requests `route_missing_cases` left, once the batch's returned laws are
+    settled and this iteration's gap routes are known. A request is its own budget, never the target's
+    plan attempts: a target whose law waits for the operator — blocked or failed, carrying a gap of this
+    iteration (`gap_routes`), or with a record, or a record of the caller, that composes a law waiting
+    for the operator (`unavailable`, `unavailable_roots` with this iteration's gap laws as roots) — is
+    held with that wait, uncharged, and the request counts no return: a planned target is blocked on the
+    roots' tokens (`hold_on_unavailable`), an accepted one keeps its acceptance; the caller still reads
+    the case and raises it again once that wait ends. A caller returned uncharged this iteration (its
+    only defects are case requests, `settle`) with a request so held is held with it, on the same
+    roots, so it is not planned again while nothing is counted. Otherwise the target goes back to its planner
+    with the request and no attempt counted (an accepted target loses its acceptance first), the n-th
+    of at most `case_requests.LIMIT` returns per (caller, target, case) and target version; a request
+    whose target is of the caller's own law (returned with the caller) or of no law of the run is
+    only counted."""
+    if not pending:
+        return
+    from .phases import case_requests
+    path = run.dir / "case_requests.json"
+    state = case_requests.load(path)
+    gap_tokens = {law: list(r["gaps"]) for law, r in gap_routes.items() if r["gaps"]}
+    roots = {**unavailable, **unavailable_roots(ledger, {}, set(gap_tokens))}
+    waits = []                                          # on the state before any hold here, so no target waits on another one held here
+    held: dict[str, dict[str, set[str]]] = {}            # caller law ↦ target ↦ the roots its held request waits on
+    for p in pending:
+        law, tlaw = p["law"], law_of_id(p["target"])
+        own = {r: w for r, w in unavailable_rules([v.node for v in by_law_verdicts.get(tlaw, [])], ledger, law_of_id, roots,
+                                                  set(run.usable_nodes(tlaw))).items() if law_of_id(r) != tlaw}
+        callers = {r: w for r, w in unavailable_rules([p["node"]], ledger, law_of_id, roots, set(run.usable_nodes(law))).items()
+                   if law_of_id(r) not in (law, tlaw) and r not in own}
+        waits.append((own, callers))
+    for p, (own, callers) in zip(pending, waits):
+        law, caller, target, case, version = p["law"], p["caller"], p["target"], p["case"], p["version"]
+        tlaw = law_of_id(target)
+        e = ledger.entries.get(tlaw)
+        ask = f"`{caller}` reads case `{case}` of `{target}`, which declares no such case: declare it where the words of `{target}` provide for it"
+        if e is None or tlaw == law:
+            case_requests.decide(state, caller, target, case, version)
+            continue
+        if e.state in ("blocked", "failed") or tlaw in gap_tokens:
+            ledger.defer(tlaw, [ask])
+            notes.append(f"`{tlaw}`: {ask}; its law waits ({e.state if tlaw not in gap_tokens else 'its gap route'}), "
+                         "the request is held with it, no return counted")
+            held.setdefault(law, {})[target] = set(roots.get(tlaw, {tlaw}))
+            continue
+        if (own or callers) and e.state == "accepted":
+            notes.append(f"`{tlaw}`: {ask}; {sorted({**own, **callers})} wait for the operator: the target keeps its acceptance, and "
+                         "the request is raised again once that wait ends; no return counted")
+            held.setdefault(law, {})[target] = set().union(*own.values(), *callers.values())
+            continue
+        if own or callers:
+            hold_on_unavailable(ledger, tlaw, {**own, **callers}, [ask] + ([f"`{caller}`, which asks it, composes {sorted(callers)}: "
+                                                                            "the request waits with them"] if callers else []),
+                                tlaw, notes, to_user, run_id, gap_tokens)
+            held.setdefault(law, {})[target] = set().union(*own.values(), *callers.values())
+            continue
+        _action, n = case_requests.decide(state, caller, target, case, version)
+        why = f"{ask} (request {n} of {case_requests.LIMIT} for this version; no attempt counted)"
+        if e.state == "accepted":
+            revoke_law(run, ledger, tlaw, why, [[target, caller, "case requested"]])
+        if e.state == "returned":
+            ledger.defer(tlaw, [why])
+        else:
+            ledger.return_uncharged(tlaw, [why])
+        notes.append(f"`{tlaw}`: returned to its planner — {why}")
+    for law, rules in sorted(held.items()):
+        e = ledger.entries[law]
+        if e.state == "returned" and e.outcome_iteration == ledger.attempt and e.charged_iteration != run.iteration:
+            hold_on_unavailable(ledger, law, rules, [f"its case request(s) of {sorted(rules)} wait with them"] + e.reasons, law,
+                                notes, to_user, run_id, gap_tokens)
+    case_requests.save(path, state)
 
 
 def _file_gap(gap_ledger: GapLedger, proposal: dict, run_id: str, iteration: int, gaps_filed: list) -> tuple[str, tuple[str, str] | None]:
