@@ -403,7 +403,7 @@ apply: a review repair has the goal below.
   a record merely to compensate. Write review_dispute.json with finding, kind (words, reading or
   parameter), words (the exact law or definition words, or the reading or parameter id), and why
   (one paragraph). If a supplied label and the finding require incompatible outcomes, cite that
-  label evidence in why and stop for the operator; do not decide which evidence to overrule.
+  label evidence in why and leave the decision to the operator; do not decide which evidence to overrule.
   A dispute ends this repair and is an opinion for the operator, not a ruling. A parameter's value
   is never changed to remove a finding.
 

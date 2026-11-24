@@ -13,9 +13,10 @@ run's corpus listed. It is written by `ensure` when it does not exist yet, and n
 launch reads it, and is refused when a law of the run is missing from it or the file is not of that
 shape. `has_training_data` reads the file and nothing else.
 
-What counts as having training data is the operator's decision, not yet taken. The definition in
-force is the one function `DEFINITION` names; replacing it is the only change needed to use another,
-and it is applied only when a table is first written, so a run keeps the definition it started with."""
+What counts as having training data is the operator's decision (`label_definition`): a plain label,
+or a judgment-call label a frozen standard decided (`standard_decided`). The definition in force is
+the one function `DEFINITION` names, applied only when a table is first written, so a run keeps the
+definition it started with."""
 from __future__ import annotations
 
 import json
@@ -31,21 +32,32 @@ class TableError(ValueError):
     """The frozen table is missing, unreadable, not of its shape, or does not list a law asked about."""
 
 
-def plain_label_definition(law: str, entry: dict | None, cases: dict) -> tuple[bool, str]:
-    """The default definition (a placeholder until the operator decides one): a law has training data
-    when its fixed recording set holds at least one recording with a plain label, an explicit verdict
-    that is no judgment call. A judgment-call label never drives a repair, so it does not count.
-    Returns (has training data, the basis in words)."""
+def standard_decided(label: dict) -> bool:
+    """Whether a judgment-call label was decided by a frozen standard: the producer's measured value
+    lies outside the error band of the frozen p0 threshold under the run's declared model, so the
+    standard, not a judgment, gives its verdict. The fact this needs is that decision itself, carried
+    with the label by the dataset; no dataset carries it yet, so no label is decided by a standard
+    and this is False for every label."""
+    return False
+
+
+def label_definition(law: str, entry: dict | None, cases: dict) -> tuple[bool, str]:
+    """The operator's definition: a law has training data when its fixed recording set holds at least
+    one label that is either a plain label (an explicit verdict that is no judgment call) or a
+    judgment-call label decided by a frozen standard (`standard_decided`). Returns (has training
+    data, the basis in words)."""
     recordings = list((entry or {}).get("recordings", []))
-    plain = [r for r in recordings if (cases.get(r) or {}).get("verdict") is not None and not (cases.get(r) or {}).get("judgment_call")]
-    calls = [r for r in recordings if (cases.get(r) or {}).get("verdict") is not None and (cases.get(r) or {}).get("judgment_call")]
-    return bool(plain), (f"plain_label: {len(plain)} plain label(s), {len(calls)} judgment call(s), "
-                         f"{len(recordings)} recording(s) in the fixed set")
+    labelled = [(r, cases.get(r) or {}) for r in recordings if (cases.get(r) or {}).get("verdict") is not None]
+    plain = [r for r, c in labelled if not c.get("judgment_call")]
+    calls = [r for r, c in labelled if c.get("judgment_call")]
+    decided = [r for r, c in labelled if c.get("judgment_call") and standard_decided(c)]
+    return bool(plain or decided), (f"labels: {len(plain)} plain label(s), {len(calls)} judgment call(s) of which "
+                                    f"{len(decided)} decided by a frozen standard, {len(recordings)} recording(s) in the fixed set")
 
 
 #: The definition of "has training data" in force: `(law, its entry of the fixed set's `laws` or None,
-#: the fixed set's `cases`) -> (bool, basis)`. The operator decides it; this is the one place to swap it.
-DEFINITION: Callable[[str, dict | None, dict], tuple[bool, str]] = plain_label_definition
+#: the fixed set's `cases`) -> (bool, basis)`. It is applied only when a run's table is first written.
+DEFINITION: Callable[[str, dict | None, dict], tuple[bool, str]] = label_definition
 
 
 def build(law_ids, fixed: dict | None) -> dict[str, dict]:

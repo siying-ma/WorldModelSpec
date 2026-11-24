@@ -43,11 +43,10 @@ SAMPLES = 1
 #: `input_too_large`). TODO(operator): provisional; fixed once measured on the rendered requests of a
 #: recorded run.
 INPUT_BYTES: int | None = 179_126
-#: The model names an answer may report, compared exactly: any other name, or none, stops the run's
-#: sends (`wrong_model`). TODO(operator): the approved list (the stored answers of smoke34 report
-#: `gpt-6.1-sol`, each of them; awaiting approval). A run refuses to enter its review stage while it is
-#: empty.
-SERVED_MODELS: frozenset[str] = frozenset()
+#: The model names an answer may report, compared exactly (no date suffix inferred): any other name,
+#: or none, stops the run's sends (`wrong_model`). The operator's approved list; a run refuses to enter
+#: its review stage while it is empty.
+SERVED_MODELS: tuple[str, ...] = ("gpt-6.1-sol",)
 #: The part of every usage label that names this reviewer's requests: the budget's reviewer role.
 LABEL_ROLE = budget.ROLE_BEHAVIOUR_REVIEW
 #: The files the implementation digest reads, relative to the agent directory.

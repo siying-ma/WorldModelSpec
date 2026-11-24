@@ -217,11 +217,12 @@ class Policy(Base):
 
     def test_the_production_reviewer_refuses_entry_until_its_list_is_fixed(self):
         from harness.phases import s_review
-        why = br.entry_refusal(br.config_of({}), "s")
-        self.assertIsNotNone(why)
+        self.assertEqual(s_review.SERVED_MODELS, ("gpt-6.1-sol",))                     # the operator's list, exact names
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "s"))                     # installed whole: S may be fixed
         with mock.patch.object(s_review, "_file_sha", lambda rel: "x"):
-            self.assertIn("SERVED_MODELS is empty", br.entry_refusal(br.config_of({}), "s"))
-            with mock.patch.object(s_review, "SERVED_MODELS", frozenset({"gpt-6.1-sol"})):
+            with mock.patch.object(s_review, "SERVED_MODELS", ()):
+                self.assertIn("SERVED_MODELS is empty", br.entry_refusal(br.config_of({}), "s"))
+            with mock.patch.object(s_review, "SERVED_MODELS", ("gpt-6.1-sol",)):
                 self.assertIsNone(br.entry_refusal(br.config_of({}), "s"))
                 with mock.patch.object(s_review, "INPUT_BYTES", None):
                     self.assertIn("INPUT_BYTES", br.entry_refusal(br.config_of({}), "s"))
