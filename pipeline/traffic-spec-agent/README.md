@@ -623,8 +623,9 @@ run is pinned to (below). To use newer code, start a new run from the baseline's
 
 **What waits.** On the remote machine a law whose nodes all pass the gate is kept, with its
 generated nodes, and recorded as not accepted (`awaiting_review`); it is accepted only by its review
-and its label check together, or, when its every node is a permission, by its permission exemption
-in the review stage. Whether a node may be built on another is decided per node, never by its law's formal
+and its label check together, by its review alone in the local stage when the run's training-data
+table gives it no training data (`accepted_without_training_data`), or, when its every node is a
+permission, by its permission exemption in the review stage. Whether a node may be built on another is decided per node, never by its law's formal
 acceptance (`Run.provider_code`): a node is usable for building once it is published (integrated),
 its law planned or accepted with the node in its current plan, not fenced, with admission evidence
 under its current key, and so is everything it composes and calls. Inside a law, its nodes are built
