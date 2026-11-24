@@ -161,8 +161,9 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
     stage is limited to a scope (`scope_report`) has `scope` with `n/N` and the laws out of it, and
     its reason begins `scope n/N`; its `complete` is the scope's (`complete_for: "scope"`), never the run's.
     A run under `review: required` adds `review`, its laws by review standing (`behaviour_review.counts`):
-    strictly reviewed, under a review condition, permission laws generated and not reviewed, awaiting
-    review, a finding to repair, held, and a test stand-in's acceptances apart. `awaiting_review` is a
+    `s_clear`, `s_conditional` (counted apart, never as clear), permission laws generated and not
+    reviewed, awaiting review, a finding to repair, held, reviews incomplete or failed, and a test
+    stand-in's acceptances apart. `awaiting_review` is a
     status of a stage with no work of its own while the review stage has work. `spend` is the run's
     spend with money and the Claude API equivalent apart (`spend_report`).
     This is the one point where a launch's status is said: `status` names what ended the launch (the
@@ -205,8 +206,8 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
     - `wrong_model`, `wrong_channel`, `bound_violated`, `response_missing`: a stop row of the run's
       usage file without its acknowledgement; every real send of the run is refused until the operator
       acknowledges that stop, and that acknowledgement clears it alone;
-    - `unknown_execution`: a review call whose execution is not known; `reconcile` of its law settles
-      the property call, a settlement row settles a request; never an acknowledgement;
+    - `unknown_execution`: a review call whose execution is not known; `reconcile` of its operation
+      slot settles it, a settlement row settles a request; never an acknowledgement;
     - `integrity`: this launch's damaged audit file (`status` `data_integrity_failure`), or the review's
       kept evidence lost or changed; only restoring it clears it.
     A record that cannot be read is itself listed as an `integrity` stop, never read as no stop."""
@@ -248,14 +249,21 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
             states = (jsonl.read_json(run.dir / "state.json", None) or {}).get("review_states") or {}
         except (OSError, jsonl.DataIntegrityError, ValueError) as e:
             unreadable("state.json", e)
-    for c in behaviour_review.unknown_calls(states, rows):
-        out.append({"id": f"unknown-{c['law']}" if "law" in c else f"unknown-{c['request']}", "kind": "unknown_execution", "cause": c["text"],
-                    "clears": f"python -m harness review_decide {rid} {c['law']} reconcile --record <record.json>" if "law" in c
-                    else f"a settlement of request {c['request']} in usage.jsonl; it is never sent again"})
+    try:
+        ops = behaviour_review.read_ops(run.dir)
+    except (OSError, jsonl.DataIntegrityError) as e:
+        ops = {}
+        unreadable(f"iter-*/{behaviour_review.OPERATIONS_FILE}", e)
+    for c in behaviour_review.unknown_calls(states, rows, ops=ops):
+        out.append({"id": (f"unknown-{c['op'] or c['law']}" if "law" in c else f"unknown-{c['request']}"), "kind": "unknown_execution",
+                    "cause": c["text"],
+                    "clears": (f"python -m harness review_decide {rid} {c['law']} reconcile --record <record.json> (naming `op` {c['op']})"
+                               if c.get("op") else f"python -m harness review_decide {rid} {c['law']} reconcile --record <record.json>")
+                    if "law" in c else f"a settlement of request {c['request']} in usage.jsonl; it is never sent again"})
     if status == "data_integrity_failure":
         out.append({"id": "integrity", "kind": "integrity", "cause": reason,
                     "clears": "restore the named file from the run's checkpoint (it is left as it is), then resume"})
-    if states:
+    if states or ops:
         try:
             lost = behaviour_review.integrity_defects(SimpleNamespace(dir=run.dir, review_states=states))
         except (OSError, jsonl.DataIntegrityError) as e:

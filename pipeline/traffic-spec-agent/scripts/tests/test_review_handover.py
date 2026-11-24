@@ -251,7 +251,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             fixed = rec["rows"][1]["acceptance_policy"]["review_config"]               # in the transition's journal rows
             self.assertEqual(self.config(w, r1), fixed)
             self.assertEqual((fixed["reviewer"], fixed["implementation"], fixed["test_only"]),
-                             ("fake", br.impl_of(fake_reviewer.FAKE), True))
+                             ("fake", {"s": fake_reviewer.FAKE.digest()}, True))
             g0 = self.config(w, "G0")
             self.assertEqual({k: fixed[k] for k in ("coverage", *br.DEFAULT_LIMITS)}, {k: g0[k] for k in ("coverage", *br.DEFAULT_LIMITS)})
             self.assertEqual((g0["reviewer"], g0["implementation"], g0["test_only"]), (None, None, False))
@@ -304,10 +304,10 @@ class LabelStageHold(brs.Base):
     labels stage holds it for the operator on its decision token and says so."""
 
     def test_spent_review_repairs_are_held_in_the_labels_stage(self):
-        with brs.labelled(repair_attempts=1) as (run, ledger, training, by_id, fake, persist):
-            brs.ReviewRepair.finding(self, fake, run, ledger, persist, after=brs.finds)
-            with mock.patch.object(br, "REPAIR_SESSION", brs.fix5):
-                self.assertEqual(br.repair_finding(run, ledger, L[5], training, persist, []), "rolled_back")
+        with brs.labelled(first={L[5]: brs.finds}, repair_attempts=1) as (run, ledger, training, by_id, fake, persist):
+            self.assertEqual(br.own_status(run, ledger, L[5])["class"], "s_finding")
+            run.review_states[L[5]].update(repairs=1, last_repair={"attempt": 1, "outcome": "rolled_back", "failed": []})
+            persist()                                                                  # its one review repair spent
             from harness.phases import label_repair
             self.assertNotIn(L[5], br.work(run, ledger)["repair"])
             self.assertNotIn(L[5], label_repair.awaiting(run, ledger))
