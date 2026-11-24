@@ -193,6 +193,12 @@ CTX = {"law_id": "T-1", "version": "v0", "closure": ["A", "B"],
                                                      ("B", "obl"), ("B", "obl.trigger"), ("B", "obl.within.length"))]}
 
 
+def scenario(rule, path="obl"):
+    """A behaviour difference the checks accept on CTX: the verdicts differ and its basis is indexed."""
+    return {"situation": "the driver stops for an earlier entry only", "words_verdict": "breaks", "rule_verdict": "complies",
+            "rule_basis": [{"rule": rule, "path": path}], "parameters": [], "readings": [], "concerns": "rule"}
+
+
 class SyntheticOccasionOrder(unittest.TestCase):
     """A duty to stop before entering a place, attached to each entry. Rule A bounds its look-back by the previous exit;
     rule B looks back a fixed length; a variant of A has no trigger for the entry."""
@@ -231,7 +237,7 @@ class SyntheticOccasionOrder(unittest.TestCase):
     def test_rule_b_order_finding_on_the_look_back(self):
         _a, d, kinds = self.run_answer("B", order={"rating": "major_deviation", "location": {"rule": "B", "path": "obl.within.length"},
                                                    "distinction_changed": "time_or_order", "reason": "fixed length",
-                                                   "reading_adopted": ""})
+                                                   "reading_adopted": "", "behaviour_difference": scenario("B", "obl.within.length")})
         f = d["findings"][0]
         self.assertEqual((kinds, f["location"], f["distinction_changed"], f["law_quote"]),
                          (["order"], {"rule": "B", "path": "obl.within.length"}, "time_or_order", "entering the place"))
@@ -239,13 +245,13 @@ class SyntheticOccasionOrder(unittest.TestCase):
     def test_rule_a_without_trigger_occasion_finding(self):
         _a, d, kinds = self.run_answer("A", occ={"rating": "major_deviation", "location": "missing",
                                                  "distinction_changed": "time_or_order", "reason": "no trigger",
-                                                 "reading_adopted": ""})
+                                                 "reading_adopted": "", "behaviour_difference": scenario("A")})
         self.assertEqual((kinds, d["findings"][0]["location"]), (["occasion"], "missing"))
 
     def test_main_missing_gives_no_sub_findings(self):
         _a, d, kinds = self.run_answer("A", main={"rating": "major_deviation", "location": "missing",
                                                   "distinction_changed": "action", "reason": "absent",
-                                                  "reading_adopted": ""},
+                                                  "reading_adopted": "", "behaviour_difference": scenario("A")},
                                        occ={"rating": "major_deviation", "location": "missing",
                                             "distinction_changed": "time_or_order", "reason": "no trigger",
                                             "reading_adopted": ""})

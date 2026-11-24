@@ -17,8 +17,10 @@ check), each on the library in force:
 - `send(run, rendered, call_dir, label)`: one call (`session.call_once`): reserved at its bound, sent
   once, never retried, its answer written to `call_dir` before it is settled; the outcome's state is
   `answered`, `not_executed`, `unknown` or `wrong_model`;
-- `judge(text, rendered, policy)`: the answer's problems, findings, holes and disposition
-  (`s_checks.answer_problems`, `derive`, `disposition`).
+- `judge(text, rendered, policy)`: the answer judged by `s_checks`: its problems, findings, holes and
+  disposition, with the notes, approved minors, parameter disputes, corpus questions, warnings and
+  presentation clusters `s_checks.derive` gives beside them, and the candidate findings of an answer
+  that failed its checks (`s_checks.candidates`).
 
 `s-test` is a stand-in for rehearsals and tests: it renders the law's words and its rules' files
 without Lean, sends nothing and answers that it found nothing; its rows carry the test credential,
@@ -35,9 +37,11 @@ from ..store import budget, paths
 NAME = "s"
 MODEL = "gpt-6.1-sol"
 EFFORT = "high"
-MAX_OUTPUT_TOKENS = 32000
-#: The answer's bound in UTF-8 bytes: a longer answer is invalid as a whole.
-ANSWER_BYTES = 131072
+#: The output bound of one call, reasoning tokens included; an answer cut off by it is invalid as a whole.
+MAX_OUTPUT_TOKENS = 64000
+#: The answer's bound in UTF-8 bytes, a resource bound of its own (not derived from the token bound): a
+#: longer answer is invalid as a whole. `s_checks` reads this one constant.
+ANSWER_BYTES = 262144
 SAMPLES = 1
 #: The rendered request's bound in UTF-8 bytes: a larger request is not sent (`s_incomplete`,
 #: `input_too_large`). TODO(operator): provisional; fixed once measured on the rendered requests of a
@@ -122,20 +126,22 @@ class S:
     def judge(self, text: str, rendered, policy: str, status: str | None = None) -> dict:
         """The answer judged by the fixed rules (`s_checks.check_answer`: the response's status is
         `completed`, the answer within its byte bound, a JSON object, valid against the schema, and
-        without problems): invalid as a whole (`problems`, disposition `s_failed`), or its findings
-        (kept as `derive` gives them), holes and disposition under the run's coverage policy."""
+        without problems). An invalid answer has its `problems`, disposition `s_failed`, nothing
+        derived, and as `candidate_findings` the findings it would give (`s_checks.candidates`), which
+        are evidence only. A valid one has what `s_checks.derive` gives and its disposition under the
+        run's coverage policy, which reads only the findings and the holes; `candidate_findings` is
+        then empty."""
         from . import s_checks
-        got = s_checks.check_answer(text, status, rendered.context)
-        answer, problems = got if isinstance(got, tuple) else (None, got)
+        context = rendered.context
+        answer, problems = s_checks.check_answer(text, status, context)
         problems = list(problems or [])
-        if not problems and answer is None:
-            answer = json.loads(text)
-        derived = s_checks.derive(answer, rendered.context) if not problems else {"findings": [], "holes": []}
-        derived = derived if isinstance(derived, dict) else {"findings": getattr(derived, "findings", []), "holes": getattr(derived, "holes", [])}
-        d = s_checks.disposition(problems, derived, policy)
-        disp = d.get("disposition") if isinstance(d, dict) else d
-        return {"problems": problems, "findings": list(derived.get("findings") or []), "holes": list(derived.get("holes") or []),
-                "disposition": disp}
+        derived = s_checks.derive(answer, context) if not problems else s_checks.empty()
+        return {"problems": problems, "findings": derived["findings"], "holes": derived["holes"],
+                "disposition": s_checks.disposition(problems, None if problems else derived, policy),
+                "notes": derived["notes"], "approved_minor": derived["approved_minor"],
+                "parameter_disputes": derived["parameter_disputes"], "corpus_questions": derived["corpus_questions"],
+                "warnings": derived["warnings"], "clusters": derived["clusters"],
+                "candidate_findings": s_checks.candidates(text, context) if problems else []}
 
 
 class STest(S):
@@ -186,7 +192,9 @@ class STest(S):
     def judge(self, text: str, rendered, policy: str, status: str | None = None) -> dict:
         ok = text == self.ANSWER
         return {"problems": [] if ok else ["not the stand-in's answer"], "findings": [], "holes": [],
-                "disposition": "s_clear" if ok else "s_failed"}
+                "disposition": "s_clear" if ok else "s_failed", "notes": [], "approved_minor": [],
+                "parameter_disputes": [], "corpus_questions": [], "warnings": [], "clusters": [],
+                "candidate_findings": []}
 
 
 def register() -> None:

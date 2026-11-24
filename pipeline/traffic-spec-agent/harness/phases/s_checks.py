@@ -1,30 +1,47 @@
 """Checks of one answer of the rule reviewer S beyond its schema, the deterministic derivation of
-findings and holes from its ratings, the disposition of the answer under the run's coverage policy,
-and whether a new answer still covers the conditions an earlier answer's findings stood on. No model
-is called here.
+findings, notes and holes from its ratings, the disposition of the answer under the run's coverage
+policy, and whether a new answer still covers the conditions an earlier answer's findings stood on.
+No model is called here.
 
 Reason: the harness, not the model, decides what an S answer establishes; these fixed rules turn a
-rating into a finding or a hole and a set of them into a disposition, the same way for every law.
+rating into a finding, a note or a hole and a set of them into a disposition, the same way for every
+law. What they establish is a behaviour difference S describes with quotes, rule locations,
+parameters and approved readings that are valid against what S was shown; they do not prove that the
+situation can occur, that S listed every necessary condition, or that S placed the cause correctly.
 
 The context `ctx` is the `s_context` of the rendering of the call: `sources` ({source id: text},
-every source a `quote_source` or `grounding_source` may name: the law, each definition, each atom
-contract, each entry of ontology sections 8 and 9 and each catalogue row), `kinds` ({source id:
-"law" | "definition" | "atom" | "convention"}, the kind of each source), `index` (every rendered
-location, `{"rule": node id, "path": path}`), `approved` ({entry id: text}, the approved
-abstractions and scope readings that may permit a minor deviation), `law_id`, `version` and
-`closure` (the nodes rendered for the law; recorded with the review, not read here). The answer
-given to `answer_problems`, `derive` and `covers` is assumed to validate against the output schema
-(`check_answer` checks that first); these functions read it without raising on optional fields.
+every source a `quote_source`, a `grounding_source` or a `corpus_source` may name: the law, each
+definition, each atom contract, each entry of the ontology's reading sections and each catalogue
+row), `kinds` ({source id: "law" | "definition" | "atom" | "convention"}, the kind of each source),
+`index` (every rendered location, `{"rule": node id, "path": path}`), `aliases` (a list of `{"rule",
+"alias", "path"}`: another name S may use for a rendered quantifier or time-wrapper node, mapped to
+that node's location in `index`), `params` (a list of `{"name", "shown"}`, one per parameter line the
+rendering shows, `shown` the value and unit as that line displays them), `approved` ({entry id:
+text}, the approved abstractions and scope readings that may permit a difference), `law_id`,
+`version` and `closure` (the nodes rendered for the law; recorded with the review, not read here).
+A context without `aliases` or `params` has none. The answer given to `answer_problems`, `derive` and
+`covers` is assumed to validate against the output schema (`check_answer` checks that first); these
+functions read it without raising on optional fields. `candidates` takes any text and never raises.
 
 Quotes are located after normalisation (`norm`): Unicode NFC, typographic quote marks to straight
-ones, markdown bold markers removed, every run of whitespace to one space; matching is otherwise
-exact and case-sensitive. Occurrences are counted overlapping, the first being 1.
+ones, markdown bold markers and backticks removed, every run of whitespace to one space; matching is
+otherwise exact and case-sensitive. Occurrences are counted overlapping, the first being 1. Spans,
+counts, parameter values and keys are all computed with this one normalisation.
+
+Locations are resolved before anything reads them (`canonical_answer`): a location whose rule and
+path are an alias of `aliases` is replaced by the node's indexed location; any other location is
+kept as written. An alias is used only when it is not itself an indexed location of its rule, its
+path is indexed, and no other entry gives the same rule and alias another path (an ambiguous alias
+resolves to nothing). Every check, span, key, cluster and correspondence below reads the resolved
+locations, the locations of a behaviour difference's `rule_basis` included.
 
 `check_answer(raw, status, ctx)` reads one received answer in a fixed order, each step only when
-the one before found nothing: the response status must be `completed` and the answer at most
-`MAX_ANSWER_BYTES` UTF-8 bytes (`response_problems`); the text must be one JSON object; it must
-validate against the output schema; and `answer_problems` must find nothing. Any problem makes the
-whole answer invalid; nothing of it is truncated or adopted.
+the one before found nothing: the response status must be `completed` (an answer cut off by the
+output bound is not) and the answer at most `s_review.ANSWER_BYTES` UTF-8 bytes
+(`response_problems`); the text must be one JSON object; it must validate against the output
+schema; and `answer_problems` must find nothing. Any problem makes the whole answer invalid: the
+review is not complete, nothing of the answer is truncated or adopted, and its findings are only
+candidates (`candidates`).
 
 `answer_problems` (an empty list means the answer is valid):
 - every obligation id and every condition id is unique in one namespace for the whole answer, so an
@@ -37,82 +54,128 @@ whole answer invalid; nothing of it is truncated or adopted.
   words, and a condition is quoted from the law or a shown definition. These quotes locate what they
   quote: one that occurs more than once in its source must give its `occurrence`, and a given
   `occurrence` must not exceed the number of matches. The non-empty `event_quote` and `quote` of an
-  occasion and `anchor_quote` of an order are evidence, not identity: they are looked up in their
-  condition's `quote_source`, so they come from the source of the conduct's own quote, and need no
-  occurrence;
+  occasion and `anchor_quote` of an order are evidence, not identity, and have no occurrence: they
+  are looked up in their condition's `quote_source`, so they come from the source of the conduct's
+  own quote;
 - every grounded term's `grounding` is found in its `grounding_source`, which must be a key of
   `sources`: a claimed source or quote that does not exist invalidates the answer. The kind of that
   source is not checked here: a grounding in a source that is not of kind definition or atom is a
   hole (`derive`), never a problem. A grounding is evidence and carries no occurrence, so a repeated
   one is no problem; an ungrounded or gap term's grounding is not checked;
-- every location other than "missing" (of a condition, its occasion and order ratings, a
-  combination and an extra condition), and every related location, is an entry of `index`;
+- every main location other than "missing" (of a condition, its occasion and order ratings, a
+  combination and an extra condition), once resolved, is an entry of `index`;
 - the answer has at most `MAX_CONDITIONS` conditions in all.
-The quote of an `approved_abstraction` is not checked here: an unsupported one is a finding.
+Everything else is handled where it occurs, in `derive`, and leaves the answer valid: a related
+location that is not indexed, an approval that is not credited, a behaviour difference that fails
+its checks and a `rated_as` that names no deviating condition.
 
-`derive` turns ratings into findings and holes. Each assessment (a condition's main rating, the
-occasion and order ratings of a required conduct, an obligation's combination) is judged so:
+`derive` turns ratings into findings, approved minors, notes, parameter disputes, corpus questions,
+holes and warnings. Each assessment (a condition's main rating, the occasion and order ratings of a
+required conduct, an obligation's combination) and each extra condition is judged so:
 - full_match: nothing;
-- minor_deviation: supported only when its `approved_abstraction.section` is the id of an entry of
+- cannot_rate: a hole;
+- minor_deviation: credited when its `approved_abstraction.section` is the id of an entry of
   `approved`, written exactly as that id or as the id in square brackets (the form of the prompt's
   entry heading), and its quote, normalised and non-empty, is found in that same entry; there is no
-  minimum quote length. A supported minor is listed in `minor_under_abstraction`. Any other minor (a
-  section that is not approved, a section that is unknown or written in any other form, such as the
-  id without its section sign, with a space after the sign, with a space before or after it, or
-  followed by the entry's title, or a quote not in the section's entry, even when it is found in
-  another approved entry) is a finding of kind `unsupported_minor`;
-- major_deviation: a finding. For a condition, kind `missing_condition` when its location is
-  "missing", else `deviation`; for a combination, `combination`; for an occasion or order rating,
-  `occasion` or `order` (its location may be "missing"). A main or combination major that names a
-  location and `distinction_changed: none` is an unapproved difference that changes no distinction,
-  and is a finding of kind `unsupported_minor`; a major whose location is "missing" keeps its kind
-  whatever distinction it names, since a missing condition is never without effect;
-- cannot_rate: a hole.
-Every term of a condition that is ungrounded or a gap is a hole of its own, whatever the rating:
-a full or supported minor match over such a term is never clear, and a finding on the same
+  minimum quote length. A credited minor is listed in `approved_minor` with its entry id, its quote,
+  its reason and its behaviour difference when it gives one, and is no finding even where that
+  difference changes a verdict. Any other minor (a section that is not approved, unknown or written
+  in another form, such as the id without its section sign, with a space before or after it, or
+  followed by the entry's title, or a quote not in that section's entry, even when it is found in
+  another approved entry) gives the warning `approval_not_credited` and is judged further as an
+  unapproved difference. A claim the rules declare is no entry of `approved` and credits nothing;
+- major_deviation: an unapproved difference;
+- an extra condition that gives an `approved_abstraction` is credited or not by the same rule; one
+  credited is an approved minor; any other extra condition is an unapproved difference.
+An unapproved difference is a formal finding only when its behaviour difference is valid, that is,
+the answer gives one and:
+1. its `words_verdict` and `rule_verdict` differ;
+2. every location of its `rule_basis`, once resolved, is an entry of `index`;
+3. every parameter it names is a name of `params` and its `value`, normalised, equals the `shown`
+   text of an entry of that name, normalised;
+4. every entry of its `readings` is the id of an entry of `approved` (exactly or in square brackets);
+5. a difference that `concerns` parameter_value names at least one parameter, and one that concerns
+   corpus names as `corpus_source` a source of `sources` whose kind is definition or atom;
+6. the distinction the assessment says changed is not none (an occasion or order rating changes the
+   time or order; a minor that names no distinction changes none).
+The first condition that fails, in this order, is the `why` of a note: `no_behaviour_difference`
+when there is none, then `verdicts_equal`, `rule_basis_not_indexed`, `parameter_not_shown`,
+`parameter_value_mismatch`, `reading_not_approved`, `parameter_value_without_parameter`,
+`corpus_source_invalid`, `distinction_none`. A note keeps the assessment's rating, reason, location,
+law quote and behaviour difference; it neither drives repair nor changes the disposition. A valid
+behaviour difference that concerns rule is a finding; one that concerns parameter_value is a
+parameter dispute, for the operator's review of parameter values (`parameter_disputes`); one that
+concerns corpus is a corpus question about a posted definition or the atom table
+(`corpus_questions`, carrying `corpus_source`). Neither drives repair or changes the disposition.
+A finding's kind is `missing_condition` for a condition's main rating located "missing", else
+`deviation`; `combination`, `occasion` or `order` for those ratings; `added_condition` for an extra
+condition. Notes, parameter disputes and corpus questions carry the kind the finding would have had.
+
+Every term of a condition that is ungrounded or a gap is a hole of its own, whatever the rating: a
+full or credited minor match over such a term is never clear, and a finding or note on the same
 condition is kept beside the hole. A term marked grounded whose `grounding_source` is not of kind
 definition or atom (the law's own words, a convention, or a source without a kind) is treated as
-ungrounded: a hole of kind `ungrounded` located at its condition, whose reason names that source.
-For a required conduct whose main rating is a major deviation located "missing", the occasion and
-order ratings give no finding and no hole; they are attached to the `missing_condition` finding as
-evidence. Otherwise they are judged as above and a deviation of time or order enters only them.
-An extra condition whose `distinction_changed` is not `none` is a finding of kind `added_condition`
-located at its location, with the law context's quote and source, or null for both when the law
-context is null; one with `none` is listed in `extra_none`. No finding is merged with another: an
+ungrounded: a hole of kind `ungrounded` located at its condition, whose reason names that source. A
+note is an assessed doubt S could not support with a behaviour difference; a hole is necessary
+evidence that is missing or cannot be assessed; a note never replaces a hole.
+For a required conduct whose main rating gives a `missing_condition` finding, the occasion and order
+ratings give no finding, note or hole; they are attached to that finding as evidence (`attached`).
+Otherwise (the main rating located "missing" but only a note, a dispute or a question) they are
+judged as above, and a deviation of time or order enters only them.
+A main rating that gives a `rating_under_proposed_reading` whose rating differs from the main rating
+marks the row it gives `reading_dependent`, with that conditional rating attached as
+`proposed_reading`; the conditional rating never adds, removes or moves a row.
+Related locations that are not indexed once resolved are dropped from the row, each with the warning
+`related_location_dropped`. An extra condition's `rated_as` is kept on its row only when it names an
+obligation of the answer and a condition of that obligation whose main rating is minor_deviation or
+major_deviation; otherwise only the link is dropped, with the warning `rated_as_dropped`. A warning is
+`{"kind", "item", "obligation", "condition", "location", "detail"}`. No row is merged with another: an
 occasion finding and an added condition at the same location are both kept. `assessed` counts the
 judged assessments rated other than cannot_rate.
 
+`clusters` lists, for presentation only, the keys of findings that belong together: an added
+condition and the findings of the condition its kept `rated_as` names, and findings with the same
+resolved main location (not "missing"), the same distinction and the same pair of verdicts. Only
+groups of two or more are listed. A cluster never removes a finding, merges findings or changes a
+count.
+
 Every finding carries `kind`, `item` (condition, occasion, order, combination or extra), `location`,
 `related_locations`, `law_quote`, `quote_source`, `obligation`, `condition` (null where none
-applies), `distinction_changed` (`none` for an unsupported minor that names none, `time_or_order`
-for an occasion or order), `reading_dependent` (true when the assessment gives a
-`rating_under_proposed_reading` whose rating differs from the main rating; that conditional rating
-never changes the outcome and is attached as `proposed_reading`), `reason`, `target`, `at` and
-`key`. The law quote of a condition finding is its quote, of a combination its obligation's quote,
-of an occasion finding the occasion's `event_quote` (else the condition's quote), of an order
-finding the order's `anchor_quote` (else the condition's quote); the source is the condition's or
-obligation's. `target` is what the finding stands on in the law's decomposition: `{"of":
-"condition" | "obligation", "kind": the condition's kind or null, "quote", "quote_source"}` with
-the condition's or obligation's own quote, null for an added condition. Every hole carries `kind`
-(cannot_rate, ungrounded or gap), `item` (condition, occasion, order, combination or term),
-`obligation`, `condition`, `law_quote`, `quote_source`, `location`, `related_locations`, `reason`,
-`term` for a term hole, `at` and `key`.
+applies), `distinction_changed` (`time_or_order` for an occasion or order), `reading_dependent`,
+`reason`, `behaviour_difference` (resolved), `target`, `at` and `key`; an assessment's row also its
+`rating`, an extra condition's its `effect` and any kept `rated_as`. The law quote of a condition
+finding is its quote, of a combination its obligation's quote, of an occasion finding the occasion's
+`event_quote` (else the condition's quote), of an order finding the order's `anchor_quote` (else the
+condition's quote), of an added condition the law context's quote (null without one); the source is
+the condition's, the obligation's or the law context's. `target` is what the finding stands on in
+the law's decomposition: `{"of": "condition" | "obligation", "kind": the condition's kind or null,
+"quote", "quote_source"}` with the condition's or obligation's own quote, null for an added
+condition. Every hole carries `kind` (cannot_rate, ungrounded or gap), `item` (condition, occasion,
+order, combination or term), `obligation`, `condition`, `law_quote`, `quote_source`, `location`,
+`related_locations`, `reason`, `term` for a term hole, `at` and `key`.
 
 Identity. `at` is where the harness located the quote a finding or hole stands on: `[source id,
 start, end]`, the character span of the quote's chosen occurrence in the normalised source text,
 or null where there is none (an added condition without law context). The quote is the
 condition's own for a condition, occasion, order or term item, the obligation's for a
 combination, the law context's for an added condition. `key` is the SHA-256 of a canonical JSON
-of fields the harness bound, never of a model's ids, reasons or array positions:
+of fields the harness bound, never of a model's ids, reasons, scenarios or array positions:
 - a finding: the law id, its kind, its item, the condition's kind (null for a combination or an
-  added condition), `at`, and its rule location (`[rule, path]` or "missing");
+  added condition), `at`, and its resolved rule location (`[rule, path]` or "missing");
 - a hole: the law id, its kind, its item, the condition's kind, `at`, and for a term hole the
   term's words, normalised and case-folded. A hole's key names no rule location: a hole is a part
   of the law's words left unassessed, and keeps its identity when the rules that express it change.
 Within one answer a key that repeats an earlier one is suffixed `#2`, `#3`, ... in answer order, so
 keys are unique in an answer and a second hole on the same words is a new key.
 
-`disposition(problems, derived, policy)`, the policy being the run's coverage policy:
+`candidates(answer, ctx)` gives the findings `derive` would give for an answer that parses to one
+JSON object valid against the schema, each marked `"candidate": true`; it is read for an answer
+that failed another check, whose review stays incomplete: a candidate is evidence only, pairs with
+nothing, drives no repair and proves no coverage. It is [] for text that is no JSON object or fails
+the schema, and on any error.
+
+`disposition(problems, derived, policy)`, the policy being the run's coverage policy, reads only the
+problems, the findings and the holes:
 - `s_failed` when there are problems (or nothing was derived);
 - else `s_finding` when there is a finding;
 - else `s_clear` when there is no hole;
@@ -141,6 +204,7 @@ identified.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -154,28 +218,42 @@ from pathlib import Path
 SCHEMA_PATH = Path(__file__).resolve().parent / "review_schemas" / "s_review.schema.json"
 #: At most this many conditions in one answer; the schema alone admits obligations × conditions more.
 MAX_CONDITIONS = 400
-#: At most this many UTF-8 bytes in one received answer.
-MAX_ANSWER_BYTES = 131072
 #: The response status of an answer that may be read.
 COMPLETED = "completed"
 #: The kinds of source an obligation, a condition or a law context may be quoted from.
 QUOTE_KINDS = ("law", "definition")
-#: The kinds of source a grounded term may be grounded in.
+#: The kinds of source a grounded term may be grounded in, and a corpus question may name.
 GROUNDING_KINDS = ("definition", "atom")
 QUOTE_MARKS = str.maketrans({"“": '"', "”": '"', "„": '"', "‟": '"', "″": '"',
                              "‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'"})
 POLICIES = ("strict", "bounded")
 #: The hole kinds a bounded policy may leave open.
 BOUNDED_HOLES = ("cannot_rate", "ungrounded")
+#: The finding kinds. `unsupported_minor` is no longer derived; it names the findings of earlier rows.
 FINDING_KINDS = ("deviation", "missing_condition", "unsupported_minor", "combination", "added_condition",
                  "occasion", "order")
+#: Why an unapproved difference is a note, in the order its conditions are checked.
+NOTE_WHY = ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed", "parameter_not_shown",
+            "parameter_value_mismatch", "reading_not_approved", "parameter_value_without_parameter",
+            "corpus_source_invalid", "distinction_none")
+#: The warnings of what `derive` handles where it occurs.
+WARNINGS = ("related_location_dropped", "approval_not_credited", "rated_as_dropped")
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
 #: The dispositions that are a review credential.
 CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
+#: The ratings of a condition an extra condition's `rated_as` may name.
+DEVIATIONS = ("minor_deviation", "major_deviation")
+
+
+def answer_bytes() -> int:
+    """The answer's bound in UTF-8 bytes: the reviewer's one constant (`s_review.ANSWER_BYTES`)."""
+    from . import s_review
+    return s_review.ANSWER_BYTES
 
 
 def norm(text):
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(text)).translate(QUOTE_MARKS).replace("**", "")).strip()
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(text)).translate(QUOTE_MARKS)
+                  .replace("**", "").replace("`", "")).strip()
 
 
 def _starts(hay, needle):
@@ -220,7 +298,7 @@ def _loc_id(loc):
 
 
 def _index(ctx):
-    return {_loc_key(e) for e in ctx.get("index", [])}
+    return {_loc_key(e) for e in ctx.get("index", []) if isinstance(e, dict)}
 
 
 def _conditions(answer):
@@ -230,17 +308,68 @@ def _conditions(answer):
 
 
 # ---------------------------------------------------------------------------------------------
+# Locations: aliases resolved before anything reads them
+# ---------------------------------------------------------------------------------------------
+def aliases(ctx):
+    """{(rule, alias): indexed path} of the context's usable aliases (module docstring)."""
+    index, paths = _index(ctx), {}
+    for e in ctx.get("aliases") or []:
+        if not isinstance(e, dict):
+            continue
+        rule, alias, path = e.get("rule"), e.get("alias"), e.get("path")
+        if not all(isinstance(x, str) for x in (rule, alias, path)) or (rule, alias) in index or (rule, path) not in index:
+            continue
+        paths.setdefault((rule, alias), set()).add(path)
+    return {k: next(iter(ps)) for k, ps in paths.items() if len(ps) == 1}
+
+
+def canonical(loc, table):
+    """`loc` with its path replaced by the indexed path its alias names in `table`, else `loc` itself."""
+    p = table.get(_loc_key(loc)) if isinstance(loc, dict) else None
+    return loc if p is None else dict(loc, path=p)
+
+
+def canonical_answer(answer, ctx):
+    """A copy of `answer` with every location resolved: each assessment's and extra condition's
+    location and related locations, and each behaviour difference's rule basis."""
+    a, table = copy.deepcopy(answer), aliases(ctx)
+
+    def fix(x):
+        if not isinstance(x, dict):
+            return
+        if "location" in x:
+            x["location"] = canonical(x["location"], table)
+        if isinstance(x.get("related_locations"), list):
+            x["related_locations"] = [canonical(r, table) for r in x["related_locations"]]
+        bd = x.get("behaviour_difference")
+        if isinstance(bd, dict) and isinstance(bd.get("rule_basis"), list):
+            bd["rule_basis"] = [canonical(r, table) for r in bd["rule_basis"]]
+
+    for ob in a.get("obligations") or []:
+        if isinstance(ob, dict):
+            fix(ob.get("combination"))
+            for c in ob.get("conditions") or []:
+                if isinstance(c, dict):
+                    fix(c)
+                    fix(c.get("occasion_rating"))
+                    fix(c.get("order_rating"))
+    for e in a.get("rule_extra_conditions") or []:
+        fix(e)
+    return a
+
+
+# ---------------------------------------------------------------------------------------------
 # Whole-answer checks
 # ---------------------------------------------------------------------------------------------
 def response_problems(raw, status):
     """The problems of a received answer before it is read: a status other than `completed`, an
-    answer over MAX_ANSWER_BYTES UTF-8 bytes; [] = none."""
-    out = []
+    answer over the answer's byte bound; [] = none."""
+    out, cap = [], answer_bytes()
     if status != COMPLETED:
         out.append(f"the response status is {status!r}, not {COMPLETED!r}")
     size = len(raw) if isinstance(raw, (bytes, bytearray)) else len(str(raw or "").encode("utf-8"))
-    if size > MAX_ANSWER_BYTES:
-        out.append(f"the answer is {size} bytes, over the {MAX_ANSWER_BYTES}-byte cap")
+    if size > cap:
+        out.append(f"the answer is {size} bytes, over the {cap}-byte cap")
     return out
 
 
@@ -261,6 +390,11 @@ def schema_problems(answer):
     return [f"{'/'.join(map(str, e.absolute_path)) or '(answer)'}: {e.message[:300]}" for e in errs]
 
 
+def _parse(raw):
+    """The JSON value of a received text, or raises ValueError, TypeError or UnicodeDecodeError."""
+    return json.loads(raw.decode("utf-8") if isinstance(raw, (bytes, bytearray)) else raw)
+
+
 def check_answer(raw, status, ctx):
     """(answer, problems) of one received answer (module docstring): the parsed answer only when no
     step found a problem, else None."""
@@ -268,7 +402,7 @@ def check_answer(raw, status, ctx):
     if out:
         return None, out
     try:
-        answer = json.loads(raw.decode("utf-8") if isinstance(raw, (bytes, bytearray)) else raw)
+        answer = _parse(raw)
     except (ValueError, TypeError, UnicodeDecodeError) as e:
         return None, [f"the answer is not JSON: {str(e)[:200]}"]
     if not isinstance(answer, dict):
@@ -282,6 +416,7 @@ def check_answer(raw, status, ctx):
 
 def answer_problems(answer, ctx):
     """Every problem of a schema-valid answer beyond the schema (module docstring); [] = valid."""
+    answer = canonical_answer(answer, ctx)
     out, sources, index, seen = [], ctx.get("sources", {}), _index(ctx), {}
     kinds = ctx.get("kinds")
     if not isinstance(kinds, dict):
@@ -303,13 +438,8 @@ def answer_problems(answer, ctx):
             out.append(f"{where}: the quote occurs {k} times in {src!r} and gives no occurrence")
 
     def loc(where, a):
-        if not isinstance(a, dict):
-            return
-        if a.get("location") != "missing" and _loc_key(a.get("location")) not in index:
+        if isinstance(a, dict) and a.get("location") != "missing" and _loc_key(a.get("location")) not in index:
             out.append(f"{where}.location {a.get('location')!r} is not a rendered location")
-        for r, rl in enumerate(a.get("related_locations", [])):
-            if _loc_key(rl) not in index:
-                out.append(f"{where}.related_locations[{r}] {rl!r} is not a rendered location")
 
     def uid(where, i):
         if i in seen:
@@ -352,20 +482,59 @@ def answer_problems(answer, ctx):
 
 
 # ---------------------------------------------------------------------------------------------
-# Ratings to findings and holes
+# Ratings to findings, notes and holes
 # ---------------------------------------------------------------------------------------------
+def _entry(sec, approved):
+    """The id of `approved` that `sec` names, exactly or in square brackets, or None."""
+    if isinstance(sec, str) and sec[:1] == "[" and sec[-1:] == "]":
+        sec = sec[1:-1]
+    return sec if isinstance(sec, str) and sec in approved else None
+
+
 def approved_entry(aa, ctx):
-    """The id of the approved entry that supports this approved_abstraction, or None: its `section` must be
+    """The id of the approved entry that credits this approved_abstraction, or None: its `section` must be
     the id of an entry of `approved`, exactly or in square brackets, and its quote must be found in that
     same entry."""
     if not isinstance(aa, dict):
         return None
-    approved, sec = ctx.get("approved", {}), aa.get("section")
-    if isinstance(sec, str) and sec[:1] == "[" and sec[-1:] == "]":
-        sec = sec[1:-1]
-    if not isinstance(sec, str) or sec not in approved:
-        return None
-    return sec if count(approved[sec], aa.get("quote", "")) else None
+    approved = ctx.get("approved") or {}
+    sec = _entry(aa.get("section"), approved)
+    return sec if sec is not None and count(approved[sec], aa.get("quote", "")) else None
+
+
+def scenario_problem(bd, distinction, ctx):
+    """Why an unapproved difference with behaviour difference `bd` (resolved) and the assessment's
+    `distinction` is no formal finding, by the first failed condition (module docstring), or None."""
+    if not isinstance(bd, dict):
+        return "no_behaviour_difference"
+    if bd.get("words_verdict") == bd.get("rule_verdict"):
+        return "verdicts_equal"
+    index, basis = _index(ctx), bd.get("rule_basis") or []
+    if not basis or any(_loc_key(r) not in index for r in basis):
+        return "rule_basis_not_indexed"
+    shown = {}
+    for e in ctx.get("params") or []:
+        if isinstance(e, dict) and isinstance(e.get("name"), str):
+            shown.setdefault(e["name"], set()).add(norm(e.get("shown", "")))
+    params = bd.get("parameters") or []
+    for p in params:
+        if p.get("name") not in shown:
+            return "parameter_not_shown"
+        if norm(p.get("value", "")) not in shown[p["name"]]:
+            return "parameter_value_mismatch"
+    approved = ctx.get("approved") or {}
+    if any(_entry(r, approved) is None for r in bd.get("readings") or []):
+        return "reading_not_approved"
+    concerns = bd.get("concerns")
+    if concerns == "parameter_value" and not params:
+        return "parameter_value_without_parameter"
+    if concerns == "corpus":
+        src, kinds = bd.get("corpus_source"), ctx.get("kinds") or {}
+        if src not in (ctx.get("sources") or {}) or kinds.get(src) not in GROUNDING_KINDS:
+            return "corpus_source_invalid"
+    if distinction == "none":
+        return "distinction_none"
+    return None
 
 
 def _reading(a):
@@ -373,42 +542,102 @@ def _reading(a):
     return p if isinstance(p, dict) and p.get("rating") != a.get("rating") else None
 
 
+def _warn(d, kind, row, detail):
+    d["warnings"].append({"kind": kind, "item": row.get("item"), "obligation": row.get("obligation"),
+                          "condition": row.get("condition"), "location": row.get("location"), "detail": detail})
+
+
+def _related(x, row, ctx, d):
+    """The related locations of `x` that are indexed; each other one dropped with a warning."""
+    index, kept = _index(ctx), []
+    for r in x.get("related_locations") or []:
+        if _loc_key(r) in index:
+            kept.append(r)
+        else:
+            _warn(d, "related_location_dropped", row, f"the related location {r!r} is not a rendered location")
+    return kept
+
+
+def _place(row, bd, ctx, d):
+    """Enter an unapproved difference: a finding, a parameter dispute or a corpus question when its
+    behaviour difference is valid, else a note. Returns the row."""
+    if bd is not None:
+        row["behaviour_difference"] = bd
+    why = scenario_problem(bd, row.get("distinction_changed"), ctx)
+    if why is not None:
+        row["why"] = why
+        d["notes"].append(row)
+    elif bd["concerns"] == "rule":
+        d["findings"].append(row)
+    elif bd["concerns"] == "parameter_value":
+        d["parameter_disputes"].append(row)
+    else:
+        row["corpus_source"] = bd["corpus_source"]
+        d["corpus_questions"].append(row)
+    return row
+
+
 def _judge(a, item, major_kind, base, ctx, d):
     """Judge one assessment; `base` = obligation, condition, law_quote, quote_source, target, at.
-    Returns the finding it gives, or None."""
+    Returns the row it gives as an unapproved difference (in whichever list), or None."""
     rating, location = a.get("rating"), a.get("location")
-    where = dict(base, item=item, location=location, related_locations=a.get("related_locations", []))
-    where.pop("target")
+    row = {"item": item, "location": location, "law_quote": base["law_quote"], "quote_source": base["quote_source"],
+           "obligation": base["obligation"], "condition": base["condition"]}
+    row["related_locations"] = _related(a, row, ctx, d)
     if rating != "cannot_rate":
         d["assessed"] += 1
     if rating == "full_match":
         return None
     if rating == "cannot_rate":
-        d["holes"].append(dict(where, kind="cannot_rate", reason=a.get("cannot_rate_reason", a.get("reason"))))
+        d["holes"].append(dict(row, kind="cannot_rate", reason=a.get("cannot_rate_reason", a.get("reason")), at=base["at"]))
         return None
     fixed = "time_or_order" if item in ("occasion", "order") else None
     if rating == "minor_deviation":
-        entry = approved_entry(a.get("approved_abstraction"), ctx)
+        aa = a.get("approved_abstraction")
+        entry = approved_entry(aa, ctx)
         if entry is not None:
-            d["minor_under_abstraction"].append(dict(where, approved=entry, quote=a["approved_abstraction"]["quote"]))
+            ok = dict(row, rating=rating, approved=entry, quote=aa["quote"], reason=a.get("reason"), at=base["at"])
+            if isinstance(a.get("behaviour_difference"), dict):
+                ok["behaviour_difference"] = a["behaviour_difference"]
+            d["approved_minor"].append(ok)
             return None
-        kind, dist = "unsupported_minor", fixed or a.get("distinction_changed", "none")
-    else:
-        dist = fixed or a.get("distinction_changed")
-        kind = major_kind
-        if item == "condition" and location == "missing":
-            kind = "missing_condition"
-        elif item in ("condition", "combination") and location != "missing" and dist == "none":
-            kind = "unsupported_minor"
+        _warn(d, "approval_not_credited", row, f"the approval {aa!r} is not credited by an approved entry")
+    kind = "missing_condition" if item == "condition" and location == "missing" else major_kind
     p = _reading(a)
-    f = {"kind": kind, "item": item, "location": location, "related_locations": a.get("related_locations", []),
-         "law_quote": base["law_quote"], "quote_source": base["quote_source"], "obligation": base["obligation"],
-         "condition": base["condition"], "distinction_changed": dist, "reading_dependent": p is not None,
-         "reason": a.get("reason"), "target": base["target"], "at": base["at"]}
+    out = dict(row, kind=kind, rating=rating, distinction_changed=fixed or a.get("distinction_changed") or "none",
+               reading_dependent=p is not None, reason=a.get("reason"), target=base["target"], at=base["at"])
     if p is not None:
-        f["proposed_reading"] = p
-    d["findings"].append(f)
-    return f
+        out["proposed_reading"] = p
+    return _place(out, a.get("behaviour_difference"), ctx, d)
+
+
+def _extra(e, main_ratings, ctx, d):
+    """Judge one extra condition (module docstring)."""
+    lc = e.get("law_context") if isinstance(e.get("law_context"), dict) else None
+    row = {"kind": "added_condition", "item": "extra", "location": e.get("location"),
+           "law_quote": lc and lc.get("quote"), "quote_source": lc and lc.get("quote_source"),
+           "obligation": None, "condition": None}
+    row["related_locations"] = _related(e, row, ctx, d)
+    row.update(effect=e.get("effect"), distinction_changed=e.get("distinction_changed"), reading_dependent=False,
+               reason=e.get("reason"), target=None,
+               at=span(ctx, lc.get("quote_source"), lc.get("quote"), lc.get("occurrence")) if lc else None)
+    ra = e.get("rated_as")
+    if isinstance(ra, dict):
+        if main_ratings.get((ra.get("obligation"), ra.get("condition"))) in DEVIATIONS:
+            row["rated_as"] = dict(ra)
+        else:
+            _warn(d, "rated_as_dropped", row, f"rated_as {ra!r} names no condition of the answer rated as a deviation")
+    aa = e.get("approved_abstraction")
+    if aa is not None:
+        entry = approved_entry(aa, ctx)
+        if entry is not None:
+            ok = dict(row, approved=entry, quote=aa["quote"])
+            if isinstance(e.get("behaviour_difference"), dict):
+                ok["behaviour_difference"] = e["behaviour_difference"]
+            d["approved_minor"].append(ok)
+            return
+        _warn(d, "approval_not_credited", row, f"the approval {aa!r} is not credited by an approved entry")
+    _place(row, e.get("behaviour_difference"), ctx, d)
 
 
 def _finding_identity(f, law):
@@ -431,17 +660,63 @@ def _keyed(rows, identity):
         r["key"] = k if seen[k] == 1 else f"{k}#{seen[k]}"
 
 
+def clusters(findings):
+    """Lists of the keys of findings presented together (module docstring), in answer order."""
+    n = len(findings)
+    parent = list(range(n))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(i, j):
+        a, b = find(i), find(j)
+        if a != b:
+            parent[max(a, b)] = min(a, b)
+
+    place = {}
+    for i, f in enumerate(findings):
+        bd = f.get("behaviour_difference") or {}
+        if isinstance(f.get("location"), dict):
+            k = json.dumps([_loc_id(f["location"]), f.get("distinction_changed"), bd.get("words_verdict"),
+                            bd.get("rule_verdict")])
+            if k in place:
+                union(place[k], i)
+            else:
+                place[k] = i
+    for i, f in enumerate(findings):
+        ra = f.get("rated_as")
+        if isinstance(ra, dict):
+            for j, g in enumerate(findings):
+                if g.get("item") == "condition" and (g.get("obligation"), g.get("condition")) == (ra["obligation"], ra["condition"]):
+                    union(i, j)
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(findings[i]["key"])
+    return [g for _r, g in sorted(groups.items()) if len(g) > 1]
+
+
+def empty():
+    """What `derive` gives when nothing is derived: every list empty, nothing assessed."""
+    return {"findings": [], "approved_minor": [], "notes": [], "parameter_disputes": [], "corpus_questions": [],
+            "holes": [], "warnings": [], "clusters": [], "assessed": 0}
+
+
 def derive(answer, ctx):
-    """{"findings", "holes", "minor_under_abstraction", "extra_none", "assessed"} of a valid answer
-    (module docstring)."""
-    d = {"findings": [], "holes": [], "minor_under_abstraction": [], "extra_none": [], "assessed": 0}
+    """{"findings", "approved_minor", "notes", "parameter_disputes", "corpus_questions", "holes",
+    "warnings", "clusters", "assessed"} of a valid answer (module docstring)."""
+    answer = canonical_answer(answer, ctx)
+    d = empty()
     kinds = ctx.get("kinds") if isinstance(ctx.get("kinds"), dict) else {}
     law = ctx.get("law_id")
-    hole_kind = {}
+    hole_kind, main_ratings = {}, {}
     for ob in answer.get("obligations", []):
         ob_target = {"of": "obligation", "kind": None, "quote": ob.get("quote"), "quote_source": ob.get("quote_source")}
         ob_at = span(ctx, ob.get("quote_source"), ob.get("quote"), ob.get("occurrence"))
         for c in ob.get("conditions", []):
+            main_ratings[(ob.get("id"), c.get("id"))] = c.get("rating")
             target = {"of": "condition", "kind": c.get("kind"), "quote": c.get("quote"), "quote_source": c.get("quote_source")}
             at = span(ctx, c.get("quote_source"), c.get("quote"), c.get("occurrence"))
             base = {"obligation": ob.get("id"), "condition": c.get("id"), "law_quote": c.get("quote"),
@@ -449,8 +724,9 @@ def derive(answer, ctx):
             n_holes = len(d["holes"])
             main = _judge(c, "condition", "deviation", base, ctx, d)
             for t in c.get("terms", []):
-                hole = dict(base, item="term", term=t.get("term"), location=c.get("location"), related_locations=[])
-                hole.pop("target")
+                hole = {"obligation": base["obligation"], "condition": base["condition"], "law_quote": base["law_quote"],
+                        "quote_source": base["quote_source"], "at": at, "item": "term", "term": t.get("term"),
+                        "location": c.get("location"), "related_locations": []}
                 src = t.get("grounding_source")
                 if t.get("status") != "grounded":
                     d["holes"].append(dict(hole, kind=t.get("status"),
@@ -462,7 +738,7 @@ def derive(answer, ctx):
             if c.get("kind") == "required_conduct":
                 subs = (("occasion", c.get("occasion_rating"), (c.get("occasion") or {}).get("event_quote")),
                         ("order", c.get("order_rating"), (c.get("order") or {}).get("anchor_quote")))
-                if main is not None and main["kind"] == "missing_condition":
+                if main is not None and main["kind"] == "missing_condition" and any(main is f for f in d["findings"]):
                     main["attached"] = {"occasion": c.get("occasion"), "occasion_rating": c.get("occasion_rating"),
                                         "order": c.get("order"), "order_rating": c.get("order_rating")}
                 else:
@@ -477,20 +753,23 @@ def derive(answer, ctx):
                    {"obligation": ob.get("id"), "condition": None, "law_quote": ob.get("quote"),
                     "quote_source": ob.get("quote_source"), "target": ob_target, "at": ob_at}, ctx, d)
     for e in answer.get("rule_extra_conditions", []):
-        lc = e.get("law_context") if isinstance(e.get("law_context"), dict) else None
-        row = {"location": e.get("location"), "related_locations": e.get("related_locations", []),
-               "law_quote": lc and lc.get("quote"), "quote_source": lc and lc.get("quote_source"),
-               "effect": e.get("effect"), "reason": e.get("reason")}
-        if e.get("distinction_changed") == "none":
-            d["extra_none"].append(row)
-        else:
-            at = span(ctx, lc.get("quote_source"), lc.get("quote"), lc.get("occurrence")) if lc else None
-            d["findings"].append(dict(row, kind="added_condition", item="extra", obligation=None, condition=None,
-                                      distinction_changed=e.get("distinction_changed"), reading_dependent=False,
-                                      target=None, at=at))
+        _extra(e, main_ratings, ctx, d)
     _keyed(d["findings"], lambda f: _finding_identity(f, law))
     _keyed(d["holes"], lambda h: _hole_identity(h, law, hole_kind.get(id(h))))
+    d["clusters"] = clusters(d["findings"])
     return d
+
+
+def candidates(answer, ctx):
+    """The findings `derive` gives for `answer` (text, bytes or a parsed object), each marked
+    `"candidate": true`; [] when it is no JSON object, fails the schema, or anything raises."""
+    try:
+        a = answer if isinstance(answer, dict) else _parse(answer)
+        if not isinstance(a, dict) or schema_problems(a):
+            return []
+        return [dict(f, candidate=True) for f in derive(a, ctx if isinstance(ctx, dict) else {})["findings"]]
+    except Exception:                                   # noqa: BLE001 - evidence only; never raises
+        return []
 
 
 def bounded_hole(h):

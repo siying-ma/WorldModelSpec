@@ -1,7 +1,12 @@
 """Answer checks, derivation and disposition of the rule reviewer S: every check (source kinds included) and every
-row of the rating table, each with a valid and a failing instance; the stable keys of findings and holes; the bounded
-policy; the coverage of earlier findings by a new answer; the status and size checks of a received answer. Every
-instance validates against the installed output schema."""
+row of the derivation table, each with a valid and a failing instance; each validity condition of a behaviour
+difference; what invalidates a whole answer and what is handled where it occurs; alias resolution and the
+normalisation of quotes; the stable keys of findings and holes; presentation clusters; candidate findings; the bounded
+policy; the coverage of earlier findings by a new answer; the status and size checks of a received answer; the
+reviewer's judge. Every instance validates against the installed output schema, and every context is built by hand.
+
+A deviation rated here gives by default a valid behaviour difference concerning the rules (`BD`), so it is a finding
+unless a test says otherwise; other modules' tests build on these helpers."""
 import copy
 import json
 import unittest
@@ -33,17 +38,31 @@ CTX = {
                                                    "obl.implies[1].within.body", "obl.implies[1].within.length")]
              + [{"rule": "N2", "path": "obl"}],
     "closure": ["N1", "N2"],
+    "aliases": [],
+    "params": [{"name": "stop_speed", "shown": "0.1 m/s"}, {"name": "look_back", "shown": "30 m"}],
 }
 L = lambda p, r="N1": {"rule": r, "path": p}  # noqa: E731
 TERM = {"term": "driver", "atom": None, "grounding": "every person who drives", "grounding_source": "def:driver",
         "status": "grounded"}
 OK = {"rating": "full_match", "location": L("obl.implies[1].within.length"), "reason": "same", "reading_adopted": ""}
+#: A valid behaviour difference concerning the rules: the verdicts differ, its basis is indexed, it names no parameter
+#: and no reading.
+BD = {"situation": "the driver enters the crosswalk on red without stopping", "words_verdict": "breaks",
+      "rule_verdict": "complies", "rule_basis": [L("obl")], "parameters": [], "readings": [], "concerns": "rule"}
 
 
-def rating(r="full_match", loc=None, **kw):
+def bd(**kw):
+    return dict(copy.deepcopy(BD), **kw)
+
+
+def rating(r="full_match", loc=None, scenario=BD, **kw):
+    """One assessment; a major deviation names the distinction `action` and gives `scenario` (None: no behaviour
+    difference)."""
     a = {"rating": r, "location": loc if loc is not None else L("obl.implies[1]"), "reason": "why", "reading_adopted": ""}
     if r == "major_deviation":
         a["distinction_changed"] = "action"
+        if scenario is not None:
+            a["behaviour_difference"] = copy.deepcopy(scenario)
     if r == "minor_deviation":
         a["approved_abstraction"] = {"section": "abs.observable", "quote": "read through the conduct it refers to"}
     if r == "cannot_rate":
@@ -86,9 +105,13 @@ def answer(conds=None, comb=None, extras=None):
             "rule_extra_conditions": extras if extras is not None else []}
 
 
-def extra(dist="place", lc=None, loc=None):
-    return {"location": loc or L("app"), "effect": "narrows", "distinction_changed": dist, "reason": "added",
-            "law_context": lc}
+def extra(dist="place", lc=None, loc=None, scenario=BD, **kw):
+    e = {"location": loc or L("app"), "effect": "narrows", "distinction_changed": dist, "reason": "added",
+         "law_context": lc}
+    if scenario is not None:
+        e["behaviour_difference"] = copy.deepcopy(scenario)
+    e.update(kw)
+    return e
 
 
 class Base(unittest.TestCase):
@@ -236,12 +259,16 @@ class Checks(Base):
         self.run_answer(answer([cond("c1", r=rating(loc=L("bind[1]"))), conduct()]), 1)
         self.run_answer(answer([cond("c1", r=rating(loc=L("bind[0]", "N9"))), conduct()]), 1)
         self.run_answer(answer([cond("c1", r=rating(loc=L("bind[0]"), related_locations=[L("obl", "N2")])), conduct()]))
-        self.run_answer(answer([cond("c1", r=rating(loc=L("bind[0]"), related_locations=[L("obl.x")])), conduct()]), 1)
+        _p, d, disp = self.run_answer(answer([cond("c1", r=rating(loc=L("bind[0]"), related_locations=[L("obl.x")])),
+                                              conduct()]))                         # a related location is dropped
+        self.assertEqual(([w["kind"] for w in d["warnings"]], disp), (["related_location_dropped"], "s_clear"))
         self.run_answer(answer([cond("c1"), conduct(order_rating=time_rating(loc=L("obl.within")))]), 1)
         self.run_answer(answer(comb=rating(loc=L("nope"))), 1)
         self.run_answer(answer(comb=rating("major_deviation", loc="missing")))
         self.run_answer(answer(extras=[extra(loc=L("obl", "N3"))]), 1)
-        self.run_answer(answer(extras=[dict(extra(), related_locations=[L("obl", "N2"), L("app", "N2")])]), 1)
+        _p, d, _ = self.run_answer(answer(extras=[dict(extra(), related_locations=[L("obl", "N2"), L("app", "N2")])]))
+        self.assertEqual((d["findings"][0]["related_locations"], [w["kind"] for w in d["warnings"]]),
+                         ([L("obl", "N2")], ["related_location_dropped"]))
 
     def test_condition_limit(self):
         def big(n_ob, n_c):
@@ -263,15 +290,17 @@ class Table(Base):
     def test_minor_supported(self):
         _p, d, disp = self.one(cond("c1", r=rating("minor_deviation", loc=L("bind[0]"))))
         self.assertEqual((d["findings"], disp), ([], "s_clear"))
-        self.assertEqual(d["minor_under_abstraction"][0]["approved"], "abs.observable")
+        self.assertEqual(d["approved_minor"][0]["approved"], "abs.observable")
         for sec in ("abs.scope", "[abs.scope]"):                                 # the id exactly, or as its heading shows it
             aa = {"section": sec, "quote": "the device state the trace shows"}
             _p, d, disp = self.one(cond("c1", r=rating("minor_deviation", loc=L("bind[0]"), approved_abstraction=aa)))
-            self.assertEqual((disp, d["minor_under_abstraction"][0]["approved"]), ("s_clear", "abs.scope"))
+            self.assertEqual((disp, d["approved_minor"][0]["approved"]), ("s_clear", "abs.scope"))
 
     def test_minor_unsupported(self):
-        """Supported only by an approved section with its own quote: another entry's quote, a section that is not
-        approved (even when the quote is found in an approved entry), an unknown section and an empty quote fail."""
+        """Credited only by an approved section with its own quote: another entry's quote, a section that is not
+        approved (even when the quote is found in an approved entry), an unknown section and an empty quote fail. An
+        uncredited minor is warned and judged as an unapproved difference: without a behaviour difference a note, with
+        a valid one (and a distinction) a finding."""
         for aa in ({"section": "conv.other", "quote": "read from the map the trace carries"},
                    {"section": "abs.observable", "quote": "the device state the trace shows"},
                    {"section": "conv.other", "quote": "the device state the trace shows"},
@@ -286,9 +315,14 @@ class Table(Base):
                    {"section": "9", "quote": "is read"},
                    {"section": "9", "quote": "nowhere in any source"}):
             _p, d, disp = self.one(cond("c1", r=rating("minor_deviation", loc=L("bind[0]"), approved_abstraction=aa)))
-            self.assertEqual((self.kinds(d), disp), (["unsupported_minor"], "s_finding"), aa)
-            self.assertEqual(d["findings"][0]["distinction_changed"], "none")
-            self.assertEqual(d["minor_under_abstraction"], [])
+            self.assertEqual((self.kinds(d), disp, d["approved_minor"]), ([], "s_clear", []), aa)
+            self.assertEqual([(n["kind"], n["rating"], n["distinction_changed"], n["why"]) for n in d["notes"]],
+                             [("deviation", "minor_deviation", "none", "no_behaviour_difference")], aa)
+            self.assertEqual([w["kind"] for w in d["warnings"]], ["approval_not_credited"], aa)
+            r = rating("minor_deviation", loc=L("bind[0]"), approved_abstraction=aa, distinction_changed="road_users",
+                       behaviour_difference=bd())
+            _p, d, disp = self.one(cond("c1", r=r))
+            self.assertEqual((self.kinds(d), disp, d["findings"][0]["rating"]), (["deviation"], "s_finding", "minor_deviation"))
 
     def test_major(self):
         _p, d, _ = self.one(cond("c1", r=rating("major_deviation", loc=L("bind[0]"))))
@@ -300,12 +334,16 @@ class Table(Base):
         self.assertEqual((self.kinds(d), disp), (["missing_condition"], "s_finding"))
 
     def test_major_distinction_none(self):
-        _p, d, _ = self.one(cond("c1", r=rating("major_deviation", loc=L("bind[0]"), distinction_changed="none")))
-        self.assertEqual(self.kinds(d), ["unsupported_minor"])
-        _p, d, _ = self.one(cond("c1", r=rating("major_deviation", loc="missing", distinction_changed="none")))
-        self.assertEqual(self.kinds(d), ["missing_condition"])
-        _p, d, _ = self.run_answer(answer(comb=rating("major_deviation", loc=L("obl"), distinction_changed="none")))
-        self.assertEqual(self.kinds(d), ["unsupported_minor"])
+        """A deviation that changes no distinction is a note even with a valid behaviour difference, a missing condition
+        included."""
+        for c, comb, kind in ((cond("c1", r=rating("major_deviation", loc=L("bind[0]"), distinction_changed="none")), None,
+                               "deviation"),
+                              (cond("c1", r=rating("major_deviation", loc="missing", distinction_changed="none")), None,
+                               "missing_condition"),
+                              (cond("c1"), rating("major_deviation", loc=L("obl"), distinction_changed="none"), "combination")):
+            _p, d, disp = self.run_answer(answer([c, conduct()], comb=comb))
+            self.assertEqual((self.kinds(d), [(n["kind"], n["why"]) for n in d["notes"]], disp),
+                             ([], [(kind, "distinction_none")], "s_clear"))
 
     def test_combination(self):
         _p, d, disp = self.run_answer(answer(comb=rating("major_deviation", loc=L("obl"),
@@ -339,10 +377,14 @@ class Table(Base):
 
     def test_time_minor_and_cannot_rate(self):
         _p, d, disp = self.one(conduct(order_rating=time_rating("minor_deviation")))
-        self.assertEqual((disp, d["minor_under_abstraction"][0]["item"]), ("s_clear", "order"))
+        self.assertEqual((disp, d["approved_minor"][0]["item"]), ("s_clear", "order"))
         aa = {"section": "conv.other", "quote": "Lane markings"}
         _p, d, _ = self.one(conduct(occasion_rating=time_rating("minor_deviation", approved_abstraction=aa)))
-        self.assertEqual((self.kinds(d), d["findings"][0]["distinction_changed"]), (["unsupported_minor"], "time_or_order"))
+        self.assertEqual((self.kinds(d), [(n["kind"], n["distinction_changed"], n["why"]) for n in d["notes"]]),
+                         ([], [("occasion", "time_or_order", "no_behaviour_difference")]))
+        _p, d, _ = self.one(conduct(occasion_rating=time_rating("minor_deviation", approved_abstraction=aa,
+                                                                behaviour_difference=bd())))
+        self.assertEqual((self.kinds(d), d["findings"][0]["distinction_changed"]), (["occasion"], "time_or_order"))
         _p, d, disp = self.one(conduct(order_rating=time_rating("cannot_rate")))
         self.assertEqual((d["holes"][0]["item"], disp), ("order", "s_incomplete"))
 
@@ -378,7 +420,8 @@ class Table(Base):
         _p, d, _ = self.run_answer(answer(extras=[extra("road_users", {"quote": "an officer directs", "quote_source": "T-1"})]))
         self.assertEqual((d["findings"][0]["law_quote"], d["findings"][0]["quote_source"]), ("an officer directs", "T-1"))
         _p, d, disp = self.run_answer(answer(extras=[extra("none")]))
-        self.assertEqual((d["findings"], len(d["extra_none"]), disp), ([], 1, "s_clear"))
+        self.assertEqual((d["findings"], [(n["kind"], n["why"]) for n in d["notes"]], disp),
+                         ([], [("added_condition", "distinction_none")], "s_clear"))
 
     def test_occasion_and_added_condition_both_kept(self):
         a = answer([cond("c1"), conduct(occasion_rating=time_rating("major_deviation", loc=L("obl.implies[1].within.length")))],
@@ -464,8 +507,8 @@ class Rendered(unittest.TestCase):
         self.assertEqual(list(VALIDATOR.iter_errors(a)), [])
         self.assertEqual(K.answer_problems(a, ctx), [])
         d = K.derive(a, ctx)
-        self.assertEqual((K.disposition([], d), d["minor_under_abstraction"][0]["approved"], len(d["extra_none"])),
-                         ("s_clear", entry, 1))
+        self.assertEqual((K.disposition([], d), d["approved_minor"][0]["approved"], [n["why"] for n in d["notes"]]),
+                         ("s_clear", entry, ["no_behaviour_difference"]))
         bad = copy.deepcopy(a)
         bad["obligations"][0]["conditions"][0]["location"] = dict(loc0, path=loc0["path"] + ".none")
         self.assertEqual(len(K.answer_problems(bad, ctx)), 1)
@@ -499,8 +542,9 @@ class Rendered(unittest.TestCase):
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": quote}
             self.assertEqual(K.answer_problems(minor, ctx), [])
             d = K.derive(minor, ctx)
-            self.assertEqual(([f["kind"] for f in d["findings"]], K.disposition([], d)), (["unsupported_minor"], "s_finding"),
-                             sec)
+            self.assertEqual(([f["kind"] for f in d["findings"]], [n["why"] for n in d["notes"]], K.disposition([], d)),
+                             ([], ["no_behaviour_difference", "no_behaviour_difference"], "s_clear"), sec)
+            self.assertEqual([w["kind"] for w in d["warnings"]], ["approval_not_credited"], sec)
         for sec in (S92, f"[{S92}]"):
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": q}
             self.assertEqual(K.disposition([], K.derive(minor, ctx)), "s_clear", sec)
@@ -509,7 +553,8 @@ class Rendered(unittest.TestCase):
         for sec in (number, f"{S81} Operationalization", f"{sign} {number}", f" {S81}", f"{S81} ", f"[{S81}] Operationalization",
                     f"({S81})"):
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": q81}
-            self.assertEqual([f["kind"] for f in K.derive(minor, ctx)["findings"]], ["unsupported_minor"], sec)
+            d = K.derive(minor, ctx)
+            self.assertEqual((d["approved_minor"], [w["kind"] for w in d["warnings"]]), ([], ["approval_not_credited"]), sec)
         minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": f"[{S81}]", "quote": q81}
         self.assertEqual(K.disposition([], K.derive(minor, ctx)), "s_clear")
 
@@ -869,11 +914,12 @@ class Received(unittest.TestCase):
             self.assertEqual(K.disposition(p, None, "bounded"), "s_failed")
 
     def test_size(self):
-        self.assertEqual(K.response_problems("a" * K.MAX_ANSWER_BYTES, "completed"), [])
-        self.assertEqual(len(K.response_problems("a" * (K.MAX_ANSWER_BYTES + 1), "completed")), 1)
-        self.assertEqual(len(K.response_problems("é" * (K.MAX_ANSWER_BYTES // 2 + 1), "completed")), 1)  # bytes, not chars
-        self.assertEqual(len(K.response_problems(b"a" * (K.MAX_ANSWER_BYTES + 1), "incomplete")), 2)
-        big = json.dumps(answer()) + " " * (K.MAX_ANSWER_BYTES)
+        cap = K.answer_bytes()
+        self.assertEqual(K.response_problems("a" * cap, "completed"), [])
+        self.assertEqual(len(K.response_problems("a" * (cap + 1), "completed")), 1)
+        self.assertEqual(len(K.response_problems("é" * (cap // 2 + 1), "completed")), 1)  # bytes, not chars
+        self.assertEqual(len(K.response_problems(b"a" * (cap + 1), "incomplete")), 2)
+        big = json.dumps(answer()) + " " * cap
         a, p = K.check_answer(big, "completed", CTX)
         self.assertEqual(a, None)
         self.assertIn("-byte cap", p[0])
