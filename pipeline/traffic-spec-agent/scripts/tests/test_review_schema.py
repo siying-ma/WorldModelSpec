@@ -573,7 +573,12 @@ class Prompts(unittest.TestCase):
         self.assertIn("## Review findings", with_)
         self.assertIn("## Output", without)
         self.assertNotIn("\n\n\n## Output", without + with_)
-        self.assertEqual(len(with_) - len(without), len(raw) - len(without) - len("<!-- section:review_findings -->\n<!-- /section:review_findings -->\n\n"))
+        pure = render.render("node_repair.md", values, {"review_findings": True, "review_repair_goal": True})
+        joint = render.render("node_repair.md", values, {"review_findings": True, "joint_repair": True})
+        self.assertIn("Improving labels is not this repair's goal", pure)
+        self.assertNotIn("Improving labels is not this repair's goal", joint)
+        self.assertNotIn("## Label evidence and review findings together", pure)
+        self.assertIn("## Label evidence and review findings together", joint)
         self.assertIn("Existing label-check results\n  may also be supplied during a review repair", raw)
         self.assertNotIn("no label evidence is\n  supplied", raw)
 

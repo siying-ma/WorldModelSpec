@@ -334,6 +334,13 @@ def previous_block(st: dict) -> str:
     if last.get("failed"):
         out.append("What its candidate did not pass (the diagnostics of that rolled-back candidate, not rulings on the accepted library):")
         out += [f"- {r['check']} `{r['subject']}`: {r['status']}" + "".join(f"; {x}" for x in r.get("details", [])) for r in last["failed"]]
+    cov = last.get("coverage")
+    if cov:
+        out.append("Old finding targets its candidate's review could not confirm as still assessed, by the harness's "
+                   "correspondence of the old findings with the new answer (pending: no single item of the new answer could "
+                   "be chosen; uncovered: none was found assessed). The candidate was not kept:")
+        out += [f"- {t.get('state')} (findings {', '.join(t.get('findings') or [])}; target {json.dumps(t.get('target'), ensure_ascii=False)}): "
+                f"{t.get('reason')}" for t in cov.get("targets", [])]
     return "\n".join(out) + "\n"
 
 
@@ -351,6 +358,10 @@ def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int
     if line != "review":
         goal = (f" Repair goal: {label_check.goal_for(st['outcome'])}." if line == "label" or st["outcome"] in ("mismatch", "undecided")
                 else "")
+        if line == "joint":
+            goal = (f" Label-side progress: {label_check.goal_for(st['outcome'])}."
+                    if st["outcome"] in ("mismatch", "undecided") else "")
+            goal += " Repair goal: Label evidence and review findings together."
         state = (f"Label check: {st['outcome']} ({st['coverage']['matched']} of {st['coverage']['eligible']} plain label(s) match)."
                  f"{goal} Label repair {repairs + 1} of {limit} for this law.\n")
     if row is not None:
@@ -391,10 +402,12 @@ def law_parts(run, txn, law: corpus.Law, defs: list[dict], onto) -> dict[str, st
         "anchors": ontology.anchors_text(onto), "aggregate_atom": ontology.AGGREGATE}
 
 
-def where_to_write(d: Path, txn) -> str:
+def where_to_write(d: Path, txn, review_findings: bool = False) -> str:
     return (f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write there, with the Write tool, what the Output asks "
             "during a law-level label repair: `record.jsonl`, `lean.diff` (its paths as the files are headed above), `change_request.json`, "
-            "and `dependency_defect.json` with a `concept` withdrawal. You may read, and not write, the candidate's rules, concepts "
+            "and `dependency_defect.json` with a `concept` withdrawal"
+            + ("; and, during a repair shown review findings, `review_dispute.json`, written alone" if review_findings else "")
+            + ". You may read, and not write, the candidate's rules, concepts "
             f"and witnesses under `{txn.library.resolve()}` (`TrafficSpec/Rules`, `TrafficSpec/Concepts`, `TrafficSpecWitness`) "
             f"and every record of the run you may change, with its law or its callers, under `{(txn.area / 'records').resolve()}`. "
             "A record the run inherits is not among them: it is read-only. The shell runs nothing.\n")
@@ -452,8 +465,11 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
     st.setdefault("active", {"dir": str(d.relative_to(run.dir)), "input": key, "stage": "session", "iteration": run.iteration})
     d.mkdir(parents=True, exist_ok=True)
     write_records(txn, {l.id: l for l in corpus.load_laws(run.opts.laws)})
-    prompt = (render.render("node_repair.md", parts, sections={"review_findings": True}) if row is not None
-              else render.render("node_repair.md", parts)) + where_to_write(d, txn)
+    prompt = render.render("node_repair.md", parts, sections={
+        "review_findings": row is not None,
+        "review_repair_goal": row is not None and line != "joint",
+        "joint_repair": line == "joint",
+    }) + where_to_write(d, txn, review_findings=row is not None)
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     ask, attempts = _repair_attempts(d, prompt)
     out = Output(errors=["no session ran"])
@@ -968,8 +984,9 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     session), `refused` (an unreadable output), `unavailable` (a part did not run; nothing charged),
     `waiting` (a change composes a node of a law not yet accepted; nothing charged, `Waiting`), and,
     on the joint and review lines (`review_repair.line_of`), `dispute` (the session disputed a review
-    finding: the law is held for the operator) or `held` (the candidate's review left an old finding
-    unplaced, `review_repair.UNCOVERED`: rolled back, the law held for the operator).
+    finding: the law is held for the operator). A candidate whose review leaves an old finding's target
+    pending or uncovered is `rolled_back` like any other: one attempt counted, and the targets not
+    confirmed, with why, kept in its `last_repair` (`coverage`) and shown to the next session.
     On the joint line the label hook keeps every law's label results with no goal of its own, the
     review side re-reviews the target and every law it reaches (`review_repair.review_check`), and a
     candidate that passes both is kept only by `review_repair.keep`; on the review line no label check of the target is made.
@@ -1050,14 +1067,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
             # the repair session itself went out of scope: its answer is kept on disk, never read again; a new one is asked
             st["sessions"] = int(st.get("sessions", 0)) + 1
             st.pop("active", None)
-    progress = record.get("progress")
-    if result == "rolled_back" and progress is not None and progress.uncovered:
-        result = "held"                                  # the candidate is rolled back; the pairing is the operator's
-        st["hold"] = {"reason": review_repair.UNCOVERED, "findings": list(progress.uncovered), "iteration": run.iteration}
-        ledger.block(law.id, [f"decision:{law.id}"], [f"{review_repair.UNCOVERED}: its repaired review places no condition for "
-                                                      f"the old finding(s) {progress.uncovered[:4]}"])
-        to_user.append(f"`{law.id}`: its candidate's review leaves old finding(s) {progress.uncovered[:4]} unplaced; rolled back, "
-                       f"held for you ({review_repair.UNCOVERED})")
+    coverage = review_repair.coverage_evidence(record.get("progress")) if result == "rolled_back" else None
     if result == "dispute":
         st["dispute"] = {**out.dispute.to_dict(), "iteration": run.iteration, "label": review_repair.label_context(run, law.id)}
         st["last_outcome"] = f"dispute of finding {out.dispute.finding} ({out.dispute.kind})"
@@ -1067,9 +1077,10 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     if result not in ("unavailable", "pending", "waiting", "committed", "scope", "stale"):   # decided: its session is spent, the next one is new (a commit counted it)
         st["sessions"] = int(st.get("sessions", 0)) + 1
         st.pop("active", None)
-    if result in ("rolled_back", "refused", "requested", "gap", "dependency_report", "dispute", "held"):
+    if result in ("rolled_back", "refused", "requested", "gap", "dependency_report", "dispute"):
         st.update(repairs=repairs + 1, last_repair={"iteration": run.iteration, "candidate": txn.id,
-                                                    "outcome": st.pop("last_outcome", result), "failed": st.pop("last_failed", [])})
+                                                    "outcome": st.pop("last_outcome", result), "failed": st.pop("last_failed", []),
+                                                    **({"coverage": coverage} if coverage else {})})
     file_requests(run, law.id, out.requests, to_user)
     if result == "requested":
         ledger.block(law.id, [f"decision:{law.id}"], [f"label repair filed change request(s): {[r['object'] for r in out.requests]}"])

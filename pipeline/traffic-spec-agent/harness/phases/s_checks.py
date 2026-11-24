@@ -125,22 +125,18 @@ outcome: the first two are `s_failed`, the last is `s_incomplete` given by the s
 `not_applicable_permission` is given by the stage to a law whose every node is a permission, never
 by `disposition`.
 
-`covers(old_row, new_answer, ctx)` decides whether a new valid answer still assesses what every
-finding of an earlier review stood on. It reads `old_row["findings"]` (the findings `derive` gave,
-with their `target` and `at`) and, when given, `old_row["law_id"]`, which must be the context's.
-The old findings' distinct targets (a target together with the span its quote was located at, so
-two conditions quoting the same words at two places are two) are paired one to one with the new
-answer's conditions and obligations: a condition pairs with a condition of the same kind and the
-same `quote_source` whose quote shares words with it (word sets, case-folded) at least half the
-shorter quote's; an obligation pairs so with an obligation of the same `quote_source`. Pairs are
-taken greedily, by that overlap, then by the number of shared words, both descending, then by the
-old target's order, then by the new one's.
-An old finding is covered when its target is paired and the partner is assessed: for a condition
-item its main rating, for an occasion or order item that rating of the partner, for a combination
-the partner obligation's combination, rated other than cannot_rate. An added condition stands on
-the rules, not on the law's decomposition, and is covered without a partner: the new answer lists
-the rules' extra conditions afresh. A finding with no `target` cannot be paired and is uncovered.
-The result is true only when every old finding is covered, and lists the uncovered keys.
+Earlier findings against a new answer. One correspondence (`correspond`) maps each distinct target
+an earlier review's findings stood on (a condition of its kind or an obligation, the dimension
+assessed, and the span `at` its quote was located at) to the new valid answer's items, with exactly
+one result each: covered (with its partner), pending (the correspondence is ambiguous: several items
+span it, the one item spanning it spans another such target too, or items only partly overlap it) or
+uncovered (it could not be confirmed as still assessed). Ambiguity is never resolved by quote length
+or answer order, and a unique match is structural evidence of placement only. `covers` reports that
+correspondence per finding; `finding_changes` reads the same correspondence to tell, finding by
+finding, what was resolved, what was reviewed but not fixed, what is new, and what waits on a pending
+target. An added condition has no words of the law and corresponds by its node instead
+(`finding_changes`). Word overlap is never evidence: it can lose the very qualifier the old finding
+identified.
 """
 from __future__ import annotations
 
@@ -148,6 +144,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -174,9 +171,6 @@ FINDING_KINDS = ("deviation", "missing_condition", "unsupported_minor", "combina
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
 #: The dispositions that are a review credential.
 CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
-#: The least share of the shorter quote's words two quotes must share to pair.
-OVERLAP_MIN = 0.5
-WORD = re.compile(r"\w+")
 
 
 def norm(text):
@@ -524,93 +518,304 @@ def disposition(problems, derived, policy="strict"):
 # ---------------------------------------------------------------------------------------------
 # Coverage of earlier findings by a new answer
 # ---------------------------------------------------------------------------------------------
-def words(q):
-    return set(WORD.findall((q or "").casefold()))
+#: The dimension of an assessment, by a finding's item: a condition's main rating, its occasion or
+#: order rating, or an obligation's combination.
+DIMENSION = {"condition": "main", "occasion": "occasion", "order": "order", "combination": "combination"}
+#: The three results of an old target in a new answer.
+COVERED, PENDING, UNCOVERED = "covered", "pending", "uncovered"
 
 
-def quote_overlap(q1, q2):
-    """(|W1 ∩ W2| / min(|W1|, |W2|), |W1 ∩ W2|) of two quotes' word sets; (0, 0) when either has no word."""
-    w1, w2 = words(q1), words(q2)
-    if not w1 or not w2:
-        return 0.0, 0
-    k = len(w1 & w2)
-    return k / min(len(w1), len(w2)), k
+def _key(f):
+    return str(f.get("key") or _sha(f))
 
 
-def greedy(cand, n1, n2):
-    """(pairs [(i, j, overlap)] in first-side order, unpaired first-side indices, unpaired second-side
-    indices) from candidate pairs [(overlap, shared words, i, j)], taken by overlap, then shared words,
-    descending, then i, then j."""
-    pairs, u1, u2 = [], set(range(n1)), set(range(n2))
-    for ov, _k, i, j in sorted(cand, key=lambda x: (-x[0], -x[1], x[2], x[3])):
-        if i in u1 and j in u2:
-            pairs.append((i, j, ov))
-            u1.discard(i)
-            u2.discard(j)
-    return sorted(pairs), sorted(u1), sorted(u2)
+def _target_of(f, ctx):
+    """(target key, (of, condition kind, source, [start, end], dimension)) of an old finding that stands
+    on the law's decomposition, or None for one that does not (an added condition)."""
+    t = f.get("target")
+    if not isinstance(t, dict) or f.get("item") not in DIMENSION:
+        return None
+    at = f.get("at")
+    at = list(at) if isinstance(at, (list, tuple)) else None
+    kind = t.get("kind") if t.get("of") == "condition" else None
+    parts = (t.get("of"), kind, t.get("quote_source"), at, DIMENSION[f["item"]])
+    return json.dumps(parts, ensure_ascii=False), parts
+
+
+def _located(ctx, src, quote, at):
+    """Whether the span `at` is the place of `quote` in the source `src` as shown now."""
+    return (isinstance(at, list) and len(at) == 3 and at[0] == src and src in ctx.get("sources", {})
+            and all(type(n) is int for n in at[1:]) and 0 <= at[1] < at[2]
+            and norm(ctx["sources"][src])[at[1]:at[2]] == norm(quote or ""))
+
+
+def _items(answer, ctx):
+    """The new answer's items a law target may correspond to: each condition and each obligation, with
+    the span of its quote's resolved occurrence (None when the occurrence is not resolved: a quote that
+    occurs more than once and names no occurrence, or one not found)."""
+    out = []
+
+    def where(x):
+        src, q, occ = x.get("quote_source"), x.get("quote"), x.get("occurrence")
+        if not isinstance(src, str) or src not in ctx.get("sources", {}):
+            return None
+        if occ is None and count(ctx["sources"][src], q or "") != 1:
+            return None
+        return span(ctx, src, q, occ)
+
+    for _i, ob, _j, c in _conditions(answer):
+        out.append({"of": "condition", "kind": c.get("kind"), "ob": ob, "c": c, "at": where(c)})
+    for ob in answer.get("obligations", []):
+        out.append({"of": "obligation", "kind": None, "ob": ob, "c": None, "at": where(ob)})
+    return out
+
+
+def _partner(item):
+    return {"of": item["of"], "obligation": item["ob"].get("id"), "condition": item["c"].get("id") if item["c"] else None}
+
+
+def _rating(item, dim):
+    if dim == "combination":
+        return item["ob"].get("combination")
+    return item["c"] if dim == "main" else item["c"].get(f"{dim}_rating")
+
+
+@dataclass(frozen=True)
+class Match:
+    """The result of one old target: `state` covered, pending or uncovered; `partner` the new item it
+    corresponds to (`{"of", "obligation", "condition"}` ids of the new answer) when covered; `reason`
+    why it is pending or uncovered; `involved` the new items a pending correspondence could not choose
+    among; `findings` the keys of the old findings standing on it; `dimension` the target's."""
+    state: str
+    partner: dict | None = None
+    reason: str = ""
+    involved: tuple = ()
+    findings: tuple = ()
+    dimension: str | None = None
+
+    def to_dict(self):
+        return {"state": self.state, "partner": self.partner, "reason": self.reason, "findings": list(self.findings),
+                "involved": [dict(p) for p in self.involved]}
+
+
+def correspond(old_row, new_answer, ctx):
+    """{target key: Match} of every distinct target the findings of `old_row` stand on in the law's
+    decomposition, the one correspondence both `covers` and `finding_changes` read.
+
+    A target is what an old finding was judged on: a condition (with its kind) or an obligation, the
+    dimension of the assessment (main, occasion, order, or the obligation's combination), and the span
+    `at` the harness located its quote at in its source. Its candidates are the new answer's items of
+    the same kind of item, the same condition kind and the same source whose quote, at its resolved
+    occurrence, spans the whole old interval (new start at or before old start, old end at or before
+    new end). Then:
+    - exactly one candidate, holding no other distinct old target of the same kind and dimension: the
+      target is covered when that candidate's rating in the dimension is given and is not cannot_rate,
+      otherwise uncovered (not assessed). A unique structural match is evidence only that the target
+      is still placed and rated; it does not show that the rating answers the old problem;
+    - two or more candidates, or one candidate that also holds another such old target: pending. The
+      correspondence is not chosen by quote length or by the order of the answer;
+    - no candidate, but an item of the same kind and dimension whose span overlaps the old one: pending,
+      since the target may have been split or merged;
+    - no overlap at all, a target whose span is no longer the place of its quote, or a finding with no
+      target: uncovered, meaning the old target could not be confirmed as still assessed; this is not
+      proof of a regression or of an omission by the reviewer.
+    Added conditions are not targets here (see `finding_changes`)."""
+    law = old_row.get("law_id")
+    if law is not None and law != ctx.get("law_id"):
+        raise ValueError(f"the earlier review is of {law!r}, the context of {ctx.get('law_id')!r}")
+    targets, keys = {}, {}
+    for f in old_row.get("findings") or []:
+        if _is_extra(f):
+            continue
+        got = _target_of(f, ctx)
+        tk, parts = got if got else (json.dumps(["no target", _key(f)]), None)
+        targets.setdefault(tk, parts)
+        keys.setdefault(tk, []).append(_key(f))
+    items = _items(new_answer, ctx)
+    out = {}
+    for tk, parts in targets.items():
+        fs = tuple(keys[tk])
+        if parts is None:
+            out[tk] = Match(UNCOVERED, reason="the old finding names no target in the law's decomposition", findings=fs)
+            continue
+        of, kind, src, at, dim = parts
+
+        def res(state, reason="", partner=None, involved=()):
+            return Match(state, partner, reason, tuple(involved), fs, dim)
+        quote = next((f.get("target") or {}).get("quote") for f in old_row["findings"] if _key(f) == fs[0])
+        if not _located(ctx, src, quote, at):
+            out[tk] = res(UNCOVERED, "the old target's span is not the place of its words in the source shown now")
+            continue
+        same = [x for x in items if x["of"] == of and x["kind"] == kind and x["at"] is not None and x["at"][0] == src]
+        cands = [x for x in same if x["at"][1] <= at[1] and at[2] <= x["at"][2]]
+        if len(cands) == 1:
+            x = cands[0]
+            others = [o for o, p in targets.items() if o != tk and p is not None and p[:3] == (of, kind, src) and p[4] == dim
+                      and isinstance(p[3], list) and p[3] != at and x["at"][1] <= p[3][1] and p[3][2] <= x["at"][2]]
+            a = _rating(x, dim)
+            if others:
+                out[tk] = res(PENDING, "the one new item spanning it also spans another old target of the same kind and "
+                                       "dimension", involved=[_partner(x)])
+            elif isinstance(a, dict) and a.get("rating") not in (None, "cannot_rate"):
+                out[tk] = res(COVERED, partner=_partner(x))
+            else:
+                out[tk] = res(UNCOVERED, f"the one new item spanning it gives no {dim} rating, or cannot rate it")
+        elif cands:
+            out[tk] = res(PENDING, f"{len(cands)} new items span it; none is chosen", involved=[_partner(x) for x in cands])
+        else:
+            part = [x for x in same if x["at"][1] < at[2] and at[1] < x["at"][2]]
+            out[tk] = (res(PENDING, "new items overlap it without spanning it: it may have been split or merged",
+                           involved=[_partner(x) for x in part]) if part
+                       else res(UNCOVERED, "no new item of its kind and dimension overlaps its span"))
+    return out
+
+
+@dataclass(frozen=True)
+class Changes:
+    """New against old findings (`finding_changes`): `new`, the new finding keys matched to no old one
+    (a regression); `resolved`, old keys whose target is covered and that no new finding matches;
+    `reviewed`, old keys whose target is covered and that a new finding matches (reviewed, not fixed);
+    `pending` and `uncovered`, old keys whose target is so; `held`, new keys on an item a pending
+    correspondence could not choose among (neither the same as an old finding nor new); `targets`,
+    {target key: Match.to_dict()} as diagnostic evidence."""
+    new: tuple = ()
+    resolved: tuple = ()
+    reviewed: tuple = ()
+    pending: tuple = ()
+    uncovered: tuple = ()
+    held: tuple = ()
+    targets: dict = field(default_factory=dict)
+
+    def evidence(self):
+        """The old targets that could not be confirmed, with why: what a later repair is shown."""
+        return [dict(m, target=json.loads(t)) for t, m in self.targets.items() if m["state"] != COVERED]
+
+
+def _is_extra(f):
+    return f.get("kind") == "added_condition" and f.get("target") is None
+
+
+def _extra_ident(f):
+    """What makes an added condition the same as an earlier one: the node its location names (any path
+    in it), the distinction it changes and its effect."""
+    loc = f.get("location")
+    return (loc.get("rule") if isinstance(loc, dict) else None, f.get("distinction_changed"), f.get("effect"))
+
+
+def _ident(f):
+    """What makes a new finding the same as an old one, beside its attachment to the partner: its kind,
+    item and the distinction it says changed. The rule location is not part of it (a location shifts
+    when another part of the rules changes); it stays in the record as evidence."""
+    return (f.get("kind"), f.get("item"), f.get("distinction_changed"))
+
+
+def finding_changes(old_row, new_row, new_answer=None, ctx=None):
+    """`Changes` of `new_row`'s findings against `old_row`'s, on the correspondence `correspond` gives
+    between the old targets and the answer `new_answer` that `new_row` was derived from.
+
+    A new finding is the same as an old one only when it is attached to the covered partner of the old
+    finding's target (the same new obligation and condition ids), in the same item, with the same kind
+    and the same `distinction_changed`; matching is one to one and keeps multiplicity, so two old
+    findings and one new one in the same place leave one resolved. An old finding whose target is
+    covered is resolved when no new finding matches it, and reviewed but not fixed when one does. A
+    pending target's findings are neither: they wait, and a new finding on an item that correspondence
+    could not choose among, in the same dimension, is held, not counted new. Every other new finding is
+    new. Reasons, model ids and answer order play no part.
+
+    An added condition has no words of the law to stand on, so it corresponds by the node its location
+    names, whatever the path within it: an old one is reviewed but not fixed when the new answer has an
+    added condition in the same node with the same `distinction_changed` and `effect`, matched one to
+    one, and fixed when it has none left to match; a new one left unmatched is new. It is never pending
+    or uncovered: every valid answer assesses the whole rendered rule for conditions the law does not
+    state, so the rule side is always re-examined. What remains is the reviewer missing an equivalent
+    rewrite, the same risk as in any of its ratings. An invalid answer is never coverage.
+
+    A row carried without a new answer (`new_answer` None) is the old review again: its findings are
+    reviewed when they are the old row's, else every old finding is uncovered and every new one new."""
+    olds = list((old_row or {}).get("findings") or [])
+    news = list((new_row or {}).get("findings") or [])
+    if new_answer is None:
+        if [_key(f) for f in news] == [_key(f) for f in olds]:
+            return Changes(reviewed=tuple(_key(f) for f in olds))
+        return Changes(new=tuple(sorted(_key(f) for f in news)), uncovered=tuple(_key(f) for f in olds))
+    extra_old = Counter(_extra_ident(f) for f in olds if _is_extra(f))
+    extra_new = Counter(_extra_ident(f) for f in news if _is_extra(f))
+    corr = correspond(old_row, new_answer, ctx)
+    by_place = {}
+    for f in news:
+        if _is_extra(f):
+            continue
+        p = {"of": "obligation" if f.get("item") == "combination" else "condition", "obligation": f.get("obligation"),
+             "condition": None if f.get("item") == "combination" else f.get("condition")}
+        by_place.setdefault((json.dumps(p, sort_keys=True), DIMENSION.get(f.get("item"))), []).append(f)
+    new_keys, resolved, reviewed, pending, uncovered, held = [], [], [], [], [], set()
+    old_by_key = {_key(f): f for f in olds}
+    for m in corr.values():
+        if m.state == PENDING:
+            pending += m.findings
+            for p in m.involved:
+                held |= {_key(f) for f in by_place.get((json.dumps(p, sort_keys=True), m.dimension), [])}
+        elif m.state == UNCOVERED:
+            uncovered += m.findings
+    matched_new = set()
+    for m in corr.values():
+        if m.state != COVERED:
+            continue
+        there = by_place.get((json.dumps(m.partner, sort_keys=True), m.dimension), [])
+        for k in m.findings:
+            same = next((f for f in there if _ident(f) == _ident(old_by_key[k]) and _key(f) not in matched_new), None)
+            if same is None:
+                resolved.append(k)
+            else:
+                matched_new.add(_key(same))
+                reviewed.append(k)
+    for f in news:
+        k = _key(f)
+        if not _is_extra(f) and k not in matched_new and k not in held:
+            new_keys.append(k)
+    same_extra = extra_old & extra_new                    # one to one within a node, multiplicity kept
+    for f in olds:
+        if _is_extra(f):
+            i = _extra_ident(f)
+            (reviewed if same_extra[i] > 0 else resolved).append(_key(f))
+            same_extra[i] -= 1
+    unmatched = Counter(extra_old)
+    for f in news:
+        if _is_extra(f):
+            i = _extra_ident(f)
+            if unmatched[i] > 0:
+                unmatched[i] -= 1
+            else:
+                new_keys.append(_key(f))
+    return Changes(new=tuple(sorted(new_keys)), resolved=tuple(sorted(resolved)), reviewed=tuple(sorted(reviewed)),
+                   pending=tuple(pending), uncovered=tuple(uncovered), held=tuple(sorted(held)),
+                   targets={tk: m.to_dict() for tk, m in corr.items()})
 
 
 @dataclass(frozen=True)
 class Coverage:
-    """Whether every old finding is covered (its truth value), the keys of those that are not, and
-    for each covered key the new answer's partner (`{"of", "obligation", "condition"}` ids)."""
+    """Whether every old finding's target is covered (its truth value); the keys of those whose target
+    is uncovered and of those whose target is pending; for each covered key the new answer's partner
+    (`{"of", "obligation", "condition"}` ids); and the reason of each target that is not covered."""
     covered: bool
     uncovered: tuple = ()
     partners: dict = field(default_factory=dict)
+    pending: tuple = ()
+    reasons: dict = field(default_factory=dict)
 
     def __bool__(self):
         return self.covered
 
 
-def _target_id(f):
-    """What a finding stands on: its target and the span the harness located its quote at, so two
-    conditions quoting the same words at different places are two targets."""
-    t, at = f.get("target"), f.get("at")
-    return (t.get("of"), t.get("kind"), t.get("quote_source"), norm(t.get("quote") or ""),
-            tuple(at) if isinstance(at, list) else None)
-
-
-def _rated(a):
-    return isinstance(a, dict) and a.get("rating") not in (None, "cannot_rate")
-
-
 def covers(old_row, new_answer, ctx):
-    """Coverage of the findings of `old_row` by the valid answer `new_answer` (module docstring)."""
-    law = old_row.get("law_id")
-    if law is not None and law != ctx.get("law_id"):
-        raise ValueError(f"the earlier review is of {law!r}, the context of {ctx.get('law_id')!r}")
-    findings = list(old_row.get("findings") or [])
-    targets = []
-    for f in findings:
-        if isinstance(f.get("target"), dict) and _target_id(f) not in targets:
-            targets.append(_target_id(f))
-    new = [("condition", ob, c) for _i, ob, _j, c in _conditions(new_answer)] + \
-          [("obligation", ob, None) for ob in new_answer.get("obligations", [])]
-    cand = []
-    for i, (of, kind, src, quote, _at) in enumerate(targets):
-        for j, (nof, ob, c) in enumerate(new):
-            x = c if nof == "condition" else ob
-            if nof != of or x.get("quote_source") != src or (of == "condition" and x.get("kind") != kind):
-                continue
-            ov, k = quote_overlap(quote, x.get("quote"))
-            if ov >= OVERLAP_MIN:
-                cand.append((ov, k, i, j))
-    pairs, _u1, _u2 = greedy(cand, len(targets), len(new))
-    partner = {targets[i]: new[j] for i, j, _ov in pairs}
-    uncovered, partners = [], {}
-    for f in findings:
-        key, t = f.get("key"), f.get("target")
-        if f.get("kind") == "added_condition" and t is None:
+    """Coverage of the findings of `old_row` by the valid answer `new_answer`, read from `correspond`.
+    An added condition is covered without a partner: every valid answer assesses the whole rendered rule
+    for conditions the law does not state (`finding_changes` says whether it is fixed)."""
+    uncovered, pending, partners, reasons = [], [], {}, {}
+    for tk, m in correspond(old_row, new_answer, ctx).items():
+        if m.state == COVERED:
+            partners.update({k: dict(m.partner) for k in m.findings})
             continue
-        p = partner.get(_target_id(f)) if isinstance(t, dict) else None
-        if p is None:
-            uncovered.append(key)
-            continue
-        of, ob, c = p
-        item = f.get("item")
-        a = ob.get("combination") if of == "obligation" else c.get(f"{item}_rating") if item in ("occasion", "order") else c
-        if not _rated(a):
-            uncovered.append(key)
-            continue
-        partners[key] = {"of": of, "obligation": ob.get("id"), "condition": c.get("id") if c else None}
-    return Coverage(not uncovered, tuple(uncovered), partners)
+        (pending if m.state == PENDING else uncovered).extend(m.findings)
+        reasons[tk] = m.reason
+    return Coverage(not uncovered and not pending, tuple(uncovered), partners, tuple(pending), reasons)
