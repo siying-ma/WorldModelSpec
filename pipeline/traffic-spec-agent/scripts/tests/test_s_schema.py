@@ -1,7 +1,8 @@
 """The installed output schema of the rule reviewer S: the approved file byte for byte, a valid draft 2020-12
 schema whose bounds agree with the answer checks; the approved valid and rejected instances (the single-call
-contract's eighteen and the occasion and order addition's eleven, with every required conduct carrying its occasion,
-order and their two ratings); and the synthetic occasion and order cases through the answer checks."""
+contract's eighteen, the occasion and order addition's eleven, with every required conduct carrying its occasion,
+order and their two ratings, and the behaviour difference, approval and `rated_as` cases of the precision revision);
+and the synthetic occasion and order cases through the answer checks."""
 import copy
 import hashlib
 import json
@@ -181,6 +182,71 @@ class OccasionOrderInstances(unittest.TestCase):
         rejected.append(answer([cond(occasion=copy.deepcopy(TIME["occasion"])), c]))      # a subject with an occasion
         self.assertEqual(len(rejected), 9)
         for name, a, kw in zip(list(cases) + ["subject with occasion"], rejected, expect):
+            self.assertIn(kw, keywords(a), name)
+
+
+BD = {"situation": "a driver enters without stopping", "words_verdict": "breaks", "rule_verdict": "complies",
+      "rule_basis": [LOC], "parameters": [{"name": "stop_speed", "value": "0.1 m/s"}], "readings": [entry_id(8, 1)],
+      "concerns": "rule"}
+EXTRA = {"location": LOC, "effect": "narrows", "distinction_changed": "place", "reason": "added", "law_context": None}
+
+
+class PrecisionInstances(unittest.TestCase):
+    """The behaviour difference: allowed on a minor or major rating of a condition, an occasion, an order and a
+    combination and on an extra condition, never on a full match or cannot_rate; its verdicts, basis, concerns and
+    corpus source; an extra condition's approval and `rated_as`; a condition without terms."""
+
+    def with_main(self, r):
+        return answer([cond(r=r), cond("required_conduct", cid="c2")])
+
+    def test_valid(self):
+        corpus = dict(copy.deepcopy(BD), concerns="corpus", corpus_source="def:driver")
+        cases = {
+            "major with a scenario": self.with_main(rating("major_deviation", behaviour_difference=copy.deepcopy(BD))),
+            "minor with a scenario": self.with_main(rating("minor_deviation", behaviour_difference=copy.deepcopy(BD))),
+            "corpus with its source": self.with_main(rating("major_deviation", behaviour_difference=corpus)),
+            "unknown rule verdict, no parameter or reading": self.with_main(rating("major_deviation", behaviour_difference=dict(
+                copy.deepcopy(BD), rule_verdict="unknown", parameters=[], readings=[]))),
+            "time rating with a scenario": answer([cond(), cond("required_conduct", cid="c2", order_rating=time_rating(
+                "major_deviation", behaviour_difference=copy.deepcopy(BD)))]),
+            "combination with a scenario": answer(comb=rating("major_deviation", behaviour_difference=copy.deepcopy(BD))),
+            "extra with approval, scenario and rated_as": answer(extras=[dict(EXTRA, approved_abstraction={
+                "section": entry_id(9, 1), "quote": "q"}, behaviour_difference=copy.deepcopy(BD),
+                rated_as={"obligation": "o1", "condition": "c1"})]),
+            "condition without terms": answer([cond(terms=[]), cond("required_conduct", cid="c2")]),
+        }
+        for name, a in cases.items():
+            self.assertEqual(errors(a), [], name)
+
+    def test_rejected(self):
+        def bd(**kw):
+            return dict(copy.deepcopy(BD), **kw)
+        no_cs = bd(concerns="corpus")
+        no_basis = bd()
+        no_basis.pop("rule_basis")
+        cases = {
+            "full match with a scenario": (self.with_main(rating(behaviour_difference=bd())), "not"),
+            "cannot rate with a scenario": (self.with_main(rating("cannot_rate", behaviour_difference=bd())), "not"),
+            "corpus without its source": (self.with_main(rating("major_deviation", behaviour_difference=no_cs)), "required"),
+            "a source without corpus": (self.with_main(rating("major_deviation", behaviour_difference=bd(corpus_source="d"))),
+                                        "not"),
+            "empty rule basis": (self.with_main(rating("major_deviation", behaviour_difference=bd(rule_basis=[]))), "minItems"),
+            "no rule basis": (self.with_main(rating("major_deviation", behaviour_difference=no_basis)), "required"),
+            "words verdict unknown": (self.with_main(rating("major_deviation", behaviour_difference=bd(words_verdict="unknown"))),
+                                      "enum"),
+            "unknown concern": (self.with_main(rating("major_deviation", behaviour_difference=bd(concerns="law"))), "enum"),
+            "scenario unknown field": (self.with_main(rating("major_deviation", behaviour_difference=bd(note=1))),
+                                       "additionalProperties"),
+            "parameter without value": (self.with_main(rating("major_deviation", behaviour_difference=bd(
+                parameters=[{"name": "stop_speed"}]))), "required"),
+            "rated_as without condition": (answer(extras=[dict(EXTRA, rated_as={"obligation": "o1"})]), "required"),
+            "rated_as id too long": (answer(extras=[dict(EXTRA, rated_as={"obligation": "o" * 33, "condition": "c1"})]),
+                                     "maxLength"),
+            "extra approval without quote": (answer(extras=[dict(EXTRA, approved_abstraction={"section": "s"})]), "required"),
+            "extra scenario with an unknown verdict": (answer(extras=[dict(EXTRA, behaviour_difference=bd(rule_verdict="x"))]),
+                                                    "enum"),
+        }
+        for name, (a, kw) in cases.items():
             self.assertIn(kw, keywords(a), name)
 
 
