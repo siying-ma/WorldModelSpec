@@ -251,7 +251,7 @@ def semantic_record(rec: dict) -> dict:
 
 
 def context_parts(run: Run, kind: str, ident: str, reading: Reading, base: dict, seen: frozenset = frozenset(),
-                  record: dict | None = None, catalogue: dict | None = None, semantic: bool = False) -> dict:
+                  record: dict | None = None, catalogue: dict | None = None, semantic: bool = False, members: bool = True) -> dict:
     """The dependency context of a node or concept, computed from the library and the run as they
     are now: the record itself (without the fields others write onto it) and its files (the
     binders, applicability and obligation, or the body), the versions of the concepts it calls and
@@ -264,8 +264,10 @@ def context_parts(run: Run, kind: str, ident: str, reading: Reading, base: dict,
     may use; a candidate's own files are left out (its session writes them; the gate's candidate
     digest holds them). A node that reads a rule-set operator (`rule_sets`) reads every other node of
     the library the operator may range over, so the records and files of those nodes are part of its
-    context too (`set_members`): a member added, changed or fenced changes it. With `semantic`, the
-    obligations recorded on it are part of it too. A cycle is rejected before expansion."""
+    context too (`set_members`): a member added, changed or fenced changes it; without `members`,
+    that part is left out here and in every context it holds (the record's own context). With
+    `semantic`, the obligations recorded on it are part of it too. A cycle is rejected before
+    expansion."""
     from ..model.blueprint import ConceptRecord
     if ident in seen:
         raise ValueError(f"a dependency cycle through `{ident}`")
@@ -292,13 +294,14 @@ def context_parts(run: Run, kind: str, ident: str, reading: Reading, base: dict,
     fenced = getattr(run, "fenced", {}) or {}
     sub = {"nodes": nodes, "concepts": concepts}
     out = {"files": _files_digest(files) if record is None else None, **own,
-           "concepts": {c: context_version(run, "concept", c, reading, base, seen, catalogue=sub) for c in sorted(calls) if c in concepts},
-           "composed": {r: context_version(run, "node", r, reading, base, seen, catalogue=sub) for r in sorted(composed)},
+           "concepts": {c: context_version(run, "concept", c, reading, base, seen, catalogue=sub, members=members) for c in sorted(calls)
+                        if c in concepts},
+           "composed": {r: context_version(run, "node", r, reading, base, seen, catalogue=sub, members=members) for r in sorted(composed)},
            "fences": {d: (fenced.get(d) or {}).get("reason") for d in sorted(set(calls) | set(composed)) if d in fenced},
            "reading": {p: [(reading.params.get(p) or {}).get("value"), (reading.params.get(p) or {}).get("unit"),
                            "proposed" if (reading.params.get(p) or {}).get("proposed") else "reviewed"] for p in sorted(set(params))},
            "aggregates": {a: _digest(reading.aggregate(a)) for a in aggs}, **base}
-    if kind == "node" and rec.get("rule_sets"):
+    if kind == "node" and rec.get("rule_sets") and members:
         out["set_members"] = set_members(nodes, fenced, {ident})
     if kind == "node" and Node(rec).definition_sources():
         from ..model import definitions as definitions_mod
@@ -340,8 +343,8 @@ def library_digest(run: Run, exclude: set[str], incomplete: list[str] | None = N
 
 
 def context_version(run: Run, kind: str, ident: str, reading: Reading, base: dict, seen: frozenset = frozenset(),
-                    record: dict | None = None, catalogue: dict | None = None, semantic: bool = False) -> str:
-    return _digest(context_parts(run, kind, ident, reading, base, seen, record, catalogue, semantic))[:24]
+                    record: dict | None = None, catalogue: dict | None = None, semantic: bool = False, members: bool = True) -> str:
+    return _digest(context_parts(run, kind, ident, reading, base, seen, record, catalogue, semantic, members))[:24]
 
 
 def obligations_version(run: Run, ident: str) -> str:
@@ -370,19 +373,30 @@ def gate_digest() -> str:
 
 
 def admission_key(run: Run, kind: str, ident: str, reading: Reading, base: dict, record: dict | None = None,
-                  catalogue: dict | None = None, gate_value: str | None = None) -> str:
+                  catalogue: dict | None = None, gate_value: str | None = None, members: bool = True) -> str:
     """What a gate verdict on a record rests on: the record's context without its obligations,
     the gate's implementation (`gate_value`, when the caller computed `gate_digest` already), and the
-    acquisition standard the run holds `heading_since` to."""
+    acquisition standard the run holds `heading_since` to. Without `members`, the context leaves out
+    the library a rule-set operator ranges over (`timeout_key`)."""
     from ..model import acquisition
-    return _digest({"context": context_version(run, kind, ident, reading, base, record=record, catalogue=catalogue),
+    return _digest({"context": context_version(run, kind, ident, reading, base, record=record, catalogue=catalogue, members=members),
                     "gate": gate_value or gate_digest(),
                     "acquisition": acquisition.standard_digest(getattr(run.opts, "acquisition_profile", None))})[:24]
 
 
-#: Admission timeouts of one record under one admission key before its recheck at each launch is
-#: paused: the record stays without evidence (`unjudged`), an operational pause, never a fence; only
-#: `harness reopen --admission` (or a change of the key) lets it be timed again.
+def timeout_key(run: Run, kind: str, ident: str, reading: Reading, base: dict, gate_value: str | None = None) -> str:
+    """The key a record's admission timeouts are counted under: its admission key without the
+    library a rule-set operator ranges over (`set_members`), so the count follows the record's own
+    rule, witnesses, the concepts and rules it uses, its reading and the gate, and not every member
+    the library gains. The judged checks run the witnesses with their own set members; only the
+    report against the run's library reads the whole library, and it never times the gate out. For
+    a record that reaches no rule-set operator it is the admission key."""
+    return admission_key(run, kind, ident, reading, base, gate_value=gate_value, members=False)
+
+
+#: Admission timeouts of one record under one timeout key (`timeout_key`) before its recheck at
+#: each launch is paused: the record stays without evidence (`unjudged`), an operational pause,
+#: never a fence; only `harness reopen --admission` (or a change of the key) lets it be timed again.
 ADMISSION_TIMEOUT_BOUND = 2
 
 
@@ -620,16 +634,47 @@ def lift_fence(run: Run, ident: str, why: str) -> None:
         run.fence_history.append({**f, "id": ident, "lifted": why})
 
 
+def recheck_reach(order: list[tuple], nodes: dict[str, dict], concepts: dict[str, dict]) -> dict[str, set[str]]:
+    """For each record of an admission recheck's `order` ((kind, id, record) rows), the records before
+    it whose recheck must have ended before its own begins: those it calls or composes, directly or
+    through others. Their fences fence it, their contexts are part of its key and their admission
+    evidence decides whether its dependency fence still holds, so on them its recheck begins where a
+    recheck one record at a time would begin it. Beyond them, a node reading a rule-set operator waits
+    for no member of the library: its gate registers the library as it stands when its recheck
+    begins, and its key is computed on that library."""
+    from ..model.blueprint import ConceptRecord
+    from ..loop import concept_deps
+    uses = {cid: set(ConceptRecord(r).refs()) for cid, r in concepts.items()}
+    uses.update({nid: concept_deps(Node(r)) | {c.get("rule") for c in Node(r).dependencies()} for nid, r in nodes.items()})
+    pos = {ident: i for i, (_k, ident, _r) in enumerate(order)}
+    out = {}
+    for _k, ident, _r in order:
+        reach, frontier = set(), set(uses.get(ident, set()))
+        while frontier:
+            reach |= frontier
+            frontier = {u for x in frontier for u in uses.get(x, set())} - reach
+        out[ident] = {x for x in reach if pos.get(x, len(pos)) < pos[ident]}
+    return out
+
+
+def _repo_key(path: Path, directory: bool = False) -> str | None:
+    """A path as the repository digest keys it, a directory's ending in `/` (as the scope check
+    tolerates a task directory, `gate.scope_stray`); None outside the repository."""
+    p, root = path.resolve(), paths.REPO.resolve()
+    return p.relative_to(root).as_posix() + ("/" if directory else "") if p.is_relative_to(root) else None
+
+
 def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str] | None = None,
-                      notes: list[str] | None = None) -> dict[str, dict]:
+                      notes: list[str] | None = None, workers: int | None = None) -> dict[str, dict]:
     """Rerun today's gates on every accepted record of the effective view, the concepts a record calls
     before it, each gate registering only that record and what it uses (`admission_selection`). Each
     record's entry in `admission.json` is read by its kind (`entry_kind`) before it is used:
     - a verdict entry under the record's current admission key (its context without its obligations,
       the gate's implementation, the acquisition standard) is reused: no gate runs for it;
-    - a timeout entry under the current key below `ADMISSION_TIMEOUT_BOUND` lets the gate run once
-      more; at the bound the record is not timed again (an operational pause: it stays without
-      evidence, `unjudged`, and is listed in `unjudged`);
+    - a timeout entry under the record's current timeout key (`timeout_key`: its admission key
+      without the library a rule-set operator ranges over) below `ADMISSION_TIMEOUT_BOUND` lets the
+      gate run once more; at the bound the record is not timed again (an operational pause: it stays
+      without evidence, `unjudged`, and is listed in `unjudged`);
     - an entry under another key, or of another shape (reported in `notes`), is no entry.
     A gate that rejects the record fences it (reason `gate`, its verdict as evidence and the key it
     was rejected under), and everything that calls it (`fence_closure`); the operational selection
@@ -644,24 +689,55 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     reading a rule-set operator against the run's library (`gate.real_set_notes`) is added to `notes`.
 
     With `unjudged`, a gate that exceeded its deadline is no judgement: the record gets no evidence
-    and is not fenced, its timeout entry counts it (`timeouts` + 1, `timeout_seconds` summed) under the
-    current key, and a line naming it is appended to `unjudged`; a panic in isolation is reported as
-    a Core defect and counted nowhere. A pass writes a verdict entry, the earlier timeouts kept as
-    `timeout_history`. Without `unjudged`, such a gate raises `AdmissionUnavailable`, as does a gate
-    that did not judge the record because the toolchain did not run."""
+    and is not fenced, its timeout entry counts it (`timeouts` + 1, `timeout_seconds` summed) under its
+    current timeout key, and a line naming it is appended to `unjudged`; a panic in isolation is
+    reported as a Core defect and counted nowhere. A pass writes a verdict entry, the earlier timeouts
+    kept as `timeout_history`. Without `unjudged`, such a gate raises `AdmissionUnavailable`, as does
+    a gate that did not judge the record because the toolchain did not run: the gates already running
+    end first, and no other begins.
+
+    Up to `workers` gates (the run's `workers` when not given) run at once, as coding gates do: each
+    build under the library lock, each evaluation under the shared evaluation lock. A record's
+    recheck begins once the rechecks of the records it calls or composes have ended
+    (`recheck_reach`); its registry is the selection as it is then, every id of it kept
+    (`registry.json`), so a fence written while its gate runs changes neither what it evaluates nor
+    the key its verdict is entered under. A rule-set reader's library may therefore lack the outcome
+    of a record whose gate is still running when its recheck begins; a fence that outcome writes
+    changes the reader's key, so the next recheck holds it to that library, as it does a reader that
+    one gate at a time had gated before the fence. Each gate's scope check tolerates the task directories of
+    the gates running beside it and the admission file. Verdicts, entries and fences are written in
+    this thread; the lines added to `notes` and `unjudged` and the result follow the recheck order,
+    whatever order the gates end in."""
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
     from ..checks import gate
     from ..model.blueprint import ConceptRecord
     from ..loop import concept_order, topological
     from ..store import jsonl
+    from . import code as code_phase
     cache = read_admission(run)
     cache_file = run.dir / "admission.json"
     notes = notes if notes is not None else []
+    workers = max(1, int(workers if workers is not None else getattr(run.opts, "workers", 1) or 1))
     out: dict[str, dict] = {}
     gd = gate_digest()
     concepts = [ConceptRecord(r) for r in run.all_concepts().values()]
     nodes = [Node(r) for r in run.all_nodes().values()]
     order = [("concept", c.id, c) for c in concept_order(concepts)] + [("node", n.id, n) for n in topological(nodes)]
-    for kind, ident, rec in order:
+    reach = recheck_reach(order, run.all_nodes(), run.all_concepts())
+    said: dict[str, list[tuple[list, str]]] = {ident: [] for _k, ident, _r in order}
+
+    def say(ident: str, target: list | None, line: str) -> None:
+        if target is not None:
+            said[ident].append((target, line))
+
+    def decided(kind: str, ident: str, key: str, verdict: str, details: list[str]) -> None:
+        if verdict != "OK":
+            run.fence(ident, kind, "gate", verdict=verdict, key=key, evidence=f"{verdict}: " + "; ".join(details[:3])[:500])
+            out[ident] = {"verdict": verdict, "details": details}
+            index_sync.set_inactive(set(run.fenced), run.opts.run_id)
+
+    def prepare(kind: str, ident: str, rec) -> dict | None:
+        """The record's recheck up to its gate: None when it is decided without one."""
         if fence_closure(run) or out:
             index_sync.set_inactive(set(run.fenced), run.opts.run_id)
         f = run.fenced.get(ident)
@@ -670,76 +746,136 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
             if f.get("reason") == "gate" and f.get("key"):
                 key = admission_key(run, kind, ident, reading, base, gate_value=gd)
                 if key == f["key"]:
-                    continue                                  # rejected under the key it has now
+                    return None                               # rejected under the key it has now
                 # a rejection holds only for its own key: retired now, whatever the new key's gate says (a pass, a
                 # rejection fenced under the new key, or a timeout or panic, which leave the record unjudged)
                 lift_fence(run, ident, "its admission key changed; the earlier rejection held only for its own key")
-                notes.append(f"`{ident}`: its admission key changed, so its earlier rejection no longer stands; it is held to "
-                             "today's gate under the new key")
+                say(ident, notes, f"`{ident}`: its admission key changed, so its earlier rejection no longer stands; it is held to "
+                                  "today's gate under the new key")
                 index_sync.set_inactive(set(run.fenced), run.opts.run_id)
             elif f.get("reason") == "dependency":
                 blocker = dependency_blocker(run, kind, ident)
                 if blocker is not None:
                     if blocker != f.get("provider"):
                         run.fenced[ident] = {**f, "provider": blocker, "evidence": f"calls or composes `{blocker}`, which is fenced or not usable"}
-                    continue
+                    return None
                 lift_fence(run, ident, "every record it calls or composes is usable again")
-                notes.append(f"`{ident}`: its dependency fence is lifted, every record it uses being usable again; it is held to its "
-                             "own admission and context checks before it is used")
+                say(ident, notes, f"`{ident}`: its dependency fence is lifted, every record it uses being usable again; it is held to its "
+                                  "own admission and context checks before it is used")
                 index_sync.set_inactive(set(run.fenced), run.opts.run_id)
             else:
-                continue
+                return None
         key = key or admission_key(run, kind, ident, reading, base, gate_value=gd)
+        tkey = timeout_key(run, kind, ident, reading, base, gate_value=gd)
         hit = cache.get(ident)
         k = entry_kind(hit)
         if k == "verdict" and hit.get("key") == key:
-            verdict, details = hit["verdict"], hit.get("details", [])
-        elif k == "timeout" and hit.get("key") == key and hit["timeouts"] >= ADMISSION_TIMEOUT_BOUND:
-            if unjudged is not None:
-                unjudged.append(f"`{ident}`: not rechecked — its admission gate exceeded its deadline {hit['timeouts']} times under its "
-                                f"current key ({hit.get('timeout_seconds', 0.0):.0f} s in all); it stays unjudged, an operational pause, "
-                                f"until `python -m harness reopen {run.opts.run_id} --laws <a law waiting on it> --admission`")
-            continue
+            decided(kind, ident, key, hit["verdict"], hit.get("details", []))
+            return None
+        if k == "timeout" and hit.get("key") == tkey and hit["timeouts"] >= ADMISSION_TIMEOUT_BOUND:
+            say(ident, unjudged, f"`{ident}`: not rechecked — its admission gate exceeded its deadline {hit['timeouts']} times under its "
+                                 f"current key ({hit.get('timeout_seconds', 0.0):.0f} s in all); it stays unjudged, an operational pause, "
+                                 f"until `python -m harness reopen {run.opts.run_id} --laws <a law waiting on it> --admission`")
+            return None
+        if hit is not None and k == "other":
+            say(ident, notes, f"`{ident}`: its admission entry has no known shape; it is not evidence, the gate runs again and replaces it")
+        sel = admission_selection(run, kind, ident)
+        live = {"nodes": [i for i in sel["nodes"] if i not in run.fenced], "concepts": [c for c in sel["concepts"] if c not in run.fenced]}
+        registry = {**sel, **live, "keep": sorted(set(live["nodes"]) | set(live["concepts"]) | set(sel["keep"]))}
+        accepted = ({k2: r for k2, r in run.all_concepts().items() if k2 != ident} if kind == "concept" else run.all_concepts())
+        return {"kind": kind, "ident": ident, "rec": rec, "key": key, "tkey": tkey, "hit": hit, "k": k, "registry": registry,
+                "accepted": accepted, "work": run.dir / "admission" / ident.replace(".", "_")}
+
+    def gate_of(job: dict):
+        t0 = time.monotonic()
+        if job["kind"] == "concept":
+            v = gate.run_concept_gate(job["rec"], reading, gate.repo_digest(), job["work"], 0, 1, mode="train", accepted=job["accepted"])
         else:
-            if hit is not None and k == "other":
-                notes.append(f"`{ident}`: its admission entry has no known shape; it is not evidence, the gate runs again and replaces it")
-            work = run.dir / "admission" / ident.replace(".", "_")
-            work.mkdir(parents=True, exist_ok=True)
-            (work / "registry.json").write_text(json.dumps(admission_selection(run, kind, ident)), encoding="utf-8")
-            t0 = time.monotonic()
-            if kind == "concept":
-                v = gate.run_concept_gate(rec, reading, gate.repo_digest(), work, 0, 1, mode="train",
-                                          accepted={k2: r for k2, r in run.all_concepts().items() if k2 != ident})
-            else:
-                v = gate.run_gate(rec, reading, gate.repo_digest(), work, 0, 1, accepted_concepts=run.all_concepts(),
-                                  acquisition=run.opts.acquisition_profile)
-            took = time.monotonic() - t0
-            if v.verdict == gate.GATE_TIMEOUT and unjudged is not None:
-                if v.extras.get("panic"):
-                    unjudged.append(f"`{ident}`: not rechecked at this launch — its evaluation panicked in isolation (a Core defect) "
-                                    f"({'; '.join(v.details[:1])[:200]}); it has no admission evidence and is checked again at the next launch")
-                    continue
-                was = hit if k == "timeout" and hit.get("key") == key else {}
-                entry = {"key": key, "timeouts": int(was.get("timeouts", 0)) + 1,
-                         "timeout_seconds": float(was.get("timeout_seconds", 0.0)) + took, "last": time.strftime("%Y-%m-%dT%H:%M:%S")}
-                if was.get("resets"):
-                    entry["resets"] = list(was["resets"])
-                cache[ident] = entry
-                jsonl.write_atomic(cache_file, json.dumps(cache, indent=1, ensure_ascii=False))
-                unjudged.append(f"`{ident}`: not judged at this launch — its admission gate exceeded its deadline "
-                                f"({'; '.join(v.details[:1])[:200]}); timeout {entry['timeouts']} of {ADMISSION_TIMEOUT_BOUND} under its "
-                                f"current key, {entry['timeout_seconds']:.0f} s in all; it has no admission evidence and is not fenced")
-                continue
-            if v.verdict in (gate.INFRA, gate.GATE_TIMEOUT, "BUDGET_EXHAUSTED"):
-                raise AdmissionUnavailable(f"`{ident}`: the gate did not judge it ({v.verdict}: {'; '.join(v.details[:2])})")
-            verdict, details = v.verdict, v.details[:6]
-            notes.extend(gate.real_set_notes(ident, v.extras.get(gate.REAL_SET, [])))
-            cache[ident] = verdict_entry(hit, key, verdict, details)
+            v = gate.run_gate(job["rec"], reading, gate.repo_digest(), job["work"], 0, 1, accepted_concepts=job["accepted"],
+                              acquisition=run.opts.acquisition_profile)
+        return v, time.monotonic() - t0
+
+    def apply(job: dict, result) -> None:
+        kind, ident, key, tkey, hit, k = job["kind"], job["ident"], job["key"], job["tkey"], job["hit"], job["k"]
+        v, took = result
+        if v.verdict == gate.GATE_TIMEOUT and unjudged is not None:
+            if v.extras.get("panic"):
+                say(ident, unjudged, f"`{ident}`: not rechecked at this launch — its evaluation panicked in isolation (a Core defect) "
+                                     f"({'; '.join(v.details[:1])[:200]}); it has no admission evidence and is checked again at the next launch")
+                return
+            was = hit if k == "timeout" and hit.get("key") == tkey else {}
+            entry = {"key": tkey, "timeouts": int(was.get("timeouts", 0)) + 1,
+                     "timeout_seconds": float(was.get("timeout_seconds", 0.0)) + took, "last": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            if was.get("resets"):
+                entry["resets"] = list(was["resets"])
+            cache[ident] = entry
             jsonl.write_atomic(cache_file, json.dumps(cache, indent=1, ensure_ascii=False))
-        if verdict != "OK":
-            run.fence(ident, kind, "gate", verdict=verdict, key=key, evidence=f"{verdict}: " + "; ".join(details[:3])[:500])
-            out[ident] = {"verdict": verdict, "details": details}
-            index_sync.set_inactive(set(run.fenced), run.opts.run_id)
+            say(ident, unjudged, f"`{ident}`: not judged at this launch — its admission gate exceeded its deadline "
+                                 f"({'; '.join(v.details[:1])[:200]}); timeout {entry['timeouts']} of {ADMISSION_TIMEOUT_BOUND} under its "
+                                 f"current key, {entry['timeout_seconds']:.0f} s in all; it has no admission evidence and is not fenced")
+            return
+        if v.verdict in (gate.INFRA, gate.GATE_TIMEOUT, "BUDGET_EXHAUSTED"):
+            raise AdmissionUnavailable(f"`{ident}`: the gate did not judge it ({v.verdict}: {'; '.join(v.details[:2])})")
+        verdict, details = v.verdict, v.details[:6]
+        for line in gate.real_set_notes(ident, v.extras.get(gate.REAL_SET, [])):
+            say(ident, notes, line)
+        cache[ident] = verdict_entry(hit, key, verdict, details)
+        jsonl.write_atomic(cache_file, json.dumps(cache, indent=1, ensure_ascii=False))
+        decided(kind, ident, key, verdict, details)
+
+    shared = [x for x in [_repo_key(cache_file)] if x]
+    running: dict = {}
+
+    def start(job: dict) -> None:
+        """The task directory of a gate about to run: the gates running beside it tolerate it, it
+        tolerates theirs, its own (whose tolerance list grows as gates start beside it) and the
+        admission file, then its registry is written."""
+        job["work"].mkdir(parents=True, exist_ok=True)
+        own = _repo_key(job["work"], directory=True)
+        for other in running.values():
+            code_phase.tolerate(other["work"], [own] if own else [])
+        dirs = [d for d in (_repo_key(w, directory=True) for w in [job["work"]] + [o["work"] for o in running.values()]) if d]
+        code_phase.tolerate(job["work"], dirs + shared, fresh=True)
+        (job["work"] / "registry.json").write_text(json.dumps(job["registry"]), encoding="utf-8")
+
+    pending, done, failure = list(order), set(), None
+    try:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            while True:
+                while failure is None and len(running) < workers:
+                    item = next((x for x in pending if reach[x[1]] <= done), None)
+                    if item is None:
+                        break
+                    pending.remove(item)
+                    job = prepare(*item)
+                    if job is None:
+                        done.add(item[1])
+                        continue
+                    start(job)
+                    if workers == 1:                          # one at a time: the gate runs in this thread
+                        try:
+                            apply(job, gate_of(job))
+                        except AdmissionUnavailable as e:
+                            failure = e
+                        done.add(job["ident"])
+                        continue
+                    running[ex.submit(gate_of, job)] = job
+                if not running:
+                    break
+                finished, _ = wait(running, return_when=FIRST_COMPLETED)
+                for fut in [f for f in running if f in finished]:
+                    job = running.pop(fut)
+                    try:
+                        apply(job, fut.result())
+                    except AdmissionUnavailable as e:
+                        failure = failure or e
+                    done.add(job["ident"])
+    finally:
+        for _k, ident, _r in order:
+            for target, line in said[ident]:
+                target.append(line)
+    if failure is not None:
+        raise failure
     fence_closure(run)
     index_sync.set_inactive(set(run.fenced), run.opts.run_id)
-    return out
+    return {i: out[i] for _k, i, _r in order if i in out}

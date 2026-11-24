@@ -164,5 +164,26 @@ class ConcurrentAtomicWrite(unittest.TestCase):
                 self.assertTrue((tree.root / (B_RULE + TMP)).exists())
 
 
+
+class TaskDirectories(unittest.TestCase):
+    """A task directory listed with a trailing `/` (the admission gates running beside a task, which
+    write their own task files while it runs): every file under it is tolerated, no file beside it."""
+
+    def test_files_under_a_listed_directory_are_tolerated(self):
+        with tempfile.TemporaryDirectory() as t:
+            tree = Tree(t)
+            (tree.work / "concurrent.json").write_text(json.dumps(["results/r/admission/B/", "results/r/admission.json"]))
+            with tree.layout():
+                baseline = gate.repo_digest()
+                for rel in ("results/r/admission/B/toolchain.jsonl", "results/r/admission/B/.concurrent.json.tmp-1-2",
+                            "results/r/admission.json"):
+                    tree.put(rel)
+                self.assertEqual(gate.scope_stray(baseline, {A_RULE, A_WIT}, tree.work), [])
+                for rel in ("results/r/admission/B2/toolchain.jsonl", "results/r/admission/C/toolchain.jsonl", OTHER):
+                    tree.put(rel, "changed")
+                self.assertEqual(gate.scope_stray(baseline, {A_RULE, A_WIT}, tree.work),
+                                 sorted(["results/r/admission/B2/toolchain.jsonl", "results/r/admission/C/toolchain.jsonl", OTHER]))
+
+
 if __name__ == "__main__":
     unittest.main()

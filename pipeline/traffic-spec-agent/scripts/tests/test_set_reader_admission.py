@@ -24,7 +24,9 @@ from types import SimpleNamespace as NS
 
 from harness import loop
 from harness.checks import gate
+from harness.model import nodeid
 from harness.model.blueprint import Node
+from harness.model.reading import Reading
 from harness.phases import integrate
 from harness.store import paths
 from harness.store.ledger import ConceptLedger, Entry, NodeLedger
@@ -148,7 +150,7 @@ class RealSetRows(unittest.TestCase):
                 ["branch_2", "violated", "unknown",
                  "branch_2: expected violated, got unknown [absent_atom:kin.speed, composition_unknown:#lawful:every]"],
                 ["branch_3", "violated", "unknown", "branch_3: #lawful:every: the scope holds no rule of the library"]]
-        out = gate.real_set_findings(n, scen, rows, stopped=False, library="library abc")
+        out = gate.real_set_findings(n, scen, rows, library="library abc")
         self.assertEqual([(f["witness"], f["cause"]) for f in out],
                          [("forbid", "set_member"), ("permit", "decided_other"), ("branch_1", "unobserved"), ("branch_2", "mixed"),
                           ("branch_3", "no_member"), ("idle", "not_run")])
@@ -156,7 +158,9 @@ class RealSetRows(unittest.TestCase):
         self.assertTrue(all(f["library"] == "library abc" for f in out))
         self.assertEqual(out[2]["reasons"], ["absent_atom:kin.speed", "fact_missing:fact.x"])
         self.assertEqual(out[0]["sets"], ["#lawful:every"])
-        self.assertEqual(gate.real_set_findings(n, scen, rows, stopped=True, library="library abc"), out[:5])   # a stopped phase reports no missing row
+        cut = gate.real_set_findings(n, scen, rows, cut="stopped at the gate's deadline", library="library abc")
+        self.assertEqual(cut[:5], out[:5])                                     # a stopped phase reports its missing rows, with why
+        self.assertEqual((cut[5]["witness"], cut[5]["cause"], cut[5]["reasons"]), ("idle", "not_run", ["stopped at the gate's deadline"]))
         notes = gate.real_set_notes("TST_50", out)
         self.assertEqual(len(notes), 6)
         self.assertTrue(notes[0].startswith("`TST_50` (rule-set reader, reported only): witness `forbid` expects violated with its own "
@@ -174,6 +178,48 @@ class RealSetRows(unittest.TestCase):
             self.assertEqual(v, gate.library_version(lib))
             (lib / "TrafficSpec" / "Rules" / "B" / "R.lean").write_text("b")
             self.assertNotEqual(v, gate.library_version(lib))
+
+
+class ReaderTimeouts(unittest.TestCase):
+    """A reader's admission timeouts are counted under its own context (`integrate.timeout_key`):
+    the library its operator ranges over may change between them, as it does at every integration,
+    and two timeouts still pause its recheck."""
+
+    def test_two_timeouts_while_the_library_changes_pause_the_recheck(self):
+        from scripts.tests.test_admission_evidence import recheck
+        with Fixture(library_change_world()) as f:
+            self.assertEqual(f.drive(launches=1, max_iterations=4), ["complete"])
+            f.w.admission["TST_50"] = "GATE_TIMEOUT"
+            gated = f.w.admitted["TST_50"]
+            member = paths.LIBRARY / nodeid.rule_path("TST_51")
+            run, _led = loaded(f)
+            sem = loop.semantic_inputs(run.opts)
+            base, reading = {"core": sem["core"], "ontology": sem["ontology"]}, Reading(run.reading_file)
+            keys = []
+            for k in (1, 2, 3):
+                member.write_text(f"the member as it is at the {k}th integration\n")      # the library the reader ranges over changes
+                run, _led = loaded(f)
+                keys.append((integrate.admission_key(run, "node", "TST_50", reading, base),
+                             integrate.timeout_key(run, "node", "TST_50", reading, base)))
+                out = recheck(f)
+            self.assertEqual(len({a for a, _t in keys}), 3)                      # a new admission key each time
+            self.assertEqual(len({t for _a, t in keys}), 1)                      # one timeout key
+            self.assertEqual(f.w.admitted["TST_50"] - gated, 2)                  # gated twice, then paused
+            e = admission()["TST_50"]
+            self.assertEqual((e["key"], e["timeouts"], "verdict" in e), (keys[0][1], 2, False))
+            self.assertTrue(any("`TST_50`: not rechecked" in x and "operational pause" in x for x in out["unjudged"]), out["unjudged"])
+            self.assertEqual(sorted(loop.admission_paused_records(out["run"], [("node", "TST_50")])), ["TST_50"])
+            self.assertNotIn("TST_50", out["run"].fenced)
+
+    def test_the_timeout_key_of_a_record_reaching_no_operator_is_its_admission_key(self):
+        with Fixture(library_change_world()) as f:
+            f.drive(launches=1, max_iterations=4)
+            run, _led = loaded(f)
+            sem = loop.semantic_inputs(run.opts)
+            base, reading = {"core": sem["core"], "ontology": sem["ontology"]}, Reading(run.reading_file)
+            self.assertEqual(integrate.timeout_key(run, "node", "TST_51", reading, base), integrate.admission_key(run, "node", "TST_51", reading, base))
+            for i in ("TST_50", "TST_53"):                                       # the reader, and what composes it
+                self.assertNotEqual(integrate.timeout_key(run, "node", i, reading, base), integrate.admission_key(run, "node", i, reading, base))
 
 
 def operator_wait_world() -> World:

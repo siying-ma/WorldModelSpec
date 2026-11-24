@@ -462,7 +462,7 @@ def admission_only(run: Run, ledger: Ledger, av: Availability, kind: str, ident:
 
 def admission_paused_records(run: Run, records: list[tuple[str, str]]) -> dict[str, dict]:
     """The records whose admission recheck is paused: a timeout entry under the record's current
-    admission key at `ADMISSION_TIMEOUT_BOUND`. Returns {id: entry}."""
+    timeout key (`integrate.timeout_key`) at `ADMISSION_TIMEOUT_BOUND`. Returns {id: entry}."""
     sem = semantic_inputs(run.opts)
     base, reading, gd = {"core": sem["core"], "ontology": sem["ontology"]}, Reading(run.reading_file), integrate_phase.gate_digest()
     cache, out = integrate_phase.read_admission(run), {}
@@ -471,7 +471,7 @@ def admission_paused_records(run: Run, records: list[tuple[str, str]]) -> dict[s
         if integrate_phase.entry_kind(hit) != "timeout" or hit["timeouts"] < integrate_phase.ADMISSION_TIMEOUT_BOUND:
             continue
         try:
-            key = integrate_phase.admission_key(run, kind, i, reading, base, gate_value=gd)
+            key = integrate_phase.timeout_key(run, kind, i, reading, base, gate_value=gd)
         except (ValueError, KeyError, OSError):
             continue
         if hit.get("key") == key:
