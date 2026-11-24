@@ -24,14 +24,18 @@ OpenAI client does not retry: the session's relaunch is the one retry.
 `run` launches a Claude session, or one tool-less call of the second vendor (a reader, a judge).
 `run_tools` drives a reviewer's session with the second vendor, whose only tools are the harness's
 checks and its submission: one budget reservation per request, one deadline per session.
+`call_once` sends one tool-less call of the second vendor exactly once, with no relaunch, its answer
+kept on disk before its cost is counted; `recover_call` settles such a call that a stopped process left.
 """
 from __future__ import annotations
+import hashlib
 import json
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 from . import runner
-from ..store import budget, owner, paths
+from ..store import budget, jsonl, owner, paths
 from ..store.state import Options
 
 
@@ -294,7 +298,7 @@ def run(prompt: str, cwd: Path, out_dir: Path, opts: Options, *, max_turns: int,
             digest = openai_runner.call_digest(text, model=chosen, effort=effort, max_output_tokens=cap)
             if digest in rejected:
                 raise BadRequest(f"{label}: the API rejected this very request before; it is not sent again until it changes")
-            token = ledger.reserve(name, len(text), cap or 0, row_label)    # raises BudgetPaused when the call does not fit
+            token = ledger.reserve(name, len(text.encode("utf-8")), cap or 0, row_label)   # the bound; BudgetPaused when it does not fit
             ledger.start(token, budget.usage_row(row_label, "openai", name, effort, {}, 0.0))   # RunStopped: a stop since the reservation
             _started(out_dir, label, suffix, launched)
             try:
@@ -364,17 +368,234 @@ def run(prompt: str, cwd: Path, out_dir: Path, opts: Options, *, max_turns: int,
 
 def _account(ledger, token: str, row_label: str, name: str, effort, code: int, timed_out: bool, response: Optional[dict],
              openai_runner) -> None:
-    """Settle one request of the second vendor by what is known of it: a response with usage at its
-    cost; a request refused before execution (`BAD_REQUEST`, 1, and not timed out) at zero; a lost
-    answer (`LOST`, a timeout) or a response without usage as unknown, kept at its reservation."""
+    """Settle one request of the second vendor by what is known of it: a response whose usage can be
+    priced at its cost; a request refused before execution (`BAD_REQUEST`, 1, not timed out, no
+    usage) at zero; a lost answer (`LOST`, a timeout), a response without usage, or one whose counts
+    cannot be priced (`Budget.cost` None) as unknown, kept at its reservation."""
     usage = (response or {}).get("usage") or {}
-    row = budget.usage_row(row_label, "openai", name, effort, usage, ledger.cost(name, usage) if usage else 0.0)
-    if usage:
+    cost = ledger.cost(name, usage) if usage else None
+    row = budget.usage_row(row_label, "openai", name, effort, usage, cost)
+    if cost is not None:
         ledger.settle(token, row)
-    elif code in (openai_runner.BAD_REQUEST, 1) and not timed_out:
-        ledger.settle(token, row)
+    elif not usage and code in (openai_runner.BAD_REQUEST, 1) and not timed_out:
+        ledger.settle(token, {**row, "cost_usd": 0.0})
     else:
-        ledger.unknown(token, {**row, "cost_usd": None})
+        ledger.unknown(token, row)
+
+
+#: What became of a call sent once (`call_once`, `recover_call`).
+CALL_STATES = ("answered", "not_executed", "unknown", "wrong_model")
+#: A once-sent call's files in its directory: its intent, written before the transport starts, and
+#: its answer, written before its cost is counted.
+CALL_FILE, RESPONSE_FILE = "call.json", "response.json"
+
+
+class CallRefused(RuntimeError):
+    """A call that `call_once` does not send: nothing was reserved or sent."""
+
+
+@dataclass(frozen=True)
+class CallOutcome:
+    """What became of one call sent once.
+
+    `state`: `answered` (an answer from an allowed model; `invalid` says why it may not be used when
+    its status is not `completed` or it was cut off; it is billed either way), `not_executed` (refused
+    before it was executed; `rejected` when the API rejected the request as such, never to be sent
+    again unchanged), `unknown` (it may have run and no answer is kept: its cost stays at the
+    reservation until the operator reconciles it) or `wrong_model` (answered by a model the caller's
+    allow-list does not name, or by none it reports: the answer is kept, never used, its cost stays at
+    the reservation, and a `wrong_model` stop of the run is written). `cost_usd` is None while the cost
+    is not known. `response_path` and `response_sha` (the digest of the kept file's bytes) name the
+    kept answer; `usage_request` is the request's id in the run's usage file."""
+    state: str
+    text: Optional[str]
+    served_model: Optional[str]
+    usage: Optional[dict]
+    cost_usd: Optional[float]
+    response_path: Optional[Path]
+    response_sha: Optional[str]
+    usage_request: Optional[str]
+    invalid: Optional[str] = None
+    rejected: bool = False
+    detail: str = ""
+
+
+def _sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def _rel(p: Path, opts: Options) -> str:
+    """A path as a stop row names it: under the run's directory when it lies there."""
+    try:
+        return Path(p).resolve().relative_to(paths.run_dir(opts.run_id).resolve()).as_posix()
+    except ValueError:
+        return str(Path(p).resolve())
+
+
+def _invalid(status, incomplete) -> Optional[str]:
+    """Why an answer may not be used though it was billed: a status other than `completed`, or an
+    answer cut off."""
+    if status != "completed":
+        return f"the response status is {status!r}, not 'completed'"
+    if incomplete:
+        return f"the answer was cut off: {incomplete}"
+    return None
+
+
+def _over(cost: float, reserved: float, token: str) -> Optional[dict]:
+    """The `bound_violated` stop of a cost above its reservation, or None."""
+    if cost <= reserved + 1e-12:
+        return None
+    return budget.stop_row("bound_violated", f"request {token}: cost ${cost:.6f} is above its reservation ${reserved:.6f}",
+                           request=token)
+
+
+def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort: Optional[str], max_output_tokens: int,
+              label: str, served_models, timeout: Optional[float] = None, stop_fields: Optional[dict] = None) -> CallOutcome:
+    """Send one tool-less call of the second vendor exactly once and record what became of it, in
+    order: reserve its bound (`Budget.reserve_bound`; `BudgetPaused` and `RunStopped` propagate, with
+    nothing sent); write its intent (`call.json`: the usage request, the request's digest, the model,
+    the allow-list) in `call_dir`; read the send gate again (`Budget.start`); call `run_openai` once,
+    with no retry and no resend; write the answer (`response.json`: the text and its digest, the usage,
+    the model the response reports, its status) flushed to disk; then settle its cost. `served_models`
+    is the exact allow-list of the reported model names (no pattern, no date suffix inferred); a
+    reported name missing or not in it gives `wrong_model`. A directory that already holds a call's
+    intent is refused (`CallRefused`): it is recovered (`recover_call`), never sent again; a call not
+    executed is sent again only from a new directory, the caller's choice. `stop_fields` are added to
+    any stop row the call writes (the law, the operation)."""
+    from . import openai_runner
+    allowed = frozenset(served_models or ())
+    if not allowed or not all(isinstance(m, str) and m for m in allowed):
+        raise CallRefused(f"{label}: no exact allow-list of served model names was given")
+    if vendor_of(model) != "openai":
+        raise CallRefused(f"{label}: a call sent once runs on the second vendor's API, not {model}")
+    if not isinstance(prompt, str) or not prompt:
+        raise CallRefused(f"{label}: the prompt is empty")
+    if not isinstance(max_output_tokens, int) or isinstance(max_output_tokens, bool) or max_output_tokens <= 0:
+        raise CallRefused(f"{label}: the output-token limit must be a positive integer, not {max_output_tokens!r}")
+    call_dir = Path(call_dir)
+    if (call_dir / CALL_FILE).exists() or (call_dir / RESPONSE_FILE).exists():
+        raise CallRefused(f"{label}: {call_dir} already holds a call: it is recovered, never sent again")
+    _stopping(label)
+    name = model.split(":", 1)[1] if model.startswith("openai:") else model
+    digest = openai_runner.call_digest(prompt, model=model, effort=effort, max_output_tokens=max_output_tokens)
+    nbytes = len(prompt.encode("utf-8"))
+    ledger = budget.for_run(opts, paths.run_dir(opts.run_id))
+    token = ledger.reserve_bound(name, nbytes, max_output_tokens, label)
+    reserved = ledger.reserved[token][1]
+    jsonl.write_atomic(call_dir / CALL_FILE, json.dumps(
+        {"request": token, "label": label, "model": name, "effort": effort, "max_output_tokens": max_output_tokens,
+         "request_bytes": nbytes, "request_digest": digest, "reserved_usd": reserved, "served_models": sorted(allowed),
+         "stop_fields": stop_fields or {}, "at": time.strftime("%Y-%m-%dT%H:%M:%S")}, ensure_ascii=False, indent=1))
+    row0 = budget.usage_row(label, "openai", name, effort, {}, 0.0)
+    ledger.start(token, row0)                              # RunStopped: settled at zero, never started
+    try:
+        code, result, timed_out = openai_runner.run_openai(
+            prompt, model=model, stream_path=call_dir / "stream.jsonl", effort=effort,
+            timeout_seconds=timeout if timeout is not None else opts.session_timeout, max_output_tokens=max_output_tokens)
+    except budget.BudgetPaused:                            # the quota answered: nothing was executed
+        ledger.settle(token, row0); raise
+    except BaseException:                                  # the call may have run: its cost is not known
+        ledger.unknown(token, {**row0, "cost_usd": None}); raise
+    if result is None:
+        why = openai_runner.last_error(call_dir / "stream.jsonl") or ("timed out with no answer" if timed_out else "no answer")
+        if code in (openai_runner.BAD_REQUEST, 1) and not timed_out:
+            ledger.settle(token, row0)
+            return CallOutcome("not_executed", None, None, None, 0.0, None, None, token,
+                               rejected=code == openai_runner.BAD_REQUEST, detail=why)
+        ledger.unknown(token, {**row0, "cost_usd": None})
+        return CallOutcome("unknown", None, None, None, None, None, None, token, detail=why)
+    text = result.get("result") if isinstance(result.get("result"), str) else ""
+    record = {"request": token, "request_digest": digest, "text": text, "text_sha256": _sha(text.encode("utf-8")),
+              "usage": result.get("usage"), "served_model": result.get("model"), "status": result.get("status"),
+              "incomplete_details": result.get("incomplete_details"), "response_id": result.get("response_id"),
+              "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    jsonl.write_atomic(call_dir / RESPONSE_FILE, json.dumps(record, ensure_ascii=False, indent=1, default=str))
+    return _settle_answer(ledger, call_dir, opts, json.loads((call_dir / CALL_FILE).read_text(encoding="utf-8")), record,
+                          (call_dir / RESPONSE_FILE).read_bytes(), live=True)
+
+
+def _settle_answer(ledger, call_dir: Path, opts: Options, call: dict, record: dict, raw: bytes, live: bool) -> CallOutcome:
+    """Settle a kept answer's request, unless it is settled already, and say what became of the call:
+    `wrong_model` (the stop written with the request's unknown state, unless one names it already),
+    or `answered` at its cost, or at the reservation (unknown) when its usage cannot be priced; a cost
+    above the reservation writes a `bound_violated` stop with the settlement."""
+    token, name, label = call["request"], call["model"], call["label"]
+    served, usage = record.get("served_model"), record.get("usage")
+    path, sha = call_dir / RESPONSE_FILE, _sha(raw)
+    row = {**budget.usage_row(label, "openai", name, call.get("effort"), usage if isinstance(usage, dict) else {}, None),
+           "served_model": served, "reserved_usd": call.get("reserved_usd"), **({} if live else {"recovered": True})}
+    rows = jsonl.read_strict(ledger.file)
+    _spent, unresolved, settled, _v = budget.fold(rows)
+    cost_known = next((r.get("cost_usd") for r in rows if r.get("request") == token and r.get("state") == "settled"), None)
+    common = dict(text=record.get("text"), served_model=served, usage=usage, response_path=path, response_sha=sha, usage_request=token)
+    if not isinstance(served, str) or served not in set(call.get("served_models") or ()):
+        why = (f"request {token}: the response reports no model" if not isinstance(served, str) or not served else
+               f"request {token}: answered by `{served}`, which the allow-list {sorted(call.get('served_models') or ())} does not name")
+        if token not in settled:
+            stops = budget.gate_rows(rows)[0]
+            named = any(x.get("request") == token and x.get("reason") == "wrong_model" for x in stops.values())
+            stop = None if named else budget.stop_row("wrong_model", why, request=token, call=_rel(call_dir, opts),
+                                                      response=_rel(path, opts), response_sha=sha, served_model=served,
+                                                      label=label, **(call.get("stop_fields") or {}))
+            ledger.unknown(token, row, stop=stop)
+        return CallOutcome("wrong_model", cost_usd=cost_known, detail=why, **common)
+    invalid = _invalid(record.get("status"), record.get("incomplete_details"))
+    if token in settled:
+        return CallOutcome("answered", cost_usd=cost_known, invalid=invalid, **common)
+    cost = ledger.cost(name, usage)
+    if cost is None:
+        ledger.unknown(token, row)
+        return CallOutcome("answered", cost_usd=None, invalid=invalid, detail="its usage cannot be priced: counted at its reservation",
+                           **common)
+    reserved = float(call.get("reserved_usd") or unresolved.get(token) or 0.0)
+    stop = _over(cost, reserved, token)
+    ledger.settle(token, {**row, "cost_usd": cost}, stop=stop)
+    return CallOutcome("answered", cost_usd=cost, invalid=invalid, detail=stop["why"] if stop else "", **common)
+
+
+def recover_call(call_dir: Path, opts: Options) -> Optional[CallOutcome]:
+    """What became of a call `call_once` made in `call_dir`, settling what a stopped process left:
+    None when the directory holds no call's intent. A request pending or unknown whose answer was
+    kept (`response.json`) is settled from the kept usage, as the live call would have been, and
+    returned (`answered`, or `wrong_model`); one without a kept answer is held at its reservation for
+    the operator's reconciliation (`unknown`). A request already settled is returned as it was
+    settled: with its answer, or `not_executed` without one, or `unknown` with the reconciled cost
+    when the operator reconciled it executed (`Budget.settle` with `reconciled`). A kept answer whose file is damaged, or whose digest is
+    not its text's, is never adopted: `unknown`. Nothing is ever sent."""
+    call_dir = Path(call_dir)
+    if not (call_dir / CALL_FILE).exists():
+        return None
+    call = json.loads((call_dir / CALL_FILE).read_text(encoding="utf-8"))
+    token = call["request"]
+    ledger = budget.for_run(opts, paths.run_dir(opts.run_id))
+    rows = jsonl.read_strict(ledger.file)
+    _spent, unresolved, settled, _v = budget.fold(rows)
+    if token not in settled and token not in unresolved:
+        raise ValueError(f"{call_dir}: request {token} is not in the run's usage file")
+    resp = call_dir / RESPONSE_FILE
+    if resp.exists():
+        raw = resp.read_bytes()
+        try:
+            record = json.loads(raw)
+            good = isinstance(record, dict) and record.get("request") == token and isinstance(record.get("text"), str) \
+                and record.get("text_sha256") == _sha(record["text"].encode("utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            good = False
+        if good:
+            return _settle_answer(ledger, call_dir, opts, call, record, raw, live=False)
+        return CallOutcome("unknown", None, None, None, None, resp, _sha(raw), token,
+                           detail=f"the kept answer {resp} is damaged or not this request's: never adopted")
+    if token in unresolved:
+        return CallOutcome("unknown", None, None, None, None, None, None, token,
+                           detail="no answer was kept: held at its reservation for the operator's reconciliation")
+    row = next(r for r in rows if r.get("request") == token and r.get("state") == "settled")
+    rec = row.get("reconciled")
+    if isinstance(rec, dict) and rec.get("executed"):
+        return CallOutcome("unknown", None, None, None, row.get("cost_usd"), None, None, token,
+                           detail="reconciled as executed; no answer was kept")
+    return CallOutcome("not_executed", None, None, None, row.get("cost_usd"), None, None, token,
+                       detail=str(row.get("not_started") or "refused before it was executed"))
 
 
 def last_launch(out_dir: Path, label: str = "session") -> Optional[dict]:
@@ -453,7 +674,8 @@ def run_tools(prompt: str, out_dir: Path, opts: Options, tools, *, label: str, e
                                                   max_output_tokens=cap)
             if digest in rejected:
                 raise BadRequest(f"{label}: the API rejected this very request before; it is not sent again until it changes")
-            token = ledger.reserve(name, len(json.dumps(items, ensure_ascii=False)), cap or 0, row_label)   # raises BudgetPaused
+            sent = json.dumps({"input": items, "tools": tools.specs}, ensure_ascii=False).encode("utf-8")
+            token = ledger.reserve(name, len(sent), cap or 0, row_label)   # the bound; raises BudgetPaused
             ledger.start(token, budget.usage_row(row_label, "openai", name, effort, {}, 0.0))
             try:
                 code, resp, timed_out = openai_runner.request(items, model=chosen, tools=tools.specs, tool_choice=choice,

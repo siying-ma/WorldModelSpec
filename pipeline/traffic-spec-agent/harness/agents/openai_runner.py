@@ -19,8 +19,10 @@ request:
 - `LOST`: it may have been executed and its answer was lost (a timeout after sending, a dropped
   connection, 408, a 5xx, an unreadable response): the caller keeps its reservation as spent.
 The client never retries: the session's relaunch is the one retry. The cost is computed by the
-caller from the operator's price table. `call_digest` and `request_digest` identify the effective
-request sent, so a rejected one is recognized if it is about to be sent again.
+caller from the operator's price table. The model a response reports is passed on as it came, None
+when it reports none: it is never filled in with the name requested. `call_digest` and
+`request_digest` identify the effective request sent, so a rejected one is recognized if it is about
+to be sent again.
 """
 from __future__ import annotations
 
@@ -147,8 +149,8 @@ def run_openai(prompt: str, *, model: str, stream_path: Path, effort: Optional[s
     usage = resp.usage.model_dump() if getattr(resp, "usage", None) is not None else {}
     result = {"type": "result", "subtype": "success", "is_error": False, "result": text, "num_turns": 1,
               "duration_ms": int((time.time() - t0) * 1000), "total_cost_usd": None, "usage": usage,
-              "vendor": "openai", "model": getattr(resp, "model", name), "response_id": getattr(resp, "id", None),
-              "status": getattr(resp, "status", None)}
+              "vendor": "openai", "model": getattr(resp, "model", None), "response_id": getattr(resp, "id", None),
+              "status": getattr(resp, "status", None), "incomplete_details": _plain(getattr(resp, "incomplete_details", None))}
     with open(stream_path, "w", encoding="utf-8") as out:
         out.write(json.dumps({"type": "request", "model": name, "effort": effort, "prompt_chars": len(prompt)}) + "\n")
         try:
@@ -201,4 +203,9 @@ def request(items: list, *, model: str, tools: list[dict], tool_choice, effort: 
     output = [o.model_dump(exclude_none=True) for o in (resp.output or [])]     # sent back as they came, no null fields
     usage = resp.usage.model_dump() if getattr(resp, "usage", None) is not None else {}
     return 0, {"id": getattr(resp, "id", None), "status": getattr(resp, "status", None), "output": output, "usage": usage,
-               "model": getattr(resp, "model", name)}, False
+               "model": getattr(resp, "model", None)}, False
+
+
+def _plain(x):
+    """A response field as plain data (a model object dumped), for the result record."""
+    return x.model_dump() if hasattr(x, "model_dump") else x
