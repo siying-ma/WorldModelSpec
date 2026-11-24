@@ -288,6 +288,55 @@ class StaticReads(unittest.TestCase):
         cases[0]["when"] = NOT(leaf("rule_applies", MAP))
         self.assertEqual(defects(RECORD, NOT(leaf("rule_applies", MAP)), cases=cases), [])
 
+    def test_an_unless_takes_its_sign_from_the_span_it_scopes(self):
+        """An unless conjoins `.not (.ruleApplies …)` into the formula of the span it scopes: where it
+        scopes a condition the read can only remove a violation; where it scopes an exception, which
+        the rule carries negated, it can only bring one, so `¬(E ∧ ¬R)` is the contract's writing and
+        `¬E ∧ ¬R` is not."""
+        e = {"atom": "st_intersection", "args": [{"var": "subject"}], "params": []}
+        r = leaf("rule_applies", MAP)
+        cond = with_comp(**{"as": "unless", "scopes": "t1"})
+        self.assertEqual(defects(cond, {"and": [e, NOT(r)]}), [])
+        got = defects(cond, NOT({"and": [e, NOT(r)]}))
+        self.assertTrue(any("as unless: rule_applies `TEST_WALKER_9` map {'subject': 'p', 'v': 'subject'}, where its holding "
+                            "can only remove a violation" in x for x in got), got)
+        for kind in ("lifts_duty", "meets_duty"):
+            rec = with_comp(**{"as": "unless", "scopes": "x1"})
+            rec["segmentation"] = rec["segmentation"] + [{"id": "x1", "role": "exception", "text": "where it is controlled"}]
+            rec["exception_kinds"] = [{"span": "x1", "kind": kind}]
+            suspended = {"and": [e, NOT(r)]}
+            if kind == "lifts_duty":
+                self.assertEqual(defects(rec, NOT(suspended)), [], kind)
+                got = defects(rec, {"and": [NOT(e), NOT(r)]})
+            else:
+                self.assertEqual(defects(rec, obligation={"or": ["ff", suspended]}), [], kind)
+                got = defects(rec, obligation={"or": ["ff", {"and": [e, r]}]})
+            self.assertTrue(any("as unless: rule_applies `TEST_WALKER_9` map {'subject': 'p', 'v': 'subject'}, where its holding "
+                                "can only bring a violation" in x for x in got), (kind, got))
+            self.assertTrue(any(x.startswith("no formula of the rule reads `TEST_WALKER_9` as unless") for x in got), (kind, got))
+
+    def test_an_unless_on_an_exception_of_no_stated_kind_keeps_the_negated_sign(self):
+        rec = with_comp(**{"as": "unless", "scopes": "x1"})
+        rec["segmentation"] = rec["segmentation"] + [{"id": "x1", "role": "exception", "text": "where it is controlled"}]
+        e = {"atom": "st_intersection", "args": [{"var": "subject"}], "params": []}
+        self.assertEqual(defects(rec, {"and": [NOT(e), NOT(leaf("rule_applies", MAP))]}), [])
+
+    def test_a_case_on_a_scoped_exception_reads_the_suspension_in_its_when(self):
+        """A `permits` case on a `meets_duty` exception the unless scopes carries the exception's
+        content positively in its `when`, so the read there can only remove a violation, while the
+        obligation carries the exception beside the duty, where the read can only bring one."""
+        rec = with_comp(**{"as": "unless", "scopes": "x1"})
+        rec["segmentation"] = rec["segmentation"] + [{"id": "x1", "role": "exception", "text": "where it is controlled"}]
+        rec["exception_kinds"] = [{"span": "x1", "kind": "meets_duty"}]
+        rec["cases"] = [{"span": "x1", "name": "c", "kind": "permits", "situation": "it is controlled"}]
+        e = {"atom": "st_intersection", "args": [{"var": "subject"}], "params": []}
+        suspended = {"and": [e, NOT(leaf("rule_applies", MAP))]}
+        cases = [{"name": "c", "when": suspended, "shown": "tt"}]
+        self.assertEqual(defects(rec, obligation={"or": ["ff", suspended]}, cases=cases), [])
+        got = defects(rec, obligation={"or": ["ff", suspended]}, cases=[{"name": "c", "when": NOT(suspended), "shown": "tt"}])
+        self.assertTrue(any(x.startswith("case `c` when reads") for x in got), got)
+        self.assertTrue(any(x.startswith("case `c`: its `when` does not read") for x in got), got)
+
     def test_a_record_without_execution_compositions_has_nothing_to_check(self):
         rec = copy.deepcopy(RECORD)
         rec["compositions"] = [{"span": "r1", "as": "definition", "source": "X", "quote": "y"}]
