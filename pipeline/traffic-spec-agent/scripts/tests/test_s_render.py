@@ -10,7 +10,8 @@ The fixture (`fixtures/s/smoke34`): eight node records of five laws of run smoke
 exported rule values as the run's gate logs printed them, the reading entries they name, the run's
 corpus, resolution rows and precedence for those laws, smoke34's ontology and the Core files the atoms
 block reads (compressed), S's template (the approved single-call prompt) and output schema, the pilot's
-renders of four laws (compressed) with their digests, and the export program's real output for a rule
+renders of four laws (compressed) with their digests, each carried to that template and schema (its blocks
+kept, reassembled under the template with the schema's block), and the export program's real output for a rule
 reading `#requiredBy:halt` and its three members (run on smoke34's built library). Every law id and node
 id in it is synthetic (`LAW-<n>…`, node `LAW_<n>…`): each real id was replaced once, by an order-keeping
 map, in every fixture file and in the pilot's renders, whose digests were then recomputed; a law's text,
@@ -215,7 +216,7 @@ def pilot_forward(prompt, old) -> str:
 
 class Parity(Base):
     """The production render of the fixture laws keeps the pilot's reviewed renders (round 19 of the smoke34
-    pilot) and adds only what the precision revision adds: with those additions taken out, and each node not
+    pilot, carried to the fixture's template and schema) and adds only what the precision revision adds: with those additions taken out, and each node not
     rated replaced by its heading and role line in the pilot's prompt, the two prompts are byte-identical;
     the context is the pilot's (its six keys) once the laws served, the aliases and the parameters are taken
     out and the index is read off the pilot's prompt; only `closure` is new."""
@@ -866,12 +867,15 @@ class Assemble(unittest.TestCase):
             self.assertEqual(cm.exception.code, "render_defect")
 
     def test_template_fixture_is_the_approved_prompt(self):
-        """The fixture template's placeholders are exactly S's, each once."""
+        """The fixture template and schema are the approved prompt and schema; the template's placeholders are
+        exactly S's, each once."""
         t = (FIX / "s_review.md").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"\{([a-z_]+)\}", t), ["law", "definitions", "conventions", "atoms", "rules", "readings",
                                                            "output_schema"])
+        self.assertEqual(hashlib.sha256((FIX / "s_review.md").read_bytes()).hexdigest(),
+                         "97039276a7c29a50b5661882171bf9722198e2acc1b9596db5aa8b1b0acac045")
         self.assertEqual(hashlib.sha256((FIX / "s_review.schema.json").read_bytes()).hexdigest(),
-                         "3fc8c28cfeb77581b51d0360edd8f5f953e9e544abef9b7559f55ffd2611831c")
+                         "bd6429a0fea3fc9330709fa88e7fcb32237d642ddaf29542d85b980d68c55e13")
 
 
 class Export(unittest.TestCase):
