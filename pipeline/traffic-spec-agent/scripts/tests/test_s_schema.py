@@ -10,6 +10,7 @@ import unittest
 from jsonschema import Draft202012Validator
 
 from harness.phases import s_checks as K
+from harness.phases.s_render import entry_id
 
 #: sha256 of the approved single-call output schema.
 SCHEMA_SHA256 = "3fc8c28cfeb77581b51d0360edd8f5f953e9e544abef9b7559f55ffd2611831c"
@@ -23,7 +24,7 @@ def rating(r="full_match", loc=None, **kw):
     if r == "major_deviation":
         a["distinction_changed"] = "action"
     if r == "minor_deviation":
-        a["approved_abstraction"] = {"section": "§8.1", "quote": "read through the measure"}
+        a["approved_abstraction"] = {"section": entry_id(8, 1), "quote": "read through the measure"}
     if r == "cannot_rate":
         a["cannot_rate_reason"] = "undecidable"
     a.update(kw)
@@ -99,7 +100,7 @@ class SingleCallInstances(unittest.TestCase):
     VALID = {
         "full match": answer(),
         "major, missing": answer([cond(), cond("required_conduct", rating("major_deviation", "missing"), cid="c2")]),
-        "unsupported minor": answer([cond(r=rating("minor_deviation", approved_abstraction={"section": "§8.0",
+        "unsupported minor": answer([cond(r=rating("minor_deviation", approved_abstraction={"section": entry_id(8, 0),
                                                                                             "quote": "an introduction"})),
                                      cond("required_conduct", cid="c2")]),
         "minor with approval": answer([cond(r=rating("minor_deviation")), cond("required_conduct", cid="c2")]),

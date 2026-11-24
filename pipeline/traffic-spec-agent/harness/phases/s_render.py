@@ -114,7 +114,7 @@ def flat(text) -> str:
 # operand of a flattened chain of one connective), `implies[0|1]`, `not`, `always`, `eventually`,
 # `until[0|1]`, `since[0|1]`, `exists_region(<kind> <var>).body` and the other quantifiers,
 # `holds_for.body`, `within.body`, `at_last.when|body`, `until_within.hold|reach`,
-# `duration_within.body`, `rises`, `defined_when.body`. Atoms, comparisons, declared facts, primitives,
+# `duration_within.body`, `rises`, `defined_when.when|body`. Atoms, comparisons, declared facts, primitives,
 # concepts, rule and rule-set references are leaves; a term is written inline.
 
 #: A `derived` leaf whose name has this prefix is a primitive (concepts are expanded before rendering).
@@ -122,6 +122,8 @@ PRIMITIVE_PREFIX = "prim_"
 QUANT_KIND = ("exists_region", "forall_region", "exists_device", "forall_device")
 QUANT_USER = ("exists_user", "forall_user")
 CMP = {"lt": "<", "le": "<=", "gt": ">", "ge": ">=", "eq": "="}
+#: The label of `definedWhen pre body` (Core's `definedWhenR`): both parts are children, so each is shown and indexed.
+DEFINED_WHEN = "DEFINED_WHEN: the body where the condition (when) holds; unknown where the condition fails or is unknown"
 
 
 def _num(q):
@@ -294,7 +296,7 @@ def children(f):
     if set(f) == {"rises"}:
         return [("rises", f["rises"])], "RISES"
     if "defined_when" in f:
-        return [("defined_when.body", f["body"])], f"DEFINED_WHEN {inline(f['defined_when'])}:"
+        return [("defined_when.when", f["defined_when"]), ("defined_when.body", f["body"])], DEFINED_WHEN
     return [], None
 
 
@@ -552,6 +554,11 @@ def _paragraphs(text):
     return [p for p in re.split(r"\n[ \t]*\n", text.strip("\n")) if p.strip()]
 
 
+def entry_id(section: int, k: int) -> str:
+    """The id of the k-th bold-titled entry of an ontology section (0: the paragraphs before the first)."""
+    return f"§{section}.{k}"
+
+
 def convention_entries(onto):
     """[(section, entry id, title, text)] of ontology sections 8 and 9, in order: an entry opens at each
     paragraph that starts with a bold title (id `§<section>.<k>`, k from 1) and holds every paragraph up to
@@ -564,7 +571,7 @@ def convention_entries(onto):
             m = ENTRY_TITLE.match(para)
             if m or cur is None:
                 k += bool(m)
-                cur = [n, f"§{n}.{k}", m.group(1).strip().rstrip(".:") if m else f"opening of section {n}", []]
+                cur = [n, entry_id(n, k), m.group(1).strip().rstrip(".:") if m else f"opening of section {n}", []]
                 out.append(cur)
             cur[3].append(para)
     return [(n, i, title, "\n\n".join(paras)) for n, i, title, paras in out]

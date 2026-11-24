@@ -54,12 +54,13 @@ The quote of an `approved_abstraction` is not checked here: an unsupported one i
 occasion and order ratings of a required conduct, an obligation's combination) is judged so:
 - full_match: nothing;
 - minor_deviation: supported only when its `approved_abstraction.section` is the id of an entry of
-  `approved`, written exactly ("§8.1") or in the bracketed form of the prompt's entry heading
-  ("[§8.1]"), and its quote, normalised and non-empty, is found in that same entry; there is no
+  `approved`, written exactly as that id or as the id in square brackets (the form of the prompt's
+  entry heading), and its quote, normalised and non-empty, is found in that same entry; there is no
   minimum quote length. A supported minor is listed in `minor_under_abstraction`. Any other minor (a
-  section that is not approved, a section that is unknown or written in any other form, such as
-  "8.1", "§ 8.1", " §8.1" or "§8.1 Operationalization", or a quote not in the section's entry, even
-  when it is found in another approved entry) is a finding of kind `unsupported_minor`;
+  section that is not approved, a section that is unknown or written in any other form, such as the
+  id without its section sign, with a space after the sign, with a space before or after it, or
+  followed by the entry's title, or a quote not in the section's entry, even when it is found in
+  another approved entry) is a finding of kind `unsupported_minor`;
 - major_deviation: a finding. For a condition, kind `missing_condition` when its location is
   "missing", else `deviation`; for a combination, `combination`; for an occasion or order rating,
   `occasion` or `order` (its location may be "missing"). A main or combination major that names a
@@ -355,7 +356,7 @@ def answer_problems(answer, ctx):
 # ---------------------------------------------------------------------------------------------
 def approved_entry(aa, ctx):
     """The id of the approved entry that supports this approved_abstraction, or None: its `section` must be
-    the id of an entry of `approved`, exactly or in brackets ("[§8.1]"), and its quote must be found in that
+    the id of an entry of `approved`, exactly or in square brackets, and its quote must be found in that
     same entry."""
     if not isinstance(aa, dict):
         return None
