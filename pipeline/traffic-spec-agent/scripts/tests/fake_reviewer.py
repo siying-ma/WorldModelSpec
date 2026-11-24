@@ -2,8 +2,10 @@
 the mark (`-- <mark>`) the test library writes in each rule file of the law's plan closure, in
 whichever library is in force (the run's or a candidate's), so a rule change is a changed request.
 Its answers are scripted per law, one per call, in order: a judgment (`answer(...)`), an outcome
-state with no answer (`"not_executed"`, `"unknown"`, `"wrong_model"`), an exception to raise, or a
-callable of the request's marks giving one of these. It records every request it renders and every
+state with no answer (`"not_executed"`, `"unknown"`, `"wrong_model"`), an outcome the call marks
+(`{"_outcome": "invalid"}` answered and invalid, `"rejected"` rejected by the API and not executed,
+`"rejected_unknown"` a rejection whose execution is not known), an exception to raise, or a callable of
+the request's marks giving one of these. It records every request it renders and every
 call it receives.
 
 `prop`, `pset` and `cell` are the earlier property reviewer's data shapes, kept for the tests of its
@@ -114,7 +116,12 @@ class Fake:
             raise a
         d = Path(call_dir)
         d.mkdir(parents=True, exist_ok=True)
-        if isinstance(a, dict) and a.get("_outcome"):     # an answered call the API marks invalid or rejected
+        if isinstance(a, dict) and a.get("_outcome") in ("rejected", "rejected_unknown"):
+            # a request the API rejected as such, not executed (settled at zero); or one whose execution is not known
+            return SimpleNamespace(state="not_executed" if a["_outcome"] == "rejected" else "unknown", text=None, served_model=None,
+                                   usage={}, cost_usd=0.0 if a["_outcome"] == "rejected" else None, response_path=None,
+                                   response_sha=None, usage_request=None, rejected=True, detail="400 Bad Request")
+        if isinstance(a, dict) and a.get("_outcome"):     # an answered call the API marks invalid
             text = json.dumps(CLEAR, sort_keys=True)
             (d / "response.json").write_text(text)
             return SimpleNamespace(state="answered", text=text, served_model=self.model, usage={}, cost_usd=0.01,

@@ -313,7 +313,7 @@ class Order(Base):
     def test_a_finding_is_repaired_with_the_labels(self):
         with labelled(first={L[5]: answer(finding())}) as (run, ledger, training, by_id, fake, persist):
             self.assertEqual(br.own_status(run, ledger, L[5])["class"], "s_finding")
-            self.assertEqual(review_repair.line_of(run, L[5]), "joint")
+            self.assertEqual(review_repair.line_of(run, ledger, L[5]), "joint")
             self.assertIn(L[5], label_repair.awaiting(run, ledger))
             self.assertEqual(br.work(run, ledger)["repair"], [L[5]])
             from harness.phases import feedback
@@ -321,7 +321,7 @@ class Order(Base):
 
     def test_a_law_without_training_data_is_never_label_checked(self):
         with labelled() as (run, ledger, training, by_id, fake, persist):
-            self.assertEqual(review_repair.line_of(run, L[2]), "review")
+            self.assertIsNone(review_repair.line_of(run, ledger, L[2]))              # no repair line: accepted on its review
             self.assertNotIn(L[2], loop.label_ready(run, ledger))
 
     def test_spent_repairs_hold_the_law(self):

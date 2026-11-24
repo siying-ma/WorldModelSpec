@@ -14,7 +14,8 @@
   status        the run's ledger counts
   reopen        put a run's failed or decision-blocked laws back to open
   gap           list the gaps, or record the operator's decision on one
-  review_decide the operator's decisions on a run's behaviour review (acknowledge a stop of its sends, reconcile a call)
+  review_decide the operator's decisions on a run's behaviour review (acknowledge a stop of its sends, reconcile a call,
+                ask a law's review again with a fresh call)
   split         activate the train or full variant of Core
   doctor        the artifact cross-checks
   score-split   score a test run against the split's test-only atoms
@@ -610,14 +611,23 @@ class Cli:
         credential; `executed: true` settles the call's requests at its cost and keeps its stored answer
         for the next review of its initiator, or without one ends the slot failed. It settles that slot
         only: no stop is cleared. It takes the library, so never beside a live run.
+
+        `review_decide <run> <law> rereview --record <file>` asks that the law's next review, in the
+        review stage or in a candidate's check, send a fresh call instead of carrying its last judgment
+        (`behaviour_review.rereview`): the record (`run_id`, `law`, `decision: rereview`, `by`: who asks,
+        `reason`) is kept with its digest in the law's state, and the same record again changes nothing.
+        It is an operator's action, not a stop: no stop, limit, count or credential changes. It takes
+        the library, so never beside a live run.
         `finding`, `redraft` and `limits` are not implemented in this harness and are refused."""
         from .store.budget import AcknowledgeRefused
         from .store.state import Run
         from .phases import behaviour_review
         if decision == "reconcile":
             return self._review_reconcile(run_id, law, record)
+        if decision == "rereview":
+            return self._review_rereview(run_id, law, record)
         if decision != "acknowledge":
-            print(f"review_decide: unknown or unimplemented decision {decision!r} (acknowledge, reconcile)"); return 1
+            print(f"review_decide: unknown or unimplemented decision {decision!r} (acknowledge, reconcile, rereview)"); return 1
         if law not in ("-", "", None) or not stop or not record:
             print("review_decide acknowledge names a run-wide stop: review_decide <run> - acknowledge --stop <id> --record <file>"); return 1
         _refuse_stored_run(run_id, "acknowledged")
@@ -673,6 +683,28 @@ class Cli:
         commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, run.opts.concept_attempts),
                      NodeLedger(run.node_ledger_file, run.opts.node_attempts))
         print(f"`{law}`: its call `{rec['op']}` reconciled: {out}")
+        return 0
+
+    def _review_rereview(self, run_id: str, law: str, record: str) -> int:
+        from .store import owner
+        from .store.ledger import Ledger, ConceptLedger, NodeLedger
+        from .store.state import Run, commit_state
+        from .phases import behaviour_review
+        if law in ("-", "", None) or not record:
+            print("review_decide rereview names a law and a record: review_decide <run> <law> rereview --record <file>"); return 1
+        _refuse_stored_run(run_id, "asked for a fresh review")
+        owner.acquire_for_command("review_decide rereview")
+        run = Run.load(run_id)
+        try:
+            out = behaviour_review.rereview(run, law, _p(record))
+        except (OSError, ValueError) as e:
+            print(f"review_decide rereview refused, nothing written: {e}"); return 1
+        if not out["again"]:
+            ledger = Ledger(run.ledger_file, [], run.opts.plan_attempts)
+            commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, run.opts.concept_attempts),
+                         NodeLedger(run.node_ledger_file, run.opts.node_attempts))
+        print(f"`{law}`: " + ("this request was already recorded" if out["again"] else "its next review sends a fresh call")
+              + f" (record {out['request']['record_sha'][:16]}, by {out['request']['by']})")
         return 0
 
     def status(self, run_id: str) -> int:

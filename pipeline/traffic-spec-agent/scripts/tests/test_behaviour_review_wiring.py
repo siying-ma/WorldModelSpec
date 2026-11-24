@@ -1,6 +1,7 @@
 """The rule review's commands held to their contracts, without a model: `review_decide reconcile`
-names one operation slot of the law, binds its record, settles that slot only and commits it; the
-decisions not implemented are refused; the summary counts the review's standing apart; a test
+names one operation slot of the law, binds its record, settles that slot only and commits it;
+`review_decide rereview` records the operator's request for a fresh review with who and why and commits
+it; the decisions not implemented are refused; the summary counts the review's standing apart; a test
 stand-in `s-test` is registered beside the production reviewer and refuses nothing."""
 import contextlib
 import io
@@ -88,6 +89,28 @@ class Reconcile(unittest.TestCase):
             fresh = stage.reload(run, ledger)
             self.assertEqual(stage.review(fresh, ledger, L[1], stage.persist_of(fresh, ledger)), "s_clear")
             self.assertEqual(len(fake.sends), 1)
+
+    def test_rereview_is_recorded_with_who_and_why_and_committed(self):
+        with stage.rworld(kind="review") as (run, ledger, fake, persist):
+            stage.script(fake, L[1], CLEAR)
+            stage.review(run, ledger, L[1], persist)
+            rid = run.opts.run_id
+            f = Path(self.tmp.name) / "rereview.json"
+            f.write_text(json.dumps({"run_id": rid, "law": L[1], "decision": "rereview", "by": "operator", "reason": "look again"}))
+            code, text = self.cli(rid, L[1], "rereview", world=(run, ledger))
+            self.assertEqual(code, 1)
+            self.assertIn("names a law and a record", text)
+            code, text = self.cli(rid, L[2], "rereview", world=(run, ledger), record=str(f))
+            self.assertEqual(code, 1)
+            self.assertIn("refused, nothing written", text)
+            code, text = self.cli(rid, L[1], "rereview", world=(run, ledger), record=str(f))
+            self.assertEqual(code, 0, text)
+            self.assertIn("its next review sends a fresh call", text)
+            req = jsonl.read_json(run.state_file, {})["review_states"][L[1]]["rereview"]      # committed
+            self.assertEqual((req["by"], req["reason"]), ("operator", "look again"))
+            code, text = self.cli(rid, L[1], "rereview", world=(run, ledger), record=str(f))
+            self.assertEqual(code, 0, text)
+            self.assertIn("already recorded", text)
 
     def test_the_decisions_not_implemented_are_refused(self):
         for decision in ("finding", "redraft", "limits", ""):

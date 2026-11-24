@@ -1,6 +1,7 @@
 """The run's training-data table (`training_data`): built once from the run's fixed recording set by
-the definition in force, written to `training_data.json` and read from that file for the run's life,
-never computed again; the definition is swapped in one place.
+the definition in force, written to `training_data.json` with the definition's name, the fixed set's
+digest and its own digest, and read from that file, verified, for the run's life, never computed
+again; an edited, missing or misshapen table is refused; the definition is swapped in one place.
 
 The fixed set is the real one (`label_check.training_context` on the synthetic dataset of the label
 check's tests)."""
@@ -67,28 +68,53 @@ class Frozen(unittest.TestCase):
             training_data.ensure(d, ["A", "B"], fixed)
             self.assertTrue(training_data.has_training_data(d, "A"))
             self.assertFalse(training_data.has_training_data(d, "B"))
-            # a later launch on another definition or set: the file is not computed again
+            rec = json.loads((d / training_data.TABLE_FILE).read_text())
+            self.assertEqual(rec["definition"], "harness.phases.training_data.label_definition")   # the definition that built it
+            self.assertEqual(rec["fixed_set"], training_data.fixed_digest(fixed))
+            self.assertEqual(training_data.identity(d), {"definition": rec["definition"], "digest": rec["digest"],
+                                                         "fixed_set": rec["fixed_set"]})
+            # a later launch on another definition: the file is not computed again
             with mock.patch.object(training_data, "DEFINITION", lambda *a: (True, "x")):
-                again = training_data.ensure(d, ["A", "B"], fixed_of({}))
+                again = training_data.ensure(d, ["A", "B"], fixed)
             self.assertFalse(again["B"]["has_training_data"])
-            # the predicate is the file's: editing it (an operator's act) is what it reads
-            t = json.loads((d / training_data.TABLE_FILE).read_text())
-            t["B"]["has_training_data"] = True
-            (d / training_data.TABLE_FILE).write_text(json.dumps(t))
-            self.assertTrue(training_data.has_training_data(d, "B"))
+            self.assertEqual(json.loads((d / training_data.TABLE_FILE).read_text()), rec)
+            # a launch on another fixed set is refused: the table is the one of the set it was built from
+            with self.assertRaisesRegex(training_data.TableError, "another fixed recording set"):
+                training_data.ensure(d, ["A", "B"], fixed_of({}))
+
+    def test_an_edited_table_does_not_verify(self):
+        """The table is frozen: a change after it was written (even to one law's line) breaks its digest,
+        and every reader refuses it; it is never read as a law without training data."""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            training_data.ensure(d, ["A", "B"], fixed_of({"A": [("a1", "compliant", False)]}))
+            self.assertIsNone(training_data.refusal(d))
+            f = d / training_data.TABLE_FILE
+            rec = json.loads(f.read_text())
+            rec["laws"]["B"]["has_training_data"] = True
+            f.write_text(json.dumps(rec))
+            for read in (lambda: training_data.has_training_data(d, "B"), lambda: training_data.load(d), lambda: training_data.identity(d)):
+                with self.assertRaisesRegex(training_data.TableError, "digest"):
+                    read()
+            self.assertRegex(training_data.refusal(d) or "", "changed after it was written")
+            rec["definition"] = ""
+            f.write_text(json.dumps(rec))
+            self.assertRegex(training_data.refusal(d) or "", "no definition")
 
     def test_a_missing_table_a_missing_law_or_a_bad_shape_is_refused(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             with self.assertRaises(training_data.TableError):
                 training_data.has_training_data(d, "A")
+            self.assertRegex(training_data.refusal(d) or "", "never written")
+            self.assertIsNone(training_data.identity(d))
             training_data.ensure(d, ["A"], fixed_of({}))
             with self.assertRaises(training_data.TableError):
                 training_data.has_training_data(d, "B")
             with self.assertRaisesRegex(training_data.TableError, "fixed without"):
                 training_data.ensure(d, ["A", "B"], fixed_of({}))
-            (d / training_data.TABLE_FILE).write_text(json.dumps({"A": {"has_training_data": "yes"}}))
-            with self.assertRaisesRegex(training_data.TableError, "is not"):
+            (d / training_data.TABLE_FILE).write_text(json.dumps({"A": {"has_training_data": False, "basis": "", "recordings": []}}))
+            with self.assertRaisesRegex(training_data.TableError, "is not one object"):     # the shape before digests: refused
                 training_data.has_training_data(d, "A")
 
     def test_built_from_the_runs_fixed_set(self):
