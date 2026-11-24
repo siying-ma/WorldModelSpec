@@ -678,8 +678,10 @@ among them still needs `--prompts-approved` equal to the new prompts' digest (`P
 `scripts/run-generation.sh stage-enter`), so this entry is the operator's, never the launcher's
 automatic one. S refuses to be fixed while a file of its implementation is missing, its list of
 served model names or its input bound is not set, or the run's ontology has no approved list of
-titles. Its input bound (`INPUT_BYTES`) is provisional until it is measured on the rendered requests
-of a recorded run.
+titles. Its input bound (`INPUT_BYTES`, one constant in `harness/phases/s_review.py`, which the render
+applies) is 397,334 bytes: one and a half times the largest prompt measured over the target laws of
+the recorded smoke34 and demo35 runs (264,889 bytes), rounded up, by the operator's rule (never above
+512,000).
 
 **The review stage.** `RUN_ID=<run id> STAGE=review scripts/run-generation.sh resume` runs it. For each
 generated law in the stage's scope, S makes one call of a second vendor's model

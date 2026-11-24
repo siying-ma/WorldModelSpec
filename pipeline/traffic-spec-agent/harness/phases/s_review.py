@@ -45,10 +45,11 @@ MAX_OUTPUT_TOKENS = 64000
 #: longer answer is invalid as a whole. `s_checks` reads this one constant.
 ANSWER_BYTES = 262144
 SAMPLES = 1
-#: The rendered request's bound in UTF-8 bytes: a larger request is not sent (`s_incomplete`,
-#: `input_too_large`). TODO(operator): provisional; fixed once measured on the rendered requests of a
-#: recorded run.
-INPUT_BYTES: int | None = 179_126
+#: The rendered prompt's bound in UTF-8 bytes, the one bound `s_render` applies: a larger prompt is not
+#: sent (`s_incomplete`, `input_too_large`). The operator's rule fixes it at one and a half times the
+#: largest prompt measured over the target laws of the recorded runs it was measured on, rounded up and
+#: never above 512,000; the largest measured prompt was 264,889 bytes.
+INPUT_BYTES: int | None = 397_334
 #: The model names an answer may report, compared exactly (no date suffix inferred): any other name,
 #: or none, stops the run's sends (`wrong_model`). The operator's approved list; a run refuses to enter
 #: its review stage while it is empty.

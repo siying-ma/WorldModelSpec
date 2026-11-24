@@ -63,7 +63,7 @@ review's `behaviour_review.exempt_row`, no S call); `render_defect` for anything
 show as the whitelist says (a narrowing or a standard whose words are not its node's law's, a case
 reference out of the shown rules, an abstraction without a catalogue row, a construct written as raw
 JSON, a node without a record or an export, a rule set whose members Core did not report, an exported
-rule no shown rule composes or selects); `input_too_large` for a prompt over `INPUT_BYTES`;
+rule no shown rule composes or selects); `input_too_large` for a prompt over the reviewer's input bound (`s_review.INPUT_BYTES`);
 `no_approved_list` for an ontology without approved titles; `export_failed` when the Lean program did not
 run. The template's placeholders are filled in one pass, each exactly once, so a block's text is never
 substituted again.
@@ -84,9 +84,6 @@ TEMPLATE = paths.PROMPTS / "s_review.md"
 SCHEMA = paths.REPO / "harness" / "phases" / "review_schemas" / "s_review.schema.json"
 #: The Core whose decoder names the atoms block lists.
 CORE = paths.CORE
-#: The largest prompt S is sent, in bytes (UTF-8): the input cap S's smoke34 calls ran under (the largest
-#: of those requests plus 8 KiB), until the renders of the current ontology are measured.
-INPUT_BYTES = 179_126
 #: The placeholders of S's template, each filled once.
 PLACEHOLDERS = ("law", "definitions", "conventions", "atoms", "rules", "readings", "output_schema")
 CODES = ("permission_exempt", "render_defect", "input_too_large", "no_approved_list", "export_failed")
@@ -1346,7 +1343,7 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     """S's input for `law` on `view` (the run, or a candidate's view with its library in force), its
     readings `reading` (a `Reading` or its data) and its plan in `ledger`. `base` (the run's context base)
     is not read: the render reads Core, the ontology and the corpus itself. `exporter(view, nodes)` stands
-    in for `export` (tests); `max_bytes` for INPUT_BYTES. RenderRefused (module docstring) when no input
+    in for `export` (tests); `max_bytes` for the reviewer's input bound (`s_review.INPUT_BYTES` when None). RenderRefused (module docstring) when no input
     may be sent."""
     from ..loop import permission_only, plan_closure
     from ..model.blueprint import Node, concepts_of
@@ -1415,7 +1412,9 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
               "readings": readings_blk, "output_schema": schema_block(SCHEMA.read_text(encoding="utf-8"))}
     prompt = assemble(TEMPLATE.read_text(encoding="utf-8"), blocks)
     n = len(prompt.encode())
-    limit = INPUT_BYTES if max_bytes is None else max_bytes
+    if max_bytes is None:
+        from .s_review import INPUT_BYTES as max_bytes
+    limit = max_bytes
     if n > limit:
         raise RenderRefused("input_too_large", f"{law}: the prompt is {n} bytes, over {limit}", nbytes=n)
     rows = source_rows(the_law, defs["applicable"], onto, served)

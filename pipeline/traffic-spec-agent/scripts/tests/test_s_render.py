@@ -35,7 +35,7 @@ from unittest import mock
 
 from harness.checks import gate
 from harness.lean import index_sync, lean
-from harness.phases import integrate, s_render
+from harness.phases import integrate, s_render, s_review
 from harness.store import paths
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "s" / "smoke34"
@@ -849,7 +849,7 @@ class Refusals(Base):
         with self.assertRaises(s_render.RenderRefused) as cm:
             self.world.render("LAW-20-1", max_bytes=n - 1)
         self.assertEqual((cm.exception.code, cm.exception.bytes), ("input_too_large", n))
-        self.assertLessEqual(max(r.bytes for r in self.renders.values()), s_render.INPUT_BYTES)
+        self.assertLessEqual(max(r.bytes for r in self.renders.values()), s_review.INPUT_BYTES)
 
     def test_defects_refuse(self):
         self.world.rules["LAW_20_1"]["abstractions"] = ["no_such_abstraction"]
