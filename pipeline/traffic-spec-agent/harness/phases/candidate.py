@@ -420,32 +420,29 @@ DEFAULT_HOOKS: tuple[Hook, ...] = (concept_review, label_check_pending)
 
 
 def validate_records(txn: "Candidate", nodes: list[Node], concepts: list[ConceptRecord]) -> list[CheckResult]:
-    """The plan validator on the affected records, in the candidate: each concept against the
-    candidate's other concepts and nodes, each node against the run's corpus (its base chain's laws
-    included), the candidate's reading, mapping index and records."""
+    """The plan validator on the affected records, in the candidate: the loop's own validation
+    (`validate.validate_a_for_run`) on the candidate's view of the run, so with its records, its
+    reading, its mapping index, its law ledger (which nodes are superseded, which plans are active) and
+    the run's definitions table. Each concept is validated with every node of the candidate as a
+    possible user, each node against the run's corpus (its base chain's laws included); no affected
+    record counts as its own accepted version."""
     from ..checks import validate_a
-    from ..model import corpus, definitions as definitions_mod, ontology
-    from ..model.mapping import MappingIndex
-    from ..store.gaps import GapLedger
+    from ..model import corpus
     from ..store.state import chain_laws
+    from .validate import validate_a_for_run
     view = txn.view
-    onto = ontology.load(view.opts.ontology)
+    ids = {n.id for n in nodes} | {c.id for c in concepts}
+    laws = {**chain_laws(view), **({l.id: l for l in corpus.load_laws(view.opts.laws)} if Path(view.opts.laws).exists() else {})}
+    others = [Node(r) for k, r in view.all_nodes().items() if k not in ids]
     out = []
     try:
-        if concepts:
-            cids = {c.id for c in concepts}
-            accepted = {k: v for k, v in view.all_concepts().items() if k not in cids}
-            users = [Node(r) for r in view.all_nodes().values()]
-            for o in validate_a.validate_concepts(concepts, corpus.load_definitions(view.opts.laws), onto, accepted, users, view.opts.mode):
-                out.append(CheckResult("validate", o.concept.id, "pass" if o.kind == validate_a.ACCEPT else "fail", list(o.reasons)))
-        if nodes:
-            nids = {n.id for n in nodes}
-            laws = {**chain_laws(view), **({l.id: l for l in corpus.load_laws(view.opts.laws)} if Path(view.opts.laws).exists() else {})}
-            accepted_n = {k: Node(v) for k, v in view.all_nodes().items() if k not in nids}
-            for o in validate_a.validate(nodes, laws, onto, txn.reading, MappingIndex(view.mapping_file), accepted_n, view.all_concepts(), [],
-                                         rejected_gaps=GapLedger.for_run(paths.GAPS_DIR, view).rejected(),
-                                         sources=definitions_mod.source_texts(view), ledger_gaps=GapLedger.for_run(paths.GAPS_DIR, view).rows):
-                out.append(CheckResult("validate", o.node.id, "pass" if o.kind == validate_a.ACCEPT else "fail", list(o.reasons)))
+        _n, _c, outcomes, concept_outcomes = validate_a_for_run(view, None, laws, txn.reading, corpus.load_definitions(Path(view.opts.laws)),
+                                                                extra_concepts=list(concepts), extra_nodes=others,
+                                                                extra_validate_nodes=list(nodes), revalidated=ids)
+        for o in concept_outcomes:
+            out.append(CheckResult("validate", o.concept.id, "pass" if o.kind == validate_a.ACCEPT else "fail", list(o.reasons)))
+        for o in outcomes:
+            out.append(CheckResult("validate", o.node.id, "pass" if o.kind == validate_a.ACCEPT else "fail", list(o.reasons)))
     except validate_a.ValidatorFault as e:
         out.append(CheckResult("validate", "validator", "unavailable", [str(e)]))
     return out
