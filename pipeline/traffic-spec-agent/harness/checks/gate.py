@@ -218,44 +218,61 @@ def scope_stray(baseline: dict[str, str], own: set[str], work: Path) -> list[str
 _OCC_DEFS = '''-- Variable connectivity: each atom, derived-concept or measure occurrence groups the variables it
 -- relates (a comparison does not); `?v` marks a quantifier variable, `$` a composition or a
 -- rule-set operator (its mapped variables, or its road user, are anchored by the rules it reads). A comparison with a literal zero ties nothing: a
--- measure compared with zero says that it is measured, not which entity it is measured of.
+-- measure compared with zero says that it is measured, not which entity it is measured of. An
+-- identity (`same`) ties nothing where, counted from the quantifier of the inner of its variables
+-- (from the rule's root for binders), it lies under an odd number of negations (`not`, and the
+-- antecedent of `implies`): within that variable's scope it says the two are distinct, which
+-- places neither. Every other operator keeps the parity of its operands. `n` is the parity from
+-- the root, `ρ` the parity at each enclosing quantifier, innermost first.
 def argVars (as : List TrafficSpec.Arg) : List String := as.filterMap fun a => match a with | .var v => some v | _ => none
 def isZeroLit : TrafficSpec.Term → Bool
   | .lit q _ => TrafficSpec.Q.isZero q
   | _ => false
 mutual
-partial def occT : TrafficSpec.Term → List (List String)
+partial def occTn (n : Bool) (ρ : List (String × Bool)) : TrafficSpec.Term → List (List String)
   | .measure _ as => [argVars as]
-  | .quantity _ as ps => argVars as :: ps.flatMap occT
-  | .distanceWhile s φ => [s] :: occF φ
-  | .sinceRise φ => occF φ
-  | .headingSince s g φ => [s] :: (occT g ++ occF φ)
-  | .aggregate _ v φ t => ["?" ++ v] :: (occF φ ++ occT t)
-  | .add a b | .sub a b | .mul a b | .div a b => occT a ++ occT b
-  | .neg a | .abs a => occT a
-  | .cond φ a b => occF φ ++ occT a ++ occT b
+  | .quantity _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .distanceWhile s φ => [s] :: occFn n ρ φ
+  | .sinceRise φ => occFn n ρ φ
+  | .headingSince s g φ => [s] :: (occTn n ρ g ++ occFn n ρ φ)
+  | .aggregate _ v φ t => ["?" ++ v] :: (occFn n ((v, n) :: ρ) φ ++ occTn n ((v, n) :: ρ) t)
+  | .add a b | .sub a b | .mul a b | .div a b => occTn n ρ a ++ occTn n ρ b
+  | .neg a | .abs a => occTn n ρ a
+  | .cond φ a b => occFn n ρ φ ++ occTn n ρ a ++ occTn n ρ b
   | _ => []
-partial def occF : TrafficSpec.Formula → List (List String)
-  | .atom _ as ps => argVars as :: ps.flatMap occT
-  | .same a b => [argVars [a, b]]
+partial def occFn (n : Bool) (ρ : List (String × Bool)) : TrafficSpec.Formula → List (List String)
+  | .atom _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .same a b =>
+    let vs := argVars [a, b]
+    if n != ((ρ.find? fun q => vs.contains q.1).map (·.2)).getD false then [] else [vs]
   | .cmp l _ r =>                        -- a comparison relates magnitudes, not entities: no tie
-    if isZeroLit l || isZeroLit r then (occT l ++ occT r).flatMap (·.map fun v => [v]) else occT l ++ occT r
-  | .derived _ as ps => argVars as :: ps.flatMap occT
-  | .rule _ m | .ruleApplies _ m => [("$" :: m.map (·.2))]
+    if isZeroLit l || isZeroLit r then (occTn n ρ l ++ occTn n ρ r).flatMap (·.map fun v => [v]) else occTn n ρ l ++ occTn n ρ r
+  | .derived _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .rule _ m | .ruleApplies _ m | .ruleCase _ _ m => [("$" :: m.map (·.2))]
   | .requiredBy _ w | .lawful _ w => [["$", w]]
-  | .not φ | .always φ | .eventually φ => occF φ
-  | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ => occF φ ++ occF ψ
-  | .holdsFor _ d s φ | .within _ d s φ => [s] :: (occT d ++ occF φ)
-  | .untilWithin _ d s φ ψ => [s] :: (occT d ++ occF φ ++ occF ψ)
-  | .atLast _ d s ψ φ => [s] :: (occT d ++ occF ψ ++ occF φ)
-  | .count e s _ _ => occF e ++ occF s
-  | .durationWithin w g φ _ b => occT w ++ occT g ++ occF φ ++ occT b
-  | .rises φ => occF φ
-  | .definedWhen p φ => occF p ++ occF φ
+  | .not φ => occFn (!n) ρ φ
+  | .implies φ ψ => occFn (!n) ρ φ ++ occFn n ρ ψ
+  | .always φ | .eventually φ => occFn n ρ φ
+  | .and φ ψ | .or φ ψ | .until φ ψ | .since φ ψ => occFn n ρ φ ++ occFn n ρ ψ
+  | .holdsFor _ d s φ | .within _ d s φ => [s] :: (occTn n ρ d ++ occFn n ρ φ)
+  | .untilWithin _ d s φ ψ => [s] :: (occTn n ρ d ++ occFn n ρ φ ++ occFn n ρ ψ)
+  | .atLast _ d s ψ φ => [s] :: (occTn n ρ d ++ occFn n ρ ψ ++ occFn n ρ φ)
+  | .count e s _ _ => occFn n ρ e ++ occFn n ρ s
+  | .durationWithin w g φ _ b => occTn n ρ w ++ occTn n ρ g ++ occFn n ρ φ ++ occTn n ρ b
+  | .rises φ => occFn n ρ φ
+  | .definedWhen p φ => occFn n ρ p ++ occFn n ρ φ
   | .existsRegion _ v φ | .forallRegion _ v φ | .existsDevice _ v φ | .forallDevice _ v φ
-  | .existsUser v φ | .forallUser v φ => ["?" ++ v] :: occF φ
+  | .existsUser v φ | .forallUser v φ => ["?" ++ v] :: occFn n ((v, n) :: ρ) φ
   | _ => []
 end
+def occF : TrafficSpec.Formula → List (List String) := occFn false []
+-- The groups the anchoring check reads, each with the formula it belongs to (`class <binder>`,
+-- `applicability`, `obligation`, `case <name> when`, `case <name> shown`): each formula is
+-- anchored on its own, so a relation of one formula anchors no variable of another.
+def occRows (r : TrafficSpec.Rule) : List (List String × String) :=
+  r.binders.flatMap (fun b => (occF b.cls).map (·, "class " ++ b.name)) ++ (occF r.applicability).map (·, "applicability") ++
+  (occF r.obligation).map (·, "obligation") ++
+  r.cases.flatMap fun c => (occF c.when).map (·, "case " ++ c.name ++ " when") ++ (occF c.shown).map (·, "case " ++ c.name ++ " shown")
 '''
 
 
@@ -409,8 +426,8 @@ def main (args : List String) : IO Unit := do
   for sc in scs do IO.println s!"MANIFEST\\t{{sc.name}}\\t{{String.intercalate "," sc.manifest.absentIds}}"
   for sc in scs do if !sc.boundary.isEmpty then IO.println s!"BOUNDARY\\t{{sc.name}}"
   let tOcc ← IO.monoMsNow
-  for g in (r.binders.flatMap fun b => occF b.cls) ++ occF r.applicability ++ occF r.obligation do
-    IO.println s!"OCC\\t{{String.intercalate "," g}}"
+  for (g, k) in occRows r do
+    IO.println s!"OCC\\t{{String.intercalate "," g}}\\t{{k}}"
   for (q, u) in r.formulas.flatMap Formula.literals do IO.println s!"LITERAL\\t{{q.num}}/{{q.den}}\\t{{repr u}}"
   IO.println s!"TIME\\toccurrences\\t{{(← IO.monoMsNow) - tOcc}}"
   out.flush
@@ -723,14 +740,10 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     if cut.stopped and not cut.reached("checks"):
         return harness_failure(hout)
 
-    # 4b. anchoring: every quantifier variable reaches a binder through shared arguments
-    binders = [b["name"] for b in node.get("binders", [])]
-    unanchored = unanchored_variables([row[0].split(",") if row and row[0] else [] for row in col("OCC")], binders)
+    # 4b. anchoring: every quantifier variable reaches a binder through shared arguments, within its formula
+    unanchored = rule_unanchored([b["name"] for b in node.get("binders", [])], col("OCC"))
     if unanchored:
-        return Verdict("UNANCHORED_VARIABLE", [f"in the formula, the quantified variable `{v}` shares no atom with a binder, nor with a variable "
-                                               "that does: the region, device or user it ranges over is any in the scene, not the subject's — "
-                                               "tie it in the formula through `rel_occupies`, `st_region_geometry_distance`, `dev_governs` or a "
-                                               "relation to a binder (the record's claims are already checked)" for v in unanchored])
+        return Verdict("UNANCHORED_VARIABLE", unanchored)
 
     # 5. declarations
     decl = json.loads(col("DECL")[0][0])
@@ -1864,6 +1877,28 @@ def unanchored_variables(groups: list[list[str]], binders: list[str]) -> list[st
         if v not in seen and find(v) not in anchored:
             seen.append(v)
     return seen
+
+
+def rule_unanchored(binders: list[str], occ_rows: list[list[str]]) -> list[str]:
+    """The anchoring defects of a rule, from its `OCC` rows (a group, then the key of its formula):
+    the groups of each formula (a binder's class, the applicability, the obligation, a case's `when`
+    or `shown`) in a union-find of their own, the binders and the compositions (`$`) the only roots
+    the formulas share."""
+    by_formula: dict[str, list[list[str]]] = {}
+    for row in occ_rows:
+        by_formula.setdefault(row[1] if len(row) > 1 else "", []).append(row[0].split(",") if row and row[0] else [])
+    def where(key: str) -> str:
+        if key.startswith("class "):
+            return f"the class of binder `{key[6:]}`"
+        if key.startswith("case "):
+            case, _, part = key[5:].rpartition(" ")
+            return f"the `{part}` of case `{case}`"
+        return f"the {key or 'formula'}"
+    return [f"in {where(key)}, the quantified variable `{v}` shares no atom with a binder, nor with a variable of that formula "
+            "that does: the region, device or user it ranges over is any in the scene, not the subject's — tie it in that "
+            "formula through `rel_occupies`, `st_region_geometry_distance`, `dev_governs` or a relation to a binder; a negated "
+            "`same` ties nothing, and a relation in another formula of the rule does not anchor it (the record's claims are "
+            "already checked)" for key, groups in by_formula.items() for v in unanchored_variables(groups, binders)]
 
 
 # =============================================================================================

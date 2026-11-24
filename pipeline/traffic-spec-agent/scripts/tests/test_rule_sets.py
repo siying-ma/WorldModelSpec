@@ -344,6 +344,10 @@ class LabelCheck(unittest.TestCase):
 CALLER = "TEST_RULESET_9"
 MEMBER = "TEST_DEMAND_9"
 PED = '.existsUser "p" (.and (.atom "ru_pedestrian" [.var "p"] []) (.not (.same (.var "p") vV)))'
+#: The member's condition: a pedestrian in the junction the vehicle is in or its lane enters (`¬same` alone anchors nothing).
+PED_AHEAD = ('.existsUser "p" (.and (.atom "ru_pedestrian" [.var "p"] []) (.and (.not (.same (.var "p") vV)) '
+             '(.existsRegion (.lit "intersection") "j" (.and (.atom "rel_occupies" [.var "p", .var "j"] []) (.or (.atom "rel_occupies" [vV, .var "j"] []) '
+             '(.existsRegion (.lit "lane") "l" (.and (.atom "rel_occupies" [vV, .var "l"] []) (.atom "st_lane_enters" [.var "l", .var "j"] []))))))))')
 
 
 def rule_source(node: str, applicability: str, obligation: str, cases: str = "[]") -> str:
@@ -425,7 +429,7 @@ CALLER_RECORD = {
                   {"name": "branch_1", "expected": "compliant", "narrative": "the halt is one a rule of the witness's set requires"}]}
 
 CASE = '[ { name := "wait_for_walker", kind := .requires .halt, shown := halted } ]'
-MEMBER_RULE = rule_source(MEMBER, PED, "halted", CASE)
+MEMBER_RULE = rule_source(MEMBER, PED_AHEAD, "halted", CASE)
 MEMBER_WITNESS = witness_source(MEMBER, '''
   [ witness "forbid" (scene [car 80 (m 5), walker]) .violated
   , witness "permit" (scene [car 80 Q.zero, walker]) .compliant
@@ -433,19 +437,20 @@ MEMBER_WITNESS = witness_source(MEMBER, '''
   , witness "blind" (scene [car 80 Q.zero, walker]) (.unknown []) ["kin.speed"]
   , witness "stop_wait_for_walker_halt" (scene [car 80 Q.zero, walker]) .compliant
   , witness "stop_wait_for_walker_drive" (scene [car 80 (m 5), walker]) .violated
-  , witness "stop_wait_for_walker_creep" (scene [car 80 (m 1), walker]) .violated ]''')
+  , witness "stop_wait_for_walker_creep" (scene [car 80 (m 1), walker]) .violated
+  , witness "in_junction" (scene [car 110 Q.zero, walker]) .compliant ]''')
 MEMBER_RECORD = {
     "node_id": MEMBER, "law_refs": ["TEST-DEMAND-9"], "subject": {"binder": "v", "class_elements": ["ru.motor_vehicle"]},
     "binders": [{"name": "v", "class_elements": ["ru.motor_vehicle"]}],
     "segmentation": [{"id": "s1", "role": "subject", "text": "a vehicle"}, {"id": "c1", "role": "condition", "text": "while a person stands by"},
                      {"id": "o1", "role": "obligation", "text": "shall stay at rest"}],
-    "elements": [{"span": "s1", "atoms": ["ru.motor_vehicle"]}, {"span": "c1", "atoms": ["ru.pedestrian"]}, {"span": "o1", "atoms": ["kin.speed"]}],
+    "elements": [{"span": "s1", "atoms": ["ru.motor_vehicle"]}, {"span": "c1", "atoms": ["ru.pedestrian", "st.lane", "st.intersection", "st.lane_enters", "rel.occupies"]}, {"span": "o1", "atoms": ["kin.speed"]}],
     "cases": [{"span": "o1", "name": "wait_for_walker", "kind": "requires", "conduct": "halt", "situation": "a person stands by"}],
     "params": [], "applicability": "a", "obligation": "o",
     "scenarios": [{"name": "forbid", "expected": "violated"}, {"name": "permit", "expected": "compliant"},
                   {"name": "idle", "expected": "not_applicable"}, {"name": "blind", "expected": "unknown", "masked": ["kin.speed"]},
                   {"name": "stop_wait_for_walker_halt", "expected": "compliant"}, {"name": "stop_wait_for_walker_drive", "expected": "violated"},
-                  {"name": "stop_wait_for_walker_creep", "expected": "violated"}]}
+                  {"name": "stop_wait_for_walker_creep", "expected": "violated"}, {"name": "in_junction", "expected": "compliant"}]}
 
 
 def run_gate(node: str, rule: str, witness: str, rec: dict, library: dict[str, str] | None = None) -> gate.Verdict:
@@ -538,7 +543,7 @@ class Gate(unittest.TestCase):
     def test_a_case_wider_than_the_duty(self):
         # the duty has an exception (an emergency vehicle need not stay at rest) the case ignores
         exempt = '(.atom "ru_emergency_vehicle" [vV] [])'
-        rule = rule_source(MEMBER, PED, f".or halted {exempt}", CASE)
+        rule = rule_source(MEMBER, PED_AHEAD, f".or halted {exempt}", CASE)
         witness = MEMBER_WITNESS.replace('  , witness "blind"', BRANCH)
         rec = copy.deepcopy(MEMBER_RECORD)
         rec["segmentation"].append({"id": "e1", "role": "exception", "text": "unless it is an emergency vehicle"})
@@ -577,7 +582,7 @@ class Gate(unittest.TestCase):
         self.assertEqual(v.verdict, "DECLARATION_MISMATCH", v.details)
 
     def test_a_case_met_by_creeping_requires_no_stop(self):
-        rule = rule_source(MEMBER, PED, '(.cmp (.measure "kin_speed" [vV]) .le (.lit (Units.metres 2) .metrePerSecond))', CASE)
+        rule = rule_source(MEMBER, PED_AHEAD, '(.cmp (.measure "kin_speed" [vV]) .le (.lit (Units.metres 2) .metrePerSecond))', CASE)
         rec = copy.deepcopy(MEMBER_RECORD)
         rec["literals"] = [{"span": "o1", "text": "shall stay at rest", "value": 2, "unit": "m/s"}]
         for x in rec["scenarios"]:
