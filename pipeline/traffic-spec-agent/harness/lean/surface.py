@@ -377,6 +377,63 @@ def region_argument_kinds(onto) -> dict[str, tuple[str, list[list[frozenset[str]
 _ARGUMENT_KINDS: dict[tuple, dict] = {}
 
 
+#: The exporter of what a mask must blank beside an atom for Core to leave it unknown, and the
+#: version of the JSON this module reads from it.
+MASK_DEPENDENCIES_EXPORTER = paths.REPO / "scripts" / "MaskDependencies.lean"
+MASK_DEPENDENCIES_SCHEMA = 1
+
+
+class MaskDependenciesUnavailable(RuntimeError):
+    """The mask-dependency export failed or is unreadable: the blind-mask check cannot run."""
+
+
+def mask_dependencies() -> dict[str, dict]:
+    """Atom id → `{computed, sufficient, cascade}` as Core's own evaluation gives it, printed by
+    `scripts/MaskDependencies.lean`: `computed` where masking the atom alone leaves it decided (Core
+    computes it from other atoms), `sufficient` the minimal sets of atoms that, masked beside it, leave
+    it unknown, `cascade` the atoms whose mask alone leaves it unknown, which Core reports as the
+    atom's own absence. An atom without an entry is left unknown by its own mask and by no other.
+    Cached under `library/.lake/mask_dependencies/`, keyed on the active split, the digest of Core, the
+    exporter's text and the schema version; a failed export raises `MaskDependenciesUnavailable`, and
+    no fallback is read."""
+    import hashlib
+    from . import lean
+    from ..store import jsonl
+    from ..tools import split
+    stamp = tuple((str(f), f.stat().st_mtime_ns, f.stat().st_size)
+                  for f in sorted(paths.CORE.rglob("*.lean")) + [MASK_DEPENDENCIES_EXPORTER])
+    if stamp in _MASK_DEPENDENCIES:
+        return _MASK_DEPENDENCIES[stamp]
+    h = hashlib.sha256()
+    for f in sorted(paths.CORE.rglob("*.lean")):
+        h.update(str(f.relative_to(paths.CORE)).encode()); h.update(f.read_bytes())
+    key_inputs = {"schema": MASK_DEPENDENCIES_SCHEMA, "split": split.active(), "core": h.hexdigest(),
+                  "exporter": hashlib.sha256(MASK_DEPENDENCIES_EXPORTER.read_bytes()).hexdigest()}
+    key = hashlib.sha256(json.dumps(key_inputs, sort_keys=True).encode()).hexdigest()[:24]
+    cache = paths.LIBRARY / ".lake" / "mask_dependencies" / f"{key}.json"
+    if not cache.exists():
+        with lean.evaluation_lock(paths.LIBRARY):
+            code, out = lean.lean_run(paths.LIBRARY, MASK_DEPENDENCIES_EXPORTER)
+        if code != 0:
+            raise MaskDependenciesUnavailable(f"the mask-dependency export failed (exit {code}): {out.strip()[-2000:]}")
+        try:
+            entries = json.loads(out.strip().splitlines()[-1])["entries"]
+        except (ValueError, KeyError, IndexError) as e:
+            raise MaskDependenciesUnavailable(f"the mask-dependency export printed no entries ({e}): {out.strip()[-2000:]}")
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        jsonl.write_atomic(cache, json.dumps({"key": key_inputs, "entries": entries}, ensure_ascii=False))
+    try:
+        entries = json.loads(cache.read_text(encoding="utf-8"))["entries"]
+    except (ValueError, KeyError) as e:
+        raise MaskDependenciesUnavailable(f"the cached mask-dependency export {cache} is unreadable: {e}")
+    _MASK_DEPENDENCIES[stamp] = {e["atom"]: {"computed": bool(e["computed"]), "sufficient": [frozenset(s) for s in e["sufficient"]],
+                                             "cascade": frozenset(e["cascade"])} for e in entries}
+    return _MASK_DEPENDENCIES[stamp]
+
+
+_MASK_DEPENDENCIES: dict[tuple, dict[str, dict]] = {}
+
+
 def enumeration_spellings() -> dict[str, set[str]]:
     """Enumeration name → the `Arg.lit` spellings its `ofString` accepts (`Vocab/Ontology/*.lean`);
     a parametrized one is spelt `ctor(<Enumeration>)`, its parameter one of that enumeration's spellings."""

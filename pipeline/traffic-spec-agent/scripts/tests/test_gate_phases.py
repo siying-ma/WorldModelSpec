@@ -810,8 +810,9 @@ FILE_ELEMENTS = [
      "atoms": ["rel.surface_gap"], "concepts": [], "justification": "the distance between the nearest points of two bodies"}]
 REACH_PARAMS = [{"name": "file_reach", "unit": "m", "meaning": "the largest distance between the nearest points of two bodies in one file"},
                 {"name": "same_direction_tolerance", "unit": "ratio", "meaning": "the cosine of the largest angle between headings read as one direction"}]
-FILE_BLIND = 'witness "blind" gaugedCars (.unknown []) ["rel.surface_gap"]'
-FILE_BLIND_SCENARIO = {"name": "blind", "expected": "unknown", "narrative": "the gap between the bodies unobserved", "masked": ["rel.surface_gap"]}
+FILE_BLIND = 'witness "blind" gaugedCars (.unknown []) ["rel.surface_gap", "kin.extent"]'
+FILE_BLIND_SCENARIO = {"name": "blind", "expected": "unknown", "narrative": "the gap between the bodies unobserved",
+                       "masked": ["rel.surface_gap", "kin.extent"]}
 
 # A file counted inside the concept, over every road user, with no formal for the members' class,
 # while its contract leaves that class to the caller.

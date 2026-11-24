@@ -187,14 +187,16 @@ def post(run, recs):
 
 class InATransaction(Base):
     """The transaction's validator is the loop's: the definitions table, the superseded marks and the
-    other plans are read, each from the candidate's own view. The region-kind table is exported by Lean
-    from a built library, which this small world lacks; no record here claims a region atom."""
+    other plans are read, each from the candidate's own view. The region-kind and mask-dependency tables
+    are exported by Lean from a built library, which this small world lacks; no record here claims a
+    region atom or masks an atom Core computes from others."""
 
     def setUp(self):
         super().setUp()
-        patch = mock.patch("harness.lean.surface.region_argument_kinds", lambda onto: {})
-        patch.start()
-        self.addCleanup(patch.stop)
+        for target, stand_in in (("region_argument_kinds", lambda onto: {}), ("mask_dependencies", lambda: {})):
+            patch = mock.patch(f"harness.lean.surface.{target}", stand_in)
+            patch.start()
+            self.addCleanup(patch.stop)
 
     @staticmethod
     def admitted(run, *laws):
