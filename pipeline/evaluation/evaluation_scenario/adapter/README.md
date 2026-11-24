@@ -572,9 +572,9 @@ authority. The ones CARLA needs:
   `pedestrian`, `pedestrian_with_white_cane_or_guide_animal`, `child`,
   `emergency_vehicle`, `fire_apparatus`, `official_vehicle`, `tow_car`,
   `rail_vehicle`, `trimobile`. `pedestrian_with_white_cane_or_guide_animal` is a pedestrian the source
-  records as wholly or partially blind, identified by carrying a white or white-and-red cane, being
-  accompanied by a guide animal, or being led by another person; the class does not tell these marks
-  apart. A pedestrian the source does not record so is not of the class: leave the class out for it.
+  records as wholly or partially blind, identified by carrying a white or white-and-red cane or
+  walking stick, being accompanied by a guide or service animal, or being led or assisted by another
+  person; the class does not tell these marks apart. A pedestrian the source does not record so is not of the class: leave the class out for it.
   A person in a manual or motorized wheelchair, or on a device the
   jurisdiction treats as on foot, is one road user, the person, written `pedestrian` and never a vehicle
   class; the chair or device is no road user of its own. `transit_bus` is an RTC bus under LVMC 11.02.120 and no
