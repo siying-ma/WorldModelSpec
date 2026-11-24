@@ -889,6 +889,24 @@ def pin_digest(rec: dict) -> str:
     return record_digest({**rec, "narrowings": list(rec.get("narrowings") or [])})
 
 
+def validator_note_lines(run: Run, verdicts: list) -> list[str]:
+    """The operator's line for each note the validator gave a record of this iteration (a finding for
+    the operator's review: it returns nothing, changes no verdict and charges nothing), naming the
+    law and the node. A note an earlier iteration of the run gave on the same version of the same
+    record (`pin_digest`, kept with the note in that iteration's `verdicts.jsonl`) is not given again."""
+    given = {(r.get("node_id"), r.get("record"), m) for k in range(1, run.iteration)
+             for r in jsonl.read_strict(paths.iter_dir(run.opts.run_id, k) / "validate" / "verdicts.jsonl")
+             if r.get("record") for m in r.get("notes") or []}
+    out = []
+    for v in verdicts:
+        version = pin_digest(v.node.raw)
+        for m in v.notes:
+            line = f"`{v.node.law}` ({v.node.id}) validator note, for your review (it returns nothing): {m.removeprefix(v.node.id + ': ')}"
+            if (v.node.id, version, m) not in given and line not in out:
+                out.append(line)
+    return out
+
+
 def cross_law_targets(n: Node) -> list[str]:
     return sorted({str(c.get("rule")) for c in n.dependencies() if c.get("rule") and nodeid.law_of(str(c.get("rule")))[0] != n.law})
 
@@ -2421,6 +2439,9 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         # a held record keeps the pin it was planned with, or has none: only the plan's records and the repairs' new ones are pinned
         prog["pins"] = write_pins(run, ledger.entries, [v.node for v in verdicts if v.kind == "accept" and v.node.id not in run.all_nodes()
                                                          and v.node.id not in held_ids], plan_now)
+        for line in validator_note_lines(run, verdicts):   # once per version of a record; the operator's, never the planner's feedback
+            if line not in to_user:
+                to_user.append(line)
         prog["stage"] = "validated"; persist()
     # a node gated and reviewed `OK` this iteration stays a candidate whatever its law's state since: a
     # sibling's later return does not undo it, and a resume finds it in the progress, not in a planned law

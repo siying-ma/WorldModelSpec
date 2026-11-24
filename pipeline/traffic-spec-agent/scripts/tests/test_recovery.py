@@ -262,7 +262,7 @@ class Fixture:
                 if n.id not in seen:
                     seen.add(n.id)
                     kind, reasons = w.validate.get((n.id, run.iteration), ("accept", []))
-                    out.append(mock.Mock(node=n, kind=kind, reasons=list(reasons), filed=list(w.filed.get(n.id, []))))
+                    out.append(mock.Mock(node=n, kind=kind, reasons=list(reasons), filed=list(w.filed.get(n.id, [])), notes=[]))
             cs, cseen = [], set()
             for c in blueprint.load_concepts(plan_dir / "blueprint.jsonl") + list(extra_concepts or []):
                 if c.id not in cseen:
