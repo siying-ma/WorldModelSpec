@@ -210,6 +210,8 @@ def structure' (path : String) (j : Json) : D Structure := do
          obstructionKind := ← opt j path "obstruction_kind" (enum ObstructionKind.ofString)
          entranceKind := ← opt j path "entrance_kind" (enum EntranceKind.ofString)
          railwayKind := ← opt j path "railway_kind" (enum RailwayKind.ofString)
+         crossingKind := ← opt j path "crossing_kind" (enum RailwayCrossingKind.ofString)
+         markedBy := ← opt j path "marked_by" (enum StopLineMarking.ofString)
          isProtected := ← opt j path "protected" bool
          privateWay := ← opt j path "private" bool }
 
@@ -247,6 +249,7 @@ def device (path : String) (j : Json) : D Device := do
          onTrack := ← opt j path "on_track" nat
          indications := ← optList j path "indications" (enum SignalIndication.ofString)
          uncovered := ← opt j path "uncovered" bool
+         mounting := ← opt j path "mounting" (enum SignalMounting.ofString)
          inoperative := ← opt j path "inoperative" bool
          pedState := ← opt j path "ped_state" (enum PedSignalState.ofString)
          countdown := ← opt j path "countdown" bool

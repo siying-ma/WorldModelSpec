@@ -209,6 +209,24 @@ def toString : MarkingColour → String
 instance : ToString MarkingColour := ⟨toString⟩
 end MarkingColour
 
+/-- `st.stop_line` **marked_by** — generated from ATOMS.md; do not edit. -/
+inductive StopLineMarking
+  | pavement
+  | sign
+  deriving DecidableEq, Repr, Inhabited
+
+namespace StopLineMarking
+def ofString (s : String) : Option StopLineMarking :=
+  match s with
+  | "pavement" => some .pavement
+  | "sign" => some .sign
+  | _ => Option.none
+def toString : StopLineMarking → String
+  | .pavement => "pavement"
+  | .sign => "sign"
+instance : ToString StopLineMarking := ⟨toString⟩
+end StopLineMarking
+
 /-- `st.driveway_or_alley_entrance` **kind** — generated from ATOMS.md; do not edit. -/
 inductive EntranceKind
   | driveway
@@ -232,6 +250,24 @@ def toString : EntranceKind → String
   | .property => "property"
 instance : ToString EntranceKind := ⟨toString⟩
 end EntranceKind
+
+/-- `st.railway_crossing` **kind** — generated from ATOMS.md; do not edit. -/
+inductive RailwayCrossingKind
+  | railroad
+  | streetcar
+  deriving DecidableEq, Repr, Inhabited
+
+namespace RailwayCrossingKind
+def ofString (s : String) : Option RailwayCrossingKind :=
+  match s with
+  | "railroad" => some .railroad
+  | "streetcar" => some .streetcar
+  | _ => Option.none
+def toString : RailwayCrossingKind → String
+  | .railroad => "railroad"
+  | .streetcar => "streetcar"
+instance : ToString RailwayCrossingKind := ⟨toString⟩
+end RailwayCrossingKind
 
 /-- `st.railway_track` **kind** — generated from ATOMS.md; do not edit. -/
 inductive RailwayKind
