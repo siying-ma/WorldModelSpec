@@ -20,7 +20,7 @@ from .store.ledger import Ledger, ConceptLedger, NodeLedger
 from .phases import plan as plan_phase, review as review_phase, validate as validate_phase, code as code_phase, integrate as integrate_phase, feedback as feedback_phase
 from .phases import aggregate as aggregate_phase
 from .model import definitions as definitions_mod
-from .store.ledger import TERMINAL, JUDGE_STAGES
+from .store.ledger import TERMINAL, JUDGE_STAGES, REPAIRED
 from .store import deferred_gaps, jsonl, stages
 from .store.paths import run_is_new
 from .store.budget import BudgetPaused, RunPaused, RunStopped
@@ -2305,7 +2305,29 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     def law_of_id(i: str) -> str:                       # a node of a law closed earlier is in none of the above
         return law_of.get(i) or nodeid.law_of(i)[0]
     if not stage_at_least("validated"):
-        carried_ids = {c.id for c in carried}
+        # this iteration's repaired records are new work, judged like a plan's; a held record is one from an earlier iteration
+        repaired_ids = {str(d.get("node_id")) for d in prog.get("repair_results", {}).get("nodes", [])}
+        held_ids = {c.id for c in carried} - repaired_ids
+
+        def repair_returned(law: str, vs: list) -> list[str]:
+            """The reasons of a law whose repaired records the validator returned: each such record's
+            refuted reasons (why it was sent to repair) and its defects, its node entry failed as a
+            kept defect; the other returned records' reasons as they are."""
+            out = []
+            for v in vs:
+                if v.kind != "return":
+                    continue
+                if v.node.id not in repaired_ids:
+                    out += [r for r in v.reasons if r not in out]
+                    continue
+                ne = node_ledger.entries.get(v.node.id)
+                refuted = list(ne.reasons) if ne is not None and ne.state == REPAIRED else []
+                why = kept_defect_reasons(v.node.id, v.reasons)
+                node_ledger.failed(v.node.id, law, why, ne.last_task if ne is not None else "", run.iteration)
+                out += [r for r in refuted + why if r not in out]
+                notes.append(f"`{v.node.id}`: the repaired record was returned by the validator beside this iteration's plan; "
+                             "the law is returned to the planner — " + "; ".join(v.reasons[:2]))
+            return out
 
         def waits_of(law: str) -> tuple[dict[str, set[str]], list[str]]:
             """The law's composed rules whose law waits for the operator now, and its other defects."""
@@ -2324,13 +2346,13 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                 # the plan claimed an aggregate the selection role, asked once, did not admit: no attempt is spent
                 ledger.return_uncharged(law, [kept_claims[law]] + [r for v in vs for r in v.reasons])
                 notes.append(f"`{law}`: {kept_claims[law]}; returned to the planner, no attempt counted")
-            elif all(v.node.id in carried_ids for v in vs if v.kind == "return"):
+            elif all(v.node.id in held_ids for v in vs if v.kind == "return"):
                 # a node held from an earlier iteration no longer validates beside the current plan (a node it
                 # composes was re-planned): the planner sees it again, and the law is not charged for it
                 ledger.return_uncharged(law, [r for v in vs for r in v.reasons])
                 notes.append(f"`{law}`: a held node no longer validates beside the current plan; returned to the planner, no attempt counted")
             else:
-                ledger.return_law(law, [r for v in vs for r in v.reasons], run.iteration)
+                ledger.return_law(law, repair_returned(law, vs), run.iteration)
         for law, vs in by_law_verdicts.items():
             if law in ledger.entries and any(v.kind == validate_a.FAIL for v in vs):
                 ledger.fail(law, [r for v in vs for r in v.reasons])
@@ -2397,8 +2419,6 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         # the pins: each validated record names the version of every other law's node it was planned on
         plan_now = active_plan_records(run, node_ledger, [v.node for v in verdicts])   # every record the validator knew
         # a held record keeps the pin it was planned with, or has none: only the plan's records and the repairs' new ones are pinned
-        repaired_ids = {str(d.get("node_id")) for d in prog.get("repair_results", {}).get("nodes", [])}
-        held_ids = {c.id for c in carried} - repaired_ids
         prog["pins"] = write_pins(run, ledger.entries, [v.node for v in verdicts if v.kind == "accept" and v.node.id not in run.all_nodes()
                                                          and v.node.id not in held_ids], plan_now)
         prog["stage"] = "validated"; persist()
@@ -3028,9 +3048,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                 to_user.append(f"`{n.law}` ({n.id}) reads \"{words}\" ({x.get('category')}) through conduct: {str(x.get('why', ''))[:240]}")
         for c in n.dependencies():
             line = f"`{n.law}` span {c.get('span')} composes accepted `{c.get('rule')}` (as: {c.get('as')})"
-            effect = (f" — where `{c.get('rule')}` applies, this rule's duty does not, so they never both flag one episode"
-                      if c.get("as") in ("exception", "unless") else " — both rules can flag the same episode")
-            notes.append(line); to_user.append(line + effect)
+            notes.append(line); to_user.append(line + composition_effect(n, c))
         for c in n.definition_references():            # borrowed words: the node's own elements carry them, for the operator to see
             line = f"`{n.law}` span {c.get('span')} borrows from `{c.get('source')}` the words “{' '.join(str(c.get('quote', '')).split())}”"
             notes.append(line); to_user.append(line + " — its elements carry them; the source's duties are not this rule's")
@@ -4050,11 +4068,35 @@ def _repair_waits(run: Run, ledger: Ledger, carried: list[Node], rep) -> dict[st
     return {r: unavail[r] for r in set(named)} if all(r in unavail for r in named) else {}
 
 
+def composition_effect(n: Node, c: dict) -> str:
+    """What an accepted composition does to the rule that makes it, as the operator is told it: an
+    exception — the rule does not apply where the composed rule (or the case it names) applies; an
+    unless — the span it scopes does not hold there; a condition — the rule applies only there; a
+    compliance — the composed rule's verdict is read, so both rules can flag one episode."""
+    rule, case, kind = c.get("rule"), c.get("case"), c.get("as")
+    where = f"case `{case}` of `{rule}` holds" if case else f"`{rule}` applies"
+    if kind == "exception":
+        return f" — where {where}, this rule does not apply"
+    if kind == "unless":
+        scoped = c.get("scopes")
+        role = (n.spans().get(scoped) or {}).get("role") or "span"
+        return f" — span {scoped} (the {role} it scopes) does not hold where {where}"
+    if kind == "condition":
+        return f" — this rule applies only where {where}"
+    return " — both rules can flag the same episode"
+
+
+def kept_defect_reasons(nid: str, kept: list[str]) -> list[str]:
+    """What the planner is told of a repaired record that kept a defect: its first four defects."""
+    return [f"node repair of `{nid}` kept a defect: {l}" for l in kept[:4]]
+
+
 def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_ledger: ConceptLedger, node_ledger: NodeLedger,
                    gap_ledger: GapLedger, carried: list[Node], notes: list, to_user: list, gaps_filed: list) -> tuple[list[Node], list[ConceptRecord]]:
-    """Apply the repair sessions' outcomes to the ledgers: a node repair's revised record is coded
-    again; a withdrawal of kind `atom` or `operator` files a gap and blocks the law, unless its gap
-    reasons kept a defect (`validate_a.withdraw_reason_defects`); any other withdrawal, a missing
+    """Apply the repair sessions' outcomes to the ledgers: a node repair's revised record joins the
+    iteration's validation, and is coded again if it passes; a withdrawal of kind `atom` or
+    `operator` files a gap and blocks the law, unless its gap reasons kept a defect
+    (`validate_a.withdraw_reason_defects`); any other withdrawal, a missing
     record or a record or withdrawal that kept a defect returns the law to the planner. A
     concept repair's record is coded again; its withdrawal returns the laws that use it. Returns the
     revised node records and the concept records to code."""
@@ -4065,7 +4107,7 @@ def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_
 
     def kept_defect(nid: str, rep, law_of_node: str, last_task: str, refuted: list[str]) -> None:
         kept = rep.validation or [f"record.jsonl could not be read: {rep.message}"]
-        why = [f"node repair of `{nid}` kept a defect: {l}" for l in kept[:4]]
+        why = kept_defect_reasons(nid, kept)
         node_ledger.failed(nid, law_of_node, why, last_task, run.iteration); ledger.return_law(law_of_node, refuted + why, run.iteration)
         notes.append(f"`{nid}`: the repaired record kept a defect; the law is returned to the planner — " + "; ".join(kept[:2]))
     for nid, rdir in prog.get("node_repairs", {}).items():
@@ -4136,7 +4178,7 @@ def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_
             kept_defect(nid, rep, law_of_node, last_task, refuted)
         else:
             node_ledger.repaired(nid); repaired_nodes.append(rep.records[0])
-            notes.append(f"`{nid}`: revised by a repair session; coded again this iteration")
+            notes.append(f"`{nid}`: revised by a repair session; validated beside this iteration's plan, and coded again if it passes")
     # a revised record whose only defects compose nodes not accepted is decided once the repairs that can
     # close their laws are applied, in an order independent of the repairs': held, uncharged, when every
     # such node's law waits for the operator (blocked, failed, or waiting only on such laws, by a repair of

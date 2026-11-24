@@ -589,6 +589,23 @@ def same_iteration_replan() -> World:
     return w
 
 
+def repaired_and_held_returns() -> World:
+    """L-17's node is returned by its gate and repaired; L-16's node composes it and is held. In
+    iteration 2 the validator returns both: the repaired record is this iteration's work, so L-17 is
+    charged with its gate reason and the repair's defect; the held record only no longer validates
+    beside the plan, so L-16 is returned uncharged. The same cycle in iterations 3 and 4 spends
+    L-17's plan attempts: re-planning resets its node budget, never its law's."""
+    w = World({"L-16": "shall merge.", "L-17": "shall slow."})
+    w.plans = {"L-16": [node("L_16", "shall merge.", "L-16", compositions=["L_17"])], "L-17": [node("L_17", "shall slow.", "L-17")]}
+    w.gate[("L_17", 1)] = w.gate[("L_17", 3)] = "CHECK_FAIL"
+    w.validate[("L_17", 2)] = w.validate[("L_17", 4)] = ("return", ["scripted residue defect"])
+    w.validate[("L_16", 2)] = ("return", ["scripted held defect"])
+    return w
+
+
+repaired_and_held_returns.opts = {"max_iterations": 2}
+
+
 def parameter_notice() -> World:
     """L-14's node proposes a parameter before it is coded: the operator's notice of it is sent once,
     whatever stop falls between the proposal's write and the next commit."""
@@ -723,6 +740,7 @@ class Recovery(Interruptions, unittest.TestCase):
         l5 = next(e for e in ref["ledger"] if e["law"] == "L-5")
         self.assertEqual(l5["gaps"], ["decision:L-4"])
         self.assertIn("composes ['L_4'], whose law(s) wait for the operator", l5["reasons"][0])
+        self.assertIn("- `L-6` span s1 composes accepted `L_7` (as: condition) — this rule applies only where `L_7` applies", ref["to_user"])
 
     def test_integration(self):
         ref, n = self.interrupt_everywhere(integration)
@@ -756,6 +774,34 @@ class Recovery(Interruptions, unittest.TestCase):
         led = {e["law"]: e for e in ref["ledger"]}
         self.assertEqual((led["L-13"]["state"], led["L-13"]["attempts"]), ("accepted", 1))
         self.assertEqual(ref["iterations_allocated"], ["iter-001", "iter-002", "iter-003"])
+
+    def test_a_repaired_record_the_validator_returns_is_charged_and_a_held_one_is_not(self):
+        ref, n = self.interrupt_everywhere(repaired_and_held_returns)
+        led = {e["law"]: e for e in ref["ledger"]}
+        self.assertEqual((led["L-17"]["state"], led["L-17"]["attempts"]), ("returned", 1))
+        self.assertTrue(any("scripted CHECK_FAIL" in r for r in led["L-17"]["reasons"]), led["L-17"]["reasons"])   # why it was repaired
+        self.assertIn("node repair of `L_17` kept a defect: scripted residue defect", led["L-17"]["reasons"])
+        self.assertEqual((led["L-16"]["state"], led["L-16"]["attempts"], led["L-16"]["reasons"]), ("returned", 0, ["scripted held defect"]))
+        nodes = {e["node"]: e for e in ref["node_ledger"]}
+        self.assertEqual(nodes["L_17"]["state"], "failed")
+        with Fixture(repaired_and_held_returns(), **repaired_and_held_returns.opts) as f:
+            f.drive()
+            notes = (paths.RESULTS / "r" / "AUTO_NOTES.md").read_text()
+        self.assertIn("`L_17`: the repaired record was returned by the validator", notes)
+        self.assertIn("`L-16`: a held node no longer validates beside the current plan", notes)
+        self.assertNotIn("`L-17`: a held node", notes)
+        self.assertNotIn("coded again this iteration", notes)
+
+    def test_the_repair_return_cycle_is_bounded_by_the_plan_attempts(self):
+        w = repaired_and_held_returns()
+        with Fixture(w, max_iterations=4) as f:
+            f.drive()
+            st = f.state()
+        l17 = next(e for e in st["ledger"] if e["law"] == "L-17")
+        self.assertEqual((l17["state"], l17["attempts"]), ("failed", 2))
+        self.assertIn("attempt budget (2) spent", l17["reasons"][0])
+        self.assertIn("node repair of `L_17` kept a defect: scripted residue defect", l17["reasons"])
+        self.assertEqual(sorted(c for c in w.calls if c[0] == "node_repair"), [("node_repair", "L_17", 2), ("node_repair", "L_17", 4)])
 
     def test_a_returned_malformed_node_is_routed_by_its_law_at_every_stop(self):
         ref, n = self.interrupt_everywhere(rejected_node, never=[("code", "drv.motion.creep", 1)])

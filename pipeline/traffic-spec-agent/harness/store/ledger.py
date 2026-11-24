@@ -125,11 +125,15 @@ class Ledger:
 
     def mark_planned(self, law: str, node_ids: list[str], iteration: int) -> bool:
         """A new attempt registers the law's plan: from `open` or `returned` (or a re-registration
-        of the same attempt), never over a terminal state. Returns whether it was registered."""
+        of the same attempt), never over a terminal state. A plan of a new attempt clears the reasons
+        of the attempt it answers; within one attempt (its return charged in this iteration) they stay
+        and the attempt's later reasons join them. Returns whether it was registered."""
         e = self.entries[law]
         if e.state in TERMINAL:
             return False
         e.state, e.nodes, e.iteration = PLANNED, node_ids, iteration
+        if e.charged_iteration != iteration:
+            e.reasons = []
         return True
 
     @staticmethod
