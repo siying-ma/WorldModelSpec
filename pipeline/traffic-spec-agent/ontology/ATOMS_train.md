@@ -487,6 +487,13 @@ with no such recorded marking or device, is not a marking and does not satisfy t
 reading never relaxes which stopping point governs, the action and its timing, or the road users to
 yield to.
 
+**Marks of a blind pedestrian** — the marks a law names to identify a wholly or partially blind
+pedestrian (a white or white-and-red cane or walking stick, a guide or service animal, being led or
+assisted by another person) are read together through
+`ru.pedestrian_with_white_cane_or_guide_animal`, whichever of them the words name: these road users
+are protected alike, and a law that names fewer of the marks is read with all of them. Words that
+such a pedestrian is on foot are read through the class, which describes a pedestrian person.
+
 **A state of the road surface marked by a barrier or a warning** — where words condition a duty on a
 state of the road surface (pavement newly laid or repaired) together with a barrier or a warning
 placed for it, the state is read through that barrier or warning: a rule reads the barrier or the
