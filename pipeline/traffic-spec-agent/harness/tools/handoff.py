@@ -47,8 +47,8 @@ from ..store.state import (READABLE_RUN_VERSIONS, acceptance_policy, acceptance_
 CODE_PATTERNS = ("harness/**/*.py", "harness/phases/review_schemas/*.json", "recorded/**/*.py", "prompts/*", "ontology/*", "config/*",
                  "library/TrafficSpec/Core.lean", "library/TrafficSpec/Core/**/*.lean", "library/Explain.lean",
                  "library/Main.lean", "library/lean-toolchain", "library/lakefile.lean", "library/lake-manifest.json",
-                 "scripts/RegionKinds.lean", "scripts/__init__.py", "scripts/diagnostics/*.py", "scripts/gen_ontology.py",
-                 "scripts/run-generation.sh", "pyproject.toml")
+                 "scripts/RegionKinds.lean", "scripts/MaskDependencies.lean", "scripts/__init__.py", "scripts/diagnostics/*.py",
+                 "scripts/gen_ontology.py", "scripts/run-generation.sh", "pyproject.toml")
 #: The split tool the doctor runs, from outside this directory (`paths.ontology_tool`), under its place in the
 #: WorldModelSpec layout; recorded as absent (None) where it is not found.
 DOCTOR_TOOL = "../ontology_provenance/nrs_tools/atoms_train.py"

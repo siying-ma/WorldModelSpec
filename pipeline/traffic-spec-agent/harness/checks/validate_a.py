@@ -757,6 +757,61 @@ def check_scenarios(node: Node, onto: Ontology, concept_atoms: dict[str, set[str
     return errs
 
 
+def check_blind_mask(ident: str, scenarios, reads: set[str]) -> list[str]:
+    """The `blind` witness is unknown only for atoms its manifest masks, and Core reports an atom it
+    cannot read as that atom's own absence. Core computes some atoms from others where the source
+    does not supply them, and masking an atom can leave another unknown (`surface.mask_dependencies`).
+    So where the scenario masks an atom the record reads (`reads`: claimed, or read by a claimed
+    concept) that Core computes, it also masks one set of inputs that leaves Core no way to compute
+    it; and where it masks an atom whose mask leaves an unmasked atom the record reads unknown, it
+    masks that atom too. Each remedy named is the masks to add, with every atom the record reads
+    that they in turn leave unknown."""
+    from ..lean import surface
+    blind = next((s for s in scenarios or [] if isinstance(s, dict) and s.get("name") == "blind"), None)
+    masked = (blind or {}).get("masked")
+    if not isinstance(masked, list) or not masked or not all(isinstance(m, str) for m in masked):
+        return []
+    deps = surface.mask_dependencies()
+    mset = set(masked)
+
+    def left_unknown(m: set[str]) -> set[str]:          # the atoms the record reads that `m` leaves unknown, unmasked
+        return {a for a in reads - m if deps.get(a) and m & deps[a]["cascade"]}
+
+    def closed(m: set[str]) -> set[str]:
+        while extra := left_unknown(m):
+            m = m | extra
+        return m
+
+    def blanked(a: str, m: set[str]) -> bool:
+        d = deps.get(a)
+        return not d or not d["computed"] or any(s <= m for s in d["sufficient"])
+
+    def remedies(a: str, base: set[str]) -> str:
+        adds = {frozenset(closed(base | s) - mset) for s in deps[a]["sufficient"]}
+        return " or ".join("{" + ", ".join(f"`{x}`" for x in sorted(s)) + "}" for s in sorted(adds, key=lambda s: (len(s), sorted(s))))
+    errs = []
+    for a in sorted(mset & reads):
+        if blanked(a, mset):
+            continue
+        if deps[a]["sufficient"]:
+            errs.append(f"{ident}: the blind scenario masks `{a}`, which the record reads and Core computes from other atoms where the "
+                        f"source does not supply it; masked alone, it is computed again from any trace that carries them, and the witness "
+                        f"is decided: mask beside it one of {remedies(a, mset)} (inputs that leave Core no way to compute it, with the "
+                        "atoms the record reads that they leave unknown), or mask another atom the record reads")
+        else:
+            errs.append(f"{ident}: the blind scenario masks `{a}`, which Core never leaves unknown however it is masked: mask another "
+                        "atom the record reads")
+    if unknown := sorted(left_unknown(mset)):
+        hit = sorted(x for x in mset if any(x in deps[a]["cascade"] for a in unknown))
+        whole = closed(mset)
+        more = [f"`{a}` needs beside it one of {remedies(a, whole)}" for a in sorted(whole - mset) if not blanked(a, whole)]
+        errs.append(f"{ident}: the blind scenario masks {', '.join(f'`{x}`' for x in hit)}, which leaves {', '.join(f'`{a}`' for a in unknown)}, "
+                    "read by the record, unknown on any trace that does not supply them measured, and Core reports each as its own absence, "
+                    f"which the manifest does not mask, so the witness fails: mask beside it {{{', '.join(f'`{x}`' for x in sorted(whole - mset))}}}" + (f" ({'; '.join(more)})" if more else "")
+                    + ", or mask another atom")
+    return errs
+
+
 OCCASIONS = {"at_recognition", "some_moment", "throughout"}
 OCCASION_ROLES = {"trigger", "condition", "exception"}
 #: Where an act's stretch begins: a window of fixed length behind its recognition (`window`, the
@@ -1824,6 +1879,7 @@ def validate(nodes: list[Node], laws: dict[str, Law], onto: Ontology, reading: R
         errs += std_errs + proposal_conflicts.get(n.id, [])
         errs += check_anchoring(n)
         errs += check_scenarios(n, onto, concept_atoms)
+        errs += check_blind_mask(n.id, n.get("scenarios", []), readable_atoms(n, onto, concept_atoms))
         errs += check_occasion(n, acts_declared, onto, concept_ids, concept_atoms)
         errs += check_literals(n)
         errs += check_identity(n, by_law[law.id], law)
@@ -2328,6 +2384,7 @@ def validate_concepts(plan: list[ConceptRecord], defs: list[dict], onto: Ontolog
     cycles = _guarded("the plan's concepts", concept_refs_acyclic, plan, accepted)
     for c in plan:
         errs = _guarded(c.id, check_concept, c, by_def, onto, accepted, plan_ids, nodes_by_id, concept_atoms, mode)
+        errs += _guarded(c.id, check_blind_mask, c.id, c.get("scenarios", []), concept_atoms.get(c.id, set()))
         if c.id in dup:
             errs.append(f"{c.id}: proposed twice in this plan")
         errs += [f"concept cycle: {x}" for x in cycles if c.id in x]
