@@ -29,6 +29,7 @@ class NodeVerdict:
     kind: str                     # accept | return | fail
     reasons: list[str] = field(default_factory=list)
     filed: list[dict] = field(default_factory=list)   # gaps the harness files for the record (a `scope` gap): filed like its own
+    notes: list[str] = field(default_factory=list)    # findings for the operator's review that return nothing and change no verdict
 
 
 # ---------------------------------------------------------------------------------------------
@@ -120,8 +121,10 @@ def run_validate(run: Run, plan_dir: Path, laws: dict[str, corpus.Law], reading:
     _nodes, _concepts, outcomes, concept_outcomes = validate_a_for_run(run, plan_dir, laws, reading, defs or [],
                                                                        extra_concepts=extra_concepts, extra_nodes=extra_nodes,
                                                                        extra_validate_nodes=extra_validate_nodes)
-    verdicts = [NodeVerdict(o.node, o.kind, o.reasons, o.filed) for o in outcomes]
-    (out_dir / "verdicts.jsonl").write_text("".join(json.dumps({"node_id": o.node.id, "kind": o.kind, "reasons": o.reasons, "gaps": o.gaps, "proposals": o.proposals, "filed": o.filed, "notes": o.notes}, ensure_ascii=False) + "\n" for o in outcomes), encoding="utf-8")
+    from ..loop import pin_digest
+    verdicts = [NodeVerdict(o.node, o.kind, o.reasons, o.filed, o.notes) for o in outcomes]
+    # each row names the version of the record it judged (`record`), by which a later iteration tells a note it already gave
+    (out_dir / "verdicts.jsonl").write_text("".join(json.dumps({"node_id": o.node.id, "kind": o.kind, "reasons": o.reasons, "gaps": o.gaps, "proposals": o.proposals, "filed": o.filed, "notes": o.notes, "record": pin_digest(o.node.raw)}, ensure_ascii=False) + "\n" for o in outcomes), encoding="utf-8")
     (out_dir / "concept_verdicts.jsonl").write_text("".join(json.dumps({"concept_id": o.concept.id, "kind": o.kind, "reasons": o.reasons}, ensure_ascii=False) + "\n" for o in concept_outcomes), encoding="utf-8")
     return verdicts, concept_outcomes
 
