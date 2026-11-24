@@ -1295,22 +1295,6 @@ def check_decomposition(nodes: list[Node], law: Law) -> list[str]:
     return errs
 
 
-def check_segment_roles(node: Node, index: MappingIndex) -> list[str]:
-    """The role of a law's words is fixed with its segmentation once a node of the law is accepted:
-    a sibling planned later segments the same words alike. (How another law maps the same words is
-    no constraint: the index is shown to the planner as information.)"""
-    errs = []
-    for e in node.get("elements", []):
-        sid = e.get("span")
-        text = node.spans().get(sid, {}).get("text", "")
-        prior_e = index.entry(text) if text.strip() else None
-        role = node.spans().get(sid, {}).get("role")
-        if prior_e and prior_e.get("role") and role and prior_e["role"] != role and nodeid.law_of(prior_e["node"])[0] == node.law:
-            errs.append(f"{node.id}: span {sid} `{text[:60]}` has role {role}; accepted node {prior_e['node']} of the same law segments these words "
-                        f"as {prior_e['role']}, and the role of words is fixed with the segmentation once a node of the law is accepted")
-    return errs
-
-
 def resolve_rule_ids(node: Node, known: dict[str, Node]) -> list[str]:
     """`rule` names a node; a law id (dashes) is rewritten to its node when the law has one node. A
     `definition` reference names no rule and is left as it is."""
@@ -1844,7 +1828,6 @@ def validate(nodes: list[Node], laws: dict[str, Law], onto: Ontology, reading: R
         errs += check_literals(n)
         errs += check_identity(n, by_law[law.id], law)
         errs += [e for e in check_decomposition(by_law[law.id], law) if re.search(rf"(?<![\w]){re.escape(n.id)}(?![\w])", e)]   # law-wide, each error to the nodes it names
-        errs += check_segment_roles(n, index)
         errs += check_admitted_aggregates(n, (resolved_terms or {}).get(law.id), reading)
         errs += check_compositions(n, known, sources)
         errs += check_rule_sets(n, conducts, purposes)

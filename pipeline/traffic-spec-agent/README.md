@@ -927,8 +927,10 @@ first launch (`results/<run>/handoff/imported.json` records that, locally).
    observable counterpart (an intention, a perception or a knowledge, a purpose, the legal status of
    a feature on the road, who or what controls a vehicle) read through the conduct or feature it refers to, of one of those five
    categories, on any carried span, which `TO_USER.md` lists for review; node id derived from the law id; one node per
-   obligation span, an accepted node never re-planned; the role of a law's words fixed once a node of
-   the law is accepted;
+   obligation span, an accepted node never re-planned; each node of a law segments the law's words
+   under roles of its own, so the same words may carry another role in another node of the same law
+   (an exception of one duty and a condition of a second), and `sibling` where only the other node
+   carries them;
    compositions resolve, no cycles; no residue on a trigger, subject, condition or exception span
    unless it declares `scope: none`; the four witnesses; the occasion of an act observed over time,
    with its witnesses). An obligation carried only by a residue
