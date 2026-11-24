@@ -13,7 +13,7 @@ from harness.phases import s_checks as K
 from harness.phases.s_render import entry_id
 
 #: sha256 of the approved single-call output schema.
-SCHEMA_SHA256 = "3fc8c28cfeb77581b51d0360edd8f5f953e9e544abef9b7559f55ffd2611831c"
+SCHEMA_SHA256 = "bd6429a0fea3fc9330709fa88e7fcb32237d642ddaf29542d85b980d68c55e13"
 V = Draft202012Validator(K.schema())
 
 LOC = {"rule": "N1", "path": "obl"}

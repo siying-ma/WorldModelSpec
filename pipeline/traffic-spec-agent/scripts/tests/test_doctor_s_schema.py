@@ -42,7 +42,9 @@ class SSchemaConsistent(unittest.TestCase):
         self.assertEqual(r.status, "ok", r.detail)
 
     def test_an_open_object_fails(self):
-        for path in (("$defs", "location"), ("properties", "obligations", "items")):
+        for path in (("$defs", "location"), ("$defs", "approval"), ("$defs", "behaviour_difference"),
+                     ("$defs", "behaviour_difference", "properties", "parameters", "items"),
+                     ("$defs", "extra", "properties", "rated_as"), ("properties", "obligations", "items")):
             s = copy.deepcopy(self.schema)
             node = s
             for k in path:
