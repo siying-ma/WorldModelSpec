@@ -13,21 +13,21 @@ The lines (`line_of`), under `review: required`:
   one of them improves (`keep`); the law is accepted only when both are clean: a clean review (`clean`)
   and an aligned label check.
 - `review`, a law without training data: no label check; the findings go to the repair session alone,
-  counted against the review configuration's `repair_attempts`. A candidate is kept on the same rule
-  with the review side alone, and the law is accepted, with the disposition
+  counted against the review configuration's `repair_attempts`. A candidate must meet the complete
+  review goal before it is kept, and the law is accepted, with the disposition
   `accepted_without_training_data`, when its review allows it (`route_without_data`); it is never
   counted as `unverified`.
 Without `review: required` every repair is a label repair (`label`), as before.
 
 The review side of a candidate (`review_check`). The review hook (`behaviour_review.review_hook`)
-reviews every law the change reaches that holds a credential, which must not regress
+reviews every law the change reaches that holds a credential or finding result, which must not regress
 (`behaviour_review.non_regression`); a target standing on findings is reviewed whole (goal
 `finding`) and its fresh row staged in the candidate. That row is judged here against the row the
 target had when the repair began (`s_progress`), instead of by the hook's `repair_goal`, because a
-kept candidate need not yet be clean:
-- it regresses when the review failed or was not decided, holds more findings, or holds a hole whose
+kept joint candidate need not yet be clean:
+- it regresses when the review failed, introduces any new finding identity, or holds a hole whose
   key the old row did not hold;
-- it improves when it holds fewer findings than the old row;
+- it improves when an established finding is resolved without introducing another;
 - it is clean when `behaviour_review.repair_goal` holds (`s_clear`, or under the run's `bounded`
   policy an `s_conditional` with no new hole key);
 - every finding of the old row must be placed in the new answer's decomposition
@@ -210,18 +210,21 @@ def s_progress(old: dict, new: dict, answer, ctx) -> SProgress:
     """The review side of a candidate (see the module's description): what regressed, whether it
     improved, whether it is clean, and the old findings it leaves unplaced."""
     from . import behaviour_review
+    from . import s_checks
     disp = new.get("disposition")
     nf, of = len(findings_of(new)), len(findings_of(old))
+    added, resolved = s_checks.finding_changes(old, new)
     new_holes = sorted(behaviour_review.hole_keys(new) - behaviour_review.hole_keys(old))
     regressed = []
     if disp not in behaviour_review.CARRIED:
         regressed.append(f"the review is {disp}")
-    if nf > of:
-        regressed.append(f"findings {of} → {nf}")
+    if added:
+        regressed.append(f"new findings {added[:4]}")
     if new_holes:
         regressed.append(f"new holes {new_holes[:4]}")
     clean = behaviour_review.repair_goal({"row": old}, new)[0]
-    p = SProgress(regressed, improved=nf < of and not regressed, clean=clean, uncovered=uncovered(old, new, answer, ctx))
+    p = SProgress(regressed, clean=clean, uncovered=uncovered(old, new, answer, ctx))
+    p.improved = bool(resolved) and not p.regressed and not p.uncovered
     p.why = (f"review {old.get('disposition')} → {disp}, findings {of} → {nf}" + (f"; regressed: {'; '.join(regressed)}" if regressed else "")
              + (f"; old findings not placed in the new review: {p.uncovered[:4]}" if p.uncovered else ""))
     return p
@@ -287,13 +290,21 @@ def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_i
 
 
 def keep(line: str, record: dict, label_cmp: dict | None) -> tuple[bool, str]:
-    """Whether a candidate every check passed is kept: on the joint and review lines, when the review
-    improved or (joint) the label check met its goal; the checks already showed that neither regressed."""
+    """Joint candidates may improve one side without regression; review-only must meet the whole goal."""
     p: SProgress | None = record.get("progress")
     s_up = bool(p and p.improved)
-    l_up = bool(line == "joint" and label_cmp and label_cmp.get("goal_met"))
+    # compare(..., goal) also sets ok=False when the label goal simply did not improve.
+    # That is not a regression: S may improve while the labels stay unchanged.
+    l_bad = bool(label_cmp and (label_cmp.get("lost") or label_cmp.get("undecided")))
+    l_up = bool(line == "joint" and label_cmp and not l_bad and label_cmp.get("goal_met"))
     why = "; ".join(x for x in ((p.why if p else "no review of the target"),
                                 (f"labels: {label_cmp.get('progress')}" if label_cmp else "")) if x)
+    if p and (p.regressed or p.uncovered):
+        return False, why
+    if l_bad:
+        return False, why
+    if line == "review":
+        return bool(p and p.clean), f"review-only repair must meet its complete goal ({why})"
     if s_up or l_up:
         return True, why
     return False, f"neither the review nor the label check improved ({why})"
@@ -372,8 +383,10 @@ def review_verdict(row: dict, attempt: int, limit: int, own_count: bool) -> str:
     """The review's sentence in a repair's verdict: its findings, the goal, and, when the review line
     counts the attempts (`own_count`), the attempt."""
     keys = [str(f.get("key")) for f in findings_of(row)]
-    return (f"Review: {row.get('disposition')} (findings {', '.join(keys) or 'none named'}). Repair goal: the review repair goal "
-            "under Review findings." + (f" Review repair {attempt} of {limit} for this law." if own_count else "") + "\n")
+    goal = ("the review-only goal under Review findings" if own_count
+            else "the joint goal under Label evidence and review findings together")
+    return (f"Review: {row.get('disposition')} (findings {', '.join(keys) or 'none named'}). Repair goal: {goal}."
+            + (f" Review repair {attempt} of {limit} for this law." if own_count else "") + "\n")
 
 
 # -- the laws without training data --------------------------------------------------------------------

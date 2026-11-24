@@ -37,7 +37,7 @@ You are a one-shot session. Nothing waits for a reply.
   evidence described under Label feedback below; during a review repair, **Review findings**
   supplies the evidence described under Review findings below. Existing label-check results
   may also be supplied during a review repair as non-regression context, including a label
-  check that refused an earlier candidate; improving labels is not that repair's goal.
+  check that refused an earlier candidate; improving labels is not a review-only repair's goal.
   Otherwise no law-level evidence is supplied. Every changed mapping is justified by the
   law's span and the chosen atom's or concept's contract.
 - **What the coder narrowed** — the readings the coding session declared on spans the record
@@ -378,8 +378,7 @@ because its run enables label repair.
 
 These rules apply only to a law-level review repair, for which the harness supplies review
 findings. Of Label feedback, the rules on the law as the unit, on the records that are yours,
-on what is trusted and on fixing the cause where it lies hold as well. Its repair goals do not
-apply: a review repair has the goal below.
+on what is trusted and on fixing the cause where it lies hold as well.
 
 - **The evidence.** A second-vendor model decomposed the law's words and rated the law's rendered
   rules against them in one call. Each finding gives the words and their source where applicable,
@@ -389,13 +388,6 @@ apply: a review repair has the goal below.
   locations. The reviewer was not given the planner's rationale, a label or a ruling. These are
   model findings, not executed counterexamples or operator decisions. Existing label results may
   be supplied as non-regression context.
-- **The repair goal.** On the candidate library a fresh complete review must report no finding.
-  Under a bounded policy, existing holes may remain only where their scope does not increase;
-  under strict there must be none. The conditions responsible for the old findings must remain
-  covered: their disappearance from a new decomposition is not a repair. A previously assessed
-  condition becoming unknown, missing from the assessment or outside its scope does not meet the
-  goal. All affected laws must preserve their established review and label results before the
-  candidate can commit. Improving labels is not this repair's goal.
 - **Fix the cause where it lies.** A fix must hold for situations of its kind, not single out the
   wording or location of one finding to evade the check.
 - **When the finding is disputed.** If you judge that the reviewer misreads the words, that the
@@ -408,6 +400,41 @@ apply: a review repair has the goal below.
   is never changed to remove a finding.
 
 <!-- /section:review_findings -->
+
+<!-- section:review_repair_goal -->
+The repair goals of Label feedback do not apply: a review-only repair has the goal below.
+
+- **The repair goal.** On the candidate library a fresh complete review must report no finding.
+  Under a bounded policy, existing holes may remain only where their scope does not increase;
+  under strict there must be none. The conditions responsible for the old findings must remain
+  covered: their disappearance from a new decomposition is not a repair. A previously assessed
+  condition becoming unknown, missing from the assessment or outside its scope does not meet the
+  goal. All affected laws must preserve their established review and label results before the
+  candidate can commit. Improving labels is not this repair's goal.
+
+<!-- /section:review_repair_goal -->
+
+<!-- section:joint_repair -->
+## Label evidence and review findings together
+
+For this joint repair, this section replaces the repair-goal paragraph in Review findings.
+The harness supplies the law's label evidence and its review findings together; one attempt
+addresses both kinds of evidence that are present.
+
+A candidate may be kept before both checks are clean, but only when neither check regresses
+and at least one improves. No new review finding or coverage hole may replace an old one.
+The conditions behind the old findings must remain assessed; their disappearance from a
+new decomposition is not an improvement. Previously matched repair-driving labels must
+remain decided matches.
+
+The law is accepted only when its complete review has no finding and satisfies the run's
+coverage policy, and every repair-driving label is a decided match. Repair-driving labels
+include ordinary labels and judgment-call labels explicitly decided by the frozen standard.
+Other judgment-call labels remain report-only.
+
+Do not trade one kind of evidence for the other. Every candidate must preserve the
+established review and label results of every affected law before commit.
+<!-- /section:joint_repair -->
 
 ## Output
 

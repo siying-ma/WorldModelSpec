@@ -1,17 +1,21 @@
 """The review check inside a candidate (H-B), with the scripted S-shaped reviewer: only a law that
-holds a credential or an exemption is reviewed; an unchanged dependency key passes with no render,
+holds a credential, an exemption or a finding result is reviewed; an unchanged dependency key passes with no render,
 an unchanged request is carried with no call, a changed one is reviewed once under the candidate's
 operation and must not regress; a failed, unknown, unsent or foreign-model review keeps the candidate
 from committing; a resumed initiator adopts its stored answer and never resends on another input;
 two initiators reaching one reader never share a slot; a review repair's target is reviewed whole."""
+import copy
+import json
 import unittest
 
 from harness.phases import behaviour_review as br
 from harness.phases import candidate as cand
+from harness.phases import s_checks
 from scripts.tests.fake_reviewer import CLEAR, answer, finding, hole
 from scripts.tests.test_behaviour_review_stage import live_rows, review, rworld, script
 from scripts.tests.test_candidate import Base, Txn, files, node_rec
 from scripts.tests.test_label_repair import L, N
+from scripts.tests import test_s_checks as samples
 
 COMPOSES_1 = [{"span": "o1", "rule": N[1], "map": {"v": "v"}, "as": "condition"}]
 
@@ -77,6 +81,50 @@ class Scope(Base):
 
 
 class NonRegression(Base):
+
+    def test_a_finding_laws_old_targets_must_still_be_assessed(self):
+        for narrowed, want in ((False, "pass"), (True, "fail")):
+            with self.subTest(narrowed=narrowed), rworld(kind="labels") as (run, ledger, fake, persist):
+                original_prepare = fake.prepare
+
+                def prepare(view, reading, ledger_, law, base):
+                    rendered = original_prepare(view, reading, ledger_, law, base)
+                    rendered.context.update(copy.deepcopy(samples.CTX), law_id=law)
+                    return rendered
+
+                def judge(text, rendered, policy, status=None):
+                    a = json.loads(text)
+                    problems = s_checks.schema_problems(a) + s_checks.answer_problems(a, rendered.context)
+                    derived = s_checks.derive(a, rendered.context)
+                    return {**derived, "problems": problems,
+                            "disposition": s_checks.disposition(problems, derived, policy)}
+
+                fake.prepare, fake.judge = prepare, judge
+                old = samples.answer([samples.cond("c1"), samples.conduct(
+                    quote="shall stop before entering the crosswalk", r=samples.rating("major_deviation"))])
+                new = samples.answer([samples.cond("c1"), samples.conduct(
+                    quote="shall stop" if narrowed else "shall stop before entering the crosswalk")])
+                script(fake, L[1], old)
+                self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+                script(fake, L[1], new)
+                res, _ = hb(run, ledger, [v2(1)])
+                self.assertEqual(res[L[1]].status, want, res[L[1]].details)
+                if narrowed:
+                    self.assertIn("old finding targets", res[L[1]].details[0])
+
+    def test_an_affected_finding_law_cannot_swap_findings_at_equal_count(self):
+        with rworld(kind="labels") as (run, ledger, fake, persist):
+            script(fake, L[1], answer(finding("old")))
+            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+            before, sent = live_rows(run), len(fake.sends)
+            script(fake, L[1], answer(finding("new")))
+            # No repair target: another affected law used to be skipped because s_finding
+            # is not an acceptance credential. Its new finding must now roll back too.
+            res, _ = hb(run, ledger, [v2(1)])
+            self.assertEqual(res[L[1]].status, "fail")
+            self.assertIn("new findings", res[L[1]].details[0])
+            self.assertEqual(len(fake.sends), sent + 1)
+            self.assertEqual(live_rows(run), before)
 
     def test_each_regression_fails_and_nothing_is_published(self):
         cases = {"clear to finding": ("strict", CLEAR, answer(finding()), "fail"),

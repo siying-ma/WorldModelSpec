@@ -642,8 +642,7 @@ class Bounded(Base):
 
 
 class Covers(Base):
-    """A new answer covers an earlier review when every old finding's condition or obligation pairs, by kind, source
-    and word overlap, with an assessed condition or obligation of the new answer."""
+    """Earlier targets must remain wholly covered at the same source occurrence and assessed."""
 
     def old(self, a, ctx=CTX):
         return {"law_id": ctx["law_id"], "findings": K.derive(a, ctx)["findings"]}
@@ -678,6 +677,17 @@ class Covers(Base):
         new = answer([cond("c1"), conduct(quote="the signal is red")])
         self.assertFalse(K.covers(old, new, CTX))
 
+    def test_a_shared_phrase_cannot_hide_a_dropped_qualifier(self):
+        old_answer = answer([cond("c1"), conduct(quote="shall stop before entering the crosswalk",
+                                               order_rating=time_rating("major_deviation"))])
+        new = answer([cond("c1"), conduct(quote="shall stop")])
+        # Both are valid; the old half-word-overlap rule accepted this shortened quote,
+        # although it no longer covers the timing qualifier behind the old finding.
+        self.run_answer(old_answer)
+        self.run_answer(new)
+        old = self.old(old_answer)
+        self.assertEqual(K.covers(old, new, CTX).uncovered, (old["findings"][0]["key"],))
+
     def test_unassessed_partner_is_uncovered(self):
         old = self.old(answer([cond("c1"), conduct(order_rating=time_rating("major_deviation"))]))
         self.assertTrue(K.covers(old, answer(), CTX))
@@ -701,9 +711,14 @@ class Covers(Base):
                     conduct("c3", r=rating("major_deviation", loc=L("obl.implies[0]")), occurrence=2)])
         old = self.old(a)
         self.assertEqual(len(old["findings"]), 2)
-        new = answer([cond("c1"), conduct("c2"), conduct("c3", quote="shall stop before")])
+        new = answer([cond("c1"), conduct("c2"), conduct("c3", quote="shall stop before", occurrence=2)])
         self.assertTrue(K.covers(old, new, CTX))
         self.assertFalse(K.covers(old, answer([cond("c1"), conduct("c2")]), CTX))
+
+    def test_identical_words_at_another_occurrence_do_not_cover(self):
+        old = self.old(answer([cond("c1"), conduct(occurrence=2, r=rating("major_deviation"))]))
+        self.assertFalse(K.covers(old, answer(), CTX))
+        self.assertTrue(K.covers(old, answer([cond("c1"), conduct(occurrence=2)]), CTX))
 
     def test_added_condition_and_targetless(self):
         old = self.old(answer(extras=[extra("place")]))

@@ -130,11 +130,11 @@ finding of an earlier review stood on. It reads `old_row["findings"]` (the findi
 with their `target` and `at`) and, when given, `old_row["law_id"]`, which must be the context's.
 The old findings' distinct targets (a target together with the span its quote was located at, so
 two conditions quoting the same words at two places are two) are paired one to one with the new
-answer's conditions and obligations: a condition pairs with a condition of the same kind and the
-same `quote_source` whose quote shares words with it (word sets, case-folded) at least half the
-shorter quote's; an obligation pairs so with an obligation of the same `quote_source`. Pairs are
-taken greedily, by that overlap, then by the number of shared words, both descending, then by the
-old target's order, then by the new one's.
+answer's conditions and obligations: a condition pairs with a condition of the same kind whose
+located quote contains the entire old interval in the same source; an obligation pairs so with
+an obligation. A repeated quote must be the same occurrence. The narrowest containing interval
+is preferred, then old and new order; a new target is used only once. Word overlap cannot show
+coverage: it can lose the very qualifier the old finding identified.
 An old finding is covered when its target is paired and the partner is assessed: for a condition
 item its main rating, for an occasion or order item that rating of the partner, for a combination
 the partner obligation's combination, rated other than cannot_rate. An added condition stands on
@@ -148,6 +148,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -174,9 +175,6 @@ FINDING_KINDS = ("deviation", "missing_condition", "unsupported_minor", "combina
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
 #: The dispositions that are a review credential.
 CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
-#: The least share of the shorter quote's words two quotes must share to pair.
-OVERLAP_MIN = 0.5
-WORD = re.compile(r"\w+")
 
 
 def norm(text):
@@ -524,30 +522,17 @@ def disposition(problems, derived, policy="strict"):
 # ---------------------------------------------------------------------------------------------
 # Coverage of earlier findings by a new answer
 # ---------------------------------------------------------------------------------------------
-def words(q):
-    return set(WORD.findall((q or "").casefold()))
+def finding_changes(old_row, new_row):
+    """(new finding keys, resolved finding keys), matched one to one by harness-bound identity.
 
-
-def quote_overlap(q1, q2):
-    """(|W1 ∩ W2| / min(|W1|, |W2|), |W1 ∩ W2|) of two quotes' word sets; (0, 0) when either has no word."""
-    w1, w2 = words(q1), words(q2)
-    if not w1 or not w2:
-        return 0.0, 0
-    k = len(w1 & w2)
-    return k / min(len(w1), len(w2)), k
-
-
-def greedy(cand, n1, n2):
-    """(pairs [(i, j, overlap)] in first-side order, unpaired first-side indices, unpaired second-side
-    indices) from candidate pairs [(overlap, shared words, i, j)], taken by overlap, then shared words,
-    descending, then i, then j."""
-    pairs, u1, u2 = [], set(range(n1)), set(range(n2))
-    for ov, _k, i, j in sorted(cand, key=lambda x: (-x[0], -x[1], x[2], x[3])):
-        if i in u1 and j in u2:
-            pairs.append((i, j, ov))
-            u1.discard(i)
-            u2.discard(j)
-    return sorted(pairs), sorted(u1), sorted(u2)
+    Reasons, model ids and answer order cannot create progress. Multiplicity is retained: removing
+    two findings and introducing one is a regression, even though the total decreased. A legacy
+    finding without a key is compared conservatively by its complete content.
+    """
+    def keys(row):
+        return Counter(str(f.get("key") or _sha(f)) for f in ((row or {}).get("findings") or []))
+    before, after = keys(old_row), keys(new_row)
+    return sorted((after - before).elements()), sorted((before - after).elements())
 
 
 @dataclass(frozen=True)
@@ -587,16 +572,23 @@ def covers(old_row, new_answer, ctx):
     new = [("condition", ob, c) for _i, ob, _j, c in _conditions(new_answer)] + \
           [("obligation", ob, None) for ob in new_answer.get("obligations", [])]
     cand = []
-    for i, (of, kind, src, quote, _at) in enumerate(targets):
+    for i, (of, kind, src, quote, at) in enumerate(targets):
+        if (at is None or len(at) != 3 or at[0] != src or src not in ctx.get("sources", {})
+                or not all(type(n) is int for n in at[1:]) or not 0 <= at[1] < at[2]
+                or norm(ctx["sources"][src])[at[1]:at[2]] != quote):
+            continue
         for j, (nof, ob, c) in enumerate(new):
             x = c if nof == "condition" else ob
             if nof != of or x.get("quote_source") != src or (of == "condition" and x.get("kind") != kind):
                 continue
-            ov, k = quote_overlap(quote, x.get("quote"))
-            if ov >= OVERLAP_MIN:
-                cand.append((ov, k, i, j))
-    pairs, _u1, _u2 = greedy(cand, len(targets), len(new))
-    partner = {targets[i]: new[j] for i, j, _ov in pairs}
+            located = span(ctx, src, x.get("quote"), x.get("occurrence"))
+            if located is not None and located[1] <= at[1] and at[2] <= located[2]:
+                cand.append((located[2] - located[1], i, j))
+    partner, used = {}, set()
+    for _length, i, j in sorted(cand):
+        if targets[i] not in partner and j not in used:
+            partner[targets[i]] = new[j]
+            used.add(j)
     uncovered, partners = [], {}
     for f in findings:
         key, t = f.get("key"), f.get("target")

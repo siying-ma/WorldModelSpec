@@ -236,6 +236,11 @@ class Joint(Base):
             self.assertIn("## Review findings", text)                     # ... and the findings, in one session
             self.assertIn("A second-vendor model decomposed the law's words", text)
             self.assertIn('"key": "f1"', text)
+            self.assertIn("## Label evidence and review findings together", text)
+            self.assertNotIn("Improving labels is not this repair's goal", text)
+            self.assertNotIn("improving labels is not that repair's goal", text)
+            self.assertIn("Repair goal: the joint goal", text)
+            self.assertNotIn("On the candidate library a fresh complete review must report no finding", text)
             st = run.label_states[L[5]]
             self.assertEqual((st["repairs"], st["sessions"], st["state"]), (1, 1, "awaiting_label_repair"))
             self.assertNotIn("repairs", run.review_states.get(L[5], {}))  # one counter: the review keeps none
@@ -264,12 +269,34 @@ class Joint(Base):
             self.assertEqual(run.label_states[L[5]]["repairs"], 1)
             self.assertEqual(fake.rows[L[5]]["findings"][0]["key"], "f1")  # nothing staged was kept
 
-    def test_a_label_gain_with_the_review_kept_is_kept(self):
+    def test_fewer_findings_cannot_hide_a_new_finding_even_with_label_gain(self):
         with reviewed({L[5]: revise(N[5])}) as (run, ledger, training, by_id, fake):
+            fake.rows[L[5]] = s_row("s_finding", ["f1", "f2"])
+            fake.next[L[5]] = s_row("s_finding", ["f9"])
+            set_verdict(training, "r5a", N[5], "compliant")
+            before = (label_repair.paths.LIBRARY / nodeid.rule_path(N[5])).read_text()
+            self.assertEqual(repair(run, ledger, training, by_id, L[5]), "rolled_back")
+            self.assertEqual([f["key"] for f in fake.rows[L[5]]["findings"]], ["f1", "f2"])
+            self.assertEqual((label_repair.paths.LIBRARY / nodeid.rule_path(N[5])).read_text(), before)
+
+    def test_a_matched_label_cannot_become_unknown_when_review_improves(self):
+        with reviewed({L[5]: revise(N[5])}) as (run, ledger, training, by_id, fake):
+            fake.rows[L[5]] = s_row("s_finding", ["f1"])
+            fake.next[L[5]] = s_row("s_clear")
+            set_verdict(training, "r5c", N[5], "unknown")  # previously a decided match
+            self.assertEqual(repair(run, ledger, training, by_id, L[5]), "rolled_back")
+            self.assertEqual(fake.rows[L[5]]["disposition"], "s_finding")
+
+    def test_a_label_gain_with_the_review_kept_is_kept(self):
+        prompts = {}
+        with reviewed({L[5]: revise(N[5])}, prompts) as (run, ledger, training, by_id, fake):
             fake.next[L[5]] = s_row("s_clear")                             # clear before and after
             set_verdict(training, "r5a", N[5], "compliant")
             self.assertEqual(repair(run, ledger, training, by_id, L[5]), "committed")
             self.assertEqual(run.label_states[L[5]]["coverage"]["matched"], 2)
+            self.assertIn("## Label evidence and review findings together", prompts[L[5]])
+            self.assertNotIn("## Review findings", prompts[L[5]])
+            self.assertNotIn("Improving labels is not this repair's goal", prompts[L[5]])
 
     def test_accepted_only_when_both_are_clean(self):
         with reviewed({L[5]: revise(N[5])}) as (run, ledger, training, by_id, fake):
@@ -364,6 +391,8 @@ class WithoutData(Base):
             self.assertNotIn(L[2], counted["unverified"] + counted["aligned"])
             self.assertNotIn("## Label mismatches", prompts[L[2]])
             self.assertIn("## Review findings", prompts[L[2]])
+            self.assertIn("Improving labels is not this repair's goal", prompts[L[2]])
+            self.assertNotIn("## Label evidence and review findings together", prompts[L[2]])
             self.assertIn("Review repair 1 of 2 for this law.", prompts[L[2]])
             self.assertEqual([c["initiator"] for c in fake.calls if c["target"] == L[2]], [f"repair:{L[2]}:review:1"])
 
@@ -393,6 +422,15 @@ class WithoutData(Base):
             self.assertEqual(out[L[2]], ["rolled_back"])
             self.assertEqual(ledger.entries[L[2]].state, "blocked")
             self.assertTrue(any("its repairs are spent" in x for x in to_user))
+
+    def test_partial_review_progress_is_not_a_review_only_repair_goal(self):
+        with reviewed({L[2]: revise(N[2])}, repair_attempts=1) as (run, ledger, training, by_id, fake):
+            without_data(run, ledger, L[2])
+            fake.rows[L[2]] = s_row("s_finding", ["f1", "f2"], law=L[2])
+            fake.next[L[2]] = s_row("s_finding", ["f2"], law=L[2])
+            review_repair.route_without_data(run, ledger, [])
+            self.assertEqual(repair(run, ledger, training, by_id, L[2]), "rolled_back")
+            self.assertEqual([f["key"] for f in fake.rows[L[2]]["findings"]], ["f1", "f2"])
 
 
 class Goal(unittest.TestCase):
@@ -425,9 +463,10 @@ class Goal(unittest.TestCase):
     def test_keep(self):
         up = review_repair.SProgress(improved=True)
         flat = review_repair.SProgress()
-        self.assertTrue(review_repair.keep("review", {"progress": up}, None)[0])
+        self.assertFalse(review_repair.keep("review", {"progress": up}, None)[0])
+        self.assertTrue(review_repair.keep("review", {"progress": review_repair.SProgress(clean=True)}, None)[0])
         self.assertFalse(review_repair.keep("review", {"progress": flat}, {"goal_met": True, "progress": "1 match"})[0])
-        self.assertTrue(review_repair.keep("joint", {"progress": flat}, {"goal_met": True, "progress": "1 match"})[0])
+        self.assertTrue(review_repair.keep("joint", {"progress": flat}, {"ok": True, "goal_met": True, "progress": "1 match"})[0])
         self.assertFalse(review_repair.keep("joint", {"progress": flat}, {"goal_met": False, "progress": "0"})[0])
 
     def test_initiators(self):

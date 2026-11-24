@@ -351,6 +351,10 @@ def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int
     if line != "review":
         goal = (f" Repair goal: {label_check.goal_for(st['outcome'])}." if line == "label" or st["outcome"] in ("mismatch", "undecided")
                 else "")
+        if line == "joint":
+            goal = (f" Label-side progress: {label_check.goal_for(st['outcome'])}."
+                    if st["outcome"] in ("mismatch", "undecided") else "")
+            goal += " Repair goal: Label evidence and review findings together."
         state = (f"Label check: {st['outcome']} ({st['coverage']['matched']} of {st['coverage']['eligible']} plain label(s) match)."
                  f"{goal} Label repair {repairs + 1} of {limit} for this law.\n")
     if row is not None:
@@ -391,10 +395,12 @@ def law_parts(run, txn, law: corpus.Law, defs: list[dict], onto) -> dict[str, st
         "anchors": ontology.anchors_text(onto), "aggregate_atom": ontology.AGGREGATE}
 
 
-def where_to_write(d: Path, txn) -> str:
+def where_to_write(d: Path, txn, review_findings: bool = False) -> str:
     return (f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write there, with the Write tool, what the Output asks "
             "during a law-level label repair: `record.jsonl`, `lean.diff` (its paths as the files are headed above), `change_request.json`, "
-            "and `dependency_defect.json` with a `concept` withdrawal. You may read, and not write, the candidate's rules, concepts "
+            "and `dependency_defect.json` with a `concept` withdrawal"
+            + ("; and, during a repair shown review findings, `review_dispute.json`, written alone" if review_findings else "")
+            + ". You may read, and not write, the candidate's rules, concepts "
             f"and witnesses under `{txn.library.resolve()}` (`TrafficSpec/Rules`, `TrafficSpec/Concepts`, `TrafficSpecWitness`) "
             f"and every record of the run you may change, with its law or its callers, under `{(txn.area / 'records').resolve()}`. "
             "A record the run inherits is not among them: it is read-only. The shell runs nothing.\n")
@@ -452,8 +458,11 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
     st.setdefault("active", {"dir": str(d.relative_to(run.dir)), "input": key, "stage": "session", "iteration": run.iteration})
     d.mkdir(parents=True, exist_ok=True)
     write_records(txn, {l.id: l for l in corpus.load_laws(run.opts.laws)})
-    prompt = (render.render("node_repair.md", parts, sections={"review_findings": True}) if row is not None
-              else render.render("node_repair.md", parts)) + where_to_write(d, txn)
+    prompt = render.render("node_repair.md", parts, sections={
+        "review_findings": row is not None,
+        "review_repair_goal": row is not None and line != "joint",
+        "joint_repair": line == "joint",
+    }) + where_to_write(d, txn, review_findings=row is not None)
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     ask, attempts = _repair_attempts(d, prompt)
     out = Output(errors=["no session ran"])

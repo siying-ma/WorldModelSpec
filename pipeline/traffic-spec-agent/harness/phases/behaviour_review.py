@@ -42,11 +42,11 @@ is adopted, never sent again; a slot whose outcome is not known waits for the op
 slot asked again on another input is failed and counted, never resent under its id.
 
 The candidate's review check (`review_hook`). For every law a change reaches that holds a
-credential or an exemption: an unchanged `check_key` passes; otherwise the law is rendered on the
-candidate, an unchanged input carried, a changed input reviewed again inside the candidate, and the
+credential, an exemption or a finding result: an unchanged `check_key` passes; otherwise the law is
+rendered on the candidate, an unchanged input carried, a changed input reviewed again inside the candidate, and the
 row must not regress (`non_regression`: `s_clear` stays `s_clear`, `s_conditional` gains no hole key,
 an exemption stays). A failed, unknown or unsent review keeps the candidate from committing. A law
-with no credential is not reviewed there: it becomes stale with the commit and returns to the review
+with no prior result is not reviewed there: it becomes stale with the commit and returns to the review
 stage's work.
 
 Limits (persistent in `review_states`): `property_failures` (answers
@@ -1724,8 +1724,18 @@ def hole_keys(row: dict | None) -> set[str]:
 def non_regression(was: dict, row: dict) -> tuple[bool, str]:
     """Whether a new row keeps what the law had: an `s_clear` stays `s_clear`, an `s_conditional`
     becomes `s_clear` or stays `s_conditional` with no hole key it did not have, an exemption stays.
-    A law with no credential has nothing to keep."""
+    A law standing on findings may resolve old identities but introduces none and opens no new hole;
+    the candidate hook also checks that the old targets remain assessed. No other uncredentialed
+    law has a prior result to keep here."""
     now = row["disposition"]
+    if was.get("class") == "s_finding":
+        from . import s_checks
+        if now not in CARRIED:
+            return False, f"its review was s_finding and is now {now}"
+        added, _resolved = s_checks.finding_changes(was.get("row"), row)
+        holes = sorted(hole_keys(row) - hole_keys(was.get("row")))
+        return not added and not holes, "; ".join(x for x in (
+            f"new findings {added[:4]}" if added else "", f"new holes {holes[:4]}" if holes else "") if x)
     if not was.get("ok"):
         return True, f"no review credential before ({was.get('class')}); now {now}"
     if was["class"] == "s_clear":
@@ -1765,12 +1775,12 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                 goal: str | None = None, initiator: str | None = None):
     """The review check of a candidate (`review_non_regression`, a `candidate.Hook`), run with the
     candidate's library in force: for every law the change reaches (and `target`) that holds a
-    credential or an exemption, an unchanged `check_key` passes; otherwise the law is rendered on the
-    candidate, an unchanged input carried, a changed one reviewed again under the operation
+    credential, an exemption or an s_finding result, an unchanged `check_key` passes; otherwise the law
+    is rendered on the candidate, an unchanged input carried, a changed one reviewed again under the operation
     `initiator` (its stored answer adopted on a resume, a changed input failed, never resent), and the
     row staged in the candidate's copies, published only with the commit; it must not regress
     (`non_regression`). With `goal` `finding` the target is reviewed whole and must meet
-    `repair_goal`. A law without a credential is not reviewed: it becomes stale with the commit. A
+    `repair_goal`. Other laws without a prior result are not reviewed: they become stale with the commit. A
     review that did not run (not sent, unknown, another model) is `unavailable`, a failed one `fail`:
     neither commits."""
     from .candidate import CheckResult
@@ -1795,7 +1805,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                 continue
             was = prior_status.get(law) or {"ok": False, "class": "not_run"}
             whole = law == target and goal == "finding"
-            if not whole and not was.get("ok"):
+            if not whole and not was.get("ok") and was.get("class") != "s_finding":
                 res(law, "pass", f"no review credential before ({was.get('class')}): not reviewed here; it returns to the review "
                                  "stage's work once its rules change")
                 continue
@@ -1803,6 +1813,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
             if run_stops(run):
                 res(law, "unavailable", "the run's sends are stopped")
                 continue
+            assessment = None
             if permission_only(view, law, txn.ledger):
                 row = exempt_row(view, txn.reading, txn.ledger, law, base, where, stage_id, impl)
             elif was.get("class") in EXEMPTIONS:            # an exemption lost: a regression, decided with no call
@@ -1846,12 +1857,22 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                             continue
                         row = _judged_row(*common, rendered, key, op, got, judge_answer(reviewer, got, rendered, cfg["coverage"]),
                                           call_files(run, op))
+                        if row["disposition"] != "s_failed":
+                            assessment = (json.loads(got.text), rendered.context)
             emit(view.review_evidence_file, view.review_states, law, row)
             txn.review_touched.add(law)
             if row["disposition"] == "s_failed":
                 res(law, "fail", f"its review failed: {row.get('why')}")
                 continue
             ok, why = repair_goal(was, row) if whole else non_regression(was, row)
+            if ok and not whole and was.get("class") == "s_finding":
+                from . import s_checks
+                if row.get("kind") == "carried":
+                    covered = row.get("findings") == (was.get("row") or {}).get("findings")
+                else:
+                    covered = assessment is not None and bool(s_checks.covers(was["row"], *assessment))
+                if not covered:
+                    ok, why = False, "old finding targets are not covered by the new review"
             res(law, "pass" if ok else "fail", why, *[f"{f.get('kind')}: {f.get('reason') or f.get('detail') or ''}" for f in row.get("findings", [])[:2]])
         return out
     return hook
