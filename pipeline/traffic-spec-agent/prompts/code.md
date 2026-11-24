@@ -137,7 +137,14 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
    applicability selected, write in it the record's whole selection of that region again, with
    every relation and declared intention that fixed it, so that it denotes the same region; a shared
    variable name alone never makes two regions the same, and a quantifier over the kind alone never
-   replaces the record's whole selection. Keep the quantifier the record states over the selected
+   replaces the record's whole selection. A `lifts_duty` exception whose words exclude some of the
+   selected regions and not others — it speaks of the selected region itself, of a property or
+   relation that one region has and another lacks — belongs to that selection: where the obligation
+   quantifies over the selected regions again, it carries the exception, negated, for each region,
+   so a region the exception excludes never raises the duty, while a region it does not exclude may
+   make the rule apply. An exception that speaks of the whole rule or of a road user, not of the
+   selected region, is no part of the selection: it stays in the applicability alone, as rule 6
+   places it. Keep the quantifier the record states over the selected
    regions: where the record requires the duty at each region selected, write it for every selected
    region; where it allows a choice among them, keep the choice. A record that leaves either open
    is the record's defect: report it.
