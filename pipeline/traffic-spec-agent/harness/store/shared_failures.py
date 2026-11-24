@@ -1,12 +1,13 @@
 """One gate failure repeated across laws: a signal that the run should stop and the operator look.
 
 A node's gate that ends `CHECK_FAIL` names each failed check on a detail line. A line is compared
-across nodes with the node's own id replaced by `<node>`, so a check
-that fails the same way in two nodes gives the same signature. Only a line that names the node
-counts: a line that does not (a note on the gate's deadline, a check that states no rule) reads the
-same for every node and says nothing of where the failure lies. When one signature occurs in the
-`CHECK_FAIL` gates of at least `SHARED_FAILURE_LAWS` different laws in one iteration, the node stage
-submits no further session and the run stops as `paused_defect` once the running sessions end.
+across nodes with the node's own id replaced by `<node>`, so a check that fails the same way in two
+nodes gives the same signature. Every line counts, one that names another rule or no rule at all
+included, except the notes a gate adds whatever the candidate (`GENERIC_NOTES`), which say how the
+gate ran, not what failed. When one signature occurs in the `CHECK_FAIL` gates of at least
+`SHARED_FAILURE_LAWS` different laws in one iteration (several nodes of one law count as one law),
+the node stage submits no further session and the run stops as `paused_defect` once the running
+sessions end.
 
 The signal proves nothing about the cause: several nodes may have made the same mistake, or a shared
 input (the run's reading, Core) may be wrong and no node able to change it. The gates are charged as
@@ -29,6 +30,10 @@ from .budget import fold
 
 SHARED_FAILURE_LAWS = 3
 PAUSES = "shared_failure_pauses.jsonl"
+#: The beginnings of the notes a gate verdict carries whatever the candidate: a witness phase stopped
+#: at its deadline (`gate.Cut.note`) and a session's gate run not counted against its budget
+#: (`code._uncounted`). They are never compared.
+GENERIC_NOTES = ("the evaluation was stopped at its deadline;", "this run was not counted against the budget:")
 
 
 class DefectPaused(RuntimeError):
@@ -54,9 +59,9 @@ class SharedFailures:
         if verdict != "CHECK_FAIL":
             return
         for line in details:
-            sig = signature(node_id, line)
-            if sig == " ".join(str(line).split()):
+            if " ".join(str(line).split()).startswith(GENERIC_NOTES):
                 continue
+            sig = signature(node_id, line)
             lines = self.seen.setdefault(sig, {}).setdefault(law, {}).setdefault(node_id, [])
             if line not in lines:
                 lines.append(line)
