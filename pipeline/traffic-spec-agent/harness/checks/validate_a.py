@@ -1378,9 +1378,57 @@ def whole_rule_notes(node: Node, known: dict[str, Node]) -> list[str]:
     return out
 
 
+#: The class element that holds only for the road user whose conduct the scene judges (the ego).
+SUBJECT_ELEMENT = "ru.subject"
+
+
+def subject_binders(node: Node, with_subject_entry: bool = False) -> set[str]:
+    """The binders of `node` whose class lists `SUBJECT_ELEMENT` in `binders` (what each binder's class
+    formula is written from); with `with_subject_entry`, also the subject binder where the `subject`
+    entry lists it."""
+    out = {b.get("name") for b in node.get("binders", []) or [] if isinstance(b, dict)
+           and SUBJECT_ELEMENT in (b.get("class_elements") or [])}
+    subj = node.get("subject")
+    if with_subject_entry and isinstance(subj, dict) and SUBJECT_ELEMENT in (subj.get("class_elements") or []):
+        out.add(subj.get("binder"))
+    return out - {None}
+
+
+def subject_map_defects(node: Node, c: dict, target: Node) -> list[str]:
+    """An execution composition that maps a binder of `target` whose class lists `SUBJECT_ELEMENT` onto
+    a variable of `node` that no subject binder of `node` is. A binder's class holds at every instant
+    the rule is engaged, and a road user is bound to each binder, distinct from the others; so where
+    `node` has a subject binder, `node` is engaged only with it bound to the ego, and any other binder
+    of `node` is never the ego, and a variable the coder quantifies over is the ego only where it
+    denotes the same road user as that binder. The composed rule is then never engaged for any road
+    user but the ego, and its read on them is constant: a compliance reads it complied with, an
+    exception, a condition or an unless (a case of it too) reads it as not applying. A node with no
+    subject binder may be engaged with the ego on any binder, so its maps are not decided here."""
+    mine = subject_binders(node, with_subject_entry=True)
+    theirs = subject_binders(target)
+    if not mine or not theirs or not isinstance(c.get("map"), dict):
+        return []
+    subj = (node.get("subject") or {}).get("binder") if isinstance(node.get("subject"), dict) else None
+    me = subj if subj in mine else sorted(mine)[0]
+    out = []
+    for tb, var in c["map"].items():
+        if tb in theirs and isinstance(var, str) and var not in mine:
+            what = "a binder of this node other than its subject" if var in {b.get("name") for b in node.get("binders", []) or []
+                                                                             if isinstance(b, dict)} else "a road user this node quantifies over"
+            out.append(f"{node.id}: composition on span {c.get('span')} (as {c.get('as')}"
+                       + (f", case `{c.get('case')}`" if c.get("case") else "") + f") maps the binder `{tb}` of `{target.id}`, "
+                       f"whose class requires `{SUBJECT_ELEMENT}`, onto `{var}`, {what}, while `{me}` is this node's subject: "
+                       f"`{target.id}` applies only to the subject, so for every road user but the subject it is never engaged and the "
+                       "read is constant (a compliance reads it complied with; an exception, a condition or an unless reads it as not "
+                       "applying), and the span changes no verdict. Map the binder onto the subject, or compose a rule that applies to "
+                       f"the road user `{var}` stands for")
+    return out
+
+
 def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, str] | None = None) -> list[str]:
     """Each composition's kind and target: an execution dependency names a rule that resolves; a
-    `definition` reference is checked against its source (`check_definition_reference`)."""
+    `definition` reference is checked against its source (`check_definition_reference`); a composed
+    binder that applies only to the subject is mapped onto the subject (`subject_map_defects`)."""
     errs = resolve_rule_ids(node, known)
     for c in node.compositions():
         if c.get("as") not in AS_KINDS:
@@ -1421,6 +1469,7 @@ def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, st
         mapped = set((c.get("map") or {}).keys())
         if mapped != names:
             errs.append(f"{node.id}: composition of `{target.id}` maps {sorted(mapped)}, its binders are {sorted(names)}")
+        errs += subject_map_defects(node, c, target)
     return errs
 
 
