@@ -365,8 +365,13 @@ class Limits(unittest.TestCase):
 class Spend(unittest.TestCase):
 
     def test_money_apart_from_the_api_equivalent(self):
+        """Money apart from the API equivalent; a cost settled at its reservation is still spent, and
+        `by_basis` reports it apart from the verified spend."""
         rows = [{"state": "pending", "request": "o", "vendor": "openai", "reserved_usd": 9.0},
                 {"state": "settled", "request": "o", "vendor": "openai", "cost_usd": 1.0},
+                {"state": "pending", "request": "c", "vendor": "openai", "reserved_usd": 0.25},
+                {"state": "settled", "request": "c", "vendor": "openai", "cost_usd": 0.25, "cost_source": "reservation",
+                 "actual_charge": "unknown"},
                 {"state": "pending", "request": "a", "vendor": "anthropic", "reserved_usd": 20.0},
                 {"state": "settled", "request": "a", "vendor": "anthropic", "cost_usd": 2.0, "billing": "account"},
                 {"state": "settled", "request": "k", "vendor": "anthropic", "cost_usd": 3.0, "billing": "api_key"},
@@ -378,8 +383,12 @@ class Spend(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             f = Path(t) / "usage.jsonl"
             f.write_text("".join(json.dumps(r) + "\n" for r in rows))
-            self.assertEqual(feedback.spend_report(f), {"cash": {"openai": 1.0, "claude_api_key": 3.0}, "claude_api_equivalent": 7.0,
-                                                        "claude_billing_not_recorded": 4.5, "unsettled_requests": 2})
+            self.assertEqual(feedback.spend_report(f), {"cash": {"openai": 1.25, "claude_api_key": 3.0}, "claude_api_equivalent": 7.0,
+                                                        "claude_billing_not_recorded": 4.5, "unsettled_requests": 2,
+                                                        "by_basis": {"verified": {"openai": 1.0, "anthropic": 5.5},
+                                                                     "conservative": {"openai": 0.25, "anthropic": 0.0},
+                                                                     "unresolved": {"openai": 0.0, "anthropic": 9.0},
+                                                                     "conservative_requests": 1}})
 
     def test_a_claude_row_says_how_it_was_paid(self):
         with mock.patch.dict(os.environ, {}, clear=False):

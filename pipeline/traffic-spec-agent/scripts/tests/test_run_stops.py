@@ -247,7 +247,10 @@ class Dispatch(unittest.TestCase):
             s = json.loads((paths.RESULTS / "r" / "summary.json").read_text())
             self.assertEqual([(x["id"], x["kind"]) for x in s["stops"]], [(written[0]["stop"], "wrong_model")])
             self.assertEqual(s["spend"], {"cash": {"openai": 0.5, "claude_api_key": 0.75}, "claude_api_equivalent": 1.25,
-                                          "claude_billing_not_recorded": 0.0, "unsettled_requests": 0})
+                                          "claude_billing_not_recorded": 0.0, "unsettled_requests": 0,
+                                          "by_basis": {"verified": {"openai": 0.5, "anthropic": 2.0},
+                                                       "conservative": {"openai": 0.0, "anthropic": 0.0},
+                                                       "unresolved": {"openai": 0.0, "anthropic": 0.0}, "conservative_requests": 0}})
 
     def test_a_spent_limit_stays_paused_budget_and_says_how_it_is_cleared(self):
         with R.Fixture(self.world(), claude_budget_usd=0.5) as f:

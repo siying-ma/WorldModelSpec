@@ -170,12 +170,17 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
     A run under `review: required` adds `review`, its laws by review standing (`behaviour_review.counts`):
     `s_clear`, `s_conditional` (counted apart, never as clear), permission laws generated and not
     reviewed, awaiting review, a finding to repair, held, reviews incomplete or failed, and a test
-    stand-in's acceptances apart, and `acceptance`, the accepted laws by how they stand on the labels
+    stand-in's acceptances apart, with the operator's lists of the current review rows:
+    `parameter_disputes` (each with its law, item, location, parameters and reason, for the parameter
+    review) and `corpus_questions` (each posted definition or atom question once for the run, with the
+    laws it touches and how often it was raised), neither driving a repair; and `acceptance`, the
+    accepted laws by how they stand on the labels
     (`review_repair.accepted_counts`: aligned, unverified, accepted_without_training_data, other), and
     `training_data`, the definition's name and the digest of the run's frozen training-data table (None
     before the run's first labels launch wrote it, `invalid` when it does not verify). `awaiting_review` is a
     status of a stage with no work of its own while the review stage has work. `spend` is the run's
-    spend with money and the Claude API equivalent apart (`spend_report`).
+    spend with money and the Claude API equivalent apart, and each vendor's spend split into verified,
+    conservative (settled at a reservation, the charge unknown) and unresolved (`spend_report`).
     This is the one point where a launch's status is said: `status` names what ended the launch (the
     launcher's exit status follows it), and `stops` lists every stop still active, that one included,
     each from its own record with its own clearing condition (`active_stops`); the operator's file
@@ -214,7 +219,8 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
     - `budget`: the limit this launch paused on (`status` `paused_budget`, its `reason`), else every
       limit the run's spend has reached; only raising the named limit lifts it;
     - `wrong_model`, `wrong_channel`, `bound_violated`, `response_missing`, `api_rejected` (a review
-      request the API rejected as such): a stop row of the run's usage file without its
+      request the API rejected as such), `unpriced` (an answer whose charge the price table cannot
+      give, settled at its reservation): a stop row of the run's usage file without its
       acknowledgement; every real send of the run is refused until the operator acknowledges that
       stop, and that acknowledgement clears it alone;
     - `unknown_execution`: a review call whose execution is not known; `reconcile` of its operation
@@ -314,7 +320,11 @@ def spend_report(usage_file: Path) -> dict:
     `claude_api_equivalent` (the cost the Claude CLI reports for sessions of an account login: no
     money spent per call), `claude_billing_not_recorded` (Claude rows that do not say how they were
     paid) and `unsettled_requests` (requests whose cost is not known, each counted above at its
-    reservation, never as zero). Each request is counted once, as `budget.fold` counts it."""
+    reservation, never as zero). Each request is counted once, as `budget.fold` counts it. `by_basis`
+    splits each vendor's spend by what it rests on (`budget.spend_summary`): `verified` (a known cost),
+    `conservative` (settled at the reservation because the charge is not known: still spent, never read
+    as a charge the provider confirmed), `unresolved` (pending or unknown, at the reservation), and
+    `conservative_requests`, the number of requests settled conservatively."""
     from ..store import budget, jsonl
     try:
         rows = jsonl.read_strict(usage_file)
@@ -335,7 +345,12 @@ def spend_report(usage_file: Path) -> dict:
     return {"cash": {"openai": round(spent.get("openai", 0.0), 4), "claude_api_key": round(spent.get("claude_api_key", 0.0), 4)},
             "claude_api_equivalent": round(spent.get("claude_account", 0.0), 4),
             "claude_billing_not_recorded": round(spent.get("claude_not_recorded", 0.0), 4),
-            "unsettled_requests": len(budget.fold(rows)[1])}
+            "unsettled_requests": len(budget.fold(rows)[1]), "by_basis": _by_basis(budget.spend_summary(rows))}
+
+
+def _by_basis(s: dict) -> dict:
+    return {**{k: {v: round(x, 4) for v, x in s[k].items()} for k in ("verified", "conservative", "unresolved")},
+            "conservative_requests": s["conservative_requests"]}
 
 
 def generation_report(run: Run, ledger: Ledger, status: str = "", stop: str = "") -> dict:

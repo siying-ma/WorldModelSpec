@@ -1131,6 +1131,16 @@ sent. `--claude_budget_usd` limits Claude's sessions the same way, each reserved
   ambiguous server error, a response without usage), kept at its reservation.
 - **Never sent:** a request refused before execution, settled at zero.
 
+A call sent once (the rule reviewer's) has its exact request's input tokens counted before it is
+sent (`POST /v1/responses/input_tokens`), the count bound to the request's digest; it is reserved at
+the counted tokens and its output limit at the model's long-context prices, with no cache discount,
+sent with `service_tier: default`, and settled from its reported usage, priced whole in the tier its
+reported `input_tokens` (cached included) fall in. A count that fails sends nothing and is an
+infrastructure failure. An answer whose charge the price table cannot give (another service tier or
+none, no usage, counts that cannot be priced) is settled at its reservation (`cost_source:
+reservation`, `actual_charge: unknown`), never at zero, and writes the `unpriced` stop of every send
+of the run until the operator acknowledges it.
+
 A pending request the process did not settle counts at its reservation. A call that does not fit pauses the run (`paused_budget`), resumed under
 the same run id once the limit is raised. A reviewer's tool session makes several requests, each
 reserved at its whole input (the prompt and everything sent back) and the output limit, and settled
@@ -1151,7 +1161,7 @@ left as it is); a stop of the run's sends that awaits the operator's acknowledge
 `awaiting_operator`, never `paused_budget`. `summary.json` records the status that ended the launch, and
 the command exits non-zero unless `complete`. Beside it, `stops` lists every stop still active, each
 with its `id`, `kind` (`paused_defect`, `budget`, `wrong_model`, `wrong_channel`, `bound_violated`,
-`response_missing`, `unknown_execution`, `integrity`), `cause` and `clears` (its own clearing
+`response_missing`, `api_rejected`, `unpriced`, `unknown_execution`, `integrity`), `cause` and `clears` (its own clearing
 condition), read from its own record; `TO_USER.md` opens with the same list. Each kind is cleared by
 its own condition only: a resume answers a `paused_defect` (recorded as an `answered` row in
 `shared_failure_pauses.jsonl`), raising the named limit a `budget`, `review_decide acknowledge` one
@@ -1164,7 +1174,10 @@ is known of it.
 `cash` (the OpenAI calls at the price table, and Claude sessions billed to `ANTHROPIC_API_KEY`),
 `claude_api_equivalent` (the cost the CLI reports for sessions of an account login),
 `claude_billing_not_recorded` (Claude rows written before a row said how it was paid) and
-`unsettled_requests` (each counted at its reservation, never as zero). Every Claude row records its
+`unsettled_requests` (each counted at its reservation, never as zero), and `by_basis`, each vendor's
+spend split into `verified` (a known cost), `conservative` (settled at the reservation because the
+charge is not known: still spent, reported apart, never read as a confirmed charge) and `unresolved`
+(pending or unknown), with `conservative_requests`. Every Claude row records its
 `billing` (`api_key` or `account`).
 
 **Definitions and aggregates.** Which posted definition applies to a law's words is resolved
