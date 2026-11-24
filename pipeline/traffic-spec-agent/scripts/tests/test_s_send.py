@@ -1,16 +1,21 @@
 """Development regression tests for a call sent once (`session.call_once`, `session.recover_call`):
-one reservation at the bound of its bytes, one send with no retry and no resend, the answer kept on
-disk before its cost is counted, an answer from a model the allow-list does not name (or from none
-reported) kept but stopped and left at its reservation, an answer not completed billed and marked,
-and a call a stopped process left settled from its kept answer or held for the operator's
-reconciliation. No network: the transport is a fake."""
+its input tokens counted before it is reserved, the count bound to the request's digest, one
+reservation at the counted bound, one send with no retry and no resend of exactly the bytes counted,
+the answer kept on disk before its cost is counted and priced in the tier its input falls in, an
+answer whose charge cannot be priced (another service tier, none, no usage) settled at its
+reservation with a stop, an answer from a model the allow-list does not name (or from none reported)
+kept but stopped and left at its reservation, an answer not completed billed and marked, the HTTP
+status, request id and body as far as it was read kept on either branch, and a call a stopped
+process left settled from its kept answer or held for the operator's reconciliation. No network:
+the count and the transport are fakes, and the HTTP opener refuses."""
 import hashlib
+import http.client
 import json
 import os
-import sys
 import tempfile
-import types
 import unittest
+import urllib.error
+from email.message import Message
 from pathlib import Path
 from unittest import mock
 
@@ -20,24 +25,60 @@ from harness.store.state import Options
 
 REPO = Path(__file__).resolve().parents[2]
 ONTO = REPO / "ontology" / "ATOMS_train.md"
-PRICES = {"gpt-x": {"input_usd_per_million": 2.0, "cached_input_usd_per_million": 0.1, "output_usd_per_million": 10.0}}
+PRICES = {"gpt-x": {"input_usd_per_million": 2.0, "cached_input_usd_per_million": 0.1, "output_usd_per_million": 10.0,
+                   "long_context": {"threshold_input_tokens": 272000, "input_usd_per_million": 4.0,
+                                    "cached_input_usd_per_million": 0.2, "output_usd_per_million": 15.0}}}
 CAP = 1000
 SERVED = ("gpt-x", "gpt-x-2026-01-01")
 USAGE = {"input_tokens": 100, "input_tokens_details": {"cached_tokens": 0}, "output_tokens": 50}
 COST = (100 * 2.0 + 50 * 10.0) / 1e6
+#: The input tokens the fake count gives.
+COUNTED = 120
 
 
-def result(text='{"ok": true}', model="gpt-x-2026-01-01", usage=USAGE, status="completed", incomplete=None):
+def result(text='{"ok": true}', model="gpt-x-2026-01-01", usage=USAGE, status="completed", incomplete=None, tier="default"):
     return {"type": "result", "subtype": "success", "is_error": False, "result": text, "num_turns": 1, "duration_ms": 1,
             "total_cost_usd": None, "usage": usage, "vendor": "openai", "model": model, "response_id": "resp_1",
-            "status": status, "incomplete_details": incomplete}
+            "status": status, "incomplete_details": incomplete, "service_tier": tier, "http_status": 200, "x_request_id": "req_1"}
+
+
+class Reply:
+    """A fake HTTP response: its status and `x-request-id` header, and a body that is read whole, or
+    cut off after `cut` bytes (`IncompleteRead`). `on_read` runs before the body is read."""
+
+    def __init__(self, status, body: bytes, cut: int | None = None, rid="req_1", on_read=None):
+        self.status, self.code, self.body, self.cut, self.on_read = status, status, body, cut, on_read
+        self.headers = Message()
+        if rid:
+            self.headers["x-request-id"] = rid
+
+    def read(self):
+        if self.on_read:
+            self.on_read()
+        if self.cut is not None:
+            raise http.client.IncompleteRead(self.body[:self.cut], len(self.body) - self.cut)
+        return self.body
+
+    def close(self):
+        pass
+
+
+def http_error(status, body: bytes, cut: int | None = None, on_read=None):
+    reply = Reply(status, body, cut, on_read=on_read)
+    return urllib.error.HTTPError("https://api.invalid/v1/responses", status, "error", reply.headers, reply)
+
+
+def no_network(req, timeout):
+    raise AssertionError(f"a test reached the network: {getattr(req, 'full_url', req)}")
 
 
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.d = Path(self.tmp.name)
-        self.saved = (paths.RESULTS, openai_runner.run_openai, dict(budget._BUDGETS), owner._RECORD)
+        self.saved = (paths.RESULTS, openai_runner.send_call, openai_runner.count_input_tokens, openai_runner._urlopen,
+                      dict(budget._BUDGETS), owner._RECORD)
+        openai_runner._urlopen = no_network
         paths.RESULTS = self.d
         (self.d / "t").mkdir()
         prices = self.d / "prices.json"
@@ -47,25 +88,36 @@ class Base(unittest.TestCase):
         budget._BUDGETS.clear()
         owner.STOP.clear()
         owner._RECORD = {"nonce": "gen-1"}
-        self.sends = 0
+        self.sends, self.sent, self.counted = 0, [], []
         self.call_dir = self.d / "t" / "review" / "law" / "op-1"
+        self.count(COUNTED)
 
     def tearDown(self):
-        paths.RESULTS, openai_runner.run_openai, b, owner._RECORD = self.saved
+        paths.RESULTS, openai_runner.send_call, openai_runner.count_input_tokens, openai_runner._urlopen, b, owner._RECORD = self.saved
         budget._BUDGETS.clear(); budget._BUDGETS.update(b)
         self.tmp.cleanup()
 
+    def count(self, answer):
+        """The fake count: `answer` is the input tokens it gives, or an exception it raises."""
+        def fake(data, *, timeout_seconds):
+            self.counted.append(data)
+            if isinstance(answer, BaseException):
+                raise answer
+            return {"input_tokens": answer, "http_status": 200, "x_request_id": "req_count"}
+        openai_runner.count_input_tokens = fake
+
     def transport(self, answer):
         """The fake transport: `answer` is (code, result, timed_out), or an exception it raises."""
-        def fake(prompt, *, model, stream_path, effort, timeout_seconds, max_output_tokens):
+        def fake(data, *, stream_path, timeout_seconds):
             self.sends += 1
+            self.sent.append(data)
             stream_path.parent.mkdir(parents=True, exist_ok=True)
             stream_path.write_text(json.dumps({"type": "error", "error": "refused"}) + "\n" if not isinstance(answer, tuple)
                                    or answer[1] is None else "")
             if isinstance(answer, BaseException):
                 raise answer
             return answer
-        openai_runner.run_openai = fake
+        openai_runner.send_call = fake
 
     def send(self, prompt="the law and its rules", call_dir=None, **kw):
         return session.call_once(prompt, call_dir or self.call_dir, self.opts, model="gpt-x", effort="high",
@@ -77,8 +129,8 @@ class Base(unittest.TestCase):
     def states(self):
         return [r["state"] for r in self.rows()]
 
-    def bound(self, prompt="the law and its rules"):
-        return budget.for_run(self.opts, self.d / "t").bound("gpt-x", len(prompt.encode("utf-8")), CAP)
+    def bound(self, counted=COUNTED):
+        return budget.for_run(self.opts, self.d / "t").counted_bound("gpt-x", counted, CAP)
 
     def restart(self):
         """A new process: the run's budget is read again from its usage file."""
@@ -86,6 +138,23 @@ class Base(unittest.TestCase):
 
     def spent(self):
         return budget.Budget(self.d / "t" / "usage.jsonl", 5.0, PRICES).spent
+
+    def assert_conservative(self, out, why):
+        """Settled at its reservation, the charge unknown, never zero; an `unpriced` stop of every send."""
+        self.assertEqual((out.state, out.cost_usd, out.cost_source), ("answered", None, "reservation"))
+        self.assertIn(why, out.detail)
+        self.assertEqual(self.states(), ["pending", "settled", "stop"])
+        settled, stop = self.rows()[1], self.rows()[2]
+        self.assertAlmostEqual(settled["cost_usd"], self.bound())
+        self.assertEqual((settled["cost_source"], settled["actual_charge"]), ("reservation", "unknown"))
+        self.assertEqual((stop["reason"], stop["request"], stop["law"]), ("unpriced", out.usage_request, "law"))
+        self.assertAlmostEqual(self.spent(), self.bound())
+        summary = budget.spend_summary(self.rows())
+        self.assertAlmostEqual(summary["conservative"]["openai"], self.bound())
+        self.assertEqual(summary["verified"]["openai"], 0.0)
+        with self.assertRaises(budget.RunStopped):                        # every send of the run stops
+            self.send(call_dir=self.d / "t" / "op-next")
+        self.assertEqual(self.sends, 1)
 
 
 class Answered(Base):
@@ -135,12 +204,10 @@ class Answered(Base):
                 self.assertAlmostEqual(out.cost_usd, COST)
                 self.assertEqual(self.rows()[-1]["state"], "settled")
 
-    def test_an_answer_whose_usage_cannot_be_priced_is_counted_at_its_reservation(self):
+    def test_an_answer_whose_usage_cannot_be_priced_is_settled_at_its_reservation_and_stops(self):
         self.transport((0, result(usage={"input_tokens": 100, "output_tokens": None}), False))
-        out = self.send()
-        self.assertEqual((out.state, out.cost_usd), ("answered", None))
-        self.assertEqual(self.states(), ["pending", "unknown"])
-        self.assertAlmostEqual(self.spent(), self.bound())
+        out = self.send(stop_fields={"law": "law"})
+        self.assert_conservative(out, "cannot be priced")
 
     def test_a_cost_above_the_reservation_stops_the_run(self):
         self.transport((0, result(usage={"input_tokens": 10, "output_tokens": 10 * CAP}), False))
@@ -151,6 +218,128 @@ class Answered(Base):
         with self.assertRaises(budget.RunStopped):
             self.send(call_dir=self.d / "t" / "op-2")
         self.assertEqual(self.sends, 1)
+
+
+class Counted(Base):
+    """The input is counted before the reservation, on the same body as the one sent, less the fields
+    the counting endpoint does not take; the reservation is at the count."""
+
+    def test_the_count_is_bound_to_the_bytes_sent_and_reserves_the_call(self):
+        self.transport((0, result(), False))
+        out = self.send()
+        self.assertEqual((len(self.counted), self.sends, out.input_tokens_counted), (1, 1, COUNTED))
+        sent, counted = json.loads(self.sent[0]), json.loads(self.counted[0])
+        self.assertEqual((sent["service_tier"], sent["max_output_tokens"], sent["store"], sent["input"]),
+                         ("default", CAP, False, "the law and its rules"))
+        self.assertEqual(counted, {k: v for k, v in sent.items() if k not in ("max_output_tokens", "store", "service_tier")})
+        intent, pending = json.loads((self.call_dir / "call.json").read_text()), self.rows()[0]
+        for rec in (intent, pending):
+            self.assertEqual((rec["create_sha256"], rec["count_sha256"], rec["input_tokens_counted"]),
+                             (hashlib.sha256(self.sent[0]).hexdigest(), hashlib.sha256(self.counted[0]).hexdigest(), COUNTED))
+        self.assertAlmostEqual(pending["reserved_usd"], (COUNTED * 4.0 + CAP * 15.0) / 1e6)   # the long tier, no cache discount
+        self.assertEqual(intent["service_tier"], "default")
+        count = [json.loads(x) for x in (self.call_dir / "count.jsonl").read_text().splitlines()]
+        self.assertEqual([(c["input_tokens"], c["x_request_id"], c["create_sha256"]) for c in count],
+                         [(COUNTED, "req_count", intent["create_sha256"])])
+        self.assertEqual((out.cost_source, out.tier), ("provider_usage", "short"))
+
+    def test_a_digest_that_no_longer_matches_its_intent_is_never_sent(self):
+        self.transport((0, result(), False))
+        real = budget.Budget.start
+
+        def changed_meanwhile(b, token, row):
+            f = self.call_dir / "call.json"
+            rec = json.loads(f.read_text()); rec["create_sha256"] = "0" * 64
+            f.write_text(json.dumps(rec))
+            return real(b, token, row)
+        with mock.patch.object(budget.Budget, "start", changed_meanwhile):
+            out = self.send()
+        self.assertEqual((out.state, out.cost_usd, self.sends), ("not_executed", 0.0, 0))
+        self.assertIn("nothing was sent", out.detail)
+        self.assertEqual(self.states(), ["pending", "settled"])
+        self.assertIn("not its intent", self.rows()[1]["not_started"])
+        self.assertAlmostEqual(self.spent(), 0.0)
+        self.assertEqual(session.recover_call(self.call_dir, self.opts).state, "not_executed")
+
+    def test_a_count_that_fails_sends_and_reserves_nothing(self):
+        self.transport((0, result(), False))
+        for i, failure in enumerate((openai_runner.CountFailed("HTTP 500"), 0, -3, True, None)):
+            with self.subTest(failure=failure):
+                self.count(failure)
+                d = self.d / "t" / f"op-c{i}"
+                with self.assertRaises(session.CallRefused) as e:
+                    self.send(call_dir=d)
+                self.assertIn("could not be counted, nothing was sent", str(e.exception))
+                self.assertFalse((d / "call.json").exists())
+                self.assertIn("error", json.loads((d / "count.jsonl").read_text().splitlines()[-1]))
+        self.assertEqual((self.sends, self.rows()), (0, []))
+
+    def test_a_stop_or_a_missing_price_counts_nothing(self):
+        self.transport((0, result(), False))
+        budget.write_stop(self.d / "t" / "usage.jsonl", "wrong_channel", "another session")
+        with self.assertRaises(budget.RunStopped):
+            self.send()
+        self.assertEqual((self.counted, self.sends), ([], 0))
+        with self.assertRaises(budget.BudgetPaused):
+            session.call_once("p", self.d / "t" / "op-z", self.opts, model="gpt-z", effort="high", max_output_tokens=CAP, label="l",
+                              served_models=SERVED)
+        self.assertEqual(self.counted, [])
+
+    def test_the_tier_is_chosen_by_the_reported_input_and_prices_the_whole_request(self):
+        for i, (inp, cached, tier, cost) in enumerate(((272000, 0, "short", (272000 * 2.0 + 50 * 10.0) / 1e6),
+                                                        (272001, 0, "long", (272001 * 4.0 + 50 * 15.0) / 1e6),
+                                                        (272001, 100000, "long", (172001 * 4.0 + 100000 * 0.2 + 50 * 15.0) / 1e6))):
+            with self.subTest(inp=inp, cached=cached):
+                self.count(272001)
+                usage = {"input_tokens": inp, "input_tokens_details": {"cached_tokens": cached}, "output_tokens": 50}
+                self.transport((0, result(usage=usage), False))
+                out = self.send(call_dir=self.d / "t" / f"op-t{i}")
+                self.assertEqual((out.state, out.tier, out.cost_source), ("answered", tier, "provider_usage"))
+                self.assertAlmostEqual(out.cost_usd, cost)
+                self.assertEqual((self.rows()[-1]["tier"], self.rows()[-1]["state"]), (tier, "settled"))
+        self.assertEqual(budget.open_stops(self.rows()), [])
+
+    def test_an_input_above_the_count_is_recorded(self):
+        self.transport((0, result(usage={"input_tokens": COUNTED + 7, "output_tokens": 1}), False))
+        self.send()
+        self.assertEqual(self.rows()[-1]["count_deviation"], 7)
+
+
+class Unpriced(Base):
+    """An answer whose charge the table cannot give is settled at its reservation, never at zero, and stops every send."""
+
+    def test_another_service_tier_or_none_is_settled_at_the_reservation(self):
+        for tier in ("flex", "priority", None):
+            with self.subTest(tier=tier):
+                self.restart()
+                (self.d / "t" / "usage.jsonl").unlink(missing_ok=True)
+                self.sends = 0
+                self.transport((0, result(tier=tier), False))
+                out = self.send(call_dir=self.d / "t" / f"op-{tier}", stop_fields={"law": "law"})
+                self.assert_conservative(out, "service tier")
+
+    def test_missing_usage_is_never_zero(self):
+        for usage in ({}, None):
+            with self.subTest(usage=usage):
+                self.restart()
+                (self.d / "t" / "usage.jsonl").unlink(missing_ok=True)
+                self.sends = 0
+                self.transport((0, result(usage=usage), False))
+                out = self.send(call_dir=self.d / "t" / f"op-{usage}", stop_fields={"law": "law"})
+                self.assert_conservative(out, "no usage")
+
+    def test_a_model_the_table_lost_since_the_reservation_is_settled_at_it(self):
+        self.transport((0, result(), False))
+        with mock.patch.object(session, "_settle_answer", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.send(stop_fields={"law": "law"})
+        self.restart()
+        (self.d / "prices.json").write_text(json.dumps({"gpt-other": PRICES["gpt-x"]}))
+        out = session.recover_call(self.call_dir, self.opts)
+        self.assertEqual((out.state, out.cost_source), ("answered", "reservation"))
+        self.assertIn("no price", out.detail)
+        self.assertEqual([r["state"] for r in self.rows()], ["pending", "settled", "stop"])
+        self.assertGreater(self.rows()[1]["cost_usd"], 0)
 
 
 class WrongModel(Base):
@@ -178,23 +367,14 @@ class WrongModel(Base):
         self.assert_stopped(self.send(stop_fields={"law": "law"}), None)
 
     def test_the_runner_never_fills_in_a_missing_model(self):
-        """`run_openai` passes on the model a response reports, None when it reports none."""
-        resp = types.SimpleNamespace(output_text='{"a": 1}', usage=None, id="resp_1", status="completed", incomplete_details=None,
-                                     model_dump=lambda: {"id": "resp_1"})
-
-        class Client:
-            def __init__(self, **kw):
-                self.responses = types.SimpleNamespace(create=lambda **k: resp)
-
-        class APIError(Exception):
-            pass
-        fake = types.SimpleNamespace(OpenAI=Client, APIError=APIError, APITimeoutError=type("APITimeoutError", (APIError,), {}),
-                                     RateLimitError=type("RateLimitError", (APIError,), {}))
-        openai_runner.run_openai = self.saved[1]
-        with mock.patch.dict(sys.modules, {"openai": fake}), mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"}):
-            code, res, _t = openai_runner.run_openai("p", model="gpt-x", stream_path=self.d / "s.jsonl", effort="high",
-                                                     timeout_seconds=1, max_output_tokens=10)
-            self.assertEqual((code, res["model"]), (0, None))
+        """`send_call` passes on the model a response reports, None when it reports none."""
+        openai_runner.send_call = self.saved[1]
+        body = json.dumps({"id": "resp_1", "status": "completed", "service_tier": "default", "usage": USAGE,
+                           "output": [{"type": "message", "content": [{"type": "output_text", "text": '{"a": 1}'}]}]}).encode()
+        with mock.patch.object(openai_runner, "_urlopen", lambda req, timeout: Reply(200, body)), \
+                mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"}):
+            code, res, _t = openai_runner.send_call(b"{}", stream_path=self.d / "s.jsonl", timeout_seconds=1)
+            self.assertEqual((code, res["model"], res["result"]), (0, None, '{"a": 1}'))
             out = self.send(stop_fields={"law": "law"})
         self.assertEqual(out.state, "wrong_model")
 
@@ -244,6 +424,160 @@ class NotSent(Base):
             self.send()
         self.assertEqual((self.sends, self.rows()), (0, []))
         self.assertFalse((self.call_dir / "call.json").exists())
+
+
+class Evidence(Base):
+    """The HTTP status and the request id are written before the body is read, and the body as far as
+    it was read, on the success and on the error branch alike; nothing reaches the network."""
+
+    def setUp(self):
+        super().setUp()
+        openai_runner.send_call = self.saved[1]
+        self.env = mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.stream = self.call_dir / "stream.jsonl"
+
+    def lines(self):
+        return [json.loads(x) for x in self.stream.read_text().splitlines()]
+
+    def opener(self, reply):
+        def fake(req, timeout):
+            self.sends += 1
+            self.assertTrue(req.full_url.endswith("/responses"))
+            if isinstance(reply, BaseException):
+                raise reply
+            return reply
+        openai_runner._urlopen = fake
+
+    def seen_before_read(self, status):
+        """Run before the body is read: the status and the request id are on disk already."""
+        def check():
+            http_ = [x for x in self.lines() if x["type"] == "http"]
+            self.assertEqual([(x["status"], x["x_request_id"]) for x in http_], [(status, "req_1")])
+            self.assertFalse([x for x in self.lines() if x["type"] == "body"])
+        return check
+
+    def test_a_body_cut_off_after_a_success_status_keeps_its_evidence_and_its_reservation(self):
+        body = json.dumps({"id": "resp_1", "status": "completed", "output": []}).encode()
+        self.opener(Reply(200, body, cut=9, on_read=self.seen_before_read(200)))
+        out = self.send()
+        self.assertEqual((out.state, out.cost_usd, self.sends), ("unknown", None, 1))
+        lines = self.lines()
+        self.assertEqual([x["type"] for x in lines], ["request", "http", "body", "error"])
+        self.assertEqual((lines[1]["branch"], lines[1]["status"], lines[1]["x_request_id"]), ("success", 200, "req_1"))
+        self.assertEqual((lines[2]["complete"], lines[2]["body"], lines[2]["bytes"]), (False, body[:9].decode(), 9))
+        self.assertIn("IncompleteRead", lines[2]["cut"])
+        self.assertEqual(self.states(), ["pending", "unknown"])
+        self.assertAlmostEqual(self.spent(), self.bound())
+        self.assertEqual(lines[0]["sha256"], json.loads((self.call_dir / "call.json").read_text())["create_sha256"])
+
+    def test_a_body_cut_off_on_the_error_branch_keeps_its_evidence(self):
+        body = b'{"error": {"message": "server error", "type": "server_error"}}'
+        self.opener(http_error(500, body, cut=12, on_read=self.seen_before_read(500)))
+        out = self.send()
+        self.assertEqual(out.state, "unknown")                          # a 5xx may have run
+        lines = self.lines()
+        self.assertEqual([x["type"] for x in lines], ["request", "http", "body", "error"])
+        self.assertEqual((lines[1]["branch"], lines[1]["status"], lines[1]["x_request_id"]), ("error", 500, "req_1"))
+        self.assertEqual((lines[2]["complete"], lines[2]["body"]), (False, body[:12].decode()))
+        self.assertIn("HTTP 500", out.detail)
+        self.assertAlmostEqual(self.spent(), self.bound())
+
+    def test_an_error_status_read_whole_is_classified_by_its_status(self):
+        for status, state in ((400, "not_executed"), (429, "not_executed"), (503, "unknown")):
+            with self.subTest(status=status):
+                self.opener(http_error(status, b'{"error": {"message": "no"}}', on_read=self.seen_before_read(status)))
+                self.stream = self.d / "t" / f"op-{status}" / "stream.jsonl"
+                out = self.send(call_dir=self.d / "t" / f"op-{status}")
+                self.assertEqual(out.state, state)
+                self.assertEqual(out.rejected, status == 400)
+                self.assertEqual([x["type"] for x in self.lines()], ["request", "http", "body", "error"])
+
+    def test_an_exhausted_quota_pauses_with_its_evidence(self):
+        self.opener(http_error(429, b'{"error": {"code": "insufficient_quota"}}'))
+        with self.assertRaises(budget.BudgetPaused):
+            self.send()
+        self.assertEqual([x["type"] for x in self.lines()], ["request", "http", "body", "error"])
+        self.assertAlmostEqual(self.spent(), 0.0)
+
+    def test_an_answer_read_whole_is_kept_with_its_status_request_id_and_tier(self):
+        body = json.dumps({"id": "resp_1", "status": "completed", "model": "gpt-x-2026-01-01", "service_tier": "default", "usage": USAGE,
+                           "output": [{"type": "reasoning", "summary": []},
+                                      {"type": "message", "content": [{"type": "output_text", "text": '{"ok": '},
+                                                                      {"type": "output_text", "text": 'true}'}]}]}).encode()
+        self.opener(Reply(200, body, on_read=self.seen_before_read(200)))
+        out = self.send()
+        self.assertEqual((out.state, out.text, out.tier), ("answered", '{"ok": true}', "short"))
+        self.assertAlmostEqual(out.cost_usd, COST)
+        kept = json.loads((self.call_dir / "response.json").read_text())
+        self.assertEqual((kept["http_status"], kept["x_request_id"], kept["service_tier"]), (200, "req_1", "default"))
+        self.assertEqual(self.lines()[2]["body"], body.decode())
+        self.assertEqual(self.lines()[2]["complete"], True)
+
+    def test_a_connection_refused_costs_nothing_and_a_timeout_is_lost(self):
+        for i, (exc, state) in enumerate(((urllib.error.URLError(ConnectionRefusedError(111, "Connection refused")), "not_executed"),
+                                          (urllib.error.URLError(TimeoutError("timed out")), "unknown"),
+                                          (TimeoutError("timed out"), "unknown"))):
+            with self.subTest(exc=exc):
+                self.opener(exc)
+                self.stream = self.d / "t" / f"op-n{i}" / "stream.jsonl"
+                out = self.send(call_dir=self.d / "t" / f"op-n{i}")
+                self.assertEqual(out.state, state)
+                self.assertEqual([x["type"] for x in self.lines()], ["request", "error"])
+
+
+class Count(unittest.TestCase):
+    """The counting endpoint is asked once and its answer is checked; nothing reaches the network."""
+
+    def setUp(self):
+        self.saved = openai_runner._urlopen
+        self.env = mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"})
+        self.env.start()
+
+    def tearDown(self):
+        openai_runner._urlopen = self.saved
+        self.env.stop()
+
+    def answer(self, reply):
+        asked = []
+
+        def fake(req, timeout):
+            asked.append((req.full_url, req.data))
+            if isinstance(reply, BaseException):
+                raise reply
+            return reply
+        openai_runner._urlopen = fake
+        return asked
+
+    def test_a_count_is_read_from_its_answer(self):
+        asked = self.answer(Reply(200, json.dumps({"object": "response.input_tokens", "input_tokens": 4321}).encode()))
+        got = openai_runner.count_input_tokens(b'{"model": "m"}', timeout_seconds=1)
+        self.assertEqual(got, {"input_tokens": 4321, "http_status": 200, "x_request_id": "req_1"})
+        self.assertEqual(asked, [("https://api.openai.com/v1/responses/input_tokens", b'{"model": "m"}')])
+
+    def test_anything_else_is_a_failed_count(self):
+        for reply in (Reply(200, b'{"object": "response", "input_tokens": 5}'), Reply(200, b'{"object": "response.input_tokens"}'),
+                      Reply(200, b'{"object": "response.input_tokens", "input_tokens": 0}'), Reply(200, b"not json"),
+                      Reply(200, b'{"object": "response.input_tokens", "input_tokens": 5}', cut=4),
+                      http_error(400, b'{"error": "unknown parameter"}'), urllib.error.URLError(TimeoutError("timed out"))):
+            with self.subTest(reply=reply), self.assertRaises(openai_runner.CountFailed):
+                self.answer(reply)
+                openai_runner.count_input_tokens(b"{}", timeout_seconds=1)
+
+    def test_no_key_no_count(self):
+        asked = self.answer(Reply(200, b"{}"))
+        with mock.patch.dict(os.environ, {}, clear=True), self.assertRaises(openai_runner.CountFailed):
+            openai_runner.count_input_tokens(b"{}", timeout_seconds=1)
+        self.assertEqual(asked, [])
+
+    def test_the_count_body_is_the_request_body_less_what_the_endpoint_does_not_take(self):
+        body = openai_runner.call_body("p", model="openai:gpt-x", effort="xhigh", max_output_tokens=64000)
+        self.assertEqual(body, {"model": "gpt-x", "input": "p", "store": False, "text": {"format": {"type": "json_object"}},
+                                "service_tier": "default", "reasoning": {"effort": "high"}, "max_output_tokens": 64000})
+        self.assertEqual(openai_runner.count_body(body), {"model": "gpt-x", "input": "p", "text": {"format": {"type": "json_object"}},
+                                                          "reasoning": {"effort": "high"}})
+        self.assertEqual(openai_runner.body_bytes(body), openai_runner.body_bytes(dict(reversed(list(body.items())))))
 
 
 class Recovery(Base):

@@ -1,5 +1,5 @@
 {
- "_note": "The operator's price table: USD per million input, cached-input and output tokens, keyed by the model name the run requests (`--reviewer_model`, `--model`), never by the dated id the API reports. A requested name without an entry launches no call. Reasoning tokens are billed as output.",
+ "_note": "The operator's price table: USD per million input, cached-input and output tokens, keyed by the model name the run requests (`--reviewer_model`, `--model`), never by the dated id the API reports. A requested name without an entry launches no call. Reasoning tokens are billed as output. The prices are those of the standard service tier (`default`) only. A `long_context` entry prices the whole request, input, cached input and output alike, when its reported input tokens, cached tokens included, exceed `threshold_input_tokens`; at the threshold or below the entry's own prices apply.",
  "gpt-5-2025-08-07": {
   "input_usd_per_million": 1.25,
   "cached_input_usd_per_million": 0.125,
@@ -8,13 +8,23 @@
  "gpt-6.1-sol": {
   "input_usd_per_million": 2.0,
   "cached_input_usd_per_million": 0.1,
-  "output_usd_per_million": 10.0
+  "output_usd_per_million": 10.0,
+  "long_context": {
+   "threshold_input_tokens": 272000,
+   "input_usd_per_million": 4.0,
+   "cached_input_usd_per_million": 0.2,
+   "output_usd_per_million": 15.0
+  }
  },
  "openai/openai/gpt-6.1-sol": {
   "input_usd_per_million": 2.0,
   "cached_input_usd_per_million": 0.1,
-  "output_usd_per_million": 10.0
+  "output_usd_per_million": 10.0,
+  "long_context": {
+   "threshold_input_tokens": 272000,
+   "input_usd_per_million": 4.0,
+   "cached_input_usd_per_million": 0.2,
+   "output_usd_per_million": 15.0
+  }
  }
 }
-
-

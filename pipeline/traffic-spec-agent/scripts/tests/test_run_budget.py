@@ -378,6 +378,19 @@ class OpenAICalls(unittest.TestCase):
                 self.assertAlmostEqual(b.spent, b.bound("gpt-x", 1, 100))
                 self.assertAlmostEqual(Budget(self.d / "t" / "usage.jsonl", 5.0, PRICES).spent, b.bound("gpt-x", 1, 100))
 
+    def test_a_tool_less_answer_is_priced_whole_in_the_tier_its_input_falls_in(self):
+        tiered = {"gpt-x": {**PRICES["gpt-x"], "long_context": {"threshold_input_tokens": 272000, "input_usd_per_million": 2,
+                                                               "cached_input_usd_per_million": 2, "output_usd_per_million": 1500}}}
+        (self.d / "prices.json").write_text(json.dumps(tiered))
+        for i, (inp, cost) in enumerate(((272000, (272000 * 1 + 10 * 1000) / 1e6), (272001, (272001 * 2 + 10 * 1500) / 1e6))):
+            with self.subTest(inp=inp):
+                (self.d / "t" / "usage.jsonl").unlink(missing_ok=True)
+                budget._BUDGETS.clear()
+                task = self.d / f"tier{i}"; task.mkdir()
+                self.answer({"input_tokens": inp, "output_tokens": 10})
+                session.run("p", task, task, self.opts, max_turns=1, effort=None)
+                self.assertAlmostEqual(self.rows()[1]["cost_usd"], cost)
+
     def test_a_tool_request_is_reserved_at_the_bound_of_its_input_and_tools(self):
         specs = [{"type": "function", "name": "submit_review", "description": "Submit — the answer.", "parameters": {"type": "object"}}]
         sent = []
