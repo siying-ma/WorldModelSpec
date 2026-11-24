@@ -686,7 +686,9 @@ class Covers(Base):
         self.run_answer(old_answer)
         self.run_answer(new)
         old = self.old(old_answer)
-        self.assertEqual(K.covers(old, new, CTX).uncovered, (old["findings"][0]["key"],))
+        c = K.covers(old, new, CTX)
+        self.assertFalse(c)
+        self.assertEqual((c.pending, c.uncovered), ((old["findings"][0]["key"],), ()))   # a split, never covered
 
     def test_unassessed_partner_is_uncovered(self):
         old = self.old(answer([cond("c1"), conduct(order_rating=time_rating("major_deviation"))]))
@@ -734,6 +736,113 @@ class Covers(Base):
     def test_truth_value(self):
         self.assertIs(bool(K.Coverage(False, ("k",))), False)
         self.assertIs(bool(K.Coverage(True)), True)
+
+
+CTX_AND = dict(CTX, index=CTX["index"] + [{"rule": "N1", "path": p} for p in ("obl.and[0]", "obl.and[1]", "obl.and[2]")])
+
+
+class Correspondence(Base):
+    """One correspondence of old targets to the new answer's items, read by `covers` and `finding_changes`
+    alike: covered, pending or uncovered, never decided by length or order; a new finding is the old one
+    only on the covered partner, with the same kind, item and distinction changed, one to one; an added
+    condition corresponds by its node."""
+
+    def row(self, a, ctx=CTX):
+        self.run_answer(a) if ctx is CTX else None
+        return {"law_id": ctx["law_id"], "findings": K.derive(a, ctx)["findings"]}
+
+    def changes(self, old_a, new_a, ctx=CTX):
+        return K.finding_changes(self.row(old_a, ctx), self.row(new_a, ctx), new_a, ctx)
+
+    def states(self, old_a, new_a, ctx=CTX):
+        return sorted(m.state for m in K.correspond(self.row(old_a, ctx), new_a, ctx).values())
+
+    def test_equal_count_swap_is_a_regression(self):
+        old = answer([cond("c1"), conduct(r=rating("major_deviation"))])
+        new = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"))), conduct()])
+        ch = self.changes(old, new)
+        self.assertEqual((len(ch.resolved), len(ch.new), ch.reviewed, ch.pending, ch.uncovered), (1, 1, (), (), ()))
+        self.assertEqual(ch.resolved, (self.row(old)["findings"][0]["key"],))
+
+    def test_a_deleted_key_qualifier_is_not_covered(self):
+        old = answer([cond("c1"), conduct(quote="shall stop before entering the crosswalk", r=rating("major_deviation"))])
+        new = answer([cond("c1"), conduct(quote="stop")])
+        self.run_answer(new)
+        c = K.covers(self.row(old), new, CTX)
+        self.assertFalse(c)
+        self.assertEqual(self.states(old, new), ["pending"])
+        ch = self.changes(old, new)
+        self.assertEqual((ch.resolved, ch.reviewed), ((), ()))                       # never counted as fixed
+
+    def test_a_broad_quote_holding_two_old_targets_is_pending(self):
+        old = answer([cond("c1"), conduct("c2", quote="shall stop", r=rating("major_deviation")),
+                      conduct("c3", quote="entering the crosswalk", r=rating("major_deviation"))])
+        new = answer([cond("c1"), conduct("c2", quote="shall stop before entering the crosswalk")])
+        self.assertEqual(self.states(old, new), ["pending", "pending"])
+        new_bad = answer([cond("c1"), conduct("c2", quote="shall stop before entering the crosswalk", r=rating("major_deviation"))])
+        ch = self.changes(old, new_bad)
+        self.assertEqual((len(ch.pending), ch.new, len(ch.held), ch.resolved), (2, (), 1, ()))   # held, neither same nor new
+
+    def test_two_candidates_are_pending_whatever_their_length_or_order(self):
+        old = answer([cond("c1"), conduct("c2", quote="shall stop", r=rating("major_deviation"))])
+        short, long_ = conduct("c2", quote="shall stop"), conduct("c3", quote="A driver shall stop before entering the crosswalk")
+        for conds in ([cond("c1"), short, long_], [cond("c1"), long_, short]):
+            new = answer(conds)
+            self.run_answer(new)
+            got = K.correspond(self.row(old), new, CTX)
+            self.assertEqual([m.state for m in got.values()], ["pending"])
+            self.assertEqual(sorted(p["condition"] for p in next(iter(got.values())).involved), ["c2", "c3"])
+            self.assertFalse(K.covers(self.row(old), new, CTX))
+
+    def test_a_split_is_pending_and_no_overlap_is_uncovered(self):
+        old = answer([cond("c1"), conduct(quote="shall stop before entering", r=rating("major_deviation"))])
+        split = answer([cond("c1"), conduct("c2", quote="shall stop"), conduct("c3", quote="before entering the crosswalk")])
+        self.run_answer(split)
+        self.assertEqual(self.states(old, split), ["pending"])
+        away = answer([cond("c1"), conduct(quote="the signal is red")])
+        self.assertEqual(self.states(old, away), ["uncovered"])
+        c = K.covers(self.row(old), away, CTX)
+        self.assertEqual((len(c.uncovered), c.pending), (1, ()))
+
+    def test_a_shifted_path_keeps_an_unfixed_finding_the_same(self):
+        a_bad = rating("major_deviation", loc=L("bind[0]"))
+        old = answer([cond("c1", r=a_bad), conduct(r=rating("major_deviation", loc=L("obl.and[2]")))])
+        new = answer([cond("c1"), conduct(r=rating("major_deviation", loc=L("obl.and[1]")))])
+        o, n = self.row(old, CTX_AND), self.row(new, CTX_AND)
+        self.assertNotEqual(o["findings"][1]["key"], n["findings"][0]["key"])        # the record's key keeps the location
+        ch = K.finding_changes(o, n, new, CTX_AND)
+        self.assertEqual((ch.new, ch.resolved, ch.reviewed), ((), (o["findings"][0]["key"],), (o["findings"][1]["key"],)))
+
+    def test_another_distinction_on_the_same_span_is_a_new_finding(self):
+        old = answer([cond("c1"), conduct(r=rating("major_deviation"))])
+        new = answer([cond("c1"), conduct(r=rating("major_deviation", distinction_changed="place"))])
+        ch = self.changes(old, new)
+        self.assertEqual((len(ch.new), len(ch.resolved), ch.reviewed), (1, 1, ()))
+
+    def test_added_condition_corresponds_by_node(self):
+        place = extra("place", loc=L("app"))
+        none = answer(extras=[])
+        ch = self.changes(answer(extras=[place]), none)                              # deleted: fixed, nothing waits
+        self.assertEqual((len(ch.resolved), ch.new, ch.pending, ch.uncovered), (1, (), (), ()))
+        self.assertTrue(K.covers(self.row(answer(extras=[place])), none, CTX))
+        moved = answer(extras=[extra("place", loc=L("obl.implies[1]"))])
+        ch = self.changes(answer(extras=[place]), moved)                             # same node, another path: not fixed
+        self.assertEqual((len(ch.reviewed), ch.resolved, ch.new), (1, (), ()))
+        ch = self.changes(answer(extras=[place]), answer(extras=[extra("road_users", loc=L("app"))]))
+        self.assertEqual((len(ch.new), len(ch.resolved), ch.reviewed), (1, 1, ()))   # another distinction: new
+        other_node = answer(extras=[extra("place", loc=L("obl", "N2"))])
+        self.assertEqual(len(self.changes(answer(extras=[place]), other_node).new), 1)
+        two = answer(extras=[place, extra("place", loc=L("obl"))])
+        ch = self.changes(two, answer(extras=[place]))
+        self.assertEqual((len(ch.reviewed), len(ch.resolved), ch.new), (1, 1, ()))
+        ch = self.changes(answer(extras=[place]), two)
+        self.assertEqual((len(ch.reviewed), ch.resolved, len(ch.new)), (1, (), 1))
+
+    def test_a_carried_row_is_the_old_review(self):
+        old = self.row(answer([cond("c1"), conduct(r=rating("major_deviation"))]))
+        ch = K.finding_changes(old, dict(old), None, None)
+        self.assertEqual((ch.reviewed, ch.new, ch.uncovered), ((old["findings"][0]["key"],), (), ()))
+        self.assertEqual(K.finding_changes(old, {"findings": []}, None, None).uncovered, (old["findings"][0]["key"],))
 
 
 class Received(unittest.TestCase):

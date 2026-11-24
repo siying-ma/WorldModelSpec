@@ -1721,21 +1721,26 @@ def hole_keys(row: dict | None) -> set[str]:
             for h in ((row or {}).get("holes") or [])}
 
 
-def non_regression(was: dict, row: dict) -> tuple[bool, str]:
+def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tuple[bool, str]:
     """Whether a new row keeps what the law had: an `s_clear` stays `s_clear`, an `s_conditional`
     becomes `s_clear` or stays `s_conditional` with no hole key it did not have, an exemption stays.
-    A law standing on findings may resolve old identities but introduces none and opens no new hole;
-    the candidate hook also checks that the old targets remain assessed. No other uncredentialed
-    law has a prior result to keep here."""
+    A law standing on findings, read against the new answer and its context (`assessment`; None for a
+    row carried without a new answer) through `s_checks.finding_changes`: it introduces no new
+    finding, opens no new hole, and every old target is covered; a target that is pending or
+    uncovered is not confirmed as still assessed, so the row does not keep what the law had. No
+    other uncredentialed law has a prior result to keep here."""
     now = row["disposition"]
     if was.get("class") == "s_finding":
         from . import s_checks
         if now not in CARRIED:
             return False, f"its review was s_finding and is now {now}"
-        added, _resolved = s_checks.finding_changes(was.get("row"), row)
+        ch = s_checks.finding_changes(was.get("row"), row, *(assessment or (None, None)))
         holes = sorted(hole_keys(row) - hole_keys(was.get("row")))
-        return not added and not holes, "; ".join(x for x in (
-            f"new findings {added[:4]}" if added else "", f"new holes {holes[:4]}" if holes else "") if x)
+        why = "; ".join(x for x in (
+            f"new findings {list(ch.new[:4])}" if ch.new else "", f"new holes {holes[:4]}" if holes else "",
+            f"old finding targets not confirmed as still assessed: pending {list(ch.pending[:4])}, uncovered {list(ch.uncovered[:4])}"
+            if ch.pending or ch.uncovered else "") if x)
+        return not ch.new and not holes and not ch.pending and not ch.uncovered, why
     if not was.get("ok"):
         return True, f"no review credential before ({was.get('class')}); now {now}"
     if was["class"] == "s_clear":
@@ -1864,15 +1869,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
             if row["disposition"] == "s_failed":
                 res(law, "fail", f"its review failed: {row.get('why')}")
                 continue
-            ok, why = repair_goal(was, row) if whole else non_regression(was, row)
-            if ok and not whole and was.get("class") == "s_finding":
-                from . import s_checks
-                if row.get("kind") == "carried":
-                    covered = row.get("findings") == (was.get("row") or {}).get("findings")
-                else:
-                    covered = assessment is not None and bool(s_checks.covers(was["row"], *assessment))
-                if not covered:
-                    ok, why = False, "old finding targets are not covered by the new review"
+            ok, why = repair_goal(was, row) if whole else non_regression(was, row, assessment)
             res(law, "pass" if ok else "fail", why, *[f"{f.get('kind')}: {f.get('reason') or f.get('detail') or ''}" for f in row.get("findings", [])[:2]])
         return out
     return hook
