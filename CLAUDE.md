@@ -264,7 +264,7 @@ feature is not better for being there, and one whose use cannot be stated is rem
   id, no rule named by its subject, no worked value, no threshold. `python -m harness doctor`
   enforces this; extend its patterns rather than arguing an exception.
 - The corpus under `laws/**` is posted law only: `id`, `title`, `text`, `source`. Every analysis
-  field (tier, theme, references, overlap decisions) lives in `laws/audit_and_scripts/` sidecars.
+  field (tier, theme, references, overlap pairs) lives in `laws/audit_and_scripts/` sidecars.
   The one exception to verbatim text is a scope edit the operator decides: words naming an item
   outside the scope are removed by the generator from
   `pipeline/ontology_provenance/nrs_tools/tiers.py` (`SCOPE_EDITS`), recorded as `scope_edit` in

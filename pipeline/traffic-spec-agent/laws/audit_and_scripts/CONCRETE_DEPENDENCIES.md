@@ -24,6 +24,7 @@ road user's rules without an explicit id; they are listed separately.
 | `NRS-484B-287-1c` | `NRS-484B-290` → judgement | — |
 | `NRS-484B-287-1d` | `NRS-484B-290` → judgement | — |
 | `NRS-484B-287-1e` | `NRS-484B-290` → judgement | — |
+| `NRS-484B-297-1` | `NRS-484B-297-6` → judgement | — |
 | `NRS-484B-297-2` | `NRS-484B-297-6` → judgement | — |
 | `NRS-484B-300-1` | `NRS-484B-307-2a` → concrete<br>`NRS-484B-307-2b` → concrete<br>`NRS-484B-307-3a` → concrete<br>`NRS-484B-307-4a` → concrete<br>`NRS-484B-307-4b` → concrete<br>`NRS-484B-307-5a` → concrete<br>`NRS-484B-307-6a` → concrete<br>`NRS-484B-307-7a` → concrete<br>`NRS-484B-307-8a` → concrete<br>`NRS-484B-307-8b` → concrete<br>`NRS-484B-307-8c` → concrete<br>`NRS-484B-307-8d` → concrete<br>`NRS-484B-307-8e` → concrete<br>`NRS-484B-307-9a` → concrete<br>`NRS-484B-307-9b` → concrete<br>`NRS-484B-307-9c` → concrete<br>`NRS-484B-307-12a` → concrete<br>`NRS-484B-307-12b` → concrete | — |
 | `NRS-484B-307-2a` | — | lawfully within |
@@ -48,16 +49,16 @@ road user's rules without an explicit id; they are listed separately.
 | `NRS-484D-215-1` | `NRS-484D-100-1` → concrete<br>`DEF-NRS-484D-210-1-2` → definition | — |
 | `NRS-484D-215-2` | `NRS-484D-100-1` → concrete<br>`DEF-NRS-484D-210-1-2` → definition | — |
 | `LVMC-11-18-030-B` | — | lawful turning, lawfully passing |
+| `LVMC-11-38-120-B` | `DEF-LVMC-11-38-120-A` → definition | — |
 | `LVMC-11-52-180-C` | — | lawfully parked |
 | `LVMC-11-60-030-A1` | `DEF-LVMC-11-60-010` → definition | — |
 | `LVMC-11-60-030-A5` | `DEF-LVMC-11-60-010` → definition | — |
-| `LVMC-11-38-120-B` | `DEF-LVMC-11-38-120-A` → definition | — |
 
 ## Tally of reference targets from concrete lines
 
 - concrete: 53
 - definition: 12
-- judgement: 18
+- judgement: 19
 
 ## Concrete lines that depend on a line outside the concrete view
 
@@ -72,6 +73,7 @@ road user's rules without an explicit id; they are listed separately.
 | `NRS-484B-287-1c` | `NRS-484B-290` | judgement |
 | `NRS-484B-287-1d` | `NRS-484B-290` | judgement |
 | `NRS-484B-287-1e` | `NRS-484B-290` | judgement |
+| `NRS-484B-297-1` | `NRS-484B-297-6` | judgement |
 | `NRS-484B-297-2` | `NRS-484B-297-6` | judgement |
 | `NRS-484B-307-2b` | `NRS-484B-283-1d3` | judgement |
 | `NRS-484B-307-2b` | `NRS-484B-283-1d4` | judgement |
