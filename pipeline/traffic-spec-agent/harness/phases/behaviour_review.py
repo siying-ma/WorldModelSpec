@@ -1196,25 +1196,56 @@ def op_evidence(run, o: dict) -> list[str]:
         if o.get("call_dir") and d.is_dir() else []
 
 
-def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, reviewer=None) -> str:
+#: The optional fields of a reconcile record that say how an executed call's cost is known, with the
+#: test of a legal value: where the amount comes from (`cost_source`), on what ground (`basis`), and
+#: the provider's charge when known (`actual_charge`, else `unknown`).
+RECONCILE_FIELDS = {
+    "cost_source": lambda v: v in ("reservation", "provider_usage", "channel"),
+    "basis": lambda v: v in ("operator_conservative", "evidence"),
+    "actual_charge": lambda v: v == "unknown" or (isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < float("inf")),
+}
+
+
+def reconcile_field_defects(rec: dict) -> list[str]:
+    """What is wrong with a reconcile record's optional cost fields (`RECONCILE_FIELDS`): a value not
+    legal, or one given for a call not recorded as executed (it cost nothing)."""
+    out = [f"`{k}` is {rec[k]!r}, not a legal value" for k, legal in RECONCILE_FIELDS.items() if k in rec and not legal(rec[k])]
+    out += [f"`{k}` is given for a call not recorded as executed" for k in RECONCILE_FIELDS if k in rec and rec.get("executed") is not True]
+    return out
+
+
+def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, reviewer=None, record: dict | None = None) -> str:
     """The operator's settlement of an operation whose outcome is not known (`review_decide
-    reconcile`), naming its slot. `not executed` is refused while the call left an answer, a stream or
+    reconcile`), naming its slot. `record` is the operator's record (None: one saying only `op` and
+    `executed`); it is passed to every settlement as it is (`budget.Budget.settle`, `reconciled`), and
+    its optional cost fields (`RECONCILE_FIELDS`: `cost_source`, `basis`, `actual_charge`) must be legal
+    (`reconcile_field_defects`). `not executed` is refused while the call left an answer, a stream or
     a credential; its requests are settled at zero and the law's infrastructure count rises.
-    `executed` needs the call's cost (`cost_usd`): its requests still unresolved are settled at it (a
-    call with none recorded is billed by a settled row of its own); its stored answer, when it is
-    whole and no stop names the slot, is recorded as the slot's answer, adopted by the next review of
-    its initiator; without one the slot ends failed and counts against the law's attempts. No stop is
-    cleared here. Returns what was recorded: `not_executed`, `answered`, `wrong_model` or `failed`."""
+    `executed` needs the call's cost (`cost_usd`), except that under `cost_source: reservation` without
+    one the call is settled at its request's reservation: a conservative amount, which keeps occupying
+    the budget. Its requests still unresolved are settled at it (a call with none recorded is billed by
+    a settled row of its own, carrying the record); its stored answer, when it is whole and no stop
+    names the slot, is recorded as the slot's answer, adopted by the next review of its initiator and
+    never sent again; without one the slot ends failed and counts against the law's attempts. An
+    executed call is never sent again under any outcome. No stop is cleared here. Returns what was
+    recorded: `not_executed`, `answered`, `wrong_model` or `failed`."""
     from ..store import budget
     o = read_ops(run).get(op)
     if o is None:
         raise ValueError(f"no operation `{op}` in the run's operations log ({OPERATIONS_FILE})")
     if o["state"] not in UNRESOLVED:
         raise ValueError(f"operation `{op}` has a known outcome ({o['state']}): there is nothing to reconcile")
+    rec = dict(record) if record is not None else {"op": op, "executed": executed}
+    if rec.get("executed") is not executed:
+        raise ValueError(f"operation `{op}`: the record says `executed` {rec.get('executed')!r}, not {executed!r}")
+    bad = reconcile_field_defects(rec)
+    if bad:
+        raise ValueError(f"operation `{op}`: " + "; ".join(bad))
     law = o.get("law")
     st = run.review_states.setdefault(law, {})
     rows = jsonl.read_strict(usage_file(run))
-    open_reqs = sorted(q for q in budget.fold(rows)[1] if any(r.get("request") == q and r.get("label") == o.get("label") for r in rows))
+    unresolved = budget.fold(rows)[1]
+    open_reqs = sorted(q for q in unresolved if any(r.get("request") == q and r.get("label") == o.get("label") for r in rows))
     b = budget.Budget(usage_file(run), None, {})
     if not executed:
         shown = op_evidence(run, o)
@@ -1222,20 +1253,24 @@ def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, revie
             raise ValueError(f"operation `{op}` left {shown}: it cannot be recorded as not executed")
         for q in open_reqs:
             b.settle(q, {**budget.usage_row(o.get("label") or "", "openai", getattr(reviewer, "model", None), None, {}, 0.0),
-                         "not_executed": "reconciled by the operator"})
+                         "not_executed": "reconciled by the operator"}, reconciled=rec)
         _op_event(run, op, "outcome", state="not_executed", why="reconciled: not executed")
         st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
         return "not_executed"
-    if isinstance(cost_usd, bool) or not isinstance(cost_usd, (int, float)) or cost_usd < 0:
-        raise ValueError(f"operation `{op}`: an executed call is settled at its cost: give `cost_usd` (a non-negative number)")
-    row = {**budget.usage_row(o.get("label") or "", "openai", getattr(reviewer, "model", None), None, {}, float(cost_usd)),
-           "reconciled": op}
     if len(open_reqs) > 1:
         raise ValueError(f"operation `{op}` names {len(open_reqs)} unresolved requests ({', '.join(open_reqs)}): settle them one by one")
+    if cost_usd is None and rec.get("cost_source") == "reservation":
+        if not open_reqs:
+            raise ValueError(f"operation `{op}` holds no unresolved request: there is no reservation to settle at; give `cost_usd`")
+        cost_usd = unresolved[open_reqs[0]]
+    if isinstance(cost_usd, bool) or not isinstance(cost_usd, (int, float)) or cost_usd < 0:
+        raise ValueError(f"operation `{op}`: an executed call is settled at its cost: give `cost_usd` (a non-negative number), "
+                         "or `cost_source: reservation` to settle it at its reservation")
+    row = budget.usage_row(o.get("label") or "", "openai", getattr(reviewer, "model", None), None, {}, float(cost_usd))
     if open_reqs:
-        b.settle(open_reqs[0], row)
+        b.settle(open_reqs[0], row, reconciled=rec)
     elif not any(r.get("label") == o.get("label") and r.get("state") == "settled" for r in rows):
-        b.settle(None, row)
+        b.settle(None, {**row, "reconciled": rec})
     named = [k for k, x in budget.gate_rows(rows)[0].items() if op in (x.get("call"), x.get("op"))]
     got = reviewer.recover(Path(run.dir) / o["call_dir"], run.opts) if reviewer is not None and o.get("call_dir") else None
     if named:
