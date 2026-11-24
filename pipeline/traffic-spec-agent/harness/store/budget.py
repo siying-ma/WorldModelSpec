@@ -3,23 +3,37 @@
 Every session of either vendor appends rows to `results/<run>/usage.jsonl`: its label, vendor,
 model, effort, input, cached-input, output and reasoning tokens, and its cost in USD — a Claude
 session's as its CLI reports it, an OpenAI call's from the operator's price table
-(`config/model_prices.json`: USD per million input, cached-input and output tokens; reasoning tokens
-are billed as output). The table is keyed by the model name the run requests (the run's options), and
-that name alone prices a call, at its reservation and at its settlement; the dated model id the API
-reports is never looked up. A requested name without a price launches no call.
+(`config/model_prices.json`: USD per million input, cached-input and output tokens of the standard
+service tier; reasoning tokens are billed as output). The table is keyed by the model name the run
+requests (the run's options), and that name alone prices a call, at its reservation and at its
+settlement; the dated model id the API reports is never looked up. A requested name without a price
+launches no call. A model may have a long-context tier (`long_context`: `threshold_input_tokens` and
+its three prices): an answer whose reported `input_tokens`, cached tokens included, exceed the
+threshold is priced whole in that tier (input, cached input and output); one at the threshold or
+below is priced whole in the short tier, the entry's own prices.
 
 Every request is reserved before it is sent, under one lock shared by every worker of the run, and
 written to `usage.jsonl` as a `pending` row naming its vendor and its reservation:
-- an OpenAI call reserves its bound (`bound`): its request's UTF-8 bytes plus `FRAMING_TOKENS`, as
-  tokens at the higher of the input and cached-input prices, plus the call's output-token limit at the
-  output price. The tokenizer is byte-level, so a text never has more tokens than bytes;
-  `FRAMING_TOKENS` bounds what the API adds around the text (roles, the answer format, the tools);
+- an OpenAI call whose input tokens were counted before it is sent reserves its counted bound
+  (`counted_bound`): the counted tokens at the input price of the model's dearest tier (the long one
+  when it has one), with no cache discount, plus the call's output-token limit at that tier's output
+  price;
+- any other OpenAI call reserves its bound (`bound`): its request's UTF-8 bytes plus
+  `FRAMING_TOKENS`, as tokens at the higher of the input and cached-input prices, plus the call's
+  output-token limit at the output price. The tokenizer is byte-level, so a text never has more
+  tokens than bytes; `FRAMING_TOKENS` bounds what the API adds around the text (roles, the answer
+  format, the tools);
 - a Claude session reserves its own cap, which its role sets (`session_budget_usd` for a plan or
   coding session, `repair_budget_usd` for a repair, `judge_budget_usd` for a tool-less answer) and
   which the CLI checks after each turn, so a session may pass its reservation by up to one turn.
 What became of the request is written as one more row naming it, before the spend is counted:
 - `settled`, with its actual cost: an answer with its cost, or a request known not to have been
-  executed (refused before execution: zero);
+  executed (refused before execution: zero). A settled row may say where its cost comes from
+  (`cost_source`: `provider_usage`, the answer's usage at the table's prices; `channel`, a charge the
+  operator read from the provider; `reservation`, the reservation itself, settled conservatively
+  because the charge is not known, `actual_charge: "unknown"`). A conservative settlement keeps its
+  reservation counted as spent, exactly as an unknown request does, and the spend summary
+  (`spend_summary`) reports it apart from the spend whose cost is known;
 - `unknown`: the request may have run and its cost was lost (a timeout after sending, a dropped
   connection, an ambiguous server error, an answer without its cost or with counts that cannot be
   priced, an answer from another model than the run allows, the process stopping during the call). It
@@ -45,7 +59,7 @@ operator raises the limit. It is never a law's failure, a deferral or a spent at
 
 The run-wide send gate. A `stop` row (`STOP_REASONS`: an answer from another model or channel than
 the run fixed, a settled cost beyond its reservation, a kept answer lost or changed, a review request
-the API rejected as such) stops every real
+the API rejected as such, an answer whose cost the price table cannot give: `unpriced`) stops every real
 send of the run, of every role: every reservation reads the run's usage file under the run's lock
 (`results/<run>/.usage.lock`, which every writer of the file takes, in any process) and is refused
 (`RunStopped`, a pause) while a stop has no `acknowledged` row. A settlement and the stop it causes
@@ -80,7 +94,15 @@ ROLE_AGGREGATE = "/aggregates/verify_"
 ROLE_BEHAVIOUR_REVIEW = "/review/s_"
 VENDORS = ("openai", "anthropic")
 #: Why a run's sends are stopped until the operator acknowledges it.
-STOP_REASONS = ("wrong_model", "wrong_channel", "bound_violated", "response_missing", "api_rejected")
+STOP_REASONS = ("wrong_model", "wrong_channel", "bound_violated", "response_missing", "api_rejected", "unpriced")
+#: Where a settled cost comes from: the answer's usage at the table's prices, a charge read from the
+#: provider's own records, or the reservation, settled conservatively because the charge is not known.
+COST_SOURCES = ("reservation", "provider_usage", "channel")
+#: What a reconciled cost rests on: the operator's conservative choice, or evidence of the charge.
+BASES = ("operator_conservative", "evidence")
+#: The tier names a settlement records: the short and the long tier of a model that has a
+#: long-context tier, and the one tier of a model that has none.
+TIERS = ("short", "long", "flat")
 #: The usage rows that record the send gate, not a request: they carry no spend.
 GATE_STATES = ("stop", "acknowledged")
 
@@ -250,12 +272,23 @@ class Budget:
         return p
 
     def cost(self, model: str, usage) -> float | None:
-        """The cost of an answer's usage at `model`'s prices, or None when its counts cannot be priced:
-        `input_tokens` and `output_tokens` must be non-negative integers, and the cached tokens
-        (`input_tokens_details.cached_tokens`; absent or null: none cached) a non-negative integer no
-        larger than the input. A count missing or malformed is never read as zero."""
-        p = self.price(model)
-        if not isinstance(usage, dict) or not _count(usage.get("input_tokens")) or not _count(usage.get("output_tokens")):
+        """The cost of an answer's usage at `model`'s prices (`priced`), or None when its counts cannot
+        be priced; `BudgetPaused` when the table has no price for `model`."""
+        self.price(model)
+        got = self.priced(model, usage)
+        return None if got is None else got[0]
+
+    def priced(self, model: str, usage) -> tuple[float, str] | None:
+        """(the cost of an answer's usage, its tier), or None when it cannot be priced: no price for
+        `model`, or counts that are not whole. `input_tokens` and `output_tokens` must be non-negative
+        integers, and the cached tokens (`input_tokens_details.cached_tokens`; absent or null: none
+        cached) a non-negative integer no larger than the input; a count missing or malformed is never
+        read as zero. The tier is chosen by the reported `input_tokens`, which include the cached
+        ones: above the long tier's `threshold_input_tokens` the whole request is priced at the long
+        tier's three prices (`long`), at it or below at the entry's own (`short`); a model without a
+        long tier has one (`flat`)."""
+        p = self.prices.get(model)
+        if p is None or not isinstance(usage, dict) or not _count(usage.get("input_tokens")) or not _count(usage.get("output_tokens")):
             return None
         details = usage.get("input_tokens_details")
         if details is not None and not isinstance(details, dict):
@@ -265,8 +298,23 @@ class Budget:
         if not _count(cached) or cached > usage["input_tokens"]:
             return None
         inp, out = usage["input_tokens"], usage["output_tokens"]
-        return ((inp - cached) * p["input_usd_per_million"] + cached * p["cached_input_usd_per_million"]
-                + out * p["output_usd_per_million"]) / 1e6
+        long = p.get("long_context")
+        tier = "flat" if long is None else "long" if inp > long["threshold_input_tokens"] else "short"
+        t = long if tier == "long" else p
+        return ((inp - cached) * t["input_usd_per_million"] + cached * t["cached_input_usd_per_million"]
+                + out * t["output_usd_per_million"]) / 1e6, tier
+
+    def counted_bound(self, model: str, input_tokens: int, max_output_tokens: int) -> float:
+        """The most an OpenAI call can cost whose input was counted at `input_tokens` before it is sent,
+        with an output cap of `max_output_tokens`: the counted tokens at the input price of `model`'s
+        dearest tier (its long tier when it has one; the higher of its input and cached-input prices,
+        so no cache discount) plus the cap at that tier's output price, per million."""
+        if not _count(input_tokens) or not _count(max_output_tokens):
+            raise ValueError(f"a counted reservation takes whole token counts, not {input_tokens!r} and {max_output_tokens!r}")
+        p = self.price(model)
+        t = p.get("long_context") or p
+        inp = max(t["input_usd_per_million"], t["cached_input_usd_per_million"])
+        return (int(input_tokens) * inp + int(max_output_tokens) * t["output_usd_per_million"]) / 1e6
 
     def bound(self, model: str, request_bytes: int, max_output_tokens: int) -> float:
         """The most an OpenAI call of `request_bytes` (the UTF-8 bytes of its text) and an output cap of
@@ -331,7 +379,7 @@ class Budget:
         with run_lock(self.file):
             return open_stops(jsonl.read_strict(self.file))
 
-    def _reserve(self, vendor: str, model: str, amount: float, label: str) -> str:
+    def _reserve(self, vendor: str, model: str, amount: float, label: str, fields: dict | None = None) -> str:
         deadline = time.monotonic() + self.max_wait
         with self.lock:
             while True:
@@ -342,8 +390,8 @@ class Budget:
                     why = self._short(vendor, amount, label)
                     if why is None:
                         token = uuid.uuid4().hex
-                        jsonl.append_atomic(self.file, {"request": token, "state": "pending", "label": label, "vendor": vendor,
-                                                        "model": model, "reserved_usd": amount})
+                        jsonl.append_atomic(self.file, {**(fields or {}), "request": token, "state": "pending", "label": label,
+                                                        "vendor": vendor, "model": model, "reserved_usd": amount})
                         self.reserved[token] = (vendor, amount)
                         self.labels[token] = label
                         return token
@@ -359,6 +407,13 @@ class Budget:
 
     #: the same reservation under its earlier name: the second argument is the request's bytes
     reserve = reserve_bound
+
+    def reserve_counted(self, model: str, input_tokens: int, max_output_tokens: int, label: str = "",
+                        fields: dict | None = None) -> str:
+        """Reserve an OpenAI call at its counted bound (`counted_bound`) and record it as pending, the
+        pending row carrying `fields` (what binds the count to the request); raises `BudgetPaused`
+        when it does not fit, `RunStopped` while a stop stands."""
+        return self._reserve("openai", model, self.counted_bound(model, input_tokens, max_output_tokens), label, fields)
 
     def reserve_session(self, model: str, cap_usd: float | None, label: str = "") -> str:
         """Reserve a Claude session at its own cap (zero when uncapped) and record it as pending; raises
@@ -391,22 +446,62 @@ class Budget:
         unresolved in the usage file now (pending with no later row, or unknown) and not in flight in
         this process, its cost a non-negative number, zero when it was not executed, and a request
         whose answer a stop names (it ran) is never reconciled as not executed; otherwise
-        `ReconcileRefused`, with nothing written. The row carries the record. A reconciled cost above
-        the request's reservation also writes a `bound_violated` stop (unless `stop` is given), in the
-        same hold."""
+        `ReconcileRefused`, with nothing written. The record may say where the cost comes from
+        (`cost_source`, one of `COST_SOURCES`), what it rests on (`basis`, one of `BASES`) and what the
+        provider actually charged (`actual_charge`: a non-negative number or `"unknown"`). A cost from
+        the `reservation` is the request's reservation, for an executed request only: the row's cost,
+        when given, must be it, and when absent it is filled in; it stays counted as spent, as
+        conservative spend (`spend_summary`). The row carries the record, and its three fields at its
+        top. A reconciled cost above the request's reservation also writes a `bound_violated` stop
+        (unless `stop` is given), in the same hold."""
         with self.lock, run_lock(self.file):
             if reconciled is not None:
-                stop = self._reconcile_locked(token, row, stop, reconciled)
-                row = {**row, "reconciled": reconciled}
+                stop, row = self._reconcile_locked(token, row, stop, reconciled)
             self._settle_locked(token, row, stop)
 
-    def _reconcile_locked(self, token: str | None, row: dict, stop: dict | None, reconciled: dict) -> dict | None:
+    def settle_conservative(self, token: str, row: dict, why: str, stop: dict | None = None) -> float:
+        """Settle a request whose answer came back but whose charge the price table cannot give (a
+        service tier other than the one priced, or none reported, no usage, counts that cannot be
+        priced, no price for the model) at its reservation: `cost_source: reservation`,
+        `actual_charge: "unknown"`, `why` saying what was missing. Never at zero: the reservation stays
+        counted as spent. `stop`, the stop it causes, is written in the same hold of the run's lock.
+        Returns the amount settled. A request with no reservation known (neither in flight here nor
+        unresolved in the usage file) is refused with `ValueError`, nothing written."""
+        with self.lock, run_lock(self.file):
+            if token in self.reserved:
+                amount = self.reserved[token][1]
+            elif token in self.unresolved:
+                amount = self.unresolved[token]
+            else:
+                _spent, unresolved, settled, vendors = fold(jsonl.read_strict(self.file))
+                if token in settled:
+                    self._settle_locked(token, row, stop)       # settled already: only the stop is written
+                    return 0.0
+                if token not in unresolved:
+                    raise ValueError(f"request {token} has no reservation in this budget or the run's usage file")
+                amount = unresolved[token]
+                self.unresolved[token], self.unresolved_vendor[token] = amount, vendors[token]
+                self.by_vendor[vendors[token]] = self.by_vendor.get(vendors[token], 0.0) + amount
+            self._settle_locked(token, {**row, "cost_usd": float(amount), "cost_source": "reservation", "actual_charge": "unknown",
+                                        "unpriced": why}, stop)
+            return float(amount)
+
+    def _reconcile_locked(self, token: str | None, row: dict, stop: dict | None, reconciled: dict) -> tuple[dict | None, dict]:
         """`settle`'s checks of a reconciled cost, with the budget's lock and the run's lock held; the
-        stop to write with it."""
+        stop to write with it, and the row to write."""
         cost = row.get("cost_usd")
         if not isinstance(reconciled, dict) or not isinstance(reconciled.get("executed"), bool):
             raise ReconcileRefused("the reconciliation is a record saying whether the request was `executed` (true or false)")
-        if not isinstance(cost, (int, float)) or isinstance(cost, bool) or not cost >= 0 or cost == float("inf"):
+        source, basis, charge = reconciled.get("cost_source"), reconciled.get("basis"), reconciled.get("actual_charge", "unknown")
+        if "cost_source" in reconciled and source not in COST_SOURCES:
+            raise ReconcileRefused(f"`cost_source` is one of {', '.join(COST_SOURCES)}, not {source!r}")
+        if "basis" in reconciled and basis not in BASES:
+            raise ReconcileRefused(f"`basis` is one of {', '.join(BASES)}, not {basis!r}")
+        if charge != "unknown" and not _money(charge):
+            raise ReconcileRefused(f"`actual_charge` is a non-negative number or \"unknown\", not {charge!r}")
+        if source == "reservation" and not reconciled["executed"]:
+            raise ReconcileRefused("a request not executed is settled at zero, never at its reservation")
+        if not (source == "reservation" and cost is None) and not _money(cost):
             raise ReconcileRefused(f"a reconciled cost is a non-negative number, not {cost!r}")
         if not reconciled["executed"] and cost != 0:
             raise ReconcileRefused(f"a request not executed costs nothing, not ${cost}")
@@ -419,16 +514,25 @@ class Budget:
                                    + ": only a request whose outcome is not known is reconciled")
         if not reconciled["executed"] and any(x.get("request") == token and x.get("response") for x in gate_rows(rows)[0].values()):
             raise ReconcileRefused(f"request {token}: a stop names its kept answer: it ran, and is reconciled as executed")
+        if source == "reservation":
+            if cost is not None and abs(float(cost) - unresolved[token]) > 1e-9:
+                raise ReconcileRefused(f"request {token}: a cost from the reservation is its reservation ${unresolved[token]:.6f}, "
+                                       f"not ${float(cost):.6f}")
+            cost = unresolved[token]
         if token not in self.unresolved:                 # written by another process since this budget was read
             self.unresolved[token], self.unresolved_vendor[token] = unresolved[token], vendors[token]
             self.by_vendor[vendors[token]] = self.by_vendor.get(vendors[token], 0.0) + unresolved[token]
         if stop is None and float(cost) > unresolved[token] + 1e-12:
             stop = stop_row("bound_violated", f"request {token}: reconciled cost ${float(cost):.6f} is above its reservation "
                             f"${unresolved[token]:.6f}", request=token)
-        return stop
+        return stop, {**row, "cost_usd": float(cost), "reconciled": reconciled,
+                      **{k: reconciled[k] for k in ("cost_source", "basis", "actual_charge") if k in reconciled}}
 
     def _settle_locked(self, token: str | None, row: dict, stop: dict | None) -> None:
-        """`settle`'s step, with the budget's lock and the run's lock held."""
+        """`settle`'s step, with the budget's lock and the run's lock held. A row settled at the
+        reservation carries that amount, never a missing cost read as zero."""
+        if row.get("cost_source") == "reservation" and not _money(row.get("cost_usd")):
+            raise ValueError(f"request {token}: a settlement at the reservation names its amount, not {row.get('cost_usd')!r}")
         vendor = row.get("vendor") or "openai"
         if token is not None and token in self.settled:
             if stop is not None:
@@ -473,6 +577,39 @@ def _count(x) -> bool:
     return isinstance(x, int) and not isinstance(x, bool) and x >= 0
 
 
+def _money(x) -> bool:
+    """An amount in USD: a finite non-negative number, never a bool."""
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and 0 <= x < float("inf")
+
+
+def spend_summary(rows: list[dict]) -> dict:
+    """The spend of a run's usage rows by vendor, in three parts that add up to what `fold` counts:
+    `verified` (settled at a known cost), `conservative` (settled at the reservation because the
+    charge is not known, `cost_source: reservation`: still spent, and kept apart so that it is never
+    read as a charge the provider confirmed) and `unresolved` (pending or unknown, at the
+    reservation); with the number of conservative and unresolved requests. A request counts by its
+    first settled row, as in `fold`."""
+    spent, unresolved, _settled, vendors = fold(rows)
+    conservative = {v: 0.0 for v in VENDORS}
+    seen: set[str] = set()
+    n = 0
+    for r in rows:
+        req = r.get("request")
+        if r.get("state") != "settled" or not req or req in seen:
+            continue
+        seen.add(req)
+        if r.get("cost_source") == "reservation":
+            v = r.get("vendor") or "openai"
+            conservative[v] = conservative.get(v, 0.0) + float(r.get("cost_usd") or 0)
+            n += 1
+    open_ = {v: 0.0 for v in VENDORS}
+    for q, amount in unresolved.items():
+        open_[vendors[q]] = open_.get(vendors[q], 0.0) + amount
+    verified = {v: spent.get(v, 0.0) - conservative.get(v, 0.0) - open_.get(v, 0.0) for v in spent}
+    return {"verified": verified, "conservative": conservative, "unresolved": open_, "conservative_requests": n,
+            "unresolved_requests": len(unresolved)}
+
+
 _BUDGETS: dict[str, Budget] = {}
 _REGISTRY_LOCK = threading.Lock()
 
@@ -504,9 +641,12 @@ def spent_limits(usage_file: Path, opts) -> list[str]:
                role_limits={ROLE_AGGREGATE: getattr(opts, "aggregate_verifier_budget_usd", None),
                             ROLE_BEHAVIOUR_REVIEW: getattr(opts, "behaviour_review_budget_usd", None)})
     spent = {v: b.by_vendor.get(v, 0.0) for v in VENDORS}
-    limits = [(f"the {v} limit", lim, spent[v]) for v, lim in b.limits.items()] + [("the total limit", opts.total_budget_usd, sum(spent.values()))] \
-        + [(f"the limit on `{r}`", lim, b._role_spend(r)) for r, lim in b.role_limits.items()]
-    return [f"{name} of ${lim:.2f} is spent (${x:.2f})" for name, lim, x in limits if lim is not None and x >= lim]
+    cons = spend_summary(jsonl.read_strict(Path(usage_file)))["conservative"]
+    limits = [(f"the {v} limit", lim, spent[v], cons.get(v, 0.0)) for v, lim in b.limits.items()] \
+        + [("the total limit", opts.total_budget_usd, sum(spent.values()), sum(cons.values()))] \
+        + [(f"the limit on `{r}`", lim, b._role_spend(r), 0.0) for r, lim in b.role_limits.items()]
+    return [f"{name} of ${lim:.2f} is spent (${x:.2f}" + (f", of which ${c:.2f} settled at reservations whose charge is unknown" if c > 0 else "")
+            + ")" for name, lim, x, c in limits if lim is not None and x >= lim]
 
 
 def usage_row(label: str, vendor: str, model: str, effort, usage: dict, cost_usd) -> dict:

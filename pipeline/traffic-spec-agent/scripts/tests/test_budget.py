@@ -2,6 +2,7 @@
 import json
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -218,6 +219,196 @@ class Reconciled(unittest.TestCase):
         self.assertEqual([(x["reason"], x["request"]) for x in stops], [("bound_violated", t)])
         with self.assertRaises(budget.RunStopped):
             b.reserve_bound("gpt-x", 1, 1, "r")
+
+
+#: A model with a long-context tier, at the operator's figures for the reviewer's model.
+TIERED = {"gpt-t": {"input_usd_per_million": 2.0, "cached_input_usd_per_million": 0.1, "output_usd_per_million": 10.0,
+                    "long_context": {"threshold_input_tokens": 272000, "input_usd_per_million": 4.0,
+                                     "cached_input_usd_per_million": 0.2, "output_usd_per_million": 15.0}}}
+
+
+class Tiers(unittest.TestCase):
+    """The tier is chosen by the reported input tokens, cached included, and prices the whole request."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.b = Budget(Path(self.tmp.name) / "usage.jsonl", None, {**TIERED, **PRICES})
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_the_boundary_is_272000_short_and_272001_long(self):
+        self.assertEqual(self.b.priced("gpt-t", {"input_tokens": 272000, "output_tokens": 1000}),
+                         ((272000 * 2.0 + 1000 * 10.0) / 1e6, "short"))
+        cost, tier = self.b.priced("gpt-t", {"input_tokens": 272001, "output_tokens": 1000})
+        self.assertEqual(tier, "long")
+        self.assertAlmostEqual(cost, (272001 * 4.0 + 1000 * 15.0) / 1e6)       # the output too, at the long price
+
+    def test_cached_tokens_count_toward_the_threshold_and_are_priced_in_the_tier(self):
+        usage = {"input_tokens": 272001, "input_tokens_details": {"cached_tokens": 200000}, "output_tokens": 10}
+        cost, tier = self.b.priced("gpt-t", usage)
+        self.assertEqual(tier, "long")                                          # 72,001 uncached: the total decides
+        self.assertAlmostEqual(cost, (72001 * 4.0 + 200000 * 0.2 + 10 * 15.0) / 1e6)
+        usage = {"input_tokens": 272000, "input_tokens_details": {"cached_tokens": 272000}, "output_tokens": 0}
+        self.assertEqual(self.b.priced("gpt-t", usage), (272000 * 0.1 / 1e6, "short"))
+
+    def test_a_model_without_a_long_tier_has_one_tier(self):
+        self.assertEqual(self.b.priced("gpt-x", {"input_tokens": 900000, "output_tokens": 0}), (0.9, "flat"))
+        self.assertAlmostEqual(self.b.cost("gpt-t", {"input_tokens": 300000, "output_tokens": 0}), 1.2)
+
+    def test_what_cannot_be_priced_is_none_never_zero(self):
+        for model, usage in (("gpt-t", {}), ("gpt-t", None), ("gpt-t", {"input_tokens": 300000}), ("gpt-z", {"input_tokens": 1, "output_tokens": 1})):
+            with self.subTest(model=model, usage=usage):
+                self.assertIsNone(self.b.priced(model, usage))
+
+    def test_a_counted_reservation_is_at_the_long_tier_with_no_cache_discount(self):
+        self.assertAlmostEqual(self.b.counted_bound("gpt-t", 100000, 64000), (100000 * 4.0 + 64000 * 15.0) / 1e6)
+        self.assertAlmostEqual(self.b.counted_bound("gpt-x", 100000, 64000), (100000 * 1.0 + 64000 * 10.0) / 1e6)
+        for bad in ((None, 1), (-1, 1), (1.5, 1), (True, 1), (1, None)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.b.counted_bound("gpt-t", *bad)
+        with self.assertRaises(BudgetPaused):
+            self.b.counted_bound("gpt-z", 1, 1)
+
+    def test_the_counted_reservation_is_recorded_with_what_binds_it(self):
+        t = self.b.reserve_counted("gpt-t", 1000, 64000, "/review/s_x",
+                                   {"create_sha256": "a" * 64, "count_sha256": "b" * 64, "input_tokens_counted": 1000})
+        row = jsonl.read_strict(self.b.file)[0]
+        self.assertEqual((row["request"], row["state"], row["input_tokens_counted"], row["create_sha256"], row["count_sha256"]),
+                         (t, "pending", 1000, "a" * 64, "b" * 64))
+        self.assertAlmostEqual(row["reserved_usd"], self.b.counted_bound("gpt-t", 1000, 64000))
+
+
+class Conservative(unittest.TestCase):
+    """A cost the table cannot give is settled at the reservation, which stays spent and is reported apart."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.f = Path(self.tmp.name) / "usage.jsonl"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_an_unpriced_answer_occupies_its_reservation_and_stops_every_send(self):
+        b = Budget(self.f, 5.0, TIERED)
+        t = b.reserve_counted("gpt-t", 1000, 64000, "/review/s_x")
+        held = b.reserved[t][1]
+        stop = budget.stop_row("unpriced", "no service tier reported", request=t)
+        self.assertAlmostEqual(b.settle_conservative(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None), "no service tier",
+                                                     stop=stop), held)
+        rows = jsonl.read_strict(self.f)
+        self.assertEqual([r["state"] for r in rows], ["pending", "settled", "stop"])
+        self.assertEqual((rows[1]["cost_usd"], rows[1]["cost_source"], rows[1]["actual_charge"]), (held, "reservation", "unknown"))
+        for spent in (b.spent, Budget(self.f, 5.0, TIERED).spent):
+            self.assertAlmostEqual(spent, held)                                  # never zero, live and reloaded
+        with self.assertRaises(budget.RunStopped):
+            b.reserve_counted("gpt-t", 1, 1, "r")
+        summary = budget.spend_summary(rows)
+        self.assertAlmostEqual(summary["conservative"]["openai"], held)
+        self.assertEqual((summary["verified"]["openai"], summary["conservative_requests"], summary["unresolved_requests"]), (0.0, 1, 0))
+
+    def test_a_settlement_at_the_reservation_never_carries_a_missing_cost(self):
+        b = Budget(self.f, 5.0, TIERED)
+        t = b.reserve_counted("gpt-t", 1000, 64000, "r")
+        with self.assertRaises(ValueError):
+            b.settle(t, {**usage_row("r", "openai", "gpt-t", None, {}, None), "cost_source": "reservation"})
+        self.assertEqual([r["state"] for r in jsonl.read_strict(self.f)], ["pending"])
+
+    def test_a_request_left_pending_by_a_dead_process_is_settled_conservatively_from_a_fresh_budget(self):
+        t = Budget(self.f, 5.0, TIERED).reserve_counted("gpt-t", 1000, 64000, "r")
+        held = jsonl.read_strict(self.f)[0]["reserved_usd"]
+        later = Budget(self.f, 5.0, TIERED)
+        self.assertAlmostEqual(later.settle_conservative(t, usage_row("r", "openai", "gpt-t", None, {}, None), "no usage"), held)
+        self.assertAlmostEqual(Budget(self.f, 5.0, TIERED).spent, held)
+        with self.assertRaises(ValueError):
+            later.settle_conservative("nope", usage_row("r", "openai", "gpt-t", None, {}, None), "no usage")
+
+    def test_a_reconciled_conservative_amount_keeps_occupying_the_budget_and_is_reported_apart(self):
+        b = Budget(self.f, 1.0, TIERED)
+        t = b.reserve_counted("gpt-t", 1000, 64000, "/review/s_x")
+        held = b.reserved[t][1]
+        b.unknown(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None))
+        done = b.reserve_counted("gpt-t", 0, 1000, "r")
+        b.settle(done, usage_row("r", "openai", "gpt-t", None, {"input_tokens": 0, "output_tokens": 1000}, 0.01))
+        rec = {"executed": True, "cost_source": "reservation", "basis": "operator_conservative", "actual_charge": "unknown", "by": "operator"}
+        b.settle(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None), reconciled=rec)
+        row = jsonl.read_strict(self.f)[-1]
+        self.assertEqual((row["cost_usd"], row["cost_source"], row["basis"], row["actual_charge"], row["reconciled"]),
+                         (held, "reservation", "operator_conservative", "unknown", rec))
+        again = Budget(self.f, 1.0, TIERED)
+        self.assertAlmostEqual(again.spent, held + 0.01)
+        with self.assertRaises(BudgetPaused):                                    # the conservative amount still occupies the limit
+            again.reserve_counted("gpt-t", 0, int((1.0 - held - 0.01) / 15.0 * 1e6) + 10, "r")
+        s = budget.spend_summary(jsonl.read_strict(self.f))
+        self.assertAlmostEqual(s["conservative"]["openai"], held)
+        self.assertAlmostEqual(s["verified"]["openai"], 0.01)
+        opts = type("O", (), {"openai_budget_usd": held, "claude_budget_usd": None, "total_budget_usd": None})()
+        self.assertIn(f"of which ${held:.2f} settled at reservations whose charge is unknown", budget.spent_limits(self.f, opts)[0])
+
+    def test_a_reconciled_cost_from_the_reservation_is_the_reservation(self):
+        b = Budget(self.f, 5.0, TIERED)
+        t = b.reserve_counted("gpt-t", 1000, 64000, "r")
+        held = b.reserved[t][1]
+        b.unknown(t, usage_row("r", "openai", "gpt-t", None, {}, None))
+        before = self.f.read_text()
+        for cost, rec in ((held / 2, {"executed": True, "cost_source": "reservation"}),
+                          (None, {"executed": False, "cost_source": "reservation"}),
+                          (None, {"executed": True}),
+                          (0.1, {"executed": True, "cost_source": "guess"}),
+                          (0.1, {"executed": True, "basis": "hunch"}),
+                          (0.1, {"executed": True, "actual_charge": -1}),
+                          (0.1, {"executed": True, "actual_charge": "free"}),
+                          (0.1, {"executed": True, "actual_charge": True})):
+            with self.subTest(cost=cost, rec=rec), self.assertRaises(ReconcileRefused):
+                b.settle(t, usage_row("r", "openai", "gpt-t", None, {}, cost), reconciled=rec)
+        self.assertEqual(self.f.read_text(), before)
+        b.settle(t, usage_row("r", "openai", "gpt-t", None, {}, 0.02),
+                 reconciled={"executed": True, "cost_source": "channel", "basis": "evidence", "actual_charge": 0.02})
+        self.assertAlmostEqual(budget.spend_summary(jsonl.read_strict(self.f))["verified"]["openai"], 0.02)
+
+
+class Atomic(unittest.TestCase):
+    """Reservation, settlement and stop are one step under the run's lock: no reservation is written
+    after the stop a settlement causes, whichever worker or budget object makes it."""
+
+    def test_no_reservation_follows_the_stop_of_a_settlement(self):
+        for shared in (True, False):
+            with self.subTest(shared=shared), tempfile.TemporaryDirectory() as d:
+                f = Path(d) / "usage.jsonl"
+                one = Budget(f, 1000.0, TIERED)
+                first = one.reserve_counted("gpt-t", 1000, 1000, "r")
+                go, errors, got = threading.Event(), [], []
+
+                def worker():
+                    b = one if shared else Budget(f, 1000.0, TIERED)       # another process: its own budget over the file
+                    go.wait()
+                    for _ in range(40):
+                        try:
+                            got.append(b.reserve_counted("gpt-t", 10, 10, "r"))
+                        except budget.RunStopped:
+                            return
+                        except Exception as e:                       # noqa: BLE001
+                            errors.append(e); return
+
+                def settler():
+                    go.wait()
+                    while len(got) < 6 and not errors:                  # the stop comes while workers are reserving
+                        time.sleep(0.0005)
+                    one.settle_conservative(first, usage_row("r", "openai", "gpt-t", None, {}, None), "no service tier",
+                                            stop=budget.stop_row("unpriced", "no service tier", request=first))
+                ts = [threading.Thread(target=worker) for _ in range(6)] + [threading.Thread(target=settler)]
+                [t.start() for t in ts]
+                go.set()
+                [t.join() for t in ts]
+                self.assertEqual(errors, [])
+                rows = jsonl.read_strict(f)
+                states = [r["state"] for r in rows]
+                at = states.index("stop")
+                self.assertEqual(states[at - 1], "settled")                  # the settlement and its stop in one hold
+                self.assertEqual([r for r in rows[at:] if r["state"] == "pending"], [])
+                self.assertEqual(len(got), states.count("pending") - 1)
+                self.assertGreaterEqual(at, 7)
+                self.assertAlmostEqual(Budget(f, 1000.0, TIERED).spent, sum(r["reserved_usd"] for r in rows if r["state"] == "pending"))
 
 
 class StrictFiles(unittest.TestCase):
