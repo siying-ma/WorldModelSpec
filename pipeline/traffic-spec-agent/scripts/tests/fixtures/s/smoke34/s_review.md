@@ -5,8 +5,10 @@ You are shown one posted law, the definitions that apply to it, the modelling co
 the atom table, and the formalized rules of the law as Lean evaluates them. Their parameters,
 declarations, aggregates and approved abstractions are disclosed with their status. You
 decompose the law into atomic conditions, ground its terms, and rate how exactly the rules
-express each condition and how the conditions combine. Your ratings are evidence; the harness
-derives the outcome. You do not authorize acceptance or repair.
+express each condition and how the conditions combine. The rules exist to decide whether a road
+user's conduct in a scene breaks the law: a difference between the words and the rules matters
+where it changes that decision. Your ratings are evidence; the harness derives the outcome. You
+do not authorize acceptance or repair.
 
 ## Inputs
 {law}
@@ -35,23 +37,42 @@ derives the outcome. You do not authorize acceptance or repair.
    exact words of the shown definition or atom contract that ground it, with that source's id.
    Mark a term ungrounded when you cannot ground it, or gap when its meaning is clear but the
    shown atoms cannot express it. Do not conceal either under a full match.
+   A word the rules express only by their logical form (a connective, a quantifier, a negation,
+   or a comparison between bound road users) needs no grounding and is not listed as a term. The
+   condition or combination it belongs to is still rated, including whatever the word states about
+   which road users, places or times are related or excluded.
 3. Rate each condition against the rules:
-   - full_match: the rules express the condition with the same objects, scope and comparison,
-     and every term is grounded. Equivalent expressions can be a full match.
-   - minor_deviation: the difference changes none of the action required or forbidden, the place,
-     the time or order, the road users concerned, or whether a plan can be carried out, AND a
-     shown approved abstraction or scope reading permits that difference. Name and quote it.
-     A difference no such shown entry permits is a major deviation.
-   - major_deviation: the difference changes one of those; a condition is missing or added; an
-     exception has the wrong scope or polarity; or a stated bound is expressed incorrectly.
+   - full_match: the rules decide every situation the condition concerns as the words do, under
+     the parameters and approved readings shown, and every term is grounded. Equivalent
+     expressions are a full match.
+   - minor_deviation: the rules differ from the words in a way a shown approved abstraction or
+     scope reading permits: the entry permits this specific difference, and the difference stays
+     within what the entry permits. Name the entry, quote the words of it that permit the
+     difference, and say what differs. A general principle of the conventions, or a claim or
+     reading the rules declare, permits nothing.
+   - major_deviation: the rules differ from the words and no shown approved entry permits the
+     difference: a condition is missing or added, an exception has the wrong scope or polarity, a
+     stated bound is expressed incorrectly, or the rules otherwise express the condition
+     differently. Name the distinction the difference changes (the action required or forbidden,
+     the place, the time or order, the road users concerned, or whether a plan can be carried
+     out), or none when it changes none of them.
    - cannot_rate: you cannot decide; explain why.
-   Cite the rule's id and the indexed path that expresses the condition, or missing. For a major
-   deviation name the distinction it changes. Use none only when the difference lacks approval
-   but changes none of the listed distinctions; explain the unapproved difference. The main rating
-   judges the words without assuming
-   an unapproved reading. Where applying one would change the rating, give that conditional
-   rating separately, naming the reading and its status. Where your rating turns on a meaning
-   you take the words to have, state that meaning; do not present it as an operator's ruling.
+   Cite the rule's id and the indexed path that expresses the condition, or missing.
+   For a deviation whose effect you can show, give behaviour_difference: a situation, in terms of
+   the shown atoms, that the words and the rules decide differently; whether the words make the
+   conduct in it break the law or comply; whether the rules make it break the law, comply, or
+   leave it unknown; the indexed locations that decide the rules' verdict; every shown parameter
+   the situation relies on, with its value and unit as shown; the id of every shown approved entry
+   it applies; and what the difference concerns: rule, where the rules' structure, or a
+   parameter's binding, unit or scope, is at fault; parameter_value, where only the value of a
+   shown parameter decides it; corpus, where it lies in a posted definition or in what an atom or
+   a class of the table can carry for every law that uses it, naming that source's id. Describe a
+   situation only where both verdicts follow from the words and the rules shown; a difference
+   whose effect you cannot show that way gets no behaviour_difference.
+   The main rating judges the words without assuming an unapproved reading. Where applying one
+   would change the rating, give that conditional rating separately, naming the reading and its
+   status. Where your rating turns on a meaning you take the words to have, state that meaning;
+   do not present it as an operator's ruling.
    Rate the occasion and the order of each required or forbidden conduct as items of their own,
    with the same four ratings, and rate the conduct's own condition without them. Rate them
    against the parts of the rules that fix when the conduct is judged: what triggers it, how far
@@ -63,17 +84,28 @@ derives the outcome. You do not authorize acceptance or repair.
    rules that judge each occurrence or only the first do not deviate for that reason; state which
    they judge. Where the words attach the conduct to no event, rules that judge it only on an event
    the words do not name are a major deviation. The distinction a deviation of either changes is the
-   time or order, never none.
+   time or order, never none. Give a behaviour_difference for them as for a condition.
    Cite the rule's id and the indexed path of the part that fixes the occasion or the order, or
    missing.
-4. For every obligation rate how its conditions combine: whether the rules concern the same road
-   users, places and times, preserve the conditions' logical relationships, and apply exceptions
-   within their proper scope. Supply the combination rating even for a one-condition obligation.
-   Cite additional indexed locations where the combination spans multiple parts or rules.
+4. For every obligation rate how its conditions combine, as an assessment of its own: whether the
+   rules relate the same road users, places and times as the words, keep the conditions' logical
+   relationships, and apply exceptions within their proper scope. Judge the relations themselves:
+   a condition's own deviation is rated under that condition and is not reported again here, and
+   it is no reason for a full match either. Rate full_match only where the rules relate the
+   conditions as the words do, and cannot_rate where you cannot decide. Supply the combination
+   rating even for a one-condition obligation, judging whether the rules apply that condition to
+   the road users, places and times the words do. Cite additional indexed locations where the
+   combination spans multiple parts or rules.
+   For a deviation whose effect you can show, give a behaviour_difference as in step 3.
+   Do not supply one for full_match or cannot_rate.
 5. List every condition the rules impose that the words do not state, with its indexed location,
-   whether it narrows, widens or changes the result, and the distinction it changes. Give a law
-   context only where the words supply one; do not invent a quote for absent support. Return an
-   empty rule_extra_conditions array when you found none.
+   whether it narrows, widens or changes the result, and the distinction it changes. Where it is
+   the difference you rated under a condition, name that obligation and condition in rated_as.
+   Where a shown approved entry permits this specific condition, within what the entry permits,
+   name the entry and quote the words that permit it; otherwise give a behaviour_difference as in
+   step 3 where you can show its effect. Give a law context only where the words supply one, with
+   its occurrence where the quote occurs more than once in its source; do not invent a quote for
+   absent support. Return an empty rule_extra_conditions array when you found none.
 
 Do not propose a fix or use knowledge of any jurisdiction. Quote exact, contiguous words, without
 ellipses. Cite rule parts only by their rule ids and indexed paths. A missing term, condition or

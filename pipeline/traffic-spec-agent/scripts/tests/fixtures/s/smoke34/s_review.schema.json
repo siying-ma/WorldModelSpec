@@ -38,6 +38,135 @@
         "none"
       ]
     },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "quote"
+      ],
+      "properties": {
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        }
+      }
+    },
+    "behaviour_difference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "situation",
+        "words_verdict",
+        "rule_verdict",
+        "rule_basis",
+        "parameters",
+        "readings",
+        "concerns"
+      ],
+      "properties": {
+        "situation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "words_verdict": {
+          "enum": [
+            "breaks",
+            "complies"
+          ]
+        },
+        "rule_verdict": {
+          "enum": [
+            "breaks",
+            "complies",
+            "unknown"
+          ]
+        },
+        "rule_basis": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "readings": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "concerns": {
+          "enum": [
+            "rule",
+            "parameter_value",
+            "corpus"
+          ]
+        },
+        "corpus_source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "concerns": {
+                "const": "corpus"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "corpus_source"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "corpus_source"
+              ]
+            }
+          }
+        }
+      ]
+    },
     "term": {
       "type": "object",
       "additionalProperties": false,
@@ -153,24 +282,7 @@
           "$ref": "#/$defs/distinction"
         },
         "approved_abstraction": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "section",
-            "quote"
-          ],
-          "properties": {
-            "section": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "quote": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 1600
-            }
-          }
+          "$ref": "#/$defs/approval"
         },
         "cannot_rate_reason": {
           "type": "string",
@@ -211,6 +323,9 @@
               "maxLength": 1600
             }
           }
+        },
+        "behaviour_difference": {
+          "$ref": "#/$defs/behaviour_difference"
         }
       },
       "allOf": [
@@ -272,6 +387,25 @@
               "location": {
                 "$ref": "#/$defs/location"
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rating": {
+                "enum": [
+                  "full_match",
+                  "cannot_rate"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "behaviour_difference"
+              ]
             }
           }
         }
@@ -448,7 +582,7 @@
             },
             "terms": {
               "type": "array",
-              "minItems": 1,
+              "minItems": 0,
               "maxItems": 24,
               "items": {
                 "$ref": "#/$defs/term"
@@ -593,6 +727,32 @@
               }
             }
           ]
+        },
+        "approved_abstraction": {
+          "$ref": "#/$defs/approval"
+        },
+        "behaviour_difference": {
+          "$ref": "#/$defs/behaviour_difference"
+        },
+        "rated_as": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "obligation",
+            "condition"
+          ],
+          "properties": {
+            "obligation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "condition": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            }
+          }
         }
       }
     }

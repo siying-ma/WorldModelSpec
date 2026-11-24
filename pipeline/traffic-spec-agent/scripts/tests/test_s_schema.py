@@ -1,7 +1,8 @@
 """The installed output schema of the rule reviewer S: the approved file byte for byte, a valid draft 2020-12
 schema whose bounds agree with the answer checks; the approved valid and rejected instances (the single-call
-contract's eighteen and the occasion and order addition's eleven, with every required conduct carrying its occasion,
-order and their two ratings); and the synthetic occasion and order cases through the answer checks."""
+contract's eighteen, the occasion and order addition's eleven, with every required conduct carrying its occasion,
+order and their two ratings, and the behaviour difference, approval and `rated_as` cases of the precision revision);
+and the synthetic occasion and order cases through the answer checks."""
 import copy
 import hashlib
 import json
@@ -13,7 +14,7 @@ from harness.phases import s_checks as K
 from harness.phases.s_render import entry_id
 
 #: sha256 of the approved single-call output schema.
-SCHEMA_SHA256 = "3fc8c28cfeb77581b51d0360edd8f5f953e9e544abef9b7559f55ffd2611831c"
+SCHEMA_SHA256 = "bd6429a0fea3fc9330709fa88e7fcb32237d642ddaf29542d85b980d68c55e13"
 V = Draft202012Validator(K.schema())
 
 LOC = {"rule": "N1", "path": "obl"}
@@ -184,6 +185,71 @@ class OccasionOrderInstances(unittest.TestCase):
             self.assertIn(kw, keywords(a), name)
 
 
+BD = {"situation": "a driver enters without stopping", "words_verdict": "breaks", "rule_verdict": "complies",
+      "rule_basis": [LOC], "parameters": [{"name": "stop_speed", "value": "0.1 m/s"}], "readings": [entry_id(8, 1)],
+      "concerns": "rule"}
+EXTRA = {"location": LOC, "effect": "narrows", "distinction_changed": "place", "reason": "added", "law_context": None}
+
+
+class PrecisionInstances(unittest.TestCase):
+    """The behaviour difference: allowed on a minor or major rating of a condition, an occasion, an order and a
+    combination and on an extra condition, never on a full match or cannot_rate; its verdicts, basis, concerns and
+    corpus source; an extra condition's approval and `rated_as`; a condition without terms."""
+
+    def with_main(self, r):
+        return answer([cond(r=r), cond("required_conduct", cid="c2")])
+
+    def test_valid(self):
+        corpus = dict(copy.deepcopy(BD), concerns="corpus", corpus_source="def:driver")
+        cases = {
+            "major with a scenario": self.with_main(rating("major_deviation", behaviour_difference=copy.deepcopy(BD))),
+            "minor with a scenario": self.with_main(rating("minor_deviation", behaviour_difference=copy.deepcopy(BD))),
+            "corpus with its source": self.with_main(rating("major_deviation", behaviour_difference=corpus)),
+            "unknown rule verdict, no parameter or reading": self.with_main(rating("major_deviation", behaviour_difference=dict(
+                copy.deepcopy(BD), rule_verdict="unknown", parameters=[], readings=[]))),
+            "time rating with a scenario": answer([cond(), cond("required_conduct", cid="c2", order_rating=time_rating(
+                "major_deviation", behaviour_difference=copy.deepcopy(BD)))]),
+            "combination with a scenario": answer(comb=rating("major_deviation", behaviour_difference=copy.deepcopy(BD))),
+            "extra with approval, scenario and rated_as": answer(extras=[dict(EXTRA, approved_abstraction={
+                "section": entry_id(9, 1), "quote": "q"}, behaviour_difference=copy.deepcopy(BD),
+                rated_as={"obligation": "o1", "condition": "c1"})]),
+            "condition without terms": answer([cond(terms=[]), cond("required_conduct", cid="c2")]),
+        }
+        for name, a in cases.items():
+            self.assertEqual(errors(a), [], name)
+
+    def test_rejected(self):
+        def bd(**kw):
+            return dict(copy.deepcopy(BD), **kw)
+        no_cs = bd(concerns="corpus")
+        no_basis = bd()
+        no_basis.pop("rule_basis")
+        cases = {
+            "full match with a scenario": (self.with_main(rating(behaviour_difference=bd())), "not"),
+            "cannot rate with a scenario": (self.with_main(rating("cannot_rate", behaviour_difference=bd())), "not"),
+            "corpus without its source": (self.with_main(rating("major_deviation", behaviour_difference=no_cs)), "required"),
+            "a source without corpus": (self.with_main(rating("major_deviation", behaviour_difference=bd(corpus_source="d"))),
+                                        "not"),
+            "empty rule basis": (self.with_main(rating("major_deviation", behaviour_difference=bd(rule_basis=[]))), "minItems"),
+            "no rule basis": (self.with_main(rating("major_deviation", behaviour_difference=no_basis)), "required"),
+            "words verdict unknown": (self.with_main(rating("major_deviation", behaviour_difference=bd(words_verdict="unknown"))),
+                                      "enum"),
+            "unknown concern": (self.with_main(rating("major_deviation", behaviour_difference=bd(concerns="law"))), "enum"),
+            "scenario unknown field": (self.with_main(rating("major_deviation", behaviour_difference=bd(note=1))),
+                                       "additionalProperties"),
+            "parameter without value": (self.with_main(rating("major_deviation", behaviour_difference=bd(
+                parameters=[{"name": "stop_speed"}]))), "required"),
+            "rated_as without condition": (answer(extras=[dict(EXTRA, rated_as={"obligation": "o1"})]), "required"),
+            "rated_as id too long": (answer(extras=[dict(EXTRA, rated_as={"obligation": "o" * 33, "condition": "c1"})]),
+                                     "maxLength"),
+            "extra approval without quote": (answer(extras=[dict(EXTRA, approved_abstraction={"section": "s"})]), "required"),
+            "extra scenario with an unknown verdict": (answer(extras=[dict(EXTRA, behaviour_difference=bd(rule_verdict="x"))]),
+                                                    "enum"),
+        }
+        for name, (a, kw) in cases.items():
+            self.assertIn(kw, keywords(a), name)
+
+
 LAW = "A driver shall stop before entering the place each time the driver enters it."
 CTX = {"law_id": "T-1", "version": "v0", "closure": ["A", "B"],
        "sources": {"T-1": LAW, "def:driver": "Driver means every person who drives a vehicle."},
@@ -191,6 +257,12 @@ CTX = {"law_id": "T-1", "version": "v0", "closure": ["A", "B"],
        "approved": {},
        "index": [{"rule": r, "path": p} for r, p in (("A", "obl"), ("A", "obl.trigger"), ("A", "obl.since.bound"),
                                                      ("B", "obl"), ("B", "obl.trigger"), ("B", "obl.within.length"))]}
+
+
+def scenario(rule, path="obl"):
+    """A behaviour difference the checks accept on CTX: the verdicts differ and its basis is indexed."""
+    return {"situation": "the driver stops for an earlier entry only", "words_verdict": "breaks", "rule_verdict": "complies",
+            "rule_basis": [{"rule": rule, "path": path}], "parameters": [], "readings": [], "concerns": "rule"}
 
 
 class SyntheticOccasionOrder(unittest.TestCase):
@@ -231,7 +303,7 @@ class SyntheticOccasionOrder(unittest.TestCase):
     def test_rule_b_order_finding_on_the_look_back(self):
         _a, d, kinds = self.run_answer("B", order={"rating": "major_deviation", "location": {"rule": "B", "path": "obl.within.length"},
                                                    "distinction_changed": "time_or_order", "reason": "fixed length",
-                                                   "reading_adopted": ""})
+                                                   "reading_adopted": "", "behaviour_difference": scenario("B", "obl.within.length")})
         f = d["findings"][0]
         self.assertEqual((kinds, f["location"], f["distinction_changed"], f["law_quote"]),
                          (["order"], {"rule": "B", "path": "obl.within.length"}, "time_or_order", "entering the place"))
@@ -239,13 +311,13 @@ class SyntheticOccasionOrder(unittest.TestCase):
     def test_rule_a_without_trigger_occasion_finding(self):
         _a, d, kinds = self.run_answer("A", occ={"rating": "major_deviation", "location": "missing",
                                                  "distinction_changed": "time_or_order", "reason": "no trigger",
-                                                 "reading_adopted": ""})
+                                                 "reading_adopted": "", "behaviour_difference": scenario("A")})
         self.assertEqual((kinds, d["findings"][0]["location"]), (["occasion"], "missing"))
 
     def test_main_missing_gives_no_sub_findings(self):
         _a, d, kinds = self.run_answer("A", main={"rating": "major_deviation", "location": "missing",
                                                   "distinction_changed": "action", "reason": "absent",
-                                                  "reading_adopted": ""},
+                                                  "reading_adopted": "", "behaviour_difference": scenario("A")},
                                        occ={"rating": "major_deviation", "location": "missing",
                                             "distinction_changed": "time_or_order", "reason": "no trigger",
                                             "reading_adopted": ""})
