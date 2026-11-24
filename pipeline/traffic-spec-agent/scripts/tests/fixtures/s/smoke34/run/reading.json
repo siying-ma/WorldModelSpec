@@ -298,7 +298,7 @@
    "id": "fact.conduct_required_by_emergency",
    "kind": "emergency",
    "meaning": "An emergency affecting the road user or the persons it carries (a breakdown, a medical emergency, a hazard on its path, an emergency call it answers) requires the conduct it shows at the time.",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_587_2a",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_27_2a",
    "subjects": "user",
    "true_when": "The source holds a record (an incident report, a dispatch record or the scenario author's declaration) of an emergency affecting the road user at the time that requires it to leave its course or its lane."
   },
@@ -307,7 +307,7 @@
    "id": "fact.emergency_vehicle_permit",
    "kind": "permit",
    "meaning": "The road user holds a permit, issued by the competent authority, to operate as an authorized emergency vehicle.",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_587_2a",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_27_2a",
    "subjects": "user",
    "true_when": "The source holds a permit record (a registry entry or a permit document) issued to the road user to operate as an authorized emergency vehicle, valid at the time."
   },
@@ -316,7 +316,7 @@
    "id": "fact.parallel_parking_permitted",
    "kind": "map_record",
    "meaning": "The source's map records list the region as a place where a vehicle may be parked parallel to the curb or edge of the way.",
-   "proposed": "smoke34-1120-1915/iter-001 LVMC_11_52_130_A4",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_11_A4",
    "subjects": "region",
    "true_when": "The source holds a map record listing parallel parking as permitted on the region."
   }
@@ -325,7 +325,7 @@
   {
    "convention": "Speed resolution: the largest speed reading indistinguishable from zero given the acquisition source's velocity quantisation and noise.",
    "name": "p.at_rest_speed_tolerance",
-   "proposed": "smoke34-1120-1915/iter-001 LVMC_11_30_140_B_o1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_10_B_o1",
    "source": "CARLA actor velocity noise floor; event-data-recorder speed resolution practice (NHTSA 49 CFR Part 563)",
    "unit": "m/s",
    "value": 0.1
@@ -333,7 +333,7 @@
   {
    "convention": "Constant-velocity extrapolation horizon used to recognize one road user closing on another (time-to-collision screening).",
    "name": "p.approach_horizon",
-   "proposed": "smoke34-1120-1915/iter-001 LVMC_11_30_140_B_o1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_10_B_o1",
    "source": "Hayward 1972, Near-miss determination through use of a scale of danger; Hydén 1987, Swedish Traffic Conflict Technique",
    "unit": "s",
    "value": 5
@@ -341,7 +341,7 @@
   {
    "convention": "Clearance a motor vehicle keeps when passing a vulnerable road user.",
    "name": "p.precaution_clearance",
-   "proposed": "smoke34-1120-1915/iter-001 LVMC_11_30_140_B_o2",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_10_B_o2",
    "source": "State safe-passing statutes (3 ft to 5 ft); FHWA pedestrian and bicycle safety guidance",
    "unit": "m",
    "value": 1.5
@@ -349,7 +349,7 @@
   {
    "convention": "Time-to-collision horizon within which a predicted closest approach counts as a traffic conflict.",
    "name": "p.conflict_horizon",
-   "proposed": "smoke34-1120-1915/iter-001 LVMC_11_52_130_A11",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_11_A11",
    "source": "Hayward 1972; Hyden 1987, Swedish Traffic Conflict Technique",
    "unit": "s",
    "value": 3
@@ -357,7 +357,7 @@
   {
    "convention": "Centre distance at the predicted closest approach below which two road users' paths conflict (about a car's half-length plus a pedestrian's reach).",
    "name": "p.conflict_centre_distance",
-   "proposed": "smoke34-1120-1915/iter-001 LVMC_11_52_130_A11",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_11_A11",
    "source": "Traffic conflict technique practice (Hyden 1987); surrogate safety measures (FHWA SSAM, 2008)",
    "unit": "m",
    "value": 3
@@ -365,7 +365,7 @@
   {
    "convention": "Heading opposition: a heading within about forty-five degrees of exactly opposed to a carrier's direction, or to another road user's heading, runs against it.",
    "name": "p.opposed_heading_cosine",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_213_1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
    "source": "heading classification practice in trajectory analysis",
    "unit": "ratio",
    "value": 0.7
@@ -373,7 +373,7 @@
   {
    "convention": "Heading alignment: two road users whose headings are within about twenty-five degrees of each other travel the same way.",
    "name": "p.same_direction_cosine",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_213_1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
    "source": "heading classification practice in trajectory analysis",
    "unit": "ratio",
    "value": 0.9
@@ -381,7 +381,7 @@
   {
    "convention": "Overtaking recognition: a slower road user ahead of a faster one travelling the same way, within this gap, is being overtaken rather than followed (about two seconds of headway at passing speeds).",
    "name": "p.overtaking_reach",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_213_1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
    "source": "car-following headway conventions",
    "unit": "m",
    "value": 30
@@ -389,7 +389,7 @@
   {
    "convention": "Passing manoeuvre model: the gap the passing vehicle leaves ahead of the overtaken vehicle when it returns to its own lane.",
    "name": "p.passing_reentry_gap",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_213_1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
    "source": "AASHTO Green Book passing sight distance model",
    "unit": "m",
    "value": 10
@@ -397,7 +397,7 @@
   {
    "convention": "Passing sight distance model: clearance between the passing vehicle and an opposing vehicle at the end of the manoeuvre (lower end of the model's range).",
    "name": "p.passing_clearance",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_213_1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
    "source": "AASHTO Green Book passing sight distance model",
    "unit": "m",
    "value": 30
@@ -405,7 +405,7 @@
   {
    "convention": "Passing and stopping sight distance models: an opposing vehicle is assumed to travel at the subject vehicle's speed.",
    "name": "p.opposing_speed_ratio",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_213_1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
    "source": "AASHTO Green Book passing sight distance model",
    "unit": "ratio",
    "value": 1
@@ -413,7 +413,7 @@
   {
    "convention": "Lateral clearance kept between a passing vehicle and the vehicle it overtakes.",
    "name": "p.overtaking_lateral_clearance",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_213_1",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
    "source": "lateral clearance guidance for overtaking",
    "unit": "m",
    "value": 1
@@ -421,7 +421,7 @@
   {
    "convention": "Pedestrian path classification: a heading within about thirty degrees of perpendicular to a lane's direction crosses it; a heading farther off runs along it, against it or diagonally to it.",
    "name": "p.crossing_heading_cosine",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_287_1a",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_22_1a",
    "source": "Pedestrian trajectory classification practice",
    "unit": "ratio",
    "value": 0.5
@@ -429,7 +429,7 @@
   {
    "convention": "Facing a device: a device head lying within about forty-five degrees of a road user's heading, seen from its position, is one the road user faces.",
    "name": "p.device_facing_cosine",
-   "proposed": "smoke34-1120-1915/iter-001 NRS_484B_283_1a",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_21_1a",
    "source": "MUTCD Section 4I.08: pedestrian signal heads placed in the line of the pedestrian's vision at the far end of the crosswalk",
    "unit": "ratio",
    "value": 0.7

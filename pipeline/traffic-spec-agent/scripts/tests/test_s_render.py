@@ -11,7 +11,12 @@ exported rule values as the run's gate logs printed them, the reading entries th
 corpus, resolution rows and precedence for those laws, smoke34's ontology and the Core files the atoms
 block reads (compressed), S's template (the approved single-call prompt) and output schema, the pilot's
 renders of four laws (compressed) with their digests, and the export program's real output for a rule
-reading `#requiredBy:halt` and its three members (run on smoke34's built library)."""
+reading `#requiredBy:halt` and its three members (run on smoke34's built library). Every law id and node
+id in it is synthetic (`LAW-<n>…`, node `LAW_<n>…`): each real id was replaced once, by an order-keeping
+map, in every fixture file and in the pilot's renders, whose digests were then recomputed; a law's text,
+its definitions and their ids are as posted. The parity tests thus check the render of the same content
+under the synthetic ids, byte for byte; the renamed context equals the render's only because the map
+keeps every sorted order."""
 from __future__ import annotations
 
 import copy
@@ -34,10 +39,12 @@ from harness.store import paths
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "s" / "smoke34"
 RUN_ID = "smoke34-1120-1915"
-EXEMPT = "NRS-484B-307-12a"
-PARITY = ("NRS-484B-213-1", "NRS-484B-287-1a", "NRS-484B-290", "NRS-484B-587-2a")
-SET_LAW, SET_NODE = "NRS-484B-457-1", "NRS_484B_457_1"
-APPROVED_S34 = ["§8.1", "§8.2", "§8.3"] + [f"§9.{k}" for k in range(1, 13)] + ["equipment_specification_of_observed_use"]
+EXEMPT = "LAW-24-12a"
+PARITY = ("LAW-20-1", "LAW-22-1a", "LAW-23", "LAW-27-2a")
+SET_LAW, SET_NODE = "LAW-26-1", "LAW_26_1"
+APPROVED_S34 = [s_render.entry_id(8, k) for k in (1, 2, 3)] + [s_render.entry_id(9, k) for k in range(1, 13)] + \
+    ["equipment_specification_of_observed_use"]
+SHOWN_ONLY_S34 = tuple(s_render.entry_id(*e) for e in ((8, 0), (9, 13), (9, 14), (9, 15)))
 
 
 def _gunzip(src: Path, dst: Path) -> None:
@@ -191,7 +198,7 @@ class Exemption(Base):
         """A permission plan with a segment that is not the law's words is still not rendered: whether it
         holds the exemption is the review's alone (`behaviour_review.exempt_row`), which records it
         `s_incomplete` with no call."""
-        rec = self.world.view.nodes["NRS_484B_307_12a"]
+        rec = self.world.view.nodes["LAW_24_12a"]
         rec["segmentation"] = list(rec.get("segmentation") or []) + [{"id": "X9", "text": "words of no law at all"}]
         self.refused(EXEMPT, "permission_exempt")
         self.assertEqual(self.world.exported, [])
@@ -219,12 +226,12 @@ class Rendering(Base):
                 else:
                     self.assertTrue(line.startswith(("(composed: not a root; read by rule ", "(not a root: ")), (law, rid))
                     self.assertTrue(line.endswith("; a permission)"), (law, rid))
-        self.assertIn("#### Rule NRS_484B_290_o1\n\n(composed: not a root; read by rule NRS_484B_287_1a through a composition; "
-                      "its own verdict does not join the law's; a permission)\n", self.renders["NRS-484B-287-1a"].prompt)
+        self.assertIn("#### Rule LAW_23_o1\n\n(composed: not a root; read by rule LAW_22_1a through a composition; "
+                      "its own verdict does not join the law's; a permission)\n", self.renders["LAW-22-1a"].prompt)
 
     def test_narrowing_dedup(self):
         """213_1: five record narrowings and one rule-value narrowing equal to one of them by the gate's key."""
-        sec = rule_section(self.renders["NRS-484B-213-1"].prompt, "NRS_484B_213_1")
+        sec = rule_section(self.renders["LAW-20-1"].prompt, "LAW_20_1")
         self.assertEqual(len(re.findall(r"^- \S+.* on the words", sec, re.M)), 5)
         rec = {"narrowings": [{"span": "A1", "kind": "reading", "why": "w  one", "category": None},
                               {"span": "A2", "kind": "observable_reading", "category": "status", "why": "w2"}]}
@@ -243,26 +250,26 @@ class Rendering(Base):
     def test_narrowings_checked_against_own_law(self):
         """A composed node's narrowing is shown on its own law's words, named by that law; words of no law
         of the node refuse the render."""
-        rec = self.world.view.nodes["NRS_484B_290_o1"]
+        rec = self.world.view.nodes["LAW_23_o1"]
         u2 = next(s for s in rec["segmentation"] if s["id"] == "U2")
         rec["narrowings"] = [{"span": "U2", "kind": "reading", "why": "x"}]
-        r = self.world.render("NRS-484B-287-1a")
-        self.assertIn(f'- reading on the words of NRS-484B-290: "{s_render.flat(u2["text"])}"', rule_section(r.prompt, "NRS_484B_290_o1"))
-        r = self.world.render("NRS-484B-290")
-        self.assertIn(f'- reading on the words: "{s_render.flat(u2["text"])}"', rule_section(r.prompt, "NRS_484B_290_o1"))
+        r = self.world.render("LAW-22-1a")
+        self.assertIn(f'- reading on the words of LAW-23: "{s_render.flat(u2["text"])}"', rule_section(r.prompt, "LAW_23_o1"))
+        r = self.world.render("LAW-23")
+        self.assertIn(f'- reading on the words: "{s_render.flat(u2["text"])}"', rule_section(r.prompt, "LAW_23_o1"))
         rec["narrowings"].append({"span": "U9", "kind": "reading", "why": "y"})
         rec["segmentation"].append({"id": "U9", "text": "words of no law at all", "role": "condition"})
-        e = self.refused("NRS-484B-287-1a", "render_defect")
-        self.assertEqual(e.defects, [{"kind": "narrowing_not_shown", "rule": "NRS_484B_290_o1", "narrowing": 1, "span": "U9",
+        e = self.refused("LAW-22-1a", "render_defect")
+        self.assertEqual(e.defects, [{"kind": "narrowing_not_shown", "rule": "LAW_23_o1", "narrowing": 1, "span": "U9",
                                       "why": "the span's text is not in the text of the node's own laws"}])
 
     def test_fact_rule_case_and_primitives(self):
-        p = self.renders["NRS-484B-587-2a"].prompt
+        p = self.renders["LAW-27-2a"].prompt
         self.assertRegex(p, r"\n\s+app\.and\[0\]\.not  declared fact fact\.conduct_required_by_emergency\(s\)\n")
         self.assertIn("| `prim.conditions_hold` |", p)
-        p = self.renders["NRS-484B-287-1a"].prompt
-        self.assertIn("  case case[0] of rule NRS_484B_290_o1 holds (its binder s is s)\n", p)
-        self.assertIn("case[0]  PERMITS", rule_section(p, "NRS_484B_290_o1"))
+        p = self.renders["LAW-22-1a"].prompt
+        self.assertIn("  case case[0] of rule LAW_23_o1 holds (its binder s is s)\n", p)
+        self.assertIn("case[0]  PERMITS", rule_section(p, "LAW_23_o1"))
         self.assertIn("  primitive prim_closest_approach_within(s, v; params param<p.conflict_horizon>)\n", p)
         grounding = p[p.index("#### Grounding retrieved for the rules"):p.index("### The rules' parameters")]
         self.assertIn("| `prim.closest_approach_within` |", grounding)
@@ -295,11 +302,83 @@ class Rendering(Base):
             "obl  DURATION_WITHIN length param<p.w> step 1/2 second: the time the body held in the window behind, as the samples "
             "show it, >= param<p.b>", "  obl.duration_within.body  kin_stopped(s)"])
         self.assertEqual(sorted(idx), ["obl", "obl.duration_within.body"])
-        f = {"defined_when": {"not": {"atom": "dev_traffic_signal_shows", "args": [{"var": "d"}, {"lit": "unknown"}], "params": []}},
-             "body": {"atom": "kin_stopped", "args": [{"var": "s"}], "params": []}}
-        text, idx = s_render.render_formula(f, "obl")                                  # its condition is a formula, never a term
-        self.assertEqual(text.split("\n"), ['obl  DEFINED_WHEN NOT (dev_traffic_signal_shows(d, "unknown")):',
+
+
+#: `definedWhen pre body` as Core's export writes it, with the guard the run's rules use on a signal's state.
+SIGNAL_KNOWN = {"not": {"atom": "dev_traffic_signal_shows", "args": [{"var": "d"}, {"lit": "unknown"}], "params": []}}
+
+
+def defined_when(pre, body):
+    return {"defined_when": pre, "body": body}
+
+
+class DefinedWhen(Base):
+    """`definedWhen pre body`: the condition and the body are both children, each shown on its own line with
+    its own path, so every location of either is in the index; the label states Core's reading (the body
+    where the condition holds, unknown where it fails or is unknown)."""
+
+    def test_condition_and_body_shown(self):
+        f = defined_when(SIGNAL_KNOWN, {"atom": "kin_stopped", "args": [{"var": "s"}], "params": []})
+        text, idx = s_render.render_formula(f, "obl")
+        self.assertEqual(text.split("\n"), [f"obl  {s_render.DEFINED_WHEN}",
+                                            "  obl.defined_when.when  NOT",
+                                            '    obl.defined_when.when.not  dev_traffic_signal_shows(d, "unknown")',
                                             "  obl.defined_when.body  kin_stopped(s)"])
+        self.assertEqual(sorted(idx), ["obl", "obl.defined_when.body", "obl.defined_when.when", "obl.defined_when.when.not"])
+        self.assertNotIn('{"', text)
+        self.assertEqual(s_render.inline(f), f'{s_render.DEFINED_WHEN} (NOT (dev_traffic_signal_shows(d, "unknown")); kin_stopped(s))')
+
+    def test_body_of_a_constant_is_still_shown(self):
+        """The real rules' shape: a guard on a known signal state over TRUE or FALSE; the constant is a line of its own."""
+        for const, word in (("tt", "TRUE"), ("ff", "FALSE")):
+            text, idx = s_render.render_formula({"and": [defined_when(SIGNAL_KNOWN, const), {"atom": "st_intersection",
+                                                                                              "args": [{"var": "i"}], "params": []}]}, "app")
+            self.assertIn(f"    app.and[0].defined_when.body  {word}", text.split("\n"))
+            self.assertIn("app.and[0].defined_when.when.not", idx)
+
+    def test_nested(self):
+        """A definedWhen in the condition and in the body of another: every part of each is shown and indexed."""
+        inner = defined_when({"atom": "st_intersection", "args": [{"var": "i"}], "params": []},
+                             {"atom": "kin_stopped", "args": [{"var": "s"}], "params": []})
+        f = defined_when(defined_when(SIGNAL_KNOWN, "tt"), {"or": [inner, "ff"]})
+        text, idx = s_render.render_formula(f, "obl")
+        want = ["obl", "obl.defined_when.when", "obl.defined_when.when.defined_when.when", "obl.defined_when.when.defined_when.when.not",
+                "obl.defined_when.when.defined_when.body", "obl.defined_when.body", "obl.defined_when.body.or[0]",
+                "obl.defined_when.body.or[0].defined_when.when", "obl.defined_when.body.or[0].defined_when.body",
+                "obl.defined_when.body.or[1]"]
+        self.assertEqual(list(idx), want)
+        self.assertEqual([l.strip().split("  ")[0] for l in text.split("\n")], want)
+        self.assertEqual(text.count(s_render.DEFINED_WHEN), 3)
+        self.assertNotIn('{"', text)
+        term = {"cond": f, "then": {"param": "p.a"}, "else": {"param": "p.b"}}          # inside a term: written inline, both parts
+        self.assertEqual(s_render.term(term).count(s_render.DEFINED_WHEN), 3)
+        self.assertIn('dev_traffic_signal_shows(d, "unknown")', s_render.term(term))
+
+    def test_in_a_rendered_law(self):
+        """A fixture rule whose obligation is guarded: the rule's section shows the label, the condition and the body,
+        and the context's index is every rendered location, the condition's among them."""
+        rule = self.world.rules["LAW_20_1"]
+        rule["obligation"] = defined_when(SIGNAL_KNOWN, rule["obligation"])
+        r = self.world.render("LAW-20-1")
+        sec = rule_section(r.prompt, "LAW_20_1")
+        self.assertIn(f"\nobl  {s_render.DEFINED_WHEN}\n  obl.defined_when.when  NOT\n"
+                      '    obl.defined_when.when.not  dev_traffic_signal_shows(d, "unknown")\n  obl.defined_when.body  ', sec)
+        paths = [x["path"] for x in r.context["index"] if x["rule"] == "LAW_20_1"]
+        self.assertTrue({"obl", "obl.defined_when.when", "obl.defined_when.when.not", "obl.defined_when.body"} <= set(paths))
+        body = [p for p in paths if p.startswith("obl.defined_when.body.")]
+        old = [p for p in self.renders["LAW-20-1"].context["index"] if p["rule"] == "LAW_20_1" and p["path"].startswith("obl.")]
+        self.assertEqual(body, ["obl.defined_when.body" + p["path"][3:] for p in old])         # the body's every location
+        want = re.findall(r"^\s*((?:app|obl|bind\[\d+\]|case\[\d+\])(?:\S| (?! ))*)  ", sec, re.M)
+        self.assertEqual(paths, want)
+        grounding = r.prompt[r.prompt.index("#### Grounding retrieved for the rules"):]
+        self.assertIn("| `dev.traffic_signal` |", grounding)                            # the condition's atom is grounded
+
+    def test_unknown_construct_in_either_part_refused(self):
+        for f in (defined_when({"no_such_construct": 1}, "tt"), defined_when(SIGNAL_KNOWN, {"no_such_construct": 1})):
+            self.world.reset()
+            self.world.rules["LAW_20_1"]["obligation"] = f
+            e = self.refused("LAW-20-1", "render_defect")
+            self.assertEqual([d["kind"] for d in e.defects], ["construct_rendered_as_json"])
 
 
 class Approved(Base):
@@ -308,11 +387,11 @@ class Approved(Base):
         approved = s_render.approved_entries(onto)
         titles = {i: t for _n, i, t, _x in s_render.convention_entries(onto)}
         self.assertEqual(sorted(approved, key=APPROVED_S34.index), APPROVED_S34)
-        self.assertEqual([titles[i] for i in ("§8.0", "§9.13", "§9.14", "§9.15")],
+        self.assertEqual([titles[i] for i in SHOWN_ONLY_S34],
                          ["opening of section 8", "Concepts", "Dataset fields", "Approved abstractions with partial coverage"])
         for law, r in self.renders.items():
             self.assertEqual(r.context["approved"], approved, law)
-            for i in ("§8.0", "§9.13", "§9.14", "§9.15"):
+            for i in SHOWN_ONLY_S34:
                 self.assertNotIn(i, r.context["approved"])
                 self.assertIn(f"#### [{i}] {titles[i]}", r.prompt)
 
@@ -342,7 +421,7 @@ class Approved(Base):
         f.write_text(self.world.view.opts.ontology.read_text(encoding="utf-8") + "\n", encoding="utf-8")
         self.assertIn("no approved-entry list", s_render.ontology_refusal(f))
         self.world.view.opts.ontology = f
-        self.refused("NRS-484B-213-1", "no_approved_list")
+        self.refused("LAW-20-1", "no_approved_list")
 
 
 class Context(Base):
@@ -381,7 +460,7 @@ class RuleSets(Base):
     def test_members_rendered_in_full(self):
         self.world.with_rule_set()
         r = self.world.render(SET_LAW)
-        members = ["LVMC_11_30_140_B_o1", "NRS_484B_350_1a", "NRS_484B_350_1b"]
+        members = ["LAW_10_B_o1", "LAW_25_1a", "LAW_25_1b"]
         self.assertEqual(re.findall(r"^#### Rule (\S+)$", r.prompt, re.M), [SET_NODE] + members)
         self.assertEqual(r.context["closure"], {"roots": [SET_NODE], "nodes": sorted([SET_NODE] + members), "permissions": [],
                                                 "sets": {SET_NODE: {"#requiredBy:halt": members}}, "exempt": False})
@@ -389,7 +468,7 @@ class RuleSets(Base):
         self.assertIn("rule set #requiredBy:halt: a case requiring halt of some member holds, with ", sec)
         self.assertIn("- `#requiredBy:halt`: the rules of the run's library that declare a case requiring halt and are no surrogate, "
                       "no permission, and use no rule-set operator", sec)
-        self.assertIn("Members: LVMC_11_30_140_B_o1, NRS_484B_350_1a, NRS_484B_350_1b\n", sec)
+        self.assertIn("Members: LAW_10_B_o1, LAW_25_1a, LAW_25_1b\n", sec)
         for m in members:
             line = rule_section(r.prompt, m).split("\n")[2]
             self.assertEqual(line, f"(member: not a root; a member of rule set `#requiredBy:halt` read by rule {SET_NODE}; its own "
@@ -407,54 +486,54 @@ class RuleSets(Base):
     def test_unexplained_dependency_refused(self):
         """An exported rule outside the closure that no shown rule composes and no set selects."""
         self.world.with_rule_set()
-        self.world.sets = {SET_NODE: {"#requiredBy:halt": ["LVMC_11_30_140_B_o1", "NRS_484B_350_1a"]}}
-        self.world.rules[SET_NODE]["obligation"] = {"and": [self.world.rules[SET_NODE]["obligation"], {"rule_case": "NRS_484B_350_1b",
+        self.world.sets = {SET_NODE: {"#requiredBy:halt": ["LAW_10_B_o1", "LAW_25_1a"]}}
+        self.world.rules[SET_NODE]["obligation"] = {"and": [self.world.rules[SET_NODE]["obligation"], {"rule_case": "LAW_25_1b",
                                                                                                          "case": "x", "map": {}}]}
         exporter = self.world.exporter
 
         def more(view, nodes):
             got = exporter(view, nodes)
-            return {**got, "rules": {**got["rules"], "NRS_484B_350_1b": self.world.rules["NRS_484B_350_1b"]}}
+            return {**got, "rules": {**got["rules"], "LAW_25_1b": self.world.rules["LAW_25_1b"]}}
         with mock.patch.object(self.world, "exporter", more):
             e = self.refused(SET_LAW, "render_defect")
-        self.assertEqual(e.defects, [{"kind": "dependency_unexplained", "node": "NRS_484B_350_1b"}])
+        self.assertEqual(e.defects, [{"kind": "dependency_unexplained", "node": "LAW_25_1b"}])
 
     def test_member_without_record_refused(self):
         self.world.with_rule_set()
-        del self.world.view.nodes["NRS_484B_350_1a"]
+        del self.world.view.nodes["LAW_25_1a"]
         e = self.refused(SET_LAW, "render_defect")
-        self.assertEqual(e.defects, [{"kind": "record_missing", "node": "NRS_484B_350_1a"}])
+        self.assertEqual(e.defects, [{"kind": "record_missing", "node": "LAW_25_1a"}])
 
 
 class Refusals(Base):
     def test_overflow(self):
-        n = self.renders["NRS-484B-213-1"].bytes
-        self.assertEqual(self.world.render("NRS-484B-213-1", max_bytes=n).bytes, n)
+        n = self.renders["LAW-20-1"].bytes
+        self.assertEqual(self.world.render("LAW-20-1", max_bytes=n).bytes, n)
         with self.assertRaises(s_render.RenderRefused) as cm:
-            self.world.render("NRS-484B-213-1", max_bytes=n - 1)
+            self.world.render("LAW-20-1", max_bytes=n - 1)
         self.assertEqual((cm.exception.code, cm.exception.bytes), ("input_too_large", n))
         self.assertLessEqual(max(r.bytes for r in self.renders.values()), s_render.INPUT_BYTES)
 
     def test_defects_refuse(self):
-        self.world.rules["NRS_484B_213_1"]["abstractions"] = ["no_such_abstraction"]
-        e = self.refused("NRS-484B-213-1", "render_defect")
+        self.world.rules["LAW_20_1"]["abstractions"] = ["no_such_abstraction"]
+        e = self.refused("LAW-20-1", "render_defect")
         self.assertEqual(e.defects, [{"kind": "abstraction_not_in_catalogue", "abstraction": "no_such_abstraction"}])
         self.world.reset()
-        self.world.rules["NRS_484B_213_1"]["obligation"] = {"no_such_construct": 1}
-        e = self.refused("NRS-484B-213-1", "render_defect")
+        self.world.rules["LAW_20_1"]["obligation"] = {"no_such_construct": 1}
+        e = self.refused("LAW-20-1", "render_defect")
         self.assertEqual(e.defects[0]["kind"], "construct_rendered_as_json")
         self.world.reset()
-        del self.world.rules["NRS_484B_290_o1"]
-        e = self.refused("NRS-484B-287-1a", "render_defect")
-        self.assertIn({"kind": "export_missing", "node": "NRS_484B_290_o1"}, e.defects)
+        del self.world.rules["LAW_23_o1"]
+        e = self.refused("LAW-22-1a", "render_defect")
+        self.assertIn({"kind": "export_missing", "node": "LAW_23_o1"}, e.defects)
         self.world.reset()
-        del self.world.view.nodes["NRS_484B_290_o1"]
-        e = self.refused("NRS-484B-287-1a", "render_defect")
-        self.assertEqual(e.defects, [{"kind": "record_missing", "node": "NRS_484B_290_o1"}])
+        del self.world.view.nodes["LAW_23_o1"]
+        e = self.refused("LAW-22-1a", "render_defect")
+        self.assertEqual(e.defects, [{"kind": "record_missing", "node": "LAW_23_o1"}])
         self.world.reset()
-        self.world.rules["NRS_484B_287_1a"]["applicability"] = {"rule_case": "NRS_484B_999", "case": "x", "map": {}}
-        e = self.refused("NRS-484B-287-1a", "render_defect")
-        self.assertEqual(e.defects, [{"kind": "case_reference_unresolved", "rule": "NRS_484B_287_1a", "target": "NRS_484B_999",
+        self.world.rules["LAW_22_1a"]["applicability"] = {"rule_case": "LAW_99", "case": "x", "map": {}}
+        e = self.refused("LAW-22-1a", "render_defect")
+        self.assertEqual(e.defects, [{"kind": "case_reference_unresolved", "rule": "LAW_22_1a", "target": "LAW_99",
                                       "case": "x"}])
 
     def test_codes(self):
@@ -508,7 +587,7 @@ class Export(unittest.TestCase):
             "\nMISSING\tZ\nDONE\n"
         got = s_render.parse_export(text)
         self.assertEqual(sorted(got["rules"]), sorted(rs["rules"]))
-        self.assertEqual(got["sets"], {SET_NODE: {"#requiredBy:halt": ["LVMC_11_30_140_B_o1", "NRS_484B_350_1a", "NRS_484B_350_1b"]}})
+        self.assertEqual(got["sets"], {SET_NODE: {"#requiredBy:halt": ["LAW_10_B_o1", "LAW_25_1a", "LAW_25_1b"]}})
         self.assertEqual(got["missing"], ["Z"])
         for bad in ("RULEXJSON\tA\t{}\n", "WARNING something\nDONE\n"):
             with self.assertRaises(s_render.RenderRefused) as cm:

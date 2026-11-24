@@ -9,6 +9,7 @@ import unittest
 from jsonschema import Draft202012Validator
 
 from harness.phases import s_checks as K
+from harness.phases.s_render import entry_id
 
 VALIDATOR = Draft202012Validator(K.schema())
 
@@ -415,17 +416,18 @@ class Table(Base):
 
 
 
-SEC = {"§8.0": "**Introduction.** This section states how words without an atom of their own are read.",
-       "§8.1": "**Operationalization.** A word that names a measurable notion is read through the measure the trace carries.",
-       "§9.2": "**Declared intention.** A road user's intention to turn is read from the intention the trace declares.",
-       "§9.7": "**Concepts.** A concept is a named formula over atoms with a stated contract."}
+S80, S81, S92, S97 = (entry_id(*e) for e in ((8, 0), (8, 1), (9, 2), (9, 7)))
+SEC = {S80: "**Introduction.** This section states how words without an atom of their own are read.",
+       S81: "**Operationalization.** A word that names a measurable notion is read through the measure the trace carries.",
+       S92: "**Declared intention.** A road user's intention to turn is read from the intention the trace declares.",
+       S97: "**Concepts.** A concept is a named formula over atoms with a stated contract."}
 RLAW = ("Every driver approaching an intersection shall reduce speed and shall yield the right-of-way to any "
         "pedestrian lawfully within the crosswalk before turning.")
 RCTX = {"law_id": "T-2", "version": "v1", "closure": ["N5_o1", "N5_o2"],
         "sources": dict(SEC, **{"T-2": RLAW, "DEF-7": "“Pedestrian” means any person afoot or in a wheelchair.",
                                 "atom:ru.pedestrian": "ru.pedestrian(u): the road user u is a person on foot."}),
         "kinds": dict({k: "convention" for k in SEC}, **{"T-2": "law", "DEF-7": "definition", "atom:ru.pedestrian": "atom"}),
-        "approved": {k: SEC[k] for k in ("§8.1", "§9.2")},
+        "approved": {k: SEC[k] for k in (S81, S92)},
         "index": [{"rule": "N5_o1", "path": "bind[0]"}, {"rule": "N5_o1", "path": "obl"},
                   {"rule": "N5_o2", "path": "obl.implies[1]"}]}
 
@@ -470,7 +472,7 @@ class Rendered(unittest.TestCase):
 
         kind = ctx["kinds"]
         atom = next(k for k, v in kind.items() if v == "atom")
-        for src, at in ((law, 3), ("§9.7", 0)):                                 # a term grounded in the law or a convention
+        for src, at in ((law, 3), (S97, 0)):                                 # a term grounded in the law or a convention
             hole = copy.deepcopy(a)
             hole["obligations"][0]["conditions"][0]["terms"] = [dict(term, grounding=words(ctx["sources"][src], at, 2),
                                                                      grounding_source=src)]
@@ -487,26 +489,28 @@ class Rendered(unittest.TestCase):
         bad["obligations"][0]["conditions"][0].pop("occurrence")
         self.assertIn("of kind 'atom'", K.answer_problems(bad, ctx)[0])
         bad = copy.deepcopy(a)                                                  # an obligation quoted from section 8.0
-        bad["obligations"][0].update(quote=words(ctx["sources"]["§8.0"], 0, 6), quote_source="§8.0")
+        bad["obligations"][0].update(quote=words(ctx["sources"][S80], 0, 6), quote_source=S80)
         bad["obligations"][0].pop("occurrence")
         self.assertIn("of kind 'convention'", K.answer_problems(bad, ctx)[0])
-        q = words(ctx["approved"]["§9.2"], 0, 8)
-        self.assertEqual((K.count(ctx["sources"]["§9.7"], q) > 0, K.count(ctx["approved"]["§9.2"], q) > 0), (False, True))
-        for sec, quote in (("§9.7", q), ("§8.1", q), ("§9.2", words(ctx["sources"]["§9.7"], 0, 6)), (law, words(text, 0, 4))):
+        q = words(ctx["approved"][S92], 0, 8)
+        self.assertEqual((K.count(ctx["sources"][S97], q) > 0, K.count(ctx["approved"][S92], q) > 0), (False, True))
+        for sec, quote in ((S97, q), (S81, q), (S92, words(ctx["sources"][S97], 0, 6)), (law, words(text, 0, 4))):
             minor = copy.deepcopy(a)
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": quote}
             self.assertEqual(K.answer_problems(minor, ctx), [])
             d = K.derive(minor, ctx)
             self.assertEqual(([f["kind"] for f in d["findings"]], K.disposition([], d)), (["unsupported_minor"], "s_finding"),
                              sec)
-        for sec in ("§9.2", "[§9.2]"):
+        for sec in (S92, f"[{S92}]"):
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": q}
             self.assertEqual(K.disposition([], K.derive(minor, ctx)), "s_clear", sec)
-        q81 = words(ctx["approved"]["§8.1"], 0, 8)
-        for sec in ("8.1", "§8.1 Operationalization", "§ 8.1", " §8.1", "§8.1 ", "[§8.1] Operationalization", "(§8.1)"):
+        q81 = words(ctx["approved"][S81], 0, 8)
+        sign, number = S81[0], S81[1:]                                         # the id is the section sign and its number
+        for sec in (number, f"{S81} Operationalization", f"{sign} {number}", f" {S81}", f"{S81} ", f"[{S81}] Operationalization",
+                    f"({S81})"):
             minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": sec, "quote": q81}
             self.assertEqual([f["kind"] for f in K.derive(minor, ctx)["findings"]], ["unsupported_minor"], sec)
-        minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": "[§8.1]", "quote": q81}
+        minor["obligations"][0]["conditions"][1]["approved_abstraction"] = {"section": f"[{S81}]", "quote": q81}
         self.assertEqual(K.disposition([], K.derive(minor, ctx)), "s_clear")
 
 
