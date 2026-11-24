@@ -100,9 +100,6 @@ STOP_REASONS = ("wrong_model", "wrong_channel", "bound_violated", "response_miss
 COST_SOURCES = ("reservation", "provider_usage", "channel")
 #: What a reconciled cost rests on: the operator's conservative choice, or evidence of the charge.
 BASES = ("operator_conservative", "evidence")
-#: The tier names a settlement records: the short and the long tier of a model that has a
-#: long-context tier, and the one tier of a model that has none.
-TIERS = ("short", "long", "flat")
 #: The usage rows that record the send gate, not a request: they carry no spend.
 GATE_STATES = ("stop", "acknowledged")
 
