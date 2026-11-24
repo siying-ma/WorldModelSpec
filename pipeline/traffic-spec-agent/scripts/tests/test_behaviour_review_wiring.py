@@ -90,6 +90,31 @@ class Reconcile(unittest.TestCase):
             self.assertEqual(stage.review(fresh, ledger, L[1], stage.persist_of(fresh, ledger)), "s_clear")
             self.assertEqual(len(fake.sends), 1)
 
+    def test_the_cost_fields_are_validated_and_the_record_reaches_the_settlement(self):
+        with stage.rworld(kind="labels") as (run, ledger, fake, persist):
+            stage.script(fake, L[1], "unknown")
+            stage.review(run, ledger, L[1], persist)
+            op = run.review_states[L[1]]["s_op"]
+            o = br.read_ops(run)[op]
+            jsonl.append_atomic(br.usage_file(run), {"request": "q1", "state": "pending", "label": o["label"], "vendor": "openai",
+                                                     "model": "gpt-6.1-sol", "reserved_usd": 0.2})
+            rid = run.opts.run_id
+            for over, why in (({"executed": True, "cost_source": "estimate"}, "`cost_source`"),
+                              ({"executed": True, "cost_source": "reservation", "basis": "guess"}, "`basis`"),
+                              ({"executed": True, "cost_usd": 0.1, "actual_charge": "?"}, "`actual_charge`"),
+                              ({"cost_source": "reservation"}, "not recorded as executed")):
+                with self.subTest(refused=why):
+                    code, text = self.cli(rid, L[1], "reconcile", world=(run, ledger), record=self.record(run, L[1], op, **over))
+                    self.assertEqual(code, 1)
+                    self.assertIn(why, text)
+            self.assertEqual(br.read_ops(run)[op]["state"], "unknown")
+            conservative = {"executed": True, "cost_source": "reservation", "basis": "operator_conservative", "actual_charge": "unknown"}
+            f = self.record(run, L[1], op, **conservative)
+            code, text = self.cli(rid, L[1], "reconcile", world=(run, ledger), record=f)
+            self.assertEqual(code, 0, text)
+            settled = [r for r in jsonl.read_strict(br.usage_file(run)) if r.get("state") == "settled"]
+            self.assertEqual([(r["request"], r["cost_usd"], r["reconciled"]) for r in settled], [("q1", 0.2, json.loads(Path(f).read_text()))])
+
     def test_rereview_is_recorded_with_who_and_why_and_committed(self):
         with stage.rworld(kind="review") as (run, ledger, fake, persist):
             stage.script(fake, L[1], CLEAR)

@@ -607,9 +607,16 @@ class Cli:
         outcome is unknown (`behaviour_review.reconcile`), named by its operation slot: the record
         (`run_id`, `law`, `decision: reconcile`, `op`: the operation's id, `executed`: true or false,
         `reason`, and with `executed` its `cost_usd`) must name this run, a slot of this law with no
-        known outcome. `executed: false` is refused while the call left an answer, a stream or a
-        credential; `executed: true` settles the call's requests at its cost and keeps its stored answer
-        for the next review of its initiator, or without one ends the slot failed. It settles that slot
+        known outcome. With `executed: true` it may say how the cost is known: `cost_source`
+        (`reservation`, `provider_usage` or `channel`), `basis` (`operator_conservative` or
+        `evidence`) and `actual_charge` (a non-negative number, or `unknown`); an executed call with no
+        verified cost is recorded with `cost_source: reservation`, `basis: operator_conservative` and
+        `actual_charge: unknown`, and without `cost_usd` it is settled at its request's reservation,
+        which keeps occupying the budget. Any other value, or one of these fields on a call not executed,
+        is refused. The record is passed to the budget's settlement as it is. `executed: false` is
+        refused while the call left an answer, a stream or a credential; `executed: true` settles the
+        call's requests at its cost and keeps its stored answer for the next review of its initiator, or
+        without one ends the slot failed; an executed call is never sent again. It settles that slot
         only: no stop is cleared. It takes the library, so never beside a live run.
 
         `review_decide <run> <law> rereview --record <file>` asks that the law's next review, in the
@@ -669,6 +676,7 @@ class Cli:
             wrong.append("`reason` is empty")
         if rec.get("cost_usd") is not None and rec.get("executed") is not True:
             wrong.append("a `cost_usd` is given for a call not recorded as executed")
+        wrong += behaviour_review.reconcile_field_defects(rec)
         if wrong:
             print("review_decide reconcile refused, nothing written: " + "; ".join(wrong)); return 1
         try:                                                   # the reviewer reads back a stored answer; a call not executed needs none
@@ -676,7 +684,7 @@ class Cli:
         except behaviour_review.ReviewerUnavailable as e:
             print(f"review_decide reconcile refused, nothing written: {e}"); return 1
         try:
-            out = behaviour_review.reconcile(run, rec["op"], rec["executed"], rec.get("cost_usd"), reviewer)
+            out = behaviour_review.reconcile(run, rec["op"], rec["executed"], rec.get("cost_usd"), reviewer, record=rec)
         except (OSError, ValueError) as e:
             print(f"review_decide reconcile refused, nothing written: {e}"); return 1
         ledger = Ledger(run.ledger_file, [], run.opts.plan_attempts)

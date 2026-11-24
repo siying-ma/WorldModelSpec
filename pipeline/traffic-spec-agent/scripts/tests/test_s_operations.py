@@ -6,6 +6,7 @@ the reconcile; a stored answer lost or changed is an integrity stop; a request t
 the run's sends once, and the acknowledgement resumes them from a new slot."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from harness.phases import behaviour_review as br
@@ -110,9 +111,9 @@ class Reconcile(Base):
             d = run.dir / o["call_dir"]
             d.mkdir(parents=True, exist_ok=True)
             (d / "response.json").write_text(json.dumps(CLEAR, sort_keys=True))
-            self.assertEqual(br.reconcile(run, op, True, 0.3, fake), "answered")
+            self.assertEqual(br.reconcile(run, op, True, 0.15, fake), "answered")
             spent, unresolved, _s, _v = budget.fold(jsonl.read_strict(br.usage_file(run)))
-            self.assertEqual((unresolved, round(spent["openai"], 6)), ({}, 0.3))
+            self.assertEqual((unresolved, round(spent["openai"], 6)), ({}, 0.15))
             persist()
             sends = len(fake.sends)
             self.assertEqual(review(run, ledger, L[1], persist), "s_clear")         # adopted, never sent again
@@ -120,6 +121,75 @@ class Reconcile(Base):
             self.assertEqual(br.own_status(run, ledger, L[1])["row"]["operation"], op)
             with self.assertRaisesRegex(ValueError, "known outcome"):
                 br.reconcile(run, op, False)
+
+    def test_a_reconciled_cost_above_the_reservation_stops_the_sends(self):
+        """The record goes to the budget's reconciled settlement, which stops the run's sends when the
+        cost given is above the request's reservation."""
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op, _o = unknown(run, ledger, fake, persist)
+            self.assertEqual(br.reconcile(run, op, True, 0.3, fake), "failed")
+            self.assertEqual([x.get("reason") for x in br.run_stops(run)], ["bound_violated"])
+
+    def test_the_cost_fields_are_validated_and_nothing_is_written(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op, _o = unknown(run, ledger, fake, persist)
+            before = br.usage_file(run).read_bytes()
+            for rec, why in (({"cost_source": "guess"}, "`cost_source`"), ({"basis": "hunch"}, "`basis`"),
+                             ({"actual_charge": -1}, "`actual_charge`"), ({"actual_charge": True}, "`actual_charge`"),
+                             ({"actual_charge": "none"}, "`actual_charge`")):
+                with self.subTest(rec=rec):
+                    with self.assertRaisesRegex(ValueError, why):
+                        br.reconcile(run, op, True, 0.1, fake, record={"op": op, "executed": True, **rec})
+            with self.assertRaisesRegex(ValueError, "not recorded as executed"):
+                br.reconcile(run, op, False, record={"op": op, "executed": False, "cost_source": "reservation"})
+            with self.assertRaisesRegex(ValueError, "the record says `executed`"):
+                br.reconcile(run, op, True, 0.1, fake, record={"op": op, "executed": False})
+            self.assertEqual(br.usage_file(run).read_bytes(), before)
+            self.assertEqual(br.read_ops(run)[op]["state"], "unknown")
+
+    def test_the_record_is_passed_to_the_settlement_unchanged(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op, _o = unknown(run, ledger, fake, persist)
+            rec = {"run_id": run.opts.run_id, "law": L[1], "decision": "reconcile", "op": op, "executed": True, "reason": "billed",
+                   "cost_usd": 0.1, "cost_source": "provider_usage", "basis": "evidence", "actual_charge": 0.1}
+            seen = []
+            with mock.patch.object(budget.Budget, "settle", lambda self, token, row, stop=None, reconciled=None:
+                                   seen.append((token, row["cost_usd"], reconciled))):
+                self.assertEqual(br.reconcile(run, op, True, 0.1, fake, record=rec), "failed")
+            self.assertEqual(seen, [("q1", 0.1, rec)])
+
+    def test_an_unverified_cost_is_settled_conservatively_at_the_reservation(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op, _o = unknown(run, ledger, fake, persist)
+            rec = {"op": op, "executed": True, "cost_source": "reservation", "basis": "operator_conservative", "actual_charge": "unknown"}
+            self.assertEqual(br.reconcile(run, op, True, None, fake, record=rec), "failed")
+            rows = jsonl.read_strict(br.usage_file(run))
+            spent, unresolved, settled, _v = budget.fold(rows)
+            self.assertEqual((unresolved, round(spent["openai"], 6), "q1" in settled), ({}, 0.2, True))   # it occupies the budget
+            self.assertEqual([r["reconciled"] for r in rows if r.get("state") == "settled"], [rec])
+            self.assertEqual(br.run_stops(run), [])
+
+    def test_a_conservative_settlement_needs_a_reservation(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            script(fake, L[1], "unknown")
+            review(run, ledger, L[1], persist)
+            op = run.review_states[L[1]]["s_op"]
+            with self.assertRaisesRegex(ValueError, "no reservation"):
+                br.reconcile(run, op, True, None, fake, record={"op": op, "executed": True, "cost_source": "reservation"})
+
+    def test_an_executed_call_is_never_sent_again(self):
+        with rworld(kind="review", property_attempts=3) as (run, ledger, fake, persist):
+            op, o = unknown(run, ledger, fake, persist)
+            self.assertEqual(br.reconcile(run, op, True, None, fake, record={"op": op, "executed": True, "cost_source": "reservation",
+                                                                               "basis": "operator_conservative",
+                                                                               "actual_charge": "unknown"}), "failed")
+            persist()
+            script(fake, L[1], CLEAR)
+            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
+            self.assertNotEqual(run.review_states[L[1]]["s_op"], op)
+            self.assertEqual([s[2] for s in fake.sends].count(o["label"]), 1)          # sent once, before the reconcile
+            self.assertEqual(br.call(run, fake, L[1], SimpleNamespace(request_sha=o["request_sha"]), o["s_input_key"], op)[0], "failed")
+            self.assertEqual([s[2] for s in fake.sends].count(o["label"]), 1)
 
     def test_executed_without_an_answer_ends_failed_and_counts(self):
         with rworld(kind="review") as (run, ledger, fake, persist):

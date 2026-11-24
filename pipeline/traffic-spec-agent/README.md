@@ -175,8 +175,14 @@ python -m harness review_decide <run> <law> rereview --record <record.json>
 while a review call's outcome is unknown or kept evidence is lost or changed. `reconcile` settles
 one review call of unknown outcome, named by its operation slot: `executed: false` is refused while
 the call left an answer, a stream or a credential; `executed: true` settles the call at its
-`cost_usd` and keeps its stored answer for the next review, or without one ends the slot failed. No
-stop is cleared by `reconcile`. `rereview` (a record with `run_id`, `law`, `decision: rereview`, `by`
+`cost_usd` and keeps its stored answer for the next review, or without one ends the slot failed. An
+executed call is never sent again. An executed record may say how its cost is known: `cost_source`
+(`reservation`, `provider_usage` or `channel`), `basis` (`operator_conservative` or `evidence`) and
+`actual_charge` (a number, or `unknown`); a call with no verified cost is recorded as `cost_source:
+reservation`, `basis: operator_conservative`, `actual_charge: unknown`, and without `cost_usd` it is
+settled at its request's reservation, which keeps occupying the budget. Any other value is refused,
+and the record goes to the budget's settlement as it is (a reconciled cost above the reservation
+stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. `rereview` (a record with `run_id`, `law`, `decision: rereview`, `by`
 and `reason`) makes the law's next review send a fresh call instead of carrying its earlier answer;
 it is not a stop. `finding`, `redraft` and `limits` are not implemented and are refused.
 
@@ -688,8 +694,7 @@ then turns its ratings into findings and holes by fixed rules (`s_checks.py`) an
 - `s_conditional`: only under the coverage policy `bounded`, chosen at the run's start (the default
   is `strict`): no finding, and every hole located and explained; it is counted apart and carried,
   as a condition, to every law that reaches it;
-- `s_finding`: a finding (a major deviation, or a minor one without a shown approved permission for
-  that difference); it waits for its repair in the local stage;
+- `s_finding`: a finding; it waits for its repair in the local stage;
 - `s_incomplete`: holes under `strict`, or a request not sent (a render defect, a request over the
   input bound); it waits for the operator;
 - `s_failed`: an answer invalid as a whole; the law is reviewed again while its attempts last
@@ -698,6 +703,29 @@ A law whose every node is a permission is not reviewed: it gets the exemption
 `not_applicable_permission`, never counted as reviewed. `s_clear`, `s_conditional` and
 `not_applicable_permission` are credentials. Unknown or ungrounded meaning never counts as a match.
 This review is a model assessment, not an execution certificate.
+
+A finding is a behaviour difference S describes: an unapproved difference (a `major_deviation`
+rating, a condition the rules add with no shown approval, or a minor rating whose approval does not
+hold) for which the answer gives a situation that the
+words and the rules decide differently, its quotes, rule locations, parameters and approved readings
+valid against what S was shown. It is never reported as a confirmed counterexample. The row keeps
+beside the findings and holes what changes neither the disposition, a credential, acceptance nor a
+repair:
+- `approved_minor`: differences a shown approved entry permits, with the entry and its quote;
+- `notes`: differences S assessed without establishing a behaviour difference, each with why;
+- `parameter_disputes`: behaviour differences only a parameter's value decides; each is a line of
+  `TO_USER.md` for the operator's parameter review, beside the parameter proposals;
+- `corpus_questions`: behaviour differences that lie in a posted definition or the atom table;
+  `summary.json` lists each once for the run (`review.corpus_questions`: its `corpus_source`, its
+  question and the laws it touches), with the current parameter disputes
+  (`review.parameter_disputes`);
+- `warnings`: parts of the answer dropped or not credited;
+- `clusters`: lists of finding keys; the findings are kept in cluster order, every one present, and
+  a cluster counts nothing;
+- `candidate_findings`: the findings of an answer that failed validation (`s_failed`): the review is
+  incomplete, and they are never findings, never repaired and never read by the correspondence of
+  old findings.
+A repair is shown the findings and holes only.
 
 A credential is the pointer the run's state holds to one row whose key equals the key computed now:
 any change to the law's rules, the concepts they call, a rule-set's members, the reading values or
