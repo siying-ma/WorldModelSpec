@@ -611,9 +611,10 @@ class Cli:
         (`reservation`, `provider_usage` or `channel`), `basis` (`operator_conservative` or
         `evidence`) and `actual_charge` (a non-negative number, or `unknown`); an executed call with no
         verified cost is recorded with `cost_source: reservation`, `basis: operator_conservative` and
-        `actual_charge: unknown`, and without `cost_usd` it is settled at its request's reservation,
-        which keeps occupying the budget. Any other value, or one of these fields on a call not executed,
-        is refused. The record is passed to the budget's settlement as it is. `executed: false` is
+        `actual_charge: unknown`, and the budget settles it at its request's reservation (a `cost_usd`
+        given must be that amount), which keeps occupying the budget; a call with no unresolved request
+        has no reservation, and that source is refused for it. Any other value, or one of these fields on
+        a call not executed, is refused. The record is passed to the budget's settlement as it is. `executed: false` is
         refused while the call left an answer, a stream or a credential; `executed: true` settles the
         call's requests at its cost and keeps its stored answer for the next review of its initiator, or
         without one ends the slot failed; an executed call is never sent again. It settles that slot

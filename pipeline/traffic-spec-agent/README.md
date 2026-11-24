@@ -179,8 +179,10 @@ the call left an answer, a stream or a credential; `executed: true` settles the 
 executed call is never sent again. An executed record may say how its cost is known: `cost_source`
 (`reservation`, `provider_usage` or `channel`), `basis` (`operator_conservative` or `evidence`) and
 `actual_charge` (a number, or `unknown`); a call with no verified cost is recorded as `cost_source:
-reservation`, `basis: operator_conservative`, `actual_charge: unknown`, and without `cost_usd` it is
-settled at its request's reservation, which keeps occupying the budget. Any other value is refused,
+reservation`, `basis: operator_conservative`, `actual_charge: unknown`, and the budget settles it at
+its request's reservation (a `cost_usd` given must be that amount), which keeps occupying the budget
+and is reported apart from verified spend; a call with no unresolved request has no reservation, and
+`cost_source: reservation` is refused for it. Any other value is refused,
 and the record goes to the budget's settlement as it is (a reconciled cost above the reservation
 stops the run's sends, `bound_violated`). No stop is cleared by `reconcile`. `rereview` (a record with `run_id`, `law`, `decision: rereview`, `by`
 and `reason`) makes the law's next review send a fresh call instead of carrying its earlier answer;
