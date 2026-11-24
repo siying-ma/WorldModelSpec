@@ -99,7 +99,6 @@ CONTEXT_FILE = "s_context.json"
 INFRA_FILE = "review_infra.jsonl"
 #: The stop reason of a request the API rejected as such.
 REJECTED_STOP = "api_rejected"
-NO_BEHAVIOUR = "not_applicable_no_checkable_behaviour"
 CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
 #: The dispositions a later row may carry when its input did not change: a judgment of the words
@@ -109,20 +108,11 @@ CARRIED = ("s_clear", "s_conditional", "s_finding", "s_incomplete")
 UNRESOLVED = ("pending", "unknown")
 #: The ended states of a slot that never ran: never resent under its id, never failed or counted as an answer.
 UNSENT = ("not_executed", "rejected")
-#: PROVISIONAL (operator 2026-11-18): why a final property set adopted nothing, as the screen's
-#: reason codes give it: a reviewer-side problem waits for the operator; no checkable behaviour,
-#: explicitly confirmed by the screen, is an exemption counted apart and never strictly reviewed; a
-#: disagreement between drafter and screen on the meaning is a dispute for the operator.
-ZERO_REASONS = ("reviewer_problem", "no_checkable_behaviour", "meaning_disagreement")
 COVERAGE_POLICIES = ("strict", "bounded")
 #: PROVISIONAL (R2b open): the coverage policy a new run fixes when its options give none.
 DEFAULT_COVERAGE = "strict"
 #: PROVISIONAL (R6 open): the limits' defaults (repairs, property asks, infrastructure failures).
 DEFAULT_LIMITS = {"repair_attempts": 2, "property_attempts": 2, "infra_attempts": 3}
-#: The order a law's verdict joins its roots' verdicts in (the label check's): the first that occurs wins.
-JOIN = ("violated", "unknown", "compliant", "not_applicable")
-CATEGORIES = {"must_detect": ("violated",), "must_not_flag": ("compliant", "not_applicable")}
-HOLE_STATUSES = ("outside_fragment", "multi_binder_not_supported")
 #: A run's review configuration in a stage's policy, with the test of a legal value: the first stage fixes the
 #: coverage and the limits with no reviewer (None), the first review entry the reviewer, its digest and `test_only`.
 CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool(v)),
@@ -196,21 +186,6 @@ def _now() -> str:
 
 
 # -- the run's policy --------------------------------------------------------------------------------
-
-def impl_of(reviewer) -> dict:
-    """A reviewer's implementation digest as the harness keys it: the `properties` part binds the
-    reviewer's own and the adoption gate's (`review_schema.gate_digest`), which decides what of its
-    answers is adopted; the `check` part is the reviewer's."""
-    from .review_schema import gate_digest
-    d = reviewer.digest()
-    return {"properties": _sha([str(d["properties"]), gate_digest()])[:32], "check": str(d["check"])}
-
-
-def spec_of(reviewer, run, law: str) -> str:
-    """A law's `property_spec_key`: the reviewer's spec key with the adoption gate's digest."""
-    from .review_schema import gate_digest
-    return _sha([reviewer.spec_key(run, law), gate_digest()])[:32]
-
 
 def implementation_digest(name: str | None) -> dict | None:
     """The registered implementation's digest as a stage's policy fixes it (`{"s": digest}`), or None
@@ -424,14 +399,6 @@ def set_path(run, law: str, sid: str) -> Path:
     return run.dir / REVIEW_DIR / law / "sets" / f"{sid}.json"
 
 
-def save_set(run, law: str, pset: dict) -> str:
-    sid = set_id(pset)
-    f = set_path(run, law, sid)
-    if not f.exists():
-        jsonl.write_atomic(f, json.dumps({**pset, "set_id": sid}, ensure_ascii=False, indent=1))
-    return sid
-
-
 def load_set(run, law: str, sid: str | None) -> dict | None:
     """A stored set whose content still gives its id, else None (missing, damaged or forged)."""
     if not sid:
@@ -443,238 +410,6 @@ def load_set(run, law: str, sid: str | None) -> dict | None:
     if not isinstance(d, dict) or d.get("set_id") != sid or set_id(d) != sid:
         return None
     return d
-
-
-def active_id(active: dict | None) -> str | None:
-    """The `active_property_set_id` of a law's active set: its set, its version and its withdrawals in order."""
-    if not active or not active.get("set_id"):
-        return None
-    return _sha({"set": active["set_id"], "version": int(active.get("version", 1)),
-                 "withdrawals": [[w.get("identity"), w.get("decision_sha"), w.get("date")] for w in active.get("withdrawals", [])]})[:32]
-
-
-def new_active(set_id_: str, prev: dict | None) -> dict:
-    """The active set a newly adopted or re-activated set gives: the operator's withdrawals carry over
-    (they name property identities, never display ids, so they remove only properties of the same
-    identity from the new set), and the version counts up."""
-    prev = prev or {}
-    return {"set_id": set_id_, "supersedes": prev.get("set_id"), "version": int(prev.get("version", 0)) + 1,
-            "withdrawals": list(prev.get("withdrawals", []))}
-
-
-def withdrawn_identities(active: dict | None) -> frozenset:
-    return frozenset(w.get("identity") for w in (active or {}).get("withdrawals", []) if w.get("identity"))
-
-
-def active_records(pset: dict, active: dict) -> list[dict]:
-    """The set's adopted records less every one whose identity the operator withdrew. The identity is
-    recomputed from the record's content (binders with class and subject, antecedent, category,
-    expected), never read from a stored field or the display id: a withdrawn must_detect property
-    never takes away a must_not_flag property with the same antecedent, nor one with another binder
-    class."""
-    from .review_schema import identity
-    gone = withdrawn_identities(active)
-    return [r for r in pset.get("records", []) if identity(r) not in gone]
-
-
-def withdraw(run, law: str, prop: str, decision) -> str:
-    """The operator withdraws one property of a law's active set (`decision`: the ruling's record,
-    whose digest the withdrawal binds): the property is named by its display id in the active set and
-    withdrawn by its identity, so every record of that identity leaves the set and no other does.
-    The active set gets a new id, so the certificate keyed on the old one stops counting, and the next
-    check computes the disposition from the properties left. A property whose identity is already
-    withdrawn (the same decision submitted again, or another display id of the same identity)
-    changes nothing. Returns the new active id."""
-    from .review_schema import antecedent_sha, identity, sha
-    st = run.review_states.setdefault(law, {})
-    act = st.get("active_set")
-    if not act:
-        raise ValueError(f"`{law}` has no active property set")
-    pset = load_set(run, law, act.get("set_id"))
-    if pset is None:
-        raise ValueError(f"`{law}`: its active property set is missing or damaged")
-    named = [r for r in pset.get("records", []) if r.get("id") == prop]
-    if not named:
-        raise ValueError(f"`{law}`: its active property set has no property `{prop}`")
-    ident, dsha = identity(named[0]), sha(decision)
-    if any(w.get("identity") == ident for w in act.get("withdrawals", [])):
-        return active_id(act)
-    act["withdrawals"] = list(act.get("withdrawals", [])) + [{"identity": ident, "antecedent_sha": antecedent_sha(named[0]),
-                                                              "property": prop, "decision_sha": dsha, "date": _now()}]
-    return active_id(act)
-
-
-# -- the check and its judgment ------------------------------------------------------------------------
-
-def law_verdict(verdicts: dict, roots: list[str]) -> str:
-    """A scene's law verdict: the join of its roots' verdicts only; no root verdict is unknown."""
-    seen = {verdicts[r] for r in roots if r in verdicts}
-    return next((v for v in JOIN if v in seen), "unknown")
-
-
-def judge(rec: dict, cell: dict | None, roots: list[str]) -> tuple[str, str]:
-    """One property on its cell: (`pass` | `finding` | `undetermined` | `premises_empty` | `hole` |
-    `failed`, why). PROVISIONAL (R19, R20 open): an unknown verdict is undetermined under either
-    category, and every cell needs a Core-confirmed antecedent."""
-    if cell is None:
-        return "undetermined", "the check returned no cell for it"
-    s = cell.get("status")
-    if s in HOLE_STATUSES:
-        return "hole", s
-    if s == "failed":
-        return "failed", cell.get("detail", "the check did not run")
-    if s != "searched":
-        return "undetermined", f"the search did not decide it ({s})"
-    if cell.get("antecedent") == "empty":
-        return "premises_empty", "its antecedent is unsatisfiable under the premises: nothing was checked"
-    if cell.get("antecedent") != "nonempty":
-        return "undetermined", "its antecedent was not shown satisfiable by a Core-confirmed scene"
-    if cell.get("unknown_possible"):
-        return "undetermined", "a scene of its antecedent leaves the law's verdict unknown: unknown is not a pass"
-    want = CATEGORIES.get(rec.get("category"))
-    if want is None:
-        return "undetermined", f"its category {rec.get('category')!r} is not one the check judges"
-    found, open_ = [], []
-    for w in cell.get("witnesses", []):
-        v = law_verdict(w.get("verdicts") or {}, roots)
-        if v == "unknown":
-            open_.append(f"scene {w.get('scene')}: the law's verdict is unknown")
-        elif v not in want:
-            if w.get("replay") == "confirmed":
-                found.append(f"scene {w.get('scene')}: the law gives {v}, the property expects {'/'.join(want)}")
-            else:
-                open_.append(f"scene {w.get('scene')}: a disagreement Core did not confirm ({w.get('replay')})")
-        elif w.get("replay") not in (None, "confirmed"):
-            open_.append(f"scene {w.get('scene')}: replay {w.get('replay')}")
-    if found:
-        return "finding", "; ".join(found[:3])
-    if open_:
-        return "undetermined", "; ".join(open_[:3])
-    return "pass", "no counterexample within the declared bound"
-
-
-def clause_list(pset: dict) -> list[dict]:
-    """The clauses a set covers: the drafter's, then each uncovered obligation the screen found with
-    no clause, as a clause of its own."""
-    out = [c if isinstance(c, dict) else {"id": c} for c in pset.get("clauses", [])]
-    ids = {c["id"] for c in out}
-    for i, u in enumerate(pset.get("uncovered", [])):
-        if not u.get("clause") or u.get("clause") not in ids:
-            out.append({"id": u.get("clause") or f"U{i + 1}", "quote": u.get("quote", ""), "from_screen": True})
-    return out
-
-
-#: The holes the adoption gate records (a set's `holes`) that the clause coverage below does not
-#: derive itself: a candidate refused, a gap of the words, a count or size bound. The gate's other
-#: kinds (an unconfirmed reason, a missed obligation, an uncovered situation) are the clauses the
-#: coverage finds uncovered.
-GATE_HOLES = ("rejected", "expression_gap", "count_or_size_refused")
-
-
-def coverage(pset: dict, records: list[dict], judged: dict) -> dict:
-    """Which clauses are covered, and the holes (PROVISIONAL, R2a: a clause needs a passing property
-    of each category; a category is excused only where the drafter gave a reason and the screen
-    confirmed it explicitly for that clause and category, never by not objecting). The holes the
-    adoption gate recorded of the kinds `GATE_HOLES` are holes of the check as well, so they reach
-    the row and its certificate, not the set file alone."""
-    confirmed = {(x.get("clause"), x.get("category")) for x in pset.get("screen_assessments", [])
-                 if x.get("agrees_no_property") is True and x.get("basis")}
-    holes, covered = [], {}
-    for c in clause_list(pset):
-        need = []
-        for cat in CATEGORIES:
-            excused = any(n.get("category") == cat for n in c.get("no_property", [])) and (c["id"], cat) in confirmed \
-                and not c.get("from_screen")
-            if excused:
-                continue
-            ok = [r["id"] for r in records if r.get("clause") == c["id"] and r.get("category") == cat and judged[r["id"]][0] == "pass"]
-            covered.setdefault(c["id"], {})[cat] = ok
-            if not ok:
-                need.append(cat)
-        if need:
-            holes.append({"kind": "uncovered_clause", "clause": c["id"], "categories": need})
-    holes += [{"kind": judged[r["id"]][1], "property": r["id"]} for r in records if judged[r["id"]][0] == "hole"]
-    holes += [h for h in pset.get("holes") or [] if isinstance(h, dict) and h.get("kind") in GATE_HOLES]
-    return {"clauses": [c["id"] for c in clause_list(pset)], "covered": covered, "holes": holes, "adopted": len(records),
-            "executed": sum(1 for r in records if judged[r["id"]][0] != "hole"),
-            "passed": sum(1 for r in records if judged[r["id"]][0] == "pass")}
-
-
-def zero_adopted(pset: dict, final: bool) -> tuple[str, str]:
-    """The disposition of a set with no adopted property: asked again while asks remain
-    (`no_properties`); on the last ask, by the screen's reason codes (`ZERO_REASONS`): one code
-    `no_checkable_behaviour` with the screen's explicit confirmation and basis is the exemption
-    `not_applicable_no_checkable_behaviour`; one code `meaning_disagreement` is a `dispute`; anything
-    else (a reviewer-side problem, mixed or missing codes) waits for the operator."""
-    z = pset.get("zero_adopted") or {}
-    codes = sorted({c for c in z.get("codes", []) if c in ZERO_REASONS}) if isinstance(z.get("codes"), list) else []
-    unknown = [c for c in (z.get("codes") or []) if c not in ZERO_REASONS]
-    if not final:
-        return "no_properties", f"no adopted property; asked again (reasons {codes or 'none given'})"
-    if codes == ["no_checkable_behaviour"] and not unknown and z.get("screen_confirms") is True and z.get("basis"):
-        why = exemption_refusal(pset)
-        if why:
-            return "operator", f"no adopted property, and no exemption: {why}"
-        return NO_BEHAVIOUR, f"no checkable behaviour, confirmed by the screen: {str(z['basis'])[:200]}"
-    if codes == ["meaning_disagreement"] and not unknown:
-        return "dispute", f"drafter and screen disagree on the law's meaning: {str(z.get('basis', ''))[:200]}"
-    return "operator", f"no adopted property ({'reasons ' + ', '.join(codes + unknown) if codes or unknown else 'no reason given'})"
-
-
-#: What a set that adopted nothing may show and still not be a law without checkable behaviour: the
-#: reviewer could not say it (time it cannot express, an atom missing, words it cannot express), its
-#: answer was not valid, or it could not decide. Each is a limit or a failure of the review, never
-#: the law's.
-NOT_THE_LAWS = ("unsupported_time", "missing_atom", "not_expressible", "invalid_answer", "undecidable", "cannot_tell")
-
-
-def exemption_refusal(pset: dict) -> str | None:
-    """Why a set that adopted nothing gives no exemption for a law without checkable behaviour (None
-    when it may): an answer that was not valid, an adopted or a written candidate, a cause of
-    `NOT_THE_LAWS`, or classification signals other than the no-behaviour one alone."""
-    z = pset.get("zero_adopted") or {}
-    if pset.get("state") != "ok":
-        return "the answer was not valid"
-    if pset.get("records") or pset.get("candidates") or pset.get("rejected"):
-        return "candidates were written: the drafter did not find the law without checkable behaviour"
-    named = sorted({c for c in list(z.get("codes") or []) + list(z.get("causes") or []) if c in NOT_THE_LAWS})
-    named += sorted(k for k in NOT_THE_LAWS if z.get(k))
-    if named:
-        return f"the review could not say it ({', '.join(named)}): a limit of the review, not of the law"
-    sig = z.get("signals")
-    if isinstance(sig, dict) and (not sig.get("N") or any(sig.get(k) for k in ("E", "M", "U"))):
-        return f"the classification signals are not no-behaviour alone ({sorted(k for k, v in sig.items() if v)})"
-    return None
-
-
-def classify(pset: dict, records: list[dict], cells: list[dict], roots: list[str], policy: str, final: bool = True) -> dict:
-    """A law's disposition on its active records and the check's cells (see the module's description);
-    `final` when no further property ask remains."""
-    empty = {"judged": {}, "coverage": {}, "holes": [], "findings": [], "undetermined": []}
-    if pset.get("state") != "ok":
-        return {**empty, "disposition": "failed", "why": "; ".join(pset.get("reasons", [])[:3]) or "the property set failed"}
-    if not records:
-        disp, why = zero_adopted(pset, final)
-        return {**empty, "disposition": disp, "why": why}
-    by = {c.get("property"): c for c in cells}
-    judged = {r["id"]: judge(r, by.get(r["id"]), roots) for r in records}
-    cov = coverage(pset, records, judged)
-    findings = [{"property": p, "detail": d, "category": next(r.get("category") for r in records if r["id"] == p)}
-                for p, (k, d) in judged.items() if k == "finding"]
-    open_ = [{"property": p, "class": k, "detail": d} for p, (k, d) in judged.items() if k in ("undetermined", "premises_empty")]
-    out = {"judged": {p: list(v) for p, v in judged.items()}, "coverage": cov, "holes": cov["holes"], "findings": findings,
-           "undetermined": open_, "why": ""}
-    if any(k == "failed" for k, _ in judged.values()):
-        return {**out, "disposition": "failed", "why": "a cell of the check did not run"}
-    if findings:
-        return {**out, "disposition": "finding"}
-    if open_:
-        return {**out, "disposition": "operator", "why": "; ".join(f"{u['property']}: {u['detail']}" for u in open_[:3])}
-    if not cov["holes"] and cov["passed"]:
-        return {**out, "disposition": "reviewed"}
-    if policy == "bounded":
-        return {**out, "disposition": "review_unverified"}
-    return {**out, "disposition": "operator", "why": f"holes under the strict coverage policy: {cov['holes'][:4]}"}
 
 
 def roots_of(view, ledger, law: str) -> list[str]:
@@ -724,29 +459,6 @@ def _row(law: str, kind: str, where: dict, stage_id, cred: str = "production", *
             **fields, "at": _now()}
 
 
-def run_check(reviewer, view, reading, ledger, law: str, pset: dict, active: dict, base: dict, where: dict, stage_id, policy: str,
-              final: bool = True, states: dict | None = None) -> dict:
-    """Run the check of one law on `view` (the run, or a candidate's view with its library in force)
-    and build its row; `ReviewerUnavailable` when the check did not run. `states` are the review
-    states the row will be published to (the view's by default)."""
-    from ..loop import plan_closure
-    plan = list(ledger.entries[law].nodes)
-    roots = roots_of(view, ledger, law)
-    closure = plan_closure(view, plan)
-    records = active_records(pset, active)
-    cells = reviewer.check(view, reading, law, roots, closure, records) if records and pset.get("state") == "ok" else []
-    c = classify(pset, records, cells, roots, policy, final)
-    impl = impl_of(reviewer)
-    aid = active_id(active)
-    if c["disposition"] == NO_BEHAVIOUR:
-        return no_behaviour_row(reviewer, view, reading, ledger, law, pset, base, where, stage_id, c["why"],
-                                view.review_states if states is None else states)
-    return _row(law, "check", where, stage_id, credential(config(view)), roots=roots, plan=sorted(plan), closure=closure, property_spec_key=pset.get("spec_key"),
-                property_set_id=active["set_id"], active_property_set_id=aid,
-                check_key=check_key(view, reading, law, plan, roots, aid, impl["check"], base),
-                impl={"properties": impl["properties"], "check": impl["check"]}, policy=policy, **c)
-
-
 def exempt_row(view, reading, ledger, law: str, base: dict, where: dict, stage_id, impl: dict) -> dict:
     """The exemption of a permission-only law: every node of its plan a permission, generated, and
     every segment's text in the law's text; keyed on its closure, with no property set."""
@@ -767,84 +479,9 @@ def exempt_row(view, reading, ledger, law: str, base: dict, where: dict, stage_i
 
 # -- the exemption of a law without checkable behaviour: a basis on the words, a credential on the rules --
 
-#: The version of the zero-adoption classification a basis is made with.
-NO_BEHAVIOUR_CLASSIFIER = "zero-adoption/1"
-
-
 def law_text(view, law: str) -> str:
     from ..model import corpus
     return next((l.text for l in corpus.load_laws(view.opts.laws) if l.id == law), "") if Path(view.opts.laws).exists() else ""
-
-
-def words_digest(view, law: str, base: dict) -> str:
-    """What a property set is asked on besides the reviewer's own spec: the law's words, the posted
-    definitions, and the vocabulary and conventions (Core, the ontology)."""
-    defs = Path(view.opts.laws).with_name("definitions.jsonl")
-    return _sha({"law": law, "text": hashlib.sha256(law_text(view, law).encode()).hexdigest(),
-                 "definitions": hashlib.sha256(defs.read_bytes()).hexdigest() if defs.is_file() else None,
-                 "core": base.get("core"), "ontology": base.get("ontology")})[:32]
-
-
-def basis_key(view, law: str, sid: str, spec: str, impl_properties: str, base: dict) -> str:
-    """The key of a no-behaviour classification: the words (`words_digest`), the property spec, the
-    set whose actual answers were classified, the reviewer's property implementation and the
-    classifier's version; never a rule, a reading or a plan."""
-    return _sha({"words": words_digest(view, law, base), "spec": spec, "set": sid, "properties": impl_properties,
-                 "classifier": NO_BEHAVIOUR_CLASSIFIER})[:32]
-
-
-def no_behaviour_row(reviewer, view, reading, ledger, law: str, pset: dict, base: dict, where: dict, stage_id, why: str,
-                     states: dict) -> dict:
-    """The current credential of a law without checkable behaviour, and its basis. The basis (a row of
-    kind `basis`) is the classification of the set's actual answers, keyed on `basis_key`: the law's
-    pointer to it (`basis`) is reused while its key holds, so a change to the rules alone asks no new
-    property call and keeps the classification. The credential (kind `exempt`, disposition
-    `not_applicable_no_checkable_behaviour`) names the basis and is keyed like a check on the current
-    plan, roots and closure, their readings and the check's implementation (`check_key`): any change
-    there makes it stale, and a fresh one is made at no cost on the library in force, with no unit
-    passed (adopted, executed and passed all zero). It is refused (`operator`) when the set was asked
-    on other words than the law's now, when the classification does not give the exemption
-    (`exemption_refusal`), or when the law's plan is not wholly generated. The basis row, when new, is
-    returned under `_basis` for `emit` to write first."""
-    from ..loop import plan_closure
-    st = states.setdefault(law, {})
-    plan = list(ledger.entries[law].nodes)
-    roots = roots_of(view, ledger, law)
-    impl = impl_of(reviewer)
-    sid = pset.get("set_id") or set_id(pset)
-    words = words_digest(view, law, base)
-    bad = []
-    if (st.get("asked_on") or {}).get(sid) != words:
-        bad.append("its property set was asked on other words of the law, definitions or vocabulary than now: ask again")
-    why_not = exemption_refusal(pset)
-    if why_not:
-        bad.append(why_not)
-    nodes = view.all_nodes()
-    missing = [i for i in plan if i not in nodes]
-    if not plan or missing:
-        bad.append("its plan is empty" if not plan else f"its plan is not generated ({', '.join(missing[:4])})")
-    key = basis_key(view, law, sid, pset.get("spec_key"), impl["properties"], base)
-    common = dict(roots=roots, plan=sorted(plan), closure=plan_closure(view, plan), property_spec_key=pset.get("spec_key"),
-                  property_set_id=sid, impl={"properties": impl["properties"], "check": impl["check"]}, holes=[], findings=[],
-                  undetermined=[], coverage={"adopted": 0, "executed": 0, "passed": 0})
-    cred = credential(config(view))
-    if bad:
-        return _row(law, "check", where, stage_id, cred, active_property_set_id=active_id(st.get("active_set")),
-                    check_key=check_key(view, reading, law, plan, roots, active_id(st.get("active_set")), impl["check"], base),
-                    disposition="operator", why="; ".join(bad), **common)
-    ptr = st.get("basis") or {}
-    new = None
-    if ptr.get("basis_key") != key:
-        new = _row(law, "basis", where, stage_id, cred, property_spec_key=pset.get("spec_key"), property_set_id=sid, basis_key=key,
-                   words=words, classifier=NO_BEHAVIOUR_CLASSIFIER, impl_properties=impl["properties"],
-                   zero_adopted=pset.get("zero_adopted"), disposition=NO_BEHAVIOUR, why=why)
-        ptr = {"row": row_sha(new), "basis_key": key}
-    row = _row(law, "exempt", where, stage_id, cred, basis=dict(ptr), basis_key=key,
-               check_key=check_key(view, reading, law, plan, roots, key, impl["check"], base, kind=NO_BEHAVIOUR),
-               disposition=NO_BEHAVIOUR, why=why, **common)
-    if new is not None:
-        row["_basis"] = new
-    return row
 
 
 def emit(f: Path, states: dict, law: str, row: dict) -> None:
@@ -855,29 +492,6 @@ def emit(f: Path, states: dict, law: str, row: dict) -> None:
         states.setdefault(law, {})["basis"] = {"row": row_sha(basis), "basis_key": basis["basis_key"]}
     jsonl.append_atomic(f, row)
     publish(states, law, row)
-
-
-def basis_refusal(run, law: str, st: dict, row: dict, rows: dict, base: dict) -> str | None:
-    """Why a no-behaviour credential's basis no longer holds (None while it does): the law's basis
-    pointer names another row, the row is gone, its set is lost or changed, or its key (the words, the
-    property spec, the answers, the classifier) is not the one computed now."""
-    ptr = st.get("basis") or {}
-    if ptr.get("row") != (row.get("basis") or {}).get("row"):
-        return "its credential names another classification basis than the law's"
-    b = rows.get(ptr.get("row"))
-    if b is None or b.get("kind") != "basis":
-        return "its classification basis names no basis row"
-    pset = load_set(run, law, b.get("property_set_id"))
-    if pset is None:
-        return "the property set its basis classified does not give its id"
-    try:
-        spec = spec_of(IMPLEMENTATIONS[config(run)["reviewer"]](), run, law)
-    except ReviewerUnavailable as e:
-        return f"the property spec cannot be computed ({e})"
-    now = basis_key(run, law, b["property_set_id"], spec, (row.get("impl") or {}).get("properties"), base)
-    if now != b.get("basis_key"):
-        return "its classification basis no longer holds (the law's words, the definitions, the vocabulary, the property spec or the classifier changed)"
-    return None
 
 
 def publish(states: dict, law: str, row: dict) -> None:
@@ -1493,57 +1107,6 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
     return row["disposition"]
 
 
-def admit(run, law: str, st: dict, spec: str, got: dict) -> dict:
-    """The property set an answer gives. A reviewer returns its answers raw (`rounds`, each the
-    author's draft and the screen, with its `calls`), and the adoption gate of `review_schema`
-    decides every candidate on the law's context and the operator's withdrawn identities: an answer
-    invalid as a whole gives a `failed` set (nothing published, no exemption; per-candidate checks
-    kept as diagnostics). A set the reviewer adopted itself is taken only from a test stand-in
-    (whose credential no production run accepts); from any other reviewer it is refused."""
-    from . import review_schema
-    pending = st.get("pending_call") or {}
-    gen = review_schema.sha({"spec_key": spec, "ask": pending.get("ask"), "workdir": pending.get("workdir")})
-    if "rounds" in got:
-        calls = list(got.get("calls", []))
-        if got.get("state", "ok") != "ok":
-            return {"state": "failed", "records": [], "clauses": [], "calls": calls, "generation_id": gen,
-                    "reasons": list(got.get("reasons") or ["the reviewer reports the generation failed"])}
-        try:
-            ctx = review_schema.context_for(run, law)
-        except (KeyError, OSError, ValueError) as e:
-            return {"state": "failed", "records": [], "clauses": [], "calls": calls, "generation_id": gen,
-                    "reasons": [f"the law's context could not be built: {e}"]}
-        out = review_schema.adopt_answer(list(got["rounds"]), ctx, withdrawn_identities(st.get("active_set")))
-        return {**out, "calls": calls, "generation_id": gen, "answers": review_schema.sha(got["rounds"])}
-    if is_test_only(config(run).get("reviewer")) or got.get("state") != "ok":
-        return got
-    return {"state": "failed", "records": [], "clauses": [], "calls": list(got.get("calls", [])), "generation_id": gen,
-            "reasons": ["the reviewer returned an adopted set, not its answers: only the harness's adoption gate adopts"]}
-
-
-def adopt(run, law: str, st: dict, spec: str, got: dict, where: dict, stage_id) -> str:
-    """Store an answer as a property set (decided by `admit`), make it the law's active set and write
-    its row; the pending call is settled. Returns its id."""
-    got = {**admit(run, law, st, spec, got), "spec_key": spec}
-    new = save_set(run, law, got)
-    supersedes = (st.get("active_set") or {}).get("set_id")
-    st.setdefault("sets", {})[spec] = new
-    st["active_set"] = new_active(new, st.get("active_set"))
-    jsonl.append_atomic(evidence_file(run), _row(law, "property_set", where, stage_id, credential(config(run)), property_spec_key=spec,
-                                                 property_set_id=new, active_property_set_id=active_id(st["active_set"]),
-                                                 supersedes=supersedes, state=got.get("state")))
-    st.pop("pending_call", None)
-    return new
-
-
-def execution_evidence(run, law: str, pending: dict) -> list[str]:
-    """The files that show a pending call was executed: an answer or a provider credential the
-    reviewer left in the call's directory."""
-    d = run.dir / str(pending.get("workdir") or "")
-    return sorted(p.name for p in d.glob("*") if p.is_file() and p.name.split(".")[0] in ("response", "answer", "credential")) \
-        if pending.get("workdir") and d.is_dir() else []
-
-
 #: The names of the files a call leaves that show it was sent: an answer, a stream, a credential.
 EXECUTION_FILES = ("response", "answer", "stream", "credential")
 
@@ -1834,10 +1397,6 @@ def prior(run, ledger) -> dict[str, dict]:
     rows = read_rows(evidence_file(run))
     return {law: own_status(run, ledger, law, rows=rows) for law, st in (run.review_states or {}).items()
             if st.get("last") and law in ledger.entries}
-
-
-def _holes(row_or_status) -> list:
-    return [json.dumps(h, sort_keys=True) for h in ((row_or_status or {}).get("holes") or [])]
 
 
 def hole_keys(row: dict | None) -> set[str]:

@@ -6,10 +6,7 @@ state with no answer (`"not_executed"`, `"unknown"`, `"wrong_model"`), an outcom
 (`{"_outcome": "invalid"}` answered and invalid, `"rejected"` rejected by the API and not executed,
 `"rejected_unknown"` a rejection whose execution is not known), an exception to raise, or a callable of
 the request's marks giving one of these. It records every request it renders and every
-call it receives.
-
-`prop`, `pset` and `cell` are the earlier property reviewer's data shapes, kept for the tests of its
-adoption gate."""
+call it receives."""
 import hashlib
 import json
 from pathlib import Path
@@ -20,25 +17,6 @@ from harness.phases import behaviour_review as br
 from harness.store import paths
 
 NAME = "fake"
-
-
-def prop(pid: str, category: str = "must_detect", clause: str = "C1") -> dict:
-    return {"id": pid, "category": category, "clause": clause, "span_quote": "shall proceed slowly",
-            "antecedent": {"atoms": ["kin.speed"]}, "expected": "violated" if category == "must_detect" else "not_violated"}
-
-
-def pset(*records, clauses=("C1",), state: str = "ok", tag: str = "a", uncovered=(), assessments=()) -> dict:
-    return {"state": state, "records": list(records), "clauses": [c if isinstance(c, dict) else {"id": c, "quote": "shall proceed slowly"}
-                                                                  for c in clauses],
-            "uncovered": list(uncovered), "screen_assessments": list(assessments),
-            "reasons": [] if state == "ok" else ["schema invalid"],
-            "calls": [{"label": "/review/bp_A", "request_sha": f"req-{tag}", "response_sha": f"resp-{tag}", "cost_usd": 0.0}]}
-
-
-def cell(pid: str, verdicts=None, replay: str = "confirmed", status: str = "searched", antecedent: str = "nonempty",
-         unknown: bool = False) -> dict:
-    return {"property": pid, "status": status, "antecedent": antecedent, "unknown_possible": unknown,
-            "witnesses": [] if verdicts is None else [{"scene": "s1", "verdicts": dict(verdicts), "replay": replay}]}
 
 
 def finding(key: str = "f1", kind: str = "deviation") -> dict:
