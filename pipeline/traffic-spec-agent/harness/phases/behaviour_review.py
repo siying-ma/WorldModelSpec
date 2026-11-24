@@ -1197,13 +1197,19 @@ def op_evidence(run, o: dict) -> list[str]:
 
 
 #: The optional fields of a reconcile record that say how an executed call's cost is known, with the
-#: test of a legal value: where the amount comes from (`cost_source`), on what ground (`basis`), and
-#: the provider's charge when known (`actual_charge`, else `unknown`).
+#: test of a legal value: where the amount comes from (`cost_source`, one of the budget's
+#: `COST_SOURCES`), on what ground (`basis`, one of its `BASES`), and the provider's charge when known
+#: (`actual_charge`, else `unknown`).
 RECONCILE_FIELDS = {
-    "cost_source": lambda v: v in ("reservation", "provider_usage", "channel"),
-    "basis": lambda v: v in ("operator_conservative", "evidence"),
+    "cost_source": lambda v: v in _budget().COST_SOURCES,
+    "basis": lambda v: v in _budget().BASES,
     "actual_charge": lambda v: v == "unknown" or (isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < float("inf")),
 }
+
+
+def _budget():
+    from ..store import budget
+    return budget
 
 
 def reconcile_field_defects(rec: dict) -> list[str]:
@@ -1221,10 +1227,13 @@ def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, revie
     its optional cost fields (`RECONCILE_FIELDS`: `cost_source`, `basis`, `actual_charge`) must be legal
     (`reconcile_field_defects`). `not executed` is refused while the call left an answer, a stream or
     a credential; its requests are settled at zero and the law's infrastructure count rises.
-    `executed` needs the call's cost (`cost_usd`), except that under `cost_source: reservation` without
-    one the call is settled at its request's reservation: a conservative amount, which keeps occupying
-    the budget. Its requests still unresolved are settled at it (a call with none recorded is billed by
-    a settled row of its own, carrying the record); its stored answer, when it is whole and no stop
+    `executed` needs the call's cost (`cost_usd`), except that under `cost_source: reservation` the
+    amount is the budget's: its one unresolved request is settled at its reservation (a conservative
+    amount, which keeps occupying the budget), and a call with no unresolved request has no
+    reservation, so that record is refused. Its request still unresolved is settled through the
+    budget's reconciled settlement, which checks the record and the amount and writes them; a call
+    with none recorded is billed at `cost_usd` by a settled row of its own carrying the record
+    (`budget.reconciled_row`). Its stored answer, when it is whole and no stop
     names the slot, is recorded as the slot's answer, adopted by the next review of its initiator and
     never sent again; without one the slot ends failed and counts against the law's attempts. An
     executed call is never sent again under any outcome. No stop is cleared here. Returns what was
@@ -1259,18 +1268,22 @@ def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, revie
         return "not_executed"
     if len(open_reqs) > 1:
         raise ValueError(f"operation `{op}` names {len(open_reqs)} unresolved requests ({', '.join(open_reqs)}): settle them one by one")
-    if cost_usd is None and rec.get("cost_source") == "reservation":
-        if not open_reqs:
-            raise ValueError(f"operation `{op}` holds no unresolved request: there is no reservation to settle at; give `cost_usd`")
-        cost_usd = unresolved[open_reqs[0]]
-    if isinstance(cost_usd, bool) or not isinstance(cost_usd, (int, float)) or cost_usd < 0:
+    conservative = rec.get("cost_source") == "reservation"
+    if conservative and not open_reqs:
+        raise ValueError(f"operation `{op}` holds no unresolved request: there is no reservation to settle at; give `cost_usd` "
+                         "with another `cost_source`")
+    if not (conservative and cost_usd is None) and (isinstance(cost_usd, bool) or not isinstance(cost_usd, (int, float)) or cost_usd < 0):
         raise ValueError(f"operation `{op}`: an executed call is settled at its cost: give `cost_usd` (a non-negative number), "
                          "or `cost_source: reservation` to settle it at its reservation")
-    row = budget.usage_row(o.get("label") or "", "openai", getattr(reviewer, "model", None), None, {}, float(cost_usd))
+    row = budget.usage_row(o.get("label") or "", "openai", getattr(reviewer, "model", None), None, {},
+                           None if cost_usd is None else float(cost_usd))
     if open_reqs:
         b.settle(open_reqs[0], row, reconciled=rec)
+        cost_usd = next((r.get("cost_usd") for r in jsonl.read_strict(usage_file(run))
+                         if r.get("request") == open_reqs[0] and r.get("state") == "settled"), cost_usd)
     elif not any(r.get("label") == o.get("label") and r.get("state") == "settled" for r in rows):
-        b.settle(None, {**row, "reconciled": rec})
+        b.settle(None, budget.reconciled_row(row, rec))
+    cost = {"cost_usd": None if cost_usd is None else float(cost_usd), **{k: rec[k] for k in RECONCILE_FIELDS if k in rec}}
     named = [k for k, x in budget.gate_rows(rows)[0].items() if op in (x.get("call"), x.get("op"))]
     got = reviewer.recover(Path(run.dir) / o["call_dir"], run.opts) if reviewer is not None and o.get("call_dir") else None
     if named:
@@ -1278,9 +1291,9 @@ def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, revie
         return "wrong_model"
     if got is not None and getattr(got, "state", None) == "answered":
         _op_event(run, op, "outcome", state="answered", why="reconciled: executed, its stored answer kept",
-                  served_model=getattr(got, "served_model", None), cost_usd=float(cost_usd), response_sha=getattr(got, "response_sha", None))
+                  served_model=getattr(got, "served_model", None), response_sha=getattr(got, "response_sha", None), **cost)
         return "answered"
-    _op_event(run, op, "outcome", state="failed", why="reconciled: executed, no stored answer", cost_usd=float(cost_usd))
+    _op_event(run, op, "outcome", state="failed", why="reconciled: executed, no stored answer", **cost)
     st.setdefault("failed_ops", {})[op] = "failed"
     st["property_failures"] = int(st.get("property_failures", 0)) + 1
     return "failed"

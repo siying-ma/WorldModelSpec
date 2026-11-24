@@ -177,6 +177,50 @@ class Reconcile(Base):
             with self.assertRaisesRegex(ValueError, "no reservation"):
                 br.reconcile(run, op, True, None, fake, record={"op": op, "executed": True, "cost_source": "reservation"})
 
+    def test_the_budget_alone_gives_the_conservative_amount(self):
+        """Under `cost_source: reservation` the stage passes no amount of its own: the budget settles the
+        request at its reservation and writes the record's fields at the row's top; the operation's
+        outcome carries the amount the budget wrote, and the spend summary reports it apart from
+        verified spend. An amount the stage is given that is not the reservation is refused by the
+        budget, nothing written."""
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            op, _o = unknown(run, ledger, fake, persist)
+            rec = {"op": op, "executed": True, "cost_source": "reservation", "basis": "operator_conservative", "actual_charge": "unknown"}
+            before = br.usage_file(run).read_bytes()
+            with self.assertRaisesRegex(budget.ReconcileRefused, "is its reservation"):
+                br.reconcile(run, op, True, 0.05, fake, record={**rec, "cost_usd": 0.05})
+            self.assertEqual(br.usage_file(run).read_bytes(), before)
+            seen = []
+            real = budget.Budget.settle
+            with mock.patch.object(budget.Budget, "settle", lambda self, token, row, stop=None, reconciled=None:
+                                   (seen.append(row["cost_usd"]), real(self, token, row, stop, reconciled))):
+                self.assertEqual(br.reconcile(run, op, True, None, fake, record=rec), "failed")
+            self.assertEqual(seen, [None])
+            rows = jsonl.read_strict(br.usage_file(run))
+            got = [r for r in rows if r.get("state") == "settled"][0]
+            self.assertEqual((got["cost_usd"], got["cost_source"], got["basis"], got["actual_charge"]),
+                             (0.2, "reservation", "operator_conservative", "unknown"))
+            o = br.read_ops(run)[op]
+            self.assertEqual((o["state"], o["cost_usd"], o["cost_source"], o["actual_charge"]), ("failed", 0.2, "reservation", "unknown"))
+            s = budget.spend_summary(rows)
+            self.assertEqual((round(s["conservative"]["openai"], 6), round(s["verified"]["openai"], 6), s["conservative_requests"]),
+                             (0.2, 0.0, 1))
+
+    def test_a_call_with_no_request_is_billed_with_the_record_at_its_top(self):
+        """A call with no request recorded is billed by a settled row of its own, carrying the record and
+        its cost fields as a reconciled request's row does; it has no reservation to settle at."""
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            script(fake, L[1], "unknown")
+            review(run, ledger, L[1], persist)
+            op = run.review_states[L[1]]["s_op"]
+            with self.assertRaisesRegex(ValueError, "no reservation"):
+                br.reconcile(run, op, True, 0.1, fake, record={"op": op, "executed": True, "cost_source": "reservation", "cost_usd": 0.1})
+            rec = {"op": op, "executed": True, "cost_usd": 0.1, "cost_source": "channel", "basis": "evidence", "actual_charge": 0.1}
+            self.assertEqual(br.reconcile(run, op, True, 0.1, fake, record=rec), "failed")
+            got = [r for r in jsonl.read_strict(br.usage_file(run)) if r.get("state") == "settled"]
+            self.assertEqual([(r["cost_usd"], r["cost_source"], r["basis"], r["actual_charge"], r["reconciled"]) for r in got],
+                             [(0.1, "channel", "evidence", 0.1, rec)])
+
     def test_an_executed_call_is_never_sent_again(self):
         with rworld(kind="review", property_attempts=3) as (run, ledger, fake, persist):
             op, o = unknown(run, ledger, fake, persist)

@@ -526,8 +526,7 @@ class Budget:
         if stop is None and float(cost) > unresolved[token] + 1e-12:
             stop = stop_row("bound_violated", f"request {token}: reconciled cost ${float(cost):.6f} is above its reservation "
                             f"${unresolved[token]:.6f}", request=token)
-        return stop, {**row, "cost_usd": float(cost), "reconciled": reconciled,
-                      **{k: reconciled[k] for k in ("cost_source", "basis", "actual_charge") if k in reconciled}}
+        return stop, reconciled_row({**row, "cost_usd": float(cost)}, reconciled)
 
     def _settle_locked(self, token: str | None, row: dict, stop: dict | None) -> None:
         """`settle`'s step, with the budget's lock and the run's lock held. A row settled at the
@@ -576,6 +575,16 @@ class Budget:
 def _count(x) -> bool:
     """A token count that can be priced: a non-negative integer, never a bool."""
     return isinstance(x, int) and not isinstance(x, bool) and x >= 0
+
+
+#: The fields of an operator's reconcile record that its settled row carries at its top.
+RECONCILED_FIELDS = ("cost_source", "basis", "actual_charge")
+
+
+def reconciled_row(row: dict, reconciled: dict) -> dict:
+    """The settled row of a reconciled request: `row` carrying the operator's record (`reconciled`) and
+    the record's cost fields (`RECONCILED_FIELDS`) at its top."""
+    return {**row, "reconciled": reconciled, **{k: reconciled[k] for k in RECONCILED_FIELDS if k in reconciled}}
 
 
 def _money(x) -> bool:
