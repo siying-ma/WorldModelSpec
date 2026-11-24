@@ -44,7 +44,8 @@ flight or the wait ends, as does an API answer of exhausted quota: the run pause
 operator raises the limit. It is never a law's failure, a deferral or a spent attempt.
 
 The run-wide send gate. A `stop` row (`STOP_REASONS`: an answer from another model or channel than
-the run fixed, a settled cost beyond its reservation, a kept answer lost or changed) stops every real
+the run fixed, a settled cost beyond its reservation, a kept answer lost or changed, a review request
+the API rejected as such) stops every real
 send of the run, of every role: every reservation reads the run's usage file under the run's lock
 (`results/<run>/.usage.lock`, which every writer of the file takes, in any process) and is refused
 (`RunStopped`, a pause) while a stop has no `acknowledged` row. A settlement and the stop it causes
@@ -79,7 +80,7 @@ ROLE_AGGREGATE = "/aggregates/verify_"
 ROLE_BEHAVIOUR_REVIEW = "/review/s_"
 VENDORS = ("openai", "anthropic")
 #: Why a run's sends are stopped until the operator acknowledges it.
-STOP_REASONS = ("wrong_model", "wrong_channel", "bound_violated", "response_missing")
+STOP_REASONS = ("wrong_model", "wrong_channel", "bound_violated", "response_missing", "api_rejected")
 #: The usage rows that record the send gate, not a request: they carry no spend.
 GATE_STATES = ("stop", "acknowledged")
 

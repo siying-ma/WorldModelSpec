@@ -377,18 +377,10 @@ def run_stops(run_or_dir) -> list[dict]:
 
 
 def stop_run(run, law: str, why: str, reason: str = "wrong_model", **fields) -> dict:
-    """Stop every real send of the run (a stop row in its usage file, under the run's usage lock);
-    returns the row. `reason` is one of the budget's stop reasons or `REJECTED_STOP`."""
+    """Stop every real send of the run (a stop row in its usage file, under the run's usage lock,
+    `budget.write_stop`); returns the row. `reason` is one of the budget's stop reasons."""
     from ..store import budget
-    if reason in budget.STOP_REASONS:
-        return budget.write_stop(usage_file(run), reason, why, law=law, **fields)
-    if reason != REJECTED_STOP:
-        raise ValueError(f"unknown stop reason {reason!r}")
-    import uuid
-    row = {"state": "stop", "stop": "stop-" + uuid.uuid4().hex[:16], "reason": reason, "why": why, "law": law, **fields, "at": _now()}
-    with budget.run_lock(usage_file(run)):
-        jsonl.append_atomic(usage_file(run), row)
-    return row
+    return budget.write_stop(usage_file(run), reason, why, law=law, **fields)
 
 
 def infra_file(run_or_dir) -> Path:

@@ -91,7 +91,7 @@ FORBIDDEN_DIRS = ("library/TrafficSpec/Core/", "ontology/")
 FIRST_REVIEW_FILES = frozenset({
     "harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/phases/s_render.py", "harness/phases/s_checks.py",
     "harness/phases/review_repair.py", "harness/phases/review_schema.py", "harness/phases/label_repair.py",
-    "harness/phases/feedback.py", "harness/loop.py", "harness/__main__.py", "prompts/s_review.md",
+    "harness/phases/training_data.py", "harness/phases/feedback.py", "harness/loop.py", "harness/__main__.py", "prompts/s_review.md",
     "harness/store/budget.py", "harness/agents/session.py", "harness/agents/openai_runner.py"})
 FIRST_REVIEW_DIRS = ("harness/phases/review_schemas/",)
 #: The files `label_check.scoring_version` digests, by name and content, in its order.

@@ -142,6 +142,21 @@ class FirstEntry(unittest.TestCase):
                                                                  eff, False)}
             self.assertEqual(got, {"harness/loop.py": "unclassified", "harness/phases/s_checks.py": "forbidden"})
 
+    def test_the_first_entry_files_are_the_approved_set(self):
+        reviewer = {"harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/phases/s_render.py",
+                    "harness/phases/s_checks.py", "prompts/s_review.md"}
+        billing = {"harness/store/budget.py", "harness/agents/session.py", "harness/agents/openai_runner.py"}
+        wiring = {f"harness/{p}" for p in ("loop.py", "__main__.py", "phases/feedback.py", "phases/label_repair.py",
+                                            "phases/review_repair.py", "phases/review_schema.py", "phases/training_data.py")}
+        self.assertEqual(stage.FIRST_REVIEW_FILES, reviewer | billing | wiring)
+        self.assertEqual(stage.FIRST_REVIEW_DIRS, ("harness/phases/review_schemas/",))
+        self.assertTrue(reviewer | {"harness/phases/review_schemas/s_review.schema.json"} <= stage.FORBIDDEN_FILES)
+        eff = {}
+        got = {c["path"]: c["class"] for c in stage.classify({}, {"harness/phases/training_data.py": "x"}, eff, eff, False, first_entry=True)}
+        self.assertEqual(got, {"harness/phases/training_data.py": "first_review"})
+        got = {c["path"]: c["class"] for c in stage.classify({}, {"harness/phases/training_data.py": "x"}, eff, eff, False)}
+        self.assertEqual(got, {"harness/phases/training_data.py": "unclassified"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -232,6 +232,24 @@ class Outcomes(Base):
             self.assertEqual(fake.sends[0][1], fake.sends[1][1])                     # the same rules: the law was not changed
             self.assertEqual(fresh.review_states[L[1]].get("property_failures", 0), 0)
 
+    def test_a_rejection_stop_is_the_budgets_stop_row_and_gates_every_send(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            with mock.patch.object(budget, "write_stop", wraps=budget.write_stop) as write:
+                row = br.stop_run(run, L[1], "rejected", br.REJECTED_STOP, call="op-1", op="op-1")
+            write.assert_called_once_with(br.usage_file(run), br.REJECTED_STOP, "rejected", law=L[1], call="op-1", op="op-1")
+            self.assertEqual(list(row), ["state", "stop", "reason", "why", "law", "call", "op", "at"])
+            self.assertEqual((row["state"], row["reason"], row["why"], row["law"]), ("stop", br.REJECTED_STOP, "rejected", L[1]))
+            self.assertRegex(row["stop"], r"^stop-[0-9a-f]{16}$")
+            self.assertRegex(row["at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$")
+            self.assertEqual(jsonl.read_strict(br.usage_file(run))[-1], row)
+            self.assertEqual(br.run_stops(run), [row])
+            with self.assertRaises(budget.RunStopped):                               # the budget's gate refuses every send
+                prices = {"gpt-x": {"input_usd_per_million": 1.0, "cached_input_usd_per_million": 0.1, "output_usd_per_million": 10.0}}
+                budget.Budget(br.usage_file(run), None, prices).reserve("gpt-x", 10, 10)
+            with self.assertRaisesRegex(ValueError, "unknown stop reason"):
+                br.stop_run(run, L[1], "why", "no_such_reason")
+            self.assertEqual(br.run_stops(run), [row])                               # nothing written for an unknown reason
+
     def test_a_rejection_whose_execution_is_unknown_goes_to_reconcile(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
             script(fake, L[1], {"_outcome": "rejected_unknown"})
