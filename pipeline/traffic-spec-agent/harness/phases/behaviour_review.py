@@ -861,6 +861,13 @@ def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
                  "ontology": base.get("ontology")})[:32]
 
 
+#: What an outcome says of its cost beside `cost_usd`, recorded with the operation's outcome when given: where
+#: the settled cost comes from (`cost_source`: `provider_usage`, or `reservation` when the charge could not be
+#: priced), the price tier of a cost priced from usage (`tier`), and the input tokens the call was reserved at
+#: (`input_tokens_counted`).
+COST_FIELDS = ("cost_source", "tier", "input_tokens_counted")
+
+
 def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True) -> tuple[str, object | None]:
     """The outcome of the operation `op` asked on `rendered` (input key `key`): `answered` with its
     outcome (a stored answer is adopted, never asked again), `held` (an earlier outcome not known:
@@ -869,8 +876,13 @@ def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True
     ended in (`not_executed` or `rejected`, whatever its input: it never ran; `wrong_model`, `failed`).
     `rejected` is a request the API rejected as such with nothing executed; a rejection whose
     execution is not known stays `unknown`. A slot not opened yet is opened and sent (with `send`):
-    bound before anything is sent, its outcome recorded after. A budget pause (`RunPaused`) is raised
-    after the slot is recorded not executed."""
+    bound before anything is sent, its outcome recorded after, with its cost fields (`COST_FIELDS`). An
+    answer settled at its reservation because its charge could not be priced is `answered` like any
+    other (its validity does not rest on its cost) and is judged and adopted; the `unpriced` stop its
+    settlement wrote refuses every later send of the run until the operator acknowledges it. A call the
+    transport refused before sending, a failed token count included (`session.CallRefused`), is
+    `not_executed`: an infrastructure failure, never a finding or a hole. A budget pause (`RunPaused`)
+    is raised after the slot is recorded not executed."""
     from ..store.budget import RunPaused
     have = read_ops(run).get(op)
     if have is not None:
@@ -924,7 +936,8 @@ def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True
               response_path=str(Path(resp).resolve().relative_to(Path(run.dir).resolve())) if resp and Path(resp).resolve().is_relative_to(
                   Path(run.dir).resolve()) else resp,
               response_sha=getattr(got, "response_sha", None), usage_request=getattr(got, "usage_request", None),
-              invalid=bool(getattr(got, "invalid", False)), detail=str(getattr(got, "detail", "") or "")[:300])
+              invalid=bool(getattr(got, "invalid", False)), detail=str(getattr(got, "detail", "") or "")[:300],
+              **{k: getattr(got, k) for k in COST_FIELDS if getattr(got, k, None) is not None})
     return state, got
 
 

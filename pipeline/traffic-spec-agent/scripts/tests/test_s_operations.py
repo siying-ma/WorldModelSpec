@@ -373,6 +373,43 @@ class Outcomes(Base):
             self.assertEqual(br.run_stops(run), [])
             self.assertIn("no known outcome", br.hold_reason(run, L[1], br.own_status(run, ledger, L[1])))
 
+    def test_an_answer_settled_at_its_reservation_is_judged_and_the_stop_holds_the_rest(self):
+        """An answer whose charge could not be priced is settled at its reservation and writes the
+        `unpriced` stop; the answer is judged and adopted like any other, its cost fields recorded with
+        the operation; the stop refuses every later send of the run."""
+        with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist):
+            script(fake, L[1], answer(finding()))
+            script(fake, L[2], CLEAR)
+            real = fake.send
+
+            def unpriced(run_, rendered, call_dir, label, stop_fields=None):
+                got = real(run_, rendered, call_dir, label, stop_fields)
+                budget.write_stop(br.usage_file(run_), "unpriced", "the response reports no service tier", **(stop_fields or {}))
+                return SimpleNamespace(**{**vars(got), "cost_usd": None, "cost_source": "reservation", "tier": None,
+                                          "input_tokens_counted": 1234})
+            with mock.patch.object(fake, "send", unpriced):
+                self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+                self.assertEqual(review(run, ledger, L[2], persist), "stopped")
+            self.assertEqual([x[0] for x in fake.sends], [L[1]])
+            o = br.read_ops(run)[run.review_states[L[1]]["s_op"]]
+            self.assertEqual((o["state"], o["cost_usd"], o["cost_source"], o["input_tokens_counted"]), ("answered", None, "reservation", 1234))
+            self.assertNotIn("tier", o)
+            self.assertEqual(br.own_status(run, ledger, L[1])["row"]["operation"], run.review_states[L[1]]["s_op"])
+            self.assertEqual([x["reason"] for x in br.run_stops(run)], ["unpriced"])
+            self.assertTrue(any(x["kind"] == "unpriced" and "acknowledge" in x["clears"] for x in feedback.active_stops(run)))
+
+    def test_a_failed_count_is_an_infrastructure_failure(self):
+        """A call the transport refused before sending (its input tokens could not be counted) is not
+        executed: the law's infrastructure count rises, and no finding, hole or row is written."""
+        from harness.agents import session
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            script(fake, L[1], session.CallRefused("x: its input tokens could not be counted, nothing was sent: HTTP 500"))
+            self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
+            st = run.review_states[L[1]]
+            self.assertEqual((br.read_ops(run)[st["s_op"]]["state"], br.infra_failures(run, L[1]), st.get("property_failures", 0),
+                              st.get("last")), ("not_executed", 1, 0, None))
+            self.assertEqual(br.run_stops(run), [])
+
     def test_an_unsent_slot_asked_on_another_input_is_neither_failed_nor_counted(self):
         with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist):
             script(fake, L[1], "not_executed", CLEAR)
