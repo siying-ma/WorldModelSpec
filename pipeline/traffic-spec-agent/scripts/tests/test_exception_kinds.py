@@ -297,5 +297,96 @@ class CaseReadAnchoring(unittest.TestCase):
         self.assertEqual(gate.unanchored_variables(alone, ["subject"]), ["p"])   # nothing ties it: still refused
 
 
+def occ_rows(app: str, obl: str = ".tt", cases: str = "[]", cls: str = '.atom "ru_pedestrian" [.var "subject"] []') -> list[list[str]]:
+    """The gate's `OCC` rows (`occRows`, printed as the gate prints them) of a one-binder rule, computed by Lean."""
+    src = f'''import TrafficSpec.Core
+{gate._OCC_DEFS}
+open TrafficSpec
+def r : Rule := {{ id := "TEST_ANCHOR", laws := [], binders := [{{ name := "subject", cls := {cls} }}],
+                   applicability := {app}, obligation := {obl}, cases := {cases} }}
+#eval show IO Unit from do
+  for (g, k) in occRows r do
+    IO.println s!"OCC\\t{{String.intercalate "," g}}\\t{{k}}"
+'''
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "Occ.lean"
+        f.write_text(src)
+        p = subprocess.run(["lake", "env", "lean", str(f)], cwd=paths.LIBRARY, capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    return [line.split("\t")[1:] for line in p.stdout.splitlines() if line.startswith("OCC\t")]
+
+
+@unittest.skipUnless(P.TOOLCHAIN, P.SKIP)
+class SameAndCaseAnchoring(unittest.TestCase):
+    """A `same` read under an odd number of negations, counted from the quantifier of its inner
+    variable, ties nothing; each formula (a binder's class, the applicability, the obligation, a
+    case's `when` or `shown`) is anchored on its own, with the binders as the only shared roots."""
+    S = '(.var "subject")'
+    IN_R = '(.atom "rel_occupies" [.var "subject", .var "r"] [])'
+    MARKED = '(.atom "st_crosswalk_marked" [.var "l"] [])'
+    IN_L = '(.existsRegion (.lit "lane") "l" (.atom "rel_occupies" [.var "subject", .var "l"] []))'
+
+    def bad(self, app: str, obl: str = ".tt", cases: str = "[]") -> list[str]:
+        return gate.rule_unanchored(["subject"], occ_rows(app, obl, cases))
+
+    def test_a_negated_same_beside_a_relation_still_anchors(self):          # A1
+        veh = f'(.existsUser "veh" (.and (.not (.same (.var "veh") {self.S})) (.atom "rel_occupies" [.var "veh", .var "r"] [])))'
+        self.assertEqual(self.bad(f'(.existsRegion (.lit "lane") "r" (.and {self.IN_R} {veh}))'), [])
+
+    def test_a_negated_same_alone_does_not_anchor(self):                     # A2
+        got = self.bad(f'(.existsUser "veh" (.not (.same (.var "veh") {self.S})))')
+        self.assertEqual(len(got), 1)
+        self.assertIn("`veh`", got[0])
+        self.assertEqual(self.bad(f'(.existsUser "veh" (.implies (.same (.var "veh") {self.S}) .ff))'), got)  # an antecedent is negated
+
+    def test_a_positive_same_anchors(self):                                  # A3
+        self.assertEqual(self.bad(f'(.existsUser "x" (.same (.var "x") {self.S}))'), [])
+        self.assertEqual(self.bad(f'(.existsUser "x" (.or (.same (.var "x") {self.S}) .ff))'), [])   # a disjunct keeps its sign
+        # the negation lies outside the inner quantifier: within it, `o` is identified with `w`
+        kind = f'(.existsRegion (.lit "roadway") "w" (.and (.atom "rel_occupies" [{self.S}, .var "w"] []) ' \
+               f'(.not (.existsRegion (.lit "one_way_roadway") "o" (.same (.var "o") (.var "w"))))))'
+        self.assertEqual(self.bad(kind), [])
+
+    def case(self, when: str = ".tt", shown: str = ".tt") -> str:
+        return f'[{{ name := "k", kind := .permits, when := {when}, shown := {shown} }}]'
+
+    def test_a_when_anchored_within_itself(self):                            # B1
+        when = f'(.existsRegion (.lit "lane") "l" (.and (.atom "rel_occupies" [{self.S}, .var "l"] []) {self.MARKED}))'
+        self.assertEqual(self.bad(self.IN_L, cases=self.case(when=when)), [])
+
+    def test_a_when_anchored_only_by_the_applicability(self):                # B2
+        when = f'(.existsRegion (.lit "lane") "l" {self.MARKED})'
+        rows = occ_rows(self.IN_L, cases=self.case(when=when))
+        self.assertEqual(gate.unanchored_variables([r[0].split(",") for r in rows], ["subject"]), [])   # pooled, it would pass
+        got = gate.rule_unanchored(["subject"], rows)
+        self.assertEqual(len(got), 1)
+        self.assertTrue(got[0].startswith("in the `when` of case `k`, the quantified variable `l`"), got)
+
+    def test_shown_is_checked_apart_from_when(self):                         # B3
+        tied = f'(.existsRegion (.lit "lane") "l" (.and (.atom "rel_occupies" [{self.S}, .var "l"] []) {self.MARKED}))'
+        loose = f'(.existsRegion (.lit "lane") "l" {self.MARKED})'
+        got = self.bad(".tt", cases=self.case(when=tied, shown=loose))
+        self.assertEqual(len(got), 1)
+        self.assertTrue(got[0].startswith("in the `shown` of case `k`, the quantified variable `l`"), got)
+        self.assertEqual(self.bad(".tt", cases=self.case(when=tied, shown=tied)), [])
+
+    CROSSING = '(.existsRegion (.lit "crosswalk") "c" (.atom "rel_occupies" [(.var "subject"), .var "c"] []))'
+
+    def test_a_same_named_variable_of_the_obligation_does_not_anchor_the_applicability(self):
+        got = self.bad('(.existsRegion (.lit "crosswalk") "c" (.atom "st_crosswalk_marked" [.var "c"] []))', self.CROSSING)
+        self.assertEqual(len(got), 1)
+        self.assertTrue(got[0].startswith("in the applicability, the quantified variable `c`"), got)
+
+    def test_an_applicability_anchored_within_itself(self):
+        app = '(.existsRegion (.lit "crosswalk") "c" (.and (.atom "rel_occupies" [(.var "subject"), .var "c"] []) (.atom "st_crosswalk_marked" [.var "c"] [])))'
+        self.assertEqual(self.bad(app, self.CROSSING), [])
+
+    def test_a_class_quantifier_tied_only_through_the_applicability(self):
+        cls = f'(.and (.atom "ru_pedestrian" [(.var "subject")] []) (.existsRegion (.lit "lane") "l" {self.MARKED}))'
+        got = gate.rule_unanchored(["subject"], occ_rows(self.IN_L, cls=cls))
+        self.assertEqual(len(got), 1)
+        self.assertTrue(got[0].startswith("in the class of binder `subject`, the quantified variable `l`"), got)
+
+
 if __name__ == "__main__":
     unittest.main()
