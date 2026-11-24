@@ -1,6 +1,6 @@
-# Corpus split — demo-overlap-v5
+# Corpus split — demo-overlap-v6
 
-`../example/law-split.json` is the roster: 224 training lines and 28 held-out lines, every corpus
+`../example/law-split.json` is the roster: 265 training lines and 31 held-out lines, every corpus
 line named once. `python -m nrs_tools.split` (from `pipeline/ontology_provenance/`) writes
 `../example/{train,test}/laws.jsonl` from it and `../full_list/laws.jsonl` (records unchanged,
 corpus order), writes beside each the posted definitions the pipeline's definition resolver reaches
@@ -17,6 +17,17 @@ Version 5 (2026-11-18) is version 4 with five lines that return to the corpus as
 their overlaps with LVMC 11.30.060(A), (B), 11.30.140(B) and 11.46.030 as partial, so both texts
 stay. They go to training because the training lines NRS 484B.283(1) and 484B.287(1)(c)–(e) cite
 them, and training cites no held-out line; no line changed side and the held-out files are unchanged.
+
+Version 6 (2026-11-23) is version 5 with the 44 lines that return to the corpus when both texts of
+every overlapping municipal and statutory pair are kept. 41 go to training. Three go to the held-out
+side because the line they overlap is held out, so that training does not carry a held-out line's
+obligation in another code's words: LVMC 11.06.030 (beside NRS 484B.100), LVMC 11.12.050 (beside NRS
+484B.403(1); it also overlaps the training line 484B.403(3)) and NRS 484B.223(1)(a) (beside LVMC
+11.18.030(B)). No training line cites a held-out line, no line changed side, the demo lines are
+unchanged, and the held-out vocabulary is the same (test-only atoms `dev.school_bus_signal`,
+`sig.reverse_lamp`; values `dev.regulatory_sign=lane_use_arrow`, `=turn_course_marker`). The
+held-out definitions gain `DEF-NRS-484B-010`, which a new held-out line uses; the training
+definitions gain the provision `DEF-LVMC-11-60-050`.
 
 ## Why this roster
 

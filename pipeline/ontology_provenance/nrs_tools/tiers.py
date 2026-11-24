@@ -31,6 +31,7 @@ EXCLUDED = {
  'NRS-484D-515-1': "tire chains where posted: equipment fitted, not conduct",
  'NRS-484D-185-1': "flashing amber warning light: equipment legality, and its only condition is a judgement ('unusual traffic hazard')",
  'NRS-484B-783-1': "bicycle lamps and reflectors at night: equipment fitted",
+ 'LVMC-11-40-190': "bicycle, electric bicycle and electric scooter lamps and reflectors at night: equipment fitted",
  'LVMC-11-38-120-A': "the headlamp and tail lamp a motorcycle or motor scooter carries, with their colour and visibility: equipment fitted, not conduct; the duty to have them burning is LVMC-11-38-120-B, which cites this text as a provision",
  'NRS-484D-165-1': "the front and rear lamps every vehicle is equipped with, their colour, visibility and location: equipment fitted, not conduct; the duty to display them lighted on a vehicle parked or stopped at night is NRS-484D-165-3, which cites this text as a provision",
  # where a parked cycle or scooter stands: no road user's movement is judged (decided 2026-11-17)
@@ -50,6 +51,11 @@ EXCLUDED = {
  'LVMC-11-40-185-B': "stunts, wheelies and riding on handlebars: the rider's own posture",
  'NRS-484B-770-2': "carrying more persons than a cycle is designed for: how many ride the machine and where they sit, not conduct a driving plan performs or reacts to",
  'NRS-486-181-1': "carrying a passenger on a motorcycle not designed for one: as above",
+ 'LVMC-11-38-010': "riding on the permanent seat of a motorcycle, and a passenger only on a firmly attached seat: the rider's own posture",
+ 'LVMC-11-38-020': "carrying a passenger on a two- or three-wheeled motor vehicle without a double seat or sidecar: how many ride the machine and where they sit",
+ 'LVMC-11-40-090': "riding astride the seat of a bicycle, electric bicycle or electric scooter, and no more persons than it is designed for: the rider's own posture",
+ 'LVMC-11-40-160': "carrying a package that prevents a hand on the handlebars: the rider's own posture",
+ 'NRS-484B-773': "attaching oneself or the machine to a vehicle: the rider's own posture",
  # outside the operational design domain, ordinary urban Las Vegas driving: the law is triggered by
  # a rare actor or event, or needs a road the valley does not have; evidence in
  # LONGTAIL_ENCOUNTER_RATES_2026-10-12.md (decided 2026-10-13)
@@ -87,6 +93,8 @@ EXCLUDED = {
 SCOPE_EDITS = {
  'LVMC-11-22-100': ("horse or ", "a ridden horse is outside the ODD; the duty to drive no vehicle over newly laid pavement stays"),
  'NRS-484B-117-1': ("Except as otherwise provided in subsection 2, ", "the exception of subsection 2 (three-wheeled electric vehicles operated as an emergency vehicle, by a law-enforcement officer or by a security guard) is a rare actor outside the ODD; subsection 2 is no longer appended and the duty of subsection 1 not to drive on a sidewalk stays"),
+ 'LVMC-11-12-080-A': (" The provisions of this Section shall not apply to funeral processions.", "a funeral procession is outside the ODD; the following duty stays"),
+ 'LVMC-11-12-080-B': (" The provisions of this Section shall not apply to funeral processions.", "a funeral procession is outside the ODD; the duty to leave space for an overtaking vehicle stays"),
  'LVMC-11-22-120-B': (", horse-drawn vehicles", "a horse-drawn vehicle is outside the ODD; the duty to obey the posted restriction on motor-driven cycles, bicycles and other nonmotorized traffic stays"),
  'NRS-484B-290': (" A person who violates this section is guilty of a civil infraction punishable pursuant to NRS 484A.703 to 484A.705, inclusive.", "a separate operator decision for this line, not a general rule of removing penalty sentences: NRS 484B.283(1) and 484B.287(1) cite NRS 484B.290, so its driving duty must stay in the corpus, and the sentence's citation of the penalties of NRS 484A.703 to 484A.705 (no corpus line) would be an unresolved penalty reference that sends the line to unresolvable.jsonl; the section is one undivided paragraph, so this sentence alone is removed and the duty stays whole. Lines with such a penalty reference otherwise stay unresolvable (NRS-484B-327-2, NRS-484B-550-1) (decided 2026-11-18)"),
 }
@@ -101,6 +109,8 @@ UNOBSERVABLE = {
  'NRS-484B-280-1b': "the whole duty is an audible warning with the horn; no planned source carries sound",
  'NRS-484D-400-2': "both limbs are the horn -- sounding it when necessary and not otherwise; no planned source carries sound",
  'NRS-484D-285-1': "the conduct judged is use of a compression brake, whose statutory test is that it is audible",
+ 'LVMC-11-22-055': "the conduct judged is use of an engine compression brake, a noise; its exception is a muffler meeting noise emission standards",
+ 'LVMC-11-28-050': "both duties are the horn -- sounding it when necessary and not otherwise, and carrying one audible at two hundred feet; no planned source carries sound",
 }
 
 # unresolved marks that block the trigger or the obligation itself (not a peripheral exception or a penalty)

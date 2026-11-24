@@ -412,6 +412,8 @@ resolution is unresolvable, the resolvable text it superseded returns to the cor
 `reinstated_for` field. Five lines returned: NRS 484B.503 (for LVMC 11.44.020), 484B.507(1) (for
 11.44.060), 484B.477(1)(a) (for 11.52.180(A)), LVMC 11.22.100 (for NRS 484B.327(2), removed for its
 penalty reference), LVMC 11.38.120(B) (for NRS 486.251(1), removed for its equipment reference).
+Retired 2026-11-23: no overlapping line is dropped any more; both texts of every pair are corpus
+lines, and a line that is unresolvable leaves alone while its partner stays.
 
 ## 17. Time-conditioned rules (2026-09-20)
 

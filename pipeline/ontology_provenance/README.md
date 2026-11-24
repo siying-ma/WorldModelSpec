@@ -16,11 +16,12 @@ Current (2026-09-18, Nevada Revised Statutes target):
   `nrs_tools/lvmc_tree.py` — the same for Las Vegas Municipal Code sections from Municode.
 - `nrs_tools/make_laws.py` — the selection list and generator that produced
   `traffic-spec-agent/laws/full_list/laws.jsonl` (285 obligations as of 2026-09-20, verbatim: NRS 484A/484B/484D,
-  NRS 486, LVMC Title 11, after `overlaps.py` drops the broader text of each overlapping pair). The `SPEC` list in this script is the record of which subsections were
+  NRS 486, LVMC Title 11; 296 as of 2026-11-23, both texts of every overlapping pair kept). The `SPEC` list in this script is the record of which subsections were
   included, which paragraphs were appended to which, which subject/theme each line was given, and
-  which lines were flagged as overlapping before resolution.
-- `nrs_tools/overlaps.py` — every overlap decision (kept id, dropped id, reason) and the
-  criterion; `laws/audit_and_scripts/OVERLAPS.md` is generated from it.
+  which lines were flagged as overlapping.
+- `nrs_tools/overlaps.py` — every overlapping pair of a municipal and a statutory line (the
+  partners, how the texts differ) and the rule for a pair with a side out of the corpus;
+  `laws/audit_and_scripts/OVERLAPS.md` and each line's `overlaps` sidecar field are generated from it.
 - `nrs_tools/references.py` — reference resolution: the id annotations inserted into line text
   (`REFS`), the extra appended subsections (`APP_MORE`, `XAPP`), the definitions rendered to the
   planner (`DEFS` → `laws/full_list/definitions.jsonl`) and the `unresolved` marks.
