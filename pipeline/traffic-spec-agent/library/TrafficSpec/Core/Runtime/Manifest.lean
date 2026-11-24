@@ -104,17 +104,18 @@ def formulaAtomIds (fs : List Formula) : List String :=
     rules it composes and, where it reads a rule-set operator, every rule of `rules`, which the
     operator may read. -/
 def Rule.atomIds (rules : List Rule) (r : Rule) : List String :=
-  let rec go (fuel : Nat) (seen : List String) (r : Rule) : List String :=
+  let rec visit (fuel : Nat) (st : List String × List String) (r : Rule) : List String × List String :=
+    let st := (st.1, st.2 ++ formulaAtomIds r.formulas)
     match fuel with
-    | 0 => formulaAtomIds r.formulas
+    | 0 => st
     | fuel + 1 =>
       let sets := r.formulas.any fun φ => !(Formula.ruleSets φ).isEmpty
-      formulaAtomIds r.formulas ++ ((r.composes ++ (if sets then rules.map (·.id) else [])).flatMap fun id =>
-        if seen.contains id then [] else
+      (r.composes ++ (if sets then rules.map (·.id) else [])).foldl (fun st id =>
+        if st.1.contains id then st else
         match rules.find? (·.id == id) with
-        | some r' => go fuel (id :: seen) r'
-        | none => [])
-  (go rules.length [r.id] r).eraseDups
+        | some r' => visit fuel (id :: st.1, st.2) r'
+        | none => st) st
+  (visit rules.length ([r.id], []) r).2.eraseDups
 
 inductive Support
   | supported

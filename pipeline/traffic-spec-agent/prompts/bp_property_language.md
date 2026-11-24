@@ -43,10 +43,10 @@ user's frame, or components in the frames of two road users, are refused ("compo
 
 Constants. A literal is either 0, as a whole side of a comparison (the base of a comparison: a speed above 0), or a
 figure the law's quoted words state: the figure's number and its unit word, converted exactly to the literal's unit
-(15 miles per hour is `{"num": 41910, "den": 6250}` in `metre_per_second`). This holds inside arithmetic too: a
-literal inside a term is a stated figure and never 0 (2 seconds times a speed, compared with 100 feet); arithmetic
+(7 miles per hour is `{"num": 9779, "den": 3125}` in `metre_per_second`). This holds inside arithmetic too: a
+literal inside a term is a stated figure and never 0 (2 seconds times a speed, compared with 70 feet); arithmetic
 over literals alone is refused, as a whole side or inside one (a figure is written as the law states it: not
-`15 mph + 25 mph`, `neg 15 mph` or `25 mph - 15 mph`), and some side of a comparison reads a measure.
+`7 mph + 13 mph`, `neg 7 mph` or `13 mph - 7 mph`), and some side of a comparison reads a measure.
 
 Example: the subject `v` moves against the designated direction of the region `r` it occupies (the dot product of
 its velocity and the direction below 0) and parallel to it (the z of their cross product 0):
