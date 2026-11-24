@@ -2903,6 +2903,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         if added:
             coder_narrowings[n.id] = added
         to_user.extend(x for x in gate.real_set_notes(n.id, v.extras.get(gate.REAL_SET, [])) if x not in to_user)
+        to_user.extend(x for x in code_phase.coder_doubts(run, n, ndir) if x not in to_user)
         accepted_now.append(n); prog["nodes"][n.id] = "OK"; persist()
     _rolling(remaining_nodes, opts.workers, node_ready, start_node, apply_node,
              lambda: sessions_down or bool(budget_paused) or bool(scope_dirty) or bool(defect_hits),
