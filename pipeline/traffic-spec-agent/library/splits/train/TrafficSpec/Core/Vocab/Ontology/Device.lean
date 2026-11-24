@@ -134,6 +134,24 @@ def toString : SignalIndication → String
 instance : ToString SignalIndication := ⟨toString⟩
 end SignalIndication
 
+/-- `dev.traffic_signal` **mounting** — generated from ATOMS.md; do not edit. -/
+inductive SignalMounting
+  | roadside
+  | overhead
+  deriving DecidableEq, Repr, Inhabited
+
+namespace SignalMounting
+def ofString (s : String) : Option SignalMounting :=
+  match s with
+  | "roadside" => some .roadside
+  | "overhead" => some .overhead
+  | _ => Option.none
+def toString : SignalMounting → String
+  | .roadside => "roadside"
+  | .overhead => "overhead"
+instance : ToString SignalMounting := ⟨toString⟩
+end SignalMounting
+
 /-- `dev.pedestrian_signal` **state** — generated from ATOMS.md; do not edit. -/
 inductive PedSignalState
   | walk

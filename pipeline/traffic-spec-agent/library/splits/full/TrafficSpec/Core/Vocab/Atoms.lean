@@ -367,6 +367,7 @@ def st_intersection (s : Scene) (r : RegionId) : Option Bool := isKind s r .inte
 def st_crosswalk (s : Scene) (r : RegionId) : Option Bool := isKind s r .crosswalk
 def st_crosswalk_marked (s : Scene) (r : RegionId) : Option Bool := (s.structure? r).bind (·.marked)
 def st_stop_line (s : Scene) (r : RegionId) : Option Bool := isKind s r .stopLine
+def st_stop_line_marked_by (s : Scene) (r : RegionId) : Option StopLineMarking := (s.structure? r).bind (·.markedBy)
 def st_driveway_or_alley_entrance (s : Scene) (r : RegionId) : Option Bool := isKind s r .drivewayOrAlleyEntrance
 def st_driveway_or_alley_entrance_kind (s : Scene) (r : RegionId) : Option EntranceKind := (s.structure? r).bind (·.entranceKind)
 def st_driveway_or_alley_entrance_private (s : Scene) (r : RegionId) : Option Bool := (s.structure? r).bind (·.privateWay)
@@ -383,6 +384,7 @@ def st_sight_distance (s : Scene) (r : RegionId) : Option Q := (s.structure? r).
 def st_sight_along_way (s : Scene) (x : TrackId) (w : RegionId) : Option Q :=
   (s.user x).bind fun u => u.sightAlongWay.bind fun ws => (ws.find? (·.1 == w)).map (·.2)
 def st_railway_crossing (s : Scene) (r : RegionId) : Option Bool := isKind s r .railwayCrossing
+def st_railway_crossing_kind (s : Scene) (r : RegionId) : Option RailwayCrossingKind := (s.structure? r).bind (·.crossingKind)
 def st_railway_track (s : Scene) (r : RegionId) : Option Bool := isKind s r .railwayTrack
 def st_railway_track_kind (s : Scene) (r : RegionId) : Option RailwayKind := (s.structure? r).bind (·.railwayKind)
 def st_controlled_access (s : Scene) (r : RegionId) : Option Bool := isKind s r .controlledAccess
@@ -474,6 +476,7 @@ def dev_traffic_signal_indications (s : Scene) (d : DeviceId) : Option (List Sig
 def dev_traffic_signal_shows (s : Scene) (d : DeviceId) (i : SignalIndication) : Option Bool :=
   (dev_traffic_signal_indications s d).map (·.contains i)
 def dev_traffic_signal_uncovered (s : Scene) (d : DeviceId) : Option Bool := (s.device d).bind (·.uncovered)
+def dev_traffic_signal_mounting (s : Scene) (d : DeviceId) : Option SignalMounting := (s.device d).bind (·.mounting)
 def dev_pedestrian_signal (s : Scene) (d : DeviceId) : Option Bool := devKind s d .pedestrianSignal
 def dev_pedestrian_signal_state (s : Scene) (d : DeviceId) : Option PedSignalState := (s.device d).bind (·.pedState)
 def dev_pedestrian_signal_countdown (s : Scene) (d : DeviceId) : Option Bool := (s.device d).bind (·.countdown)
