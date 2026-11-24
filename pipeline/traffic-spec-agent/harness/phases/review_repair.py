@@ -363,9 +363,12 @@ def rendered_rules(run, row: dict) -> str:
 
 
 def render_findings(row: dict, labels: dict | None = None, rules: str | None = None) -> dict:
-    """What a repair is shown of a review: its findings, its holes and the run's coverage policy, the
-    rules as the review rendered them (to resolve the indexed locations), and with `labels` the label
-    check's results the law already has; never a trace, another law's rule or a diagnosis."""
+    """What a repair is shown of a review: its findings, each whole as the review row keeps it (with its
+    behaviour difference: the situation, the verdicts of the words and of the rules, the rule locations
+    that decide the rules' verdict, the parameters with their shown values, and the approved readings),
+    its holes and the run's coverage policy, the rules as the review rendered them (to resolve the
+    indexed locations), and with `labels` the label check's results the law already has; never a trace,
+    another law's rule, a note, a dispute or a diagnosis."""
     return {"findings": findings_of(row), "holes": list(row.get("holes") or []), "policy": row.get("policy"),
             **({"rules": rules} if rules else {}), **({"label_context": labels} if labels else {})}
 
@@ -388,9 +391,9 @@ def label_context(run, law: str) -> dict | None:
 
 
 def findings_block(evidence: dict, run_dir: Path) -> str:
-    """The review part of a repair's evidence (`render_findings`): the coverage policy, the findings,
-    the recorded holes, the rules as the review rendered them, and, when given, the law's label results
-    as context."""
+    """The review part of a repair's evidence (`render_findings`): the coverage policy, the findings
+    (each whole, its behaviour difference included), the recorded holes, the rules as the review
+    rendered them, and, when given, the law's label results as context."""
     out = ["## Review findings", "", f"Coverage policy: {evidence.get('policy')}.", "", "Findings:", "```json",
            json.dumps(evidence.get("findings", []), ensure_ascii=False, indent=1), "```", "",
            "Recorded coverage holes (they must not increase):", "```json",

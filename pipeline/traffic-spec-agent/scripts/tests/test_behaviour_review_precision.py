@@ -120,6 +120,24 @@ class Lists(Base):
             self.assertNotIn(word, text, word)
         self.assertIn("f1, f3, f2", review_repair.review_verdict(row, 1, 2, True))
 
+    def test_a_repair_is_shown_each_findings_behaviour_difference(self):
+        """The repair's evidence shows each finding whole, its behaviour difference included: the
+        situation, both verdicts, the rule locations that decide the rules' verdict, the parameters with
+        their values and the approved readings."""
+        run, ledger, fake, persist = self.world()
+        diff = bd(situation="SITUATION-WORDS", parameters=[{"name": "PARAM-NAME", "value": "0.1 m/s"}], readings=["READING-ID"],
+                  rule_basis=[{"rule": "RULE-ID", "path": "case[0].obl"}])
+        script(fake, L[1], answer({**finding("f1"), "behaviour_difference": diff}))
+        review(run, ledger, L[1], persist)
+        row = br.own_status(run, ledger, L[1])["row"]
+        self.assertEqual(review_repair.render_findings(row)["findings"][0]["behaviour_difference"], diff)
+        text = review_repair.evidence_of(run, row)
+        shown = json.loads(text.split("Findings:\n```json\n", 1)[1].split("\n```", 1)[0])
+        self.assertEqual(shown[0]["behaviour_difference"], diff)
+        for word in ("SITUATION-WORDS", '"words_verdict": "complies"', '"rule_verdict": "breaks"', "RULE-ID", "case[0].obl",
+                     "PARAM-NAME", "0.1 m/s", "READING-ID"):
+            self.assertIn(word, text, word)
+
     def test_the_cluster_order_keeps_every_finding_once(self):
         fs = [{"key": k} for k in ("a", "b", "c", "d")] + [{"no": "key"}, {"key": ["odd"]}]
         for clusters in ([], [["d", "a"]], [["d", "b"], ["c", "a"]], [["x", "c"], ["b", "b"], "junk", ["a", "d"], ["d", "c"]]):
