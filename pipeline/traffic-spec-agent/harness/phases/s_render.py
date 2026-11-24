@@ -10,21 +10,35 @@ monitor evaluates against). Each rule is the gate's export of its value, `Rule.t
 (Concept.expandRule allConcepts r)`, printed by a Lean program run on the view's library (`export`); no
 Lean source, doc comment or definition name reaches S. A rule is shown under its id, roots first (the
 plan's nodes that are not permissions), each under a line naming it a root, a composed node (and which
-rule composes it), a member of a rule set (and which rule reads that set), or a plan node no rule here
-composes. Of its value S sees the fields `S_FIELDS` only: the binder classes, the applicability and the
-obligation as formula trees, every case (`case[i]`, named by its position; every `rule_case` reference
-to a shown rule's case rewritten to that position), and the header fields. Every formula node carries a
-path (`node id` + path is a location); the index of the context lists every rendered location, and a
-location is valid only through it. Narrowings are the node record's followed by those the rule value
-adds, one per gate narrowing key (`gate.narrowing_key`); each is shown by its kind, its category or
-abstraction id and the words of its span, taken from the node's own segmentation and shown only when
-they occur in the text of one of the node's own laws. No narrowing why, no residue, no segmentation
-role, no operationalization convention. A rule that reads a rule set lists each set with Core's
-selection rule and its members. The grounding lists the atom-table rows of every atom, measure,
-primitive and quantified kind the rules use, and the posted definitions whose terms occur in the law
-or whose ids an aggregate names. The readings: each parameter the rules name (name, value, unit,
-status; no convention, no source), each declaration they read (id, meaning, status), each aggregate
-(id, included, unresolved) and each approved abstraction they declare with its catalogue row.
+rule composes it), or a member of a rule set (and which rule reads that set). A node the law's verdict
+does not read (`rated_nodes`: a permission of the plan that no rule reached from a root composes, and what
+only it composes) is shown by its heading and the line "not composed: not rated" only: none of its parts
+is shown or indexed. Of a rated rule's value S sees the fields `S_FIELDS` only: the binder classes, the
+applicability and the obligation as formula trees, every case (`case[i]`, named by its position; every
+`rule_case` reference to a shown rule's case rewritten to that position), and the header fields. Every
+formula node carries a path (`node id` + path is a location); the index of the context lists every
+rendered location, and a location is valid only through it. A line whose node is the expanded body of a
+concept call ends with that concept's id (`concept_marks`, from the rule as exported before expansion and
+each concept's body); the paths do not change. The rules block opens with a fixed note on how Core
+judges each time operator on a finite trace (`TIME_NOTE`).
+
+Narrowings are the node record's followed by those the rule value adds, one per gate narrowing key
+(`gate.narrowing_key`); each is shown by its kind, its category or abstraction id and the words of its
+span, taken from the node's own segmentation and shown only when they occur in the text of one of the
+node's own laws, and marked by its approval: the entry it invokes with its operator status (an
+abstraction's catalogue row), or declared by the rule. Each judgement standard the node's record
+operationalizes (`operationalizations`) is shown by the words of its span (the same rule as a
+narrowing's), the ids that carry it and the names of the parameters it reads, as declared by the rule. No
+narrowing why, no residue, no segmentation role, no operationalization convention or standard text. A
+rule that reads a rule set lists each set with Core's selection rule and its members. The grounding lists
+the atom-table rows of every atom, measure, primitive and quantified kind the rated rules use, and the
+posted definitions whose terms occur in the law or whose ids an aggregate names. The readings, after a
+fixed note on what a status and an approval are (`READINGS_NOTE`): each parameter the rated rules name
+(name, value, unit, status; no convention, no source), each declaration they read (id, meaning, status),
+each aggregate (id, included, unresolved) and each approved abstraction they declare with its catalogue
+row; a status is proposed or approved by the operator. After the law come the other laws a rated rule of
+the closure is written for (its laws and its record's law references, those in the run's corpus), each
+under its source id.
 
 The conventions are ontology sections 8 and 9 in full, every entry under a heading naming its id
 (`§<section>.<k>`, the k-th bold-titled paragraph, `§<section>.0` the paragraphs before the first), and
@@ -33,20 +47,26 @@ each catalogue row by the id in its first cell. The entries S may cite as permit
 sha256 (`APPROVED_TITLES_BY_ONTOLOGY`), and every catalogue row; an ontology without a list refuses.
 The atoms are ontology sections 1-7, 10 and 11 with the names Core's decoder accepts.
 
-The context (`Rendered.context`): `sources` (every id S may cite: the law, each definition shown, each
-atom row, each convention entry and catalogue row; a later id replaces an earlier one), `kinds` (each
-source's kind: law, definition, atom or convention), `index` ([{rule, path}] of every rendered
-location), `approved` ({id: text}), `law_id`, `version` (`<law>@<run id>`) and `closure` (roots, the
-rendered nodes, the plan closure's permissions, the rule sets read with their members).
+The context (`Rendered.context`): `sources` (every id S may cite: the law, each other law shown, each
+definition shown, each atom row, each convention entry and catalogue row; a later id replaces an earlier
+one), `kinds` (each source's kind: law, definition, atom or convention), `index` ([{rule, path}] of every
+rendered location), `aliases` ([{rule, alias, path}]: each quantifier or time-wrapper node at path P is
+also named `P.<construct>`, as `P.exists_region(lane l)` or `P.holds_for`, unless that name is a
+canonical path of the rule or names two nodes), `params` ([{name, shown}] of every parameter line with a
+value, `shown` its value and unit as the line shows them), `approved` ({id: text}), `law_id`, `version`
+(`<law>@<run id>`) and `closure` (roots, the rendered nodes, the plan closure's permissions, the rule sets
+read with their members).
 
 Refusals (`RenderRefused(code)`), each made before any call: `permission_exempt` for a law whose plan
 is all permissions (`loop.permission_only`: never rendered; whether it holds the exemption is the
 review's `behaviour_review.exempt_row`, no S call); `render_defect` for anything the render cannot
-show as the whitelist says (a narrowing whose words are not its node's law's, a case reference out of the shown rules, an abstraction without a
-catalogue row, a construct written as raw JSON, a node without a record or an export, a rule set whose
-members Core did not report, an exported rule no shown rule composes or selects); `input_too_large` for a prompt over `INPUT_BYTES`; `no_approved_list` for
-an ontology without approved titles; `export_failed` when the Lean program did not run. The template's
-placeholders are filled in one pass, each exactly once, so a block's text is never substituted again.
+show as the whitelist says (a narrowing or a standard whose words are not its node's law's, a case
+reference out of the shown rules, an abstraction without a catalogue row, a construct written as raw
+JSON, a node without a record or an export, a rule set whose members Core did not report, an exported
+rule no shown rule composes or selects); `input_too_large` for a prompt over `INPUT_BYTES`;
+`no_approved_list` for an ontology without approved titles; `export_failed` when the Lean program did not
+run. The template's placeholders are filled in one pass, each exactly once, so a block's text is never
+substituted again.
 """
 from __future__ import annotations
 
@@ -311,26 +331,114 @@ def inline(f):
     return f"{label} (" + "; ".join(inline(c) for _, c in kids) + ")"
 
 
-def _walk(f, path, depth, lines, idx):
+def _flat_marked(op, node, marks, carry):
+    """[(operand, concept ids)] of a flattened chain of one connective: an operand inherits the concepts whose
+    body is an inner link of the chain it was flattened out of (that link has no line of its own)."""
+    out = []
+    for c in node[op]:
+        if isinstance(c, dict) and set(c) == {op}:
+            out.extend(_flat_marked(op, c, marks, carry + marks.get(id(c), [])))
+        else:
+            out.append((c, carry))
+    return out
+
+
+def concept_mark(ids) -> str:
+    """The text a line ends with when its node is the expanded body of concepts (outermost first)."""
+    return ("  [body of concept " + "; body of concept ".join(ids) + "]") if ids else ""
+
+
+def _walk(f, path, depth, lines, idx, marks, carry=()):
     idx[path] = f
+    mark = concept_mark(list(carry) + marks.get(id(f), []))
     t = leaf(f)
     if t is not None:
-        lines.append(f"{'  ' * depth}{path}  {t}")
+        lines.append(f"{'  ' * depth}{path}  {t}{mark}")
         return
     kids, label = children(f)
     if label is None:
-        lines.append(f"{'  ' * depth}{path}  {json.dumps(f, sort_keys=True, ensure_ascii=False)}")
+        lines.append(f"{'  ' * depth}{path}  {json.dumps(f, sort_keys=True, ensure_ascii=False)}{mark}")
         return
-    lines.append(f"{'  ' * depth}{path}  {label}")
-    for step, c in kids:
-        _walk(c, f"{path}.{step}", depth + 1, lines, idx)
+    lines.append(f"{'  ' * depth}{path}  {label}{mark}")
+    op = next(iter(f)) if set(f) in ({"and"}, {"or"}) else None
+    inherited = [c for _c, c in _flat_marked(op, f, marks, [])] if op else [()] * len(kids)
+    for (step, c), inh in zip(kids, inherited):
+        _walk(c, f"{path}.{step}", depth + 1, lines, idx, marks, inh)
 
 
-def render_formula(f, root):
-    """(text, {path: node}) of one formula tree under the root name."""
+def render_formula(f, root, marks=None):
+    """(text, {path: node}) of one formula tree under the root name; a node `marks` names (by `id`, see
+    `concept_marks`) has the concepts whose expanded body it is written at the end of its line."""
     lines, idx = [], {}
-    _walk(f, root, 0, lines, idx)
+    _walk(f, root, 0, lines, idx, marks or {})
     return "\n".join(lines), idx
+
+
+def concept_marks(plain, expanded, bodies: dict, names: dict) -> dict[int, list[str]]:
+    """{id(node): [concept ids]} of the nodes of `expanded` (a formula with its concept calls expanded, as
+    the export prints it) that are the expanded body of a concept call, outermost concept first. `plain` is
+    the same formula before expansion, `bodies` each concept's body before expansion ({concept id: formula})
+    and `names` the concept id of each Lean name. The two trees are walked together: where `plain` calls a
+    concept that `expanded` replaced, that node of `expanded` is the call's body, and the walk goes on in
+    the concept's own body for the calls it makes; a call left unexpanded, a body that is a constant (TRUE,
+    FALSE: no node of its own), or a part whose shapes differ, marks nothing."""
+    marks: dict[int, list[str]] = {}
+
+    def align(u, e):
+        if isinstance(u, dict) and isinstance(u.get("derived"), str) and not u["derived"].startswith(PRIMITIVE_PREFIX):
+            cid = names.get(u["derived"])
+            if cid is None or not isinstance(e, dict) or e.get("derived") == u["derived"]:
+                return
+            marks.setdefault(id(e), []).append(cid)
+            if cid in bodies:
+                align(bodies[cid], e)
+            return
+        if isinstance(u, dict) and isinstance(e, dict) and set(u) == set(e):
+            for k in u:
+                align(u[k], e[k])
+        elif isinstance(u, list) and isinstance(e, list) and len(u) == len(e):
+            for a, b in zip(u, e):
+                align(a, b)
+    align(plain, expanded)
+    return marks
+
+
+#: The time operators whose node an alias may name by its construct: the ones whose child steps carry a
+#: suffix (`.body`, `[0]`, `.when`, ...), so `<path>.<construct>` is no canonical path. `always`,
+#: `eventually`, `rises` and `not` step to their child by the bare construct name and get no alias.
+TIME_WRAPPERS = ("until", "since", "holds_for", "within", "at_last", "until_within", "duration_within")
+
+
+def alias_step(f) -> str | None:
+    """The construct an alias appends to a quantifier or time-wrapper node's path (`exists_region(lane l)`,
+    `exists_user(v)`, `holds_for`, ...), or None for any other node."""
+    if not isinstance(f, dict):
+        return None
+    for q in QUANT_KIND:
+        if q in f and "body" in f:
+            k = f[q].get("lit") if isinstance(f[q], dict) else f[q]
+            return f"{q}({k} {f['var']})"
+    for q in QUANT_USER:
+        if q in f and "body" in f:
+            return f"{q}({f[q]})"
+    if set(f) in ({"until"}, {"since"}):
+        return next(iter(f))
+    for op in TIME_WRAPPERS[2:]:
+        if op in f:
+            return op
+    return None
+
+
+def aliases(rid: str, idx: dict) -> list[dict]:
+    """[{rule, alias, path}] of a rule's rendered nodes (`idx`, {path: node}): each quantifier or time-wrapper
+    node at path P is also named `P.<construct>`; an alias equal to a canonical path of the rule, or shared
+    by two nodes, is dropped."""
+    got: dict[str, list[str]] = {}
+    for p, f in idx.items():
+        step = alias_step(f)
+        if step:
+            got.setdefault(f"{p}.{step}", []).append(p)
+    return [{"rule": rid, "alias": a, "path": ps[0]} for a, ps in got.items() if len(ps) == 1 and a not in idx]
 
 
 #: The fields of a rule value S is shown; `render_node` renders these and no other.
@@ -371,12 +479,18 @@ def _listed(xs):
     return ", ".join(map(str, xs)) or "none"
 
 
-def render_node(rule, names=None):
+def render_node(rule, names=None, plain=None, bodies=None, cnames=None):
     """(text, {path: node}, unresolved case references) of one rule value under S_FIELDS: its header
     fields, the binder classes, the applicability and the obligation, and its cases, each `case[i]` (its
-    kind) with the trees `case[i].when` and `case[i].shown`."""
+    kind) with the trees `case[i].when` and `case[i].shown`. With `plain` (the rule before its concepts were
+    expanded), `bodies` and `cnames` (`concept_marks`), each line whose node is a concept's expanded body
+    ends with that concept's id."""
     names = case_names([rule]) if names is None else names
     unresolved, idx, out = [], {}, []
+    plain = plain or {}
+
+    def marks(f, u):
+        return concept_marks(u, f, bodies or {}, cnames or {}) if u is not None else {}
     out.append(f"Rule {rule.get('id')}")
     for key, title in (("laws", "laws"), ("permission", "permission (it only permits; its obligation is TRUE)"),
                        ("surrogate", "surrogate"), ("purposes", "purposes"), ("sampled_duration", "sampled_duration"),
@@ -388,7 +502,10 @@ def render_node(rule, names=None):
     out.append("")
     out.append("Binders (the first is the subject, the road user whose conduct is judged):")
     for i, b in enumerate(rule.get("binders", [])):
-        t, ix = render_formula(rename_cases(b["cls"], names, unresolved), f"bind[{i}]")
+        pb = plain.get("binders") or []
+        u = pb[i] if i < len(pb) else None
+        f = rename_cases(b["cls"], names, unresolved)
+        t, ix = render_formula(f, f"bind[{i}]", marks(f, (u or {}).get("cls")))
         out.append(f"- {b['name']}:")
         out.extend("  " + l for l in t.split("\n"))
         idx.update(ix)
@@ -396,7 +513,8 @@ def render_node(rule, names=None):
                              ("obligation", "obl", "Obligation (violated where applicability holds and this does not)")):
         out.append("")
         out.append(f"{title}:")
-        t, ix = render_formula(rename_cases(rule[key], names, unresolved), root)
+        f = rename_cases(rule[key], names, unresolved)
+        t, ix = render_formula(f, root, marks(f, plain.get(key)))
         out.append(t)
         idx.update(ix)
     if "cases" in rule:
@@ -407,8 +525,9 @@ def render_node(rule, names=None):
             when, shown = rename_cases(c.get("when"), names, unresolved), rename_cases(c.get("shown"), names, unresolved)
             out.append(f"case[{i}]  {_case_kind(c.get('kind'))}")
             idx[f"case[{i}]"] = {"kind": c.get("kind"), "when": when, "shown": shown}
+            pc = (plain.get("cases") or [])[i] if i < len(plain.get("cases") or []) else {}
             for part, f in (("when", when), ("shown", shown)):
-                t, ix = render_formula(f, f"case[{i}].{part}")
+                t, ix = render_formula(f, f"case[{i}].{part}", marks(f, pc.get(part)))
                 out.extend("  " + l for l in t.split("\n"))
                 idx.update(ix)
         if not rule["cases"]:
@@ -643,11 +762,61 @@ CONVENTIONS_NAMING = ("Sections 8 and 9 of the ontology in full. Each entry is h
                       "catalogue of approved abstractions is named by the id in its first cell; name an entry or a row by that id.")
 RULES_HEAD = ("### The formalized rules (Lean's evaluated rule values, concepts expanded)\n\n"
               "Cite a part of a rule by the rule's id and the path at the start of its line; the paths shown are the whole index.")
+#: The note at the head of the readings block: what a status says, and what an approval is.
+READINGS_NOTE = ("A parameter's value is reviewed by the operator apart from this review: proposed means not yet\n"
+                 'reviewed, never that the reading is wrong. A claim or reading the rules declare is not an\n'
+                 "operator's approval; only an entry shown as approved by the operator is.")
+#: The note right after the rules block's head: how Core judges each time operator on a finite trace.
+TIME_NOTE = ('Time in the rules. A formula is judged at each observation of the trace, and nothing is inferred\n'
+             "beyond what the trace observed. A window's length is a time, or a distance along the path of the\n"
+             'named subject. Where a value the operator needs is unknown, the operator is unknown wherever that\n'
+             'value could have decided it.\n'
+             '- ALWAYS: the body here and at every later observation. False where the body is false at some\n'
+             '  observation from here on; otherwise unknown, because the trace ends. It is never true.\n'
+             '- EVENTUALLY: the body here or at some later observation. True where the body is true at some\n'
+             '  observation from here on; otherwise unknown. It is never false.\n'
+             '- [0] UNTIL [1]: at each observation, [1] OR ([0] AND the UNTIL value at the next\n'
+             '  observation), using three-valued AND and OR. The value beyond the last observation is unknown.\n'
+             '- [0] SINCE [1]: at each observation, [1] OR ([0] AND the SINCE value at the previous\n'
+             '  observation), using three-valued AND and OR. The value before the first observation is unknown.\n'
+             '- HOLDS_FOR: the body at every observation in the window of the given length behind. Unknown where\n'
+             '  a position in the window is missing. Where the trace does not reach back the whole length: false\n'
+             '  where the body was observed false in the window, unknown otherwise. Where it does: unknown where\n'
+             '  the observations in the window are more than half its length apart, otherwise the body at every\n'
+             '  observation.\n'
+             '- WITHIN: the body at some observation in the window of the given length ahead. Unknown where\n'
+             '  a required position is missing or an observation gap in the window exceeds half its length.\n'
+             '  Otherwise true if any body value in the window is true; false only if the window is covered\n'
+             '  and every body value in it is false; unknown otherwise.\n'
+             '- AT_LAST: the body at the last observation in the window behind at which the condition (when)\n'
+             '  held. Unknown where a position in the window is missing, where the condition is unknown at an\n'
+             '  observation later than any at which it held, or where the observations in the window are more\n'
+             '  than half its length apart. Where the condition held nowhere in the window: false where the\n'
+             '  trace reaches back the whole length, unknown otherwise.\n'
+             '- UNTIL_WITHIN: reach at an observation in the window ahead, with hold true at every observation\n'
+             '  from here up to but not including that observation. Missing required positions or inadequate\n'
+             '  sampling make the result unknown, even if a witness appears in the observations.\n'
+             '  Otherwise a witnessed reach with all preceding hold values true makes it true, even if the\n'
+             '  window is not fully covered. It is false when reach is false at every observation from here\n'
+             '  through the first false hold in the window, including that observation; it is also false when\n'
+             '  the window is covered and reach is false throughout it. If neither result is established,\n'
+             '  it is unknown.\n'
+             '- RISES: the body here and not at the previous observation; it rises at every such observation,\n'
+             '  not only the first. At the first observation of the trace: false where the body is false,\n'
+             '  unknown where it is true.\n'
+             'DURATION_WITHIN and DEFINED_WHEN state their meaning on their own lines.')
 
 
-def law_block(law: dict) -> str:
-    return (f"### The law (status: posted)\n\nSource id `{law['id']}`: the law's words, after its title line.\n\n"
-            f"**{law['id']}** — {law.get('title', '')} ({law.get('source', '')})\n\n{law['text']}")
+def law_block(law: dict, served: list[dict] = ()) -> str:
+    """The law, then each other law a rule composed into it serves (`served`), each under its source id."""
+    out = (f"### The law (status: posted)\n\nSource id `{law['id']}`: the law's words, after its title line.\n\n"
+           f"**{law['id']}** — {law.get('title', '')} ({law.get('source', '')})\n\n{law['text']}")
+    if served:
+        out += ("\n\n### The other laws the composed rules serve (status: posted)\n\nA rule composed into this law's verdict "
+                "is written for these laws as well. Each is named by its source id, its words after its title line.")
+        for l in served:
+            out += (f"\n\nSource id `{l['id']}`:\n\n**{l['id']}** — {l.get('title', '')} ({l.get('source', '')})\n\n{l['text']}")
+    return out
 
 
 def definitions_block(rows: list[dict], applicable: list[dict]) -> str:
@@ -742,19 +911,35 @@ def disclosed_rule(rule: dict, record: dict) -> tuple[dict, dict]:
     return out, {"record": len(rec), "rule_value": len(lean), "rule_value_added": added, "shown": len(kept)}
 
 
-def narrowing_lines(rule: dict, own: dict, law_id: str, rid: str) -> tuple[list[str], list[dict]]:
-    """(lines, defects) of a node's narrowings: each one's kind, its category or abstraction id, and the
-    words of its span from the node's own segmentation (`own["segmentation"]`), shown only when they occur
-    in the text of one of the node's own laws (`own["law_texts"]`), named by that law when it is not the
-    law under review. A narrowing whose words are missing or are no law's of the node is a defect."""
-    seg = {s.get("id"): s.get("text") for s in own.get("segmentation") or [] if isinstance(s, dict)}
+def span_words(own: dict, span) -> tuple[str | None, str | None]:
+    """(words, law id) of a span of a node: its text in the node's own segmentation (`own["segmentation"]`)
+    and the first of the node's own laws (`own["law_texts"]`) whose text holds it; (words, None) when no
+    law's text does, (None, None) when the segmentation has no text for the span."""
+    words = {s.get("id"): s.get("text") for s in own.get("segmentation") or [] if isinstance(s, dict)}.get(span)
+    if not isinstance(words, str) or not words.strip():
+        return None, None
+    return words, next((l for l, t in own.get("law_texts", {}).items() if flat(words) in flat(t)), None)
+
+
+#: How a narrowing or a claim the rule itself declares is marked: no operator approved it.
+DECLARED = "declared by the rule"
+
+
+def approval(entry, approved: dict) -> str:
+    """The marking of a narrowing that invokes an entry: its id and whether the operator approved it."""
+    return f"invokes the entry `{entry}` (status: " + ("approved by the operator)" if entry in approved else "no approved entry)")
+
+
+def narrowing_lines(rule: dict, own: dict, law_id: str, rid: str, approved: dict | None = None) -> tuple[list[str], list[dict]]:
+    """(lines, defects) of a node's narrowings: each one's kind, its category or abstraction id, the words
+    of its span (`span_words`), named by their law when it is not the law under review, and its approval:
+    the entry it invokes with the operator's status (an abstraction's catalogue row), else DECLARED. A
+    narrowing whose words are missing or are no law's of the node is a defect."""
     lines, defects = [], []
     for k, n in enumerate(rule.get("narrowings") or []):
-        words = seg.get(n.get("span"))
-        hit = None if not isinstance(words, str) or not words.strip() else \
-            next((l for l, t in own.get("law_texts", {}).items() if flat(words) in flat(t)), None)
+        words, hit = span_words(own, n.get("span"))
         if hit is None:
-            why = ("the span has no text in the node's segmentation" if not isinstance(words, str) or not words.strip()
+            why = ("the span has no text in the node's segmentation" if words is None
                    else "the span's text is not in the text of the node's own laws")
             defects.append({"kind": "narrowing_not_shown", "rule": rid, "narrowing": k, "span": n.get("span"), "why": why})
             continue
@@ -762,8 +947,32 @@ def narrowing_lines(rule: dict, own: dict, law_id: str, rid: str) -> tuple[list[
         extra = (f" (category {n['category']})" if n.get("category") else "") + (f" (abstraction `{n['abstraction']}`)"
                                                                                  if n.get("abstraction") else "")
         of = "" if hit == law_id else f" of {hit}"
-        lines.append(f"- {kind}{extra} on the words{of}: \"{flat(words)}\"")
+        status = approval(n["abstraction"], approved or {}) if n.get("abstraction") else DECLARED
+        lines.append(f"- {kind}{extra} on the words{of}: \"{flat(words)}\"; {status}")
     return lines or ["- none"], defects
+
+
+STANDARDS_HEAD = ("Judgement standards the rule operationalizes (each the words of the standard, the ids that carry it and the "
+                  f"parameters it reads; {DECLARED}):")
+
+
+def standard_lines(own: dict, law_id: str, rid: str) -> tuple[list[str], list[dict]]:
+    """(lines, defects) of the judgement standards a node's record operationalizes (`own["standards"]`: each
+    one's span, the ids carrying it, the parameters it reads): the words of its span (`span_words`, named by
+    their law when it is not the law under review), its ids and its parameter names. Nothing else of the
+    claim is shown. A standard whose words are missing or are no law's of the node is a defect."""
+    lines, defects = [], []
+    for k, o in enumerate(own.get("standards") or []):
+        words, hit = span_words(own, o.get("span"))
+        if hit is None:
+            why = ("the span has no text in the node's segmentation" if words is None
+                   else "the span's text is not in the text of the node's own laws")
+            defects.append({"kind": "standard_not_shown", "rule": rid, "standard": k, "span": o.get("span"), "why": why})
+            continue
+        of = "" if hit == law_id else f" of {hit}"
+        lines.append(f"- on the words{of}: \"{flat(words)}\"; carried by {_listed([f'`{c}`' for c in o['concepts']])}; "
+                     f"reads the parameters {_listed(o['params'])}")
+    return (["", STANDARDS_HEAD] + lines) if lines else [], defects
 
 
 def _scope_words(sid: str) -> str:
@@ -816,23 +1025,42 @@ def rule_set_lines(rid: str, rule: dict, sets: dict) -> tuple[list[str], list[di
     return lines, defects
 
 
+def rated_nodes(entry: dict, deps: dict[str, list[str]], members: dict[str, list[tuple[str, str]]]) -> list[str]:
+    """The shown nodes the law's verdict reads: the roots, and every shown node a rated node composes or
+    whose rule set a rated node reads, in shown order. The others (a permission of the plan no such rule
+    composes, and what only it composes) decide no verdict of the law: they are not rated."""
+    rated, todo = set(entry["roots"]), list(entry["roots"])
+    while todo:
+        j = todo.pop()
+        for i in entry["shown"]:
+            if i not in rated and (i in deps.get(j, []) or any(reader == j for _sid, reader in members.get(i, []))):
+                rated.add(i)
+                todo.append(i)
+    return [i for i in entry["shown"] if i in rated]
+
+
+#: The line under a shown node the law's verdict does not read.
+NOT_RATED = ("(not composed: not rated; no rule the law's verdict reads composes it, so it decides no verdict here, and its "
+             "parts are neither shown nor indexed")
+
+
 def role_lines(entry: dict, deps: dict[str, list[str]], members: dict[str, list[tuple[str, str]]]) -> dict[str, str]:
-    """{node id: the line under its heading}: a root (the law's verdict joins its verdict), a node another
-    shown rule composes or a member of a rule set another shown rule reads (its own verdict does not join
-    the law's), or a node of the plan no shown rule composes; and whether it is a permission."""
+    """{node id: the line under its heading}: a root (the law's verdict joins its verdict), a node a rated
+    rule composes or a member of a rule set a rated rule reads (its own verdict does not join the law's),
+    or a node no rated rule composes (NOT_RATED); and whether it is a permission."""
     out = {}
-    shown = entry["shown"]
+    shown, rated = entry["shown"], rated_nodes(entry, deps, members)
     for i in shown:
-        by = [j for j in shown if i in deps.get(j, [])]
-        sets = members.get(i, [])
+        by = [j for j in rated if i in deps.get(j, [])]
+        sets = [(sid, reader) for sid, reader in members.get(i, []) if reader in rated]
         if i in entry["roots"]:
             line = "(root: the law's verdict joins this rule's verdict"
-        elif by or sets:
+        elif i not in rated:
+            line = NOT_RATED
+        else:
             reads = (["read by rule " + ", ".join(by) + " through a composition"] if by else []) + \
                 [f"a member of rule set `{sid}` read by rule {reader}" for sid, reader in sets]
             line = ("(composed" if by else "(member") + ": not a root; " + "; ".join(reads) + "; its own verdict does not join the law's"
-        else:
-            line = "(not a root: a node of the law's plan that no rule here composes; its own verdict does not join the law's"
         out[i] = line + ("; a permission)" if i in entry["permissions"] else ")")
     return out
 
@@ -897,45 +1125,66 @@ def raw_constructs(text: str, rid: str) -> list[dict]:
     return [{"kind": "construct_rendered_as_json", "rule": rid, "lines": lines}] if lines else []
 
 
-def rules_block(law, rules, own, roles, sets, defs, onto):
-    """(block, index, defects) of the shown rules: each rule under render_node (cases named by position,
-    references rewritten across the rules), its role line, its narrowings, the rule sets it reads; then
-    the grounding for every formula of the rules. The index is [{"rule", "path"}] of every rendered path."""
+def rules_block(law, rules, own, roles, sets, defs, onto, *, rated=None, approved=None, plain=None, bodies=None, cnames=None):
+    """(block, index, aliases, defects) of the shown rules, after RULES_HEAD and TIME_NOTE. Each rated rule
+    (`rated`, all by default) under render_node (cases named by position, references rewritten across the
+    rules, each concept's expanded body marked with its id, from `plain`, `bodies` and `cnames`), its role
+    line, its narrowings with their approval (`approved`), the judgement standards its record
+    operationalizes, the rule sets it reads; a rule not rated by its heading and role line only. Then the
+    grounding for every formula of the rated rules. The index is [{"rule", "path"}] of every rendered path,
+    the aliases `aliases` of every rated rule's rendered nodes."""
     names = case_names(rules)
-    out, index, defects, formulas = [RULES_HEAD], [], [], []
+    rated = [r.get("id") for r in rules] if rated is None else rated
+    out, index, alias, defects, formulas = [RULES_HEAD, "", TIME_NOTE], [], [], [], []
     for rule in rules:
         rid = rule.get("id")
-        text, idx, unresolved = render_node(rule, names)
-        lines, bad = narrowing_lines(rule, own[rid], law["id"], rid)
+        if rid not in rated:
+            out += ["", f"#### Rule {rid}", "", roles[rid]]
+            continue
+        text, idx, unresolved = render_node(rule, names, (plain or {}).get(rid), bodies, cnames)
+        lines, bad = narrowing_lines(rule, own[rid], law["id"], rid, approved)
+        std_lines, bad_std = standard_lines(own[rid], law["id"], rid)
         set_lines, bad_sets = rule_set_lines(rid, rule, sets.get(rid, {}))
         out += ["", f"#### Rule {rid}", "", roles[rid], "", "```text", text, "```", "",
-                "Narrowings shown on the law's words (each one's kind, and the words of its span):"] + lines + set_lines
+                "Narrowings shown on the law's words (each one's kind, and the words of its span):"] + lines + std_lines + set_lines
         index += [{"rule": rid, "path": p} for p in idx]
-        defects += bad + bad_sets + raw_constructs(text, rid) + \
+        alias += aliases(rid, idx)
+        defects += bad + bad_std + bad_sets + raw_constructs(text, rid) + \
             [{"kind": "case_reference_unresolved", "rule": rid, "target": t, "case": c} for t, c in unresolved]
         formulas += [rule["applicability"], rule["obligation"]] + [b["cls"] for b in rule.get("binders", [])]
         formulas += [f for c in rule.get("cases") or [] for f in (c.get("when"), c.get("shown")) if isinstance(f, dict)]
-    out += ["", grounding_block(formulas, law, defs, onto, sorted({d for r in rules for d in _aggregate_defs(r)}))]
-    return "\n".join(out), index, defects
+    shown = [r for r in rules if r.get("id") in rated]
+    out += ["", grounding_block(formulas, law, defs, onto, sorted({d for r in shown for d in _aggregate_defs(r)}))]
+    return "\n".join(out), index, alias, defects
 
 
 def _status(entry):
-    return "proposed" if entry.get("proposed") else "approved"
+    return "proposed" if entry.get("proposed") else "approved by the operator"
 
 
-def readings_block(rules, reading: dict, onto) -> tuple[str, list[dict]]:
-    """(block, defects) of what the rules' readings disclose, each with its status: parameters (name,
-    value, unit), declarations (id, meaning), aggregates (id, included, unresolved) and the approved
-    abstractions the rules declare with their catalogue rows. No convention, source or certificate."""
+def shown_value(p: dict) -> str:
+    """A parameter's value and unit as its line in the readings block shows them."""
+    unit = p.get("unit", "")
+    return f"{p['value']} {unit}" if unit else f"{p['value']}"
+
+
+def readings_block(rules, reading: dict, onto) -> tuple[str, list[dict], list[dict]]:
+    """(block, params, defects) of what the rules' readings disclose, after READINGS_NOTE, each with its
+    status (proposed, or approved by the operator): parameters (name, value, unit), declarations (id,
+    meaning), aggregates (id, included, unresolved) and the approved abstractions the rules declare with
+    their catalogue rows. No convention, source or certificate. `params` is [{name, shown}] of every
+    parameter line with a value, `shown` the value and unit as the line shows them."""
     s = json.dumps(rules)
     pnames = sorted(set(re.findall(r'"param": "([^"]+)"', s)))
     params = [p for p in reading.get("params", []) if p["name"] in pnames]
     aggs = [g for g in reading.get("aggregates", []) if f'"{g["id"]}"' in s]
     read = {i for r in rules for k in ("assumptions", "intentions", "facts") for i in r.get(k) or []}
     decl = [d for d in reading.get("declarations", []) or [] if d["id"] in read]
-    out = ["### The rules' parameters, declarations, aggregates and approved abstractions", "", "Parameters the rules name:"]
+    out = ["### The rules' parameters, declarations, aggregates and approved abstractions", "", READINGS_NOTE, "",
+           "Parameters the rules name:"]
     defects = []
-    out += [f"- {p['name']} = {p['value']} {p.get('unit', '')} (status: {_status(p)})" for p in params]
+    shown = [{"name": p["name"], "shown": shown_value(p)} for p in params]
+    out += [f"- {p['name']} = {v['shown']} (status: {_status(p)})" for p, v in zip(params, shown)]
     out += [f"- {n} (no value in the reading)" for n in pnames if n not in {p['name'] for p in params}]
     if not pnames:
         out.append("- none")
@@ -955,13 +1204,14 @@ def readings_block(rules, reading: dict, onto) -> tuple[str, list[dict]]:
             defects.append({"kind": "abstraction_not_in_catalogue", "abstraction": a})
     if not ids:
         out.append("- none")
-    return "\n".join(out), defects
+    return "\n".join(out), shown, defects
 
 
-def source_rows(law, applicable, onto):
-    """[(source id, kind, text)] of every source S may cite, in order: the law, each definition shown, each
-    atom contract, each entry of sections 8 and 9, each catalogue row."""
-    out = [(law["id"], "law", law["text"])]
+def source_rows(law, applicable, onto, served=()):
+    """[(source id, kind, text)] of every source S may cite, in order: the law, each other law a composed
+    rule serves (`served`), each definition shown, each atom contract, each entry of sections 8 and 9, each
+    catalogue row."""
+    out = [(law["id"], "law", law["text"])] + [(l["id"], "law", l["text"]) for l in served]
     out += [(d["id"], "definition", flat(d.get("text", ""))) for d in applicable]
     out += [(i, "atom", row) for i, row in onto["rows"].items()]
     out += [(i, "convention", text) for _n, i, _t, text in convention_entries(onto)]
@@ -985,7 +1235,9 @@ def assemble(template: str, blocks: dict) -> str:
 # ---------------------------------------------------------------------------------------------
 #: The program after the registry: for every rule a target reaches (`RuleSet.dependencies`: what it
 #: composes and the members of the rule sets it reads, transitively, over the registered rules with
-#: their concepts expanded), the gate's expression and the members of each rule set it reads.
+#: their concepts expanded), the gate's expression, the rule before its concepts are expanded, and the
+#: members of each rule set it reads; then the body of every concept whose body is a formula, before
+#: expansion (what `concept_marks` aligns the expanded rules with).
 EXPORT_MAIN = r'''open TrafficSpec Lean
 
 def exportTargets : List String := @TARGETS@
@@ -1003,10 +1255,15 @@ def main : IO Unit := do
     | none => IO.println s!"MISSING\t{x.id}"
     | some r =>
       IO.println s!"RULEXJSON\t{r.id}\t{(Rule.toJson (Concept.expandRule allConcepts r)).compress}"
+      IO.println s!"RULEJSON\t{r.id}\t{(Rule.toJson r).compress}"
       for φ in x.formulas.flatMap Formula.ruleSets do
         match RuleSet.idOf φ with
         | some sid => IO.println s!"RULESET\t{r.id}\t{sid}\t{String.intercalate "," ((RuleSet.membersOf lib φ).map (·.id))}"
         | none => pure ()
+  for c in allConcepts do
+    match c.body with
+    | .formula φ => IO.println s!"CONCEPTBODY\t{c.id}\t{(Formula.toJson φ).compress}"
+    | .quantity _ => pure ()
   IO.println "DONE"
 '''
 
@@ -1019,23 +1276,28 @@ def program_text(registry: tuple[str, str], targets: list[str]) -> str:
 
 
 def parse_export(text: str) -> dict:
-    """{"rules": {id: rule value}, "sets": {rule id: {set id: [member ids]}}, "missing": [ids]} of the
+    """{"rules": {id: rule value}, "sets": {rule id: {set id: [member ids]}}, "missing": [ids], "plain": {id:
+    rule value before its concepts are expanded}, "concepts": {concept id: body before expansion}} of the
     program's output; RenderRefused `export_failed` unless it ends in DONE and every line is its own."""
     lines = text.rstrip("\n").split("\n")
     if not lines or lines[-1] != "DONE":
         raise RenderRefused("export_failed", "the export program did not finish (no DONE line): " + text[-400:])
-    rules, sets, missing = {}, {}, []
+    rules, sets, missing, plain, concepts = {}, {}, [], {}, {}
     for line in lines[:-1]:
         parts = line.split("\t")
         if parts[0] == "RULEXJSON" and len(parts) == 3 and parts[1] not in rules:
             rules[parts[1]] = json.loads(parts[2])
+        elif parts[0] == "RULEJSON" and len(parts) == 3 and parts[1] not in plain:
+            plain[parts[1]] = json.loads(parts[2])
+        elif parts[0] == "CONCEPTBODY" and len(parts) == 3 and parts[1] not in concepts:
+            concepts[parts[1]] = json.loads(parts[2])
         elif parts[0] == "RULESET" and len(parts) == 4:
             sets.setdefault(parts[1], {})[parts[2]] = [m for m in parts[3].split(",") if m]
         elif parts[0] == "MISSING" and len(parts) == 2:
             missing.append(parts[1])
         else:
             raise RenderRefused("export_failed", f"unexpected export line: {line[:120]}")
-    return {"rules": rules, "sets": sets, "missing": missing}
+    return {"rules": rules, "sets": sets, "missing": missing, "plain": plain, "concepts": concepts}
 
 
 def export(view, nodes: list[str], timeout: float = 900.0) -> dict:
@@ -1087,7 +1349,7 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     in for `export` (tests); `max_bytes` for INPUT_BYTES. RenderRefused (module docstring) when no input
     may be sent."""
     from ..loop import permission_only, plan_closure
-    from ..model.blueprint import Node
+    from ..model.blueprint import Node, concepts_of
     laws = _laws(view)
     if law not in laws:
         raise RenderRefused("render_defect", f"{law} is not in the run's corpus")
@@ -1131,16 +1393,24 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
         ls = list(dict.fromkeys(list(r.get("laws") or []) + list(records[r["id"]].get("law_refs") or [])))
         own[r["id"]] = {"segmentation": [{"id": x.get("id"), "text": x.get("text")} for x in records[r["id"]].get("segmentation") or []
                                          if isinstance(x, dict)],
-                        "law_texts": {l: laws[l]["text"] for l in ls if l in laws}}
+                        "law_texts": {l: laws[l]["text"] for l in ls if l in laws},
+                        "standards": [{"span": o.get("span"), "concepts": concepts_of(o), "params": list(o.get("params") or [])}
+                                      for o in records[r["id"]].get("operationalizations") or [] if isinstance(o, dict)]}
+    rated = rated_nodes(entry, deps, members)
+    served = [laws[l] for l in dict.fromkeys(l for i in rated if i in closure for l in own[i]["law_texts"]) if l != law]
     data = reading.data if hasattr(reading, "data") else reading
     data = {k: data[k] for k in ("params", "aggregates", "declarations") if k in (data or {})}
     defs = _definitions(view, law)
-    rules_blk, index, bad1 = rules_block(the_law, disclosed, own, role_lines(entry, deps, members), got["sets"], defs, onto)
-    readings_blk, bad2 = readings_block(disclosed, data, onto)
+    bodies = got.get("concepts") or {}
+    cnames = {c.replace(".", "_"): c for c in list(view.all_concepts()) + list(bodies)}
+    rules_blk, index, alias, bad1 = rules_block(the_law, disclosed, own, role_lines(entry, deps, members), got["sets"], defs, onto,
+                                                rated=rated, approved=approved, plain=got.get("plain") or {}, bodies=bodies,
+                                                cnames=cnames)
+    readings_blk, params, bad2 = readings_block([r for r in disclosed if r["id"] in rated], data, onto)
     defects = bad1 + bad2
     if defects:
         raise RenderRefused("render_defect", f"{law}: {defects[:4]}", defects)
-    blocks = {"law": law_block(the_law), "definitions": definitions_block(defs["rows"], defs["applicable"]),
+    blocks = {"law": law_block(the_law, served), "definitions": definitions_block(defs["rows"], defs["applicable"]),
               "conventions": conventions_block(onto), "atoms": atoms_block(onto, core_names(CORE)), "rules": rules_blk,
               "readings": readings_blk, "output_schema": schema_block(SCHEMA.read_text(encoding="utf-8"))}
     prompt = assemble(TEMPLATE.read_text(encoding="utf-8"), blocks)
@@ -1148,9 +1418,9 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     limit = INPUT_BYTES if max_bytes is None else max_bytes
     if n > limit:
         raise RenderRefused("input_too_large", f"{law}: the prompt is {n} bytes, over {limit}", nbytes=n)
-    rows = source_rows(the_law, defs["applicable"], onto)
+    rows = source_rows(the_law, defs["applicable"], onto, served)
     context = {"sources": {i: text for i, _k, text in rows}, "kinds": {i: kind for i, kind, _t in rows}, "index": index,
-               "approved": approved, "law_id": law, "version": f"{law}@{view.opts.run_id}",
+               "aliases": alias, "params": params, "approved": approved, "law_id": law, "version": f"{law}@{view.opts.run_id}",
                "closure": {"roots": roots, "nodes": sorted(shown), "permissions": entry["permissions"],
                            "sets": {r: dict(s) for r, s in sorted(got["sets"].items())}, "exempt": False}}
     return Rendered(prompt, context, sha(prompt), n, [], rules_blk)

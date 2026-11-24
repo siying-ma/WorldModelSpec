@@ -1,12 +1,15 @@
 """S sees no field outside its whitelist. A canary is planted, in copies only, in every field S must not see:
 each exported rule's narrowing why and residues; every free text of the node records except what the render
 reads (node id, law references, compositions, permission, segmentation id and text, narrowing span, kind,
-category and abstraction), with every segmentation role, element justification and an extra residue; and
+category and abstraction, an operationalization's span, ids and parameter names), with every segmentation
+role, element justification, operationalization convention and standard text, a planner rationale and an
+extra residue; every free text of the rules as exported before expansion and of the concept bodies; and
 every free text of the reading except what the readings block shows (parameter name, unit and status;
 declaration id, meaning and status; aggregate id, included and unresolved), with every parameter's
 convention and source. Each fixture law is rendered from the canaried copies: the canary is in no prompt
-and no context, and every prompt is byte-identical to the clean one. The positive control plants the
-canary in shown fields (a declaration meaning, a narrowing kind) and sees it reach the prompt."""
+and no context, and every prompt is byte-identical to the clean one. The clean texts of the conventions,
+the narrowing whys and the planner rationales are in no clean prompt either. The positive control plants
+the canary in shown fields (a declaration meaning, a narrowing kind) and sees it reach the prompt."""
 from __future__ import annotations
 
 import json
@@ -34,6 +37,8 @@ def keep_node(path):
     if path[:1] in (("node_id",), ("law_refs",), ("compositions",), ("permission",), ("rule_sets",)):
         return True
     if path[:1] == ("segmentation",) and len(path) == 3 and path[2] in ("id", "text"):
+        return True
+    if path[:1] == ("operationalizations",) and len(path) >= 3 and path[2] in ("span", "concepts", "concept", "params"):
         return True
     return path[:1] == ("narrowings",) and len(path) == 3 and path[2] in ("span", "kind", "category", "abstraction")
 
@@ -64,8 +69,13 @@ def plant(world):
         rec.setdefault("residues", []).append({"why": CANARY})
         for e in rec.get("elements") or []:
             e["justification"] = CANARY
+        for o in rec.get("operationalizations") or []:
+            o["convention"], o["standard"], o["why"] = CANARY, CANARY, CANARY
+        rec["rationale"] = CANARY
         nodes[i] = rec
     world.view.nodes = nodes
+    world.plain = plant_text(world.rules, lambda path: False)
+    world.bodies = {"drv.canary.c": plant_text({"atom": "kin_stopped", "args": [{"var": "x"}], "params": []}, lambda path: False)}
     world.reading = plant_text(world.reading, keep_reading)
     for p in world.reading.get("params", []):
         p["convention"] = CANARY
@@ -100,6 +110,23 @@ class Canary(unittest.TestCase):
             self.assertNotIn(CANARY, json.dumps(dirty[law].context, ensure_ascii=False), law)
             self.assertEqual(dirty[law].prompt, clean[law].prompt, f"{law}: a planted field changed the prompt")
             self.assertEqual(dirty[law].context, clean[law].context, law)
+
+    def test_hidden_texts_absent_from_clean_prompts(self):
+        """The conventions and standard texts of the operationalizations, the narrowing whys, the element
+        justifications and the parameter conventions: none of their clean texts is rendered."""
+        clean = self.renders(False)
+        hidden = []
+        for rec in self.world.view.nodes.values():
+            hidden += [o["convention"] for o in rec.get("operationalizations") or []]
+            hidden += [n["why"] for n in rec.get("narrowings") or [] if len(n.get("why", "")) > 40]
+            hidden += [e["justification"] for e in rec.get("elements") or []]
+        hidden += [p["convention"] for p in self.world.reading.get("params", [])]
+        self.assertGreater(len(hidden), 20)
+        for law in self.laws():
+            prompt = " ".join(clean[law].prompt.split())
+            for h in hidden:
+                self.assertNotIn(" ".join(h.split()), prompt, law)
+        self.assertTrue(any(rec.get("operationalizations") for rec in self.world.view.nodes.values()))
 
     def test_control(self):
         """The canary in a shown field (a declaration meaning, a narrowing kind) reaches the prompt."""
