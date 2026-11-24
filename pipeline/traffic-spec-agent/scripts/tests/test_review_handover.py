@@ -84,7 +84,6 @@ class Handover(unittest.TestCase):
         cases = {
             "label repair(s) active": lambda w: self.state(w, label_states={"A": {"active": {"attempt": 1}}}),
             "concept review(s) deferred": lambda w: self.state(w, deferred_concepts=[{"concept_id": "c"}]),
-            "a review repair active": lambda w: self.state(w, review_states={"A": {"active_repair": {"attempt": 1}}}),
             "have no settlement": lambda w: (w.rd / "usage.jsonl").write_text(json.dumps(
                 {"state": "pending", "request": "q1", "vendor": "anthropic", "reserved_usd": 2.0}) + "\n"),
             "differs from the active stage's baseline": lambda w: w.change("harness/loop.py"),
@@ -300,30 +299,30 @@ class ReviewerFixedAtReview(unittest.TestCase):
 
 
 class LabelStageHold(brs.Base):
-    """A finding whose review repairs are spent is neither review repair work nor label repair work; the
-    labels stage holds it for the operator on its decision token and says so."""
+    """A finding whose law's repairs are spent (its one counter, in the labels stage) is no repair
+    work: the labels stage holds the law for the operator on its decision token and says so."""
 
-    def test_spent_review_repairs_are_held_in_the_labels_stage(self):
-        with brs.labelled(first={L[5]: brs.finds}, repair_attempts=1) as (run, ledger, training, by_id, fake, persist):
+    def test_spent_repairs_are_held_in_the_labels_stage(self):
+        with brs.labelled(first={L[5]: brs.finds}) as (run, ledger, training, by_id, fake, persist):
+            from harness.phases import label_repair, review_repair
             self.assertEqual(br.own_status(run, ledger, L[5])["class"], "s_finding")
-            run.review_states[L[5]].update(repairs=1, last_repair={"attempt": 1, "outcome": "rolled_back", "failed": []})
-            persist()                                                                  # its one review repair spent
-            from harness.phases import label_repair
-            self.assertNotIn(L[5], br.work(run, ledger)["repair"])
-            self.assertNotIn(L[5], label_repair.awaiting(run, ledger))
+            run.label_states[L[5]]["repairs"] = review_repair.attempt_limit(run, L[5])
+            persist()                                                                  # its one repair counter spent
             self.assertEqual(ledger.entries[L[5]].state, "planned")
             blocked = sorted(l for l, e in ledger.entries.items() if e.state == "blocked")
+            sends = len(fake.sends)
             prog = {"notes": [], "to_user": [], "gaps_filed": [], "coder_narrowings": {}, "stage": "start"}
             opts = replace(run.opts, label_repair=True, label_deferred=False, label_stage=True)
             with mock.patch.object(loop, "accept_ready", lambda *a, **k: None), \
-                    mock.patch.object(label_repair, "run_repairs", lambda *a, **k: {}), \
                     mock.patch.object(loop.feedback_phase, "write_feedback", lambda *a, **k: None):
                 loop.label_iteration(run, opts, prog, persist, ledger, None, None, by_id, [], None, training)
             self.assertEqual(ledger.entries[L[5]].state, "blocked")
             self.assertIn(f"decision:{L[5]}", ledger.entries[L[5]].own_gaps)
-            self.assertTrue(any(x.startswith(f"`{L[5]}`: held for you — its review repairs are spent") for x in prog["to_user"]),
-                            prog["to_user"])
+            self.assertTrue(any(x.startswith(f"`{L[5]}`: its repairs are spent") for x in prog["to_user"]), prog["to_user"])
             self.assertEqual(sorted(l for l, e in ledger.entries.items() if e.state == "blocked"), blocked + [L[5]])   # only it
+            self.assertNotIn(L[5], br.work(run, ledger)["repair"])
+            self.assertNotIn(L[5], label_repair.awaiting(run, ledger))
+            self.assertEqual(len(fake.sends), sends)                                   # nothing asked
 
 
 class Limits(unittest.TestCase):

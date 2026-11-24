@@ -50,6 +50,20 @@ class Slots(Base):
             self.assertIn("/review/s_", e[0]["label"])
             self.assertTrue(e[0]["call_dir"].startswith("iter-"))                    # never under a rolled-back or digested tree
 
+    def test_the_rules_and_context_are_kept_with_the_call_and_named_by_the_row(self):
+        """A repair is shown the rules as S was shown them and judges coverage on the context the answer
+        was judged on, both kept with the call: the law is never rendered again for them."""
+        from harness.phases import review_repair
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            script(fake, L[1], CLEAR)
+            review(run, ledger, L[1], persist)
+            row = br.own_status(run, ledger, L[1])["row"]
+            o = br.read_ops(run)[row["operation"]]
+            self.assertEqual(row["rendered_rules"], str(Path(o["call_dir"]) / br.RULES_FILE))
+            self.assertEqual(row["s_context"], str(Path(o["call_dir"]) / br.CONTEXT_FILE))
+            self.assertEqual(review_repair.rendered_rules(run, row), f"### The rules of {L[1]}\n")
+            self.assertEqual(json.loads((run.dir / row["s_context"]).read_text())["law"], L[1])
+
     def test_a_stored_answer_bound_to_another_input_is_failed_and_never_resent(self):
         with rworld(kind="review", property_attempts=2) as (run, ledger, fake, persist):
             script(fake, L[1], CLEAR, answer(finding()))
@@ -176,3 +190,31 @@ class Outcomes(Base):
             rewrite(N[1], "v2")                                                       # another request: sent
             self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
             self.assertEqual(len(fake.sends), 2)
+
+
+class Judge(Base):
+    """The status the kept response reports reaches the reviewer's checks; an answer the call marks
+    invalid is s_failed with the call's reason, never judged."""
+
+    def outcome(self, **kw):
+        from harness.agents import session
+        return session.CallOutcome(**{"state": "answered", "text": "{}", "served_model": "m", "usage": {}, "cost_usd": 0.0,
+                                      "response_path": None, "response_sha": "x", "usage_request": "q", **kw})
+
+    def test_the_status_reaches_the_checks(self):
+        seen = []
+
+        class R:
+            def judge(self, text, rendered, policy, status=None):
+                seen.append(status)
+                return {"problems": [], "findings": [], "holes": [], "disposition": "s_clear"}
+        br.judge_answer(R(), self.outcome(status="completed"), None, "strict")
+        self.assertEqual(seen, ["completed"])
+
+    def test_an_invalid_answer_is_failed_with_the_calls_reason(self):
+        class R:
+            def judge(self, *a, **k):
+                raise AssertionError("an invalid answer is never judged")
+        got = br.judge_answer(R(), self.outcome(status="incomplete", invalid="the response status is 'incomplete'"), None, "strict")
+        self.assertEqual(got["disposition"], "s_failed")
+        self.assertIn("'incomplete'", got["problems"][0])

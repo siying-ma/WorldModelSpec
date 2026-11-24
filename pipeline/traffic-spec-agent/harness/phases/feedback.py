@@ -133,6 +133,8 @@ def write_feedback(run: Run, ledger: Ledger, notes: list[str], to_user: list[str
     from . import behaviour_review                   # the review's standing, counted apart from the label acceptances
     if hasattr(run, "dir") and behaviour_review.required(run):
         summary["review"] = behaviour_review.counts(run, ledger)
+        from . import review_repair                  # accepted without training data, apart from `unverified`
+        summary["acceptance"] = review_repair.accepted_counts(run, ledger)
     if scope != "all":
         summary["scope"] = scope
     (run.dir / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -163,7 +165,8 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
     A run under `review: required` adds `review`, its laws by review standing (`behaviour_review.counts`):
     `s_clear`, `s_conditional` (counted apart, never as clear), permission laws generated and not
     reviewed, awaiting review, a finding to repair, held, reviews incomplete or failed, and a test
-    stand-in's acceptances apart. `awaiting_review` is a
+    stand-in's acceptances apart, and `acceptance`, the accepted laws by how they stand on the labels
+    (`review_repair.accepted_counts`: aligned, unverified, accepted_without_training_data, other). `awaiting_review` is a
     status of a stage with no work of its own while the review stage has work. `spend` is the run's
     spend with money and the Claude API equivalent apart (`spend_report`).
     This is the one point where a launch's status is said: `status` names what ended the launch (the

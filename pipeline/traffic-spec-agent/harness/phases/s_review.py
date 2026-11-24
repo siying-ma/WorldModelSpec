@@ -30,7 +30,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from ..store import paths
+from ..store import budget, paths
 
 NAME = "s"
 MODEL = "gpt-6.1-sol"
@@ -48,8 +48,8 @@ INPUT_BYTES: int | None = 179_126
 #: `gpt-6.1-sol`, each of them; awaiting approval). A run refuses to enter its review stage while it is
 #: empty.
 SERVED_MODELS: frozenset[str] = frozenset()
-#: The part of every usage label that names this reviewer's requests.
-LABEL_ROLE = "/review/s_"
+#: The part of every usage label that names this reviewer's requests: the budget's reviewer role.
+LABEL_ROLE = budget.ROLE_BEHAVIOUR_REVIEW
 #: The files the implementation digest reads, relative to the agent directory.
 SOURCES = ("prompts/s_review.md", "harness/phases/review_schemas/s_review.schema.json", "harness/phases/s_render.py",
            "harness/phases/s_checks.py")
@@ -95,7 +95,7 @@ class S:
     """The production reviewer."""
 
     test_only = False
-    model, effort, max_output_tokens, samples = MODEL, EFFORT, MAX_OUTPUT_TOKENS, SAMPLES
+    model, effort, max_output_tokens, samples, label_role = MODEL, EFFORT, MAX_OUTPUT_TOKENS, SAMPLES, LABEL_ROLE
 
     @property
     def input_bytes(self) -> int | None:

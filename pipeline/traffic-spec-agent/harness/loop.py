@@ -1789,6 +1789,11 @@ def _run_loop(opts: Options) -> dict:
     if opts.label_repair and opts.label_dataset and not opts.label_deferred:   # the training inputs, read from their content, before any state is rewritten
         from .phases import label_check
         training = label_check.training_context(run.dir, [l.id for l in corpus.load_laws(opts.laws)], Path(opts.label_dataset))
+        from .phases import training_data              # which laws have training data: frozen with the comparison set
+        try:
+            training_data.ensure(run.dir, [l.id for l in corpus.load_laws(opts.laws)], training.fixed)
+        except training_data.TableError as e:
+            raise SystemExit(f"[loop] {e}")
     gap_gate(run, opts)
     if not run.reading_file.exists():
         shutil.copy2(opts.reading, run.reading_file)      # the operator's base reading; the run admits its aggregates
@@ -3099,7 +3104,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     if opts.label_repair and not opts.label_deferred and not scope_dirty:   # each law awaiting its label repair, in a candidate transaction of its own
         from .phases import label_repair as label_repair_phase
         persist()
-        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=persist)
+        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog)
         revalidate_acceptance(run, ledger, to_user)       # a repair that closed or held a law: what composes it is not accepted on it
         scope_dirty = code_phase.scope_unrestored(run)     # a candidate's session may have changed the production tree
         aggregate_phase.write_current_view(run, closure=True)   # what a revalidation revoked after the repairs leaves the closure
@@ -3137,11 +3142,11 @@ def label_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger
     persist()
     if opts.label_repair and not opts.label_deferred:
         from .phases import behaviour_review, label_repair as label_repair_phase
-        # per law, a finding's review repair first (its own goal and count, the label hook), then its label repair
-        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=persist)
+        # per law one repair on one counter: findings and label mismatches together, or findings alone without training data
+        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog)
         revalidate_acceptance(run, ledger, to_user)
         behaviour_review.revoke_unreviewed(run, ledger, to_user)
-        behaviour_review.route_holds(run, ledger, to_user)    # a review only the operator can move (its repairs spent): held here too
+        behaviour_review.route_holds(run, ledger, to_user)    # a review only the operator can move: held here too
         behaviour_review.propagate(run, ledger)
     aggregate_phase.write_current_view(run, closure=True)   # what the label checks and repairs changed, no candidate open
     feedback_phase.write_feedback(run, ledger, notes, to_user, gaps_filed, concept_ledger, run.deferred_nodes, prog["coder_narrowings"],
@@ -3349,8 +3354,12 @@ def label_ready(run: Run, ledger: Ledger) -> dict[str, list[str]]:
     current inputs (`stale_labels`, a run with a stage record). A law out of the active stage's scope
     (`label_scope`) is never ready: the stage does not check it. A law that reads a rule-set operator
     waits, besides, until the library has settled (`library_settled`). Under `review: required` a law
-    is ready only once its review allows it (`behaviour_review.ready`): no label check before review."""
-    from .phases import behaviour_review
+    is ready only once its review allows it (`behaviour_review.ready`): no label check before review;
+    in a run whose training-data table is written (a launch with the training recordings), only a law
+    the table gives training data, once its review allows it or stands on findings
+    (`review_repair.label_checkable`): a law without training data is never label-checked."""
+    from .phases import behaviour_review, review_repair, training_data
+    tabled = training_data.written(run.dir)
     out = {}
     av = Availability(run, entries=ledger.entries)
     scope = label_scope(run)
@@ -3361,7 +3370,7 @@ def label_ready(run: Run, ledger: Ledger) -> dict[str, list[str]]:
                 and all(own_generated(run, ledger, l, av) for l in reached_laws(run, ledger, e.law)) \
                 and (not reads_rule_sets(run, e.law, ledger) or library_settled(run, ledger, e.law, av)) \
                 and not permission_only(run, e.law, ledger) \
-                and behaviour_review.ready(run, ledger, e.law) \
+                and (review_repair.label_checkable(run, ledger, e.law) if tabled else behaviour_review.ready(run, ledger, e.law)) \
                 and not (st.get("state") == "awaiting_label_repair" and st.get("nodes") == list(e.nodes) and e.law not in stale
                          and not st.get("check_invalid")):
             out[e.law] = list(e.nodes)
@@ -3475,11 +3484,13 @@ def label_work(run: Run, opts: Options, ledger: Ledger) -> list[str]:
     out = [law for law, nodes in label_ready(run, ledger).items() if not still_waiting(law, nodes)]
     scope = label_scope(run)
     out += [law for law in stale_labels(run, ledger, ("accepted",)) if in_scope(scope, law)]
+    from .phases import review_repair
+    out += [law for law in review_repair.work(run, ledger) if law not in out]
     budget_left = label_repair_phase.used(run) < opts.label_repair_budget
     for law in label_repair_phase.awaiting(run, ledger):
         if not in_scope(scope, law):
             continue
-        spent = int(run.label_states[law].get("repairs", 0)) >= opts.label_repair_attempts
+        spent = int(run.label_states[law].get("repairs", 0)) >= review_repair.attempt_limit(run, law)
         if (budget_left or spent) and law not in out:
             out.append(law)
     return sorted(out)
@@ -3559,7 +3570,7 @@ def stage_pause(run: Run, opts: Options, ledger: Ledger, concept_ledger: Concept
         if review["review"] or review["exempt"]:
             return "awaiting_review", f"the label stage has no work left; {len(review['review']) + len(review['exempt'])} law(s) need the review stage: {review['review'] + review['exempt']}"
     elif opts.review_stage:
-        labels = label_work(run, replace(opts, review_stage=False), ledger) + review["repair"]
+        labels = label_work(run, replace(opts, review_stage=False), ledger)
         if labels:
             return "awaiting_labels", f"the review stage has no work left; {len(labels)} law(s) await the labels stage: {sorted(set(labels))}"
     elif review["review"] or review["exempt"]:
@@ -3570,8 +3581,9 @@ def stage_pause(run: Run, opts: Options, ledger: Ledger, concept_ledger: Concept
         if labels:
             return "awaiting_labels", f"generation paused: nothing runnable is left without a label check; {len(labels)} law(s) await their labels: {labels}"
     scope = label_scope(run)
+    from .phases import review_repair
     unfunded = [law for law in label_repair_phase.awaiting(run, ledger)
-                if in_scope(scope, law) and int(run.label_states[law].get("repairs", 0)) < opts.label_repair_attempts]
+                if in_scope(scope, law) and int(run.label_states[law].get("repairs", 0)) < review_repair.attempt_limit(run, law)]
     used = label_repair_phase.used(run)
     if unfunded and used >= opts.label_repair_budget:
         return "paused_budget", (f"the run-wide label repair count is spent: option --label_repair_budget, used {used} of its limit "
@@ -3663,7 +3675,6 @@ def runnable_work(run: Run, opts: Options, ledger: Ledger, concept_ledger: Conce
         return {"review": w["review"], "exempt": w["exempt"]}
     work = {"labels": label_work(run, opts, ledger)}
     if opts.label_stage:
-        work["review_repairs"] = behaviour_review.work(run, ledger)["repair"]
         return work
     held = [Node(d) for d in run.deferred_nodes]
     work["concept_repairs"] = sorted(e.concept for e in concept_ledger.repairable() if any(e.concept in concept_deps(n) for n in held))

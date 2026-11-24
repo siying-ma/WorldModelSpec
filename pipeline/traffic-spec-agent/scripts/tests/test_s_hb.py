@@ -176,15 +176,16 @@ class Target(Base):
             res, _ = hb(run, ledger, [change], target=L[1], goal="finding", initiator="repair:L-1:review:1")
             self.assertEqual((res[L[1]].status, len(fake.sends)), ("fail", sent))
 
-    def test_the_default_initiator_names_the_repair_attempt(self):
+    def test_the_initiator_names_the_operations(self):
+        """A repair names its attempt (`review_repair.initiator`); without one the candidate does."""
         with rworld(kind="labels") as (run, ledger, fake, persist):
             script(fake, L[1], answer(finding()))
             review(run, ledger, L[1], persist)
-            run.review_states[L[1]].update(repairs=1, active_repair={"attempt": 1})
-            persist()
-            script(fake, L[1], CLEAR)
+            script(fake, L[1], CLEAR, CLEAR)
+            hb(run, ledger, [v2(1)], target=L[1], goal="finding", initiator=f"repair:{L[1]}:label:1")
+            self.assertIn(br.op_id(f"repair:{L[1]}:label:1", L[1]), br.read_ops(run))
             hb(run, ledger, [v2(1)], target=L[1], goal="finding", initiator=None)
-            self.assertIn(br.op_id(f"repair:{L[1]}:review:1", L[1]), br.read_ops(run))
+            self.assertTrue(any(op.startswith("candidate:") for op in br.read_ops(run)), sorted(br.read_ops(run)))
 
 
 if __name__ == "__main__":

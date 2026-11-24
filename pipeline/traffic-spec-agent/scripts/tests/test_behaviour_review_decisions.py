@@ -23,7 +23,8 @@ from harness.__main__ import Cli
 from harness.model import nodeid
 from harness.phases import behaviour_review as br
 from harness.phases import candidate as cand
-from harness.phases import label_repair
+from harness.phases import label_repair, review_repair
+from harness.store.gaps import GapLedger
 from harness.store import budget, jsonl, paths
 from harness.store.budget import AcknowledgeRefused, BudgetPaused, RunStopped
 from harness.tools import handoff
@@ -305,23 +306,33 @@ class Dependencies(Base):
 
 
 class Order(Base):
-    """A finding is repaired before the labels: a law with a finding is no label repair's work."""
+    """One repair per law, on one counter, on the line the run's training-data table fixes: a law with
+    training data has its finding repaired together with its labels (the joint line); spent, the law
+    is held for the operator."""
 
-    def test_a_label_repair_waits_for_the_finding(self):
+    def test_a_finding_is_repaired_with_the_labels(self):
         with labelled(first={L[5]: answer(finding())}) as (run, ledger, training, by_id, fake, persist):
             self.assertEqual(br.own_status(run, ledger, L[5])["class"], "s_finding")
-            self.assertNotIn(L[5], label_repair.awaiting(run, ledger))
+            self.assertEqual(review_repair.line_of(run, L[5]), "joint")
+            self.assertIn(L[5], label_repair.awaiting(run, ledger))
             self.assertEqual(br.work(run, ledger)["repair"], [L[5]])
             from harness.phases import feedback
             self.assertIn(L[5], feedback.pending_lists(run, ledger)["review_repair"])
 
-    def test_spent_repairs_report_both_sides(self):
-        with labelled(first={L[5]: answer(finding())}, repair_attempts=1) as (run, ledger, training, by_id, fake, persist):
-            run.review_states[L[5]].update(repairs=1, last_repair={"attempt": 1, "outcome": "rolled_back", "failed": []})
-            why = br.hold_reason(run, L[5], br.own_status(run, ledger, L[5]))
-            self.assertIn("the findings ['deviation f1", why)
-            self.assertIn("its labels mismatch", why)
-            self.assertIn("not a proven conflict", why)
+    def test_a_law_without_training_data_is_never_label_checked(self):
+        with labelled() as (run, ledger, training, by_id, fake, persist):
+            self.assertEqual(review_repair.line_of(run, L[2]), "review")
+            self.assertNotIn(L[2], loop.label_ready(run, ledger))
+
+    def test_spent_repairs_hold_the_law(self):
+        with labelled(first={L[5]: answer(finding())}) as (run, ledger, training, by_id, fake, persist):
+            run.label_states[L[5]]["repairs"] = review_repair.attempt_limit(run, L[5])
+            sends, to_user = len(fake.sends), []
+            label_repair.run_repairs(run, ledger, training, by_id, [], label_repair.ontology.load(run.opts.ontology),
+                                     GapLedger.for_run(label_repair.paths.GAPS_DIR, run), [], to_user)
+            self.assertEqual((ledger.entries[L[5]].state, ledger.entries[L[5]].gaps), ("blocked", [f"decision:{L[5]}"]))
+            self.assertTrue(any(x.startswith(f"`{L[5]}`: its repairs are spent") for x in to_user), to_user)
+            self.assertEqual(len(fake.sends), sends)                                   # nothing asked
 
 
 class CoreDigest(Base):

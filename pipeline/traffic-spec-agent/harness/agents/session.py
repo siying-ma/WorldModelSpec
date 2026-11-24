@@ -406,7 +406,8 @@ class CallOutcome:
     allow-list does not name, or by none it reports: the answer is kept, never used, its cost stays at
     the reservation, and a `wrong_model` stop of the run is written). `cost_usd` is None while the cost
     is not known. `response_path` and `response_sha` (the digest of the kept file's bytes) name the
-    kept answer; `usage_request` is the request's id in the run's usage file."""
+    kept answer; `usage_request` is the request's id in the run's usage file; `status` is the status
+    the kept response reports (None without one)."""
     state: str
     text: Optional[str]
     served_model: Optional[str]
@@ -418,6 +419,7 @@ class CallOutcome:
     invalid: Optional[str] = None
     rejected: bool = False
     detail: str = ""
+    status: Optional[str] = None
 
 
 def _sha(b: bytes) -> str:
@@ -528,7 +530,8 @@ def _settle_answer(ledger, call_dir: Path, opts: Options, call: dict, record: di
     rows = jsonl.read_strict(ledger.file)
     _spent, unresolved, settled, _v = budget.fold(rows)
     cost_known = next((r.get("cost_usd") for r in rows if r.get("request") == token and r.get("state") == "settled"), None)
-    common = dict(text=record.get("text"), served_model=served, usage=usage, response_path=path, response_sha=sha, usage_request=token)
+    common = dict(text=record.get("text"), served_model=served, usage=usage, response_path=path, response_sha=sha, usage_request=token,
+                  status=record.get("status"))
     if not isinstance(served, str) or served not in set(call.get("served_models") or ()):
         why = (f"request {token}: the response reports no model" if not isinstance(served, str) or not served else
                f"request {token}: answered by `{served}`, which the allow-list {sorted(call.get('served_models') or ())} does not name")

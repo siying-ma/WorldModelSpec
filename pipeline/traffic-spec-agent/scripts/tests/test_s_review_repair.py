@@ -10,9 +10,9 @@ world of the label repair's tests); the reviewer is a stand-in with the producti
 of schema `s_review/1` written to the run's evidence file and pointed at by `review_states` (staged
 in a candidate's view, published with its commit); `review_hook(run, ledger, prior, plans, target,
 goal, initiator)` stages the target's scripted new row and judges it by `repair_goal` when `goal` is
-`finding`, else by `non_regression`; `own_status` reads the pointers; the stored answer and the
-context come back through `read_ops`, `reviewer.recover` and `reviewer.prepare`; `s_checks.covers`
-is scripted. `repair_goal`, `hole_keys`, `CARRIED` and `CERTIFIED` are the review stage's, as
+`finding`, else by `non_regression`; `own_status` reads the pointers; the stored answer comes back
+through `read_ops` and `reviewer.recover`, the context from the file the row's `s_context` names (kept
+with the call; the law is never rendered again); `s_checks.covers` is scripted. `repair_goal`, `hole_keys`, `CARRIED` and `CERTIFIED` are the review stage's, as
 written here."""
 import json
 import unittest
@@ -130,8 +130,12 @@ class FakeS:
                 return []
             self.n += 1
             op = f"{initiator}|{target}|s0"
+            ctx = Path(run.iter).relative_to(run.dir) / br.CALLS_DIR / str(initiator).replace(":", "_") / br.CONTEXT_FILE
+            (run.dir / ctx).parent.mkdir(parents=True, exist_ok=True)
+            (run.dir / ctx).write_text(json.dumps({"law_id": target}), encoding="utf-8")
             row = {"schema": "s_review/1", "source": br.SOURCE, "credential": "production", "kind": "review", "where": {"candidate": txn.id},
-                   "check_key": f"ck{self.n}", "operation": op, "answer_sha": f"sha:{op}", "request_sha": f"req:{target}", **self.next[target]}
+                   "check_key": f"ck{self.n}", "operation": op, "answer_sha": f"sha:{op}", "request_sha": f"req:{target}",
+                   "s_context": str(ctx), **self.next[target]}
             was = prior.get(target) or {"ok": False, "class": "not_run"}
             br.emit(txn.view.review_evidence_file, txn.view.review_states, target, row)
             txn.review_touched.add(target)
@@ -152,8 +156,8 @@ class FakeS:
             op = f"{init}|{target}|s0"
             return SimpleNamespace(state="answered", text=json.dumps({"answer_of": target}), response_sha=f"sha:{op}")
 
-        def prepare(view, reading, ledger, law, base):
-            return SimpleNamespace(request_sha=f"req:{law}", context={"law_id": law})
+        def prepare(*a, **k):
+            raise AssertionError("a repair never renders the law again: the context is kept with the call")
         return SimpleNamespace(recover=recover, prepare=prepare)
 
     def covers(self, old_row, answer, ctx) -> list:
@@ -236,7 +240,7 @@ class Joint(Base):
             self.assertEqual((st["repairs"], st["sessions"], st["state"]), (1, 1, "awaiting_label_repair"))
             self.assertNotIn("repairs", run.review_states.get(L[5], {}))  # one counter: the review keeps none
             self.assertEqual(fake.calls[-1], {"target": L[5], "goal": "finding", "initiator": f"repair:{L[5]}:label:1"})
-            self.assertEqual(fake.covered[-1], ({"answer_of": L[5]}, {"law_id": L[5]}))   # the stored answer, the context again
+            self.assertEqual(fake.covered[-1], ({"answer_of": L[5]}, {"law_id": L[5]}))   # the stored answer, the context kept with the call
             self.assertEqual(ledger.entries[L[5]].state, "planned")       # both must be clean to accept
             self.assertTrue(any("repair kept" in x for x in to_user), to_user)
 

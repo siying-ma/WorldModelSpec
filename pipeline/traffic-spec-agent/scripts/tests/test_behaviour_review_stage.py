@@ -23,7 +23,7 @@ from harness.lean import lean
 from harness.model import nodeid
 from harness.phases import behaviour_review as br
 from harness.phases import candidate as cand
-from harness.phases import feedback, integrate, label_repair
+from harness.phases import feedback, integrate, label_repair, training_data
 from harness.store import jsonl, paths, stages
 from harness.store.budget import BudgetPaused
 from harness.store.gaps import GapLedger
@@ -555,10 +555,12 @@ class Resume(Base):
 @contextmanager
 def labelled(first: dict | None = None, **cfg):
     """The label repair world (five laws, a synthetic dataset), in a labels stage of a run that
-    requires the review, every law with a node reviewed on the library as it is (`first`: a law's
-    answer other than clear)."""
+    requires the review, its training-data table written from the fixed set as the launch writes it
+    (L-2 has no recording: no training data), every law with a node reviewed on the library as it is
+    (`first`: a law's answer other than clear)."""
     fake = fake_reviewer.install()
     with repairing(outputs={"record.jsonl": rec5(), "lean.diff": DIFF5}) as (run, ledger, training, by_id):
+        training_data.ensure(run.dir, list(L.values()), training.fixed)
         stage(run, "labels", **cfg)
         persist = persist_of(run, ledger)
         for law in (L[1], L[2], L[3], L[5]):

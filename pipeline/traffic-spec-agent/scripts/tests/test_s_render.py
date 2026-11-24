@@ -187,14 +187,17 @@ class Exemption(Base):
         self.refused(EXEMPT, "permission_exempt")
         self.assertEqual(self.world.exported, [])
 
-    def test_exemption_as_the_review_grants_it(self):
-        """A permission plan with a segment that is not the law's words holds no exemption: it is rendered."""
+    def test_a_permission_plan_is_never_rendered(self):
+        """A permission plan with a segment that is not the law's words is still not rendered: whether it
+        holds the exemption is the review's alone (`behaviour_review.exempt_row`), which records it
+        `s_incomplete` with no call."""
         rec = self.world.view.nodes["NRS_484B_307_12a"]
         rec["segmentation"] = list(rec.get("segmentation") or []) + [{"id": "X9", "text": "words of no law at all"}]
-        r = self.world.render(EXEMPT)
-        self.assertEqual(r.context["closure"]["roots"], [])
-        self.assertIn("#### Rule NRS_484B_307_12a\n\n(not a root: a node of the law's plan that no rule here composes; its own "
-                      "verdict does not join the law's; a permission)\n", r.prompt)
+        self.refused(EXEMPT, "permission_exempt")
+        self.assertEqual(self.world.exported, [])
+
+    def test_the_renderer_holds_no_exemption_rule_of_its_own(self):
+        self.assertFalse(hasattr(s_render, "permission_exempt"))
 
     def test_empty_plan_is_a_defect(self):
         self.world.ledger.entries[EXEMPT].nodes = []

@@ -1260,14 +1260,14 @@ def file_requests(run, law: str, requests: list[dict], to_user: list[str]) -> No
 
 
 def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_ledger, gaps_filed: list, to_user: list[str],
-                prog: dict | None = None, persist=None) -> dict[str, list[str]]:
+                prog: dict | None = None) -> dict[str, list[str]]:
     """Every law with a repair to make (`awaiting`), repaired while it has one and its attempts and the
     run's budget allow: each law has one attempt counter (`review_repair.attempt_limit`), and a law that
     spent it is held for the operator; the run's budget spent, the laws left wait; a production tree a
     session left changed (`code.scope_unrestored`) starts none. Under `review: required` the laws without
     training data are routed first and again after each kept repair (`review_repair.route_without_data`:
     accepted on a clean review, or sent to their review repair). `prog`, the loop's progress, is
-    committed with each kept repair. `persist` is accepted for the loop's call and not used. Returns
+    committed with each kept repair. Returns
     law → the result of each repair."""
     from . import code as code_phase, review_repair
     out: dict[str, list[str]] = {}

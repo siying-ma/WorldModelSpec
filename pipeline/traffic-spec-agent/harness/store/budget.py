@@ -76,7 +76,7 @@ FRAMING_TOKENS = 2048
 #: The label part that names the aggregate verifier's requests.
 ROLE_AGGREGATE = "/aggregates/verify_"
 #: The label part that names the behaviour reviewer's requests.
-ROLE_BEHAVIOUR_REVIEW = "/review/bp_"
+ROLE_BEHAVIOUR_REVIEW = "/review/s_"
 VENDORS = ("openai", "anthropic")
 #: Why a run's sends are stopped until the operator acknowledges it.
 STOP_REASONS = ("wrong_model", "wrong_channel", "bound_violated", "response_missing")

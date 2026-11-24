@@ -98,7 +98,8 @@ class Fake:
             raise br.RenderRefused(self.refuse[law])
         prompt = json.dumps({"law": law, "marks": marks})
         return SimpleNamespace(prompt=prompt, context={"law": law, "marks": marks}, request_sha=hashlib.sha256(prompt.encode()).hexdigest(),
-                               bytes=self.sizes.get(law, len(prompt.encode())), defects=list(self.defects.get(law, [])))
+                               bytes=self.sizes.get(law, len(prompt.encode())), defects=list(self.defects.get(law, [])),
+                               rules=f"### The rules of {law}\n")
 
     def send(self, run, rendered, call_dir, label, stop_fields=None):
         law = rendered.context["law"]

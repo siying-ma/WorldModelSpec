@@ -92,7 +92,8 @@ class Answered(Base):
     def test_an_answer_is_kept_then_settled_at_its_cost(self):
         self.transport((0, result(), False))
         out = self.send()
-        self.assertEqual((out.state, out.invalid, out.served_model, out.text), ("answered", None, "gpt-x-2026-01-01", '{"ok": true}'))
+        self.assertEqual((out.state, out.invalid, out.served_model, out.text, out.status),
+                         ("answered", None, "gpt-x-2026-01-01", '{"ok": true}', "completed"))
         self.assertAlmostEqual(out.cost_usd, COST)
         self.assertEqual(self.sends, 1)
         self.assertEqual(self.states(), ["pending", "settled"])
@@ -129,7 +130,7 @@ class Answered(Base):
                 d = self.d / "t" / f"op-{status}-{bool(incomplete)}"
                 self.transport((0, result(status=status, incomplete=incomplete), False))
                 out = self.send(call_dir=d)
-                self.assertEqual(out.state, "answered")
+                self.assertEqual((out.state, out.status), ("answered", status))
                 self.assertTrue(out.invalid)
                 self.assertAlmostEqual(out.cost_usd, COST)
                 self.assertEqual(self.rows()[-1]["state"], "settled")
@@ -258,7 +259,7 @@ class Recovery(Base):
     def test_a_kept_answer_is_settled_from_its_usage_and_adopted(self):
         self.crash_after_the_answer_is_kept((0, result(), False))
         out = session.recover_call(self.call_dir, self.opts)
-        self.assertEqual((out.state, out.text), ("answered", '{"ok": true}'))
+        self.assertEqual((out.state, out.text, out.status), ("answered", '{"ok": true}', "completed"))
         self.assertAlmostEqual(out.cost_usd, COST)
         self.assertEqual(self.states(), ["pending", "settled"])
         self.assertTrue(self.rows()[-1]["recovered"])

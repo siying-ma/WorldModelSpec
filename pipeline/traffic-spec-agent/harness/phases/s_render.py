@@ -40,9 +40,9 @@ location), `approved` ({id: text}), `law_id`, `version` (`<law>@<run id>`) and `
 rendered nodes, the plan closure's permissions, the rule sets read with their members).
 
 Refusals (`RenderRefused(code)`), each made before any call: `permission_exempt` for a law whose plan
-is all permissions and whose segments are all the law's words (the review's permission exemption, no S
-call); `render_defect` for anything the render cannot show as the whitelist says (a narrowing whose
-words are not its node's law's, a case reference out of the shown rules, an abstraction without a
+is all permissions (`loop.permission_only`: never rendered; whether it holds the exemption is the
+review's `behaviour_review.exempt_row`, no S call); `render_defect` for anything the render cannot
+show as the whitelist says (a narrowing whose words are not its node's law's, a case reference out of the shown rules, an abstraction without a
 catalogue row, a construct written as raw JSON, a node without a record or an export, a rule set whose
 members Core did not report, an exported rule no shown rule composes or selects); `input_too_large` for a prompt over `INPUT_BYTES`; `no_approved_list` for
 an ontology without approved titles; `export_failed` when the Lean program did not run. The template's
@@ -86,12 +86,15 @@ class RenderRefused(ValueError):
 @dataclass(frozen=True)
 class Rendered:
     """S's input for one law: the prompt, the context its answer is checked against, the prompt's
-    sha256 and size in bytes, and the defects found (always empty: a defect refuses the render)."""
+    sha256 and size in bytes, the defects found (always empty: a defect refuses the render), and the
+    rules block of the prompt (`rules`: what a repair of its findings is shown to resolve the indexed
+    locations)."""
     prompt: str
     context: dict
     request_sha: str
     bytes: int
     defects: list = field(default_factory=list)
+    rules: str = ""
 
 
 def sha(b) -> str:
@@ -1050,16 +1053,6 @@ def export(view, nodes: list[str], timeout: float = 900.0) -> dict:
 # ---------------------------------------------------------------------------------------------
 # The render
 # ---------------------------------------------------------------------------------------------
-def permission_exempt(view, ledger, law: str, text: str) -> bool:
-    """Whether the law holds the review's permission exemption: its plan is not empty, every node of it is
-    a permission, and every segment's text of those nodes is in the law's text (whitespace aside)."""
-    plan = list(ledger.entries[law].nodes)
-    nodes = view.all_nodes()
-    words = flat(text)
-    return bool(plan) and all((nodes.get(i) or {}).get("permission") for i in plan) and \
-        not any(s.get("text") and flat(s["text"]) not in words for i in plan for s in (nodes.get(i) or {}).get("segmentation", []))
-
-
 def _laws(view) -> dict[str, dict]:
     from ..model import corpus
     p = Path(view.opts.laws)
@@ -1086,14 +1079,14 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     is not read: the render reads Core, the ontology and the corpus itself. `exporter(view, nodes)` stands
     in for `export` (tests); `max_bytes` for INPUT_BYTES. RenderRefused (module docstring) when no input
     may be sent."""
-    from ..loop import plan_closure
+    from ..loop import permission_only, plan_closure
     from ..model.blueprint import Node
     laws = _laws(view)
     if law not in laws:
         raise RenderRefused("render_defect", f"{law} is not in the run's corpus")
     the_law = laws[law]
-    if permission_exempt(view, ledger, law, the_law["text"]):
-        raise RenderRefused("permission_exempt", f"{law}: every node of its plan is a permission")
+    if permission_only(view, law, ledger):
+        raise RenderRefused("permission_exempt", f"{law}: every node of its plan is a permission: its exemption is the review's")
     onto = ontology(Path(view.opts.ontology))
     approved = approved_entries(onto)
     records = view.all_nodes()
@@ -1153,4 +1146,4 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
                "approved": approved, "law_id": law, "version": f"{law}@{view.opts.run_id}",
                "closure": {"roots": roots, "nodes": sorted(shown), "permissions": entry["permissions"],
                            "sets": {r: dict(s) for r, s in sorted(got["sets"].items())}, "exempt": False}}
-    return Rendered(prompt, context, sha(prompt), n, [])
+    return Rendered(prompt, context, sha(prompt), n, [], rules_blk)

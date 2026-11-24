@@ -236,10 +236,9 @@ def staged_row(txn, law: str) -> dict | None:
 
 def answer_and_context(run, txn, law: str, row: dict) -> tuple[object, object]:
     """The answer a judged row adopted (its operation's stored answer, `reviewer.recover`) and the
-    context the answer was judged on (the law rendered again on the candidate, `reviewer.prepare`, with
-    no call); (None, None) for a row that carries an earlier one or made no call."""
+    context the answer was judged on (kept with the call, the row's `s_context`: the law is not
+    rendered again); (None, None) for a row that carries an earlier one or made no call."""
     from . import behaviour_review
-    from ..loop import context_base, semantic_inputs
     op = row.get("operation")
     if row.get("kind") != "review" or not op:
         return None, None
@@ -248,11 +247,10 @@ def answer_and_context(run, txn, law: str, row: dict) -> tuple[object, object]:
     got = reviewer.recover(Path(run.dir) / str(have.get("call_dir")), run.opts) if have.get("call_dir") else None
     if got is None or getattr(got, "response_sha", None) != row.get("answer_sha"):
         raise behaviour_review.ReviewerUnavailable(f"the stored answer of {op} is gone or changed", executed=True)
-    base = context_base(txn.view.opts, semantic_inputs(txn.view.opts))
-    rendered = reviewer.prepare(txn.view, txn.reading, txn.ledger, law, base)
-    if getattr(rendered, "request_sha", None) != row.get("request_sha"):
-        raise behaviour_review.ReviewerUnavailable(f"the law renders another request than {op} was asked on", executed=False)
-    return json.loads(got.text), rendered.context
+    f = Path(run.dir) / str(row.get("s_context") or "")
+    if not row.get("s_context") or not f.is_file():
+        raise behaviour_review.ReviewerUnavailable(f"the context {op} was judged on was not kept with its call", executed=True)
+    return json.loads(got.text), json.loads(f.read_text(encoding="utf-8"))
 
 
 def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_initiator: str, record: dict):

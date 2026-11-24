@@ -49,14 +49,16 @@ an exemption stays). A failed, unknown or unsent review keeps the candidate from
 with no credential is not reviewed there: it becomes stale with the commit and returns to the review
 stage's work.
 
-Limits (persistent in `review_states`): `repairs` (`repair_attempts`), `property_failures` (answers
+Limits (persistent in `review_states`): `property_failures` (answers
 judged `s_failed`, or an operation failed on a changed input: `property_attempts`), `infra_failures`
 (a call not executed or of unknown outcome: `infra_attempts` beyond the first). An answer from another
 model stops every send of the run (a stop row of the usage file) until the operator acknowledges it.
 
 The reviewer is an implementation registered by name (`register`), fixed when the run first enters a
 review stage and kept for the run's life (`fix_reviewer`, `entry_refusal`); the first stage's policy
-fixes the coverage policy and the limits and no reviewer."""
+fixes the coverage policy and the limits and no reviewer. A finding is repaired in the labels stage
+(`review_repair`) on the law's one repair counter; `repair_attempts` is the limit of a law without
+training data."""
 from __future__ import annotations
 
 import hashlib
@@ -77,6 +79,10 @@ REVIEW_DIR = "review"
 #: candidate's rollback and no check of the production tree reaches.
 OPERATIONS_FILE = "review_operations.jsonl"
 CALLS_DIR = "review_calls"
+#: Beside each call's files: the rules block of the request as S was shown it, and the context its
+#: answer is judged on (`Rendered.rules`, `Rendered.context`), kept for the repair that answers it.
+RULES_FILE = "rules.md"
+CONTEXT_FILE = "s_context.json"
 NO_BEHAVIOUR = "not_applicable_no_checkable_behaviour"
 CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
@@ -141,17 +147,6 @@ class WrongChannel(ReviewerUnavailable):
         super().__init__(msg, executed=True)
         self.reason = reason if reason in ("wrong_model", "wrong_channel") else "wrong_model"
         self.stop = stop
-
-
-class Dispute(RuntimeError):
-    """A review repair's answer that the finding misreads the law (`property`), rests on a parameter
-    (`parameter`), or contradicts a label (`label_conflict`: `cites` names the finding's property and the
-    label check's recording whose required verdicts are opposite): the operator decides it."""
-
-    def __init__(self, msg: str, kind: str = "property", cites: dict | None = None):
-        super().__init__(msg)
-        self.kind = kind
-        self.cites = cites or {}
 
 
 class RenderRefused(RuntimeError):
@@ -665,7 +660,7 @@ def row_sha(row: dict) -> str:
 
 
 def read_rows(f: Path) -> dict[str, dict]:
-    """The review rows of an evidence file, by digest: only `schema` bp_review/2 and `source`
+    """The review rows of an evidence file, by digest: only `schema` s_review/1 and `source`
     behaviour_property; any other row is not review evidence."""
     try:
         rows = jsonl.read_strict(f)
@@ -1033,9 +1028,6 @@ def hold_reason(run, law: str, s: dict) -> str | None:
     if open_ or st.get("pending_call"):
         return (f"a review call has no known outcome ({', '.join(open_) or st['pending_call'].get('workdir')}): reconcile it; "
                 "it is never sent again")
-    if st.get("dispute"):
-        d = st["dispute"]
-        return f"its review repair disputes the finding ({d.get('kind')}): {str(d.get('reason', ''))[:200]}"
     if int(st.get("infra_failures", 0)) > cfg.get("infra_attempts", 1):
         return (f"the reviewer did not run {st.get('infra_failures')} time(s): its retries are spent "
                 f"(limit {cfg.get('infra_attempts')} beyond the first)")
@@ -1045,14 +1037,6 @@ def hold_reason(run, law: str, s: dict) -> str | None:
     if cls == "s_failed" and int(st.get("property_failures", 0)) >= cfg.get("property_attempts", 1):
         return (f"its review failed {st.get('property_failures')} time(s) (limit {cfg.get('property_attempts')}): "
                 f"{str(s.get('why', ''))[:200]}")
-    if cls == "s_finding" and not st.get("active_repair") and int(st.get("repairs", 0)) >= cfg.get("repair_attempts", 0):
-        findings = [f"{x.get('kind')} {str(x.get('key', ''))[:40]}: {str(x.get('reason') or x.get('detail') or '')[:120]}"
-                    for x in (s.get("row") or {}).get("findings", [])[:3]]
-        failed = [f"{x.get('check')} {x.get('subject')}: {x.get('status')}" for x in (st.get("last_repair") or {}).get("failed", [])[:4]]
-        lab = (getattr(run, "label_states", None) or {}).get(law) or {}
-        return (f"its review repairs are spent ({st.get('repairs', 0)}) and a finding stands — the findings {findings}; the last "
-                f"repair {(st.get('last_repair') or {}).get('outcome')} {failed}; its labels {lab.get('outcome') or 'not checked'}"
-                " (a repair failing on both sides is not a proven conflict)")
     if cls in ("s_incomplete", "damaged", "unavailable"):
         return f"its review needs your decision ({cls}): {str(s.get('why', ''))[:240]}"
     return None
@@ -1061,7 +1045,9 @@ def hold_reason(run, law: str, s: dict) -> str | None:
 def work(run, ledger) -> dict[str, list[str]]:
     """The review work: `review` (a law of the review stage with no current row, or a failed review
     with attempts left), `exempt` (a permission-only law with no current exemption) and `repair` (a
-    finding with repairs left: the labels stage's work)."""
+    finding the labels stage has a repair to make for now, `label_repair.awaiting`: the labels stage's
+    work, listed for the report)."""
+    from . import label_repair
     out = {"review": [], "exempt": [], "repair": []}
     if not required(run):
         return out
@@ -1071,8 +1057,7 @@ def work(run, ledger) -> dict[str, list[str]]:
             continue
         if s["class"] in ("not_run", "stale", "s_failed"):
             out["review"].append(law)
-        elif s["class"] == "s_finding":
-            out["repair"].append(law)
+    out["repair"] = [law for law in label_repair.awaiting(run, ledger) if own_status(run, ledger, law)["class"] == "s_finding"]
     out["exempt"] = [law for law in candidates(run, ledger, permissions=True)
                      if own_status(run, ledger, law)["class"] in ("not_run", "stale")]
     return out
@@ -1154,6 +1139,28 @@ def _call_dir(run, law: str, op: str) -> Path:
     return Path(run.iter) / CALLS_DIR / re.sub(r"[^A-Za-z0-9._-]", "_", op)
 
 
+def _keep_request(d: Path, rendered) -> None:
+    """The rendered request's rules block and context, kept in the call's directory before it is sent."""
+    d.mkdir(parents=True, exist_ok=True)
+    jsonl.write_atomic(d / CONTEXT_FILE, json.dumps(getattr(rendered, "context", None) or {}, ensure_ascii=False, sort_keys=True))
+    rules = getattr(rendered, "rules", "") or ""
+    if rules:
+        jsonl.write_atomic(d / RULES_FILE, rules)
+
+
+def call_files(run, op: str) -> dict:
+    """The kept rules block and context of the operation `op`, as paths relative to the run (the row's
+    `rendered_rules` and `s_context`); each only when its file exists."""
+    rel = (read_ops(run).get(op) or {}).get("call_dir")
+    if not rel:
+        return {}
+    out = {}
+    for k, name in (("rendered_rules", RULES_FILE), ("s_context", CONTEXT_FILE)):
+        if (Path(run.dir) / rel / name).is_file():
+            out[k] = str(Path(rel) / name)
+    return out
+
+
 def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
     """What one call is asked on: the request's digest, the model, the effort, the output bound, the
     implementation digest, Core and the ontology."""
@@ -1190,7 +1197,9 @@ def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True
     if not send:
         return "none", None
     d = _call_dir(run, law, op)
-    label = f"{run.opts.run_id}{getattr(reviewer, 'label_role', '/review/s_')}{law}:{op}"
+    from ..store import budget
+    label = f"{run.opts.run_id}{getattr(reviewer, 'label_role', budget.ROLE_BEHAVIOUR_REVIEW)}{law}:{op}"
+    _keep_request(d, rendered)
     _op_event(run, op, "open", law=law, request_sha=rendered.request_sha, s_input_key=key, call_dir=str(d.relative_to(run.dir)),
               label=label)
     from ..agents import session
@@ -1230,10 +1239,10 @@ def _s_row(view, law: str, where: dict, stage_id, plan, roots, closure, ck: str,
 
 def judge_answer(reviewer, got, rendered, policy: str) -> dict:
     """The reviewer's judgment of an answered call; an answer the call itself marks invalid (its status
-    not completed, or cut off) is `s_failed`, billed and never adopted."""
-    if getattr(got, "invalid", False):
-        return {"problems": [f"the call's answer is invalid: {getattr(got, 'detail', '') or 'not completed or cut off'}"],
-                "findings": [], "holes": [], "disposition": "s_failed"}
+    not completed, or cut off) is `s_failed`, billed and never adopted. The kept response's status is
+    judged again by the reviewer's checks (a stand-in's outcome carries none: `completed`)."""
+    if getattr(got, "invalid", None):
+        return {"problems": [f"the call's answer is invalid: {got.invalid}"], "findings": [], "holes": [], "disposition": "s_failed"}
     return reviewer.judge(got.text, rendered, policy, status=getattr(got, "status", "completed"))
 
 
@@ -1245,8 +1254,9 @@ def stop_for(run, law: str, op: str, got) -> dict:
                                          "wrong_model", call=op, op=op)
 
 
-def _judged_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, rendered, key, op, got, judged) -> dict:
-    return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, operation=op,
+def _judged_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, rendered, key, op, got, judged,
+                files: dict | None = None) -> dict:
+    return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, operation=op, **(files or {}),
                   request_sha=rendered.request_sha, answer_sha=getattr(got, "response_sha", None),
                   served_model=getattr(got, "served_model", None), problems=list(judged.get("problems") or []),
                   findings=list(judged.get("findings") or []), holes=list(judged.get("holes") or []),
@@ -1258,7 +1268,7 @@ def _carried_row(view, law, where, stage_id, plan, roots, closure, ck, impl, pol
     return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, carries=origin,
                   operation=prev.get("operation"), request_sha=prev.get("request_sha"), answer_sha=prev.get("answer_sha"),
                   served_model=prev.get("served_model"), findings=prev.get("findings", []), holes=prev.get("holes", []),
-                  disposition=prev["disposition"], why=f"its input is unchanged: it carries row {origin[:16]}") | {"kind": "carried"}
+                  **{k: prev[k] for k in ("rendered_rules", "s_context") if prev.get(k)}, disposition=prev["disposition"], why=f"its input is unchanged: it carries row {origin[:16]}") | {"kind": "carried"}
 
 
 #: The renderer's refusals that are no judgment of the law: the export program did not run
@@ -1381,7 +1391,7 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
                     return "unavailable"
             if state != "rejected":
                 judged = judge_answer(reviewer, got, rendered, cfg["coverage"])
-            row = _judged_row(*common, rendered, key, op, got, judged)
+            row = _judged_row(*common, rendered, key, op, got, judged, call_files(run, op))
             if row["disposition"] == "s_failed":
                 st["property_failures"] = int(st.get("property_failures", 0)) + 1
     emit(evidence_file(run), run.review_states, law, row)     # nothing until the pointers below are committed
@@ -1549,7 +1559,6 @@ def unknown_calls(review_states: dict, rows: list[dict], named: str | None = Non
     that slot), a reviewer request of the usage file pending or unknown (cleared by a settlement of
     that request), and the request `named` (a stop's) when it is."""
     from ..store import budget
-    from .s_review import LABEL_ROLE
     out = [{"law": o.get("law"), "op": op, "text": f"`{o.get('law')}`: review call {op} has no known outcome"}
            for op, o in sorted((ops or {}).items()) if o.get("state") in UNRESOLVED]
     out += [{"law": law, "op": None, "text": f"`{law}`: property call {st['pending_call'].get('workdir')} has no known outcome"}
@@ -1557,7 +1566,7 @@ def unknown_calls(review_states: dict, rows: list[dict], named: str | None = Non
     _spent, unresolved, _settled, _v = budget.fold(rows)
     labels = {r.get("request"): r.get("label") or "" for r in rows if r.get("request")}
     out += [{"request": q, "label": labels.get(q), "text": f"request {q} ({labels.get(q)}) has no known outcome"} for q in sorted(unresolved)
-            if budget.ROLE_BEHAVIOUR_REVIEW in labels.get(q, "") or LABEL_ROLE in labels.get(q, "") or q == named]
+            if budget.ROLE_BEHAVIOUR_REVIEW in labels.get(q, "") or q == named]
     return out
 
 
@@ -1746,13 +1755,9 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     return False, f"the finding is not cleared: the review is now {now}"
 
 
-def _initiator(view, target: str | None, goal: str | None, txn) -> str:
-    """The initiator of a candidate's operations when its caller names none: a review repair's
-    attempt, else the candidate itself."""
-    if target and goal == "finding":
-        st = (view.review_states.get(target) or {})
-        n = (st.get("active_repair") or {}).get("attempt") or int(st.get("repairs", 0))
-        return f"repair:{target}:review:{n}"
+def _initiator(txn) -> str:
+    """The initiator of a candidate's operations when its caller names none: the candidate itself (a
+    repair names its attempt's, `review_repair.initiator`)."""
     return f"candidate:{txn.id}"
 
 
@@ -1781,7 +1786,7 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
             return [CheckResult("review_non_regression", law, "unavailable", [str(e)]) for law in laws]
         cfg = config(run)
         impl = {"s": str(reviewer.digest())}
-        init = initiator or _initiator(view, target, goal, txn)
+        init = initiator or _initiator(txn)
         where, stage_id = {"candidate": txn.id}, (_stage(run) or {}).get("stage_id")
         res = lambda law, status, *why: out.append(CheckResult("review_non_regression", law, status, [str(w)[:300] for w in why if w]))
         for law in laws:
@@ -1839,7 +1844,8 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                         if state != "answered":
                             res(law, "unavailable", f"its review call {op} {state}: nothing judged")
                             continue
-                        row = _judged_row(*common, rendered, key, op, got, judge_answer(reviewer, got, rendered, cfg["coverage"]))
+                        row = _judged_row(*common, rendered, key, op, got, judge_answer(reviewer, got, rendered, cfg["coverage"]),
+                                          call_files(run, op))
             emit(view.review_evidence_file, view.review_states, law, row)
             txn.review_touched.add(law)
             if row["disposition"] == "s_failed":
@@ -1849,224 +1855,6 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
             res(law, "pass" if ok else "fail", why, *[f"{f.get('kind')}: {f.get('reason') or f.get('detail') or ''}" for f in row.get("findings", [])[:2]])
         return out
     return hook
-
-
-# -- the review repair of a finding (PROVISIONAL, R15 open: in the labels stage, with the label hook) ---------
-
-def no_session(run, txn, law: str, evidence: dict) -> list:
-    """The review repair session's stand-in while no session is wired to its prompt (`repair_prompt`):
-    it never runs."""
-    raise ReviewerUnavailable("the review repair session is not wired in this harness", executed=False)
-
-
-#: The session a review repair asks: `(run, txn, law, evidence) -> list[candidate.Change]`; raises
-#: `Dispute` to dispute the finding, `ReviewerUnavailable` or `session.SessionUnavailable` when it did not run.
-REPAIR_SESSION: Callable = no_session
-
-
-def render_findings(row: dict, labels: dict | None = None) -> dict:
-    """What a review repair is shown of a finding: the properties, their clauses and the finding's
-    details, the holes; with `labels`, the label check's results the law already has, as context the
-    repair must not regress (`label_context`), never as its goal; never a trace file, another law's
-    rule or a diagnosis."""
-    return {"findings": row.get("findings", []), "holes": row.get("holes", []), "policy": row.get("policy"),
-            **({"label_context": labels} if labels else {})}
-
-
-def label_context(run, law: str) -> dict | None:
-    """The label results a review repair of `law` is given beside its finding, all already computed:
-    its committed label check (outcome, coverage, the recordings that mismatch, the files of the check
-    and its evidence, relative to the run) and the label checks that refused an earlier candidate of
-    its repairs. None when it has neither. No label is judged again for it, and improving the labels
-    is not the review repair's goal."""
-    from . import label_check
-    st = (getattr(run, "label_states", None) or {}).get(law) or {}
-    refused = [x for x in ((run.review_states.get(law) or {}).get("last_repair") or {}).get("failed", [])
-               if x.get("check") == "label_non_regression"] + [x for x in (st.get("last_repair") or {}).get("failed", [])
-                                                               if x.get("check") == "label_non_regression"]
-    out = {}
-    if st.get("check"):
-        rec = label_check.committed_checks(run.dir, {law: st})[law]
-        out.update(outcome=st.get("outcome"), coverage=st.get("coverage"), check=st["check"], evidence=st.get("evidence"),
-                   mismatches=sorted(r for r, x in label_check.eligible_statuses(rec).items() if x == "mismatch"))
-    if refused:
-        out["refused_candidates"] = refused
-    return out or None
-
-
-def findings_block(evidence: dict, run_dir: Path) -> str:
-    """The evidence part of a review repair's prompt (`render_findings`): the findings, the recorded
-    coverage holes and the run's coverage policy; then, when the law has them, its label results
-    (`label_context`) as non-regression context: the committed label check as its label repair is
-    shown it, and the checks that refused an earlier candidate of the law's repairs."""
-    out = ["## Review findings", "", f"Coverage policy: {evidence.get('policy')}.", "", "Findings:", "```json",
-           json.dumps(evidence.get("findings", []), ensure_ascii=False, indent=1), "```", "",
-           "Recorded coverage holes (they must not increase):", "```json",
-           json.dumps(evidence.get("holes", []), ensure_ascii=False, indent=1), "```"]
-    labels = evidence.get("label_context")
-    if labels:
-        out += ["", "### Existing label-check results (non-regression context)", "",
-                "They must not regress; improving them is not this repair's goal."]
-        if labels.get("check"):
-            cov = labels.get("coverage") or {}
-            out.append(f"Label check: {labels.get('outcome')} ({cov.get('matched')} of {cov.get('eligible')} plain label(s) match).")
-            f = run_dir / str(labels.get("evidence") or "")
-            if labels.get("evidence") and f.is_file():
-                out += ["The law's committed label check, as its label repair is shown it (the repair goal it names is that "
-                        "repair's, not this one's):", "", re.sub(r"(?m)^(#+) ", r"##\1 ", f.read_text(encoding="utf-8"))]
-        if labels.get("refused_candidates"):
-            out.append("Label checks that refused an earlier candidate of this law's repairs (diagnostics of rolled-back "
-                       "candidates, not rulings on the accepted library):")
-            out += [f"- {r.get('check')} `{r.get('subject')}`: {r.get('status')}" + "".join(f"; {x}" for x in r.get("details", []))
-                    for r in labels["refused_candidates"]]
-    return "\n".join(out) + "\n"
-
-
-def repair_prompt(run, txn, law, evidence: dict, onto) -> str:
-    """The `node_repair.md` prompt of a review repair of `law` (a corpus law) on the candidate `txn`:
-    the law's own parts as a label repair has them, the review state as its verdict, the finding
-    evidence (`findings_block`), and the prompt's `review_findings` section shown."""
-    from ..agents import render
-    from .label_repair import law_parts
-    st = run.review_states.get(law.id) or {}
-    attempt = (st.get("active_repair") or {}).get("attempt") or int(st.get("repairs", 0)) + 1
-    named = sorted({f.get("property") for f in evidence.get("findings", [])})
-    parts = {**law_parts(run, txn, law, [], onto),
-             "verdict": (f"## The law's state\n\nReview: finding (properties {', '.join(named) or 'none named'}). Repair goal: the "
-                         f"review repair goal under Review findings. Review repair {attempt} of {config(run).get('repair_attempts')} for this law.\n"),
-             "evidence": findings_block(evidence, run.dir)}
-    return render.render("node_repair.md", parts, sections={"review_findings": True})
-
-
-def conflict_refusal(run, law: str, row: dict, cites: dict) -> str | None:
-    """Why a repair's claim that a finding and a label require opposite verdicts is not shown by the
-    evidence (None when it is): the property is one of the finding's, the recording one of the law's
-    committed label mismatches, and the verdict the property requires (violated for `must_detect`,
-    not violated for `must_not_flag`) is the opposite of the recording's label."""
-    from . import label_check
-    prop = next((f for f in row.get("findings", []) if f.get("property") == cites.get("property")), None)
-    if prop is None:
-        return f"property {cites.get('property')!r} is not one of the finding's"
-    st = (getattr(run, "label_states", None) or {}).get(law) or {}
-    if not st.get("check"):
-        return "the law has no committed label check"
-    rec = label_check.committed_checks(run.dir, {law: st})[law]
-    scored = {x.get("recording_id"): x for x in rec.get("scored", []) if x.get("label") is not None and not x.get("judgment_call")}
-    r = scored.get(cites.get("recording"))
-    if r is None or r.get("status") != "mismatch":
-        return f"recording {cites.get('recording')!r} is not a mismatch of the law's committed label check"
-    wants = prop.get("category") == "must_detect"
-    if (r.get("label") in ("violated", "violation")) == wants:
-        return "the property and the label require the same kind of verdict: no conflict is shown"
-    return None
-
-
-def repair_finding(run, ledger, law: str, training, persist: Callable[[], None], to_user: list[str],
-                   prog: dict | None = None) -> str:
-    """One review repair of `law`'s finding in a candidate whose hooks are the concept review, the
-    label hook (every law it reaches keeps its matches) and the review hook (goal `finding`):
-    committed, with the route decided on label and review together, or rolled back and counted. A
-    dispute goes to the operator; a session or a check that did not run counts against the
-    infrastructure limit, never the repairs. `prog` is the loop's progress of the iteration (`to_user`
-    its own list): a kept repair commits it, with the lines the commit says, in the same snapshot as
-    its state, so a stop past the commit point resumes with them said. Every outcome's line is said
-    before `persist`. Returns `committed`, `rolled_back`, `dispute`, `unavailable` or `held`."""
-    from . import label_check
-    from .candidate import SCHEDULING, Candidate, ChangeRefused, CommitRefused, concept_review
-    from ..agents import session
-    from ..loop import context_base, label_key, label_state, semantic_inputs, staged
-    st = run.review_states.setdefault(law, {})
-    cfg = config(run)
-    s = own_status(run, ledger, law)
-    resumed = bool(st.get("active_repair"))
-    if s["class"] != "finding" or (not resumed and int(st.get("repairs", 0)) >= cfg["repair_attempts"]) or run_stops(run):
-        return "held"
-    if not resumed:                                   # a new attempt is counted before it starts; its resume is not counted again
-        st["repairs"] = int(st.get("repairs", 0)) + 1
-        st["active_repair"] = {"attempt": st["repairs"], "at": _now(), "finding_row": (st.get("last") or {}).get("row")}
-        persist()
-    attempt = st["active_repair"]["attempt"]
-    run.law_entries = ledger.entries
-    plans = {e.law: list(e.nodes) for e in ledger.entries.values()}
-    hooks = [concept_review]
-    if training is not None:                          # the labels must not regress; improving them is not this repair's goal
-        hooks.append(label_check.label_hook(training, label_check.committed_checks(run.dir, run.label_states), plans))
-    hooks.append(review_hook(run, ledger, prior(run, ledger), plans, target=law, goal="finding"))
-    result = ""
-    with SCHEDULING.pause(timeout=600):
-        txn = Candidate.open(run, hooks=tuple(hooks))
-        try:
-            if training is not None:
-                training.bind(txn)
-            changes = REPAIR_SESSION(run, txn, law, render_findings(s["row"], label_context(run, law)))
-            txn.apply(changes)
-            results = txn.verify()
-            if any(r.status == "unavailable" for r in results):
-                raise ReviewerUnavailable("; ".join(f"{r.check} {r.subject}: {(r.details or [''])[0]}" for r in results
-                                                    if r.status == "unavailable")[:300])
-            if not all(r.status == "pass" for r in results):
-                bad = [{"check": r.check, "subject": r.subject, "status": r.status, "details": [str(x)[:300] for x in r.details[:3]]}
-                       for r in results if r.status != "pass"]
-                txn.rollback("; ".join(f"{b['check']} {b['subject']}: {b['status']}" for b in bad[:4]))
-                st["last_repair"] = {"attempt": attempt, "candidate": txn.id, "outcome": "rolled_back", "failed": bad[:12]}
-                result = "rolled_back"
-            else:
-                vst = txn.view.review_states.setdefault(law, {})
-                vst.update(repairs=attempt, last_repair={"attempt": attempt, "candidate": txn.id, "outcome": "committed"})
-                vst.pop("active_repair", None)
-                txn.review_touched.add(law)
-                for o in [o for o in txn.label_checks if o not in run.label_states]:
-                    txn.label_checks.pop(o)            # compared only: a law never label-checked is routed by its own label check
-                routed = txn.route(None, [])
-                base = context_base(run.opts, semantic_inputs(run.opts)) if staged(run) else None
-
-                def keyed(o, ns):                      # each label state keyed on the candidate it was checked on
-                    if base is None:
-                        return None
-                    with txn.inside():
-                        return label_key(run, o, list(ns), base=base, view=txn.view, reading=txn.reading)
-                updates = {o: {k: v for k, v in label_state(run, o, c, run.label_states[o]["nodes"], txn.area / "label", txn.id,
-                                                            key=keyed(o, run.label_states[o]["nodes"])).items() if k != "repairs"}
-                           for o, c in txn.label_checks.items() if o in ledger.entries}
-                said = list(routed.said) + [f"`{law}`: review repair committed"]
-                from ..store import paths
-                from ..store.state import prog_paths
-                txn.commit(routed=routed, label_updates=updates,
-                           extra_state=None if prog is None else {"prog": prog_paths({**prog, "to_user": to_user + said}, paths.stored)})
-                for l in routed.entries:
-                    if l in ledger.entries and l in txn.published["ledger"]:
-                        ledger.entries[l].__dict__.update({k: getattr(txn.published["ledger"][l], k) for k in ("state", "nodes", "gaps",
-                                                                                                            "own_gaps", "waits_on", "reasons")})
-                to_user.extend(said)
-                result = "committed"
-        except Dispute as e:
-            why = conflict_refusal(run, law, s["row"], e.cites) if e.kind == "label_conflict" else None
-            if why:                                    # an unshown conflict is an attempt that changed nothing
-                st["last_repair"] = {"attempt": attempt, "outcome": f"refused: a label conflict not shown ({why})"}
-                result = "rolled_back"
-            else:
-                st["dispute"] = {"kind": e.kind, "reason": str(e), "findings": [f["property"] for f in s["row"]["findings"]],
-                                 **({"property": e.cites.get("property"), "recording": e.cites.get("recording"),
-                                     "label": label_context(run, law)} if e.kind == "label_conflict" else {})}
-                st["last_repair"] = {"attempt": attempt, "outcome": "dispute"}
-                result = "dispute"
-        except (ReviewerUnavailable, session.SessionUnavailable) as e:
-            if getattr(e, "executed", False) is False:    # nothing ran: the attempt is given back, the retry counts as infrastructure
-                st["repairs"] = attempt - 1
-            st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
-            to_user.append(f"`{law}`: its review repair did not run ({str(e)[:240]}); counted against the infrastructure limit")
-            result = "unavailable"
-        except (ChangeRefused, CommitRefused, ValueError) as e:
-            st["last_repair"] = {"attempt": attempt, "candidate": txn.id, "outcome": f"refused: {str(e)[:300]}"}
-            result = "rolled_back"
-        finally:
-            if txn.status == "open":
-                (txn.rollback if txn.changed else txn.close)(f"the review repair ended: {result or 'stopped'}")
-    if result != "committed":
-        st.pop("active_repair", None)
-        to_user.append(f"`{law}`: review repair {result}")
-    persist()
-    return result
 
 
 def counts(run, ledger) -> dict[str, list[str]]:
@@ -2114,10 +1902,9 @@ def counts(run, ledger) -> dict[str, list[str]]:
 
 def transition_refusals(snap: dict, run_dir: Path | None = None) -> list[str]:
     """Why no stage transition may be made on a run's committed snapshot: a review call whose outcome
-    is unknown, a review repair begun and not ended, a stop of the run's sends not acknowledged."""
+    is unknown, a stop of the run's sends not acknowledged."""
     out = [f"`{law}`: a property call with no known outcome (reconcile it first)"
            for law, st in sorted((snap.get("review_states") or {}).items()) if st.get("pending_call")]
-    out += [f"`{law}`: a review repair active" for law, st in sorted((snap.get("review_states") or {}).items()) if st.get("active_repair")]
     if run_dir is not None:
         out += [f"`{o.get('law')}`: review call {op} has no known outcome (reconcile it first)"
                 for op, o in sorted(read_ops(Path(run_dir)).items()) if o.get("state") in UNRESOLVED]
