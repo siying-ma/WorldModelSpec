@@ -390,8 +390,9 @@ class CandidatePath(unittest.TestCase):
         nodes = {k: v.raw for k, v in accepted().items()}
         with tempfile.TemporaryDirectory() as t:
             (Path(t) / "reading.json").write_text('{"params":[],"aggregates":[]}')
-            view = NS(opts=NS(ontology=Path("ontology/ATOMS_train.md"), laws=Path(t) / "absent.jsonl", mode="train"),
-                      mapping_file=Path(t) / "none.json", all_nodes=lambda: {**nodes, rec["node_id"]: rec}, all_concepts=lambda: {})
+            view = NS(opts=NS(ontology=Path("ontology/ATOMS_train.md"), laws=Path(t) / "absent.jsonl", mode="train", node_attempts=3),
+                      mapping_file=Path(t) / "none.json", all_nodes=lambda: {**nodes, rec["node_id"]: rec}, all_concepts=lambda: {},
+                      law_entries={}, deferred_nodes=[], node_ledger_file=Path(t) / "none.jsonl", dir=Path(t))
             txn = NS(view=view, reading=Reading(Path(t) / "reading.json"))
             with mock.patch.object(state, "chain_laws", lambda v: laws), \
                     mock.patch.object(definitions, "source_texts", lambda v: {i: l.text for i, l in laws.items()}), \

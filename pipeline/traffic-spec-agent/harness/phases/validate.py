@@ -61,30 +61,36 @@ def _other_plans(run: Run, entries: dict, nodes: list[Node], given: list[Node] |
     return out
 
 
-def validate_a_for_run(run: Run | None, plan_dir: Path, laws: dict[str, corpus.Law], reading: Reading, defs: list[dict],
+def validate_a_for_run(run: Run | None, plan_dir: Path | None, laws: dict[str, corpus.Law], reading: Reading, defs: list[dict],
                        onto: ontology.Ontology | None = None, blueprint_file: Path | None = None,
                        extra_concepts: list[ConceptRecord] | None = None, extra_nodes: list[Node] | None = None,
                        extra_validate_nodes: list[Node] | None = None, known_nodes: list[Node] | None = None,
-                       prior_nodes: list[Node] | None = None) -> tuple[list[Node], list[ConceptRecord], list[validate_a.Outcome], list[validate_a.ConceptOutcome]]:
+                       prior_nodes: list[Node] | None = None,
+                       revalidated: set[str] | frozenset = frozenset()) -> tuple[list[Node], list[ConceptRecord], list[validate_a.Outcome], list[validate_a.ConceptOutcome]]:
     """Validator A over the concepts and nodes of a blueprint, against everything the run knows:
     its accepted nodes and concepts, its mapping index (for the roles of a law's own words) and its
-    mode. The loop and the `validate` command both call this, so a draft is checked by the
-    check that will accept it. With no run, nothing is accepted and the mapping index is empty. The
-    other planned laws' active plan records are known targets (`_other_plans`); a published node
-    its law's current plan no longer lists is marked superseded, which `check_compositions` refuses."""
-    bp = blueprint_file or (plan_dir / "blueprint.jsonl")
-    nodes = blueprint.load(bp) + list(extra_validate_nodes or [])          # repaired node records are validated with the plan's
+    mode. The loop, the `validate` command and a candidate transaction (whose view of the run holds
+    its own records, reading, mapping index and law ledger) all call this, so a draft is checked by
+    the check that will accept it. With no run, nothing is accepted and the mapping index is empty.
+    The other planned laws' active plan records are known targets (`_other_plans`); a published node
+    its law's current plan no longer lists is marked superseded, which `check_compositions` refuses.
+    With no `plan_dir` and no `blueprint_file` only the records given are validated. `revalidated`
+    names records of the run validated again as given (a transaction's affected records): none of
+    them counts as its own accepted version."""
+    bp = blueprint_file or (plan_dir / "blueprint.jsonl" if plan_dir is not None else None)
+    nodes = (blueprint.load(bp) if bp else []) + list(extra_validate_nodes or [])   # repaired node records are validated with the plan's
     repaired_ids = {c.id for c in extra_concepts or []}                    # repaired records join the plan's, and a plan
-    concepts = [c for c in blueprint.load_concepts(bp) if c.id not in repaired_ids] + list(extra_concepts or [])  # copy of one is dropped
+    concepts = [c for c in (blueprint.load_concepts(bp) if bp else []) if c.id not in repaired_ids] + list(extra_concepts or [])  # copy of one is dropped
     users = nodes + list(extra_nodes or [])                               # held nodes may be a concept's users
     if run is not None:
         onto = onto or ontology.load(run.opts.ontology)
         index = MappingIndex(run.mapping_file)
         entries = _law_entries(run)
         # a published node its law's current plan no longer lists is superseded: never a target to compose
-        accepted = {k: Node({**v, "superseded": True} if _superseded(entries, k, v) else v) for k, v in run.all_nodes().items()}
+        accepted = {k: Node({**v, "superseded": True} if _superseded(entries, k, v) else v) for k, v in run.all_nodes().items()
+                    if k not in revalidated}
         known_nodes = list(known_nodes or []) + _other_plans(run, entries, nodes, known_nodes)
-        accepted_concepts = run.all_concepts()
+        accepted_concepts = {k: v for k, v in run.all_concepts().items() if k not in revalidated}
         mode = run.opts.mode
     else:
         assert onto is not None, "an ontology is required without a run"
