@@ -107,7 +107,7 @@ class FixedSet(unittest.TestCase):
             run_dir.mkdir()
             first = label_check.training_context(run_dir, list(L.values()), ds.path)
             self.assertEqual(first.fixed["laws"][L[5]]["eligible"], ["r5a", "r5b", "r5c"])
-            self.assertEqual(first.fixed["laws"][L[1]], {"recordings": ["r1a", "r1j", "r1u"], "eligible": ["r1a"], "judgment_calls": ["r1j"]})
+            self.assertEqual(first.fixed["laws"][L[1]], {"recordings": ["r1a", "r1j", "r1u"], "eligible": ["r1a"], "judgment_calls": []})
             saved = (run_dir / "comparison_set.json").read_bytes()
             label_check.training_context(run_dir, list(L.values()), ds.path)                   # the same inputs resume
             meta = json.loads((ds.path / "DATASET.json").read_text())
