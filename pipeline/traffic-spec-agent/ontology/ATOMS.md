@@ -52,10 +52,10 @@ pipeline works within them, and nothing else adds to or bypasses them.
 planning session's work — the linguistic half of autoformalization. Each planned node records
 its mappings as *grounding claims* (`elements`: clause element → atoms, with a justification that
 cites the contracts) and its *operationalization claims* (§8). The harness validates them before
-any rule is written: every atom named exists here; the same element maps to the same atoms in
-every node of the run, so a contradiction is rejected; and the run's mapping index, which the
-harness derives from the accepted nodes, is what the validator checks each later mapping against
-and what the planner is shown. No agent writes a shared file, and nothing about a corpus is decided
+any rule is written: every atom named exists here. The run's mapping index, which the harness
+derives from the accepted nodes, is shown to the planner. The planner is instructed to reuse a
+mapping where the words mean the same, and to state in `PLAN.md` why a different mapping is needed.
+No agent writes a shared file, and nothing about a corpus is decided
 before the run that formalizes it.
 
 This file says nothing about which law refers to which atom and nothing about how any data

@@ -3076,7 +3076,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             notes.append(line); to_user.append(line + " — its elements carry them; the source's duties are not this rule's")
         for e in n.get("elements", []):
             t = n.spans().get(e.get("span"), {}).get("text", "")
-            index.record(t, set(e.get("atoms", [])) | set(e.get("derived", [])), n.id, n.spans().get(e.get("span"), {}).get("role"))
+            index.record(t, set(e.get("atoms", [])) | set(e.get("derived", [])), n.id)
     index.save()
     if run.reconcile_fences():                         # a fence of a version this iteration replaced is history now
         refresh_inactive(run)

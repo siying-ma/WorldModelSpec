@@ -166,8 +166,9 @@ def pending_concepts_table(pending: list[dict] | None) -> str:
 
 
 def pending_mappings_table(pending: list[dict] | None) -> str:
-    """Span text → atoms of the nodes earlier batches of this iteration planned: the validator holds
-    a later batch to the same mapping of the same words unless `PLAN.md` records a dispute."""
+    """Span text → atoms of the nodes earlier batches of this iteration planned, shown to a later
+    batch's planner, who reuses a mapping where the words mean the same and states in `PLAN.md` why a
+    different mapping is needed; no check holds it to them."""
     rows = {}
     for n in pending or []:
         if "node_id" not in n:

@@ -69,7 +69,7 @@ def validate_a_for_run(run: Run | None, plan_dir: Path | None, laws: dict[str, c
                        prior_nodes: list[Node] | None = None,
                        revalidated: set[str] | frozenset = frozenset()) -> tuple[list[Node], list[ConceptRecord], list[validate_a.Outcome], list[validate_a.ConceptOutcome]]:
     """Validator A over the concepts and nodes of a blueprint, against everything the run knows:
-    its accepted nodes and concepts, its mapping index (for the roles of a law's own words) and its
+    its accepted nodes and concepts, its mapping index and its
     mode. The loop, the `validate` command and a candidate transaction (whose view of the run holds
     its own records, reading, mapping index and law ledger) all call this, so a draft is checked by
     the check that will accept it. With no run, nothing is accepted and the mapping index is empty.

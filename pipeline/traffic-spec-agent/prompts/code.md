@@ -128,7 +128,12 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
    must be related to a binder through the formula — an anchoring relation ({anchors}) between a
    binder and the variable, a relation to a variable that is itself anchored, a relation to a
    binder, or a comparison that reads both. A quantifier with no such tie asks whether any entity
-   of the scene qualifies, and the gate returns `UNANCHORED_VARIABLE`. If the node claims no
+   of the scene qualifies, and the gate returns `UNANCHORED_VARIABLE`. Each formula anchors its own
+   variables: the applicability, the obligation, each binder's class and each case's `when` and
+   `shown` are checked apart, sharing only the binders, so a relation in another formula — even on a
+   variable of the same name — anchors nothing here. A `.same` under an odd number of negations
+   (`.not`, or the antecedent of `.implies`) inside the variable's own quantifier ties nothing: that
+   a variable is not some road user places it nowhere. If the node claims no
    anchoring atom, the node is wrong: report it. A region kind the record names is written as
    named: where a kind is refined by others, a quantifier over it covers them, and no exclusion the
    record does not state is added.
