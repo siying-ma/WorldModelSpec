@@ -270,6 +270,11 @@ class Tiers(unittest.TestCase):
         with self.assertRaises(BudgetPaused):
             self.b.counted_bound("gpt-z", 1, 1)
 
+    def test_the_bound_of_bytes_takes_the_long_tier_once_the_input_may_be_long(self):
+        edge = 272000 - FRAMING_TOKENS
+        self.assertAlmostEqual(self.b.bound("gpt-t", edge, 100), (272000 * 2.0 + 100 * 10.0) / 1e6)
+        self.assertAlmostEqual(self.b.bound("gpt-t", edge + 1, 100), (272001 * 4.0 + 100 * 15.0) / 1e6)
+
     def test_the_counted_reservation_is_recorded_with_what_binds_it(self):
         t = self.b.reserve_counted("gpt-t", 1000, 64000, "/review/s_x",
                                    {"create_sha256": "a" * 64, "count_sha256": "b" * 64, "input_tokens_counted": 1000})

@@ -200,3 +200,50 @@ class SavedOutcomeFormat(ConceptRecovery):
                 f.write_text(json.dumps(saved))
                 with self.assertRaises(jsonl.DataIntegrityError):
                     go()
+
+
+class SentCallRecovery(unittest.TestCase):
+    """A rule review's call whose answer was cut off after a success status is recovered with its
+    evidence: the status, the request id and the partial body kept, the reservation held until the
+    operator reconciles it, a conservative reconciliation still occupying the budget and reported
+    apart, and the call never sent again."""
+
+    def setUp(self):
+        from scripts.tests import test_s_send as ts
+        self.ts = ts
+        self.case = ts.Evidence("test_a_body_cut_off_after_a_success_status_keeps_its_evidence_and_its_reservation")
+        self.case.setUp()
+        self.addCleanup(self.case.doCleanups)                             # last: the key the case set is removed
+        self.addCleanup(self.case.tearDown)
+
+    def test_a_cut_off_answer_is_reconciled_conservatively_and_never_resent(self):
+        import os
+        from unittest import mock
+        from harness.agents import session
+        from harness.store import budget
+        c = self.case
+        body = json.dumps({"id": "resp_1", "status": "completed", "output": []}).encode()
+        c.opener(self.ts.Reply(200, body, cut=5))
+        out = c.send()
+        self.assertEqual(out.state, "unknown")
+        c.restart()                                                       # a new process
+        with mock.patch.dict(os.environ, {}, clear=True):
+            again = session.recover_call(c.call_dir, c.opts)
+        self.assertEqual((again.state, again.usage_request, c.sends), ("unknown", out.usage_request, 1))
+        lines = c.lines()
+        self.assertEqual([(x["status"], x["x_request_id"]) for x in lines if x["type"] == "http"], [(200, "req_1")])
+        self.assertEqual([x["body"] for x in lines if x["type"] == "body"], [body[:5].decode()])
+        with self.assertRaises(session.CallRefused):                      # the directory holds a call: never sent again
+            c.send()
+        held = c.bound()
+        rec = {"executed": True, "cost_source": "reservation", "basis": "operator_conservative", "actual_charge": "unknown"}
+        budget.for_run(c.opts, c.d / "t").settle(out.usage_request, budget.usage_row("/review/s_law:op-1", "openai", "gpt-x", None, {}, None),
+                                                 reconciled=rec)
+        after = session.recover_call(c.call_dir, c.opts)
+        self.assertEqual((after.state, after.cost_source), ("unknown", "reservation"))
+        self.assertAlmostEqual(after.cost_usd, held)
+        self.assertAlmostEqual(c.spent(), held)
+        summary = budget.spend_summary(c.rows())
+        self.assertAlmostEqual(summary["conservative"]["openai"], held)
+        self.assertEqual((summary["unresolved_requests"], summary["verified"]["openai"]), (0, 0.0))
+        self.assertEqual(c.sends, 1)

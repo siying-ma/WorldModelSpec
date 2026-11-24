@@ -319,10 +319,14 @@ class Budget:
     def bound(self, model: str, request_bytes: int, max_output_tokens: int) -> float:
         """The most an OpenAI call of `request_bytes` (the UTF-8 bytes of its text) and an output cap of
         `max_output_tokens` can cost: (bytes + `FRAMING_TOKENS`) × the higher of the input and
-        cached-input prices + the cap × the output price, per million."""
+        cached-input prices + the cap × the output price, per million. The prices are the long tier's
+        when the model has one and bytes + `FRAMING_TOKENS` pass its threshold (the input may then be
+        long), else the entry's own."""
         p = self.price(model)
-        inp = max(p["input_usd_per_million"], p["cached_input_usd_per_million"])
-        return ((int(request_bytes) + FRAMING_TOKENS) * inp + int(max_output_tokens) * p["output_usd_per_million"]) / 1e6
+        long = p.get("long_context")
+        t = long if long is not None and int(request_bytes) + FRAMING_TOKENS > long["threshold_input_tokens"] else p
+        inp = max(t["input_usd_per_million"], t["cached_input_usd_per_million"])
+        return ((int(request_bytes) + FRAMING_TOKENS) * inp + int(max_output_tokens) * t["output_usd_per_million"]) / 1e6
 
     def _peer_spend(self) -> dict[str, float]:
         out = {v: 0.0 for v in VENDORS}
