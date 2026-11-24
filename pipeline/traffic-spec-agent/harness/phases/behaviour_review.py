@@ -17,6 +17,16 @@ permission-only law is not reviewed: its exemption is `not_applicable_permission
 `s_clear`, `s_conditional`, `not_applicable_permission` (`CERTIFIED`); `s_conditional` is counted
 apart and carried, as a condition, to every law that reaches it.
 
+A finding is a behaviour difference S describes: a situation the words and the rules decide
+differently, its quotes, locations, parameters and approved readings valid against what S was shown;
+it is never a confirmed counterexample, and the review is a model assessment. The disposition, the
+credentials, acceptance and repair stand on the findings and holes alone. The row keeps beside them
+what the judgment gives apart (`JUDGED_LISTS`): notes, approved minor differences and warnings
+(recorded only); parameter disputes (listed for the operator's parameter review); corpus questions
+(listed once for the run by their source and question, `corpus_questions`); clusters (the findings
+are kept in cluster order, every finding present); and the candidate findings of an answer that
+failed validation, which are never findings.
+
 Keys. `check_key`: what the review of a law depends on, cheap to compute: the law's roots and plan,
 the dependency context of every node of its plan closure (records, files, concepts, reading values),
 the library of a rule-set operator, and the reviewer's implementation digest. `s_input_key`: what one
@@ -131,9 +141,20 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
 #: outcome` (`state` answered|not_executed|unknown|wrong_model, `text`, `served_model`, `cost_usd`,
 #: `response_path`, `response_sha`, `usage_request`, `invalid`, `rejected`, `detail`), `recover(call_dir, opts) ->
 #: outcome | None` and
-#: `judge(text, rendered, policy, status) -> {problems, findings, holes, disposition}`. S registers `s` and
-#: its stand-in `s-test` (`s_review.register`).
+#: `judge(text, rendered, policy, status) -> {problems, findings, holes, disposition}` and, optionally, the
+#: lists of `JUDGED_LISTS`. S registers `s` and its stand-in `s-test` (`s_review.register`).
 IMPLEMENTATIONS: dict[str, Callable[[], object]] = {}
+
+#: The lists a judgment may give beside its findings and holes, each kept in the review row as given and
+#: none of them read by a disposition, a credential, an acceptance, a repair or the correspondence of old
+#: findings: `notes` (differences S assessed without establishing a behaviour difference),
+#: `approved_minor` (differences a shown approved entry permits), `parameter_disputes` (behaviour
+#: differences only a parameter's value decides: the operator's parameter review), `corpus_questions`
+#: (behaviour differences that lie in a posted definition or the atom table: reported once for the run,
+#: `corpus_questions`), `warnings` (parts of the answer dropped or not credited), `clusters` (lists of
+#: finding keys, which only order the findings) and `candidate_findings` (the findings of an answer that
+#: failed validation: the review is incomplete, they are candidates only).
+JUDGED_LISTS = ("notes", "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings")
 
 
 class ReviewerUnavailable(RuntimeError):
@@ -938,23 +959,56 @@ def rejection_stop(run, law: str, op: str, got) -> dict:
                                                     f"{str(getattr(got, 'detail', '') or 'rejected')[:200]}", REJECTED_STOP, call=op, op=op)
 
 
+def in_cluster_order(findings: list, clusters: list) -> list:
+    """The findings in cluster order: each in its place, except that the first finding of a cluster
+    brings the cluster's other findings right after it, in their own order. A permutation: every
+    finding is kept once, whatever the clusters name."""
+    keys = [f.get("key") if isinstance(f, dict) and isinstance(f.get("key"), str) else None for f in findings]
+    group: dict = {}
+    for c in clusters or []:
+        members = [k for k in (c if isinstance(c, list) else []) if isinstance(k, str) and k in keys and k not in group]
+        for k in members:
+            group[k] = members
+    out, done = [], set()
+    for i in range(len(findings)):
+        for j in [i] + sorted(keys.index(k) for k in group.get(keys[i], [])):
+            if j not in done:
+                done.add(j)
+                out.append(findings[j])
+    return out
+
+
+def judged_lists(judged: dict) -> dict:
+    """The lists of `JUDGED_LISTS` a judgment gives, each a list (missing: empty)."""
+    return {k: list(judged.get(k) or []) for k in JUDGED_LISTS}
+
+
 def _judged_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, rendered, key, op, got, judged,
                 files: dict | None = None) -> dict:
+    """The row of one answer's judgment: its findings (in cluster order; a finding marked a candidate,
+    or any finding of an answer with problems, is kept among the candidates, never among the findings),
+    its holes and disposition, and the judgment's other lists (`JUDGED_LISTS`) as given."""
+    problems = list(judged.get("problems") or [])
+    lists = judged_lists(judged)
+    found = [f for f in (judged.get("findings") or []) if not problems and not (isinstance(f, dict) and f.get("candidate"))]
+    lists["candidate_findings"] += [{**f, "candidate": True} if isinstance(f, dict) else f for f in (judged.get("findings") or [])
+                                    if problems or (isinstance(f, dict) and f.get("candidate"))]
     return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, operation=op, **(files or {}),
                   request_sha=rendered.request_sha, answer_sha=getattr(got, "response_sha", None),
-                  served_model=getattr(got, "served_model", None), problems=list(judged.get("problems") or []),
-                  findings=list(judged.get("findings") or []), holes=list(judged.get("holes") or []),
-                  disposition=judged["disposition"], why="; ".join(str(x) for x in (judged.get("problems") or [])[:3]))
+                  served_model=getattr(got, "served_model", None), problems=problems,
+                  findings=in_cluster_order(found, lists["clusters"]), holes=list(judged.get("holes") or []), **lists,
+                  disposition=judged["disposition"], why="; ".join(str(x) for x in problems[:3]))
 
 
 def _carried_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, key, prev: dict, prev_sha: str) -> dict:
     """A row reusing the judgment of the review row `prev` carries (or `prev` itself): it names that row
     (`carries`), its operation and the original call's kept evidence (`EVIDENCE_FIELDS`), and is marked a
-    reuse (`reuse`: no call, no new sample)."""
+    reuse (`reuse`: no call, no new sample), with the judgment's findings, holes and other lists."""
     origin = prev.get("carries") or prev_sha
     return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, carries=origin,
                   operation=prev.get("operation"), request_sha=prev.get("request_sha"), answer_sha=prev.get("answer_sha"),
                   served_model=prev.get("served_model"), findings=prev.get("findings", []), holes=prev.get("holes", []),
+                  **{k: prev[k] for k in JUDGED_LISTS if k in prev},
                   **{k: prev[k] for k in EVIDENCE_FIELDS if prev.get(k)}, reuse=True, disposition=prev["disposition"],
                   why=f"its input is unchanged: it carries row {origin[:16]}") | {"kind": "carried"}
 
@@ -1103,8 +1157,32 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
         consume_rereview(run.review_states, law, row)
     persist()
     to_user.append(f"`{law}`: review {row['disposition']}" + (f" — {row['why']}" if row.get("why") else "")
-                   + (f"; {len(row['findings'])} finding(s)" if row.get("findings") else ""))
+                   + (f"; {len(row['findings'])} finding(s), each a behaviour difference S describes, not a confirmed counterexample"
+                      if row.get("findings") else "")
+                   + (f"; {len(row['candidate_findings'])} candidate finding(s) of an answer that failed validation (the review is "
+                      "incomplete)" if row.get("candidate_findings") else ""))
+    if row["kind"] != "carried":
+        to_user += dispute_lines(law, row)
     return row["disposition"]
+
+
+def _where_in_rules(loc) -> str:
+    return f"{loc.get('rule')} {loc.get('path')}" if isinstance(loc, dict) else str(loc)
+
+
+def _parameters(x: dict) -> list[str]:
+    bd = x.get("behaviour_difference") if isinstance(x.get("behaviour_difference"), dict) else {}
+    return [f"`{p.get('name')}` = {p.get('value')}" for p in bd.get("parameters") or [] if isinstance(p, dict)]
+
+
+def dispute_lines(law: str, row: dict) -> list[str]:
+    """The operator's lines for a judged row's parameter disputes: a behaviour difference S describes
+    that only the value of a shown parameter decides, for the operator's parameter review; it drives no
+    repair."""
+    return [f"parameter dispute for your parameter review: `{law}`, {x.get('item') or x.get('kind')} at {_where_in_rules(x.get('location'))} — "
+            f"S describes a behaviour difference that only a parameter's value decides ({', '.join(_parameters(x)) or 'no parameter named'}): "
+            f"{str(x.get('reason') or '')[:200]}; it drives no repair"
+            for x in row.get("parameter_disputes") or [] if isinstance(x, dict)]
 
 
 #: The names of the files a call leaves that show it was sent: an answer, a stream, a credential.
@@ -1599,7 +1677,9 @@ def counts(run, ledger) -> dict[str, list[str]]:
     where a reader with an `s_clear` credential reaches it), awaiting review, a finding to repair,
     held for the operator, reviews incomplete or failed; and, for each accepted law, the exemptions it
     reaches (`exemption_dependencies`), never counted among the reviewed. A test stand-in's
-    acceptances are counted apart (`test_credentials`) and as nothing else."""
+    acceptances are counted apart (`test_credentials`) and as nothing else. Under `review: required`
+    it adds the operator's lists of the current rows (`operator_lists`): `parameter_disputes` and
+    `corpus_questions`."""
     keys = ("s_clear", "s_conditional", "generated_not_reviewed", "via_readers", "awaiting_review", "review_repair",
             "review_held", "s_incomplete", "s_failed", "test_credentials", "exemption_dependencies")
     out = {k: [] for k in keys}
@@ -1607,7 +1687,7 @@ def counts(run, ledger) -> dict[str, list[str]]:
         return out
     if config(run).get("test_only"):                  # a test stand-in's credentials are never counted as reviews
         out["test_credentials"] = sorted(l for l, e in ledger.entries.items() if e.state == "accepted")
-        return out
+        return {**out, **operator_lists(run, ledger)}
     w = work(run, ledger)
     for law, e in ledger.entries.items():
         if e.state == "accepted":
@@ -1632,7 +1712,52 @@ def counts(run, ledger) -> dict[str, list[str]]:
                 out["review_held"].append(law)
     out["awaiting_review"] = sorted(set(w["review"]) | set(w["exempt"]))
     out["review_repair"] = list(w["repair"])
-    return {k: sorted(v) for k, v in out.items()}
+    return {**{k: sorted(v) for k, v in out.items()}, **operator_lists(run, ledger)}
+
+
+def _corpus_source(x: dict):
+    bd = x.get("behaviour_difference") if isinstance(x.get("behaviour_difference"), dict) else {}
+    return x.get("corpus_source") or bd.get("corpus_source")
+
+
+def question_key(x: dict) -> str:
+    """A corpus question's text key: its reason (else its situation), case and spacing ignored."""
+    bd = x.get("behaviour_difference") if isinstance(x.get("behaviour_difference"), dict) else {}
+    return " ".join(str(x.get("reason") or bd.get("situation") or "").split()).casefold()
+
+
+def corpus_questions(rows: dict[str, dict]) -> list[dict]:
+    """The corpus questions of the laws' rows (`rows`: law → row), each listed once by its source and
+    its text key (`question_key`), with the laws it touches and how often it was raised."""
+    out: dict[tuple, dict] = {}
+    for law, row in sorted(rows.items()):
+        for x in row.get("corpus_questions") or []:
+            if not isinstance(x, dict):
+                continue
+            k = (str(_corpus_source(x)), question_key(x))
+            q = out.setdefault(k, {"corpus_source": _corpus_source(x), "question": " ".join(str(x.get("reason") or "").split()),
+                                   "laws": [], "occurrences": 0})
+            q["occurrences"] += 1
+            if law not in q["laws"]:
+                q["laws"].append(law)
+    return [out[k] for k in sorted(out)]
+
+
+def operator_lists(run, ledger) -> dict[str, list[dict]]:
+    """What the current review rows leave to the operator apart from the findings, for the run's report:
+    `parameter_disputes` (each with its law, for the parameter review) and `corpus_questions` (each once
+    for the run, `corpus_questions`). Neither drives a repair or changes a disposition."""
+    rows = {}
+    for law in sorted(ledger.entries):
+        if not ((run.review_states or {}).get(law) or {}).get("last"):
+            continue
+        s = own_status(run, ledger, law)
+        if s["class"] in CARRIED and s.get("row"):
+            rows[law] = s["row"]
+    disputes = [{"law": law, "item": x.get("item") or x.get("kind"), "location": x.get("location"), "parameters": _parameters(x),
+                 "reason": x.get("reason")}
+                for law, row in rows.items() for x in row.get("parameter_disputes") or [] if isinstance(x, dict)]
+    return {"parameter_disputes": disputes, "corpus_questions": corpus_questions(rows)}
 
 
 def transition_refusals(snap: dict, run_dir: Path | None = None) -> list[str]:
