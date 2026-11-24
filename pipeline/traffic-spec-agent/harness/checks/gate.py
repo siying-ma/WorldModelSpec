@@ -13,7 +13,7 @@ from pathlib import Path
 from ..store import paths
 from ..model import nodeid
 from ..lean import lean, index_sync, relations
-from ..model.blueprint import Node, SCENARIOS, standard_scenarios, unless_case_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
+from ..model.blueprint import Node, SCENARIOS, EXCEPTION_KINDS, standard_scenarios, unless_case_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
 from ..model.reading import Reading
 
 VERDICTS = ["SCOPE_VIOLATION", "BUILD_FAIL", "UNSOUND", "CHECK_FAIL", "UNANCHORED_VARIABLE", "DECLARATION_MISMATCH",
@@ -1241,29 +1241,56 @@ def _rule_reads(f, sign: int = 1, bound: tuple = (), anchors: frozenset | set = 
 
 
 #: The sign towards a violation a read of a composed rule has, by the composition's kind: the
-#: composed rule holding can only remove a violation for an exception and an unless (-1), can only
-#: bring one for a condition (1), and either for a compliance (None).
-_COMPOSED_SIGN = {"exception": -1, "unless": -1, "condition": 1, "compliance": None}
+#: composed rule holding can only remove a violation for an exception (-1), can only bring one for a
+#: condition (1), and either for a compliance (None). An unless takes its sign from the span it
+#: scopes (`_unless_sign`).
+_COMPOSED_SIGN = {"exception": -1, "condition": 1, "compliance": None}
 _SIGN_WORDS = {1: "where its holding can only bring a violation", -1: "where its holding can only remove a violation",
                0: "where its holding can bring or remove a violation"}
 
 
-def _composed_form(c: dict) -> tuple[str, str | None, dict, int | None]:
+def _carried_sign(node: Node, span) -> int | None:
+    """The sign towards a violation at which the rule carries the content of the record's own span
+    `span`: a condition holds in the applicability (1); an exception recorded as `lifts_duty` is
+    negated in the applicability, and one recorded as `meets_duty` stands beside the duty in the
+    obligation (-1 for both). None for any other span, and for an exception whose kind the record
+    does not state."""
+    role = node.spans().get(span, {}).get("role")
+    if role == "condition":
+        return 1
+    if role == "exception" and node.exception_kind(span) in EXCEPTION_KINDS:
+        return -1
+    return None
+
+
+def _unless_sign(node: Node, c: dict, on_span=None) -> int:
+    """The sign towards a violation of a read of an `unless` composition `c`. The unless conjoins
+    `.not (.ruleApplies …)`, or `.not (.ruleCase …)` with the case it names, into the formula of the
+    span it scopes, so its read has the sign opposite to the one at which that span's content is
+    carried: in the `when` of a case on that span (`on_span`), which carries the content positively,
+    -1; elsewhere the opposite of `_carried_sign`: -1 for a condition, 1 for an exception. A scoped
+    span carried at no known sign reads -1."""
+    if on_span is not None and on_span == c.get("scopes"):
+        return -1
+    carried = _carried_sign(node, c.get("scopes"))
+    return -carried if carried is not None else -1
+
+
+def _composed_form(c: dict, sign: int | None) -> tuple[str, str | None, dict, int | None]:
     """How an execution composition reads its rule: the leaf (`rule` for a compliance; `rule_case`
     where the composition names a case, else `rule_applies`), the case, the record's map and the sign
-    towards a violation (`_COMPOSED_SIGN`)."""
+    towards a violation `sign` the read must have there (`_COMPOSED_SIGN`, `_unless_sign`)."""
     kind = "rule" if c.get("as") == "compliance" else ("rule_case" if c.get("case") else "rule_applies")
-    return (kind, c.get("case") if kind == "rule_case" else None, {str(k): str(v) for k, v in (c.get("map") or {}).items()},
-            _COMPOSED_SIGN.get(c.get("as")))
+    return kind, c.get("case") if kind == "rule_case" else None, {str(k): str(v) for k, v in (c.get("map") or {}).items()}, sign
 
 
-def _fits(c: dict, r: RuleRead) -> bool:
-    kind, case, m, sign = _composed_form(c)
+def _fits(c: dict, r: RuleRead, sign: int | None) -> bool:
+    kind, case, m, sign = _composed_form(c, sign)
     return str(c.get("rule")) == r.rule and (r.kind, r.case, r.map) == (kind, case, m) and sign in (None, r.sign)
 
 
-def _show_composed(c: dict) -> str:
-    kind, case, m, sign = _composed_form(c)
+def _show_composed(c: dict, sign: int | None) -> str:
+    kind, case, m, sign = _composed_form(c, sign)
     return (f"as {c.get('as')}: {kind} `{c.get('rule')}`" + (f" case `{case}`" if case else "") + f" map {m}"
             + (f", {_SIGN_WORDS[sign]}" if sign is not None else ""))
 
@@ -1277,10 +1304,13 @@ def composition_read_defects(node: Node, rule_json: dict) -> list[str]:
     compliance, beside which the composed rule's `ruleApplies` with the same map is admitted only
     where it places the observation compliance is judged at (`_compliance_anchors`), never counting
     as the composition's read), and its sign towards
-    a violation: the composed rule holding can only remove a violation for an exception and an
-    unless (an odd number of negations, `not` or the antecedent of `implies`, around it in a binder's
-    class, the applicability or a case's `when`; an even number in the obligation or a case's
-    `shown`), can only bring one for a condition (the reverse), and either for a compliance; a read
+    a violation: the composed rule holding can only remove a violation for an exception (an odd
+    number of negations, `not` or the antecedent of `implies`, around it in a binder's class, the
+    applicability or a case's `when`; an even number in the obligation or a case's `shown`), can
+    only bring one for a condition (the reverse), and either for a compliance; for an unless it has
+    the sign opposite to the one at which the span it scopes is carried (`_unless_sign`): it can
+    only remove a violation where it suspends a condition, or a case's `when` on the scoped span,
+    and only bring one where it suspends an exception; a read
     inside a comparison, `rises`, `count`, `at_last`'s `when` or a `defined_when` guard can do both,
     so it carries no exception, condition or unless. A variable the map names is reached as the
     record names it: one of the rule's binders is bound by no quantifier around the read (else the
@@ -1297,26 +1327,30 @@ def composition_read_defects(node: Node, rule_json: dict) -> list[str]:
         return []
     binders = {b.get("name") for b in rule_json.get("binders", []) if isinstance(b, dict)}
     cases = [c for c in rule_json.get("cases", []) if isinstance(c, dict)]
-    formulas = ([(f"binder `{b.get('name')}`", b.get("cls"), 1) for b in rule_json.get("binders", []) if isinstance(b, dict)]
-                + [("the applicability", rule_json.get("applicability"), 1), ("the obligation", rule_json.get("obligation"), -1)]
-                + [(f"case `{c.get('name')}` {k}", c.get(k), sign) for c in cases for k, sign in (("when", 1), ("shown", -1))])
+    case_span = {c.get("name"): c.get("span") for c in node.get("cases", []) or [] if isinstance(c, dict)}
+    formulas = ([(f"binder `{b.get('name')}`", b.get("cls"), 1, None) for b in rule_json.get("binders", []) if isinstance(b, dict)]
+                + [("the applicability", rule_json.get("applicability"), 1, None), ("the obligation", rule_json.get("obligation"), -1, None)]
+                + [(f"case `{c.get('name')}` {k}", c.get(k), sign, case_span.get(c.get("name")) if k == "when" else None)
+                   for c in cases for k, sign in (("when", 1), ("shown", -1))])
+    want = lambda c, on_span=None: _unless_sign(node, c, on_span) if c.get("as") == "unless" else _COMPOSED_SIGN.get(c.get("as"))
     composed = {str(c["rule"]) for c in comps}
     placed = lambda r: r.anchor and any(c.get("as") == "compliance" and str(c["rule"]) == r.rule
-                                         and _composed_form(c)[2] == r.map for c in comps)
+                                         and _composed_form(c, None)[2] == r.map for c in comps)
     out, read = [], set()
-    for where, f, sign in formulas:
+    for where, f, sign, on_span in formulas:
         for r in _rule_reads(f, sign, anchors=_compliance_anchors(f)):
             if r.rule not in composed:
                 continue
-            fits = [i for i, c in enumerate(comps) if _fits(c, r)]
+            fits = [i for i, c in enumerate(comps) if _fits(c, r, want(c, on_span))]
             if not fits and not placed(r):
                 out.append(f"{where} reads {r.show()}, {_SIGN_WORDS[r.sign]}; the record composes `{r.rule}` "
-                           + " or ".join(_show_composed(c) for c in comps if str(c["rule"]) == r.rule)
-                           + ": a composed rule is read as the record composes it, its map variable by variable (an exception or an "
-                             "unless `.not (.ruleApplies …)`, or `.not (.ruleCase …)` with the case it names, in the applicability; a "
-                             "condition `.ruleApplies` or `.ruleCase` there, not negated; a compliance `.rule`, its `.ruleApplies` "
-                             "only as the `when` of an `atLast` whose body is that `.rule`, or that window's `holdsFor` of its negation "
-                             "beside it in an `or`)")
+                           + " or ".join(_show_composed(c, want(c, on_span)) for c in comps if str(c["rule"]) == r.rule)
+                           + ": a composed rule is read as the record composes it, its map variable by variable (an exception "
+                             "`.not (.ruleApplies …)`, or `.not (.ruleCase …)` with the case it names, in the applicability; an unless "
+                             "that negated read conjoined into the formula of the span it scopes, wherever the rule carries that span, so "
+                             "its sign is the opposite of the one that span is carried at; a condition `.ruleApplies` or `.ruleCase` in the applicability, not "
+                             "negated; a compliance `.rule`, its `.ruleApplies` only as the `when` of an `atLast` whose body is that "
+                             "`.rule`, or that window's `holdsFor` of its negation beside it in an `or`)")
                 continue
             read.update(fits)
             for k, v in r.map.items():
@@ -1329,13 +1363,13 @@ def composition_read_defects(node: Node, rule_json: dict) -> list[str]:
                                f"user the record maps `{k}` to, so what the outer one states of it does not reach the read")
     for i, c in enumerate(comps):
         if i not in read:
-            out.append(f"no formula of the rule reads `{c.get('rule')}` {_show_composed(c)}, the record's composition on span "
+            out.append(f"no formula of the rule reads `{c.get('rule')}` {_show_composed(c, want(c))}, the record's composition on span "
                        f"{c.get('span')}")
     when = {c.get("name"): c.get("when") for c in cases}
     for u in unless_case_checks(node):
         c = {"as": "unless", "rule": u["rule"], "case": u["rule_case"], "map": u["map"]}
-        if u["case"] in when and not any(_fits(c, r) for r in _rule_reads(when[u["case"]])):
-            out.append(f"case `{u['case']}`: its `when` does not read `{u['rule']}` {_show_composed(c)}: a case on a span an "
+        if u["case"] in when and not any(_fits(c, r, -1) for r in _rule_reads(when[u["case"]])):
+            out.append(f"case `{u['case']}`: its `when` does not read `{u['rule']}` {_show_composed(c, -1)}: a case on a span an "
                        "`unless` scopes conjoins that suspension")
     return out
 
