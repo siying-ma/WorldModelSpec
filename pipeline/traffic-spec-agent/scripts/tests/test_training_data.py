@@ -1,0 +1,92 @@
+"""The run's training-data table (`training_data`): built once from the run's fixed recording set by
+the definition in force, written to `training_data.json` and read from that file for the run's life,
+never computed again; the definition is swapped in one place.
+
+The fixed set is the real one (`label_check.training_context` on the synthetic dataset of the label
+check's tests)."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from harness.phases import training_data
+from scripts.tests.test_label_repair import L, setting
+
+
+def fixed_of(laws: dict) -> dict:
+    """A fixed set with the given law → [(recording, verdict, judgment call)]."""
+    out = {"laws": {}, "cases": {}}
+    for law, recs in laws.items():
+        out["laws"][law] = {"recordings": [r for r, _v, _j in recs]}
+        for r, v, j in recs:
+            out["cases"][r] = {"law": law, "verdict": v, "judgment_call": j}
+    return out
+
+
+class Definition(unittest.TestCase):
+
+    def test_the_default_counts_plain_labels_only(self):
+        fixed = fixed_of({"A": [("a1", "compliant", False), ("a2", "violated", True)],
+                          "B": [("b1", "violated", True)],
+                          "C": [("c1", None, False)]})
+        t = training_data.build(["A", "B", "C", "D"], fixed)
+        self.assertEqual({k: v["has_training_data"] for k, v in t.items()}, {"A": True, "B": False, "C": False, "D": False})
+        self.assertEqual(t["A"]["recordings"], ["a1", "a2"])
+        self.assertTrue(t["A"]["basis"].startswith("plain_label: 1 plain label(s), 1 judgment call(s)"))
+        self.assertEqual(t["D"]["recordings"], [])
+
+    def test_a_run_without_a_dataset_has_no_training_data(self):
+        t = training_data.build(["A"], None)
+        self.assertEqual(t["A"]["has_training_data"], False)
+
+    def test_the_definition_is_swapped_in_one_place(self):
+        fixed = fixed_of({"B": [("b1", "violated", True)]})
+        with mock.patch.object(training_data, "DEFINITION", lambda law, entry, cases: (True, "any recording")):
+            self.assertEqual(training_data.build(["B"], fixed)["B"], {"has_training_data": True, "basis": "any recording",
+                                                                      "recordings": ["b1"]})
+
+
+class Frozen(unittest.TestCase):
+
+    def test_written_once_and_read_from_the_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            fixed = fixed_of({"A": [("a1", "compliant", False)]})
+            training_data.ensure(d, ["A", "B"], fixed)
+            self.assertTrue(training_data.has_training_data(d, "A"))
+            self.assertFalse(training_data.has_training_data(d, "B"))
+            # a later launch on another definition or set: the file is not computed again
+            with mock.patch.object(training_data, "DEFINITION", lambda *a: (True, "x")):
+                again = training_data.ensure(d, ["A", "B"], fixed_of({}))
+            self.assertFalse(again["B"]["has_training_data"])
+            # the predicate is the file's: editing it (an operator's act) is what it reads
+            t = json.loads((d / training_data.TABLE_FILE).read_text())
+            t["B"]["has_training_data"] = True
+            (d / training_data.TABLE_FILE).write_text(json.dumps(t))
+            self.assertTrue(training_data.has_training_data(d, "B"))
+
+    def test_a_missing_table_a_missing_law_or_a_bad_shape_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            with self.assertRaises(training_data.TableError):
+                training_data.has_training_data(d, "A")
+            training_data.ensure(d, ["A"], fixed_of({}))
+            with self.assertRaises(training_data.TableError):
+                training_data.has_training_data(d, "B")
+            with self.assertRaisesRegex(training_data.TableError, "fixed without"):
+                training_data.ensure(d, ["A", "B"], fixed_of({}))
+            (d / training_data.TABLE_FILE).write_text(json.dumps({"A": {"has_training_data": "yes"}}))
+            with self.assertRaisesRegex(training_data.TableError, "is not"):
+                training_data.has_training_data(d, "A")
+
+    def test_built_from_the_runs_fixed_set(self):
+        with setting() as (run, ledger, training, _t):
+            t = training_data.ensure(run.dir, list(L.values()), training.fixed)
+            self.assertEqual({k: t[L[k]]["has_training_data"] for k in L}, {1: True, 2: False, 3: True, 4: True, 5: True})
+            self.assertEqual(t[L[5]]["recordings"], ["r5a", "r5b", "r5c"])
+            self.assertTrue((run.dir / training_data.TABLE_FILE).is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,473 @@
+"""The repair of a law's rule-review findings in the labels stage, on one of two lines fixed by the
+run's training-data table (`training_data`).
+
+Reason: a law's review findings and its label mismatches are two kinds of evidence against the same
+rules; repaired apart, each repair can undo the other's work and is paid twice. A law with training
+data therefore answers both in one session, and a law without is repaired on its findings alone and
+accepted on a clean review, counted apart.
+
+The lines (`line_of`), under `review: required`:
+- `joint`, a law with training data: one repair session shown the label evidence and the review
+  findings together, with one attempt counter (the label repair's, `--label_repair_attempts`). A
+  candidate is kept only when neither the review of the law nor its label check regresses and at least
+  one of them improves (`keep`); the law is accepted only when both are clean: a clean review (`clean`)
+  and an aligned label check.
+- `review`, a law without training data: no label check; the findings go to the repair session alone,
+  counted against the review configuration's `repair_attempts`. A candidate is kept on the same rule
+  with the review side alone, and the law is accepted, with the disposition
+  `accepted_without_training_data`, when its review allows it (`route_without_data`); it is never
+  counted as `unverified`.
+Without `review: required` every repair is a label repair (`label`), as before.
+
+The review side of a candidate (`review_check`). The review hook (`behaviour_review.review_hook`)
+reviews every law the change reaches that holds a credential, which must not regress
+(`behaviour_review.non_regression`); a target standing on findings is reviewed whole (goal
+`finding`) and its fresh row staged in the candidate. That row is judged here against the row the
+target had when the repair began (`s_progress`), instead of by the hook's `repair_goal`, because a
+kept candidate need not yet be clean:
+- it regresses when the review failed or was not decided, holds more findings, or holds a hole whose
+  key the old row did not hold;
+- it improves when it holds fewer findings than the old row;
+- it is clean when `behaviour_review.repair_goal` holds (`s_clear`, or under the run's `bounded`
+  policy an `s_conditional` with no new hole key);
+- every finding of the old row must be placed in the new answer's decomposition
+  (`s_checks.covers`): one that is not makes the candidate fail, and the law is held for the operator
+  with the reason `old_finding_uncovered`. No model rules on the pairing.
+A label conflict the session sees is reported in a dispute (`Dispute`: of kind words, reading or
+parameter, the conflicting label evidence cited in its `why`), which ends the repair and holds the law
+for the operator."""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+from . import training_data
+
+FINDING = "s_finding"
+DISPUTE_KINDS = ("words", "reading", "parameter")
+DISPUTE_FILE = "review_dispute.json"
+UNCOVERED = "old_finding_uncovered"
+WITHOUT_DATA = "accepted_without_training_data"
+AWAITING = "awaiting_review_repair"
+#: The label-state fields a law keeps when its state changes: its repair history and counts.
+KEPT = ("repairs", "sessions", "last_repair", "reports", "report_history", "dispute", "hold")
+
+
+class Dispute(RuntimeError):
+    """A repair session's answer that a review finding misreads the law's words (`words`), rests on a
+    reading (`reading`) or on a parameter (`parameter`): `finding` the key of the finding disputed,
+    `words` the words, reading id or parameter id, `why` the session's paragraph (where a supplied label
+    and the finding require incompatible outcomes, it cites that label evidence). The operator decides."""
+
+    def __init__(self, finding: str, kind: str, words: str, why: str):
+        super().__init__(why)
+        self.finding, self.kind, self.words, self.why = finding, kind, words, why
+
+    def to_dict(self) -> dict:
+        return {"finding": self.finding, "kind": self.kind, "words": self.words, "why": self.why}
+
+
+def read_dispute(d: Path, keys) -> tuple[Dispute | None, list[str]]:
+    """The dispute a session wrote in its directory (`review_dispute.json`), or None; with the defects
+    that make it unreadable: not one object, a kind not among `DISPUTE_KINDS`, a finding not among the
+    finding keys `keys`, empty words or why."""
+    f = d / DISPUTE_FILE
+    if not f.exists():
+        return None, []
+    try:
+        x = json.loads(f.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return None, [f"{DISPUTE_FILE} is not JSON: {e}"]
+    if not isinstance(x, dict):
+        return None, [f"{DISPUTE_FILE} is one JSON object"]
+    errs = []
+    if x.get("kind") not in DISPUTE_KINDS:
+        errs.append(f"{DISPUTE_FILE}: kind {x.get('kind')!r} is not one of {list(DISPUTE_KINDS)}")
+    if x.get("finding") not in set(keys):
+        errs.append(f"{DISPUTE_FILE}: finding {x.get('finding')!r} is not the key of a finding shown")
+    for k in ("words", "why"):
+        if not isinstance(x.get(k), str) or not x[k].strip():
+            errs.append(f"{DISPUTE_FILE}: `{k}` is a non-empty string")
+    return (None, errs) if errs else (Dispute(x["finding"], x["kind"], x["words"], x["why"]), [])
+
+
+# -- the line of a law ---------------------------------------------------------------------------------
+
+def line_of(run, law: str) -> str:
+    """The repair line of `law`: `label` without `review: required`; else `joint` when the run's frozen
+    training-data table says it has training data, `review` when it says it has none."""
+    from . import behaviour_review
+    if not behaviour_review.required(run):
+        return "label"
+    return "joint" if training_data.has_training_data(run.dir, law) else "review"
+
+
+def review_of(run, ledger, law: str) -> dict:
+    """The law's own review (`behaviour_review.own_status`)."""
+    from . import behaviour_review
+    return behaviour_review.own_status(run, ledger, law)
+
+
+def label_checkable(run, ledger, law: str) -> bool:
+    """Whether the review lets `law` be label-checked: always without `review: required`; under it,
+    only a law with training data, once its review allows it or stands on findings (its findings and its
+    label mismatches are repaired together); none before the run's training-data table is written."""
+    from . import behaviour_review
+    if not behaviour_review.required(run):
+        return True
+    if not training_data.written(run.dir) or not training_data.has_training_data(run.dir, law):
+        return False
+    return behaviour_review.ready(run, ledger, law) or review_of(run, ledger, law).get("class") == FINDING
+
+
+def blocked(run) -> str | None:
+    """Why no repair that needs a fresh review can start in the run now (its reviewer's calls stopped,
+    or its reviewer not usable), or None."""
+    from . import behaviour_review
+    if not behaviour_review.required(run):
+        return None
+    if behaviour_review.run_stops(run):
+        return "the reviewer's calls are stopped for the run"
+    return behaviour_review.reviewer_refusal(run)
+
+
+def repairable(run, ledger, law: str) -> bool:
+    """Whether `law` (planned) has a repair to make now: one already active is taken up again; without
+    `review: required`, a law awaiting its label repair; under it, on the joint line a law awaiting its
+    label repair whose review allows it or stands on findings, or a law whose label check is aligned and
+    whose review stands on findings (`awaiting_review`); on the review line a law awaiting its review
+    repair whose review stands on findings. No repair starts while the reviewer cannot be asked, nor
+    before the run's training-data table is written."""
+    from . import behaviour_review
+    st = run.label_states.get(law) or {}
+    state = st.get("state")
+    if not behaviour_review.required(run):
+        return state == "awaiting_label_repair"
+    if not training_data.written(run.dir) or state not in ("awaiting_label_repair", "awaiting_review", AWAITING) or blocked(run):
+        return False
+    if st.get("active"):
+        return True
+    finding = review_of(run, ledger, law).get("class") == FINDING
+    if line_of(run, law) == "review":
+        return state == AWAITING and finding
+    if state == "awaiting_label_repair":
+        return finding or behaviour_review.ready(run, ledger, law)
+    return state == "awaiting_review" and finding
+
+
+def attempt_limit(run, law: str) -> int:
+    """The law's one attempt limit: the review configuration's `repair_attempts` on the review line,
+    the label repair's `--label_repair_attempts` otherwise."""
+    from . import behaviour_review
+    if line_of(run, law) == "review":
+        return int(behaviour_review.config(run).get("repair_attempts", 0))
+    return int(run.opts.label_repair_attempts)
+
+
+def initiator(law: str, line: str, attempt: int) -> str:
+    """The initiator of the reviews a repair attempt sends (the prefix of their operation ids): a label
+    or joint repair's `repair:<law>:label:<n>`, a review-only repair's `repair:<law>:review:<n>`."""
+    return f"repair:{law}:{'review' if line == 'review' else 'label'}:{attempt}"
+
+
+# -- the review side of a candidate --------------------------------------------------------------------
+
+def findings_of(row: dict | None) -> list[dict]:
+    return list((row or {}).get("findings") or [])
+
+
+def covers(old_row: dict, answer, ctx) -> list[str]:
+    """The keys of the old row's findings the new answer leaves uncovered (`s_checks.covers`)."""
+    from . import s_checks
+    return [str(k) for k in s_checks.covers(old_row, answer, ctx).uncovered]
+
+
+def uncovered(old_row: dict, new_row: dict, answer, ctx) -> list[str]:
+    """The keys of the old row's findings the new answer does not place. A row carried without a new
+    answer places them only when its findings are the old row's."""
+    keys = [str(f.get("key")) for f in findings_of(old_row)]
+    if not keys:
+        return []
+    if answer is None:
+        return [] if findings_of(new_row) == findings_of(old_row) else keys
+    return covers(old_row, answer, ctx)
+
+
+@dataclass
+class SProgress:
+    """A candidate's review of the target against its row when the repair began."""
+    regressed: list[str] = field(default_factory=list)
+    improved: bool = False
+    clean: bool = False
+    uncovered: list[str] = field(default_factory=list)
+    why: str = ""
+
+
+def s_progress(old: dict, new: dict, answer, ctx) -> SProgress:
+    """The review side of a candidate (see the module's description): what regressed, whether it
+    improved, whether it is clean, and the old findings it leaves unplaced."""
+    from . import behaviour_review
+    disp = new.get("disposition")
+    nf, of = len(findings_of(new)), len(findings_of(old))
+    new_holes = sorted(behaviour_review.hole_keys(new) - behaviour_review.hole_keys(old))
+    regressed = []
+    if disp not in behaviour_review.CARRIED:
+        regressed.append(f"the review is {disp}")
+    if nf > of:
+        regressed.append(f"findings {of} → {nf}")
+    if new_holes:
+        regressed.append(f"new holes {new_holes[:4]}")
+    clean = behaviour_review.repair_goal({"row": old}, new)[0]
+    p = SProgress(regressed, improved=nf < of and not regressed, clean=clean, uncovered=uncovered(old, new, answer, ctx))
+    p.why = (f"review {old.get('disposition')} → {disp}, findings {of} → {nf}" + (f"; regressed: {'; '.join(regressed)}" if regressed else "")
+             + (f"; old findings not placed in the new review: {p.uncovered[:4]}" if p.uncovered else ""))
+    return p
+
+
+def staged_row(txn, law: str) -> dict | None:
+    """The row the candidate's review hook staged last for `law` (its view's pointer), or None."""
+    from . import behaviour_review
+    ptr = ((txn.view.review_states.get(law) or {}).get("last") or {}).get("row")
+    return behaviour_review.read_rows(behaviour_review.evidence_file(txn.view)).get(ptr) if ptr else None
+
+
+def answer_and_context(run, txn, law: str, row: dict) -> tuple[object, object]:
+    """The answer a judged row adopted (its operation's stored answer, `reviewer.recover`) and the
+    context the answer was judged on (the law rendered again on the candidate, `reviewer.prepare`, with
+    no call); (None, None) for a row that carries an earlier one or made no call."""
+    from . import behaviour_review
+    from ..loop import context_base, semantic_inputs
+    op = row.get("operation")
+    if row.get("kind") != "review" or not op:
+        return None, None
+    have = behaviour_review.read_ops(run).get(op) or {}
+    reviewer = behaviour_review.reviewer_for(run)
+    got = reviewer.recover(Path(run.dir) / str(have.get("call_dir")), run.opts) if have.get("call_dir") else None
+    if got is None or getattr(got, "response_sha", None) != row.get("answer_sha"):
+        raise behaviour_review.ReviewerUnavailable(f"the stored answer of {op} is gone or changed", executed=True)
+    base = context_base(txn.view.opts, semantic_inputs(txn.view.opts))
+    rendered = reviewer.prepare(txn.view, txn.reading, txn.ledger, law, base)
+    if getattr(rendered, "request_sha", None) != row.get("request_sha"):
+        raise behaviour_review.ReviewerUnavailable(f"the law renders another request than {op} was asked on", executed=False)
+    return json.loads(got.text), rendered.context
+
+
+def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_initiator: str, record: dict):
+    """The candidate hook of a repair's review side: the review hook over every law the change reaches
+    (`behaviour_review.review_hook`, the operations under `attempt_initiator`), the target `law` reviewed
+    whole when its row `old` stands on findings, and that result judged by `s_progress` (passing when
+    nothing regressed and every old finding is placed), kept in `record` (`progress`) for the keep
+    rule and the hold. A target with no finding keeps the hook's own non-regression."""
+    from . import behaviour_review
+    from .candidate import CheckResult
+    whole = old is not None and old.get("disposition") == FINDING
+    inner = behaviour_review.review_hook(run, ledger, behaviour_review.prior(run, ledger), plans, target=law,
+                                         goal="finding" if whole else None, initiator=attempt_initiator)
+
+    def hook(txn, aff) -> list:
+        out = inner(txn, aff)
+        if not whole:
+            return out
+        mine = [r for r in out if r.check == "review_non_regression" and r.subject == law]
+        if not mine or mine[0].status == "unavailable":
+            return out
+        new = staged_row(txn, law)
+        if new is None or new.get("disposition") == "s_failed":
+            return out
+        try:
+            answer, ctx = answer_and_context(run, txn, law, new)
+        except behaviour_review.ReviewerUnavailable as e:
+            return [r for r in out if r is not mine[0]] + [CheckResult("review_non_regression", law, "unavailable", [str(e)[:300]])]
+        p = s_progress(old, new, answer, ctx)
+        record["progress"] = p
+        ok = not p.regressed and not p.uncovered
+        return [r for r in out if r is not mine[0]] + [CheckResult("review_non_regression", law, "pass" if ok else "fail", [p.why[:300]])]
+    return hook
+
+
+def keep(line: str, record: dict, label_cmp: dict | None) -> tuple[bool, str]:
+    """Whether a candidate every check passed is kept: on the joint and review lines, when the review
+    improved or (joint) the label check met its goal; the checks already showed that neither regressed."""
+    p: SProgress | None = record.get("progress")
+    s_up = bool(p and p.improved)
+    l_up = bool(line == "joint" and label_cmp and label_cmp.get("goal_met"))
+    why = "; ".join(x for x in ((p.why if p else "no review of the target"),
+                                (f"labels: {label_cmp.get('progress')}" if label_cmp else "")) if x)
+    if s_up or l_up:
+        return True, why
+    return False, f"neither the review nor the label check improved ({why})"
+
+
+# -- what the session is shown -------------------------------------------------------------------------
+
+def rendered_rules(run, row: dict) -> str:
+    """The rules as the review that made `row` was shown them (the file its `rendered_rules` names,
+    relative to the run), or a line saying they were not kept."""
+    rel = (row or {}).get("rendered_rules")
+    f = Path(run.dir) / str(rel) if rel else None
+    if f is not None and f.is_file():
+        return f.read_text(encoding="utf-8")
+    return "(the rules as the review rendered them were not kept with its row)"
+
+
+def render_findings(row: dict, labels: dict | None = None, rules: str | None = None) -> dict:
+    """What a repair is shown of a review: its findings, its holes and the run's coverage policy, the
+    rules as the review rendered them (to resolve the indexed locations), and with `labels` the label
+    check's results the law already has; never a trace, another law's rule or a diagnosis."""
+    return {"findings": findings_of(row), "holes": list(row.get("holes") or []), "policy": row.get("policy"),
+            **({"rules": rules} if rules else {}), **({"label_context": labels} if labels else {})}
+
+
+def label_context(run, law: str) -> dict | None:
+    """The label results `law` already has, all computed: its committed label check (outcome, coverage,
+    the recordings that mismatch, the files of the check and its evidence, relative to the run) and the
+    label checks that refused an earlier candidate of its repairs; None when it has neither."""
+    from . import label_check
+    st = (getattr(run, "label_states", None) or {}).get(law) or {}
+    refused = [x for x in (st.get("last_repair") or {}).get("failed", []) if x.get("check") == "label_non_regression"]
+    out = {}
+    if st.get("check"):
+        rec = label_check.committed_checks(run.dir, {law: st})[law]
+        out.update(outcome=st.get("outcome"), coverage=st.get("coverage"), check=st["check"], evidence=st.get("evidence"),
+                   mismatches=sorted(r for r, x in label_check.eligible_statuses(rec).items() if x == "mismatch"))
+    if refused:
+        out["refused_candidates"] = refused
+    return out or None
+
+
+def findings_block(evidence: dict, run_dir: Path) -> str:
+    """The review part of a repair's evidence (`render_findings`): the coverage policy, the findings,
+    the recorded holes, the rules as the review rendered them, and, when given, the law's label results
+    as context."""
+    out = ["## Review findings", "", f"Coverage policy: {evidence.get('policy')}.", "", "Findings:", "```json",
+           json.dumps(evidence.get("findings", []), ensure_ascii=False, indent=1), "```", "",
+           "Recorded coverage holes (they must not increase):", "```json",
+           json.dumps(evidence.get("holes", []), ensure_ascii=False, indent=1), "```"]
+    if evidence.get("rules"):
+        out += ["", "### The rules as the review was shown them", "", evidence["rules"].rstrip()]
+    labels = evidence.get("label_context")
+    if labels:
+        out += ["", "### Existing label-check results (non-regression context)", "", "They must not regress."]
+        if labels.get("check"):
+            cov = labels.get("coverage") or {}
+            out.append(f"Label check: {labels.get('outcome')} ({cov.get('matched')} of {cov.get('eligible')} plain label(s) match).")
+            f = run_dir / str(labels.get("evidence") or "")
+            if labels.get("evidence") and f.is_file():
+                out += ["The law's committed label check:", "", re.sub(r"(?m)^(#+) ", r"##\1 ", f.read_text(encoding="utf-8"))]
+        if labels.get("refused_candidates"):
+            out.append("Label checks that refused an earlier candidate of this law's repairs (diagnostics of rolled-back "
+                       "candidates, not rulings on the accepted library):")
+            out += [f"- {r.get('check')} `{r.get('subject')}`: {r.get('status')}" + "".join(f"; {x}" for x in r.get("details", []))
+                    for r in labels["refused_candidates"]]
+    return "\n".join(out) + "\n"
+
+
+def evidence_of(run, row: dict | None, labels: dict | None = None) -> str:
+    """The findings block of a repair of a law whose review row is `row` (empty without one)."""
+    return findings_block(render_findings(row, labels, rendered_rules(run, row)), run.dir) if row else ""
+
+
+def review_verdict(row: dict, attempt: int, limit: int, own_count: bool) -> str:
+    """The review's sentence in a repair's verdict: its findings, the goal, and, when the review line
+    counts the attempts (`own_count`), the attempt."""
+    keys = [str(f.get("key")) for f in findings_of(row)]
+    return (f"Review: {row.get('disposition')} (findings {', '.join(keys) or 'none named'}). Repair goal: the review repair goal "
+            "under Review findings." + (f" Review repair {attempt} of {limit} for this law." if own_count else "") + "\n")
+
+
+# -- the laws without training data --------------------------------------------------------------------
+
+def _kept(st: dict) -> dict:
+    return {k: st[k] for k in KEPT if k in st}
+
+
+def route_without_data(run, ledger, to_user: list[str], laws=None) -> dict[str, str]:
+    """Under `review: required`, each planned law of the stage's scope that the frozen table says has no
+    training data, whose generation and that of every law it reaches is complete, and that is no
+    permission (those have their own exemption) and has no repair active: accepted with the
+    disposition `accepted_without_training_data` when its review allows it (`behaviour_review.ready`),
+    its label state keyed like a label result so a change to its inputs revokes it; awaiting its review
+    repair when its review stands on findings; else left to the review stage. Never label-checked.
+    Nothing before the run's training-data table is written. Returns law → its new state."""
+    from . import behaviour_review
+    from ..loop import (Availability, context_base, in_scope, label_key, label_scope, own_generated, permission_only,
+                        reached_laws, semantic_inputs, staged)
+    if not behaviour_review.required(run) or not training_data.written(run.dir):
+        return {}
+    scope, av, out, base = label_scope(run), Availability(run, entries=ledger.entries), {}, None
+    for e in list(ledger.entries.values()):
+        law = e.law
+        if (laws is not None and law not in laws) or e.state != "planned" or not e.nodes or not in_scope(scope, law):
+            continue
+        if training_data.has_training_data(run.dir, law) or permission_only(run, law, ledger):
+            continue
+        st = run.label_states.get(law) or {}
+        if st.get("active") or not own_generated(run, ledger, law, av) \
+                or not all(own_generated(run, ledger, l, av) for l in reached_laws(run, ledger, law)):
+            continue
+        nodes = list(e.nodes)
+        if behaviour_review.ready(run, ledger, law):
+            new = {**_kept(st), "state": WITHOUT_DATA, "nodes": nodes, "iteration": run.iteration,
+                   "reason": "no training data in the run's fixed set: accepted on its review alone, never label-checked"}
+            if staged(run):
+                base = base or context_base(run.opts, semantic_inputs(run.opts))
+                new["key"] = label_key(run, law, nodes, base)
+            run.label_states[law] = new
+            ledger.accept(law, nodes)
+            to_user.append(f"`{law}`: no training data; its review allows it: {WITHOUT_DATA} (counted apart, not label-aligned)")
+            out[law] = WITHOUT_DATA
+        elif review_of(run, ledger, law).get("class") == FINDING and (st.get("state") != AWAITING or st.get("nodes") != nodes):
+            run.label_states[law] = {**_kept(st), "state": AWAITING, "nodes": nodes, "iteration": run.iteration}
+            ledger.hold(law, run.iteration)
+            to_user.append(f"`{law}`: no training data; its review stands on findings: awaiting its review repair")
+            out[law] = AWAITING
+    return out
+
+
+def work(run, ledger) -> list[str]:
+    """The laws `route_without_data` would move now (accept, or send to their review repair)."""
+    from . import behaviour_review
+    from ..loop import Availability, in_scope, label_scope, own_generated, permission_only, reached_laws
+    if not behaviour_review.required(run) or not training_data.written(run.dir):
+        return []
+    scope, av, out = label_scope(run), Availability(run, entries=ledger.entries), []
+    for e in ledger.entries.values():
+        st = run.label_states.get(e.law) or {}
+        if e.state != "planned" or not e.nodes or not in_scope(scope, e.law) or st.get("active") \
+                or training_data.has_training_data(run.dir, e.law) or permission_only(run, e.law, ledger) \
+                or not own_generated(run, ledger, e.law, av) or not all(own_generated(run, ledger, l, av) for l in reached_laws(run, ledger, e.law)):
+            continue
+        if behaviour_review.ready(run, ledger, e.law) or (review_of(run, ledger, e.law).get("class") == FINDING
+                                                          and (st.get("state") != AWAITING or st.get("nodes") != list(e.nodes))):
+            out.append(e.law)
+    return out
+
+
+def drop_without_data(txn) -> list[str]:
+    """Under `review: required`, the label checks a candidate made of laws without training data are
+    removed before it routes: such a law is never routed by a label check. Returns those laws."""
+    from . import behaviour_review
+    if not behaviour_review.required(txn.run):
+        return []
+    gone = [l for l in list(txn.label_checks) if not training_data.has_training_data(txn.run.dir, l)]
+    for l in gone:
+        txn.label_checks.pop(l)
+    return gone
+
+
+def accepted_counts(run, ledger) -> dict[str, list[str]]:
+    """The accepted laws by how their acceptance stands on the labels, for the report: `aligned` (every
+    plain label matches), `unverified` (label-checked, with no usable plain label), `accepted_without_training_data`
+    (never label-checked: the run's table gives the law no training data), and `other` (a permission's
+    exemption, or no review stage). The last three are never counted as aligned."""
+    out = {"aligned": [], "unverified": [], WITHOUT_DATA: [], "other": []}
+    for law, e in sorted(ledger.entries.items()):
+        if e.state != "accepted":
+            continue
+        st = run.label_states.get(law) or {}
+        key = WITHOUT_DATA if st.get("state") == WITHOUT_DATA else st.get("outcome") if st.get("outcome") in ("aligned", "unverified") else "other"
+        out[key].append(law)
+    return out
