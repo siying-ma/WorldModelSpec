@@ -1,5 +1,6 @@
 """One `CHECK_FAIL` line repeated across laws pauses the run (`paused_defect`): a line counts with the node's
-own id replaced, only when it names the node, once per law, in one iteration; at the third law the node
+own id replaced, whether it names the node, another rule or none, unless it is a note the gate adds whatever
+the candidate (its deadline, an uncounted run), once per law, in one iteration; at the third law the node
 stage submits no further session and the run stops once the running ones end. The gates are charged as
 any gate is, so laws that made the same fixable mistake keep their counts; the pause is recorded with the
 raw lines, the nodes and the spend; the resume takes up what the iteration left and the same line never
@@ -14,6 +15,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_recovery as R                                  # noqa: E402
 
+from harness.checks import gate                            # noqa: E402
+from harness.phases import code as code_phase              # noqa: E402
 from harness.store import paths, shared_failures          # noqa: E402
 from harness.store.shared_failures import PAUSES, SharedFailures, signature   # noqa: E402
 
@@ -56,11 +59,67 @@ class Signatures(unittest.TestCase):
             self.assertEqual(sf.due(), [])
             sf.record("L-3", "L_3", "CHECK_FAIL", [line("L_3")])
             self.assertEqual(sf.due(), [sig])
-            self.assertNotIn(note, sf.seen)                                 # names no node
+            self.assertNotIn(note, sf.seen)                                 # the gate's deadline note
             self.assertEqual(SharedFailures(Path(t), sf.seen).due(), [sig])  # a resume of the iteration finds it
             sf.pause([sig], 1, lambda n: Path(t) / n)
             self.assertEqual(sf.due(), [])
             self.assertEqual(SharedFailures(Path(t), sf.seen).due(), [])     # once paused, never again
+
+
+def three_laws(sf: SharedFailures, lines, laws=("L-1", "L-2", "L-3")) -> None:
+    """Each law's node fails its gate with `lines(node id)`."""
+    for law in laws:
+        nid = law.replace("-", "_")
+        sf.record(law, nid, "CHECK_FAIL", lines(nid))
+
+
+def generic_notes(tmp: Path) -> list[str]:
+    """The notes the gate adds whatever the candidate, as their producers write them."""
+    stopped = gate.Cut("TIMEOUT: the witness phase\nMANIFEST\tw_1\t\nMANIFEST\tw_2\t\nSCEN\tw_1\tviolated\tviolated\tok").note()
+    whole = gate.Cut("TIMEOUT: the witness phase\nMANIFEST\tw_1\t\nSCEN\tw_1\tviolated\tviolated\tok").note()
+    (tmp / code_phase.SKELETON).write_text(json.dumps({"digest": "d"}))
+    uncounted = code_phase._uncounted(tmp, "d", 0, 2)
+    return stopped + whole + [uncounted]
+
+
+class Lines(unittest.TestCase):
+    """Which lines are compared: every line of a `CHECK_FAIL` gate but the gate's notes on how it ran."""
+
+    def test_a_line_citing_another_rule_counts(self):
+        cited = "the obligation reads rule_applies `R_9_o1` map {'subject': 'subject'}, where its holding can only bring a violation"
+        with tempfile.TemporaryDirectory() as t:
+            sf = SharedFailures(Path(t), {})
+            three_laws(sf, lambda nid: [cited])
+            self.assertEqual(sf.due(), [cited])
+            self.assertEqual(sorted(sf.seen[cited]), ["L-1", "L-2", "L-3"])
+
+    def test_a_line_naming_no_rule_counts(self):
+        reading = "parameter `p.clearance` has no reviewed value in the reading"
+        with tempfile.TemporaryDirectory() as t:
+            sf = SharedFailures(Path(t), {})
+            three_laws(sf, lambda nid: [reading])
+            self.assertEqual(sf.due(), [reading])
+
+    def test_the_gates_generic_notes_never_count(self):
+        with tempfile.TemporaryDirectory() as t:
+            notes = generic_notes(Path(t))
+            self.assertEqual(len(notes), 3)
+            self.assertIn("not run, never counted as passed: w_2", notes[0])
+            sf = SharedFailures(Path(t), {})
+            three_laws(sf, lambda nid: notes + [f"  {notes[0]}  "])
+            self.assertEqual((sf.due(), sf.seen), ([], {}))
+
+    def test_several_nodes_of_one_law_count_once(self):
+        cited = "no formula of the rule reads `R_9_o1` as unless"
+        with tempfile.TemporaryDirectory() as t:
+            sf = SharedFailures(Path(t), {})
+            for nid in ("L_1", "L_1_o2", "L_1_o3"):
+                sf.record("L-1", nid, "CHECK_FAIL", [cited])
+            sf.record("L-2", "L_2", "CHECK_FAIL", [cited])
+            self.assertEqual(sf.due(), [])
+            self.assertEqual(sorted(sf.seen[cited]["L-1"]), ["L_1", "L_1_o2", "L_1_o3"])
+            sf.record("L-3", "L_3", "CHECK_FAIL", [cited])
+            self.assertEqual(sf.due(), [cited])
 
 
 class Pause(unittest.TestCase):
