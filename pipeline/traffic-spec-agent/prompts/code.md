@@ -45,8 +45,9 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
 ## Access
 
 - You **edit** `{rule_path}` and `{witness_path}` with the Edit and Write tools, and write
-  `task_result.md` (and, when you report a concept, `dependency_defect.json`) in your working
-  directory. Nothing else is writable.
+  `task_result.md` (and, when you report a concept, `dependency_defect.json`; when you finish on
+  `OK` with a doubt left open, `node_report.json`) in your working directory. Nothing else is
+  writable.
 - You **may read**, with the Read tool and by absolute path, the Core files under `{core_dir}`
   when a question is not answered by the surface above (a primitive's exact reading of a field, a
   tolerance's sense). Read the one file that answers it; do not page through Core to re-derive
@@ -57,7 +58,8 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
 - The **shell runs exactly one command**, the gate command below, as written: it runs from your
   working directory, so it needs no `cd`. Any other command — `cat`, `sed`, `grep`, `lake`,
   `python`, a redirection, a second command after `&&` — is denied and wastes a turn. If the
-  gate's behaviour surprises you, report it in `task_result.md`; do not re-implement the gate.
+  gate's behaviour surprises you, report it in `task_result.md`, and where it shaped the rule you
+  finish with, also as a doubt in `node_report.json`; do not re-implement the gate.
 
 ## How evaluation reads a built scene
 
@@ -300,6 +302,17 @@ computes on a situation what its own contract excludes, write `dependency_defect
 — and finish. The harness runs the concept on your trace and an adjudicator judges the report by
 the concept's contract before anything is charged; a report it does not uphold is your session's
 defect, and the gate's verdict stands.
+
+**A doubt you finish on `OK` with.** A node you know to be wrong is not finished on `OK`: you end
+the session and report it as above. Where you finish on `OK` and a doubt remains that you could not
+settle — whether the record maps a span's words as they read, or whether the form the gate accepted
+states what the record states — write `node_report.json`: the JSON object
+`{"doubts": [{"span": "<span id>", "why": "<the span's words, the record's reading, the written rule, and the possible discrepancy>", "check": "<what the reviewer must decide>"}]}`,
+one entry per span. A doubt is not a reading: it never lets you write a span otherwise than as the
+node maps it, nor narrow a span the gate does not let you narrow; such a choice makes the node
+wrong, and you end the session and report it. The harness shows each doubt to the operator and
+records it for later review; the report changes no verdict and uses no additional gate attempt.
+For an `OK` session, a doubt written only in `task_result.md` does not reach the operator or review.
 
 ## Finish
 
