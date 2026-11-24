@@ -47,6 +47,15 @@ APPROVED_S34 = [s_render.entry_id(8, k) for k in (1, 2, 3)] + [s_render.entry_id
 SHOWN_ONLY_S34 = tuple(s_render.entry_id(*e) for e in ((8, 0), (9, 13), (9, 14), (9, 15)))
 
 
+#: The export program's real output (Lean, on Core) for a rule `T_1` calling two concepts, `drv.x.a` (an `and` whose
+#: first operand calls `drv.y.b`) and `drv.y.b`: the rule expanded and as written, and both concept bodies.
+CONCEPT_EXPORT = ('RULEXJSON\tT_1\t{"abstractions":[],"applicability":{"and":[{"and":[{"args":[{"var":"s"}],"atom":"kin_stopped","params":[]},{"body":{"args":[{"var":"s"},{"var":"u#0"}],"atom":"rel_occupies","params":[]},"exists_user":"u#0"}]},{"args":[{"var":"s"}],"atom":"kin_moving","params":[]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"}],"atom":"ru_vehicle","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"T_1","intentions":[],"laws":["T-1"],"narrowings":[],"obligation":{"always":{"args":[{"var":"s"}],"atom":"kin_stopped","params":[]}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}\n'
+                  'RULEJSON\tT_1\t{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"}],"derived":"drv_x_a","params":[]},{"args":[{"var":"s"}],"atom":"kin_moving","params":[]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"}],"atom":"ru_vehicle","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"T_1","intentions":[],"laws":["T-1"],"narrowings":[],"obligation":{"always":{"args":[{"var":"s"}],"derived":"drv_y_b","params":[]}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}\n'
+                  'CONCEPTBODY\tdrv.y.b\t{"args":[{"var":"x"}],"atom":"kin_stopped","params":[]}\n'
+                  'CONCEPTBODY\tdrv.x.a\t{"and":[{"args":[{"var":"x"}],"derived":"drv_y_b","params":[]},{"body":{"args":[{"var":"x"},{"var":"u"}],"atom":"rel_occupies","params":[]},"exists_user":"u"}]}\n'
+                  'DONE\n')
+
+
 def _gunzip(src: Path, dst: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_bytes(gzip.decompress(src.read_bytes()))
@@ -89,6 +98,8 @@ class World:
         self.rules = copy.deepcopy(self._rules)
         self.sets: dict = {}
         self.exported: list = []
+        self.plain: dict = {}
+        self.bodies: dict = {}
 
     def with_rule_set(self):
         """The law reading `#requiredBy:halt` (its node, which smoke34 did not accept, given a record that
@@ -101,12 +112,15 @@ class World:
         self.ledger.entries[SET_LAW] = SimpleNamespace(nodes=[SET_NODE])
 
     def exporter(self, view, nodes):
-        """The export's value for the targets: the fixture's rule values, the members of `sets`."""
+        """The export's value for the targets: the fixture's rule values, the members of `sets`, the rules
+        before expansion a test sets in `plain` and the concept bodies in `bodies`."""
         self.exported.append(list(nodes))
         reach = list(nodes) + sorted({m for r in nodes for ms in self.sets.get(r, {}).values() for m in ms} - set(nodes))
         return {"rules": {i: copy.deepcopy(self.rules[i]) for i in reach if i in self.rules},
                 "sets": {r: copy.deepcopy(s) for r, s in self.sets.items() if r in reach},
-                "missing": [i for i in reach if i not in self.rules]}
+                "missing": [i for i in reach if i not in self.rules],
+                "plain": {i: copy.deepcopy(self.plain[i]) for i in reach if i in self.plain},
+                "concepts": copy.deepcopy(self.bodies)}
 
     def patched(self):
         st = ExitStack()
@@ -164,29 +178,317 @@ class Base(unittest.TestCase):
         return cm.exception
 
 
-class Parity(Base):
-    """The production render of the fixture laws equals the pilot's reviewed renders (round 19 of the
-    smoke34 pilot): the prompt byte for byte and the context's six keys; only `closure` is new."""
+#: The paths at the start of a rendered rule's lines (the index, read off the prompt).
+PATH_LINE = re.compile(r"^\s*((?:app|obl|bind\[\d+\]|case\[\d+\])(?:\S| (?! ))*)  ", re.M)
 
-    def test_prompts_byte_identical(self):
+
+def unrated(prompt) -> list[str]:
+    return [rid for rid in re.findall(r"^#### Rule (\S+)$", prompt, re.M) if s_render.NOT_RATED in rule_section(prompt, rid)]
+
+
+def served_laws(world, r) -> list[dict]:
+    laws = s_render._laws(world.view)
+    return [laws[i] for i, k in r.context["kinds"].items() if k == "law" and i != r.context["law_id"]]
+
+
+def without_revision(world, law, r) -> str:
+    """The prompt with what the precision revision adds taken out: the other laws served, the time note, the
+    readings note, the judgement standards, every narrowing's approval and every concept mark, a status
+    word back to `approved`."""
+    p = r.prompt
+    the_law = s_render._laws(world.view)[law]
+    p = p.replace(s_render.law_block(the_law, served_laws(world, r)), s_render.law_block(the_law), 1)
+    p = p.replace(s_render.RULES_HEAD + "\n\n" + s_render.TIME_NOTE + "\n", s_render.RULES_HEAD + "\n", 1)
+    p = p.replace("\n\n" + s_render.READINGS_NOTE + "\n", "\n", 1)
+    p = re.sub(r"\n\n" + re.escape(s_render.STANDARDS_HEAD) + r"(\n- on the words[^\n]*)+", "", p)
+    p = re.sub(r"; (?:" + re.escape(s_render.DECLARED) + r"|invokes the entry `[^`\n]+` \(status: [^)\n]*\))$", "", p, flags=re.M)
+    p = re.sub(r"  \[body of concept [^\]\n]*\]$", "", p, flags=re.M)
+    return p.replace("(status: approved by the operator)", "(status: approved)")
+
+
+def pilot_forward(prompt, old) -> str:
+    """The pilot's prompt with each node the revision does not rate shown as the revision shows it."""
+    for rid in unrated(prompt):
+        old = old.replace(rule_section(old, rid), rule_section(prompt, rid), 1)
+    return old
+
+
+class Parity(Base):
+    """The production render of the fixture laws keeps the pilot's reviewed renders (round 19 of the smoke34
+    pilot) and adds only what the precision revision adds: with those additions taken out, and each node not
+    rated replaced by its heading and role line in the pilot's prompt, the two prompts are byte-identical;
+    the context is the pilot's (its six keys) once the laws served, the aliases and the parameters are taken
+    out and the index is read off the pilot's prompt; only `closure` is new."""
+
+    def test_pilot_digests(self):
         p = pilot()
         for law in PARITY:
-            exp = expected(law)
-            self.assertEqual(hashlib.sha256(exp.encode()).hexdigest(), p[law]["prompt_sha256"], law)
-            r = self.renders[law]
-            self.assertEqual(r.prompt, exp, law)
-            self.assertEqual((r.request_sha, r.bytes), (p[law]["prompt_sha256"], p[law]["prompt_bytes"]), law)
-            self.assertEqual(r.defects, [])
+            self.assertEqual(hashlib.sha256(expected(law).encode()).hexdigest(), p[law]["prompt_sha256"], law)
 
-    def test_context_identical(self):
+    def test_prompts_identical_but_for_the_revision(self):
+        for law in PARITY:
+            r = self.renders[law]
+            self.assertEqual(without_revision(self.world, law, r), pilot_forward(r.prompt, expected(law)), law)
+            self.assertEqual((r.request_sha, r.bytes), (s_render.sha(r.prompt), len(r.prompt.encode())), law)
+            self.assertEqual(r.defects, [])
+        self.assertEqual(unrated(self.renders["LAW-23"].prompt), ["LAW_23_o1"])
+        self.assertEqual([unrated(self.renders[law].prompt) for law in PARITY if law != "LAW-23"], [[]] * 3)
+
+    def test_context_identical_but_for_the_revision(self):
         p = pilot()
         for law in PARITY:
             ctx = dict(self.renders[law].context)
             closure = ctx.pop("closure")
+            served = {l["id"] for l in served_laws(self.world, self.renders[law])}
+            ctx.pop("aliases"), ctx.pop("params")
+            ctx["sources"] = {i: t for i, t in ctx["sources"].items() if i not in served}
+            ctx["kinds"] = {i: k for i, k in ctx["kinds"].items() if i not in served}
+            old = expected(law)
+            ctx["index"] = [{"rule": rid, "path": x} for rid in re.findall(r"^#### Rule (\S+)$", old, re.M)
+                            for x in PATH_LINE.findall(rule_section(old, rid))]
             self.assertEqual(hashlib.sha256(json.dumps(ctx, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
                              p[law]["s_context_sha256"], law)
             self.assertEqual(closure, {**p[law]["closure"], "sets": {}}, law)
             self.assertEqual(ctx["version"], f"{law}@{RUN_ID}")
+
+
+#: The sha256 of each fixed text as the operator approved it, as a file ending in one newline.
+READINGS_NOTE_SHA = "b41349e249c1ada4063f4797250a2dddca15f8724691cb8fbdd1ae3d8624308e"
+TIME_NOTE_SHA = "2642987b6c904db32309d3c6ea79e5c4a6025d67b913e3410cee2ed983a32e6a"
+
+
+class FixedTexts(Base):
+    """The readings note opens the readings block and the time note follows the rules block's head, each
+    byte for byte the approved text."""
+
+    def test_digests(self):
+        self.assertEqual(hashlib.sha256((s_render.READINGS_NOTE + "\n").encode()).hexdigest(), READINGS_NOTE_SHA)
+        self.assertEqual(hashlib.sha256((s_render.TIME_NOTE + "\n").encode()).hexdigest(), TIME_NOTE_SHA)
+
+    def test_placed_byte_for_byte(self):
+        for law, r in self.renders.items():
+            p = r.prompt
+            self.assertEqual(p.count(s_render.TIME_NOTE), 1, law)
+            self.assertIn(s_render.RULES_HEAD + "\n\n" + s_render.TIME_NOTE + "\n\n#### Rule ", p, law)
+            self.assertIn("### The rules' parameters, declarations, aggregates and approved abstractions\n\n" + s_render.READINGS_NOTE +
+                          "\n\nParameters the rules name:\n", p, law)
+            self.assertTrue(r.rules.startswith(s_render.RULES_HEAD + "\n\n" + s_render.TIME_NOTE + "\n"), law)
+
+
+class Standards(Base):
+    """Each judgement standard a rated node's record operationalizes is shown by the words of its span, the ids
+    that carry it and the parameters it reads, as declared by the rule; never its convention or its standard
+    text. Words of no law of the node refuse the render."""
+
+    def test_claim_parts_only(self):
+        rec = self.world.view.nodes["LAW_20_1"]
+        op = rec["operationalizations"][0]
+        words = next(x["text"] for x in rec["segmentation"] if x["id"] == op["span"])
+        sec = rule_section(self.renders["LAW-20-1"].prompt, "LAW_20_1")
+        self.assertIn("\n\n" + s_render.STANDARDS_HEAD + "\n", sec)
+        self.assertIn(f'- on the words: "{s_render.flat(words)}"; carried by ' + ", ".join(f"`{c}`" for c in op["concepts"]) +
+                      "; reads the parameters " + ", ".join(op["params"]) + "\n", sec)
+        for law, r in self.renders.items():
+            for rec in self.world.view.nodes.values():
+                for o in rec.get("operationalizations") or []:
+                    self.assertNotIn(s_render.flat(o["convention"]), s_render.flat(r.prompt), law)
+        self.assertNotIn(s_render.STANDARDS_HEAD, rule_section(self.renders["LAW-22-1a"].prompt, "LAW_22_1a"))
+
+    def test_words_of_no_law_refused(self):
+        rec = self.world.view.nodes["LAW_20_1"]
+        rec["segmentation"].append({"id": "Z9", "text": "words of no law at all", "role": "standard"})
+        rec["operationalizations"].append({"span": "Z9", "concepts": ["kin.speed"], "params": [], "standard": "x", "convention": "y"})
+        e = self.refused("LAW-20-1", "render_defect")
+        self.assertEqual(e.defects, [{"kind": "standard_not_shown", "rule": "LAW_20_1", "standard": 1, "span": "Z9",
+                                      "why": "the span's text is not in the text of the node's own laws"}])
+
+
+class Approvals(Base):
+    """Every narrowing shows its approval: the entry it invokes with the operator's status, or declared by the
+    rule; every status of the readings is proposed or approved by the operator."""
+
+    def test_narrowings(self):
+        for law, r in self.renders.items():
+            for line in re.findall(r"^- \S+.* on the words.*$", r.prompt, re.M):
+                if line.startswith("- on the words"):
+                    continue
+                self.assertTrue(line.endswith("; " + s_render.DECLARED), (law, line))
+        onto = self.world.onto()
+        row = sorted(s_render.catalogue_rows(onto))[0]
+        rec = self.world.view.nodes["LAW_20_1"]
+        rec["narrowings"].append({"span": "a2", "kind": "abstraction", "abstraction": row, "why": "w"})
+        self.world.rules["LAW_20_1"]["abstractions"] = [row]
+        sec = rule_section(self.world.render("LAW-20-1").prompt, "LAW_20_1")
+        self.assertIn(f"- abstraction (abstraction `{row}`) on the words: ", sec)
+        self.assertIn(f"; invokes the entry `{row}` (status: approved by the operator)\n", sec)
+        self.assertEqual(s_render.approval("x", {}), "invokes the entry `x` (status: no approved entry)")
+
+    def test_reading_statuses(self):
+        r = self.renders["LAW-20-1"]
+        blk = r.prompt[r.prompt.index("### The rules' parameters"):]
+        self.assertIn("(status: proposed)", blk)
+        p = next(x for x in self.world.reading["params"] if x["name"] in r.prompt and x.get("proposed"))
+        del p["proposed"]
+        blk = (lambda q: q[q.index("### The rules' parameters"):])(self.world.render("LAW-20-1").prompt)
+        self.assertIn(f"- {p['name']} = {s_render.shown_value(p)} (status: approved by the operator)\n", blk)
+
+
+class Params(Base):
+    """`params` is [{name, shown}] of every parameter line with a value, `shown` exactly as the line shows the
+    value and the unit; a parameter without a value has no entry."""
+
+    def lines(self, prompt):
+        blk = prompt[prompt.index("Parameters the rules name:\n"):prompt.index("\n\nDeclarations the rules read")]
+        return [{"name": n, "shown": v} for n, v in re.findall(r"^- (\S+) = (.*) \(status: [^()]*\)$", blk, re.M)]
+
+    def test_entries_are_the_lines(self):
+        for law, r in self.renders.items():
+            self.assertEqual(r.context["params"], self.lines(r.prompt), law)
+            self.assertTrue(r.context["params"], law)
+        shown = {p["name"]: p["shown"] for p in self.renders["LAW-20-1"].context["params"]}
+        self.assertEqual(shown["p.at_rest_speed_tolerance"], "0.1 m/s")
+
+    def test_without_value_or_unit(self):
+        r = self.renders["LAW-20-1"]
+        name = r.context["params"][0]["name"]
+        self.world.reading["params"] = [p for p in self.world.reading["params"] if p["name"] != name]
+        r2 = self.world.render("LAW-20-1")
+        self.assertIn(f"- {name} (no value in the reading)\n", r2.prompt)
+        self.assertNotIn(name, [p["name"] for p in r2.context["params"]])
+        self.assertEqual(r2.context["params"], self.lines(r2.prompt))
+        self.assertEqual(s_render.shown_value({"value": 2, "unit": ""}), "2")
+
+
+class ServedLaws(Base):
+    """The text of every other law a rated rule of the closure is written for is a source of kind law, shown
+    after the law under its source id, once."""
+
+    def test_composed_rule_law_shown_and_a_source(self):
+        r = self.renders["LAW-22-1a"]
+        law23 = s_render._laws(self.world.view)["LAW-23"]
+        self.assertEqual((r.context["kinds"]["LAW-23"], r.context["sources"]["LAW-23"]), ("law", law23["text"]))
+        self.assertEqual(r.prompt.count(law23["text"]), 1)
+        law_part = r.prompt[:r.prompt.index("### Definitions")]
+        self.assertIn(f"Source id `LAW-23`:\n\n**LAW-23** — {law23['title']} ({law23['source']})\n\n{law23['text']}", law_part)
+        self.assertLess(law_part.index("**LAW-22-1a**"), law_part.index("**LAW-23**"))
+        for law in ("LAW-20-1", "LAW-23", "LAW-27-2a"):
+            self.assertEqual([i for i, k in self.renders[law].context["kinds"].items() if k == "law"], [law])
+
+    def test_unrated_and_member_rules_serve_nothing(self):
+        """LAW-23's plan permission is not rated, so a second law it names is not shown; a rule-set member's
+        laws are not shown either."""
+        self.world.view.nodes["LAW_23_o1"]["law_refs"] = ["LAW-23", "LAW-20-1"]
+        r = self.world.render("LAW-23")
+        self.assertEqual([i for i, k in r.context["kinds"].items() if k == "law"], ["LAW-23"])
+        self.world.reset()
+        self.world.with_rule_set()
+        r = self.world.render(SET_LAW)
+        self.assertEqual([i for i, k in r.context["kinds"].items() if k == "law"], [SET_LAW])
+
+
+class NotRated(Base):
+    """A permission of the plan that no rule the law's verdict reads composes is shown by its heading and the
+    line `not composed: not rated` only; none of its paths is indexed or aliased. Composed, it is rated."""
+
+    def test_uncomposed_permission(self):
+        r = self.renders["LAW-23"]
+        self.assertEqual(rule_section(r.prompt, "LAW_23_o1"), "#### Rule LAW_23_o1\n\n" + s_render.NOT_RATED + "; a permission)\n")
+        self.assertFalse([x for x in r.context["index"] if x["rule"] == "LAW_23_o1"])
+        self.assertFalse([x for x in r.context["aliases"] if x["rule"] == "LAW_23_o1"])
+        self.assertIn("LAW_23_o1", r.context["closure"]["nodes"])
+        r = self.renders["LAW-22-1a"]
+        self.assertTrue([x for x in r.context["index"] if x["rule"] == "LAW_23_o1"])
+        self.assertNotIn(s_render.NOT_RATED, r.prompt)
+
+    def test_rated_nodes(self):
+        entry = {"roots": ["R"], "shown": ["R", "P", "Q", "M", "X"], "permissions": ["P", "Q"]}
+        deps = {"R": ["Q"], "P": ["X"], "Q": [], "X": []}
+        self.assertEqual(s_render.rated_nodes(entry, deps, {"M": [("#s", "Q")], "X": []}), ["R", "Q", "M"])
+        self.assertEqual(s_render.rated_nodes(entry, deps, {"M": [("#s", "P")]}), ["R", "Q"])
+
+
+class Aliases(Base):
+    """One alias for each quantifier and time-wrapper node, `<its path>.<construct>`, naming that node's path;
+    none equals a canonical path, none is shared, and `not`, `always`, `eventually`, `rises` get none."""
+
+    def test_fixture_aliases(self):
+        r = self.renders["LAW-23"]
+        self.assertIn({"rule": "LAW_23_o2", "alias": "app.and[0].exists_region(highway h)", "path": "app.and[0]"}, r.context["aliases"])
+        for law, r in self.renders.items():
+            canon = {(x["rule"], x["path"]) for x in r.context["index"]}
+            for a in r.context["aliases"]:
+                self.assertIn((a["rule"], a["path"]), canon, (law, a))
+                self.assertNotIn((a["rule"], a["alias"]), canon, (law, a))
+            got = [(a["rule"], a["alias"]) for a in r.context["aliases"]]
+            self.assertEqual(len(got), len(set(got)), law)
+
+    def test_one_per_node(self):
+        atom = {"atom": "kin_stopped", "args": [{"var": "s"}], "params": []}
+        length = {"lit": {"num": 2, "den": 1}, "unit": "second"}
+        f = {"and": [{"not": {"exists_region": {"lit": "lane"}, "var": "l", "body": atom}},
+                     {"always": {"eventually": {"rises": atom}}},
+                     {"forall_user": "u", "body": {"until": [atom, atom]}},
+                     {"since": [atom, atom]},
+                     {"holds_for": "time", "length": length, "subject": "s", "body": atom},
+                     {"within": "time", "length": length, "subject": "s", "body": atom},
+                     {"at_last": "time", "length": length, "subject": "s", "when": atom, "body": atom},
+                     {"until_within": "time", "length": length, "subject": "s", "hold": atom, "reach": atom},
+                     {"duration_within": atom, "length": length, "step": length, "op": "ge", "bound": length},
+                     {"defined_when": atom, "body": atom}]}
+        _t, idx = s_render.render_formula(f, "obl")
+        got = {a["alias"]: a["path"] for a in s_render.aliases("R", idx)}
+        self.assertEqual(got, {"obl.and[0].not.exists_region(lane l)": "obl.and[0].not", "obl.and[2].forall_user(u)": "obl.and[2]",
+                               "obl.and[2].forall_user(u).body.until": "obl.and[2].forall_user(u).body",
+                               "obl.and[3].since": "obl.and[3]", "obl.and[4].holds_for": "obl.and[4]",
+                               "obl.and[5].within": "obl.and[5]", "obl.and[6].at_last": "obl.and[6]",
+                               "obl.and[7].until_within": "obl.and[7]", "obl.and[8].duration_within": "obl.and[8]"})
+        self.assertFalse(set(got) & set(idx))
+
+    def test_ambiguous_or_canonical_dropped(self):
+        with mock.patch.object(s_render, "alias_step", lambda f: f.get("s")):
+            self.assertEqual(s_render.aliases("R", {"a.x": {"s": "y"}, "a": {"s": "x.y"}, "b": {"s": "z"}}),
+                             [{"rule": "R", "alias": "b.z", "path": "b"}])
+            self.assertEqual(s_render.aliases("R", {"a": {"s": "b"}, "a.b": {}}), [])
+
+
+class ConceptMarks(Base):
+    """Each line whose node is a concept's expanded body ends with the concept's id, outermost first; an
+    operand flattened out of a concept's `and` carries it too; the paths and the index do not change."""
+
+    def test_real_export(self):
+        got = s_render.parse_export("".join(CONCEPT_EXPORT))
+        rule = {k: v for k, v in got["rules"]["T_1"].items() if k in s_render.S_FIELDS}
+        names = {c.replace(".", "_"): c for c in got["concepts"]}
+        text, idx, _ = s_render.render_node(rule, None, got["plain"]["T_1"], got["concepts"], names)
+        plain_text, plain_idx, _ = s_render.render_node(rule)
+        self.assertIn("\n  app.and[0]  kin_stopped(s)  [body of concept drv.x.a; body of concept drv.y.b]\n", text)
+        self.assertIn("\n  app.and[1]  EXISTS road user u#0:  [body of concept drv.x.a]\n", text)
+        self.assertIn("\n    app.and[1].exists_user(u#0).body  rel_occupies(s, u#0)\n", text)
+        self.assertIn("\n  app.and[2]  kin_moving(s)\n", text)
+        self.assertIn("\n  obl.always  kin_stopped(s)  [body of concept drv.y.b]\n", text)
+        self.assertEqual(list(idx), list(plain_idx))
+        self.assertEqual(re.sub(r"  \[body of concept [^\]]*\]$", "", text, flags=re.M), plain_text)
+
+    def test_in_a_rendered_law(self):
+        """A fixture rule written with a concept call in place of one conjunct of its applicability."""
+        rule = self.world.rules["LAW_20_1"]
+        k = next(i for i, c in enumerate(rule["applicability"]["and"]) if set(c) != {"and"})
+        part = rule["applicability"]["and"][k]
+        plain = copy.deepcopy(rule)
+        plain["applicability"]["and"][k] = {"derived": "drv_test_part", "args": [{"var": "s"}], "params": []}
+        self.world.plain, self.world.bodies = {"LAW_20_1": plain}, {"drv.test.part": copy.deepcopy(part)}
+        r = self.world.render("LAW-20-1")
+        self.assertRegex(rule_section(r.prompt, "LAW_20_1"), rf"\n  app\.and\[{k}\]  [^\n]*  \[body of concept drv\.test\.part\]\n")
+        self.assertEqual(r.prompt.count("[body of concept "), 1)
+        self.assertEqual(r.context["index"], self.renders["LAW-20-1"].context["index"])
+
+    def test_unexpanded_call_or_other_shape_marks_nothing(self):
+        call = {"derived": "drv_c", "args": [{"var": "s"}], "params": []}
+        self.assertEqual(s_render.concept_marks(call, dict(call), {}, {"drv_c": "drv.c"}), {})
+        self.assertEqual(s_render.concept_marks({"not": call}, {"always": "tt"}, {}, {"drv_c": "drv.c"}), {})
+        self.assertEqual(s_render.concept_marks({"and": [call, call]}, {"and": ["tt", "tt"]}, {}, {"drv_c": "drv.c"}), {})
+        prim = {"derived": "prim_x", "args": [], "params": []}
+        self.assertEqual(s_render.concept_marks(prim, "tt", {}, {"prim_x": "prim.x"}), {})
 
 
 class Exemption(Base):
@@ -223,6 +525,8 @@ class Rendering(Base):
                 line = rule_section(r.prompt, rid).split("\n")[2]
                 if rid in c["roots"]:
                     self.assertEqual(line, "(root: the law's verdict joins this rule's verdict)", (law, rid))
+                elif (law, rid) == ("LAW-23", "LAW_23_o1"):
+                    self.assertEqual(line, s_render.NOT_RATED + "; a permission)")
                 else:
                     self.assertTrue(line.startswith(("(composed: not a root; read by rule ", "(not a root: ")), (law, rid))
                     self.assertTrue(line.endswith("; a permission)"), (law, rid))
@@ -249,19 +553,21 @@ class Rendering(Base):
 
     def test_narrowings_checked_against_own_law(self):
         """A composed node's narrowing is shown on its own law's words, named by that law; words of no law
-        of the node refuse the render."""
+        of the node refuse the render. In LAW-23 the same node is not rated: its narrowings are neither
+        shown nor checked."""
         rec = self.world.view.nodes["LAW_23_o1"]
         u2 = next(s for s in rec["segmentation"] if s["id"] == "U2")
         rec["narrowings"] = [{"span": "U2", "kind": "reading", "why": "x"}]
         r = self.world.render("LAW-22-1a")
-        self.assertIn(f'- reading on the words of LAW-23: "{s_render.flat(u2["text"])}"', rule_section(r.prompt, "LAW_23_o1"))
-        r = self.world.render("LAW-23")
-        self.assertIn(f'- reading on the words: "{s_render.flat(u2["text"])}"', rule_section(r.prompt, "LAW_23_o1"))
+        self.assertIn(f'- reading on the words of LAW-23: "{s_render.flat(u2["text"])}"; {s_render.DECLARED}\n',
+                      rule_section(r.prompt, "LAW_23_o1"))
         rec["narrowings"].append({"span": "U9", "kind": "reading", "why": "y"})
         rec["segmentation"].append({"id": "U9", "text": "words of no law at all", "role": "condition"})
         e = self.refused("LAW-22-1a", "render_defect")
         self.assertEqual(e.defects, [{"kind": "narrowing_not_shown", "rule": "LAW_23_o1", "narrowing": 1, "span": "U9",
                                       "why": "the span's text is not in the text of the node's own laws"}])
+        r = self.world.render("LAW-23")
+        self.assertNotIn("on the words", rule_section(r.prompt, "LAW_23_o1"))
 
     def test_fact_rule_case_and_primitives(self):
         p = self.renders["LAW-27-2a"].prompt
@@ -430,9 +736,10 @@ class Context(Base):
         conventions = {i for _n, i, _t, _x in s_render.convention_entries(onto)} | set(s_render.catalogue_rows(onto))
         for law, r in self.renders.items():
             ctx = r.context
-            self.assertEqual(sorted(ctx), ["approved", "closure", "index", "kinds", "law_id", "sources", "version"])
+            self.assertEqual(sorted(ctx), ["aliases", "approved", "closure", "index", "kinds", "law_id", "params", "sources", "version"])
             defs = [i for i, k in ctx["kinds"].items() if k == "definition"]
-            want = {law: "law", **{d: "definition" for d in defs}, **{i: "atom" for i in onto["rows"]},
+            served = {"LAW-22-1a": ["LAW-23"]}.get(law, [])
+            want = {law: "law", **{l: "law" for l in served}, **{d: "definition" for d in defs}, **{i: "atom" for i in onto["rows"]},
                     **{i: "convention" for i in conventions}}
             self.assertEqual(ctx["kinds"], want, law)
             self.assertEqual(set(ctx["sources"]), set(ctx["kinds"]), law)
@@ -577,6 +884,8 @@ class Export(unittest.TestCase):
         self.assertIn('def exportTargets : List String := ["A", "B"]', prog)
         self.assertIn("RuleSet.dependencies lib r", prog)
         self.assertIn("RuleSet.membersOf lib φ", prog)
+        self.assertIn("RULEJSON\\t{r.id}\\t{(Rule.toJson r).compress}", prog)
+        self.assertIn("CONCEPTBODY\\t{c.id}\\t{(Formula.toJson φ).compress}", prog)
         self.assertIn("let lib := allRules.map (Concept.expandRule allConcepts)", prog)
         self.assertTrue(prog.startswith("import TrafficSpec.Core\nimport TrafficSpec.Rules.X.A\nimport TrafficSpec.Core.Language.Export\n"
                                         "namespace TrafficSpec\nend TrafficSpec\nopen TrafficSpec Lean\n"))
@@ -608,7 +917,7 @@ class Export(unittest.TestCase):
         with mock.patch.object(index_sync, "registry_source", reg), mock.patch.object(lean, "lean_run", run), \
                 mock.patch.object(lean, "evaluation_lock", lambda lib: ExitStack()):
             got = s_render.export(view, ["A"])
-            self.assertEqual(got, {"rules": {"A": {"id": "A"}}, "sets": {}, "missing": []})
+            self.assertEqual(got, {"rules": {"A": {"id": "A"}}, "sets": {}, "missing": [], "plain": {}, "concepts": {}})
             self.assertEqual(seen["reg"], (["A", "B"], ["c.x", "c.y"]))
             self.assertEqual(seen["run"][0], paths.LIBRARY)
             self.assertIn('def exportTargets : List String := ["A"]', seen["run"][1])
