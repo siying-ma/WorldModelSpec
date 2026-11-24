@@ -760,6 +760,35 @@ class Context(Base):
             self.assertEqual(r.context["index"], want, law)
 
 
+class ChecksReadTheContext(Base):
+    """The checks read the render's context as rendered: every alias resolves to its node's path, and a
+    behaviour difference that names a shown parameter at its shown value, on an indexed location, is valid;
+    another value is not."""
+
+    def test_aliases_resolve(self):
+        from harness.phases import s_checks
+        for law, r in self.renders.items():
+            table = s_checks.aliases(r.context)
+            self.assertEqual(table, {(a["rule"], a["alias"]): a["path"] for a in r.context["aliases"]}, law)
+            a = r.context["aliases"][0]
+            got = s_checks.canonical_answer({"obligations": [], "rule_extra_conditions": [
+                {"location": {"rule": a["rule"], "path": a["alias"]},
+                 "behaviour_difference": {"rule_basis": [{"rule": a["rule"], "path": a["alias"]}]}}]}, r.context)
+            x = got["rule_extra_conditions"][0]
+            self.assertEqual((x["location"]["path"], x["behaviour_difference"]["rule_basis"][0]["path"]), (a["path"], a["path"]), law)
+
+    def test_shown_parameters_are_valid(self):
+        from harness.phases import s_checks
+        for law, r in self.renders.items():
+            at = r.context["index"][0]
+            for p in r.context["params"]:
+                bd = {"situation": "s", "words_verdict": "complies", "rule_verdict": "breaks", "rule_basis": [at],
+                      "parameters": [{"name": p["name"], "value": p["shown"]}], "readings": [], "concerns": "parameter_value"}
+                self.assertIsNone(s_checks.scenario_problem(bd, "action", r.context), (law, p))
+                bd["parameters"] = [{"name": p["name"], "value": "999 zz"}]
+                self.assertEqual(s_checks.scenario_problem(bd, "action", r.context), "parameter_value_mismatch", (law, p))
+
+
 class RuleSets(Base):
     """A rule reading `#requiredBy:halt` (the export's real output on smoke34's library): the members Core
     selects are shown in full after the closure, each under a member line, and the reader lists the set
