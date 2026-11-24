@@ -2,7 +2,8 @@
 bound to its request before anything is sent; a stored answer is adopted, never asked again; a slot
 asked again on another input is failed and counted, never resent; an unknown outcome waits for the
 operator's reconcile, which names the slot, bills it and clears no stop; an acknowledgement waits for
-the reconcile; a stored answer lost or changed is an integrity stop."""
+the reconcile; a stored answer lost or changed is an integrity stop; a request the API rejects stops
+the run's sends once, and the acknowledgement resumes them from a new slot."""
 import json
 from pathlib import Path
 from unittest import mock
@@ -169,8 +170,10 @@ class Integrity(Base):
 
 
 class Outcomes(Base):
-    """An answer the call marks invalid is billed and `s_failed`; a request the API rejects is never
-    sent again unchanged."""
+    """An answer the call marks invalid is billed and `s_failed`. A request the API rejects as such (not
+    executed) stops every send of the run once, never a law's failure; the operator's acknowledgement,
+    once the configuration is fixed, lets the law's next review send from a new slot, the law
+    unchanged. A rejection whose execution is not known waits for the reconcile."""
 
     def test_an_invalid_answer_is_failed(self):
         with rworld(kind="review") as (run, ledger, fake, persist):
@@ -179,17 +182,74 @@ class Outcomes(Base):
             self.assertEqual(run.review_states[L[1]]["property_failures"], 1)
             self.assertTrue(br.read_ops(run)[run.review_states[L[1]]["s_op"]]["invalid"])
 
-    def test_a_rejected_request_is_never_resent_unchanged(self):
-        with rworld(kind="review", property_attempts=3) as (run, ledger, fake, persist):
-            script(fake, L[1], {"_outcome": "rejected"}, CLEAR)
-            self.assertEqual(review(run, ledger, L[1], persist), "s_failed")
-            self.assertIn("refused its review request", br.hold_reason(run, L[1], br.own_status(run, ledger, L[1])))
-            self.assertNotIn(L[1], br.work(run, ledger)["review"])
-            self.assertEqual(review(run, ledger, L[1], persist), "held")
-            self.assertEqual(len(fake.sends), 1)
-            rewrite(N[1], "v2")                                                       # another request: sent
+    def rejected(self, run, ledger, fake, persist):
+        """One review iteration in which the first law's request is rejected by the API."""
+        script(fake, L[1], {"_outcome": "rejected"}, CLEAR)
+        script(fake, L[2], CLEAR)
+        script(fake, L[3], CLEAR)
+        to_user = []
+        done = br.review_iteration(run, ledger, persist, to_user)
+        return done, to_user
+
+    def test_a_rejection_stops_every_send_of_the_run_once(self):
+        with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist):
+            done, to_user = self.rejected(run, ledger, fake, persist)
+            self.assertEqual(done["reviewed"], [f"{L[1]}:stopped", f"{L[2]}:stopped", f"{L[3]}:stopped"])
+            self.assertEqual([x[0] for x in fake.sends], [L[1]])                     # the second law is never sent
+            stops = br.run_stops(run)
+            self.assertEqual([(x["reason"], x["law"]) for x in stops], [(br.REJECTED_STOP, L[1])])   # one stop for the run
+            op = run.review_states[L[1]]["s_op"]
+            self.assertEqual((stops[0]["op"], br.read_ops(run)[op]["state"]), (op, "rejected"))
+            st = run.review_states[L[1]]
+            self.assertEqual((st.get("property_failures", 0), br.infra_failures(run, L[1]), st.get("last")), (0, 0, None))
+            self.assertEqual(done["held"], [])                                       # no law is held on its own account
+            self.assertEqual({e.state for e in ledger.entries.values()}, {"planned"})
+            self.assertTrue(any(x["kind"] == br.REJECTED_STOP and "acknowledge" in x["clears"] for x in feedback.active_stops(run)))
+            self.assertIn("stopped for the whole run", br.hold_reason(run, L[2], br.own_status(run, ledger, L[2])))
+            self.assertEqual(br.work(run, ledger)["review"], [])                     # nothing is sent while stopped
+            self.assertTrue(any("acknowledge stop" in x for x in to_user))
+
+    def test_the_acknowledgement_resumes_from_a_new_slot_with_no_law_edit(self):
+        import tempfile
+        with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist), tempfile.TemporaryDirectory() as t:
+            self.rejected(run, ledger, fake, persist)
+            first = run.review_states[L[1]]["s_op"]
+            sid = br.run_stops(run)[0]["stop"]
+            rec = Path(t) / "ack.json"
+            rec.write_text(json.dumps({"run_id": run.opts.run_id, "stop": sid, "decision": "acknowledge",
+                                       "reason": "the API key's project was given access to the model"}))
+            with mock.patch("harness.tools.handoff.check_on_launch", lambda run: None):
+                self.assertEqual(br.acknowledge(run, sid, rec)["open"], [])
+            fresh = reload(run, ledger)
+            self.assertEqual(sorted(br.work(fresh, ledger)["review"]), [L[1], L[2], L[3]])
+            done = br.review_iteration(fresh, ledger, persist_of(fresh, ledger), [])
+            self.assertEqual(done["reviewed"], [f"{L[1]}:s_clear", f"{L[2]}:s_clear", f"{L[3]}:s_clear"])
+            second = fresh.review_states[L[1]]["s_op"]
+            self.assertNotEqual(second, first)                                       # a new slot, its own call directory
+            ops = br.read_ops(fresh)
+            self.assertNotEqual(ops[first]["call_dir"], ops[second]["call_dir"])
+            self.assertEqual(ops[first]["state"], "rejected")                       # the rejected slot is never resent
+            self.assertEqual(fake.sends[0][1], fake.sends[1][1])                     # the same rules: the law was not changed
+            self.assertEqual(fresh.review_states[L[1]].get("property_failures", 0), 0)
+
+    def test_a_rejection_whose_execution_is_unknown_goes_to_reconcile(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            script(fake, L[1], {"_outcome": "rejected_unknown"})
+            self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
+            op = run.review_states[L[1]]["s_op"]
+            self.assertEqual(br.read_ops(run)[op]["state"], "unknown")
+            self.assertEqual(br.run_stops(run), [])
+            self.assertIn("no known outcome", br.hold_reason(run, L[1], br.own_status(run, ledger, L[1])))
+
+    def test_an_unsent_slot_asked_on_another_input_is_neither_failed_nor_counted(self):
+        with rworld(kind="review", property_attempts=1) as (run, ledger, fake, persist):
+            script(fake, L[1], "not_executed", CLEAR)
+            self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
+            first = run.review_states[L[1]]["s_op"]
+            rewrite(N[1], "v2")
             self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
-            self.assertEqual(len(fake.sends), 2)
+            self.assertEqual(br.read_ops(run)[first]["state"], "not_executed")
+            self.assertEqual(run.review_states[L[1]].get("property_failures", 0), 0)
 
 
 class Judge(Base):

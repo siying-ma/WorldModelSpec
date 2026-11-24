@@ -135,6 +135,11 @@ def write_feedback(run: Run, ledger: Ledger, notes: list[str], to_user: list[str
         summary["review"] = behaviour_review.counts(run, ledger)
         from . import review_repair                  # accepted without training data, apart from `unverified`
         summary["acceptance"] = review_repair.accepted_counts(run, ledger)
+        from . import training_data                  # the frozen table the lines and the acceptances stand on
+        try:
+            summary["training_data"] = training_data.identity(run.dir)
+        except training_data.TableError as e:
+            summary["training_data"] = {"invalid": str(e)[:300]}
     if scope != "all":
         summary["scope"] = scope
     (run.dir / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -166,7 +171,9 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
     `s_clear`, `s_conditional` (counted apart, never as clear), permission laws generated and not
     reviewed, awaiting review, a finding to repair, held, reviews incomplete or failed, and a test
     stand-in's acceptances apart, and `acceptance`, the accepted laws by how they stand on the labels
-    (`review_repair.accepted_counts`: aligned, unverified, accepted_without_training_data, other). `awaiting_review` is a
+    (`review_repair.accepted_counts`: aligned, unverified, accepted_without_training_data, other), and
+    `training_data`, the definition's name and the digest of the run's frozen training-data table (None
+    before the run's first labels launch wrote it, `invalid` when it does not verify). `awaiting_review` is a
     status of a stage with no work of its own while the review stage has work. `spend` is the run's
     spend with money and the Claude API equivalent apart (`spend_report`).
     This is the one point where a launch's status is said: `status` names what ended the launch (the
@@ -206,9 +213,10 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
       (`shared_failures.unanswered`); a resume answers it, nothing else does;
     - `budget`: the limit this launch paused on (`status` `paused_budget`, its `reason`), else every
       limit the run's spend has reached; only raising the named limit lifts it;
-    - `wrong_model`, `wrong_channel`, `bound_violated`, `response_missing`: a stop row of the run's
-      usage file without its acknowledgement; every real send of the run is refused until the operator
-      acknowledges that stop, and that acknowledgement clears it alone;
+    - `wrong_model`, `wrong_channel`, `bound_violated`, `response_missing`, `api_rejected` (a review
+      request the API rejected as such): a stop row of the run's usage file without its
+      acknowledgement; every real send of the run is refused until the operator acknowledges that
+      stop, and that acknowledgement clears it alone;
     - `unknown_execution`: a review call whose execution is not known; `reconcile` of its operation
       slot settles it, a settlement row settles a request; never an acknowledgement;
     - `integrity`: this launch's damaged audit file (`status` `data_integrity_failure`), or the review's

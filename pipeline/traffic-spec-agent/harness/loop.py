@@ -1793,8 +1793,10 @@ def _run_loop(opts: Options) -> dict:
         if getattr(training, "fixed", None) is not None:
             try:
                 training_data.ensure(run.dir, [l.id for l in corpus.load_laws(opts.laws)], training.fixed)
+                table = training_data.identity(run.dir)
             except training_data.TableError as e:
                 raise SystemExit(f"[loop] {e}")
+            print(f"[loop] training-data table: definition {table['definition']}, digest {table['digest'][:16]}")
     gap_gate(run, opts)
     if not run.reading_file.exists():
         shutil.copy2(opts.reading, run.reading_file)      # the operator's base reading; the run admits its aggregates
@@ -3105,6 +3107,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     if opts.label_repair and not opts.label_deferred and not scope_dirty:   # each law awaiting its label repair, in a candidate transaction of its own
         from .phases import label_repair as label_repair_phase
         persist()
+        require_training_table(run, "a label repair")
         label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog)
         revalidate_acceptance(run, ledger, to_user)       # a repair that closed or held a law: what composes it is not accepted on it
         scope_dirty = code_phase.scope_unrestored(run)     # a candidate's session may have changed the production tree
@@ -3144,6 +3147,7 @@ def label_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger
     if opts.label_repair and not opts.label_deferred:
         from .phases import behaviour_review, label_repair as label_repair_phase
         # per law one repair on one counter: findings and label mismatches together, or findings alone without training data
+        require_training_table(run, "a label repair")
         label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog)
         revalidate_acceptance(run, ledger, to_user)
         behaviour_review.revoke_unreviewed(run, ledger, to_user)
@@ -3185,7 +3189,8 @@ def accept_ready(run: Run, opts: Options, ledger: Ledger, training, to_user: lis
     no longer holds is revoked first and after (`revalidate_acceptance`), and so is one whose label result
     is not evidence for its current inputs (`revoke_stale_labels`, a run with a stage record);
     with `label_deferred`, it is not accepted here: its generated nodes are kept and it is recorded
-    `awaiting_labels` (`defer_labels`)."""
+    `awaiting_labels` (`defer_labels`). Under `review: required` a label check needs the run's verified
+    training-data table (`label_ready` with `execute`)."""
     from .phases import behaviour_review
     revoke_stale_labels(run, ledger, to_user)
     invalidate_set_readers(run, ledger, to_user)
@@ -3199,7 +3204,7 @@ def accept_ready(run: Run, opts: Options, ledger: Ledger, training, to_user: lis
             label_route(run, ledger, training, to_user)
             revalidate_acceptance(run, ledger, to_user)
         return
-    for law, nodes in label_ready(run, ledger).items():
+    for law, nodes in label_ready(run, ledger).items():           # no label repair: no training data is read, no table
         record_set_digest(run, ledger, law)
         ledger.accept(law, nodes)
     behaviour_review.propagate(run, ledger)
@@ -3347,20 +3352,26 @@ def library_settled(run: Run, ledger: Ledger, law: str, av: Availability) -> boo
                for e in ledger.entries.values() if e.law != law)
 
 
-def label_ready(run: Run, ledger: Ledger) -> dict[str, list[str]]:
+def label_ready(run: Run, ledger: Ledger, execute: bool = False) -> dict[str, list[str]]:
     """The planned laws ready for their label check, each with its nodes: its own generation complete
     (`own_generated`), and so is that of every law its nodes reach (`reached_laws`), each checked
     alone, never by asking whether that law is ready in turn. A law already awaiting a label repair on
     the same nodes is not checked again (its repair checks it), unless its check is not evidence for its
     current inputs (`stale_labels`, a run with a stage record). A law out of the active stage's scope
     (`label_scope`) is never ready: the stage does not check it. A law that reads a rule-set operator
-    waits, besides, until the library has settled (`library_settled`). Under `review: required` a law
-    is ready only once its review allows it (`behaviour_review.ready`): no label check before review;
-    in a run whose training-data table is written (a launch with the training recordings), only a law
-    the table gives training data, once its review allows it or stands on findings
-    (`review_repair.label_checkable`): a law without training data is never label-checked."""
+    waits, besides, until the library has settled (`library_settled`). Under `review: required`, once
+    the run's training-data table is written, a law is ready only when the table gives it training
+    data and its review allows it or stands on findings (`review_repair.label_checkable`): a law
+    without training data is never label-checked. With `execute` (the laws a label check runs on now)
+    the table must exist and verify (`require_training_table`), else the check is refused; a table
+    written and not verifying is refused to an estimate too. Only an estimate of what is pending made
+    before the run's first labels launch wrote the table, and a run
+    without label repair (which reads no training data), let a law stand on its review alone
+    (`behaviour_review.ready`)."""
     from .phases import behaviour_review, review_repair, training_data
     tabled = training_data.written(run.dir)
+    if execute or tabled:                                 # a table once written is read verified, estimate or check
+        require_training_table(run, "a label check" if execute else "an estimate of the label work")
     out = {}
     av = Availability(run, entries=ledger.entries)
     scope = label_scope(run)
@@ -3376,6 +3387,20 @@ def label_ready(run: Run, ledger: Ledger) -> dict[str, list[str]]:
                          and not st.get("check_invalid")):
             out[e.law] = list(e.nodes)
     return out
+
+
+def require_training_table(run: Run, what: str) -> None:
+    """Under `review: required`, refuse `what` (a label check, a repair, an acceptance) unless the run's
+    frozen training-data table exists and verifies (`training_data.refusal`): a refusal of the
+    harness, never an operator's decision, and never read as a law without training data."""
+    from .phases import behaviour_review, training_data
+    if not behaviour_review.required(run):
+        return
+    why = training_data.refusal(run.dir)
+    if why:
+        raise SystemExit(f"[loop] {what} of run `{run.opts.run_id}` is refused: its training-data table is missing or invalid "
+                         f"({why}); it is written once by the run's first labels launch and never rebuilt — restore it from the "
+                         "run's checkpoint; nothing is read as a law without training data")
 
 
 def revoke_law(run: Run, ledger: Ledger, law: str, reason: str, waiting_on: list[list[str]]) -> None:
@@ -3897,7 +3922,7 @@ def label_route(run: Run, ledger: Ledger, training, to_user: list[str]) -> dict[
     - mismatch: the law awaits its label repair, with the evidence block rendered; nothing is re-planned.
     Nothing of a check reaches the planner's notes. Returns law → routed state."""
     from .phases import candidate as candidate_phase, label_check
-    ready = label_ready(run, ledger)
+    ready = label_ready(run, ledger, execute=True)
     if not ready:
         return {}
     from .phases.integrate import library_digest

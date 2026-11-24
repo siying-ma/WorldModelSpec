@@ -21,9 +21,13 @@ Keys. `check_key`: what the review of a law depends on, cheap to compute: the la
 the dependency context of every node of its plan closure (records, files, concepts, reading values),
 the library of a rule-set operator, and the reviewer's implementation digest. `s_input_key`: what one
 call is asked on: the rendered request's digest, the model, the effort, the output bound, the
-implementation digest, Core and the ontology. A stale row (its `check_key` changed) is rendered
-again; when its `s_input_key` is the last row's, a `carried` row reuses that row's judgment, with no
-call.
+implementation digest (the prompt, the schema, the renderer and the checks among it), Core and the
+ontology. A stale row (its `check_key` changed) is rendered again; when its `s_input_key` is the last
+row's, a `carried` row reuses that row's judgment (`s_clear`, `s_conditional`, `s_finding` or
+`s_incomplete`), with no call: it names the row it carries and the original call's kept evidence (its
+call directory, response, rules and context), and it is a reuse of that one answer, never a new
+sample. An operator's `rereview` of a law (`rereview`, recorded with who and why in the law's state)
+makes its next review, in the review stage or in a candidate's check, send a fresh call instead.
 
 Rows. `review_evidence.jsonl` in the run's directory holds rows of `schema` `s_review/1` and `source`
 `behaviour_property`, of the kinds `review` (one call's judgment, or a request not sent), `carried`
@@ -49,10 +53,18 @@ an exemption stays). A failed, unknown or unsent review keeps the candidate from
 with no prior result is not reviewed there: it becomes stale with the commit and returns to the review
 stage's work.
 
-Limits (persistent in `review_states`): `property_failures` (answers
-judged `s_failed`, or an operation failed on a changed input: `property_attempts`), `infra_failures`
-(a call not executed or of unknown outcome: `infra_attempts` beyond the first). An answer from another
-model stops every send of the run (a stop row of the usage file) until the operator acknowledges it.
+Limits (persistent): `property_failures` (answers judged `s_failed`, or an answered operation failed
+on a changed input: `property_attempts`), in `review_states`; the infrastructure count (a call not
+executed or of unknown outcome, a stored answer lost, a request the export or the renderer's
+infrastructure could not build: `infra_attempts` beyond the first), `review_states`' `infra_failures`
+plus the law's rows of the run's append-only infrastructure log (`review_infra.jsonl`), which no
+resume, candidate or rollback resets (`infra_failures`). A render defect or an input beyond the bound
+is no infrastructure failure: it is the row `s_incomplete`. An answer from another model, and a
+request the API rejected as such (400, 404, 422, not executed: `api_rejected`), stop every send of
+the run (one stop row of the usage file), never a law's failure, until the operator acknowledges the
+stop; the rejected slot is settled at what its evidence shows and never resent under its id, and the
+law's next review sends from a new slot, its law unchanged. A rejection whose execution is not known
+is an unknown outcome: the operator reconciles it.
 
 The reviewer is an implementation registered by name (`register`), fixed when the run first enters a
 review stage and kept for the run's life (`fix_reviewer`, `entry_refusal`); the first stage's policy
@@ -83,6 +95,10 @@ CALLS_DIR = "review_calls"
 #: answer is judged on (`Rendered.rules`, `Rendered.context`), kept for the repair that answers it.
 RULES_FILE = "rules.md"
 CONTEXT_FILE = "s_context.json"
+#: The run's append-only log of the review's infrastructure failures that no call records.
+INFRA_FILE = "review_infra.jsonl"
+#: The stop reason of a request the API rejected as such.
+REJECTED_STOP = "api_rejected"
 NO_BEHAVIOUR = "not_applicable_no_checkable_behaviour"
 CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
@@ -91,6 +107,8 @@ DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_fail
 CARRIED = ("s_clear", "s_conditional", "s_finding", "s_incomplete")
 #: The outcomes of an operation whose execution is not known: its law waits for the operator's reconcile.
 UNRESOLVED = ("pending", "unknown")
+#: The ended states of a slot that never ran: never resent under its id, never failed or counted as an answer.
+UNSENT = ("not_executed", "rejected")
 #: PROVISIONAL (operator 2026-11-18): why a final property set adopted nothing, as the screen's
 #: reason codes give it: a reviewer-side problem waits for the operator; no checkable behaviour,
 #: explicitly confirmed by the screen, is an exemption counted apart and never strictly reviewed; a
@@ -359,9 +377,45 @@ def run_stops(run_or_dir) -> list[dict]:
 
 
 def stop_run(run, law: str, why: str, reason: str = "wrong_model", **fields) -> dict:
-    """Stop every real send of the run (a stop row in its usage file); returns the row."""
+    """Stop every real send of the run (a stop row in its usage file, under the run's usage lock);
+    returns the row. `reason` is one of the budget's stop reasons or `REJECTED_STOP`."""
     from ..store import budget
-    return budget.write_stop(usage_file(run), reason, why, law=law, **fields)
+    if reason in budget.STOP_REASONS:
+        return budget.write_stop(usage_file(run), reason, why, law=law, **fields)
+    if reason != REJECTED_STOP:
+        raise ValueError(f"unknown stop reason {reason!r}")
+    import uuid
+    row = {"state": "stop", "stop": "stop-" + uuid.uuid4().hex[:16], "reason": reason, "why": why, "law": law, **fields, "at": _now()}
+    with budget.run_lock(usage_file(run)):
+        jsonl.append_atomic(usage_file(run), row)
+    return row
+
+
+def infra_file(run_or_dir) -> Path:
+    return Path(run_or_dir if isinstance(run_or_dir, (str, Path)) else run_or_dir.dir) / INFRA_FILE
+
+
+def infra_events(run_or_dir, law: str) -> list[dict]:
+    """The law's rows of the run's infrastructure log."""
+    return [r for r in jsonl.read_strict(infra_file(run_or_dir)) if r.get("law") == law]
+
+
+def note_infra(run, law: str, cause: str, detail: str, where: dict) -> int:
+    """Record one infrastructure failure of the law's review that no call records (`cause`: the
+    renderer's code, or the state of a candidate's call that did not run), in the run's append-only
+    log, written at once and never rolled back; returns the law's count now (`infra_failures`)."""
+    f = infra_file(run)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    jsonl.append_atomic(f, {"law": law, "cause": cause, "detail": str(detail)[:300], "where": where,
+                            "iteration": getattr(run, "iteration", None), "at": _now()})
+    return infra_failures(run, law)
+
+
+def infra_failures(run, law: str) -> int:
+    """The law's infrastructure count: `review_states`' `infra_failures` (calls of the review stage
+    not executed or of unknown outcome, stored answers lost) plus its rows of the infrastructure log."""
+    st = (getattr(run, "review_states", None) or {}).get(law) or {}
+    return int(st.get("infra_failures", 0)) + len(infra_events(run, law))
 
 
 # -- property sets -----------------------------------------------------------------------------------
@@ -1016,11 +1070,13 @@ def candidates(run, ledger, permissions: bool = False) -> list[str]:
                   and permission_only(run, e.law, ledger) == permissions and _generated(run, ledger, e.law, av))
 
 
-def hold_reason(run, law: str, s: dict) -> str | None:
-    """Why a law's review waits for the operator, or None while the review can still move it."""
+def hold_reason(run, law: str, s: dict, run_wide: bool = True) -> str | None:
+    """Why a law's review waits for the operator, or None while the review can still move it. With
+    `run_wide` False the run's open stops are left out: they pause every send of the run and are
+    cleared by the operator's acknowledgement, never held law by law."""
     st = (run.review_states or {}).get(law) or {}
     cfg = config(run)
-    stops = run_stops(run)
+    stops = run_stops(run) if run_wide else []
     if stops:
         return ("the reviewer's calls are stopped for the whole run until the operator acknowledges each open stop: "
                 + "; ".join(f"`{x['stop']}` ({x.get('reason')}: {str(x.get('why', ''))[:200]})" for x in stops))
@@ -1028,12 +1084,11 @@ def hold_reason(run, law: str, s: dict) -> str | None:
     if open_ or st.get("pending_call"):
         return (f"a review call has no known outcome ({', '.join(open_) or st['pending_call'].get('workdir')}): reconcile it; "
                 "it is never sent again")
-    if int(st.get("infra_failures", 0)) > cfg.get("infra_attempts", 1):
-        return (f"the reviewer did not run {st.get('infra_failures')} time(s): its retries are spent "
+    n = infra_failures(run, law)
+    if n > cfg.get("infra_attempts", 1):
+        return (f"the reviewer did not run {n} time(s): its retries are spent "
                 f"(limit {cfg.get('infra_attempts')} beyond the first)")
     cls = s["class"]
-    if cls == "s_failed" and st.get("rejected") and (s.get("row") or {}).get("operation") == st["rejected"].get("op"):
-        return f"the API refused its review request ({st['rejected'].get('detail')}): it is never sent again unchanged"
     if cls == "s_failed" and int(st.get("property_failures", 0)) >= cfg.get("property_attempts", 1):
         return (f"its review failed {st.get('property_failures')} time(s) (limit {cfg.get('property_attempts')}): "
                 f"{str(s.get('why', ''))[:200]}")
@@ -1043,8 +1098,8 @@ def hold_reason(run, law: str, s: dict) -> str | None:
 
 
 def work(run, ledger) -> dict[str, list[str]]:
-    """The review work: `review` (a law of the review stage with no current row, or a failed review
-    with attempts left), `exempt` (a permission-only law with no current exemption) and `repair` (a
+    """The review work: `review` (a law of the review stage with no current row, a failed review
+    with attempts left, or a law the operator asked to be reviewed again, `rereview`), `exempt` (a permission-only law with no current exemption) and `repair` (a
     finding the labels stage has a repair to make for now, `label_repair.awaiting`: the labels stage's
     work, listed for the report)."""
     from . import label_repair
@@ -1055,7 +1110,7 @@ def work(run, ledger) -> dict[str, list[str]]:
         s = own_status(run, ledger, law)
         if hold_reason(run, law, s):
             continue
-        if s["class"] in ("not_run", "stale", "s_failed"):
+        if s["class"] in ("not_run", "stale", "s_failed") or ((run.review_states or {}).get(law) or {}).get("rereview"):
             out["review"].append(law)
     out["repair"] = [law for law in label_repair.awaiting(run, ledger) if own_status(run, ledger, law)["class"] == "s_finding"]
     out["exempt"] = [law for law in candidates(run, ledger, permissions=True)
@@ -1064,13 +1119,14 @@ def work(run, ledger) -> dict[str, list[str]]:
 
 
 def route_holds(run, ledger, to_user: list[str]) -> list[str]:
-    """Each law whose review waits for the operator (`hold_reason`) is blocked on its decision token.
+    """Each law whose review waits for the operator on its own account (`hold_reason` without the
+    run's stops, which pause the whole run until acknowledged) is blocked on its decision token.
     Returns the laws blocked."""
     if not required(run):
         return []
     out = []
     for law in candidates(run, ledger) + candidates(run, ledger, permissions=True):
-        why = hold_reason(run, law, own_status(run, ledger, law))
+        why = hold_reason(run, law, own_status(run, ledger, law), run_wide=False)
         if why:
             ledger.block(law, [f"decision:{law}"], [f"review: {why}"])
             run.review_states.setdefault(law, {})["held"] = why
@@ -1148,13 +1204,21 @@ def _keep_request(d: Path, rendered) -> None:
         jsonl.write_atomic(d / RULES_FILE, rules)
 
 
+#: The fields of a judged row that point at its call's kept evidence; a carried row keeps them.
+EVIDENCE_FIELDS = ("call_dir", "response_path", "rendered_rules", "s_context")
+
+
 def call_files(run, op: str) -> dict:
-    """The kept rules block and context of the operation `op`, as paths relative to the run (the row's
-    `rendered_rules` and `s_context`); each only when its file exists."""
-    rel = (read_ops(run).get(op) or {}).get("call_dir")
+    """The kept evidence of the operation `op`, as paths relative to the run: its call directory and
+    response (`call_dir`, `response_path`), and its rules block and context (the row's `rendered_rules`
+    and `s_context`), each only when its file exists."""
+    o = read_ops(run).get(op) or {}
+    rel = o.get("call_dir")
     if not rel:
         return {}
-    out = {}
+    out = {"call_dir": rel}
+    if o.get("response_path") and (Path(run.dir) / o["response_path"]).is_file():
+        out["response_path"] = o["response_path"]
     for k, name in (("rendered_rules", RULES_FILE), ("s_context", CONTEXT_FILE)):
         if (Path(run.dir) / rel / name).is_file():
             out[k] = str(Path(rel) / name)
@@ -1162,8 +1226,9 @@ def call_files(run, op: str) -> dict:
 
 
 def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
-    """What one call is asked on: the request's digest, the model, the effort, the output bound, the
-    implementation digest, Core and the ontology."""
+    """What one call is asked on: the digest of the request's whole text (the rendered prompt sent as
+    it is), the model, the effort, the output bound, the implementation digest (`s_review.digest`: the
+    prompt, the schema, the renderer, the checks and the reviewer's constants), Core and the ontology."""
     return _sha({"request": rendered.request_sha, "model": getattr(reviewer, "model", None), "effort": getattr(reviewer, "effort", None),
                  "max_output_tokens": getattr(reviewer, "max_output_tokens", None), "impl": impl, "core": base.get("core"),
                  "ontology": base.get("ontology")})[:32]
@@ -1172,9 +1237,11 @@ def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
 def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True) -> tuple[str, object | None]:
     """The outcome of the operation `op` asked on `rendered` (input key `key`): `answered` with its
     outcome (a stored answer is adopted, never asked again), `held` (an earlier outcome not known:
-    the operator reconciles it), `failed` (the slot was bound to another input: recorded failed, never
-    resent), `lost` (its stored answer is gone or changed), or the state the slot already ended in
-    (`not_executed`, `wrong_model`, `failed`). A slot not opened yet is opened and sent (with `send`):
+    the operator reconciles it), `failed` (an answered slot was bound to another input: recorded
+    failed, never resent), `lost` (its stored answer is gone or changed), or the state the slot already
+    ended in (`not_executed` or `rejected`, whatever its input: it never ran; `wrong_model`, `failed`).
+    `rejected` is a request the API rejected as such with nothing executed; a rejection whose
+    execution is not known stays `unknown`. A slot not opened yet is opened and sent (with `send`):
     bound before anything is sent, its outcome recorded after. A budget pause (`RunPaused`) is raised
     after the slot is recorded not executed."""
     from ..store.budget import RunPaused
@@ -1182,6 +1249,8 @@ def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True
     if have is not None:
         if have["state"] in UNRESOLVED:
             return "held", None
+        if have["state"] in UNSENT:                     # it never ran: nothing to adopt or fail; a new slot is the caller's
+            return have["state"], None
         if have.get("request_sha") != rendered.request_sha or have.get("s_input_key") != key:
             if have["state"] != "failed":
                 _op_event(run, op, "outcome", state="failed", why="asked again on another input: never resent under its id",
@@ -1221,7 +1290,7 @@ def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True
     state = getattr(got, "state", None)
     if state not in ("answered", "not_executed", "unknown", "wrong_model"):
         state = "unknown"
-    if getattr(got, "rejected", False):              # a deterministic refusal of the API: billed if anything, never resent unchanged
+    if getattr(got, "rejected", False) and state == "not_executed":   # the API rejected the request as such, nothing executed
         state = "rejected"
     resp = getattr(got, "response_path", None)
     _op_event(run, op, "outcome", state=state, served_model=getattr(got, "served_model", None), cost_usd=getattr(got, "cost_usd", None),
@@ -1254,6 +1323,15 @@ def stop_for(run, law: str, op: str, got) -> dict:
                                          "wrong_model", call=op, op=op)
 
 
+def rejection_stop(run, law: str, op: str, got) -> dict:
+    """The run-wide stop of a request the API rejected as such (`api_rejected`): one stop for the run,
+    the one already open for this operation when there is one; cleared only by the operator's
+    acknowledgement once the configuration is fixed."""
+    mine = [x for x in run_stops(run) if op in (x.get("op"), x.get("call"))]
+    return mine[0] if mine else stop_run(run, law, f"the API rejected the request of {op} as such (nothing executed): "
+                                                    f"{str(getattr(got, 'detail', '') or 'rejected')[:200]}", REJECTED_STOP, call=op, op=op)
+
+
 def _judged_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, rendered, key, op, got, judged,
                 files: dict | None = None) -> dict:
     return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, operation=op, **(files or {}),
@@ -1264,11 +1342,28 @@ def _judged_row(view, law, where, stage_id, plan, roots, closure, ck, impl, poli
 
 
 def _carried_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, key, prev: dict, prev_sha: str) -> dict:
+    """A row reusing the judgment of the review row `prev` carries (or `prev` itself): it names that row
+    (`carries`), its operation and the original call's kept evidence (`EVIDENCE_FIELDS`), and is marked a
+    reuse (`reuse`: no call, no new sample)."""
     origin = prev.get("carries") or prev_sha
     return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, carries=origin,
                   operation=prev.get("operation"), request_sha=prev.get("request_sha"), answer_sha=prev.get("answer_sha"),
                   served_model=prev.get("served_model"), findings=prev.get("findings", []), holes=prev.get("holes", []),
-                  **{k: prev[k] for k in ("rendered_rules", "s_context") if prev.get(k)}, disposition=prev["disposition"], why=f"its input is unchanged: it carries row {origin[:16]}") | {"kind": "carried"}
+                  **{k: prev[k] for k in EVIDENCE_FIELDS if prev.get(k)}, reuse=True, disposition=prev["disposition"],
+                  why=f"its input is unchanged: it carries row {origin[:16]}") | {"kind": "carried"}
+
+
+def rereview_pending(states: dict, law: str) -> dict | None:
+    """The operator's open request that the law's next review send a fresh call (`rereview`), or None."""
+    return ((states or {}).get(law) or {}).get("rereview")
+
+
+def consume_rereview(states: dict, law: str, row: dict) -> None:
+    """A fresh review answered the operator's request: it moves to the law's history with that row."""
+    st = states.setdefault(law, {})
+    req = st.pop("rereview", None)
+    if req is not None:
+        st.setdefault("rereviews", []).append({**req, "row": row_sha(row), "operation": row.get("operation"), "done_at": _now()})
 
 
 #: The renderer's refusals that are no judgment of the law: the export program did not run
@@ -1309,10 +1404,12 @@ def _prev_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | No
 
 def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_user: list[str], txn=None) -> str:
     """Review one law on the library in force (the read-only candidate `txn` when given): rendered;
-    an input unchanged since its last row carried, with no call; else the stage's operation of the
-    law sent once (its attempt counted and committed before the call), or its stored answer adopted;
-    the row appended and its pointers committed. Returns the disposition, or `stopped`, `unreconciled`,
-    `unavailable` or `held` when nothing was judged."""
+    an input unchanged since its last row carried, with no call, unless the operator asked for a fresh
+    review (`rereview`); else the stage's operation of the law sent once (its attempt counted and
+    committed before the call), or its stored answer adopted; the row appended and its pointers
+    committed. A request the export could not build counts in the persistent infrastructure count
+    (`note_infra`); a request the API rejected stops every send of the run (`api_rejected`). Returns the
+    disposition, or `stopped`, `unreconciled`, `unavailable` or `held` when nothing was judged."""
     from ..loop import context_base, plan_closure, semantic_inputs
     st = run.review_states.setdefault(law, {})
     cfg = config(run)
@@ -1332,9 +1429,10 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
             ck = check_key(view, reading, law, plan, roots, None, impl["s"], base)
             rendered, why = render_for(view, reading, ledger, law, reviewer, base)
     except (ReviewerUnavailable, OSError, KeyError, ValueError) as e:
-        st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
+        n = note_infra(run, law, getattr(e.__cause__, "code", None) or getattr(e, "code", None) or type(e).__name__, str(e), where)
         persist()
-        to_user.append(f"`{law}`: its review request could not be rendered ({str(e)[:240]}); nothing judged")
+        to_user.append(f"`{law}`: its review request could not be rendered ({str(e)[:240]}); nothing judged, an infrastructure "
+                       f"failure ({n} of {cfg['infra_attempts']} retries beyond the first)")
         return "unavailable"
     row = None
     common = (view, law, where, stage_id, plan, roots, closure, ck, impl, cfg["coverage"])
@@ -1344,7 +1442,7 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
         key = s_input_key(rendered, reviewer, impl["s"], base)
         rows = read_rows(evidence_file(run))
         prev, prev_sha = _prev_row(run.review_states, law, rows)
-        if prev is not None and prev["s_input_key"] == key:
+        if prev is not None and prev["s_input_key"] == key and not rereview_pending(run.review_states, law):
             row = _carried_row(*common, key, prev, prev_sha)
         else:
             got, op = None, st.get("s_op")
@@ -1366,8 +1464,6 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
             if got is None:
                 if int(st.get("property_failures", 0)) >= cfg["property_attempts"]:
                     return "held"
-                if (st.get("rejected") or {}).get("s_input_key") == key:
-                    return "held"                     # the API refused this very request: never sent again unchanged
                 n = int(st.get("s_calls", 0)) + 1
                 op = op_id(f"stage:{stage_id}:{law}:{n}", law)
                 st.update(s_calls=n, s_op=op)
@@ -1380,21 +1476,25 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
                     persist()
                     return "stopped"
                 if state == "rejected":
-                    st["rejected"] = {"op": op, "s_input_key": key, "detail": str(getattr(got, "detail", "") or "")[:300]}
-                    judged = {"problems": [f"the API refused the request ({getattr(got, 'detail', '') or 'rejected'}): it is never "
-                                           "sent again unchanged"], "findings": [], "holes": [], "disposition": "s_failed"}
-                elif state != "answered":
+                    stop = rejection_stop(run, law, op, got)
+                    to_user.append(f"`{law}`: the API rejected its review request {op} as such (nothing executed): every send of the "
+                                   f"run is stopped until you fix the configuration and acknowledge stop `{stop['stop']}` "
+                                   "(review_decide acknowledge); the law is not changed and is sent again from a new slot")
+                    persist()
+                    return "stopped"
+                if state != "answered":
                     st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
                     persist()
                     to_user.append(f"`{law}`: its review call {op} " + ("was not sent" if state == "not_executed" else
                                    "has no known outcome: reconcile it, it is never sent again"))
                     return "unavailable"
-            if state != "rejected":
-                judged = judge_answer(reviewer, got, rendered, cfg["coverage"])
+            judged = judge_answer(reviewer, got, rendered, cfg["coverage"])
             row = _judged_row(*common, rendered, key, op, got, judged, call_files(run, op))
             if row["disposition"] == "s_failed":
                 st["property_failures"] = int(st.get("property_failures", 0)) + 1
     emit(evidence_file(run), run.review_states, law, row)     # nothing until the pointers below are committed
+    if row["kind"] != "carried":
+        consume_rereview(run.review_states, law, row)
     persist()
     to_user.append(f"`{law}`: review {row['disposition']}" + (f" — {row['why']}" if row.get("why") else "")
                    + (f"; {len(row['findings'])} finding(s)" if row.get("findings") else ""))
@@ -1587,6 +1687,39 @@ def read_record(record_file) -> tuple[dict, str]:
     return rec, hashlib.sha256(raw).hexdigest()
 
 
+def rereview(run, law: str, record_file) -> dict:
+    """The operator asks that the law's next review send a fresh call instead of carrying its last
+    judgment (`review_decide <run> <law> rereview`). The record binds the run (`run_id`), the law
+    (`law`) and the decision (`decision: rereview`), and says who asks (`by`) and why (`reason`); it is
+    kept, with its digest, as the law's open request (`review_states[law]["rereview"]`), which makes
+    the law review work (`work`) and is answered, and moved to the law's history, by the first review
+    row judged from a fresh call or a fresh render (`consume_rereview`). The same record again changes
+    nothing. It is an operator's action, not a stop: no stop, limit, count, credential or row changes.
+    Refused, with nothing written, under a policy other than `review: required` or for a law with no
+    review row (its next review is a fresh one already). Returns {request, again}."""
+    rec, sha = read_record(record_file)
+    bad = [f"`{k}` is {rec.get(k)!r}, not {v!r}" for k, v in (("run_id", run.opts.run_id), ("law", law), ("decision", "rereview"))
+           if rec.get(k) != v]
+    bad += [f"`{k}` is missing: the record says {what}" for k, what in (("by", "who asks"), ("reason", "why"))
+            if not isinstance(rec.get(k), str) or not rec[k].strip()]
+    if bad:
+        raise ValueError("the record does not bind this request: " + "; ".join(bad))
+    if not required(run):
+        raise ValueError("the run's policy is not `review: required`: it has no review to ask again")
+    st = (run.review_states or {}).get(law) or {}
+    if not st.get("last"):
+        raise ValueError(f"`{law}` has no review row: its next review sends a fresh call already")
+    have = st.get("rereview")
+    if have is not None:
+        if have.get("record_sha") == sha:
+            return {"request": have, "again": True}
+        raise ValueError(f"`{law}` already has an open request for a fresh review (record {str(have.get('record_sha'))[:16]})")
+    req = {"record_sha": sha, "by": rec["by"].strip(), "reason": rec["reason"].strip(), "at": _now(),
+           "last_row": (st.get("last") or {}).get("row")}
+    run.review_states.setdefault(law, {})["rereview"] = req
+    return {"request": req, "again": False}
+
+
 def acknowledge(run, stop_id: str, record_file) -> dict:
     """The operator confirms one persisted stop (`review_decide acknowledge`). The record binds the
     run (`run_id`), the stop (`stop`) and the decision (`decision: acknowledge`) and says why (`reason`);
@@ -1770,6 +1903,17 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     return False, f"the finding is not cleared: the review is now {now}"
 
 
+def fresh_slot(run, op: str) -> str:
+    """The slot an initiator's next call of a law takes: `op` itself, unless it ended without running
+    (`UNSENT`: not executed, or rejected by the API), when the first of its numbered successors
+    (`op|r1`, `op|r2`, ...) that did not; a slot is never resent under its id."""
+    ops, out, k = read_ops(run), op, 0
+    while (ops.get(out) or {}).get("state") in UNSENT:
+        k += 1
+        out = f"{op}|r{k}"
+    return out
+
+
 def _initiator(txn) -> str:
     """The initiator of a candidate's operations when its caller names none: the candidate itself (a
     repair names its attempt's, `review_repair.initiator`)."""
@@ -1786,8 +1930,13 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
     row staged in the candidate's copies, published only with the commit; it must not regress
     (`non_regression`). With `goal` `finding` the target is reviewed whole and must meet
     `repair_goal`. Other laws without a prior result are not reviewed: they become stale with the commit. A
-    review that did not run (not sent, unknown, another model) is `unavailable`, a failed one `fail`:
-    neither commits."""
+    review that did not run (not sent, unknown, another model, rejected by the API) is `unavailable`, a
+    failed one `fail`: neither commits. A request the export could not build, and a call not sent, count
+    in the law's persistent infrastructure count (`note_infra`), never as a repair attempt; once its
+    retries are spent the law's review is not attempted again here and the review stage holds it
+    (`hold_reason`). A request the API rejected stops every send of the run (`rejection_stop`); the
+    next attempt after the operator's acknowledgement sends from a new slot (`fresh_slot`). An
+    operator's `rereview` is answered here when the law is reviewed: no carried row."""
     from .candidate import CheckResult
     from ..loop import context_base, permission_only, plan_closure, semantic_inputs
 
@@ -1832,30 +1981,45 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                     res(law, "pass", "what its review depends on is unchanged")
                     continue
                 common = (view, law, where, stage_id, plan, roots, closure, ck, impl, cfg["coverage"])
+                spent = infra_failures(run, law)
+                if spent > cfg.get("infra_attempts", 1):
+                    res(law, "unavailable", f"its review did not run {spent} time(s): its infrastructure retries are spent "
+                                            f"(limit {cfg.get('infra_attempts')} beyond the first); held for the operator")
+                    continue
                 try:
                     rendered, why = render_for(view, txn.reading, txn.ledger, law, reviewer, base)
                 except ReviewerUnavailable as e:
-                    res(law, "unavailable", str(e))
+                    n = note_infra(run, law, getattr(e.__cause__, "code", None) or "render_infrastructure", str(e), where)
+                    res(law, "unavailable", f"{e} (an infrastructure failure, {n} of {cfg.get('infra_attempts')} retries beyond "
+                                            "the first; never a repair attempt)")
                     continue
                 if rendered is None:
                     row = _s_row(*common, disposition="s_incomplete", why=why)
                 else:
                     key = s_input_key(rendered, reviewer, impl["s"], base)
                     prev = was.get("row") if (was.get("row") or {}).get("kind") in ("review", "carried") else None
-                    if prev is not None and prev.get("s_input_key") == key and prev.get("disposition") in CARRIED:
+                    if prev is not None and prev.get("s_input_key") == key and prev.get("disposition") in CARRIED \
+                            and not rereview_pending(view.review_states, law):
                         row = _carried_row(*common, key, prev, row_sha(prev))
                     else:
-                        op = op_id(init, law)
+                        op = fresh_slot(run, op_id(init, law))
                         state, got = call(run, reviewer, law, rendered, key, op)
                         if state == "wrong_model":
                             stop = stop_for(run, law, op, got)
                             res(law, "unavailable", f"answered by another model: stop `{stop['stop']}`")
                             continue
                         if state == "rejected":
-                            res(law, "fail", f"the API refused its review request {op}: never sent again unchanged")
+                            stop = rejection_stop(run, law, op, got)
+                            res(law, "unavailable", f"the API rejected its review request {op} as such: every send of the run is "
+                                                    f"stopped (stop `{stop['stop']}`) until the operator acknowledges it")
                             continue
                         if state == "failed":
                             res(law, "fail", f"its operation {op} was bound to another input: failed, never resent")
+                            continue
+                        if state == "not_executed":
+                            n = note_infra(run, law, "not_executed", f"its review call {op} was not sent", where)
+                            res(law, "unavailable", f"its review call {op} was not sent: nothing judged (an infrastructure failure, "
+                                                    f"{n} of {cfg.get('infra_attempts')} retries beyond the first)")
                             continue
                         if state != "answered":
                             res(law, "unavailable", f"its review call {op} {state}: nothing judged")
@@ -1865,6 +2029,8 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                         if row["disposition"] != "s_failed":
                             assessment = (json.loads(got.text), rendered.context)
             emit(view.review_evidence_file, view.review_states, law, row)
+            if row["kind"] != "carried":
+                consume_rereview(view.review_states, law, row)
             txn.review_touched.add(law)
             if row["disposition"] == "s_failed":
                 res(law, "fail", f"its review failed: {row.get('why')}")
