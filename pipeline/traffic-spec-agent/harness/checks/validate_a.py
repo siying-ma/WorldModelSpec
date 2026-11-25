@@ -22,7 +22,8 @@ _STRIP = re.compile(r"[\s\.,;:()\[\]“”\"'‘’—–-]+")
 
 
 def _bare(t: str) -> str:
-    return _STRIP.sub("", re.sub(r"\[[A-Z]+-[^\]]+\]", "", t)).lower()
+    """The words a coverage comparison reads: citation brackets and display marks dropped."""
+    return _STRIP.sub("", re.sub(r"\[[A-Z]+-[^\]]+\]", "", corpus.PART_MARK.sub("", t))).lower()
 
 
 @dataclass
@@ -56,6 +57,10 @@ def check_segmentation(node: Node, law: Law) -> list[str]:
             else:
                 errs.append(f"{node.id}: span {s.get('id')} is not a verbatim substring of the law")
             continue
+        if not corpus.in_one_part(law.text, i, i + len(t)):
+            errs.append(f"{node.id}: span {s.get('id')} crosses from one part of the law's text into another or takes in a "
+                        "display mark (`[item: …]`, `[supplementary: …]`): a mark is no word of the law, and each span lies "
+                        "wholly inside one part")
         covered.append(t); pos = i + len(t)
     if _bare("".join(covered)) != _bare(law.text):
         errs.append(f"{node.id}: the spans do not cover the whole text (missing or overlapping words)")
@@ -1731,6 +1736,9 @@ def check_definition_reference(node: Node, c: dict, sources: dict[str, str]) -> 
                        "carry the words as this law's own, or propose a gap"]
     if quote and quote not in _ws(sources[src]):
         errs.append(f"{at}: the quote “{quote[:120]}” does not occur verbatim in `{src}`")
+    elif quote and not corpus.occurs_in_one_part(_ws(sources[src]), quote):
+        errs.append(f"{at}: the quote “{quote[:120]}” occurs in `{src}` only across two of its parts or with a display mark "
+                    "(`[item: …]`, `[supplementary: …]`); a mark is no word of the law, so quote words from inside one part")
     if not src.startswith("DEF-") and not _ws(c.get("why")):
         errs.append(f"{at} borrows from the law `{src}` and states no `why`: say which qualifiers it borrows and why that law's rule need "
                     "not apply, hold or be complied with here (where it must, the reference is an execution composition)")

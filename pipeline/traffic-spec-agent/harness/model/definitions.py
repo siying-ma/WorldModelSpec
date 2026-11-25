@@ -246,7 +246,8 @@ def uses(law_text: str, terms: list[str]) -> list[str]:
 
 
 def matches(law_text: str, terms: list[str]) -> list[tuple[str, str, str]]:
-    """(term, how, words) for each defined term a law's words use; inline citations are not words.
+    """(term, how, words) for each defined term a law's words use; inline citations and display marks
+    (`corpus.PART_MARK`) are not words, and no use runs from one part of the text into the next.
 
     `contiguous`: the term's tokens in order, longest first, without overlaps. `split`: a term of
     several tokens none of whose uses is contiguous, used in the bounded copular form `<head> [that|
@@ -255,6 +256,17 @@ def matches(law_text: str, terms: list[str]) -> list[tuple[str, str, str]]:
     predicate (`_PREDICATE_END`). The modifiers must follow the copula whose subject is the head:
     co-occurring words are not a use. A split use only adds a term; it never displaces a contiguous
     one."""
+    each = [f for start, end, _kind, _citation in corpus.parts(law_text) for f in _matches(law_text[start:end], terms)]
+    found: list[tuple[str, str, str]] = []
+    for how in ("contiguous", "split"):
+        for f in each:
+            if f[1] == how and all(g[0] != f[0] for g in found):
+                found.append(f)
+    return found
+
+
+def _matches(law_text: str, terms: list[str]) -> list[tuple[str, str, str]]:
+    """`matches` within one part of a law's text."""
     words = _INLINE.sub(" ", law_text)
     toks = tokens(words)
     by_len = sorted({tuple(t.split()) for t in terms}, key=lambda t: -len(t))
