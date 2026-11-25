@@ -18,7 +18,7 @@ from harness.model.reading import Reading
 from harness.phases import code as code_phase
 from harness.store import paths
 from harness.store.state import Run
-from scripts.tests.test_recovery import Fixture, World, node
+from scripts.tests.test_recovery import Fixture, World, concept, node
 from scripts.tests.test_split_handoff import SPLIT, calls
 
 A1, B1 = "L_A_o1", "L_B"
@@ -102,6 +102,94 @@ class Pins(unittest.TestCase):
         self.assertEqual(led["L-B"]["attempts"], 0)
         self.assertEqual(sorted({it for (k, l, it) in w.calls if k == "plan" and "L-B" in l.split(",")}), [1, 3])   # re-planned, never coded unpinned
         self.assertEqual([c for c in calls(w, "code") if c[0] == B1], [(B1, 3)])
+
+
+C1, N1 = "drv.motion.slow", "L_C"
+
+
+def caller(**repair) -> World:
+    """L-C's node N1 calls the concept C1, planned in one session; C1's review returns it once, and its
+    repair (`repair`: the fields it changes) is coded in the next iteration while N1 is held."""
+    w = World({"L-C": "shall slow."})
+    w.plans = {"L-C": [concept(C1, users=[N1]), node(N1, "shall slow.", "L-C", derived=[C1])]}
+    w.plans[("L-C", 3)] = [node(N1, "shall slow.", "L-C", derived=[C1])]
+    w.review[(C1, 1)] = "returned"
+    if repair:
+        w.concept_repair[(C1, 2)] = {**{k: v for k, v in concept(C1).items() if k != "used_by"}, **repair}
+    return w
+
+
+class InterfacePins(unittest.TestCase):
+    """A record names the call interface of each concept it calls, as validated beside it
+    (`planned_on_concepts`); before it is coded, a concept whose interface is now another returns its
+    law to the planner, uncharged, and a change of the concept's body or wording alone does not."""
+
+    def plans_of(self, w) -> list[int]:
+        return sorted({it for (k, l, it) in w.calls if k == "plan" and "L-C" in l.split(",")})
+
+    def test_a_new_record_pins_the_interface_of_the_concepts_it_calls(self):
+        w = World({"L-C": "shall slow."})
+        w.plans = {"L-C": [concept(C1, users=[N1]), node(N1, "shall slow.", "L-C", derived=[C1])]}
+        with Fixture(w, **SPLIT) as f:
+            self.assertEqual(f.drive(1, label_deferred=True, max_iterations=4), ["awaiting_labels"])
+            st = f.state()
+        self.assertEqual(st["accepted_nodes"][N1]["planned_on_concepts"], {C1: loop.call_interface(st["accepted_concepts"][C1])})
+        self.assertEqual(st["accepted_nodes"][N1]["planned_on_concepts"][C1]["args"], [["v", "track", []]])
+
+    def test_a_repair_that_changes_a_formal_returns_the_held_caller_uncharged_before_it_is_coded(self):
+        from harness.store.ledger import Ledger
+        w = caller(args=[{"name": "v", "sort": "track"}, {"name": "lane", "sort": "region"}])
+        returned, real = [], Ledger.return_uncharged
+
+        def return_uncharged(self, law, reasons):
+            returned.append((law, list(reasons)))
+            return real(self, law, reasons)
+        with Fixture(w, **SPLIT) as f, mock.patch.object(Ledger, "return_uncharged", return_uncharged):
+            self.assertEqual(f.drive(1, label_deferred=True, max_iterations=6), ["awaiting_labels"])
+            st, led = f.state(), ledger_of(f)
+        self.assertEqual(returned, [("L-C", [f"`{N1}` was planned on another interface of concept `{C1}`: its formals changed from "
+                                             "(v: track) to (v: track, lane: region); plan the law again with the concept as it is now; "
+                                             "no attempt counted"])])
+        self.assertEqual(self.plans_of(w), [1, 3])                       # planned again with the repaired concept
+        self.assertEqual([c for c in calls(w, "code") if c[0] == N1], [(N1, 3)])    # never coded on the stale record
+        self.assertEqual(led["L-C"]["attempts"], 0)
+        self.assertEqual([a["name"] for a in st["accepted_concepts"][C1]["args"]], ["v", "lane"])
+        self.assertEqual(st["accepted_nodes"][N1]["planned_on_concepts"][C1], loop.call_interface(st["accepted_concepts"][C1]))
+
+    def test_a_repair_of_the_body_or_wording_alone_codes_the_held_caller(self):
+        w = caller(contract=f"{C1} holds, reworded", elements=[{"atoms": ["kin.speed", "kin.accel"], "concepts": []}])
+        with Fixture(w, **SPLIT) as f:
+            self.assertEqual(f.drive(1, label_deferred=True, max_iterations=6), ["awaiting_labels"])
+            st, led = f.state(), ledger_of(f)
+        self.assertEqual(self.plans_of(w), [1])
+        self.assertEqual([c for c in calls(w, "code") if c[0] == N1], [(N1, 2)])
+        self.assertEqual(st["accepted_concepts"][C1]["contract"], f"{C1} holds, reworded")
+        self.assertEqual(led["L-C"]["attempts"], 0)
+
+    def test_the_harness_writes_the_interface_pin_over_one_a_session_copied(self):
+        n = Node(dict(node(N1, "shall slow.", "L-C", derived=[C1]), planned_on_concepts={C1: {"args": []}, "drv.other": {}}))
+        rec = concept(C1)
+        self.assertEqual(loop.write_interface_pins([n], {C1: rec}), {N1: {C1: loop.call_interface(rec)}})
+        self.assertEqual(loop.interface_pin_changes(n, {C1: rec}), {})
+        changed = dict(rec, args=[{"name": "v", "sort": "track"}, {"name": "k", "sort": "literal", "values": ["a", "b"]}], params=[{"name": "p", "unit": "s"}])
+        self.assertEqual(loop.interface_pin_changes(n, {C1: changed}),
+                         {C1: "its formals changed from (v: track) to (v: track, k: literal ['a', 'b']); its parameters changed from () to (p [s])"})
+
+    def test_a_held_record_without_an_interface_pin_is_returned_uncharged(self):
+        """A record planned before interfaces were pinned is never read as unchanged."""
+        w = caller()
+        with Fixture(w, **SPLIT) as f:
+            self.assertEqual(f.drive(1, label_deferred=True, max_iterations=1), ["incomplete"])
+            st = json.loads((paths.RESULTS / "r" / "state.json").read_text())
+            held = [d for d in st["deferred_nodes"] if d["node_id"] == N1]
+            self.assertEqual(len(held), 1)
+            held[0].pop("planned_on_concepts")
+            (paths.RESULTS / "r" / "state.json").write_text(json.dumps(st))
+            f.drive(1, label_deferred=True, max_iterations=5)
+            led = ledger_of(f)
+        self.assertEqual(led["L-C"]["attempts"], 0)
+        self.assertEqual(self.plans_of(w), [1, 3])
+        self.assertEqual([c for c in calls(w, "code") if c[0] == N1], [(N1, 3)])
 
 
 class SiblingContext(unittest.TestCase):
