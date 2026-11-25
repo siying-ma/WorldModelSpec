@@ -40,6 +40,19 @@ are counted overlapping, the first being 1. Spans, counts, parameter values and 
 computed with this one normalisation (a parameter value is compared whole, without the
 first-character rule).
 
+A text that joins several posted parts carries a display mark before each, `[item: <citation>]` or
+`[supplementary: <citation>]` (`corpus.PART_MARK`); a mark is no word of the law. Wherever a quote is
+located, it is located only at a match that lies wholly inside one part of its source
+(`corpus.in_one_part`, on the normalised text): a match that crosses from one part to another, or
+takes in a mark wholly or partly (a quote that is a mark included), is no occurrence, and a quote
+with no other match is located nowhere, as a quote that is not there. Occurrences keep the whole
+text's order and numbering: the k-th occurrence is the k-th such match in the whole text, never
+counted again from 1 in a later part. A text without a mark is one part, and its quotes are located
+as before. Which rule a quote located nowhere breaks is the rule for a quote not found: an
+obligation's, a condition's, a law context's, an occasion's, an order's and a grounding's make the
+whole answer invalid (`answer_problems`, which names the cause); an explicit premise's makes its
+behaviour difference a note (`premise_quote`); an approval's credits nothing.
+
 Locations are resolved before anything reads them (`canonical_answer`): a location whose rule and
 path are an alias of `aliases` is replaced by the node's indexed location; any other location is
 kept as written. An alias is used only when it is not itself an indexed location of its rule, its
@@ -258,6 +271,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from ..model import corpus
+
 #: The output schema S is shown and its answer is validated against, one file for both.
 SCHEMA_PATH = Path(__file__).resolve().parent / "review_schemas" / "s_review.schema.json"
 #: At most this many conditions in one answer; the schema alone admits obligations × conditions more.
@@ -321,11 +336,22 @@ def _find_all(h, n):
 def _starts(hay, needle):
     """Start offsets, ascending, of every occurrence of `needle` in `hay`, both normalised, overlapping ones
     included: its exact occurrences where it has any, else those of its forms whose first character is
-    in the other case."""
+    in the other case; of these, only those that lie wholly inside one part of `hay` (`corpus.in_one_part`:
+    no part boundary crossed, no display mark taken in, wholly or partly). Offsets and the order of
+    occurrences are the whole text's."""
     h, n = norm(hay), norm(needle)
     if not n:
         return []
-    return _find_all(h, n) or sorted({i for form in _first_folded(n) for i in _find_all(h, form)})
+    starts = _find_all(h, n) or sorted({i for form in _first_folded(n) for i in _find_all(h, form)})
+    return [i for i in starts if corpus.in_one_part(h, i, i + len(n))]
+
+
+def unparted(hay, needle):
+    """True when `needle` occurs in `hay` (as `_starts` matches it) but nowhere wholly inside one part: each
+    of its matches crosses a part boundary or takes in a display mark."""
+    h, n = norm(hay), norm(needle)
+    return bool(n) and not _starts(hay, needle) and \
+        bool(_find_all(h, n) or any(_find_all(h, form) for form in _first_folded(n)))
 
 
 def count(hay, needle):
@@ -490,7 +516,10 @@ def answer_problems(answer, ctx):
         if allowed is not None and kinds is not None and kinds.get(src) not in allowed:
             out.append(f"{where}: source {src!r} is of kind {kinds.get(src)!r}, not {' or '.join(allowed)}")
         k = count(sources[src], q)
-        if k == 0:
+        if k == 0 and unparted(sources[src], q):
+            out.append(f"{where}: quote not within one part of {src!r}: it crosses a part boundary or takes in a "
+                       "display mark")
+        elif k == 0:
             out.append(f"{where}: quote not found in {src!r}")
         elif occ is not None and occ > k:
             out.append(f"{where}: occurrence {occ} but the quote occurs {k} time(s) in {src!r}")

@@ -3,7 +3,8 @@ row of the derivation table, each with a valid and a failing instance; each vali
 difference; what invalidates a whole answer and what is handled where it occurs; alias resolution and the
 normalisation of quotes; the stable keys of findings and holes; presentation clusters; candidate findings; the bounded
 policy; the coverage of earlier findings by a new answer; the status and size checks of a received answer; the
-reviewer's judge. Every instance validates against the installed output schema, and every context is built by hand.
+reviewer's judge; quotes of a text that carries part marks (located only wholly inside one part). Every instance
+validates against the installed output schema, and every context is built by hand.
 
 A deviation rated here gives by default a valid behaviour difference concerning the rules (`BD`), so it is a finding
 unless a test says otherwise; other modules' tests build on these helpers."""
@@ -2089,3 +2090,106 @@ class BoundedConditional(RevisionTwo):
         d, disp = self.run2(dropped, policy="bounded")
         self.assertEqual(([w["kind"] for w in d["warnings"]], d["holes"][0]["bound_to"], disp),
                          (["rated_as_dropped"], None, "s_incomplete"))
+
+
+# ---------------------------------------------------------------------------------------------
+# Part marks: a quote lies wholly in one part of its source and takes in no display mark
+# ---------------------------------------------------------------------------------------------
+ITEM_MARK, SUPP_MARK = "[item: NRS 100X.200(1)(a)]", "[supplementary: NRS 100X.200(4)]"
+#: CTX2's law written as the corpus writes a line that joins two posted parts: the item with its lead-in, then a
+#: supplementary part. "A driver shall stop before entering the crosswalk" occurs once in each part.
+MARKED = (f"{ITEM_MARK} 1. A driver shall stop before entering the crosswalk each time the signal is red; and "
+          f"{SUPP_MARK} 4. A driver shall stop before entering the crosswalk unless an officer directs otherwise.")
+CTX_M = dict(copy.deepcopy(CTX2), sources=dict(CTX2["sources"], **{"T-1": MARKED}))
+#: Quotes that are no words of one part: across the boundary of the two parts, partly over a mark (its head, its tail,
+#: and the words beside it), and a mark itself.
+ACROSS = "the signal is red; and [supplementary: NRS 100X.200(4)] 4. A driver"
+OVER = ("[supplementary: NRS 100X.200(4)] 4. A driver", "NRS 100X.200(4)] 4. A driver", "and [supplementary:",
+        "[item: NRS 100X.200(1)(a)] 1. A driver", "item: NRS")
+MARKS = (ITEM_MARK, SUPP_MARK)
+
+
+class PartMarks(RevisionTwo):
+    """A quote is located only at a match that lies wholly in one part of its source (`corpus.in_one_part`): one that
+    crosses parts or takes in a mark, wholly or partly, is located nowhere, under the rule for a quote not found;
+    occurrences keep the whole text's numbering; a text without marks is one part, its quotes located as before."""
+
+    def test_count_and_span(self):
+        for q in (ACROSS,) + OVER + MARKS:
+            self.assertGreater(len(K._find_all(K.norm(MARKED), K.norm(q))), 0, q)   # the characters are there
+            self.assertEqual((K.count(MARKED, q), K.span(CTX_M, "T-1", q)), (0, None), q)
+            self.assertTrue(K.unparted(MARKED, q), q)
+        self.assertEqual(K.count(MARKED, "each time the signal is red; and"), 1)
+        self.assertFalse(K.unparted(MARKED, "a cyclist"))
+        self.assertFalse(K.unparted(MARKED, "the signal is red"))
+
+    def test_a_quote_across_parts_or_over_a_mark_invalidates_the_answer(self):
+        for q in (ACROSS,) + OVER + MARKS:
+            cases = {
+                "obligation": answer(),
+                "condition": answer([cond("c1", quote=q), conduct()]),
+                "law context": answer(extras=[extra(lc={"quote": q, "quote_source": "T-1", "occurrence": 1})]),
+                "occasion": answer([cond("c1"), conduct(occasion={"event_quote": q, "each": "each", "quote": "each time"})]),
+                "order": answer([cond("c1"), conduct(order={"relation": "before", "anchor_quote": q})]),
+            }
+            cases["obligation"]["obligations"][0]["quote"] = q
+            for name, a in cases.items():
+                got, problems = K.check_answer(json.dumps(a), "completed", CTX_M)
+                self.assertIsNone(got, (name, q))
+                self.assertEqual([p for p in problems if "not within one part of 'T-1'" in p] != [], True, (name, q, problems))
+
+    def test_an_in_part_quote_passes(self):
+        a = answer([cond("c1", quote="A driver", occurrence=1),
+                    conduct(occasion={"event_quote": "entering the crosswalk", "each": "each", "quote": "each time"},
+                            order={"relation": "before", "anchor_quote": "unless an officer directs otherwise"})],
+                   extras=[extra(lc={"quote": "an officer directs otherwise", "quote_source": "T-1"})])
+        got, problems = K.check_answer(json.dumps(a), "completed", CTX_M)
+        self.assertEqual((problems, got is not None), ([], True))
+        self.assertEqual(K.disposition(problems, K.derive(got, CTX_M)), "s_finding")
+
+    def test_a_repeated_quote_keeps_the_whole_texts_occurrences(self):
+        q = "A driver shall stop before entering the crosswalk"
+        n = K.norm(MARKED)
+        self.assertEqual(K.count(MARKED, q), 2)
+        first, second = K.span(CTX_M, "T-1", q, 1), K.span(CTX_M, "T-1", q, 2)
+        self.assertEqual((first[1], second[1]), (n.index(q), n.rindex(q)))     # whole-text offsets, in order
+        self.assertGreater(second[1], n.index(SUPP_MARK))
+        self.assertIsNone(K.span(CTX_M, "T-1", q, 3))
+        for occ, ok in ((1, True), (2, True), (3, False), (None, False)):
+            a = answer([cond("c1", quote=q, occurrence=occ), conduct()])
+            self.assertEqual(K.answer_problems(a, CTX_M) == [], ok, occ)
+
+    def test_an_explicit_premise_across_parts_is_a_note(self):
+        for q in (ACROSS, OVER[0], SUPP_MARK):
+            d = self.run2(major(bd(words_premises=[dict(EXPLICIT, quote=q, occurrence=1)])), CTX_M)[0]
+            self.assertEqual(self.placed(d), ("note", "premise_quote"), q)
+        d = self.run2(major(bd(words_premises=[dict(EXPLICIT, quote="unless an officer directs otherwise")])), CTX_M)[0]
+        self.assertEqual(self.placed(d), "findings")
+
+    def test_a_grounding_over_a_mark_invalidates_the_answer(self):
+        ctx = dict(copy.deepcopy(CTX_M), sources=dict(CTX_M["sources"], **{
+            "def:driver": "[item: NRS 100X.080(1)] 1. “Driver” means every person who drives a vehicle."}))
+        ok = answer([cond("c1", terms=[dict(TERM, grounding="every person who drives")]), conduct()])
+        bad = answer([cond("c1", terms=[dict(TERM, grounding="NRS 100X.080(1)] 1. “Driver” means")]), conduct()])
+        self.assertEqual(K.answer_problems(ok, ctx), [])
+        self.assertEqual(K.answer_problems(bad, ctx),
+                         ["obligations[0].conditions[0].terms[0].grounding: quote not within one part of 'def:driver': "
+                          "it crosses a part boundary or takes in a display mark"])
+
+    def test_only_the_two_marks_part_a_text(self):
+        text = "A driver shall stop [(3) appended below] at the line [NRS-1-2]; and [note: x] then go."
+        for q in ("stop [(3) appended below] at the line [NRS-1-2]; and [note: x] then", "[note: x]"):
+            self.assertEqual(K.count(text, q), 1, q)
+
+    def test_an_unmarked_text_as_before(self):
+        """CTX's law has no mark: every check of this module's other tests runs on it, and its counts and spans are
+        those of a plain search."""
+        law = CTX["sources"]["T-1"]
+        for q in ("A driver", "A driver shall stop before entering the crosswalk", "the crosswalk", "a driver",
+                  "red.\nA driver"):
+            self.assertEqual(K._starts(law, q), K._find_all(K.norm(law), K.norm(q)) or
+                             sorted({i for f in K._first_folded(K.norm(q)) for i in K._find_all(K.norm(law), f)}), q)
+            self.assertFalse(K.unparted(law, q))
+        self.assertEqual(K.count(law, "A driver shall stop before entering the crosswalk"), 2)
+        p, _d, disp = Base.run_answer(self, answer())
+        self.assertEqual((p, disp), ([], "s_clear"))
