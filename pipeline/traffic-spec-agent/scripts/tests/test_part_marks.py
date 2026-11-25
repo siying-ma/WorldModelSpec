@@ -7,7 +7,7 @@ from __future__ import annotations
 import unittest
 
 from harness.store import paths
-from harness.checks import validate_a
+from harness.checks import aggregates, validate_a
 from harness.model import corpus, definitions
 from harness.model.blueprint import Node, span_offsets
 
@@ -145,6 +145,28 @@ class TermUses(unittest.TestCase):
             if not corpus.PART_MARK.search(law.text):
                 terms = ["driver", "vehicle", "highway", "crosswalk", "intersection", "school crossing guard"]
                 self.assertEqual(definitions.matches(law.text, terms), definitions._matches(law.text, terms), law.id)
+
+
+class AggregateQuotes(unittest.TestCase):
+    """A law-local aggregate quotes its law's text (`aggregates._verbatim`, used for every quote a
+    selection or a class mapping makes): the words lie wholly in one part and never touch a mark."""
+    LOCAL = "[item: STA 900A.100(1)(a)] 1. The driver shall yield to a pedestrian; and [supplementary: STA 900A.100(4)] 4. As used in this section, “pedestrian” includes a person in a wheelchair."
+
+    def test_a_quote_inside_one_part_passes(self):
+        self.assertTrue(aggregates._verbatim("“pedestrian” includes a person in a wheelchair", self.LOCAL))
+        self.assertTrue(aggregates._verbatim("As used in this section … a person in a wheelchair", self.LOCAL))
+
+    def test_a_quote_across_parts_or_touching_a_mark_is_refused(self):
+        for q in ("yield to a pedestrian; and 4. As used in this section",
+                  "yield to a pedestrian; and [supplementary: STA 900A.100(4)] 4. As used",
+                  "[supplementary: STA 900A.100(4)]", "STA 900A.100(4)] 4. As used in this section",
+                  "shall yield to a pedestrian … a person in a wheelchair"):
+            self.assertFalse(aggregates._verbatim(q, self.LOCAL), q)
+
+    def test_a_text_without_marks_reads_as_before(self):
+        plain = corpus.PART_MARK.sub("", self.LOCAL)
+        self.assertTrue(aggregates._verbatim("yield to a pedestrian; and 4. As used in this section", plain))
+        self.assertTrue(aggregates._verbatim("shall yield to a pedestrian … a person in a wheelchair", plain))
 
 
 if __name__ == "__main__":

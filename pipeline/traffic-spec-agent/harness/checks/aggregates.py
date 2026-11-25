@@ -38,7 +38,7 @@ import json
 import re
 from pathlib import Path
 
-from ..model import definitions as definitions_mod
+from ..model import corpus, definitions as definitions_mod
 from ..model.ontology import NOT_KINDS, Ontology
 
 REPRESENTATIONS = ("aggregate", "not_aggregate", "gap")
@@ -86,9 +86,17 @@ def _ws(s) -> str:
 
 
 def _verbatim(words: str, text: str) -> bool:
-    """The words occur in the text, quotation marks and spacing aside. A quote elided with `…`,
-    `...` or `[...]` occurs when every fragment does, in order, and the fragments together carry at
-    least three words — the review's rule for a quotation."""
+    """The words occur in the text, quotation marks and spacing aside, wholly inside one part of it
+    (`corpus.parts`: a law's text that joins several paragraphs is cut at its display marks, which
+    are no words of the law). A quote elided with `…`, `...` or `[...]` occurs when every fragment
+    does, in order, in the same part, and the fragments together carry at least three words — the
+    review's rule for a quotation."""
+    text = str(text or "")
+    return any(_verbatim_in(words, text[s:e]) for s, e, _kind, _citation in corpus.parts(text))
+
+
+def _verbatim_in(words: str, text: str) -> bool:
+    """`_verbatim` within one part."""
     norm = lambda s: _ws(re.sub(r"[`\"“”]", "", str(s or ""))).lower()
     frags = [f for f in (norm(x).strip(" .,;:") for x in re.split(r"\[\s*(?:\u2026|\.\.\.)\s*\]|\u2026|\.\.\.", str(words or ""))) if f]
     if not frags or (len(frags) > 1 and sum(len(f.split()) for f in frags) < 3):
