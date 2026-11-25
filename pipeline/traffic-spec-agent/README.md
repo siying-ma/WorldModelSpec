@@ -11,7 +11,7 @@ traces. A rule gives one of four verdicts at each observation: `violated`, `comp
     (`library/TrafficSpec/Core/`).
   - The frozen prompts (`prompts/`).
   - The operator's reading, which holds the parameter values (`library/TrafficSpec/Readings/`), and
-    the operator's definition precedence and acquisition profiles (`config/`).
+    the operator's definition precedence, acquisition profiles and readings record (`config/`).
 - **Outputs.**
   - For each obligation of a law, a *node*: a rule file and a witness file under `library/`. A node
     is accepted when the harness's gate passes it; with `--label_repair`, its law is accepted when
@@ -728,12 +728,22 @@ repair:
   a cluster counts nothing;
 - `candidate_findings`: the findings of an answer that failed validation (`s_failed`): the review is
   incomplete, and they are never findings, never repaired and never read by the correspondence of
-  old findings.
+  old findings;
+- `reading_dependent`: behaviour differences that hold only on a reading the shown material leaves
+  open (an open premise, with its question and, when the operator registered it, its pending entry
+  of the readings record);
+- `data_conditional`: behaviour differences that hold only under a stated condition on what the
+  data shows (a region that exists or is drawn, its boundary, the sampling, the source's coverage).
+  A difference of both kinds is in both lists. Neither is a finding: `summary.json` lists them
+  (`review.reading_dependent`, grouped by pending entry id, or by the question's text when no entry
+  is named; `review.data_conditional`, grouped by the data condition), and `TO_USER.md` has one line
+  per group.
 A repair is shown the findings and holes only.
 
 A credential is the pointer the run's state holds to one row whose key equals the key computed now:
 any change to the law's rules, the concepts they call, a rule-set's members, the reading values or
-parameters they read, or the reviewer's implementation makes it stale, and an accepted law that
+parameters they read, the operator's readings entries on the laws its plan closure states, or the
+reviewer's implementation makes it stale, and an accepted law that
 loses it loses its acceptance. A stale law is rendered again; when its request, model, bounds,
 implementation, Core and ontology are unchanged, the new row carries the last judgment (`carried`)
 and no call is made. Every call is an operation of the run's operations log, bound to its request
@@ -1240,6 +1250,39 @@ parameter reviewed, in a unit of time. The node gate requires every `heading_sin
 rule, its concept calls expanded, to be exactly that parameter (no literal, alias or expression), a
 concept takes it through one of its formal parameters, and the validator refuses any proposal of a
 parameter a profile names. A run without a profile may not read `heading_since`.
+
+**The operator's readings record.** The file `operator_readings.json` in `config/` holds the operator's rulings on,
+and open questions about, the reading of particular words of particular laws; the general approved
+conventions stay in the ontology. The operator alone writes it, after reviewing each entry's text
+word for word; the harness only reads it, so a reading a rule declares never becomes an approved
+entry. The file is optional: absent, it has no entries, which is the state of every run made before
+it. It is `{"version": <int ≥ 1>, "entries": [...]}`; an entry is:
+- `id` (unique in the file, such as `OR-0001`) and `status`, `approved` or `pending`;
+- `scope`: `law`, `source` (the id of the posted law or definition the words are in: the law
+  itself, another law shown with it, or a definition), `quote` (the exact words), `occurrence`
+  (counted from 1; required when the quote occurs more than once in the source), `source_sha256`
+  (the sha256 of the source text the entry was decided on, as the reviewer is shown it: in NFC, each
+  run of whitespace written as one space; compute it with `operator_readings.source_digest`, which
+  gives the same digest from the posted text and from the shown one), and optionally `node` and
+  `branch`, a location hint that never by itself makes the entry apply;
+- `text`: an approved entry's ruling, or a pending entry's precise question, never a default answer;
+- an approved entry's `basis` (where the ruling is recorded) and `decided_on`, a pending entry's
+  `opened_on` (ISO dates); a pending entry carries no answer field;
+- optionally `supersedes`, the id of the entry it replaces; only entries no other supersedes apply.
+The harness refuses (`harness/model/operator_readings.py`, `Refused`) a file of another schema, a
+duplicated id, an approved entry without its basis or date, a pending entry with an answer, a
+supersession of no entry or a cycle of them, and two applying approved entries on one law, source,
+quote and occurrence with different texts; the file's order decides nothing. An entry whose source
+text no longer has its digest (a stale ruling), whose quote is not at its occurrence, or whose source
+is no posted law or definition refuses; it is never dropped. A run does not start on a record that
+refuses, nor on one with such an entry on a law of its corpus. Its effects:
+- its digest is one of a run's semantic inputs when the file exists: adding, changing or removing it
+  makes every run started before unresumable, and no stage transition enters it;
+- the digest of the entries on the laws a review shows (the law and the laws its plan closure
+  states) enters that review's key, so a changed entry makes the review stale; a law no entry
+  reaches keeps its key.
+The doctor's `operator readings record` check loads it and resolves every applying entry against the
+corpus (`laws/full_list/`); an absent record passes.
 
 **Composition order.** A `definition` reference (`as: "definition"`: a reference span that only
 borrows the words another law or posted definition of the run's corpus defines or sets forth) names

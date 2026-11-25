@@ -730,6 +730,35 @@ class Doctor:
         return Result("deferred gap declarations", OK, f"{len(rows)} declaration(s), each matching its training law; no decided live "
                       "gap is still declared", listed + src)
 
+    def operator_readings_record(self) -> Result:
+        """The operator's readings record (`config/operator_readings.json`), when present: it loads
+        without a refusal (schema, ids, an approved entry's basis and date, a pending entry with no
+        answer, supersessions, conflicting rulings), and every effective entry's scope resolves against
+        the corpus (`operator_readings.corpus_refusals`): its law is a posted law, its source a posted law
+        or definition, the source text's digest the entry's, and the quote found at its occurrence. An
+        absent record has no entries."""
+        sys.path.insert(0, str(self.repo))
+        from harness.model import corpus, operator_readings as orr
+        f = self.repo / "config" / "operator_readings.json"
+        laws_file = self.repo / "laws" / "full_list" / "laws.jsonl"
+        src = ("config/operator_readings.json", "laws/full_list/{laws,definitions}.jsonl")
+        if not f.exists():
+            return Result("operator readings record", OK, "absent: no entries", src)
+        try:
+            record = orr.load(f)
+        except orr.Refused as e:
+            return Result("operator readings record", FAIL, str(e), src)
+        laws = {l.id: l.text for l in corpus.load_laws(laws_file)}
+        defs = {str(d.get("id")): str(d.get("text", "")) for d in corpus.load_definitions(laws_file)}
+        bad = orr.corpus_refusals(record, laws, defs)
+        listed = tuple(f"{e.id} ({e.status}): `{e.law}` {e.source} \u201c{orr.flat(e.quote)[:80]}\u201d" for e in record.effective())
+        if bad:
+            return Result("operator readings record", FAIL, f"{len(bad)} entr(y/ies) whose scope does not resolve: " + "; ".join(bad[:4]),
+                          tuple(bad) + listed + src)
+        pending = sum(e.status == "pending" for e in record.effective())
+        return Result("operator readings record", OK, f"{len(record.effective())} effective entr(y/ies) ({pending} pending) of "
+                      f"{len(record.entries)}, each resolving against the corpus", listed + src)
+
     def s_schema_consistent(self) -> Result:
         """The rule reviewer's output schema is one object for what S is shown and what its answer is
         validated against: a valid Draft 2020-12 schema; every object in it closed, by
@@ -848,7 +877,8 @@ class Doctor:
                                    self.frozen_artifacts_are_law_free, self.ontology_is_neutral,
                                    self.rule_files_carry_only_posted_law_ids, self.code_cites_no_document,
                                    self.captures_stay_out_of_the_rule_tree, self.repo_paths_resolve,
-                                   self.reading_figures_reviewed, self.reading_proposals_reviewed, self.deferred_gap_declarations]
+                                   self.reading_figures_reviewed, self.reading_proposals_reviewed, self.deferred_gap_declarations,
+                                   self.operator_readings_record]
 
     def run(self, verbose: bool = False) -> int:
         results: list[Result] = []
