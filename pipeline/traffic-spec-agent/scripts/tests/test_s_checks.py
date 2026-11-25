@@ -8,8 +8,10 @@ reviewer's judge. Every instance validates against the installed output schema, 
 A deviation rated here gives by default a valid behaviour difference concerning the rules (`BD`), so it is a finding
 unless a test says otherwise; other modules' tests build on these helpers."""
 import copy
+import gzip
 import json
 import unittest
+from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
@@ -45,10 +47,13 @@ L = lambda p, r="N1": {"rule": r, "path": p}  # noqa: E731
 TERM = {"term": "driver", "atom": None, "grounding": "every person who drives", "grounding_source": "def:driver",
         "status": "grounded"}
 OK = {"rating": "full_match", "location": L("obl.implies[1].within.length"), "reason": "same", "reading_adopted": ""}
-#: A valid behaviour difference concerning the rules: the verdicts differ, its basis is indexed, it names no parameter
-#: and no reading.
+#: A valid behaviour difference concerning the rules: the verdicts differ, its basis is indexed, it names no parameter,
+#: no reading, no premise and no data condition.
 BD = {"situation": "the driver enters the crosswalk on red without stopping", "words_verdict": "breaks",
-      "rule_verdict": "complies", "rule_basis": [L("obl")], "parameters": [], "readings": [], "concerns": "rule"}
+      "rule_verdict": "complies", "rule_basis": [L("obl")], "parameters": [], "readings": [], "concerns": "rule",
+      "conduct": {"road_users": "the driver", "event": "entering the crosswalk on red",
+                  "observations": "the approach and the entry"},
+      "words_premises": [], "data_conditions": []}
 
 
 def bd(**kw):
@@ -1148,8 +1153,8 @@ class ScenarioValidity(Base):
                          "rule_basis_not_indexed")
         self.assertEqual(tuple(K.NOTE_WHY), ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed",
                                              "parameter_not_shown", "parameter_value_mismatch", "reading_not_approved",
-                                             "parameter_value_without_parameter", "corpus_source_invalid",
-                                             "distinction_none"))
+                                             "premise_quote", "premise_approval", "parameter_value_without_parameter",
+                                             "corpus_source_invalid", "distinction_none"))
 
 
 class WholeAndLocal(unittest.TestCase):
@@ -1444,8 +1449,8 @@ class Judge(unittest.TestCase):
     """The reviewer's judge returns what the stage reads: problems, findings, holes and disposition, the rows beside
     them, and candidate findings only for an invalid answer."""
 
-    KEYS = {"problems", "findings", "holes", "disposition", "notes", "approved_minor", "parameter_disputes",
-            "corpus_questions", "warnings", "clusters", "candidate_findings"}
+    KEYS = {"problems", "findings", "holes", "disposition", "reading_dependent", "data_conditional", "notes",
+            "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings"}
 
     def judge(self, text, status="completed", policy="strict"):
         from types import SimpleNamespace
@@ -1478,3 +1483,423 @@ class Judge(unittest.TestCase):
         from harness.phases import s_review
         t = s_review.STest()
         self.assertEqual(set(t.judge(t.ANSWER, SimpleNamespace(context={}), "strict")), self.KEYS)
+
+
+
+# ---------------------------------------------------------------------------------------------
+# Revision two: declarations as grounding sources, premises, data conditions and conditional rows
+# ---------------------------------------------------------------------------------------------
+DECL = "asm.district"
+#: CTX with a displayed declaration (its shown meaning as its text) and the operator's entries for the law.
+CTX2 = dict(copy.deepcopy(CTX),
+            sources=dict(CTX["sources"], **{DECL: "The place the subject travels is declared to lie within a district."}),
+            kinds=dict(CTX["kinds"], **{DECL: "declaration"}),
+            operator_entries={"OR-0001": {"status": "approved", "text": "A steady signal governs every lane it faces.",
+                                          "law": "T-1", "quote": "the signal is red"},
+                              "OR-0002": {"status": "pending",
+                                          "text": "Whether the crosswalk is the near or the far one of the junction.",
+                                          "law": "T-1", "quote": "the crosswalk"}})
+EXPLICIT = {"basis": "explicit", "premise": "each red phase is an occasion", "quote": "each time the signal is red",
+            "quote_source": "T-1"}
+APPROVED = {"basis": "approved", "premise": "the signal governs the lane", "entry": "OR-0001",
+            "quote": "governs every lane it faces"}
+OPEN = {"basis": "open", "premise": "the near crosswalk", "question": "whether the crosswalk is the near or the far one"}
+DATA = {"property": "region_drawn", "condition": "the crosswalk is drawn as one region"}
+
+
+def major(scenario, loc=None, **kw):
+    """A condition c1 rated a major deviation with `scenario`, and the default conduct."""
+    return answer([cond("c1", r=rating("major_deviation", loc=loc or L("bind[0]"), scenario=scenario, **kw)), conduct()])
+
+
+class RevisionTwo(Base):
+    def run2(self, a, ctx=CTX2, policy="strict"):
+        errs = sorted(VALIDATOR.iter_errors(a), key=str)
+        self.assertEqual(errs, [], [e.message for e in errs])
+        p = K.answer_problems(a, ctx)
+        self.assertEqual(p, [])
+        d = K.derive(a, ctx)
+        return d, K.disposition(p, d, policy)
+
+    def where(self, d):
+        """How many rows each list holds, and the notes' whys."""
+        return {"findings": len(d["findings"]), "reading": len(d["reading_dependent"]), "data": len(d["data_conditional"]),
+                "notes": [n["why"] for n in d["notes"]], "disputes": len(d["parameter_disputes"]),
+                "questions": len(d["corpus_questions"])}
+
+    def placed(self, d):
+        """The one list the single unapproved row went to, or ("note", why)."""
+        w = self.where(d)
+        if w["notes"]:
+            return "note", w["notes"][0]
+        return next(k for k in ("findings", "reading", "data", "disputes", "questions") if w[k])
+
+
+class DeclarationGrounding(RevisionTwo):
+    """A term may be grounded in a displayed declaration, its quote found in the declaration's shown meaning."""
+
+    TERM_D = {"term": "district", "atom": None, "grounding": "declared to lie within a district",
+              "grounding_source": DECL, "status": "grounded"}
+
+    def test_a_declaration_grounds_a_term(self):
+        d, disp = self.run2(answer([cond("c1", terms=[dict(self.TERM_D)]), conduct()]))
+        self.assertEqual((d["holes"], disp), ([], "s_clear"))
+
+    def test_the_quote_must_occur_in_the_shown_meaning(self):
+        a = answer([cond("c1", terms=[dict(self.TERM_D, grounding="declared to lie within a city")]), conduct()])
+        self.assertEqual(K.answer_problems(a, CTX2),
+                         [f"obligations[0].conditions[0].terms[0].grounding: quote not found in {DECL!r}"])
+
+    def test_a_declaration_not_shown_is_a_problem(self):
+        a = answer([cond("c1", terms=[dict(self.TERM_D)]), conduct()])
+        self.assertEqual(K.answer_problems(a, CTX),
+                         [f"obligations[0].conditions[0].terms[0].grounding: source {DECL!r} is not shown"])
+
+    def test_a_declaration_is_never_a_corpus_source(self):
+        self.assertEqual(K.GROUNDING_KINDS, ("definition", "atom", "declaration"))
+        self.assertEqual(K.CORPUS_KINDS, ("definition", "atom"))
+        d, _ = self.run2(major(bd(concerns="corpus", corpus_source=DECL)))
+        self.assertEqual(self.placed(d), ("note", "corpus_source_invalid"))
+
+
+class Premises(RevisionTwo):
+    """Each premise basis: explicit, approved and open, its valid and its failing instances; a failing premise
+    invalidates only its behaviour difference."""
+
+    def test_explicit(self):
+        twice = dict(EXPLICIT, quote="A driver shall stop before entering the crosswalk")
+        for p in (EXPLICIT, dict(EXPLICIT, occurrence=1), dict(twice, occurrence=1), dict(twice, occurrence=2),
+                  dict(EXPLICIT, quote="every person who drives", quote_source="def:driver")):
+            self.assertEqual(self.placed(self.run2(major(bd(words_premises=[p])))[0]), "findings", p)
+        for p in (twice, dict(twice, occurrence=3), dict(EXPLICIT, occurrence=2), dict(EXPLICIT, quote="each time it is green"),
+                  dict(EXPLICIT, quote_source="T-9"), dict(EXPLICIT, quote="declared to lie", quote_source=DECL),
+                  dict(EXPLICIT, quote="read from the device state", quote_source="abs.scope"),
+                  dict(EXPLICIT, quote="the road user u is stationary", quote_source="atom:ev.stopped")):
+            self.assertEqual(self.placed(self.run2(major(bd(words_premises=[p])))[0]), ("note", "premise_quote"), p)
+
+    def test_explicit_missing_occurrence_is_a_note_not_an_invalid_answer(self):
+        twice = dict(EXPLICIT, quote="A driver shall stop before entering the crosswalk")
+        a = major(bd(words_premises=[twice]))
+        got, problems = K.check_answer(json.dumps(a), "completed", CTX2)
+        self.assertEqual((problems, got is not None), ([], True))
+        d = K.derive(got, CTX2)
+        self.assertEqual((self.where(d)["notes"], d["findings"], K.disposition(problems, d)),
+                         (["premise_quote"], [], "s_clear"))
+        self.assertEqual(d["notes"][0]["behaviour_difference"]["words_premises"], [twice])
+
+    def test_approved(self):
+        for p in (APPROVED, dict(APPROVED, entry="[OR-0001]"),
+                  dict(APPROVED, entry="abs.scope", quote="read from the device state"),
+                  dict(APPROVED, entry="[abs.observable]", quote="read through the conduct")):
+            self.assertEqual(self.placed(self.run2(major(bd(words_premises=[p])))[0]), "findings", p)
+        for p in (dict(APPROVED, entry="OR-0002", quote="the near or the far one"),          # a pending entry
+                  dict(APPROVED, entry="OR-0009"), dict(APPROVED, quote="every road it faces"),
+                  dict(APPROVED, entry="conv.other", quote="Lane markings"),                    # not an approved entry
+                  dict(APPROVED, entry="abs.scope", quote="governs every lane it faces"),       # another entry's words
+                  dict(APPROVED, entry="T-1", quote="A driver"), dict(APPROVED, entry=DECL, quote="declared")):
+            self.assertEqual(self.placed(self.run2(major(bd(words_premises=[p])))[0]), ("note", "premise_approval"), p)
+        no_ops = {k: v for k, v in CTX2.items() if k != "operator_entries"}
+        self.assertEqual(self.placed(self.run2(major(bd(words_premises=[APPROVED])), no_ops)[0]),
+                         ("note", "premise_approval"))
+
+    def test_premise_order_and_first_failure(self):
+        bad_explicit, bad_approved = dict(EXPLICIT, quote="nowhere"), dict(APPROVED, entry="OR-0009")
+        d, _ = self.run2(major(bd(words_premises=[bad_approved, bad_explicit])))
+        self.assertEqual(self.where(d)["notes"], ["premise_quote"])
+        d, _ = self.run2(major(bd(words_premises=[bad_approved], readings=["conv.other"])))
+        self.assertEqual(self.where(d)["notes"], ["reading_not_approved"])
+        d, _ = self.run2(major(bd(words_premises=[bad_approved], concerns="parameter_value")))
+        self.assertEqual(self.where(d)["notes"], ["premise_approval"])
+
+    def test_open_with_a_pending_entry_or_none(self):
+        for p in (OPEN, dict(OPEN, entry="OR-0002"), dict(OPEN, entry="[OR-0002]")):
+            d, _ = self.run2(major(bd(words_premises=[p])))
+            self.assertEqual((self.placed(d), d["warnings"]), ("reading", []), p)
+            self.assertEqual(d["reading_dependent"][0]["behaviour_difference"]["words_premises"], [p])
+
+    def test_open_with_an_unknown_entry_is_dropped_and_warned(self):
+        for entry in ("OR-0009", "OR-0001", "abs.scope", "Q-1"):
+            a = major(bd(words_premises=[dict(OPEN, entry=entry), dict(EXPLICIT)]))
+            before = copy.deepcopy(a)
+            d, _ = self.run2(a)
+            self.assertEqual(a, before)
+            row = d["reading_dependent"][0]
+            self.assertEqual(row["behaviour_difference"]["words_premises"], [dict(OPEN), dict(EXPLICIT)], entry)
+            self.assertEqual([(w["kind"], w["obligation"], w["condition"]) for w in d["warnings"]],
+                             [("open_entry_unknown", "o1", "c1")], entry)
+            self.assertIn(entry, d["warnings"][0]["detail"])
+        self.assertIn("open_entry_unknown", K.WARNINGS)
+
+    def test_an_open_entry_is_checked_on_a_note_too(self):
+        d, _ = self.run2(major(bd(words_premises=[dict(OPEN, entry="OR-0009")], rule_verdict="breaks")))
+        self.assertEqual((self.where(d)["notes"], [w["kind"] for w in d["warnings"]]),
+                         (["verdicts_equal"], ["open_entry_unknown"]))
+        self.assertEqual(d["notes"][0]["behaviour_difference"]["words_premises"], [dict(OPEN)])
+
+
+class Routing(RevisionTwo):
+    """A valid behaviour difference concerning the rules: a finding with no open premise and no data condition; else a
+    conditional row, in one list or both. parameter_value and corpus are routed as before."""
+
+    def test_neither_is_a_finding(self):
+        d, disp = self.run2(major(bd(words_premises=[EXPLICIT, APPROVED])))
+        self.assertEqual((self.where(d), disp), ({"findings": 1, "reading": 0, "data": 0, "notes": [], "disputes": 0,
+                                                  "questions": 0}, "s_finding"))
+        self.assertNotIn("both", d["findings"][0])
+
+    def test_open_premise_is_reading_dependent(self):
+        d, _ = self.run2(major(bd(words_premises=[EXPLICIT, OPEN])))
+        w = self.where(d)
+        self.assertEqual((w["findings"], w["reading"], w["data"]), (0, 1, 0))
+        self.assertIs(d["reading_dependent"][0]["both"], False)
+
+    def test_data_condition_is_data_conditional(self):
+        d, _ = self.run2(major(bd(data_conditions=[DATA])))
+        w = self.where(d)
+        self.assertEqual((w["findings"], w["reading"], w["data"]), (0, 0, 1))
+        self.assertIs(d["data_conditional"][0]["both"], False)
+
+    def test_both_is_one_row_in_both_lists(self):
+        d, _ = self.run2(major(bd(words_premises=[OPEN], data_conditions=[DATA])))
+        self.assertEqual((len(d["reading_dependent"]), len(d["data_conditional"])), (1, 1))
+        self.assertIs(d["reading_dependent"][0], d["data_conditional"][0])
+        self.assertIs(d["reading_dependent"][0]["both"], True)
+        self.assertEqual([h["kind"] for h in d["holes"]], ["conditional_difference"])
+
+    def test_parameter_value_and_corpus_unchanged(self):
+        pv = bd(concerns="parameter_value", parameters=[{"name": "stop_speed", "value": "0.1 m/s"}],
+                words_premises=[OPEN], data_conditions=[DATA])
+        d, disp = self.run2(major(pv))
+        self.assertEqual((self.placed(d), d["holes"], disp), ("disputes", [], "s_clear"))
+        d, disp = self.run2(major(bd(concerns="corpus", corpus_source="def:driver", words_premises=[OPEN],
+                                     data_conditions=[DATA])))
+        self.assertEqual((self.placed(d), d["holes"], disp), ("questions", [], "s_clear"))
+
+    def test_kinds_items_and_extras(self):
+        cnd = bd(data_conditions=[DATA])
+        a = answer([cond("c1", r=rating("major_deviation", loc="missing", scenario=cnd)),
+                    conduct(order_rating=time_rating("major_deviation", scenario=cnd))],
+                   comb=rating("major_deviation", loc=L("obl"), scenario=cnd), extras=[extra(scenario=cnd)])
+        d, _ = self.run2(a)
+        self.assertEqual([(r["kind"], r["item"]) for r in d["data_conditional"]],
+                         [("missing_condition", "condition"), ("order", "order"), ("combination", "combination"),
+                          ("added_condition", "extra")])
+        self.assertEqual(d["findings"], [])
+
+    def test_a_conditional_missing_main_does_not_suppress_its_time_ratings(self):
+        a = answer([cond("c1"), conduct(r=rating("major_deviation", loc="missing", scenario=bd(words_premises=[OPEN])),
+                                        occasion_rating=time_rating("major_deviation"))])
+        d, _ = self.run2(a)
+        self.assertEqual(([r["kind"] for r in d["reading_dependent"]], [f["kind"] for f in d["findings"]]),
+                         (["missing_condition"], ["occasion"]))
+        self.assertNotIn("attached", d["reading_dependent"][0])
+
+
+class ConditionalDisposition(RevisionTwo):
+    """Each conditional row adds one hole of kind conditional_difference keyed by its finding identity: s_incomplete
+    under strict, s_conditional under bounded; never clear, never a finding, never a candidate for repair."""
+
+    def test_one_hole_per_row_keyed_as_the_row(self):
+        a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
+                    conduct(r=rating("major_deviation", scenario=bd(words_premises=[OPEN], data_conditions=[DATA])))],
+                   extras=[extra(scenario=bd(data_conditions=[DATA]))])
+        d, _ = self.run2(a)
+        rows = d["reading_dependent"] + [r for r in d["data_conditional"] if not r["both"]]
+        holes = [h for h in d["holes"] if h["kind"] == "conditional_difference"]
+        self.assertEqual((len(rows), len(d["holes"])), (3, 3))
+        self.assertEqual([h["key"] for h in holes], [r["key"] for r in rows])
+        for r, h in zip(rows, holes):
+            self.assertEqual(r["key"], K._sha(K._finding_identity(r, "T-1")))
+            self.assertEqual({k: h[k] for k in ("item", "obligation", "condition", "location", "at", "law_quote")},
+                             {k: r[k] for k in ("item", "obligation", "condition", "location", "at", "law_quote")})
+        self.assertIn("open reading premise and on a data condition", holes[1]["reason"])
+        self.assertTrue(holes[2]["reason"].endswith("rests on a data condition"))
+        self.assertIsNone(holes[2]["at"])
+
+    def test_strict_and_bounded(self):
+        for s in (bd(words_premises=[OPEN]), bd(data_conditions=[DATA]), bd(words_premises=[OPEN], data_conditions=[DATA])):
+            a = major(s)
+            self.assertEqual(self.run2(a)[1], "s_incomplete")
+            self.assertEqual(self.run2(a, policy="bounded")[1], "s_conditional")
+        unlocated = answer(extras=[extra(scenario=bd(data_conditions=[DATA]))])
+        self.assertEqual((self.run2(unlocated)[1], self.run2(unlocated, policy="bounded")[1]),
+                         ("s_incomplete", "s_conditional"))
+        hole = {"kind": "conditional_difference", "at": None, "reason": "r", "key": ""}
+        self.assertEqual(K.disposition([], {"findings": [], "holes": [hole], "assessed": 1}, "bounded"), "s_incomplete")
+
+    def test_a_finding_beside_a_conditional_row_is_a_finding(self):
+        a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
+                    conduct(r=rating("major_deviation"))])
+        self.assertEqual(self.run2(a, policy="bounded")[1], "s_finding")
+
+    def test_never_clear_never_repair_never_a_candidate(self):
+        a = major(bd(words_premises=[OPEN], data_conditions=[DATA]))
+        d, disp = self.run2(a)
+        self.assertEqual((d["findings"], disp), ([], "s_incomplete"))
+        self.assertEqual(K.candidates(json.dumps(a), CTX2), [])
+        bad = copy.deepcopy(a)
+        bad["obligations"][0]["conditions"][0]["quote"] = "A cyclist"
+        self.assertTrue(K.answer_problems(bad, CTX2))
+        self.assertEqual(K.candidates(json.dumps(bad), CTX2), [])
+
+    def test_joint_keys_with_findings(self):
+        """A finding and a conditional row of the same identity get distinct keys, in answer order."""
+        same = {"quote": "A driver", "occurrence": 1}
+        a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN])), **same),
+                    cond("c3", r=rating("major_deviation", loc=L("bind[0]")), **same), conduct()])
+        d, _ = self.run2(a)
+        k = K._sha(K._finding_identity(d["findings"][0], "T-1"))
+        self.assertEqual((d["reading_dependent"][0]["key"], d["findings"][0]["key"]), (k, k + "#2"))
+
+    def test_candidates_never_raise_on_odd_entries(self):
+        a = major(bd(words_premises=[dict(OPEN, entry="OR-0002"), APPROVED]))
+        for ops in (None, [], "x", {"OR-0001": None}, {"OR-0001": {"status": "approved"}}, {"OR-0002": []}):
+            self.assertIsInstance(K.candidates(json.dumps(a), dict(CTX2, operator_entries=ops)), list, ops)
+
+    def test_judge_returns_the_two_lists(self):
+        from types import SimpleNamespace
+        from harness.phases import s_review
+        a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
+                    conduct(r=rating("major_deviation", scenario=bd(data_conditions=[DATA])))])
+        j = s_review.S().judge(json.dumps(a), SimpleNamespace(context=CTX2), "bounded", status="completed")
+        self.assertEqual((len(j["reading_dependent"]), len(j["data_conditional"]), j["findings"], j["disposition"]),
+                         (1, 1, [], "s_conditional"))
+        self.assertEqual(sorted(h["kind"] for h in j["holes"]), ["conditional_difference"] * 2)
+        j = s_review.S().judge("{", SimpleNamespace(context=CTX2), "bounded", status="completed")
+        self.assertEqual((j["reading_dependent"], j["data_conditional"], j["disposition"]), ([], [], "s_failed"))
+
+
+# ---------------------------------------------------------------------------------------------
+# Recorded answers of the smoke34 rule review, round 3, with the contexts they were rendered with
+# ---------------------------------------------------------------------------------------------
+R3 = Path(__file__).resolve().parent / "fixtures" / "s" / "r3"
+#: The recorded calls by what they test (`occurrence`: the repeated quotes each leaves unlocated; `declaration`: the
+#: problems each keeps that are not about a declaration), each with its law, and each law's displayed declarations
+#: with their meanings as the recorded prompt showed them.
+R3_CASES = json.loads((R3 / "cases.json").read_text(encoding="utf-8"))
+
+
+def r3(cid, law):
+    """(raw answer text, context) of one recorded call. The answers predate the conduct, premise and data-condition
+    fields of a behaviour difference; `current_form` adds them for the schema check."""
+    return (gzip.decompress((R3 / f"{cid}.answer.json.gz").read_bytes()).decode("utf-8"),
+            json.loads(gzip.decompress((R3 / f"{law}.context.json.gz").read_bytes())))
+
+
+def current_form(answer_):
+    """The answer with every behaviour difference given a conduct, no premise and no data condition."""
+    a = copy.deepcopy(answer_)
+
+    def fix(x):
+        if isinstance(x, dict) and isinstance(x.get("behaviour_difference"), dict):
+            x["behaviour_difference"].update(conduct={"road_users": "r", "event": "e", "observations": "o"},
+                                             words_premises=[], data_conditions=[])
+    for ob in a["obligations"]:
+        fix(ob.get("combination"))
+        for c in ob["conditions"]:
+            for x in (c, c.get("occasion_rating"), c.get("order_rating")):
+                fix(x)
+    for e in a["rule_extra_conditions"]:
+        fix(e)
+    return a
+
+
+def with_declarations(ctx, law, kind="declaration"):
+    """The context as the current render gives it for the law's displayed declarations: each one a source of `kind`
+    whose text is its meaning as the recorded prompt showed it."""
+    decls = R3_CASES["declarations"][law]
+    return dict(ctx, sources=dict(ctx["sources"], **decls), kinds=dict(ctx["kinds"], **{i: kind for i in decls}))
+
+
+class R3Occurrence(unittest.TestCase):
+    """The three recorded answers that quote a repeated condition or law-context quote without its occurrence stay
+    invalid as a whole: no occurrence is assumed. Given the occurrence, or a quote long enough to occur once, the
+    same answer is valid."""
+
+    CASES = R3_CASES["occurrence"]
+
+    @staticmethod
+    def quoted(a, where):
+        """The object that carries the quote at `where`."""
+        x = a
+        for part in where.split(".")[:-1]:
+            name, _, i = part.partition("[")
+            x = x[name][int(i[:-1])] if i else x[name]
+        return x
+
+    def test_three_cases(self):
+        self.assertEqual(len(self.CASES), 3)
+
+    def test_still_invalid_with_no_default_occurrence(self):
+        for cid, case in self.CASES.items():
+            raw, ctx = r3(cid, case["law"])
+            a = current_form(json.loads(raw))
+            self.assertEqual(list(VALIDATOR.iter_errors(a)), [], cid)
+            got, problems = K.check_answer(json.dumps(a), "completed", ctx)
+            self.assertIsNone(got, cid)
+            self.assertEqual([p.split(":")[0] for p in problems], case["unlocated"], cid)
+            self.assertTrue(all("gives no occurrence" in p for p in problems), cid)
+            self.assertEqual(K.disposition(problems, None), "s_failed")
+            self.assertEqual(K.answer_problems(json.loads(raw), ctx), problems, cid)
+
+    def test_valid_with_the_occurrence(self):
+        for cid, case in self.CASES.items():
+            raw, ctx = r3(cid, case["law"])
+            a = current_form(json.loads(raw))
+            for w in case["unlocated"]:
+                self.assertIsNone(self.quoted(a, w).get("occurrence"), (cid, w))
+                self.quoted(a, w)["occurrence"] = 1
+            got, problems = K.check_answer(json.dumps(a), "completed", ctx)
+            self.assertEqual((problems, got is not None), ([], True), cid)
+
+    def test_valid_with_a_quote_that_occurs_once(self):
+        for cid, case in self.CASES.items():
+            raw, ctx = r3(cid, case["law"])
+            a = current_form(json.loads(raw))
+            for w in case["unlocated"]:
+                x = self.quoted(a, w)
+                text, q = K.norm(ctx["sources"][x["quote_source"]]), K.norm(x["quote"])
+                start = text.find(q)
+                end = start + len(q)
+                while K.count(text, text[start:end]) > 1:
+                    end += 1
+                x["quote"] = text[start:end]
+            got, problems = K.check_answer(json.dumps(a), "completed", ctx)
+            self.assertEqual((problems, got is not None), ([], True), cid)
+
+
+class R3Declarations(unittest.TestCase):
+    """The four recorded answers that ground a term in a displayed declaration: their declaration problems go once the
+    context lists the declaration as a source of kind declaration; what else an answer gets wrong stays."""
+
+    CASES = R3_CASES["declaration"]
+
+    def test_four_cases(self):
+        self.assertEqual(len(self.CASES), 4)
+
+    def test_declaration_problems_go(self):
+        for cid, case in self.CASES.items():
+            raw, ctx = r3(cid, case["law"])
+            a = current_form(json.loads(raw))
+            self.assertEqual(list(VALIDATOR.iter_errors(a)), [], cid)
+            before = K.answer_problems(a, ctx)
+            gone = [p for p in before if "is not shown" in p]
+            self.assertTrue(gone and all(".grounding: source '" in p for p in gone), cid)
+            after = K.answer_problems(a, with_declarations(ctx, case["law"]))
+            self.assertEqual(after, case["other_problems"], cid)
+            self.assertEqual([p for p in before if p not in gone], after, cid)
+
+    def test_valid_answers_ground_without_a_hole(self):
+        valid = {cid: c for cid, c in self.CASES.items() if not c["other_problems"]}
+        self.assertEqual(len(valid), 2)
+        for cid, case in valid.items():
+            raw, ctx = r3(cid, case["law"])
+            decls = list(R3_CASES["declarations"][case["law"]])
+            ctx2 = with_declarations(ctx, case["law"])
+            got, problems = K.check_answer(json.dumps(current_form(json.loads(raw))), "completed", ctx2)
+            self.assertEqual((problems, got is not None), ([], True), cid)
+
+            def on_declarations(c):
+                return [h for h in K.derive(got, c)["holes"] if any(i in str(h.get("reason")) for i in decls)]
+            self.assertEqual(on_declarations(ctx2), [], cid)
+            self.assertTrue(on_declarations(with_declarations(ctx, case["law"], "convention")), cid)

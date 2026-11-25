@@ -3,7 +3,8 @@
 ## Role
 You are shown one posted law, the definitions that apply to it, the modelling conventions,
 the atom table, and the formalized rules of the law as Lean evaluates them. Their parameters,
-declarations, aggregates and approved abstractions are disclosed with their status. You
+declarations, aggregates and approved abstractions, and the operator's rulings and open readings
+that bear on this law, are disclosed with their status. You
 decompose the law into atomic conditions, ground its terms, and rate how exactly the rules
 express each condition and how the conditions combine. The rules exist to decide whether a road
 user's conduct in a scene breaks the law: a difference between the words and the rules matters
@@ -23,8 +24,11 @@ do not authorize acceptance or repair.
    preconditions, exceptions, required or forbidden conduct, and the bounds the words state.
    Give each as many atomic conditions as the words have, one thing each. Do not limit the list
    to conditions you find in the rules. Give each obligation and condition an id, quote its exact,
-   contiguous words, and name the shown source of the quote. Where the quote occurs more than
-   once in that source, give its occurrence, starting with the first.
+   contiguous words, and name the shown source of the quote. Prefer a quote long enough to occur
+   once in its source. If an obligation or condition quote occurs more than once in its source,
+   give its occurrence, counted from the first. Omitting it makes the answer invalid as a whole; no
+   occurrence is assumed. For an explicit words_premises quote, omitting a required occurrence
+   instead invalidates that behaviour_difference; the harness retains the deviation only as a note.
    For each conduct the words require or forbid, also state its occasion and its order. The
    occasion is the event the duty attaches to: quote the words that name the event, and say
    whether the duty attaches to each occurrence of it or only to the first, quoting the words that
@@ -34,7 +38,9 @@ do not authorize acceptance or repair.
    conduct is ordered against; where the words state no order, give none and quote nothing. Take
    these quotes from the source of the conduct's own quote.
 2. Ground every term: give the atom of the rules that carries it, where there is one, and the
-   exact words of the shown definition or atom contract that ground it, with that source's id.
+   exact words of the shown definition, atom contract or declaration that ground it, with that
+   source's id. A declaration grounds a term only as what a source declares: it is no approval of a
+   reading and no evidence that the declared fact holds.
    Mark a term ungrounded when you cannot ground it, or gap when its meaning is clear but the
    shown atoms cannot express it. Do not conceal either under a full match.
    A word the rules express only by their logical form (a connective, a quantifier, a negation,
@@ -66,9 +72,47 @@ do not authorize acceptance or repair.
    it applies; and what the difference concerns: rule, where the rules' structure, or a
    parameter's binding, unit or scope, is at fault; parameter_value, where only the value of a
    shown parameter decides it; corpus, where it lies in a posted definition or in what an atom or
-   a class of the table can carry for every law that uses it, naming that source's id. Describe a
-   situation only where both verdicts follow from the words and the rules shown; a difference
-   whose effect you cannot show that way gets no behaviour_difference.
+   a class of the table can carry for every law that uses it, naming that source's id. Give both
+   verdicts under the premises and data conditions you state. If either verdict needs an open
+   premise or a data condition, report that dependency explicitly; the difference remains
+   conditional. If you cannot establish both verdicts even under those stated premises and
+   conditions, give no behaviour_difference.
+   Use concerns parameter_value only after checking that the parameter is read for the right
+   objects, in the right unit and over the right scope, inside a computation that is itself right,
+   so that the difference turns on the calibrated value alone; say in the reason that you checked
+   this. Where a different value would only hide a wrong formula, binding, unit or scope, the
+   difference concerns the rule.
+   State the difference for one grounding of the rules and one conduct or event of it: give in
+   conduct the road users bound, the conduct or event, and the observations it spans, with the
+   earlier and later observations the rules' time operators need. Judge each side over that span
+   as the rules are evaluated: the rules' verdict is breaks where they are violated at any
+   observation of the span; otherwise unknown where they are unknown at any; otherwise complies,
+   whether the rules apply there or not. The words' verdict is breaks or complies over the same
+   span. Where both sides give breaks over the recording, a different verdict on one conduct is a
+   difference only for that conduct: name it. Never offset a wrong verdict on one conduct by a true
+   violation on another. A difference within a tolerance counts as none only where a shown approved
+   entry sets that tolerance.
+   Describe the situation with facts a trace can carry under the shown atom contracts, and with
+   declared facts only as the shown declarations provide them: a declaration says what a source
+   declares, never that the declared fact was observed. State in data_conditions every property of
+   the map or the recording the situation needs that no shown contract guarantees: that a region
+   exists or is drawn in a certain way, where a region's boundary lies, how densely the recording is
+   sampled, what a source covers. Never assume such a property because the atoms allow it, and
+   never exclude it because it seems unusual. A concrete fact actually supplied in the shown trace
+   needs no data condition solely because a contract does not guarantee it for every recording.
+   That fact does not establish a general guarantee about the source. Never supply as a fact of the
+   situation a perception,
+   a capacity, an intention, or a judgement such as having yielded or having done all that was
+   possible, unless a shown atom or declaration carries it as you describe.
+   Give in words_premises every premise the words' verdict needs beyond what the quoted words
+   state. Wherever the verdict needs one meaning chosen among several the words can bear, that
+   choice is a premise, however ordinary the word. Give each premise with its basis: explicit,
+   where the law's or a shown definition's words state it (quote them, name the source, and give
+   the occurrence where the quote recurs); approved, where a shown approved entry or operator
+   ruling states it (name it and quote it); open, where nothing shown settles it (state the
+   question, the meanings between which the choice falls, and name the shown entry that lists it as
+   undecided where there is one; where none does, name none). A verdict that rests on an open
+   premise or on a data condition is still reported with it; it is not yours to decide.
    The main rating judges the words without assuming an unapproved reading. Where applying one
    would change the rating, give that conditional rating separately, naming the reading and its
    status. Where your rating turns on a meaning you take the words to have, state that meaning;
@@ -103,7 +147,7 @@ do not authorize acceptance or repair.
    the difference you rated under a condition, name that obligation and condition in rated_as.
    Where a shown approved entry permits this specific condition, within what the entry permits,
    name the entry and quote the words that permit it; otherwise give a behaviour_difference as in
-   step 3 where you can show its effect. Give a law context only where the words supply one, with
+   step 3 where you can show its effect, with its conduct, premises and data conditions. Give a law context only where the words supply one, with
    its occurrence where the quote occurs more than once in its source; do not invent a quote for
    absent support. Return an empty rule_extra_conditions array when you found none.
 

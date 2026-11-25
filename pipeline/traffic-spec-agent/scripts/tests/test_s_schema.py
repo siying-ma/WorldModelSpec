@@ -1,8 +1,9 @@
 """The installed output schema of the rule reviewer S: the approved file byte for byte, a valid draft 2020-12
 schema whose bounds agree with the answer checks; the approved valid and rejected instances (the single-call
 contract's eighteen, the occasion and order addition's eleven, with every required conduct carrying its occasion,
-order and their two ratings, and the behaviour difference, approval and `rated_as` cases of the precision revision);
-and the synthetic occasion and order cases through the answer checks."""
+order and their two ratings, the behaviour difference, approval and `rated_as` cases of the precision revision, and
+the conduct, premise and data-condition cases of its second revision); and the synthetic occasion and order cases
+through the answer checks."""
 import copy
 import hashlib
 import json
@@ -14,7 +15,7 @@ from harness.phases import s_checks as K
 from harness.phases.s_render import entry_id
 
 #: sha256 of the approved single-call output schema.
-SCHEMA_SHA256 = "bd6429a0fea3fc9330709fa88e7fcb32237d642ddaf29542d85b980d68c55e13"
+SCHEMA_SHA256 = "5f8228a9600585fdf7f5e7733d7dc7ef1d873b9a8fb590c00a07aea5581b9b6d"
 V = Draft202012Validator(K.schema())
 
 LOC = {"rule": "N1", "path": "obl"}
@@ -185,9 +186,10 @@ class OccasionOrderInstances(unittest.TestCase):
             self.assertIn(kw, keywords(a), name)
 
 
+CONDUCT = {"road_users": "the driver", "event": "entering the place", "observations": "the approach and the entry"}
 BD = {"situation": "a driver enters without stopping", "words_verdict": "breaks", "rule_verdict": "complies",
       "rule_basis": [LOC], "parameters": [{"name": "stop_speed", "value": "0.1 m/s"}], "readings": [entry_id(8, 1)],
-      "concerns": "rule"}
+      "concerns": "rule", "conduct": dict(CONDUCT), "words_premises": [], "data_conditions": []}
 EXTRA = {"location": LOC, "effect": "narrows", "distinction_changed": "place", "reason": "added", "law_context": None}
 
 
@@ -250,6 +252,53 @@ class PrecisionInstances(unittest.TestCase):
             self.assertIn(kw, keywords(a), name)
 
 
+EXPLICIT = {"basis": "explicit", "premise": "the duty attaches to each entry", "quote": "each time", "quote_source": "T-1"}
+APPROVED = {"basis": "approved", "premise": "a signal is read from its state", "entry": "OR-0001", "quote": "read"}
+OPEN = {"basis": "open", "premise": "the place is the near side",
+        "question": "whether the place is the near or the far side of the junction"}
+DATA = {"property": "region_drawn", "condition": "the place is drawn as one region"}
+
+
+class RevisionTwoInstances(unittest.TestCase):
+    """The behaviour difference's conduct, premises and data conditions: five valid and six rejected instances."""
+
+    def with_bd(self, **kw):
+        b = dict(copy.deepcopy(BD), **kw)
+        for k in [k for k, v in kw.items() if v is None]:
+            b.pop(k)
+        return answer([cond(r=rating("major_deviation", behaviour_difference=b)), cond("required_conduct", cid="c2")])
+
+    def test_valid(self):
+        cases = {
+            "no premise": self.with_bd(),
+            "explicit with occurrence": self.with_bd(words_premises=[dict(EXPLICIT, occurrence=2)]),
+            "approved": self.with_bd(words_premises=[dict(APPROVED)]),
+            "open without an entry": self.with_bd(words_premises=[dict(OPEN)]),
+            "open premise and data condition": self.with_bd(words_premises=[dict(OPEN, entry="OR-0002")],
+                                                            data_conditions=[dict(DATA)]),
+        }
+        for name, a in cases.items():
+            self.assertEqual(errors(a), [], name)
+
+    def test_rejected(self):
+        no_quote = dict(EXPLICIT)
+        no_quote.pop("quote")
+        no_entry = dict(APPROVED)
+        no_entry.pop("entry")
+        no_question = dict(OPEN)
+        no_question.pop("question")
+        cases = {
+            "no conduct": (self.with_bd(conduct=None), "required"),
+            "explicit without quote": (self.with_bd(words_premises=[no_quote]), "oneOf"),
+            "approved without entry": (self.with_bd(words_premises=[no_entry]), "oneOf"),
+            "open without question": (self.with_bd(words_premises=[no_question]), "oneOf"),
+            "open with a quote": (self.with_bd(words_premises=[dict(OPEN, quote="each time")]), "oneOf"),
+            "data condition of another property": (self.with_bd(data_conditions=[dict(DATA, property="lighting")]), "enum"),
+        }
+        for name, (a, kw) in cases.items():
+            self.assertIn(kw, keywords(a), name)
+
+
 LAW = "A driver shall stop before entering the place each time the driver enters it."
 CTX = {"law_id": "T-1", "version": "v0", "closure": ["A", "B"],
        "sources": {"T-1": LAW, "def:driver": "Driver means every person who drives a vehicle."},
@@ -262,7 +311,8 @@ CTX = {"law_id": "T-1", "version": "v0", "closure": ["A", "B"],
 def scenario(rule, path="obl"):
     """A behaviour difference the checks accept on CTX: the verdicts differ and its basis is indexed."""
     return {"situation": "the driver stops for an earlier entry only", "words_verdict": "breaks", "rule_verdict": "complies",
-            "rule_basis": [{"rule": rule, "path": path}], "parameters": [], "readings": [], "concerns": "rule"}
+            "rule_basis": [{"rule": rule, "path": path}], "parameters": [], "readings": [], "concerns": "rule",
+            "conduct": dict(CONDUCT), "words_premises": [], "data_conditions": []}
 
 
 class SyntheticOccasionOrder(unittest.TestCase):

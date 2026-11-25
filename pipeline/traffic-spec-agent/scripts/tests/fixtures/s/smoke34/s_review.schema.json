@@ -58,6 +58,128 @@
         }
       }
     },
+    "premise": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "premise",
+            "quote",
+            "quote_source"
+          ],
+          "properties": {
+            "basis": {
+              "const": "explicit"
+            },
+            "premise": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            },
+            "quote_source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "occurrence": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "premise",
+            "entry",
+            "quote"
+          ],
+          "properties": {
+            "basis": {
+              "const": "approved"
+            },
+            "premise": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "entry": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "premise",
+            "question"
+          ],
+          "properties": {
+            "basis": {
+              "const": "open"
+            },
+            "premise": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 800
+            },
+            "entry": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        }
+      ]
+    },
+    "data_condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "property",
+        "condition"
+      ],
+      "properties": {
+        "property": {
+          "enum": [
+            "region_exists",
+            "region_drawn",
+            "region_boundary",
+            "sampling",
+            "source_coverage",
+            "other"
+          ]
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      }
+    },
     "behaviour_difference": {
       "type": "object",
       "additionalProperties": false,
@@ -68,7 +190,10 @@
         "rule_basis",
         "parameters",
         "readings",
-        "concerns"
+        "concerns",
+        "conduct",
+        "words_premises",
+        "data_conditions"
       ],
       "properties": {
         "situation": {
@@ -141,6 +266,46 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 160
+        },
+        "conduct": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "road_users",
+            "event",
+            "observations"
+          ],
+          "properties": {
+            "road_users": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "event": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "observations": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          }
+        },
+        "words_premises": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/premise"
+          }
+        },
+        "data_conditions": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/data_condition"
+          }
         }
       },
       "allOf": [
