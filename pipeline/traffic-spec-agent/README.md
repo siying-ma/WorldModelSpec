@@ -1203,10 +1203,14 @@ Once a law is returned or closed in an iteration, none of its nodes is coded in 
 sibling's repaired record stays in its repair directory and is shown to the next plan as the
 latest version. A node
 whose concept was returned is held while the concept is repaired, uncharged; when the concept
-fails or cannot be repaired, its law is returned with the concept's reasons. A record names the call
-interface (kind, formals in order, parameters, act declaration) of each concept it calls as validated
-beside it (`planned_on_concepts`); before it is coded, a called concept whose interface is now another,
-or a record naming none, returns its law to the planner, uncharged; a change of the concept's body or
+fails or cannot be repaired, its law is returned with the concept's reasons. A record names the
+version of each other law's node it composes (`planned_on`) and the call interface (kind, formals in
+order, parameters, act declaration) of each concept it calls (`planned_on_concepts`), as validated
+beside it. Each is read only once that node or concept is usable for building the record: until then
+the record waits, uncharged, however often the provider is revised, and a provider that ends with the
+operator or the planner routes it as any unusable dependency does. Before it is coded, a usable node
+of another version, a called concept whose interface is now another, or a record naming none, returns
+its law to the planner, uncharged, naming what changed; a change of the concept's body or
 contract wording alone does not. An accepted node is never coded again: a returned law re-plans its
 returned nodes only.
 
