@@ -54,8 +54,11 @@ def split_title(title, root_text):
     if '. ' in title:
         i = title.rfind('. ')
         return title[:i], (title[i+2:] + ' ' + root_text).strip()
+    # The page wraps a catchline that has no period in its title line onto the text: the catchline
+    # runs to the first period, at once when it is short, and however long when the text starts
+    # in lower case (a catchline cut mid-phrase).
     j = root_text.find('.')
-    if 0 <= j < 220:
+    if 0 <= j and (j < 220 or root_text[:1].islower()):
         return (title + ' ' + root_text[:j]).strip(), root_text[j+1:].strip()
     return title, root_text
 
