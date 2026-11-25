@@ -78,6 +78,7 @@ class World:
         self.late_fence: set = set()      # concepts the context check fences once they are accepted
         self.admission: dict = {}         # id -> the verdict today's gates give an accepted record
         self.admitted = collections.Counter()   # id -> admission rechecks run (cache misses)
+        self.library_only = collections.Counter()   # id -> of those, the ones that ran only what reads the library (`judged` false)
         self.broken: set = set()          # records whose files break the library build when a registry carries them
         self.calls = collections.Counter()
         self.log: list[tuple] = []
@@ -320,8 +321,11 @@ class Fixture:
             return gate.Verdict(gate.GATE_TIMEOUT, ["scripted panic"], extras={"panic": ["PANIC at scripted"]}) if v == "PANIC" \
                 else gate.Verdict(v, [f"scripted {v}"])
 
-        def run_gate(n, reading, baseline, d, budget_used=0, budget=0, accepted_concepts=None, acquisition=None):
+        def run_gate(n, reading, baseline, d, budget_used=0, budget=0, accepted_concepts=None, acquisition=None, judged=True):
             v = admitted(n.id, d) or w.gate.get((n.id, _iteration_of(Path(d))), "OK")
+            if not judged:
+                w.library_only[n.id] += 1
+                return gate.Verdict(v, ["scripted library recheck"], extras={"judged": False}) if v == "OK" else failing(v)
             return gate.Verdict(v, [], extras={"rule_json": {"id": n.id}}) if v == "OK" else failing(v)
 
         def run_concept_gate(rec, reading, baseline, d, budget_used=0, budget=0, mode="train", accepted=None):

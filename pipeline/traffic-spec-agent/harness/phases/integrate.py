@@ -385,12 +385,14 @@ def admission_key(run: Run, kind: str, ident: str, reading: Reading, base: dict,
 
 
 def timeout_key(run: Run, kind: str, ident: str, reading: Reading, base: dict, gate_value: str | None = None) -> str:
-    """The key a record's admission timeouts are counted under: its admission key without the
-    library a rule-set operator ranges over (`set_members`), so the count follows the record's own
-    rule, witnesses, the concepts and rules it uses, its reading and the gate, and not every member
-    the library gains. The judged checks run the witnesses with their own set members; only the
-    report against the run's library reads the whole library, and it never times the gate out. For
-    a record that reaches no rule-set operator it is the admission key."""
+    """The key a record's admission timeouts are counted under, and a rule-set reader's judged verdict
+    is kept under (`judged_key` in its entry): its admission key without the library a rule-set
+    operator ranges over (`set_members`), so it follows the record's own rule, witnesses, the
+    concepts and rules it uses, its reading and the gate, and not every member the library gains. The
+    witness and adequacy phases run the witnesses with their own set members; what reads the run's
+    library (the gate's library and real-library phases, `gate.library_recheck`) runs again whenever
+    the library changes, and the report against it never times the gate out. For a record that
+    reaches no rule-set operator it is the admission key."""
     return admission_key(run, kind, ident, reading, base, gate_value=gate_value, members=False)
 
 
@@ -578,23 +580,32 @@ def admission_selection(run: Run, kind: str, ident: str) -> dict:
 def record_admitted(run: Run, records: list[tuple[str, str]], reading: Reading, base: dict, iteration: int) -> None:
     """Enter in the admission cache each record (`(kind, id)`) the run's own gate accepted in this
     iteration, under the key the next admission recheck computes, so that recheck runs no gate for it
-    while nothing its verdict rests on has changed. A fenced record is left out, and so is a node that
-    reads a rule-set operator: its gate held it to the library its session was given, which the
-    iteration's integration changed, so the recheck holds it to the library as it is now."""
+    while nothing its verdict rests on has changed. A fenced record is left out. A node that reads a
+    rule-set operator is entered with its judged verdict only (`judged_key`, no admission key): its
+    gate held it to the library its session was given, which the iteration's integration changed, so
+    the recheck holds it to the library as it is now, running only what reads that library."""
     from ..store import jsonl
     cache = read_admission(run)
     nodes = run.all_nodes()
     for kind, ident in records:
-        if ident not in run.fenced and not (kind == "node" and (nodes.get(ident) or {}).get("rule_sets")):
-            cache[ident] = verdict_entry(cache.get(ident), admission_key(run, kind, ident, reading, base), "OK",
-                                         [f"accepted by the run's own gate in iteration {iteration}"])
+        if ident in run.fenced:
+            continue
+        why = [f"accepted by the run's own gate in iteration {iteration}"]
+        if kind == "node" and (nodes.get(ident) or {}).get("rule_sets"):
+            cache[ident] = verdict_entry(cache.get(ident), None, "OK", why, timeout_key(run, kind, ident, reading, base))
+        else:
+            cache[ident] = verdict_entry(cache.get(ident), admission_key(run, kind, ident, reading, base), "OK", why)
     jsonl.write_atomic(run.dir / "admission.json", json.dumps(cache, indent=1, ensure_ascii=False))
 
 
-def verdict_entry(was, key: str, verdict: str, details: list[str]) -> dict:
+def verdict_entry(was, key: str | None, verdict: str, details: list[str], judged_key: str | None = None) -> dict:
     """A verdict entry; a pass keeps the record's earlier timeouts as `timeout_history` (history: no
-    evidence, and no longer counted towards a pause)."""
+    evidence, and no longer counted towards a pause). A rule-set reader's pass also names the key its
+    judged phases passed under (`judged_key`, its `timeout_key`); its `key` is None when it was never
+    held to the library as it is (`record_admitted`)."""
     out = {"key": key, "verdict": verdict, "details": details}
+    if judged_key is not None and verdict == "OK":
+        out["judged_key"] = judged_key
     if verdict == "OK" and entry_kind(was) == "timeout":
         out["timeout_history"] = {"timeouts": was["timeouts"], "timeout_seconds": was.get("timeout_seconds", 0.0),
                                   "resets": list(was.get("resets", []))}
@@ -671,6 +682,10 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
     record's entry in `admission.json` is read by its kind (`entry_kind`) before it is used:
     - a verdict entry under the record's current admission key (its context without its obligations,
       the gate's implementation, the acquisition standard) is reused: no gate runs for it;
+    - a passing entry of a node reading a rule-set operator whose `judged_key` is its current timeout
+      key (only the library its operators range over changed) keeps its judged verdict: its gate runs
+      only what reads that library (`gate.library_recheck`), a pass entered under the current key
+      with the judged details and today's real-library report;
     - a timeout entry under the record's current timeout key (`timeout_key`: its admission key
       without the library a rule-set operator ranges over) below `ADMISSION_TIMEOUT_BOUND` lets the
       gate run once more; at the bound the record is not timed again (an operational pause: it stays
@@ -779,12 +794,14 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
             return None
         if hit is not None and k == "other":
             say(ident, notes, f"`{ident}`: its admission entry has no known shape; it is not evidence, the gate runs again and replaces it")
+        judged = not (kind == "node" and rec.get("rule_sets") and k == "verdict" and hit.get("verdict") == "OK"
+                      and hit.get("judged_key") == tkey)
         sel = admission_selection(run, kind, ident)
         live = {"nodes": [i for i in sel["nodes"] if i not in run.fenced], "concepts": [c for c in sel["concepts"] if c not in run.fenced]}
         registry = {**sel, **live, "keep": sorted(set(live["nodes"]) | set(live["concepts"]) | set(sel["keep"]))}
         accepted = ({k2: r for k2, r in run.all_concepts().items() if k2 != ident} if kind == "concept" else run.all_concepts())
         return {"kind": kind, "ident": ident, "rec": rec, "key": key, "tkey": tkey, "hit": hit, "k": k, "registry": registry,
-                "accepted": accepted, "work": run.dir / "admission" / ident.replace(".", "_")}
+                "accepted": accepted, "work": run.dir / "admission" / ident.replace(".", "_"), "judged": judged}
 
     def gate_of(job: dict):
         t0 = time.monotonic()
@@ -792,7 +809,7 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
             v = gate.run_concept_gate(job["rec"], reading, gate.repo_digest(), job["work"], 0, 1, mode="train", accepted=job["accepted"])
         else:
             v = gate.run_gate(job["rec"], reading, gate.repo_digest(), job["work"], 0, 1, accepted_concepts=job["accepted"],
-                              acquisition=run.opts.acquisition_profile)
+                              acquisition=run.opts.acquisition_profile, **({} if job["judged"] else {"judged": False}))
         return v, time.monotonic() - t0
 
     def apply(job: dict, result) -> None:
@@ -817,9 +834,15 @@ def admission_recheck(run: Run, reading: Reading, base: dict, unjudged: list[str
         if v.verdict in (gate.INFRA, gate.GATE_TIMEOUT, "BUDGET_EXHAUSTED"):
             raise AdmissionUnavailable(f"`{ident}`: the gate did not judge it ({v.verdict}: {'; '.join(v.details[:2])})")
         verdict, details = v.verdict, v.details[:6]
+        if verdict == "OK" and v.extras.get("judged") is False:          # the judged details, with today's report
+            details = ([d for d in hit.get("details", []) if not d.startswith(gate.REAL_SET_DETAILS)]
+                       + [d for d in v.details if d.startswith(gate.REAL_SET_DETAILS)])
+            say(ident, notes, f"`{ident}`: only the library its rule-set operators range over changed; its judged verdict stands "
+                              "and only what reads that library ran again")
         for line in gate.real_set_notes(ident, v.extras.get(gate.REAL_SET, [])):
             say(ident, notes, line)
-        cache[ident] = verdict_entry(hit, key, verdict, details)
+        reader = kind == "node" and bool(job["rec"].get("rule_sets"))
+        cache[ident] = verdict_entry(hit, key, verdict, details, tkey if reader else None)
         jsonl.write_atomic(cache_file, json.dumps(cache, indent=1, ensure_ascii=False))
         decided(kind, ident, key, verdict, details)
 

@@ -35,7 +35,8 @@ class Ran:
     def __init__(self, files: list[str], own_modules: set[str], replay=None):
         self.files, self.own, self.replay, self.phases = files, own_modules, replay, []
 
-    def __call__(self, work: Path, targets, own, namespaces, harness: Path, register=None, phase="witnesses", timeout=gate.GATE_DEADLINE):
+    def __call__(self, work: Path, targets, own, namespaces, harness: Path, register=None, phase="witnesses", timeout=gate.GATE_DEADLINE,
+                 build=None):
         self.phases.append(phase)
         imports, bodies = [], []
         for text in [(paths.LIBRARY / f).read_text() for f in self.files] + [harness.read_text()]:
@@ -618,7 +619,8 @@ class SharedDeadline(unittest.TestCase):
 
 class RealSetPhase(unittest.TestCase):
     """The run of a rule-set reader's witnesses with the run's library: after every judged check,
-    within what the witness and adequacy phases left of the deadline, and reported whatever it gives."""
+    within its own deadline (`REAL_SET_DEADLINE`) whatever the judged phases took, and reported
+    whatever it gives; a witness it did not finish is reported as not finished, never as passed."""
 
     SCEN = [["forbid", "violated", "violated", "ok"], ["permit", "compliant", "compliant", "ok"],
             ["blind", "unknown", "unknown", "ok"], ["idle", "not_applicable", "not_applicable", "ok"]]
@@ -645,28 +647,32 @@ class RealSetPhase(unittest.TestCase):
     def phase(self):
         return gate.real_set_phase(self.work, self.toolchain, self.node, self.SCEN, "library abc")
 
-    def test_the_rest_of_the_deadline_and_every_row(self):
+    def test_its_own_deadline_and_every_row(self):
         self.spent(100.0, 300.0)
         self.answer = ("", self.ROWS + "REALSET\tpermit\tcompliant\tcompliant\t\nREALSET\tidle\tnot_applicable\tnot_applicable\t\n"
                            "TIME\trealset\t12\nDONE_REALSET\n")
         found = self.phase()
-        self.assertEqual(self.asked, [{"phase": "realset", "timeout": gate.GATE_DEADLINE - 400.0}])
+        self.assertEqual(self.asked, [{"phase": "realset", "timeout": gate.REAL_SET_DEADLINE}])
         self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "set_member")])
         self.assertTrue((self.work / "gate_harness.out").read_text().endswith("DONE_REALSET\n"))
 
-    def test_a_stop_at_the_deadline_reports_the_rows_after_it_not_run(self):
+    def test_a_stop_at_its_deadline_reports_the_rows_after_it_not_finished(self):
         self.spent(100.0, 300.0)
-        self.answer = ("", "TIMEOUT: lake env lean exceeded 1400s\n" + self.ROWS)
+        self.answer = ("", "TIMEOUT: lake env lean exceeded 300s\n" + self.ROWS)
         found = self.phase()
         self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "set_member"), ("permit", "not_run"), ("idle", "not_run")])
-        self.assertEqual(found[1]["reasons"], [f"stopped at the gate's deadline, with the {gate.GATE_DEADLINE - 400.0:.0f} s the judged phases left"])
+        self.assertEqual(found[1]["reasons"], [f"stopped at the real-library check's own deadline of {gate.REAL_SET_DEADLINE:.0f} s"])
+        line = gate.real_set_notes("L_1", [found[1]])[0]
+        self.assertIn("it is not decided — real-library check not finished (stopped at the real-library check's own deadline", line)
+        self.assertEqual(gate.real_set_details(found), ["reported, not judged: 3 witness(es) not decided with the run's library as the "
+                                                        "rule-set members", "real-library check not finished: 2 witness(es)"])
 
-    def test_nothing_left_runs_nothing_and_reports_every_witness_not_run(self):
+    def test_judged_phases_that_took_the_whole_gate_deadline_leave_its_own_whole(self):
         self.spent(gate.GATE_DEADLINE - 300.0, 300.0)
+        self.answer = ("", "TIMEOUT: lake env lean exceeded 300s\n")
         found = self.phase()
-        self.assertEqual(self.asked, [])
+        self.assertEqual(self.asked, [{"phase": "realset", "timeout": gate.REAL_SET_DEADLINE}])
         self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "not_run"), ("permit", "not_run"), ("idle", "not_run")])
-        self.assertIn("none was left for the run's library", found[0]["reasons"][0])
 
     def test_a_run_that_did_not_evaluate_is_reported_never_the_verdict(self):
         self.spent(100.0, 300.0)
