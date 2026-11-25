@@ -1,7 +1,7 @@
 """Run a verifier package on every recorded case of a dataset and compare each law verdict with the
 case's label.
 
-    python3 evaluate_cases.py PACKAGE CASES [--intake PROFILE] [--case GLOB] [--law ID ...] [--rule ID ...]
+    python3 evaluate_cases.py PACKAGE CASES [--manifest M] [--intake PROFILE] [--case GLOB] [--law ID ...] [--rule ID ...]
                               [--explain none|violations|all] [--timeout S] [--jobs N] [--out FILE.jsonl]
 
 PACKAGE is a built verifier package (e.g. `demo38`, after its `./install.sh`). CASES is a directory
@@ -12,7 +12,9 @@ anything else is no label). A recording of a delivery as the data producer write
 `work/<set>/` folder) has no `label.json`: its `metadata.json` gives the law (`law_id`) and the
 label (`expected_label`), read the same way.
 
-`--intake PROFILE` takes every recording in by its parser's profile before it is verified (see the
+`--manifest M` reads every recording under one manifest, for instance one the data producer provides
+again for its source, instead of each recording's own. `--intake PROFILE` takes every recording in by
+its parser's profile, under whichever manifest it is read with, before it is verified (see the
 package's `traffic_verifier/intake.py`); without it the data is read as delivered.
 
 Every case selected gets one status, so the denominator is fixed:
@@ -76,6 +78,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Evaluate a verifier package on a directory of recorded cases.")
     ap.add_argument("package", type=Path, help="a built verifier package directory")
     ap.add_argument("cases", type=Path, help="a directory of case directories (trace.json, manifest.json, label.json)")
+    ap.add_argument("--manifest", type=Path,
+                    help="read every recording under this manifest instead of its own (e.g. one the data producer provides again)")
     ap.add_argument("--intake", help="take each recording in by this parser's profile first (e.g. carla)")
     ap.add_argument("--case", default="*", help="only case directories whose name matches this glob")
     ap.add_argument("--law", action="append", dest="law_ids", help="check only this law id (repeatable)")
@@ -87,6 +91,9 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, help="JSON lines of the full reports")
     a = ap.parse_args(argv)
 
+    if a.manifest and not a.manifest.is_file():
+        print(f"no manifest {a.manifest}", file=sys.stderr)
+        return 2
     pkg = a.package.resolve()
     sys.path.insert(0, str(pkg))
     from traffic_verifier import VerifierError, verify   # the package's own API
@@ -103,7 +110,7 @@ def main(argv=None) -> int:
     with out.open("w", encoding="utf-8") as f:
         for case in cases:
             law, expected = label_of(case)
-            manifest = case / "manifest.json"
+            manifest = a.manifest or case / "manifest.json"
             try:
                 rep = verify(case / "trace.json", manifest if manifest.exists() else None, rules=a.rules,
                              law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs, explain=explain,
@@ -124,6 +131,8 @@ def main(argv=None) -> int:
     plabelled = sum(v for k, v in partial.items() if k != "unlabelled")
     if plabelled:
         print(f"partial coverage, apart (an approved abstraction, not full statutory compliance): {partial['match']}/{plabelled}")
+    if a.manifest:
+        print(f"manifest: every recording read under {a.manifest}")
     if a.intake:
         print(f"intake: every recording taken in by profile {a.intake} (each case's report names what was converted)")
     print(f"full reports: {out}")

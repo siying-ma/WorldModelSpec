@@ -5,7 +5,8 @@
 Only the package's Python and data are read; nothing is built or monitored. A recording of a
 delivery is checked when `DELIVERY` names one whose intake output `<DELIVERY>-carla` sits beside it:
 the verifier's intake of the delivered recording must write the same trace and manifest as the
-delivery intake's output does without one.
+delivery intake's output does without one. The profile is the delivery intake's (when that is in the
+tree), less its list of admitted manifest sources: the verifier takes in any version of a manifest.
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ DATA = DELIVERED / "data"
 sys.path.insert(0, str(DELIVERED))
 from traffic_verifier import intake, normalize  # noqa: E402
 
-SOURCE = intake.CARLA_SOURCES[0]
+SOURCE = "traffic-spec-source-capabilities+c42-per-user-v1-r9"
 
 
 def manifest(**atoms) -> dict:
@@ -76,11 +77,19 @@ class Rule(unittest.TestCase):
         self.assertEqual(out["atoms"]["ru.trimobile"], "absent")
         self.assertEqual(scenes[0]["users"][0]["unobserved_classes"], ["trimobile"])
 
-    def test_a_source_the_profile_does_not_accept_is_refused(self):
-        m = manifest(ru__trimobile="absent")
-        m["source"] = "some-other-parser"
-        with self.assertRaisesRegex(intake.IntakeError, "not one this profile accepts"):
-            prepare(self.tmp, m, [{"t": 0}])
+    def test_any_version_of_the_manifest_is_taken_in_by_its_atoms_alone(self):
+        scene = {"t": 0, "users": [{"track": 1, "unobserved_classes": ["trimobile", "bus"]}]}
+        outs = []
+        for i, source in enumerate((SOURCE, "traffic-spec-source-capabilities", "a manifest provided again, v7")):
+            d = self.tmp / str(i); d.mkdir()
+            m = manifest(ru__trimobile="absent", ru__bus="exact")
+            m["source"] = source
+            scenes, out, rec = prepare(d, m, [json.loads(json.dumps(scene))])
+            self.assertEqual(rec["manifest_source"], source)
+            self.assertEqual(out["source"], source + "+" + intake.CARLA.version)
+            outs.append((scenes, out["atoms"]))
+        self.assertTrue(all(o == outs[0] for o in outs))
+        self.assertEqual(outs[0][0][0]["users"][0]["unobserved_classes"], ["bus"])
 
     def test_a_recording_already_taken_in_is_read_the_same_way(self):
         m = manifest(ru__trimobile="absent")
@@ -114,8 +123,8 @@ class SameProfile(unittest.TestCase):
         spec.loader.exec_module(mod)
         self.assertIn("PROFILES", text)
         self.assertEqual(sorted(mod.PROFILES), sorted(intake.PROFILES))
-        for name, p in mod.PROFILES.items():
-            self.assertEqual(vars(p), vars(intake.PROFILES[name]), name)
+        for name, p in mod.PROFILES.items():      # the same rule; the delivery intake also admits its sources
+            self.assertEqual({k: v for k, v in vars(p).items() if k != "sources"}, vars(intake.PROFILES[name]), name)
 
 
 class DeliveryDifferential(unittest.TestCase):

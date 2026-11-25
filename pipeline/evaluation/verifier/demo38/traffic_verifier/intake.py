@@ -8,9 +8,11 @@ produce some road-user classes, structure kinds or device kinds declares them ab
 that asks whether a road user, structure or device is of such a class or kind stays unknown. A
 profile states, once per parser, what its absent declarations mean, so that such rules can decide.
 
-A profile accepts only manifests whose `source` is one of its own (or one of them already followed by
-its version suffix: a recording already taken in, which is read the same way). Its rule reads that
-manifest alone: every atom it declares `absent` that is a membership atom of the packaged ontology
+The caller chooses the profile for data from its parser. The profile is not tied to a version of
+the parser's manifest: it reads whatever manifest it is given (the one delivered with the recording,
+or one the data producer provides again later), whatever its `source`, which the record names. Its
+rule reads that manifest alone: every atom it declares `absent` that is a membership atom of the
+packaged ontology
 (`ru.<road-user class>`, `st.<structure kind>`, `dev.<device kind>`), but an abstract structure kind,
 is declared `exact`, and the trace loses that class or kind from every road user's
 `unobserved_classes` and every structure's and device's `unobserved_kinds`, so an entity not
@@ -20,9 +22,10 @@ boolean per-entity state the profile leaves as delivered, an abstract kind, and 
 An atom the manifest does not list is not touched (normalization declares it absent). A trace that
 lists positively a class or kind its manifest declares absent contradicts its manifest and is refused.
 
-The CARLA profile implements the operator's ruling of 2026-11-24 for the CARLA training data, as the
-pipeline's own intake of deliveries does (`pipeline/evaluation/overlays/intake.py`, profile `carla`,
-version `carla-intake-v2`); the two state the same profile.
+The CARLA profile implements the operator's ruling of 2026-11-24 for the CARLA data, the same rule
+and lists as the pipeline's own intake of training deliveries (`pipeline/evaluation/overlays/intake.py`,
+profile `carla`, version `carla-intake-v2`), which in addition admits only the manifest sources of the
+deliveries it was written for.
 """
 from __future__ import annotations
 
@@ -39,20 +42,14 @@ class IntakeError(ValueError):
 @dataclass(frozen=True)
 class Profile:
     """One parser's post-processing: `name`, `version` (the suffix a taken-in manifest's `source`
-    gets), the manifest `source` strings it accepts as delivered, the attributes its rule leaves
-    `absent`, and the ruling it implements."""
+    gets), the attributes its rule leaves `absent`, and the ruling it implements."""
     name: str
     version: str
-    sources: tuple[str, ...]
     value_attributes: tuple[str, ...]
     left_as_delivered: tuple[str, ...]
     ruling: str
 
 
-#: the CARLA generator's capability manifests as the published-delivery overlay writes them (base
-#: source, then the overlay's suffix for the prior or the per-user contract)
-CARLA_SOURCES = tuple(f"{base}+{suffix}" for base in ("traffic-spec-source-capabilities", "traffic-spec-source-capabilities-v11")
-                      for suffix in ("c42-class-split-v5-r9", "c42-per-user-v1-r9"))
 #: the operator's value attributes (2026-11-24): a number, a time, a count, posture fields or a per-user reading
 VALUE_ATTRIBUTES = ("kin.gear", "kin.engine_running", "env.civil_time", "ru.occupant_count", "ru.unladen_mass",
                     "ru.rider_posture", "st.curvature", "st.grade", "st.sight_distance", "st.sight_along_way")
@@ -60,7 +57,7 @@ VALUE_ATTRIBUTES = ("kin.gear", "kin.engine_running", "env.civil_time", "ru.occu
 LEFT_AS_DELIVERED = ("sig.horn", "sig.siren", "sig.door_open", "sig.warning_lamp", "sig.compression_brake", "ru.disabled",
                      "dev.governs_sidewalk", "dev.governs_parking_space")
 CARLA = Profile(
-    name="carla", version="carla-intake-v2", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v2", value_attributes=VALUE_ATTRIBUTES,
     left_as_delivered=LEFT_AS_DELIVERED,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
@@ -98,10 +95,7 @@ class Intake:
         bad = [a for a in p.value_attributes + p.left_as_delivered if a not in atom_ids or _membership(a, kinds)]
         if bad:
             raise IntakeError(f"profile {p.name}: {bad} are not attribute atoms of the packaged ontology")
-        source = manifest.get("source")
-        if source not in set(p.sources) | {s + "+" + p.version for s in p.sources}:
-            raise IntakeError(f"intake {p.name}: the manifest's source {source!r} is not one this profile accepts "
-                              f"{list(p.sources)}")
+        source = self.source = str(manifest.get("source") or "")
         atoms = manifest.get("atoms") or {}
         converted, excepted = {}, {}
         for a in sorted(a for a, v in atoms.items() if v == "absent"):
@@ -142,5 +136,6 @@ class Intake:
 
     def record(self) -> dict:
         return {"profile": self.profile.name, "version": self.profile.version, "ruling": self.profile.ruling,
+                "manifest_source": self.source,
                 "converted": self.converted, "excepted": self.excepted, "unlisted": self.unlisted,
                 "removed": {f"{k} {LISTS[k][1]}": dict(sorted(c.items())) for k, c in self.removed.items() if c}}

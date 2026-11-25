@@ -81,10 +81,12 @@ profile takes the data in by that parser's ruling first, so those rules can deci
 
 ```python
 report = verify("trace.json", "manifest.json", intake="carla")
-report["intake"]          # what was converted, what stayed absent and why, the entries removed
+report["intake"]          # the manifest's source, what was converted, what stayed absent and why, the entries removed
 ```
 
-The profile reads the recording's own manifest. Every `absent` road-user class, structure kind or
+The profile is not tied to one version of the parser's manifest: it reads the manifest it is given
+(the recording's own, or one the data producer provides again), whatever its `source`, and decides by
+that manifest's atom statuses alone. Every `absent` road-user class, structure kind or
 device kind becomes `exact`, meaning not produced by this source and so not present. The trace
 loses those classes and kinds from its `unobserved_classes` and `unobserved_kinds` lists. Everything
 else the manifest declares absent stays absent:
@@ -94,13 +96,13 @@ else the manifest declares absent stays absent:
   brake, `ru.disabled`, `dev.governs_sidewalk`, `dev.governs_parking_space`);
 - the abstract kind `st.travel_region`.
 
-Rules reading these stay `unknown`. The profile accepts only manifests of its own parser (their
-`source`) and refuses any other. A trace that lists positively a class its manifest declares absent
-is refused. `./verify --list` names the profiles.
+Rules reading these stay `unknown`. Choosing a profile is the caller's statement that the data comes
+from its parser. A trace that lists positively a class its manifest declares absent is refused.
+`./verify --list` names the profiles.
 
 | profile | parser | ruling |
 |---|---|---|
-| `carla` | the CARLA scene-graph generator (`traffic-spec-source-capabilities[-v11]` with the overlay's class-split or per-user suffix) | operator, 2026-11-24: what CARLA does not produce is not present |
+| `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present |
 
 A verdict reached through an intake rests on the profile's ruling, not only on the trace. The
 report's `intake` block and its notes name the profile, so such a verdict can be told apart from one

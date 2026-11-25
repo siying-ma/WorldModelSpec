@@ -90,20 +90,25 @@ by the parser's profile first:
 ```bash
 ./verify TRACE.json --manifest MANIFEST.json --intake carla
 python3 evaluate_cases.py demo38 /path/to/delivery/work/demo-train --intake carla
+python3 evaluate_cases.py demo38 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
 ```
 
-The profile reads each recording's own manifest. An `absent` road-user class, structure kind or
+The profile is not tied to one version of the manifest. It reads the manifest it is given: each
+recording's own, or, with `--manifest`, one the data producer provides again, whatever its version
+or `source`. The rule depends on that manifest's atom statuses alone. An `absent` road-user class, structure kind or
 device kind becomes `exact`, meaning not produced, hence not present, and the trace drops it from
 its `unobserved_classes` and `unobserved_kinds` lists. Value attributes (curvature, grade, gear,
 civil time, ...), the boolean states the profile leaves as delivered, and the abstract
 `st.travel_region` stay absent, so rules reading them stay `unknown`.
 
-A profile accepts only its own parser's manifests (their `source`) and refuses a trace that lists
-positively a class its manifest declares absent. The report's `intake` block names what was
-converted and what stayed absent, and why. The package's README lists the profiles: `carla` is the
-operator's ruling of 2026-11-24 for the CARLA generator. It is the same profile as the pipeline's
-delivery intake (`../overlays/intake.py`); where both are in the tree, the verifier's tests check that the two agree. A
-verdict reached through an intake rests on the profile's ruling as well as on the trace.
+Choosing the profile is the caller's statement that the data comes from that parser. A trace that
+lists positively a class its manifest declares absent is refused. The report's `intake` block names
+the manifest's `source`, what was converted, and what stayed absent and why. The package's README
+lists the profiles: `carla` is the operator's ruling of 2026-11-24 for the CARLA generator. Its rule
+and lists are those of the pipeline's delivery intake (`../overlays/intake.py`), which in addition
+admits only the manifest sources of the training deliveries it was written for; where both are in
+the tree, the verifier's tests check that the rule and lists agree. A verdict reached through an
+intake rests on the profile's ruling as well as on the trace.
 
 ### 1.4 Evaluate a dataset against its labels
 
@@ -151,6 +156,7 @@ Options:
 
 | option | meaning |
 |---|---|
+| `--manifest M` | read every recording under this manifest instead of its own (e.g. one the data producer provides again) |
 | `--intake PROFILE` | take each recording in by this parser's profile first (section 1.3) |
 | `--case GLOB` | select case directories by name |
 | `--law ID`, `--rule ID` | restrict the laws or rules checked |
