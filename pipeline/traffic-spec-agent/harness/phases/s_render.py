@@ -740,7 +740,9 @@ APPROVED_TITLES_BY_ONTOLOGY = {
     "6d497be00f13395f078b0d043a0d53e99c180f1b6d922573e4bd0aee925dffae": _APPROVED_202FF016,
     "8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d": _APPROVED_SMOKE34,
     "e6fd31d684700a6cd9c54fce7d800056408e8bd0de8b00e9b0e7fcd8f4ff5bdc": _APPROVED_SMOKE34 + ("A distance read along a carrier",),
-    "aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72": _APPROVED_SMOKE34 + ("A distance read along a carrier",),
+    "aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72": _APPROVED_SMOKE34 + ("A distance read along a carrier",
+                                                                                            "Marks of a blind pedestrian",
+                                                                                            "Adjacent intersections along a way"),
 }
 
 

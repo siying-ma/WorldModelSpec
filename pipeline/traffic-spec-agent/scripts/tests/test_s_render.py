@@ -734,20 +734,53 @@ class Approved(Base):
                 self.assertIn(f"#### [{i}] {titles[i]}", r.prompt)
 
     def test_current_ontology_list(self):
-        """The tree's training ontology: the smoke34 titles and the distance read along a carrier, each heading
-        exactly one entry; the opening, concepts, dataset fields and the catalogue's opening not approved."""
+        """The tree's training ontology: the smoke34 titles, the distance read along a carrier, the marks of a blind
+        pedestrian and adjacent intersections along a way, each heading exactly one entry; the opening, concepts,
+        dataset fields and the catalogue's opening not approved."""
         f = paths.REPO / "ontology" / "ATOMS_train.md"
         onto = s_render.ontology(f)
         self.assertEqual(onto["sha256"], "aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72")
         self.assertIsNone(s_render.ontology_refusal(f))
         titles = s_render.approved_titles(onto)
         self.assertEqual(titles, s_render.APPROVED_TITLES_BY_ONTOLOGY["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"]
-                         + ("A distance read along a carrier",))
+                         + ("A distance read along a carrier", "Marks of a blind pedestrian", "Adjacent intersections along a way"))
         by_title = {t: i for _n, i, t, _x in s_render.convention_entries(onto)}
         approved = s_render.approved_entries(onto)
-        self.assertIn(by_title["A distance read along a carrier"], approved)
+        for t in ("A distance read along a carrier", "Marks of a blind pedestrian", "Adjacent intersections along a way"):
+            self.assertIn(by_title[t], approved, t)
         for t in ("opening of section 8", "Concepts", "Dataset fields", "Approved abstractions with partial coverage"):
             self.assertNotIn(by_title[t], approved, t)
+
+    def test_section9_titles_bound_to_one_ontology(self):
+        """The blind pedestrian's marks and adjacent intersections are approved for the merged training ontology's
+        digest only: smoke34's list and the earlier ontology's list keep their titles, smoke34's ontology approves
+        neither, and the same text under another digest has no list. S reads each entry's own text."""
+        two = ("Marks of a blind pedestrian", "Adjacent intersections along a way")
+        lists = s_render.APPROVED_TITLES_BY_ONTOLOGY
+        self.assertEqual([k for k, v in lists.items() if set(two) <= set(v)],
+                         ["aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72"])
+        self.assertEqual(lists["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"], s_render._APPROVED_SMOKE34)
+        self.assertEqual(lists["e6fd31d684700a6cd9c54fce7d800056408e8bd0de8b00e9b0e7fcd8f4ff5bdc"],
+                         s_render._APPROVED_SMOKE34 + ("A distance read along a carrier",))
+        s34 = self.world.onto()
+        self.assertEqual(s34["sha256"], "8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d")
+        s34_titles = {t for _n, _i, t, _x in s_render.convention_entries(s34)}
+        approved_s34 = s_render.approved_entries(s34)
+        for t in two:
+            self.assertNotIn(t, s_render.approved_titles(s34))
+            self.assertNotIn(t, s34_titles)
+        for law, r in self.renders.items():
+            self.assertEqual(r.context["approved"], approved_s34, law)
+        merged = s_render.ontology(paths.REPO / "ontology" / "ATOMS_train.md")
+        entries = {t: (n, i, x) for n, i, t, x in s_render.convention_entries(merged)}
+        approved = s_render.approved_entries(merged)
+        for t in two:
+            section, i, text = entries[t]
+            self.assertEqual(section, 9, t)
+            self.assertEqual(approved[i], text, t)
+        moved = self.world.tmp / "ontology" / "merged_other.md"
+        moved.write_text((paths.REPO / "ontology" / "ATOMS_train.md").read_text(encoding="utf-8") + "\n", encoding="utf-8")
+        self.assertIn("no approved-entry list", s_render.ontology_refusal(moved))
 
     def test_unknown_ontology_refused(self):
         onto = copy.deepcopy(self.world.onto())
