@@ -138,11 +138,16 @@ class Checks(Base):
         self.assertEqual((p, d["findings"], d["holes"], disp), ([], [], [], "s_clear"))
 
     def test_duplicate_ids(self):
+        """A condition id repeated within its obligation, or an obligation id repeated, invalidates the answer; an
+        obligation id equal to one of its condition ids does not (a condition is named by the pair)."""
         p, _d, disp = self.run_answer(answer([cond("c1"), conduct("c1")]), 1)
-        self.assertIn("repeats", p[0])
+        self.assertEqual(p, ["obligations[0].conditions[1].id 'c1' repeats obligations[0].conditions[0]"])
         self.assertEqual(disp, "s_failed")
-        p, _d, _ = self.run_answer(answer([cond("o1"), conduct()]), 1)
-        self.assertIn("'o1' repeats obligations[0]", p[0])
+        self.run_answer(answer([cond("o1"), conduct()]), 0)
+        a = answer()
+        a["obligations"].append(copy.deepcopy(a["obligations"][0]))
+        p, _d, _ = self.run_answer(a, 1)
+        self.assertEqual(p, ["obligations[1].id 'o1' repeats obligations[0]"])
 
     def test_quote_not_found_and_unknown_source(self):
         self.run_answer(answer([cond("c1", quote="A cyclist"), conduct()]), 1)
@@ -1715,17 +1720,20 @@ class ConditionalDisposition(RevisionTwo):
         self.assertIn("open reading premise and on a data condition", holes[1]["reason"])
         self.assertTrue(holes[2]["reason"].endswith("rests on a data condition"))
         self.assertIsNone(holes[2]["at"])
+        self.assertEqual([h["bound_to"] for h in holes], [{"obligation": "o1", "condition": "c1"},
+                                                          {"obligation": "o1", "condition": "c2"}, None])
 
     def test_strict_and_bounded(self):
         for s in (bd(words_premises=[OPEN]), bd(data_conditions=[DATA]), bd(words_premises=[OPEN], data_conditions=[DATA])):
             a = major(s)
             self.assertEqual(self.run2(a)[1], "s_incomplete")
             self.assertEqual(self.run2(a, policy="bounded")[1], "s_conditional")
-        unlocated = answer(extras=[extra(scenario=bd(data_conditions=[DATA]))])
-        self.assertEqual((self.run2(unlocated)[1], self.run2(unlocated, policy="bounded")[1]),
-                         ("s_incomplete", "s_conditional"))
-        hole = {"kind": "conditional_difference", "at": None, "reason": "r", "key": ""}
+        hole = {"kind": "conditional_difference", "at": None, "reason": "r", "key": "k", "bound_to": None}
         self.assertEqual(K.disposition([], {"findings": [], "holes": [hole], "assessed": 1}, "bounded"), "s_incomplete")
+        bound = dict(hole, bound_to={"obligation": "o1", "condition": None})
+        self.assertEqual(K.disposition([], {"findings": [], "holes": [bound], "assessed": 1}, "bounded"), "s_conditional")
+        self.assertEqual(K.disposition([], {"findings": [], "holes": [dict(bound, reason=" ")], "assessed": 1}, "bounded"),
+                         "s_incomplete")
 
     def test_a_finding_beside_a_conditional_row_is_a_finding(self):
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
@@ -1878,6 +1886,9 @@ class R3Declarations(unittest.TestCase):
         self.assertEqual(len(self.CASES), 4)
 
     def test_declaration_problems_go(self):
+        """All four answers are valid with the declarations shown: 587-2a p1 numbers its conditions per obligation, and
+        587-2a p2 quotes an atom contract's words with their first letter capitalised."""
+        self.assertEqual([c["other_problems"] for c in self.CASES.values()], [[]] * 4)
         for cid, case in self.CASES.items():
             raw, ctx = r3(cid, case["law"])
             a = current_form(json.loads(raw))
@@ -1891,7 +1902,7 @@ class R3Declarations(unittest.TestCase):
 
     def test_valid_answers_ground_without_a_hole(self):
         valid = {cid: c for cid, c in self.CASES.items() if not c["other_problems"]}
-        self.assertEqual(len(valid), 2)
+        self.assertEqual(len(valid), 4)
         for cid, case in valid.items():
             raw, ctx = r3(cid, case["law"])
             decls = list(R3_CASES["declarations"][case["law"]])
@@ -1903,3 +1914,176 @@ class R3Declarations(unittest.TestCase):
                 return [h for h in K.derive(got, c)["holes"] if any(i in str(h.get("reason")) for i in decls)]
             self.assertEqual(on_declarations(ctx2), [], cid)
             self.assertTrue(on_declarations(with_declarations(ctx, case["law"], "convention")), cid)
+
+
+class ConditionPairs(Base):
+    """A condition is named by (obligation id, condition id): two obligations may number their conditions alike, and
+    every reference to a condition reads the pair."""
+
+    def two(self, second_c1=None, extras=None):
+        a = answer([cond("c1"), conduct()], extras=extras)
+        ob2 = {"id": "o2", "quote": "A driver shall stop before entering the crosswalk", "quote_source": "T-1",
+               "occurrence": 2, "conditions": [second_c1 or cond("c1"), conduct()], "combination": rating(loc=L("obl"))}
+        a["obligations"].append(ob2)
+        return a
+
+    def test_same_condition_ids_in_two_obligations_are_valid(self):
+        p, d, disp = self.run_answer(self.two())
+        self.assertEqual((p, disp), ([], "s_clear"))
+
+    def test_rows_rated_as_and_clusters_read_the_pair(self):
+        dev = cond("c1", r=rating("major_deviation", loc=L("bind[0]")))
+        a = self.two(second_c1=dev, extras=[extra(rated_as={"obligation": "o2", "condition": "c1"})])
+        _p, d, _ = self.run_answer(a)
+        f = [x for x in d["findings"] if x["item"] == "condition"]
+        self.assertEqual([(x["obligation"], x["condition"]) for x in f], [("o2", "c1")])
+        added = next(x for x in d["findings"] if x["item"] == "extra")
+        self.assertEqual(added["rated_as"], {"obligation": "o2", "condition": "c1"})
+        self.assertIn(sorted([f[0]["key"], added["key"]]), [sorted(c) for c in d["clusters"]])
+        # o1's c1 is a full match: a rated_as naming it is dropped, though o2's c1 deviates
+        a = self.two(second_c1=dev, extras=[extra(rated_as={"obligation": "o1", "condition": "c1"})])
+        _p, d, _ = self.run_answer(a)
+        self.assertEqual([w["kind"] for w in d["warnings"]], ["rated_as_dropped"])
+
+    def test_occasion_and_order_rows_carry_the_pair(self):
+        a = self.two()
+        a["obligations"][1]["conditions"][1]["order_rating"] = time_rating("major_deviation")
+        _p, d, _ = self.run_answer(a)
+        self.assertEqual([(x["item"], x["obligation"], x["condition"]) for x in d["findings"]], [("order", "o2", "c2")])
+
+    def test_correspondence_partners_read_the_pair(self):
+        dev = cond("c1", r=rating("major_deviation", loc=L("bind[0]")), quote="A driver", occurrence=2)
+        old = self.two(second_c1=dev)
+        _p, d, _ = self.run_answer(old)
+        row = {"law_id": "T-1", "findings": d["findings"]}
+        self.assertEqual(K.covers(row, old, CTX).partners, {d["findings"][0]["key"]: {"of": "condition",
+                                                                                     "obligation": "o2",
+                                                                                     "condition": "c1"}})
+        self.assertEqual(K.finding_changes(row, {"findings": d["findings"]}, old, CTX).reviewed, (d["findings"][0]["key"],))
+
+    def test_candidates_read_the_pair(self):
+        dev = cond("c1", r=rating("major_deviation", loc=L("bind[0]")))
+        bad = self.two(second_c1=dev)
+        bad["obligations"][1]["conditions"].append(cond("c1"))
+        self.assertEqual(K.answer_problems(bad, CTX), ["obligations[1].conditions[2].id 'c1' repeats obligations[1].conditions[0]"])
+        self.assertEqual([(f["obligation"], f["condition"], f["candidate"]) for f in K.candidates(json.dumps(bad), CTX)],
+                         [("o2", "c1", True)])
+
+
+class FirstLetterCase(Base):
+    """A quote with no exact match matches with its first character in the other case, wherever a quote is located;
+    any other difference of case fails, and a quote that matched before keeps its occurrences."""
+
+    def test_every_located_quote(self):
+        cases = {
+            "obligation": answer(),
+            "condition": answer([cond("c1", quote="a driver", occurrence=2), conduct()]),
+            "grounding": answer([cond("c1", terms=[dict(TERM, grounding="Every person who drives")]), conduct()]),
+            "occasion and order": answer([cond("c1"), conduct(occasion={"event_quote": "Entering the crosswalk",
+                                                                        "each": "each", "quote": "Each time"},
+                                                              order={"relation": "before",
+                                                                     "anchor_quote": "Entering the crosswalk"})]),
+            "law context": answer(extras=[extra(lc={"quote": "Unless an officer directs otherwise", "quote_source": "T-1"})]),
+        }
+        cases["obligation"]["obligations"][0]["quote"] = "a driver shall stop before entering the crosswalk"
+        for name, a in cases.items():
+            self.assertEqual(K.answer_problems(a, CTX), [], name)
+        bad = {
+            "condition": answer([cond("c1", quote="A Driver", occurrence=None), conduct()]),
+            "grounding": answer([cond("c1", terms=[dict(TERM, grounding="every Person who drives")]), conduct()]),
+            "law context": answer(extras=[extra(lc={"quote": "UNLESS an officer", "quote_source": "T-1"})]),
+        }
+        for name, a in bad.items():
+            self.assertEqual(len(K.answer_problems(a, CTX)), 1, name)
+            self.assertIn("quote not found", K.answer_problems(a, CTX)[0], name)
+
+    def test_approval_and_premises(self):
+        minor = rating("minor_deviation", loc=L("bind[0]"))
+        minor["approved_abstraction"] = {"section": "abs.observable", "quote": "Read through the conduct"}
+        _p, d, _ = self.run_answer(answer([cond("c1", r=minor), conduct()]))
+        self.assertEqual(len(d["approved_minor"]), 1)
+        minor["approved_abstraction"]["quote"] = "read Through the conduct"
+        _p, d, _ = self.run_answer(answer([cond("c1", r=minor), conduct()]))
+        self.assertEqual((d["approved_minor"], [w["kind"] for w in d["warnings"]]), ([], ["approval_not_credited"]))
+        for p, where in ((dict(EXPLICIT, quote="Each time the signal is red"), "findings"),
+                         (dict(APPROVED, quote="Governs every lane it faces"), "findings"),
+                         (dict(EXPLICIT, quote="each Time the signal is red"), ("note", "premise_quote")),
+                         (dict(APPROVED, quote="governs Every lane it faces"), ("note", "premise_approval"))):
+            d = K.derive(major(bd(words_premises=[p])), CTX2)
+            got = ("note", d["notes"][0]["why"]) if d["notes"] else "findings" if d["findings"] else None
+            self.assertEqual(got, where, p)
+
+    def test_an_exact_match_keeps_its_occurrences(self):
+        text = "An officer may stop traffic. A driver yields to an officer."
+        self.assertEqual((K.count(text, "An officer"), K.count(text, "an officer"), K.count(text, "AN officer")), (1, 1, 0))
+        self.assertEqual(K.span({"sources": {"s": text}}, "s", "an officer"), ["s", 48, 58])
+        folded_only = "an officer waves. Then an officer signals."
+        self.assertEqual(K.count(folded_only, "An officer"), 2)
+        self.assertEqual(K.span({"sources": {"s": folded_only}}, "s", "An officer", 2), ["s", 23, 33])
+        self.assertEqual(K.count("ßtraße", "SStraße"), 0)
+
+    def test_r3_occurrences_unchanged(self):
+        """On every recorded answer, each quote that matched exactly keeps its count; only quotes that had no exact
+        match gain one."""
+        def exact(h, n):
+            h, n = K.norm(h), K.norm(n)
+            return len(K._find_all(h, n)) if n else 0
+        gained = []
+        for kind in ("occurrence", "declaration"):
+            for cid, case in R3_CASES[kind].items():
+                raw, ctx = r3(cid, case["law"])
+                if case["law"] in R3_CASES["declarations"]:
+                    ctx = with_declarations(ctx, case["law"])
+                a, src = json.loads(raw), ctx["sources"]
+                qs = []
+                for ob in a["obligations"]:
+                    qs.append((ob["quote_source"], ob["quote"]))
+                    for c in ob["conditions"]:
+                        qs.append((c["quote_source"], c["quote"]))
+                        qs += [(t["grounding_source"], t["grounding"]) for t in c.get("terms", []) if t["status"] == "grounded"]
+                        qs += [(c["quote_source"], q) for q in ((c.get("occasion") or {}).get("event_quote"),
+                                                                (c.get("occasion") or {}).get("quote"),
+                                                                (c.get("order") or {}).get("anchor_quote")) if q]
+                qs += [(e["law_context"]["quote_source"], e["law_context"]["quote"])
+                       for e in a["rule_extra_conditions"] if e.get("law_context")]
+                for s_, q in qs:
+                    if s_ in src:
+                        before, now = exact(src[s_], q), K.count(src[s_], q)
+                        if before:
+                            self.assertEqual(now, before, (cid, q))
+                        elif now:
+                            gained.append((cid, s_, now))
+        self.assertEqual(gained, [("S_NRS_484B_587_2a_p2", "ru.emergency_vehicle", 1)])
+
+
+class BoundedConditional(RevisionTwo):
+    """Under bounded, a conditional row is bounded only where the scope of the unfinished review is known: an
+    assessment through its obligation, an added condition through its law context's words or a kept rated_as."""
+
+    def disp(self, a):
+        return self.run2(a, policy="bounded")[1]
+
+    def test_assessment_rows_are_bound_through_their_obligation(self):
+        cnd = bd(data_conditions=[DATA])
+        for a in (major(cnd), answer([cond("c1"), conduct(order_rating=time_rating("major_deviation", scenario=cnd))]),
+                  answer(comb=rating("major_deviation", loc=L("obl"), scenario=cnd))):
+            self.assertEqual(self.disp(a), "s_conditional")
+
+    def test_an_added_condition_bound_by_rated_as_or_law_context(self):
+        cnd = bd(words_premises=[OPEN])
+        dev = rating("major_deviation", loc=L("bind[0]"), scenario=bd(data_conditions=[DATA]))
+        a = answer([cond("c1", r=dev), conduct()], extras=[extra(scenario=cnd, rated_as={"obligation": "o1",
+                                                                                         "condition": "c1"})])
+        d, disp = self.run2(a, policy="bounded")
+        self.assertEqual((disp, [h["bound_to"] for h in d["holes"]]),
+                         ("s_conditional", [{"obligation": "o1", "condition": "c1"}] * 2))
+        lc = answer(extras=[extra(scenario=cnd, lc={"quote": "unless an officer directs otherwise", "quote_source": "T-1"})])
+        self.assertEqual(self.disp(lc), "s_conditional")
+
+    def test_an_unbound_added_condition_is_incomplete(self):
+        cnd = bd(words_premises=[OPEN])
+        self.assertEqual(self.disp(answer(extras=[extra(scenario=cnd)])), "s_incomplete")
+        dropped = answer(extras=[extra(scenario=cnd, rated_as={"obligation": "o1", "condition": "c1"})])  # c1 matches
+        d, disp = self.run2(dropped, policy="bounded")
+        self.assertEqual(([w["kind"] for w in d["warnings"]], d["holes"][0]["bound_to"], disp),
+                         (["rated_as_dropped"], None, "s_incomplete"))

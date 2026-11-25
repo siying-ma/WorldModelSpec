@@ -28,9 +28,17 @@ A context without `aliases` or `params` has none. The answer given to `answer_pr
 functions read it without raising on optional fields. `candidates` takes any text and never raises.
 
 Quotes are located after normalisation (`norm`): Unicode NFC, typographic quote marks to straight
-ones, markdown bold markers and backticks removed, every run of whitespace to one space; matching is
-otherwise exact and case-sensitive. Occurrences are counted overlapping, the first being 1. Spans,
-counts, parameter values and keys are all computed with this one normalisation.
+ones, markdown bold markers and backticks removed, every run of whitespace to one space. Matching is
+then exact and case-sensitive. A quote with no exact match is matched with the first character of
+the normalised quote in the other case (a quote begun with a capital locates words written in lower
+case, and the reverse); any other difference of case fails. A quote that has an exact match is
+located at its exact matches only, so the first-character rule never adds an occurrence to a quote
+that matched before; a quote matched only by that rule counts the matches of that rule. This holds
+wherever a quote is located: an obligation's, a condition's, an occasion's and an order's, a law
+context's, a grounding, an explicit premise, an approval's and an approved premise's. Occurrences
+are counted overlapping, the first being 1. Spans, counts, parameter values and keys are all
+computed with this one normalisation (a parameter value is compared whole, without the
+first-character rule).
 
 Locations are resolved before anything reads them (`canonical_answer`): a location whose rule and
 path are an alias of `aliases` is replaced by the node's indexed location; any other location is
@@ -48,8 +56,11 @@ review is not complete, nothing of the answer is truncated or adopted, and its f
 candidates (`candidates`).
 
 `answer_problems` (an empty list means the answer is valid):
-- every obligation id and every condition id is unique in one namespace for the whole answer, so an
-  obligation and a condition never share an id;
+- every obligation id is unique among the answer's obligations, and every condition id is unique
+  among the conditions of its obligation: a condition is identified by the pair (obligation id,
+  condition id), and two obligations may number their conditions alike. Every map, reference and
+  key below that names a condition (a `rated_as`, an occasion or order row, a cluster, a partner of
+  the correspondence) names it by that pair, never by its condition id alone;
 - the context gives `kinds`, and every source an obligation, a condition or a law context is quoted
   from has a kind there;
 - every quote is found in its named source, which must be a key of `sources`: an obligation's and a
@@ -142,8 +153,11 @@ source. A declaration grounds a term only as what a source declares, never as an
 note is an assessed doubt S could not support with a behaviour difference; a hole is necessary
 evidence that is missing or cannot be assessed; a note never replaces a hole. Each conditional row
 adds one hole of kind `conditional_difference`, with the row's item, obligation, condition, law
-quote, source, location, related locations and `at`, a reason naming what the row rests on, and the
-row's own key.
+quote, source, location, related locations and `at`, a reason naming what the row rests on, the
+row's own key, and `bound_to`: for a row of an assessment (a condition, its occasion or order, a
+combination) its own obligation and condition (null for a combination); for an added condition the
+obligation and condition its kept `rated_as` names; null for an added condition with no kept
+`rated_as`, which a law context alone binds only to words (`at`).
 For a required conduct whose main rating gives a `missing_condition` finding, the occasion and order
 ratings give no finding, note or hole; they are attached to that finding as evidence (`attached`).
 Otherwise (the main rating located "missing" but only a note, a dispute or a question) they are
@@ -209,9 +223,10 @@ problems, the findings and the holes:
 - else, under `strict`, `s_incomplete`;
 - else, under `bounded`, `s_conditional` when every hole is bounded (of kind cannot_rate or
   ungrounded, located: `at` given, and explained: a non-empty reason; or of kind
-  conditional_difference, explained and keyed, its key binding its rule location) and at least one
-  assessment was rated other than cannot_rate; otherwise `s_incomplete`. A gap term is never
-  bounded: it is a vocabulary gap for the operator.
+  conditional_difference, explained and bound, so that the scope of the unfinished review is known:
+  bound to the law's words by `at`, or to an obligation by `bound_to`) and at least one assessment
+  was rated other than cannot_rate; otherwise `s_incomplete`. A gap term is never bounded: it is a
+  vocabulary gap for the operator.
 An answer that is invalid, a call that failed and an input too large to send never reach a bounded
 outcome: the first two are `s_failed`, the last is `s_incomplete` given by the stage without a call.
 `not_applicable_permission` is given by the stage to a law whose every node is a permission, never
@@ -288,16 +303,28 @@ def norm(text):
                   .replace("**", "").replace("`", "")).strip()
 
 
-def _starts(hay, needle):
-    """Start offsets of every occurrence of `needle` in `hay`, both normalised, overlapping ones included."""
-    h, n = norm(hay), norm(needle)
-    if not n:
-        return []
+def _first_folded(n):
+    """The forms of the normalised quote `n` whose first character is in either case (each form as long
+    as `n`)."""
+    return {n} | {c + n[1:] for c in (n[:1].lower(), n[:1].upper()) if len(c) == 1}
+
+
+def _find_all(h, n):
     out, i = [], h.find(n)
     while i >= 0:
         out.append(i)
         i = h.find(n, i + 1)
     return out
+
+
+def _starts(hay, needle):
+    """Start offsets, ascending, of every occurrence of `needle` in `hay`, both normalised, overlapping ones
+    included: its exact occurrences where it has any, else those of its forms whose first character is
+    in the other case."""
+    h, n = norm(hay), norm(needle)
+    if not n:
+        return []
+    return _find_all(h, n) or sorted({i for form in _first_folded(n) for i in _find_all(h, form)})
 
 
 def count(hay, needle):
@@ -449,7 +476,7 @@ def check_answer(raw, status, ctx):
 def answer_problems(answer, ctx):
     """Every problem of a schema-valid answer beyond the schema (module docstring); [] = valid."""
     answer = canonical_answer(answer, ctx)
-    out, sources, index, seen = [], ctx.get("sources", {}), _index(ctx), {}
+    out, sources, index, seen, seen_in = [], ctx.get("sources", {}), _index(ctx), {}, {}
     kinds = ctx.get("kinds")
     if not isinstance(kinds, dict):
         out.append("the context gives no source kinds")
@@ -473,7 +500,7 @@ def answer_problems(answer, ctx):
         if isinstance(a, dict) and a.get("location") != "missing" and _loc_key(a.get("location")) not in index:
             out.append(f"{where}.location {a.get('location')!r} is not a rendered location")
 
-    def uid(where, i):
+    def uid(where, i, seen):
         if i in seen:
             out.append(f"{where}.id {i!r} repeats {seen[i]}")
         else:
@@ -481,13 +508,13 @@ def answer_problems(answer, ctx):
 
     for i, ob in enumerate(answer.get("obligations", [])):
         w = f"obligations[{i}]"
-        uid(w, ob.get("id"))
+        uid(w, ob.get("id"), seen)
         quote(f"{w}.quote", ob.get("quote", ""), ob.get("quote_source"), ob.get("occurrence"), True, QUOTE_KINDS)
         loc(f"{w}.combination", ob.get("combination"))
     n = 0
     for i, ob, j, c in _conditions(answer):
         n, w = n + 1, f"obligations[{i}].conditions[{j}]"
-        uid(w, c.get("id"))
+        uid(w, c.get("id"), seen_in.setdefault(i, {}))
         src = c.get("quote_source")
         quote(f"{w}.quote", c.get("quote", ""), src, c.get("occurrence"), True, QUOTE_KINDS)
         for t, term in enumerate(c.get("terms", [])):
@@ -794,7 +821,11 @@ def empty():
 
 
 def _conditional_hole(row):
-    """The hole a conditional row adds: located and keyed as the row, its reason naming what it rests on."""
+    """The hole a conditional row adds: located and keyed as the row, its reason naming what it rests on,
+    and `bound_to` the obligation and condition it is bound to (module docstring), else None."""
+    ra = row.get("rated_as")
+    bound = ({"obligation": row["obligation"], "condition": row.get("condition")} if row.get("obligation") is not None
+             else {"obligation": ra.get("obligation"), "condition": ra.get("condition")} if isinstance(ra, dict) else None)
     on = [w for w, x in (("an open reading premise", any(p.get("basis") == "open"
                                                           for p in _premises(row["behaviour_difference"]))),
                          ("a data condition", bool(row["behaviour_difference"].get("data_conditions")))) if x]
@@ -802,7 +833,7 @@ def _conditional_hole(row):
             "condition": row.get("condition"), "law_quote": row.get("law_quote"), "quote_source": row.get("quote_source"),
             "location": row.get("location"), "related_locations": list(row.get("related_locations") or []),
             "reason": "the difference the words and the rules give rests on " + " and on ".join(on),
-            "at": row.get("at"), "key": row["key"]}
+            "at": row.get("at"), "key": row["key"], "bound_to": bound}
 
 
 def derive(answer, ctx):
@@ -877,8 +908,9 @@ def candidates(answer, ctx):
 
 def bounded_hole(h):
     """True for a hole a bounded policy may leave open: of kind cannot_rate or ungrounded, located and
-    explained; or of kind conditional_difference, explained and keyed by its row's finding identity."""
-    located = h.get("at") is not None or (h.get("kind") == CONDITIONAL_HOLE and bool(h.get("key")))
+    explained; or of kind conditional_difference, explained and bound to the law's words or to an
+    obligation."""
+    located = h.get("at") is not None or (h.get("kind") == CONDITIONAL_HOLE and bool(h.get("bound_to")))
     return h.get("kind") in BOUNDED_HOLES and located and isinstance(h.get("reason"), str) and bool(h["reason"].strip())
 
 
@@ -929,7 +961,7 @@ def _located(ctx, src, quote, at):
     """Whether the span `at` is the place of `quote` in the source `src` as shown now."""
     return (isinstance(at, list) and len(at) == 3 and at[0] == src and src in ctx.get("sources", {})
             and all(type(n) is int for n in at[1:]) and 0 <= at[1] < at[2]
-            and norm(ctx["sources"][src])[at[1]:at[2]] == norm(quote or ""))
+            and norm(ctx["sources"][src])[at[1]:at[2]] in _first_folded(norm(quote or "")))
 
 
 def _items(answer, ctx):
