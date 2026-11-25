@@ -145,11 +145,13 @@ when there is none, then `verdicts_equal`, `rule_basis_not_indexed`, `parameter_
 `open_premise_inconsistent`, `parameter_value_without_parameter`, `corpus_source_invalid`,
 `distinction_none`. A premise that fails thus invalidates only its behaviour difference, never the
 answer. A note keeps the assessment's rating, reason, location, law quote and behaviour difference;
-it neither drives repair nor changes the disposition, with one exception: a note
-`open_premise_inconsistent`, whatever its difference concerns, adds a hole of kind
-`open_premise_inconsistent` (below), since the answer contradicts itself on that row and its review
-is unfinished; the answer's other rows are judged as ever, and a finding among them still makes the
-disposition `s_finding`. An `open` premise's `entry`, when given, must name a pending entry of
+it neither drives repair nor changes the disposition, with one exception. Apart from the choice of a
+note's `why`, every behaviour difference with an open premise whose `verdict_under_alternative` is
+the difference's own `words_verdict` marks its row `open_premise_inconsistent: true` and adds a hole
+of kind `open_premise_inconsistent` (below), whatever its difference concerns and whatever other
+condition fails first: the answer contradicts itself on that row and its review is unfinished, and
+no other defect of the row hides that. The answer's other rows are judged as ever, and a finding
+among them still makes the disposition `s_finding`. An `open` premise's `entry`, when given, must name a pending entry of
 `operator_entries` (exactly or in square brackets), and is written as that entry's id in the row's
 behaviour difference; any other is dropped from it with the warning `open_entry_unknown`, and the
 premise stays open.
@@ -182,9 +184,10 @@ rules give rests on an open reading premise", the row's own key, and `bound_to`:
 assessment (a condition, its occasion or order, a combination) its own obligation and condition
 (null for a combination); for an added condition the obligation and condition its kept `rated_as`
 names; null for an added condition with no kept `rated_as`, which a law context alone binds only to
-words (`at`). Each note `open_premise_inconsistent` adds one hole of kind
-`open_premise_inconsistent`, located, keyed and bound the same way from its note, whose reason quotes
-the question of the first open premise whose verdict under its other meaning is the words' verdict.
+words (`at`). Each row marked `open_premise_inconsistent` (a note, whatever its `why`) adds one hole
+of kind `open_premise_inconsistent`, located, keyed and bound the same way from its row, whose reason
+quotes the question of the first open premise whose verdict under its other meaning is the words'
+verdict.
 For a required conduct whose main rating gives a `missing_condition` finding, the occasion and order
 ratings give no finding, note or hole; they are attached to that finding as evidence (`attached`).
 Otherwise (the main rating located "missing" but only a note, a dispute or a question) they are
@@ -228,7 +231,7 @@ or null where there is none (an added condition without law context). The quote 
 condition's own for a condition, occasion, order or term item, the obligation's for a
 combination, the law context's for an added condition. `key` is the SHA-256 of a canonical JSON
 of fields the harness bound, never of a model's ids, reasons, scenarios or array positions:
-- a finding, a conditional row or a note `open_premise_inconsistent`: the law id, its kind, its
+- a finding, a conditional row or a row marked `open_premise_inconsistent`: the law id, its kind, its
   item, the condition's kind (null for a combination or an added condition), `at`, and its resolved
   rule location (`[rule, path]` or "missing"); these rows are keyed in one sequence, in answer order,
   and the hole such a row adds carries the row's key;
@@ -733,19 +736,21 @@ def _related(x, row, ctx, d):
 
 def _place(row, bd, ctx, d):
     """Enter an unapproved difference: a finding, a conditional row, a parameter dispute or a corpus
-    question when its behaviour difference is valid, else a note; a conditional row and a note
-    `open_premise_inconsistent` are also kept to be keyed with the findings, for the hole each adds.
+    question when its behaviour difference is valid, else a note. A row whose behaviour difference has
+    an open premise contradicting it is marked `open_premise_inconsistent`, whatever the note's `why`;
+    it and a conditional row are also kept to be keyed with the findings, for the hole each adds.
     Returns the row."""
     if isinstance(bd, dict):
         bd = _open_entries_checked(bd, row, ctx, d)
     if bd is not None:
         row["behaviour_difference"] = bd
     why = scenario_problem(bd, row.get("distinction_changed"), ctx)
+    if isinstance(bd, dict) and inconsistent_premise(bd) is not None:
+        row["open_premise_inconsistent"] = True
+        d["_keyed_rows"].append(row)
     if why is not None:
         row["why"] = why
         d["notes"].append(row)
-        if why == "open_premise_inconsistent":
-            d["_keyed_rows"].append(row)
     elif bd["concerns"] == "rule":
         if any(p.get("basis") == "open" for p in _premises(bd)):
             d["reading_dependent"].append(row)
@@ -888,13 +893,13 @@ def empty():
 
 
 def _row_hole(row):
-    """The hole a conditional row or a note `open_premise_inconsistent` adds: located and keyed as the
+    """The hole a conditional row or a row marked `open_premise_inconsistent` adds: located and keyed as the
     row, its reason naming what the row rests on or quoting the inconsistent premise's question, and
     `bound_to` the obligation and condition it is bound to (module docstring), else None."""
     ra = row.get("rated_as")
     bound = ({"obligation": row["obligation"], "condition": row.get("condition")} if row.get("obligation") is not None
              else {"obligation": ra.get("obligation"), "condition": ra.get("condition")} if isinstance(ra, dict) else None)
-    if row.get("why") == "open_premise_inconsistent":
+    if row.get("open_premise_inconsistent"):
         bd = row["behaviour_difference"]
         kind = INCONSISTENT_HOLE
         reason = (f"the open premise on \u201c{inconsistent_premise(bd).get('question')}\u201d gives under its other meaning "

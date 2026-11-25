@@ -81,15 +81,16 @@ do not authorize acceptance or repair.
    words' verdict in your situation. It concerns parameter_value only when all of these hold: the
    rules compute the quantity the words' condition turns on, between the same road users, places
    and times, in the right unit; the parameter bounds that quantity on the side the words do; and
-   another value of that one parameter, the rules otherwise unchanged, would give the words'
-   verdict in your situation. Say in the reason that you checked each. The difference concerns the
+   another setting of the relevant calibration value or values, with the computation, bindings,
+   units, scope and comparison directions otherwise unchanged, would give the words' verdict in
+   your situation. Say in the reason that you checked each. The difference concerns the
    rule where the rules compute another quantity than the words name (a forecast in place of an
    effect, a distance between centres in place of a gap between bodies, one road user's motion in
    place of another's), where a bound the words state is missing or on the wrong side, where the
-   parameter is read for the wrong objects, unit or scope, or where no value of it would give the
-   words' verdict in your situation. A value that would hide such a defect in one situation does
-   not make it a parameter_value difference, and that a parameter appears in your situation, or
-   at the location you cite, decides nothing about what the difference concerns.
+   parameter is read for the wrong objects, unit or scope, or where no setting of those calibration
+   values would give the words' verdict in your situation. A value that would hide such a defect in
+   one situation does not make it a parameter_value difference, and that a parameter appears in
+   your situation, or at the location you cite, decides nothing about what the difference concerns.
    State the difference for one grounding of the rules and one conduct or event of it: give in
    conduct the road users bound, the conduct or event, and the observations it spans, with the
    earlier and later observations the rules' time operators need. Judge each side over that span
@@ -108,12 +109,13 @@ do not authorize acceptance or repair.
    mutually consistent and permitted by the shown contracts. Do not turn a declaration into
    evidence of an observed fact, invent an unobservable fact, or contradict an atom contract. If
    the proposed situation cannot meet these requirements, give no behaviour_difference.
-   A relation of the situation holds only as its shown contract defines it and only for what the
-   source records it for: never extend it to a region or road user the contract excludes or the
-   source does not record it for, however near or connected, such as from the region a device
-   governs to another region. A relation the source records false is false; one it does not
-   observe is unknown, never true. Where you take the words to need a relation no shown contract
-   gives the rules, the difference concerns the corpus, naming that atom.
+   Relations in the hypothetical trace must obey their shown contracts. Never transfer a relation
+   to another region or road user unless the shown contracts support that inference. Distinguish a
+   recorded false value from an unobserved value, and preserve unknown as the contracts require.
+   Where the words need a relation, first check whether the shown atoms and computations can
+   express it together. If they can but the rules omit or misuse it, the difference concerns the
+   rule. It concerns the corpus only where the shown vocabulary cannot express it; identify the
+   limiting shown contract.
    Never supply as a fact of the situation a perception,
    a capacity, an intention, or a judgement such as having yielded or having done all that was
    possible, unless a shown atom or declaration carries it as you describe.

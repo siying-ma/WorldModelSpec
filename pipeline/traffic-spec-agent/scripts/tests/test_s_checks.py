@@ -2303,6 +2303,56 @@ class RoutingFixtures(unittest.TestCase):
                           {"strict": "s_finding", "bounded": "s_finding"}))
         self.assertEqual((d["findings"][0]["condition"], d["notes"][0]["condition"]), ("c2", "c1"))
 
+    def mutated(self, name, change):
+        """(problems, derived, {policy: disposition}) of the fixed answer `name` after `change(answer)` in memory: a
+        synthetic combination written for the test, no recorded answer changed."""
+        raw = json.loads((ROUTING / f"synthetic_{name}.answer.json").read_text(encoding="utf-8"))
+        change(raw)
+        got, problems = K.check_answer(json.dumps(raw), "completed", self.CTX)
+        d = K.derive(got, self.CTX) if got is not None else None
+        return problems, d, {p: K.disposition(problems, d, p) for p in K.POLICIES}
+
+    #: Each other condition of a valid behaviour difference that may fail before the contradiction is tested, as a
+    #: change to the contradicted difference of c1 and the note's `why` it gives.
+    EARLIER_FAILURES = {
+        "verdicts_equal": lambda bd: bd.update(rule_verdict=bd["words_verdict"]),
+        "rule_basis_not_indexed": lambda bd: bd.update(rule_basis=[{"rule": "N1", "path": "nowhere"}]),
+        "parameter_not_shown": lambda bd: bd.update(parameters=[{"name": "no_such", "value": "1 m"}]),
+        "parameter_value_mismatch": lambda bd: bd.update(parameters=[{"name": "stop_speed", "value": "9 m/s"}]),
+        "reading_not_approved": lambda bd: bd.update(readings=["abs.unknown"]),
+        "premise_quote": lambda bd: bd["words_premises"][0].update(quote="words not in the law"),
+        "premise_approval": lambda bd: bd["words_premises"].append(
+            {"basis": "approved", "premise": "p", "entry": "abs.unknown", "quote": "q"}),
+    }
+
+    def test_open_premise_contradiction_survives_every_earlier_failure(self):
+        """The contradiction's hole is decided apart from the note's first failed condition: no other defect of the
+        row hides it, under either policy."""
+        for why, change in self.EARLIER_FAILURES.items():
+            p, d, disp = self.mutated("open_premise_inconsistent",
+                                      lambda a: change(a["obligations"][0]["conditions"][0]["behaviour_difference"]))
+            note = d["notes"][0]
+            self.assertEqual((p, self.lists(d), note["why"], note.get("open_premise_inconsistent"),
+                              [(h["kind"], h["key"]) for h in d["holes"]], disp),
+                             ([], dict(self.NONE, notes=1), why, True, [("open_premise_inconsistent", note["key"])],
+                              {"strict": "s_incomplete", "bounded": "s_incomplete"}), why)
+
+    def test_open_premise_contradiction_with_an_invalid_quote_beside_a_finding(self):
+        def change(a):
+            c1 = next(c for c in a["obligations"][0]["conditions"] if c["id"] == "c1")
+            c1["behaviour_difference"]["words_premises"][0].update(quote="words not in the law")
+        p, d, disp = self.mutated("open_premise_inconsistent_with_finding", change)
+        self.assertEqual((p, self.lists(d), [n["why"] for n in d["notes"]], [h["kind"] for h in d["holes"]], disp),
+                         ([], dict(self.NONE, findings=1, notes=1), ["premise_quote"], ["open_premise_inconsistent"],
+                          {"strict": "s_finding", "bounded": "s_finding"}))
+        self.assertEqual((d["findings"][0]["condition"], d["notes"][0]["condition"]), ("c2", "c1"))
+
+    def test_a_consistent_open_premise_with_an_invalid_quote_adds_no_hole(self):
+        p, d, disp = self.mutated("reading_dependent", lambda a: a["obligations"][0]["conditions"][0][
+            "behaviour_difference"]["words_premises"][-1].update(quote="words not in the law"))
+        self.assertEqual(([n["why"] for n in d["notes"]], d["notes"][0].get("open_premise_inconsistent"), d["holes"], disp),
+                         (["premise_quote"], None, [], {"strict": "s_clear", "bounded": "s_clear"}))
+
     def test_open_premise_quote_fails(self):
         for name in ("premise_quote_not_found", "premise_quote_recurring_without_occurrence",
                      "premise_quote_occurrence_too_large", "premise_quote_declaration_source", "premise_quote_atom_source"):
