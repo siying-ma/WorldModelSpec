@@ -4,7 +4,10 @@ Cutting rules: one paragraph per line; lead-in stems that end in ':' are prepend
 paragraphs are appended verbatim. Every paragraph keeps the punctuation it is posted with, the
 connective that ends an enumerated item ('; and', '; or', ';') included, and the label it is posted
 with ('1.' for an NRS subsection, '(a)', '(1)', '(i)' below it; '(A)', '(1)', '(a)' in the municipal
-code); a section's own text carries no label. Nothing else is changed.
+code); a section's own text carries no label. A line that joins paragraphs besides its item marks
+each part with a display mark naming the part's full citation: "[item: NRS 484B.350(1)(a)]" before
+the item with its lead-ins, "[supplementary: NRS 484B.350(4)]" before each prepended or appended
+paragraph, of this section or another. The marks are no words of the law. Nothing else is changed.
 """
 import json, re
 from pathlib import Path
@@ -112,19 +115,23 @@ def build(src, ch, sec, path, appended=(), pre=(), xapp=()):
             assert not anc['text'].strip() or anc['text'].rstrip().endswith(':'), ('an enclosing paragraph is no lead-in', src, ch, sec, path, p)
             leadins.append(clean(posted_label(src, p) + ' ' + anc['text']))
         node = get(tree, path)
-    text = ' '.join(clean(flatten(get(tree, p), src, p)) for p in pre)
-    text = (text + ' ' if text else '') + clean(' '.join(leadins + [flatten(node, src, path)]))
+    label = f"NRS {ch}.{sec}" if src == 'NRS' else f"LVMC {sec}"
+    joined = bool(pre or appended or xapp)
+    def mark(kind, citation):
+        """The display mark before a part of a line that joins several: no words of the law."""
+        return f"[{kind}: {citation}] " if joined else ''
+    text = ' '.join(mark('supplementary', label + path_label(p)) + clean(flatten(get(tree, p), src, p)) for p in pre)
+    text = (text + ' ' if text else '') + mark('item', label + path_label(path)) + clean(' '.join(leadins + [flatten(node, src, path)]))
     for ap in appended:
-        text += ' ' + clean(flatten(get(tree, ap), src, ap))
+        text += ' ' + mark('supplementary', label + path_label(ap)) + clean(flatten(get(tree, ap), src, ap))
     xlabels = []
     for (xs, xch, xsec, xpath) in xapp:
         _, xtree, xget = section(xs, xch, xsec)
         node = xget(xtree, xpath)
         lead = [xtree['text']] if (xpath and xtree['text'].rstrip().endswith(':')) else []
-        text += ' ' + clean(' '.join(lead + [flatten(node, xs, xpath)]))
         xlabels.append((f"NRS {xch}.{xsec}" if xs == 'NRS' else f"LVMC {xsec}") + path_label(xpath))
+        text += ' ' + mark('supplementary', xlabels[-1]) + clean(' '.join(lead + [flatten(node, xs, xpath)]))
     text = clean(text)
-    label = f"NRS {ch}.{sec}" if src == 'NRS' else f"LVMC {sec}"
     srcs = f"{label}{path_label(path)}"
     extra = list(pre) + list(appended)
     if extra or xlabels:
