@@ -222,6 +222,70 @@ class ReaderTimeouts(unittest.TestCase):
                 self.assertNotEqual(integrate.timeout_key(run, "node", i, reading, base), integrate.admission_key(run, "node", i, reading, base))
 
 
+class ReaderRecheckByRelevance(unittest.TestCase):
+    """A reader's judged verdict is kept under its timeout key (`judged_key`): when only the library
+    its operators range over changed, its recheck runs only what reads that library (`judged` false);
+    a change to its own files runs the whole gate."""
+
+    def keys(self, f):
+        run, _led = loaded(f)
+        sem = loop.semantic_inputs(run.opts)
+        base, reading = {"core": sem["core"], "ontology": sem["ontology"]}, Reading(run.reading_file)
+        return (integrate.admission_key(run, "node", "TST_50", reading, base), integrate.timeout_key(run, "node", "TST_50", reading, base))
+
+    def test_a_members_only_change_reruns_only_what_reads_the_library(self):
+        from scripts.tests.test_admission_evidence import recheck
+        with Fixture(library_change_world()) as f:
+            self.assertEqual(f.drive(launches=1, max_iterations=4), ["complete"])
+            # entered with its judged verdict when accepted (iteration 1), then held to each library P's and C's nodes made
+            self.assertEqual((f.w.admitted["TST_50"], f.w.library_only["TST_50"]), (3, 3))
+            key, tkey = self.keys(f)
+            e = admission()["TST_50"]
+            self.assertEqual((e["key"], e["judged_key"], e["verdict"]), (key, tkey, "OK"))
+            self.assertEqual(e["details"], ["accepted by the run's own gate in iteration 1"])      # the judged verdict's own details
+            (paths.LIBRARY / nodeid.rule_path("TST_51")).write_text("an unrelated member changed\n")
+            out = recheck(f)
+            self.assertEqual((f.w.admitted["TST_50"], f.w.library_only["TST_50"]), (4, 4))
+            key2, tkey2 = self.keys(f)
+            self.assertNotEqual(key2, key)
+            self.assertEqual(tkey2, tkey)
+            e = admission()["TST_50"]
+            self.assertEqual((e["key"], e["judged_key"], e["verdict"], e["details"]),
+                             (key2, tkey, "OK", ["accepted by the run's own gate in iteration 1"]))
+            self.assertTrue(any("`TST_50`: only the library its rule-set operators range over changed" in x for x in out["notes"]), out["notes"])
+            self.assertEqual(codes(out["run"], ["TST_50", "TST_53"]), {"TST_50": "usable", "TST_53": "usable"})
+
+    def test_a_change_of_its_own_files_runs_the_whole_gate(self):
+        from scripts.tests.test_admission_evidence import recheck
+        with Fixture(library_change_world()) as f:
+            f.drive(launches=1, max_iterations=4)
+            gated, library_only = f.w.admitted["TST_50"], f.w.library_only["TST_50"]
+            (paths.LIBRARY / nodeid.witness_path("TST_50")).write_text("its own witnesses changed\n")
+            recheck(f)
+            self.assertEqual((f.w.admitted["TST_50"] - gated, f.w.library_only["TST_50"] - library_only), (1, 0))
+            key, tkey = self.keys(f)
+            e = admission()["TST_50"]
+            self.assertEqual((e["key"], e["judged_key"], e["verdict"], e["details"]), (key, tkey, "OK", []))
+
+    def test_a_library_recheck_that_fails_fences_and_the_next_change_runs_the_whole_gate(self):
+        from scripts.tests.test_admission_evidence import recheck
+        with Fixture(library_change_world()) as f:
+            f.drive(launches=1, max_iterations=4)
+            f.w.admission["TST_50"] = "CHECK_FAIL"                    # the static check over the library now fails
+            (paths.LIBRARY / nodeid.rule_path("TST_51")).write_text("a member now reads an intention\n")
+            library_only = f.w.library_only["TST_50"]
+            out = recheck(f)
+            self.assertEqual(f.w.library_only["TST_50"] - library_only, 1)
+            self.assertEqual(out["run"].fenced["TST_50"]["reason"], "gate")
+            self.assertNotIn("judged_key", admission()["TST_50"])
+            f.w.admission["TST_50"] = "OK"
+            (paths.LIBRARY / nodeid.rule_path("TST_51")).write_text("the member changed again\n")
+            gated = f.w.admitted["TST_50"]
+            out = recheck(f)
+            self.assertEqual((f.w.admitted["TST_50"] - gated, f.w.library_only["TST_50"] - library_only), (1, 1))   # the whole gate
+            self.assertNotIn("TST_50", out["run"].fenced)
+
+
 def operator_wait_world() -> World:
     """A's node is accepted in iteration 1; B's node composes it, so it is first coded in iteration 2,
     and fails that gate."""

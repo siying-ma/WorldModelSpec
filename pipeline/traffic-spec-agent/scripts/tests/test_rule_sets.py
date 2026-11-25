@@ -408,12 +408,13 @@ end {nodeid.witness_namespace(node)}
 
 IN_JUNCTION = '.existsRegion (.lit "intersection") "j" (.atom "rel_occupies" [vV, .var "j"] [])'
 CALLER_RULE = rule_source(CALLER, IN_JUNCTION, '.or (.not halted) (.requiredBy .halt "v")')
-CALLER_WITNESS = witness_source(CALLER, '''
+CALLER_SCENARIOS = '''
   [ witness "forbid" (scene [car 110 Q.zero]) .violated
   , witness "permit" (scene [car 110 (m 5)]) .compliant
   , witness "idle" (scene [car 70 Q.zero]) .notApplicable
   , witness "blind" (scene [car 110 Q.zero]) (.unknown []) ["kin.speed"]
-  , witness "branch_1" (scene [car 110 Q.zero, walker]) .compliant ]''', "[waitForWalker]")
+  , witness "branch_1" (scene [car 110 Q.zero, walker]) .compliant ]'''
+CALLER_WITNESS = witness_source(CALLER, CALLER_SCENARIOS, "[waitForWalker]")
 CALLER_RECORD = {
     "node_id": CALLER, "law_refs": ["TEST-RULESET-9"], "subject": {"binder": "v", "class_elements": ["ru.motor_vehicle"]},
     "binders": [{"name": "v", "class_elements": ["ru.motor_vehicle"]}],
@@ -454,10 +455,10 @@ MEMBER_RECORD = {
 
 
 def run_gate(node: str, rule: str, witness: str, rec: dict, library: dict[str, str] | None = None, replay=None,
-             seen: dict | None = None) -> gate.Verdict:
+             seen: dict | None = None, judged: bool = True) -> gate.Verdict:
     """The gate on one node, its registry the node and the rules of `library` (id ↦ rule source);
     `replay` rewrites a phase's output before the gate reads it (`Ran`); `seen`, when given, receives
-    the phases run and the harness output the task directory keeps."""
+    the phases run and the harness output the task directory keeps; `judged` as the gate takes it."""
     with tempfile.TemporaryDirectory() as t:
         lib, work, dirs = _library(t)
         others = sorted(library or {})
@@ -471,7 +472,7 @@ def run_gate(node: str, rule: str, witness: str, rec: dict, library: dict[str, s
         ran = Ran(files, own, replay)
         with mock.patch.multiple(paths, **dirs), mock.patch.object(gate, "repo_digest", lambda *a, **k: {}), \
                 mock.patch.object(gate, "_toolchain", ran):
-            v = gate.run_gate(Node(copy.deepcopy(rec)), Reading(Path(t) / "reading.json"), {}, work, 0, 5, accepted_concepts={})
+            v = gate.run_gate(Node(copy.deepcopy(rec)), Reading(Path(t) / "reading.json"), {}, work, 0, 5, accepted_concepts={}, judged=judged)
         if seen is not None:
             seen.update(phases=ran.phases, out=(work / "gate_harness.out").read_text())
         return v
@@ -522,9 +523,65 @@ class Gate(unittest.TestCase):
         self.assertEqual(found["forbid"]["cause"], "no_member")
         for w in ("permit", "idle", "branch_1"):
             self.assertEqual(found[w]["cause"], "not_run", found[w])
-            self.assertRegex(found[w]["reasons"][0], r"^stopped at the gate's deadline, with the \d+ s the judged phases left$")
+            self.assertEqual(found[w]["reasons"], [f"stopped at the real-library check's own deadline of {gate.REAL_SET_DEADLINE:.0f} s"])
         self.assertIn("reported, not judged: 4 witness(es) not decided with the run's library as the rule-set members", v.details)
-        self.assertIn("not run with the run's library", gate.real_set_notes(CALLER, [found["idle"]])[0])
+        self.assertIn("real-library check not finished: 3 witness(es)", v.details)
+        self.assertIn("it is not decided — real-library check not finished", gate.real_set_notes(CALLER, [found["idle"]])[0])
+
+    def test_only_the_library_changed_runs_only_what_reads_it(self):
+        """Without `judged`: the library phase and the real-library phase run, after a build; the
+        witness and adequacy phases do not, and the verdict is the judged one, with the report."""
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, seen=seen, judged=False)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["library", "realset"]), v.details)
+        self.assertIs(v.extras.get("judged"), False)
+        self.assertIn("the witness and adequacy phases were not run again: only the run's library changed since they passed", v.details)
+        self.assertEqual(sorted((f["witness"], f["cause"]) for f in v.extras[gate.REAL_SET]), [("branch_1", "no_member"), ("forbid", "no_member")])
+        lines = seen["out"].splitlines()
+        self.assertNotIn("DONE_WITNESSES", lines)
+        self.assertLess(lines.index("DONE_LIBRARY"), lines.index("DONE_REALSET"))
+        self.assertEqual([l.split("\t")[1:] for l in lines if l.startswith("EXPECT\t")],
+                         [["forbid", "violated"], ["permit", "compliant"], ["idle", "not_applicable"], ["blind", "unknown"], ["branch_1", "compliant"]])
+        self.assertFalse([l for l in lines if l.startswith(("CHECK\t", "SETREF\t", "SCEN\t", "ADEQ"))])
+
+    def test_a_real_library_check_past_its_deadline_leaves_the_kept_verdict(self):
+        def stopped(phase: str, out: str) -> str:
+            if phase != "realset":
+                return out
+            lines = out.splitlines()
+            k = next(i for i, l in enumerate(lines) if l.startswith("REALSET\t"))
+            return "\n".join([f"TIMEOUT: lake env lean --run /w/standalone.lean exceeded {gate.REAL_SET_DEADLINE:.0f}s"] + lines[:k + 1]) + "\n"
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, replay=stopped, seen=seen, judged=False)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["library", "realset"]), v.details)
+        found = {f["witness"]: f for f in v.extras[gate.REAL_SET]}
+        self.assertEqual({w: f["cause"] for w, f in found.items()},
+                         {"forbid": "no_member", "permit": "not_run", "idle": "not_run", "branch_1": "not_run"})
+        self.assertIn("real-library check not finished: 3 witness(es)", v.details)
+        self.assertTrue(all("— real-library check not finished (stopped at the real-library check's own deadline of 300 s)" in x
+                            for x in gate.real_set_notes(CALLER, [found["permit"], found["idle"], found["branch_1"]])))
+
+    def test_the_check_that_reads_the_library_runs_again_without_the_judged_phases(self):
+        """The static check reads every registered rule for an operator read ahead of the judged
+        observation: a library rule that reads a declared intention fails it, with no witness run."""
+        ahead = rule_source(CALLER, IN_JUNCTION, '.or (.not halted) (.eventually (.requiredBy .halt "v"))')
+        intent = rule_source(MEMBER, ".tt", '.intent "int.turn_left" vV vV')
+        seen: dict = {}
+        v = run_gate(CALLER, ahead, CALLER_WITNESS, CALLER_RECORD, {MEMBER: intent}, seen=seen, judged=False)
+        self.assertEqual((v.verdict, seen["phases"]), ("CHECK_FAIL", ["library"]), v.details)
+        self.assertIn("a rule-set operator, over a library a rule of which reads a declared intention, is read ahead of the judged observation",
+                      v.details[0])
+        v = run_gate(CALLER, ahead, CALLER_WITNESS, CALLER_RECORD, {MEMBER: MEMBER_RULE}, seen=seen, judged=False)
+        self.assertEqual(v.verdict, "OK", v.details)                              # the same rule over a library reading no intention
+
+    def test_witness_members_that_compose_a_library_rule_run_the_full_gate(self):
+        composer = ('{ id := "fixture/composer", laws := [], binders := [ { name := "v", cls := .atom "ru_motor_vehicle" [vV] [] } ], '
+                    'applicability := .rule "' + MEMBER + '" [("v", "v")], obligation := .tt }')
+        witness = witness_source(CALLER, CALLER_SCENARIOS, f"[waitForWalker, {composer}]")
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, witness, CALLER_RECORD, {MEMBER: MEMBER_RULE}, seen=seen, judged=False)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["library", "witnesses", "adequacy", "realset"]), v.details)
+        self.assertNotIn("judged", v.extras)
 
     def test_a_library_deciding_otherwise_than_the_witness_is_reported_not_failed(self):
         # the run's member requires the halt without a pedestrian: `forbid` is compliant there, decided, not unknown

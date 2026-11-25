@@ -477,7 +477,12 @@ At loop start, before any session, the run:
 2. holds each inherited and accepted record to today's gates (the admission recheck). Verdicts are
    cached in `admission.json` under what each rests on: the record's context and the gate's
    implementation. A record the run's own gate accepted is entered there when it is accepted, so it
-   is gated again only when something its verdict rests on changes;
+   is gated again only when something its verdict rests on changes. A node reading a rule-set
+   operator also keeps its judged verdict under its key without the library its operators range
+   over (`judged_key`): when only that library changed, its gate builds the registry as it is and
+   runs only what reads the library (the static check whose clauses read every registered rule, then
+   the real-library report), keeping the judged verdict; where a witness's own set members compose a
+   rule outside them and the node's closure, the witnesses read the library too and the whole gate runs;
 3. checks every record whose context is new or changed against its obligations.
 
 Each admission gate registers only its subject and the records it needs, so an unrelated broken
@@ -999,7 +1004,9 @@ that passed, did not pass or never ran with their times, and for the adequacy ch
 resource failure or a panic recurred in isolation), `OK` (for a node reading a rule-set operator,
 each witness that is not decided once the operators range over the run's library instead of the
 witness's own members is reported to the operator, with Core's unknown reasons and whether they show a
-missing observation in the witness or a member's verdict; the report changes no verdict);
+missing observation in the witness or a member's verdict; the report changes no verdict, runs last within
+its own deadline of 300 s (`REAL_SET_DEADLINE`, provisional), apart from the 1800 s of the judged phases,
+and reports a witness it did not finish as `real-library check not finished`, never as passed);
 a session that spends its gate runs ends `BUDGET_EXHAUSTED`. A `GATE_TIMEOUT` judges the evaluation,
 not the mapping: it never accepts and never counts a plan, node or concept attempt. The record is held,
 and the next iteration gates its saved candidate again, without a session, at the same deadline (the
