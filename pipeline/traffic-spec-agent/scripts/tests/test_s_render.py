@@ -903,62 +903,137 @@ class Refusals(Base):
                                                "export_failed", "operator_readings_refused"})
 
 
+#: A synthetic section written as the corpus writes one: every part prefixed by the lead-ins ending in a colon above
+#: it, its appended parts after it, a part with inline parts, a part cut into deeper laws, and a neighbouring section.
+LEAD0, LEAD1, LEAD2 = "Except as provided in subsection 4:", "A driver shall:", "A rider must:"
+APPENDED = "As used in this section, “line” [DEF-X-1] means a mark."
+SYNTHETIC = [
+    ("S-1a", "NRS 100X.200(1)(a); with 100X.200(4)", f"{LEAD0} {LEAD1} Stop at the line; and {APPENDED}"),
+    ("S-1b", "NRS 100X.200(1)(b); with 100X.200(4)", f"{LEAD0} {LEAD1} Not proceed until it is clear. {APPENDED}"),
+    ("S-2a", "NRS 100X.200(2)(a)", f"{LEAD0} {LEAD2} Signal; or"),
+    ("S-2b1", "NRS 100X.200(2)(b)(1)", f"{LEAD0} {LEAD2} Before turning: Look behind."),
+    ("S-2b2", "NRS 100X.200(2)(b)(2)", f"{LEAD0} {LEAD2} Before turning: Yield to riders."),
+    ("S-3", "NRS 100X.200(3)", f"{LEAD0} A pedestrian may cross only: (a) At a crosswalk; or (b) At a signal."),
+    ("S-5", "NRS 100X.200(5); with 100X.200(6)", f"{LEAD0} Keep right. As used here, “right” means the kerb side."),
+    ("O-1", "NRS 100X.2000(1)", f"{LEAD0} Another section's words."),
+    ("O-2", "NRS 100X.300(1)", f"{LEAD0} {LEAD1} A third section's words."),
+]
+
+
+def synthetic():
+    return {i: {"id": i, "title": "t", "text": t, "source": src} for i, src, t in SYNTHETIC}
+
+
 class ParagraphContext(Base):
-    """A law cut from a part of a larger provision is shown with the other parts of that provision: the laws of
-    the run's corpus whose own citation has the law's code, section and path but its last step. Each is a
-    source of kind `law` under its own id; a law cited as a whole section, or alone in its provision, has none."""
+    """The law's place in its provision, from the citations and texts of the run's corpus: along the chain of the
+    law's ancestors, each level's lead-in once with its citation, each neighbouring part by its own words only
+    (its own parts listed by citation, never expanded), the law marked; the connectives the corpus writes kept.
+    Each part shown by its words is a source of kind `law` under its id, its text those words."""
 
     def test_citation(self):
         self.assertEqual(s_render.citation("NRS 100X.200(1)(b); with 100X.200(4)"), ("NRS", "100X.200", ("1", "b")))
         self.assertEqual(s_render.citation("LVMC 1.2.300(A)(10)"), ("LVMC", "1.2.300", ("A", "10")))
         self.assertEqual(s_render.citation("NRS 100X.200"), ("NRS", "100X.200", ()))
         self.assertIsNone(s_render.citation(""))
-        laws = s_render._laws(self.world.view)
-        self.assertEqual([s_render.citation(laws[i]["source"]) for i in (PARA_LAW, PARA_SIBLING)],
-                         [("NRS", "484B.350", ("1", "b")), ("NRS", "484B.350", ("1", "a"))])
+        self.assertEqual(s_render.cite("NRS", "100X.200", ("1", "b")), "NRS 100X.200(1)(b)")
 
-    def test_fixture_corpus(self):
-        laws = s_render._laws(self.world.view)
-        got = {i: [x["id"] for x in s_render.sibling_laws(l, laws)] for i, l in laws.items()}
-        self.assertEqual(got, {**{i: [] for i in laws}, PARA_LAW: [PARA_SIBLING], PARA_SIBLING: [PARA_LAW]})
-        self.assertEqual(s_render.sibling_laws(laws[PARA_LAW], laws, {PARA_SIBLING}), [])
-
-    def test_train_corpus(self):
-        """On the training corpus: every sibling found shares the law's code, section and parent path at the same
-        depth, the relation is symmetric, and no law cited as a whole section has any."""
-        from harness.model import corpus
-        laws = {l.id: {"id": l.id, "title": l.title, "text": l.text, "source": l.source}
-                for l in corpus.load_laws(paths.REPO / "laws" / "example" / "train" / "laws.jsonl")}
-        n = 0
-        for l in laws.values():
-            me = s_render.citation(l["source"])
-            sibs = s_render.sibling_laws(l, laws)
-            if not me[2]:
-                self.assertEqual(sibs, [], l["id"])
-            for x in sibs:
-                c = s_render.citation(x["source"])
-                self.assertEqual((c[:2], len(c[2]), c[2][:-1]), (me[:2], len(me[2]), me[2][:-1]), (l["id"], x["id"]))
-                self.assertNotEqual(c[2], me[2])
-                self.assertIn(l["id"], [y["id"] for y in s_render.sibling_laws(x, laws)])
-                n += 1
-        self.assertGreater(n, 100)
-
-    def test_rendered_as_law_sources(self):
+    def test_fixture_paragraphs_with_citations(self):
         self.world.with_paragraph()
         r = self.world.render(PARA_LAW)
         laws = s_render._laws(self.world.view)
-        block = s_render.law_block(laws[PARA_LAW], [], [laws[PARA_SIBLING]])
-        self.assertIn(block + "\n", r.prompt)
-        self.assertIn(s_render.SIBLINGS_HEAD, r.prompt)
-        self.assertIn("Shall stop in obedience to the direction or traffic-control signal of a school crossing guard.", r.prompt)
-        self.assertEqual((r.context["kinds"][PARA_SIBLING], r.context["sources"][PARA_SIBLING]), ("law", laws[PARA_SIBLING]["text"]))
+        words = "Shall stop in obedience to the direction or traffic-control signal of a school crossing guard."
+        want = ["- NRS 484B.350(1): contains the law under review; every part of it begins with \"The driver of a vehicle:\"",
+                f"  - NRS 484B.350(1)(a), source id `{PARA_SIBLING}`: \"{words}\"",
+                f"  - NRS 484B.350(1)(b): the law under review (source id `{PARA_LAW}`; its words are shown above)"]
+        self.assertEqual(s_render.provision_lines(laws[PARA_LAW], laws), (want, [(PARA_SIBLING, words)]))
+        self.assertIn(s_render.law_block(laws[PARA_LAW], [], want) + "\n", r.prompt)
+        self.assertEqual((r.context["kinds"][PARA_SIBLING], r.context["sources"][PARA_SIBLING]), ("law", words))
         self.assertEqual([i for i, k in r.context["kinds"].items() if k == "law"], [PARA_LAW, PARA_SIBLING])
+        self.assertEqual(r.prompt.count("As used in this section, “school crossing guard” means"), 1)
 
-    def test_no_siblings_no_block(self):
+    def test_two_level_chain(self):
+        laws = synthetic()
+        lines, parts = s_render.provision_lines(laws["S-1b"], laws)
+        self.assertEqual(lines, [
+            f"- NRS 100X.200: contains the law under review; every part of it begins with \"{LEAD0}\"",
+            f"  - NRS 100X.200(1): contains the law under review; every part of it begins with \"{LEAD1}\"",
+            "    - NRS 100X.200(1)(a), source id `S-1a`: \"Stop at the line; and\"",
+            "    - NRS 100X.200(1)(b): the law under review (source id `S-1b`; its words are shown above)",
+            f"  - NRS 100X.200(2): every part of it begins with \"{LEAD2}\"; its parts NRS 100X.200(2)(a), NRS 100X.200(2)(b) "
+            "are not shown",
+            "  - NRS 100X.200(3), source id `S-3`: \"A pedestrian may cross only:\"; its parts NRS 100X.200(3)(a), "
+            "NRS 100X.200(3)(b) are not shown",
+            "  - NRS 100X.200(5), source id `S-5`: \"Keep right. As used here, “right” means the kerb side.\" (its text as the "
+            "corpus holds it, with the parts appended to it, with 100X.200(6), which the corpus does not mark apart)"])
+        self.assertEqual(parts, [("S-1a", "Stop at the line; and"), ("S-3", "A pedestrian may cross only:"),
+                                 ("S-5", "Keep right. As used here, “right” means the kerb side.")])
+        text = "\n".join(lines)
+        self.assertEqual(text.count(LEAD0) + text.count(LEAD1), 2)
+        self.assertNotIn("O-", text)
+        self.assertNotIn(APPENDED, text)
+
+    def test_three_levels_and_later_siblings_after_the_law(self):
+        laws = synthetic()
+        lines, _parts = s_render.provision_lines(laws["S-2b1"], laws)
+        self.assertEqual(lines[:5], [
+            f"- NRS 100X.200: contains the law under review; every part of it begins with \"{LEAD0}\"",
+            "  - NRS 100X.200(1): every part of it begins with \"A driver shall:\"; its parts NRS 100X.200(1)(a), NRS 100X.200(1)(b) "
+            "are not shown",
+            f"  - NRS 100X.200(2): contains the law under review; every part of it begins with \"{LEAD2}\"",
+            "    - NRS 100X.200(2)(a), source id `S-2a`: \"Signal; or\"",
+            "    - NRS 100X.200(2)(b): contains the law under review; every part of it begins with \"Before turning:\""])
+        self.assertEqual(lines[5:7], ["      - NRS 100X.200(2)(b)(1): the law under review (source id `S-2b1`; its words are shown above)",
+                                      "      - NRS 100X.200(2)(b)(2), source id `S-2b2`: \"Yield to riders.\""])
+        self.assertEqual([l.split(",")[0].split(":")[0].strip() for l in lines[7:]], ["- NRS 100X.200(3)", "- NRS 100X.200(5)"])
+
+    def test_parts_of_a_neighbour_are_never_expanded(self):
+        laws = synthetic()
+        text = "\n".join(s_render.provision_lines(laws["S-1a"], laws)[0])
+        for words in ("Look behind", "Yield to riders", "Signal; or", "At a crosswalk", "At a signal"):
+            self.assertNotIn(words, text)
+        self.assertNotIn("(2)(b)(1)", text)
+        self.assertIn("its parts NRS 100X.200(2)(a), NRS 100X.200(2)(b) are not shown", text)
+
+    def test_connectives_kept(self):
+        laws = synthetic()
+        self.assertIn("\"Stop at the line; and\"", "\n".join(s_render.provision_lines(laws["S-1b"], laws)[0]))
+        self.assertIn("\"Signal; or\"", "\n".join(s_render.provision_lines(laws["S-2b2"], laws)[0]))
+
+    def test_none_for_a_whole_section_or_a_lone_part(self):
+        laws = synthetic()
+        laws["W"] = {"id": "W", "title": "t", "text": "Whole.", "source": "NRS 100X.400"}
+        self.assertEqual(s_render.provision_lines(laws["W"], laws), ([], []))
+        self.assertEqual(s_render.provision_lines(laws["O-2"], laws), ([], []))
         for law, r in self.renders.items():
-            self.assertNotIn(s_render.SIBLINGS_HEAD, r.prompt, law)
-        laws = s_render._laws(self.world.view)
-        self.assertEqual(s_render.law_block(laws["LAW-20-1"], [], []), s_render.law_block(laws["LAW-20-1"]))
+            self.assertNotIn(s_render.PROVISION_HEAD, r.prompt, law)
+
+    def test_a_served_neighbour_is_named_not_repeated(self):
+        laws = synthetic()
+        lines, parts = s_render.provision_lines(laws["S-1b"], laws, {"S-1a"})
+        self.assertIn("    - NRS 100X.200(1)(a): source id `S-1a`, shown in full above", lines)
+        self.assertNotIn("S-1a", [i for i, _w in parts])
+
+    def test_training_corpus(self):
+        """On the training corpus: each part shown by its words is a piece of its law's text, each part listed by
+        citation is one level below the branch it is listed under, and the block's size per law."""
+        from harness.model import corpus
+        laws = {l.id: {"id": l.id, "title": l.title, "text": l.text, "source": l.source}
+                for l in corpus.load_laws(paths.REPO / "laws" / "example" / "train" / "laws.jsonl")}
+        grow = []
+        for l in laws.values():
+            lines, parts = s_render.provision_lines(l, laws)
+            for i, w in parts:
+                self.assertIn(w, laws[i]["text"], (l["id"], i))
+            for line in lines:
+                m = re.match(r"\s*- (\S+ \S+?)((?:\([^()\s]+\))+)\S*.* its parts (.*) are not shown$", line)
+                if m:
+                    for c in m.group(3).split(", "):
+                        self.assertTrue(c.startswith(m.group(1) + m.group(2) + "("), (l["id"], line))
+                        self.assertEqual(c.count("("), m.group(2).count("(") + 1, (l["id"], line))
+            grow.append(len(s_render.law_block(l, [], lines).encode()) - len(s_render.law_block(l).encode()))
+        self.assertGreater(sum(1 for g in grow if g), 150)
+        self.assertLess(max(grow), 5000)
+        self.assertLess(sum(grow) / len(grow), 2000)
 
 
 class Declarations(Base):
