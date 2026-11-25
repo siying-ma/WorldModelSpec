@@ -10,23 +10,35 @@ parameters and approved readings that are valid against what S was shown; they d
 situation can occur, that S listed every necessary condition, or that S placed the cause correctly.
 
 The context `ctx` is the `s_context` of the rendering of the call: `sources` ({source id: text},
-every source a `quote_source`, a `grounding_source` or a `corpus_source` may name: the law, each
-definition, each atom contract, each entry of the ontology's reading sections and each catalogue
-row), `kinds` ({source id: "law" | "definition" | "atom" | "convention"}, the kind of each source),
+every source a `quote_source`, a `grounding_source` or a `corpus_source` may name: the law and every
+other law text the rendering shows, each definition, each atom contract, each entry of the ontology's
+reading sections and each catalogue row, and each displayed declaration with its shown meaning as
+text), `kinds` ({source id: "law" | "definition" | "atom" | "convention" | "declaration"}, the kind of
+each source),
 `index` (every rendered location, `{"rule": node id, "path": path}`), `aliases` (a list of `{"rule",
 "alias", "path"}`: another name S may use for a rendered quantifier or time-wrapper node, mapped to
 that node's location in `index`), `params` (a list of `{"name", "shown"}`, one per parameter line the
 rendering shows, `shown` the value and unit as that line displays them), `approved` ({entry id:
-text}, the approved abstractions and scope readings that may permit a difference), `law_id`,
+text}, the approved abstractions and scope readings that may permit a difference), `operator_entries`
+({entry id: {"status": "approved" | "pending", "text", "law", "quote"}}, the operator's rulings and open
+readings shown for the law; a context without it has none), `law_id`,
 `version` and `closure` (the nodes rendered for the law; recorded with the review, not read here).
 A context without `aliases` or `params` has none. The answer given to `answer_problems`, `derive` and
 `covers` is assumed to validate against the output schema (`check_answer` checks that first); these
 functions read it without raising on optional fields. `candidates` takes any text and never raises.
 
 Quotes are located after normalisation (`norm`): Unicode NFC, typographic quote marks to straight
-ones, markdown bold markers and backticks removed, every run of whitespace to one space; matching is
-otherwise exact and case-sensitive. Occurrences are counted overlapping, the first being 1. Spans,
-counts, parameter values and keys are all computed with this one normalisation.
+ones, markdown bold markers and backticks removed, every run of whitespace to one space. Matching is
+then exact and case-sensitive. A quote with no exact match is matched with the first character of
+the normalised quote in the other case (a quote begun with a capital locates words written in lower
+case, and the reverse); any other difference of case fails. A quote that has an exact match is
+located at its exact matches only, so the first-character rule never adds an occurrence to a quote
+that matched before; a quote matched only by that rule counts the matches of that rule. This holds
+wherever a quote is located: an obligation's, a condition's, an occasion's and an order's, a law
+context's, a grounding, an explicit premise, an approval's and an approved premise's. Occurrences
+are counted overlapping, the first being 1. Spans, counts, parameter values and keys are all
+computed with this one normalisation (a parameter value is compared whole, without the
+first-character rule).
 
 Locations are resolved before anything reads them (`canonical_answer`): a location whose rule and
 path are an alias of `aliases` is replaced by the node's indexed location; any other location is
@@ -44,8 +56,11 @@ review is not complete, nothing of the answer is truncated or adopted, and its f
 candidates (`candidates`).
 
 `answer_problems` (an empty list means the answer is valid):
-- every obligation id and every condition id is unique in one namespace for the whole answer, so an
-  obligation and a condition never share an id;
+- every obligation id is unique among the answer's obligations, and every condition id is unique
+  among the conditions of its obligation: a condition is identified by the pair (obligation id,
+  condition id), and two obligations may number their conditions alike. Every map, reference and
+  key below that names a condition (a `rated_as`, an occasion or order row, a cluster, a partner of
+  the correspondence) names it by that pair, never by its condition id alone;
 - the context gives `kinds`, and every source an obligation, a condition or a law context is quoted
   from has a kind there;
 - every quote is found in its named source, which must be a key of `sources`: an obligation's and a
@@ -53,21 +68,24 @@ candidates (`candidates`).
   `quote_source`. Each of these sources is of kind law or definition: S decomposes the law from its
   words, and a condition is quoted from the law or a shown definition. These quotes locate what they
   quote: one that occurs more than once in its source must give its `occurrence`, and a given
-  `occurrence` must not exceed the number of matches. The non-empty `event_quote` and `quote` of an
+  `occurrence` must not exceed the number of matches. No occurrence is ever assumed for them: a
+  missing one invalidates the whole answer. The non-empty `event_quote` and `quote` of an
   occasion and `anchor_quote` of an order are evidence, not identity, and have no occurrence: they
   are looked up in their condition's `quote_source`, so they come from the source of the conduct's
   own quote;
 - every grounded term's `grounding` is found in its `grounding_source`, which must be a key of
-  `sources`: a claimed source or quote that does not exist invalidates the answer. The kind of that
-  source is not checked here: a grounding in a source that is not of kind definition or atom is a
-  hole (`derive`), never a problem. A grounding is evidence and carries no occurrence, so a repeated
+  `sources`: a claimed source or quote that does not exist invalidates the answer; a declaration's
+  grounding is thus found in its shown meaning. The kind of that source is not checked here: a
+  grounding in a source that is not of kind definition, atom or declaration is a hole (`derive`),
+  never a problem. A grounding is evidence and carries no occurrence, so a repeated
   one is no problem; an ungrounded or gap term's grounding is not checked;
 - every main location other than "missing" (of a condition, its occasion and order ratings, a
   combination and an extra condition), once resolved, is an entry of `index`;
 - the answer has at most `MAX_CONDITIONS` conditions in all.
 Everything else is handled where it occurs, in `derive`, and leaves the answer valid: a related
 location that is not indexed, an approval that is not credited, a behaviour difference that fails
-its checks and a `rated_as` that names no deviating condition.
+its checks (a premise's quote, occurrence or approval among them), an open premise that names an
+unknown entry and a `rated_as` that names no deviating condition.
 
 `derive` turns ratings into findings, approved minors, notes, parameter disputes, corpus questions,
 holes and warnings. Each assessment (a condition's main rating, the occasion and order ratings of a
@@ -94,30 +112,52 @@ the answer gives one and:
 3. every parameter it names is a name of `params` and its `value`, normalised, equals the `shown`
    text of an entry of that name, normalised;
 4. every entry of its `readings` is the id of an entry of `approved` (exactly or in square brackets);
-5. a difference that `concerns` parameter_value names at least one parameter, and one that concerns
+5. every `explicit` premise of its `words_premises` quotes a source of `sources` of kind law or
+   definition (never a declaration) in which its quote is found, giving its `occurrence` where the
+   quote occurs more than once there, and no occurrence beyond the number of matches;
+6. every `approved` premise names, exactly or in square brackets, an entry of `approved` or an
+   approved entry of `operator_entries`, and its quote is found in that entry's text;
+7. a difference that `concerns` parameter_value names at least one parameter, and one that concerns
    corpus names as `corpus_source` a source of `sources` whose kind is definition or atom;
-6. the distinction the assessment says changed is not none (an occasion or order rating changes the
+8. the distinction the assessment says changed is not none (an occasion or order rating changes the
    time or order; a minor that names no distinction changes none).
 The first condition that fails, in this order, is the `why` of a note: `no_behaviour_difference`
 when there is none, then `verdicts_equal`, `rule_basis_not_indexed`, `parameter_not_shown`,
-`parameter_value_mismatch`, `reading_not_approved`, `parameter_value_without_parameter`,
-`corpus_source_invalid`, `distinction_none`. A note keeps the assessment's rating, reason, location,
-law quote and behaviour difference; it neither drives repair nor changes the disposition. A valid
-behaviour difference that concerns rule is a finding; one that concerns parameter_value is a
-parameter dispute, for the operator's review of parameter values (`parameter_disputes`); one that
-concerns corpus is a corpus question about a posted definition or the atom table
-(`corpus_questions`, carrying `corpus_source`). Neither drives repair or changes the disposition.
+`parameter_value_mismatch`, `reading_not_approved`, `premise_quote`, `premise_approval`,
+`parameter_value_without_parameter`, `corpus_source_invalid`, `distinction_none`. A premise that
+fails thus invalidates only its behaviour difference, never the answer. A note keeps the
+assessment's rating, reason, location, law quote and behaviour difference; it neither drives repair
+nor changes the disposition. An `open` premise needs no support: its `entry`, when given, must name a
+pending entry of `operator_entries` (exactly or in square brackets); any other is dropped from the
+row's behaviour difference with the warning `open_entry_unknown`, and the premise stays open.
+A valid behaviour difference that concerns rule is a finding when it has no open premise and no
+data condition. With an open premise its row is listed in `reading_dependent`; with a non-empty
+`data_conditions` in `data_conditional`; with both, the one row is listed in both, and every such
+conditional row carries `both`. A conditional row is never a finding, never drives repair and never
+becomes clear: it adds a hole of kind `conditional_difference` (below). A valid behaviour difference
+that concerns parameter_value is a parameter dispute, for the operator's review of parameter values
+(`parameter_disputes`), and one that concerns corpus is a corpus question about a posted definition
+or the atom table (`corpus_questions`, carrying `corpus_source`), whatever their premises and data
+conditions. Neither drives repair or changes the disposition.
 A finding's kind is `missing_condition` for a condition's main rating located "missing", else
 `deviation`; `combination`, `occasion` or `order` for those ratings; `added_condition` for an extra
-condition. Notes, parameter disputes and corpus questions carry the kind the finding would have had.
+condition. Conditional rows, notes, parameter disputes and corpus questions carry the kind the
+finding would have had.
 
 Every term of a condition that is ungrounded or a gap is a hole of its own, whatever the rating: a
 full or credited minor match over such a term is never clear, and a finding or note on the same
 condition is kept beside the hole. A term marked grounded whose `grounding_source` is not of kind
-definition or atom (the law's own words, a convention, or a source without a kind) is treated as
-ungrounded: a hole of kind `ungrounded` located at its condition, whose reason names that source. A
+definition, atom or declaration (the law's own words, a convention, or a source without a kind) is
+treated as ungrounded: a hole of kind `ungrounded` located at its condition, whose reason names that
+source. A declaration grounds a term only as what a source declares, never as an approved reading. A
 note is an assessed doubt S could not support with a behaviour difference; a hole is necessary
-evidence that is missing or cannot be assessed; a note never replaces a hole.
+evidence that is missing or cannot be assessed; a note never replaces a hole. Each conditional row
+adds one hole of kind `conditional_difference`, with the row's item, obligation, condition, law
+quote, source, location, related locations and `at`, a reason naming what the row rests on, the
+row's own key, and `bound_to`: for a row of an assessment (a condition, its occasion or order, a
+combination) its own obligation and condition (null for a combination); for an added condition the
+obligation and condition its kept `rated_as` names; null for an added condition with no kept
+`rated_as`, which a law context alone binds only to words (`at`).
 For a required conduct whose main rating gives a `missing_condition` finding, the occasion and order
 ratings give no finding, note or hole; they are attached to that finding as evidence (`attached`).
 Otherwise (the main rating located "missing" but only a note, a dispute or a question) they are
@@ -150,9 +190,9 @@ condition's quote), of an added condition the law context's quote (null without 
 the condition's, the obligation's or the law context's. `target` is what the finding stands on in
 the law's decomposition: `{"of": "condition" | "obligation", "kind": the condition's kind or null,
 "quote", "quote_source"}` with the condition's or obligation's own quote, null for an added
-condition. Every hole carries `kind` (cannot_rate, ungrounded or gap), `item` (condition, occasion,
-order, combination or term), `obligation`, `condition`, `law_quote`, `quote_source`, `location`,
-`related_locations`, `reason`, `term` for a term hole, `at` and `key`.
+condition. Every hole carries `kind` (cannot_rate, ungrounded, gap or conditional_difference),
+`item` (condition, occasion, order, combination, extra or term), `obligation`, `condition`,
+`law_quote`, `quote_source`, `location`, `related_locations`, `reason`, `term` for a term hole, `at` and `key`.
 
 Identity. `at` is where the harness located the quote a finding or hole stands on: `[source id,
 start, end]`, the character span of the quote's chosen occurrence in the normalised source text,
@@ -160,8 +200,9 @@ or null where there is none (an added condition without law context). The quote 
 condition's own for a condition, occasion, order or term item, the obligation's for a
 combination, the law context's for an added condition. `key` is the SHA-256 of a canonical JSON
 of fields the harness bound, never of a model's ids, reasons, scenarios or array positions:
-- a finding: the law id, its kind, its item, the condition's kind (null for a combination or an
-  added condition), `at`, and its resolved rule location (`[rule, path]` or "missing");
+- a finding or a conditional row: the law id, its kind, its item, the condition's kind (null for a
+  combination or an added condition), `at`, and its resolved rule location (`[rule, path]` or
+  "missing"); findings and conditional rows are keyed in one sequence, in answer order;
 - a hole: the law id, its kind, its item, the condition's kind, `at`, and for a term hole the
   term's words, normalised and case-folded. A hole's key names no rule location: a hole is a part
   of the law's words left unassessed, and keeps its identity when the rules that express it change.
@@ -181,7 +222,9 @@ problems, the findings and the holes:
 - else `s_clear` when there is no hole;
 - else, under `strict`, `s_incomplete`;
 - else, under `bounded`, `s_conditional` when every hole is bounded (of kind cannot_rate or
-  ungrounded, located: `at` given, and explained: a non-empty reason) and at least one assessment
+  ungrounded, located: `at` given, and explained: a non-empty reason; or of kind
+  conditional_difference, explained and bound, so that the scope of the unfinished review is known:
+  bound to the law's words by `at`, or to an obligation by `bound_to`) and at least one assessment
   was rated other than cannot_rate; otherwise `s_incomplete`. A gap term is never bounded: it is a
   vocabulary gap for the operator.
 An answer that is invalid, a call that failed and an input too large to send never reach a bounded
@@ -222,22 +265,26 @@ MAX_CONDITIONS = 400
 COMPLETED = "completed"
 #: The kinds of source an obligation, a condition or a law context may be quoted from.
 QUOTE_KINDS = ("law", "definition")
-#: The kinds of source a grounded term may be grounded in, and a corpus question may name.
-GROUNDING_KINDS = ("definition", "atom")
+#: The kinds of source a grounded term may be grounded in.
+GROUNDING_KINDS = ("definition", "atom", "declaration")
+#: The kinds of source a corpus question may name.
+CORPUS_KINDS = ("definition", "atom")
 QUOTE_MARKS = str.maketrans({"“": '"', "”": '"', "„": '"', "‟": '"', "″": '"',
                              "‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'"})
 POLICIES = ("strict", "bounded")
 #: The hole kinds a bounded policy may leave open.
-BOUNDED_HOLES = ("cannot_rate", "ungrounded")
+BOUNDED_HOLES = ("cannot_rate", "ungrounded", "conditional_difference")
+#: The hole every conditional row adds, keyed by that row's finding identity.
+CONDITIONAL_HOLE = "conditional_difference"
 #: The finding kinds. `unsupported_minor` is no longer derived; it names the findings of earlier rows.
 FINDING_KINDS = ("deviation", "missing_condition", "unsupported_minor", "combination", "added_condition",
                  "occasion", "order")
 #: Why an unapproved difference is a note, in the order its conditions are checked.
 NOTE_WHY = ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed", "parameter_not_shown",
-            "parameter_value_mismatch", "reading_not_approved", "parameter_value_without_parameter",
-            "corpus_source_invalid", "distinction_none")
+            "parameter_value_mismatch", "reading_not_approved", "premise_quote", "premise_approval",
+            "parameter_value_without_parameter", "corpus_source_invalid", "distinction_none")
 #: The warnings of what `derive` handles where it occurs.
-WARNINGS = ("related_location_dropped", "approval_not_credited", "rated_as_dropped")
+WARNINGS = ("related_location_dropped", "approval_not_credited", "rated_as_dropped", "open_entry_unknown")
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
 #: The dispositions that are a review credential.
 CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
@@ -256,16 +303,28 @@ def norm(text):
                   .replace("**", "").replace("`", "")).strip()
 
 
-def _starts(hay, needle):
-    """Start offsets of every occurrence of `needle` in `hay`, both normalised, overlapping ones included."""
-    h, n = norm(hay), norm(needle)
-    if not n:
-        return []
+def _first_folded(n):
+    """The forms of the normalised quote `n` whose first character is in either case (each form as long
+    as `n`)."""
+    return {n} | {c + n[1:] for c in (n[:1].lower(), n[:1].upper()) if len(c) == 1}
+
+
+def _find_all(h, n):
     out, i = [], h.find(n)
     while i >= 0:
         out.append(i)
         i = h.find(n, i + 1)
     return out
+
+
+def _starts(hay, needle):
+    """Start offsets, ascending, of every occurrence of `needle` in `hay`, both normalised, overlapping ones
+    included: its exact occurrences where it has any, else those of its forms whose first character is
+    in the other case."""
+    h, n = norm(hay), norm(needle)
+    if not n:
+        return []
+    return _find_all(h, n) or sorted({i for form in _first_folded(n) for i in _find_all(h, form)})
 
 
 def count(hay, needle):
@@ -417,7 +476,7 @@ def check_answer(raw, status, ctx):
 def answer_problems(answer, ctx):
     """Every problem of a schema-valid answer beyond the schema (module docstring); [] = valid."""
     answer = canonical_answer(answer, ctx)
-    out, sources, index, seen = [], ctx.get("sources", {}), _index(ctx), {}
+    out, sources, index, seen, seen_in = [], ctx.get("sources", {}), _index(ctx), {}, {}
     kinds = ctx.get("kinds")
     if not isinstance(kinds, dict):
         out.append("the context gives no source kinds")
@@ -441,7 +500,7 @@ def answer_problems(answer, ctx):
         if isinstance(a, dict) and a.get("location") != "missing" and _loc_key(a.get("location")) not in index:
             out.append(f"{where}.location {a.get('location')!r} is not a rendered location")
 
-    def uid(where, i):
+    def uid(where, i, seen):
         if i in seen:
             out.append(f"{where}.id {i!r} repeats {seen[i]}")
         else:
@@ -449,13 +508,13 @@ def answer_problems(answer, ctx):
 
     for i, ob in enumerate(answer.get("obligations", [])):
         w = f"obligations[{i}]"
-        uid(w, ob.get("id"))
+        uid(w, ob.get("id"), seen)
         quote(f"{w}.quote", ob.get("quote", ""), ob.get("quote_source"), ob.get("occurrence"), True, QUOTE_KINDS)
         loc(f"{w}.combination", ob.get("combination"))
     n = 0
     for i, ob, j, c in _conditions(answer):
         n, w = n + 1, f"obligations[{i}].conditions[{j}]"
-        uid(w, c.get("id"))
+        uid(w, c.get("id"), seen_in.setdefault(i, {}))
         src = c.get("quote_source")
         quote(f"{w}.quote", c.get("quote", ""), src, c.get("occurrence"), True, QUOTE_KINDS)
         for t, term in enumerate(c.get("terms", [])):
@@ -502,6 +561,48 @@ def approved_entry(aa, ctx):
     return sec if sec is not None and count(approved[sec], aa.get("quote", "")) else None
 
 
+def _premises(bd):
+    return [p for p in bd.get("words_premises") or [] if isinstance(p, dict)]
+
+
+def _operator_ids(ctx, status):
+    """The ids of the shown operator entries of `status` (approved or pending)."""
+    return {i for i, e in (ctx.get("operator_entries") or {}).items() if isinstance(e, dict) and e.get("status") == status}
+
+
+def _premise_invalid(p, ctx):
+    """True when an explicit or approved premise is not supported by what S was shown (module docstring)."""
+    sources, kinds = ctx.get("sources") or {}, ctx.get("kinds") or {}
+    quote = p.get("quote", "")
+    if p.get("basis") == "explicit":
+        src, occ = p.get("quote_source"), p.get("occurrence")
+        if src not in sources or kinds.get(src) not in QUOTE_KINDS:
+            return True
+        k = count(sources[src], quote)
+        return k == 0 or (occ is None and k > 1) or (occ is not None and occ > k)
+    if p.get("basis") == "approved":
+        conventions = ctx.get("approved") or {}
+        entry = _entry(p.get("entry"), conventions)
+        if entry is not None and count(conventions[entry], quote):
+            return False
+        operator = ctx.get("operator_entries") or {}
+        entry = _entry(p.get("entry"), _operator_ids(ctx, "approved"))
+        return entry is None or not count(operator[entry].get("text", ""), quote)
+    return False
+
+
+def _open_entries_checked(bd, row, ctx, d):
+    """`bd` with the `entry` of every open premise that names no shown pending operator entry dropped, each
+    drop warned as `open_entry_unknown`; the premise stays open. `bd` itself is not changed."""
+    pending, out = _operator_ids(ctx, "pending"), None
+    for n, p in enumerate(bd.get("words_premises") or []):
+        if isinstance(p, dict) and p.get("basis") == "open" and "entry" in p and _entry(p["entry"], pending) is None:
+            out = out or copy.deepcopy(bd)
+            out["words_premises"][n].pop("entry")
+            _warn(d, "open_entry_unknown", row, f"the open premise names {p['entry']!r}, no shown pending operator entry")
+    return out or bd
+
+
 def scenario_problem(bd, distinction, ctx):
     """Why an unapproved difference with behaviour difference `bd` (resolved) and the assessment's
     `distinction` is no formal finding, by the first failed condition (module docstring), or None."""
@@ -525,12 +626,15 @@ def scenario_problem(bd, distinction, ctx):
     approved = ctx.get("approved") or {}
     if any(_entry(r, approved) is None for r in bd.get("readings") or []):
         return "reading_not_approved"
+    for basis, why in (("explicit", "premise_quote"), ("approved", "premise_approval")):
+        if any(_premise_invalid(p, ctx) for p in _premises(bd) if p.get("basis") == basis):
+            return why
     concerns = bd.get("concerns")
     if concerns == "parameter_value" and not params:
         return "parameter_value_without_parameter"
     if concerns == "corpus":
         src, kinds = bd.get("corpus_source"), ctx.get("kinds") or {}
-        if src not in (ctx.get("sources") or {}) or kinds.get(src) not in GROUNDING_KINDS:
+        if src not in (ctx.get("sources") or {}) or kinds.get(src) not in CORPUS_KINDS:
             return "corpus_source_invalid"
     if distinction == "none":
         return "distinction_none"
@@ -559,8 +663,10 @@ def _related(x, row, ctx, d):
 
 
 def _place(row, bd, ctx, d):
-    """Enter an unapproved difference: a finding, a parameter dispute or a corpus question when its
-    behaviour difference is valid, else a note. Returns the row."""
+    """Enter an unapproved difference: a finding, a conditional row, a parameter dispute or a corpus
+    question when its behaviour difference is valid, else a note. Returns the row."""
+    if isinstance(bd, dict):
+        bd = _open_entries_checked(bd, row, ctx, d)
     if bd is not None:
         row["behaviour_difference"] = bd
     why = scenario_problem(bd, row.get("distinction_changed"), ctx)
@@ -568,7 +674,17 @@ def _place(row, bd, ctx, d):
         row["why"] = why
         d["notes"].append(row)
     elif bd["concerns"] == "rule":
-        d["findings"].append(row)
+        reading = any(p.get("basis") == "open" for p in _premises(bd))
+        data = bool(bd.get("data_conditions"))
+        if reading or data:
+            row["both"] = reading and data
+            if reading:
+                d["reading_dependent"].append(row)
+            if data:
+                d["data_conditional"].append(row)
+        else:
+            d["findings"].append(row)
+        d["_rule_rows"].append(row)
     elif bd["concerns"] == "parameter_value":
         d["parameter_disputes"].append(row)
     else:
@@ -700,15 +816,31 @@ def clusters(findings):
 
 def empty():
     """What `derive` gives when nothing is derived: every list empty, nothing assessed."""
-    return {"findings": [], "approved_minor": [], "notes": [], "parameter_disputes": [], "corpus_questions": [],
-            "holes": [], "warnings": [], "clusters": [], "assessed": 0}
+    return {"findings": [], "reading_dependent": [], "data_conditional": [], "approved_minor": [], "notes": [],
+            "parameter_disputes": [], "corpus_questions": [], "holes": [], "warnings": [], "clusters": [], "assessed": 0}
+
+
+def _conditional_hole(row):
+    """The hole a conditional row adds: located and keyed as the row, its reason naming what it rests on,
+    and `bound_to` the obligation and condition it is bound to (module docstring), else None."""
+    ra = row.get("rated_as")
+    bound = ({"obligation": row["obligation"], "condition": row.get("condition")} if row.get("obligation") is not None
+             else {"obligation": ra.get("obligation"), "condition": ra.get("condition")} if isinstance(ra, dict) else None)
+    on = [w for w, x in (("an open reading premise", any(p.get("basis") == "open"
+                                                          for p in _premises(row["behaviour_difference"]))),
+                         ("a data condition", bool(row["behaviour_difference"].get("data_conditions")))) if x]
+    return {"kind": CONDITIONAL_HOLE, "item": row.get("item"), "obligation": row.get("obligation"),
+            "condition": row.get("condition"), "law_quote": row.get("law_quote"), "quote_source": row.get("quote_source"),
+            "location": row.get("location"), "related_locations": list(row.get("related_locations") or []),
+            "reason": "the difference the words and the rules give rests on " + " and on ".join(on),
+            "at": row.get("at"), "key": row["key"], "bound_to": bound}
 
 
 def derive(answer, ctx):
-    """{"findings", "approved_minor", "notes", "parameter_disputes", "corpus_questions", "holes",
-    "warnings", "clusters", "assessed"} of a valid answer (module docstring)."""
+    """{"findings", "reading_dependent", "data_conditional", "approved_minor", "notes", "parameter_disputes",
+    "corpus_questions", "holes", "warnings", "clusters", "assessed"} of a valid answer (module docstring)."""
     answer = canonical_answer(answer, ctx)
-    d = empty()
+    d = dict(empty(), _rule_rows=[])
     kinds = ctx.get("kinds") if isinstance(ctx.get("kinds"), dict) else {}
     law = ctx.get("law_id")
     hole_kind, main_ratings = {}, {}
@@ -754,8 +886,10 @@ def derive(answer, ctx):
                     "quote_source": ob.get("quote_source"), "target": ob_target, "at": ob_at}, ctx, d)
     for e in answer.get("rule_extra_conditions", []):
         _extra(e, main_ratings, ctx, d)
-    _keyed(d["findings"], lambda f: _finding_identity(f, law))
+    rule_rows = d.pop("_rule_rows")
+    _keyed(rule_rows, lambda f: _finding_identity(f, law))
     _keyed(d["holes"], lambda h: _hole_identity(h, law, hole_kind.get(id(h))))
+    d["holes"] += [_conditional_hole(r) for r in rule_rows if not any(r is f for f in d["findings"])]
     d["clusters"] = clusters(d["findings"])
     return d
 
@@ -774,9 +908,10 @@ def candidates(answer, ctx):
 
 def bounded_hole(h):
     """True for a hole a bounded policy may leave open: of kind cannot_rate or ungrounded, located and
-    explained."""
-    return h.get("kind") in BOUNDED_HOLES and h.get("at") is not None and isinstance(h.get("reason"), str) \
-        and bool(h["reason"].strip())
+    explained; or of kind conditional_difference, explained and bound to the law's words or to an
+    obligation."""
+    located = h.get("at") is not None or (h.get("kind") == CONDITIONAL_HOLE and bool(h.get("bound_to")))
+    return h.get("kind") in BOUNDED_HOLES and located and isinstance(h.get("reason"), str) and bool(h["reason"].strip())
 
 
 def disposition(problems, derived, policy="strict"):
@@ -826,7 +961,7 @@ def _located(ctx, src, quote, at):
     """Whether the span `at` is the place of `quote` in the source `src` as shown now."""
     return (isinstance(at, list) and len(at) == 3 and at[0] == src and src in ctx.get("sources", {})
             and all(type(n) is int for n in at[1:]) and 0 <= at[1] < at[2]
-            and norm(ctx["sources"][src])[at[1]:at[2]] == norm(quote or ""))
+            and norm(ctx["sources"][src])[at[1]:at[2]] in _first_folded(norm(quote or "")))
 
 
 def _items(answer, ctx):
