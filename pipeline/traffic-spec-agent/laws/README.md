@@ -247,9 +247,14 @@ they name; no corpus line's citation of one code resolves to a line of the other
 its own:
 
 1. **Lead-ins are prepended.** Where a subsection is a list under a stem that ends in a colon,
-   every item is its own line and the stem is repeated in front of it. The list conjunction that
-   belonged to the enumeration ("; and", "; or", a trailing ";" or ":") is replaced by a full
-   stop; no other word is changed.
+   every item is its own line and the stem is repeated in front of it. Every paragraph keeps the
+   punctuation it is posted with, the connective that ends an item included ("; and", "; or",
+   ";"), so a reader sees whether the items hold together or as alternatives, and the label it
+   is posted with ("1." for an NRS subsection, "(a)", "(1)", "(i)" below it; "(A)", "(1)", "(a)"
+   in the municipal code; a section's own text has none), in a line and in a definition alike:
+   "1. The driver of a vehicle: (a) Shall stop …; and". No other word is changed. Until
+   2026-11-25 the generator replaced the connective by a full stop and dropped the labels of
+   lead-ins, items and joined paragraphs.
 2. **Qualifying paragraphs are appended (or, for context that precedes, prepended).** Where the
    law puts an exception or a definition the obligation depends on into a *separate* subsection
    — or into another section, as with the list of vehicles in NRS 484B.210(4) that three other

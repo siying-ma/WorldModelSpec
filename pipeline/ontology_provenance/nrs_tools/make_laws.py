@@ -1,8 +1,10 @@
 """Generate laws.jsonl (verbatim statutory obligations) from parsed NRS and LVMC section trees.
 
-Cutting rules (see traffic-spec-agent/laws/README.md): one paragraph per line; lead-in
-stems that end in ':' are prepended; qualifying paragraphs are appended verbatim; enumeration
-conjunctions ('; and', '; or', trailing ';') become full stops; nothing else is changed.
+Cutting rules: one paragraph per line; lead-in stems that end in ':' are prepended; qualifying
+paragraphs are appended verbatim. Every paragraph keeps the punctuation it is posted with, the
+connective that ends an enumerated item ('; and', '; or', ';') included, and the label it is posted
+with ('1.' for an NRS subsection, '(a)', '(1)', '(i)' below it; '(A)', '(1)', '(a)' in the municipal
+code); a section's own text carries no label. Nothing else is changed.
 """
 import json, re
 from pathlib import Path
@@ -73,11 +75,20 @@ def section(src, ch, sec):
     tree = lvmc_tree.parse(e['text'])
     return e['title'], tree, lvmc_tree.get
 
-def flatten(node):
-    parts = [node['text']]
+def posted_label(src, path):
+    """The label the paragraph at `path` is posted with: '1.' for an NRS subsection, '(a)', '(1)',
+    '(i)' below it; '(A)', '(1)', '(a)' at every level of the municipal code; none for the section."""
+    if not path:
+        return ''
+    parts = path.split('.')
+    return f"{parts[-1]}." if src == 'NRS' and len(parts) == 1 else f"({parts[-1]})"
+
+def flatten(node, src, path=''):
+    """The paragraph at `path` with everything under it, each part with its posted label."""
+    parts = [posted_label(src, path), node['text']]
     if node.get('tail'): parts.append(node['tail'].strip())
     for s in node['subs']:
-        parts.append(f"({s['label']}) " + flatten(s))
+        parts.append(flatten(s, src, f"{path}.{s['label']}" if path else s['label']))
     return ' '.join(p for p in parts if p)
 
 def clean(t):
@@ -85,38 +96,32 @@ def clean(t):
     t = re.sub(r'\s+', ' ', t).strip()
     return t.replace('Ê', '').strip()
 
-def trim(t):
-    t = clean(t)
-    t = re.sub(r';\s*(?:and|or)$', '.', t)
-    t = re.sub(r'[;:]$', '.', t)
-    return t
-
 def path_label(path):
     return ''.join(f'({p})' for p in path.split('.')) if path else ''
 
 def build(src, ch, sec, path, appended=(), pre=(), xapp=()):
     title, tree, get = section(src, ch, sec)
-    leadins = []
+    leadins = []                       # each enclosing paragraph with its posted label, outermost first
     node = tree
     if path:
-        if tree['text'].rstrip().endswith(':'):
-            leadins.append(tree['text'])
+        leadins += [clean(tree['text'])] if tree['text'].rstrip().endswith(':') else []
         parts = path.split('.')
         for k in range(1, len(parts)):
-            anc = get(tree, '.'.join(parts[:k]))
-            if anc['text'].rstrip().endswith(':'):
-                leadins.append(anc['text'])
+            p = '.'.join(parts[:k]); anc = get(tree, p)
+            # an enclosing paragraph is a lead-in, or a bare label whose text is all in its items
+            assert not anc['text'].strip() or anc['text'].rstrip().endswith(':'), ('an enclosing paragraph is no lead-in', src, ch, sec, path, p)
+            leadins.append(clean(posted_label(src, p) + ' ' + anc['text']))
         node = get(tree, path)
-    text = ' '.join(trim(flatten(get(tree, p))) for p in pre)
-    text = (text + ' ' if text else '') + trim(' '.join(leadins + [flatten(node)]))
+    text = ' '.join(clean(flatten(get(tree, p), src, p)) for p in pre)
+    text = (text + ' ' if text else '') + clean(' '.join(leadins + [flatten(node, src, path)]))
     for ap in appended:
-        text += ' ' + trim(flatten(get(tree, ap)))
+        text += ' ' + clean(flatten(get(tree, ap), src, ap))
     xlabels = []
     for (xs, xch, xsec, xpath) in xapp:
         _, xtree, xget = section(xs, xch, xsec)
         node = xget(xtree, xpath)
         lead = [xtree['text']] if (xpath and xtree['text'].rstrip().endswith(':')) else []
-        text += ' ' + trim(' '.join(lead + [flatten(node)]))
+        text += ' ' + clean(' '.join(lead + [flatten(node, xs, xpath)]))
         xlabels.append((f"NRS {xch}.{xsec}" if xs == 'NRS' else f"LVMC {xsec}") + path_label(xpath))
     text = clean(text)
     label = f"NRS {ch}.{sec}" if src == 'NRS' else f"LVMC {sec}"
@@ -470,21 +475,21 @@ if __name__ == '__main__':
                 if not (lo <= n <= hi and m): continue
                 terms = [t.strip() for t in m.groups() if t]
                 title, tree, get = section('NRS', ch, sec)
-                recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', terms, f"NRS {ch}.{sec}", clean(flatten(tree))))
+                recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', terms, f"NRS {ch}.{sec}", clean(flatten(tree, 'NRS'))))
         # the term definitions of other chapters a corpus text incorporates by citation
         for ch, sec in INCORPORATED:
             e = NRS[ch][sec]
             m = re.match(r'^\s*[\u201c"]([^\u201d"]+)[\u201d"]\s+(?:and\s+[\u201c"]([^\u201d"]+)[\u201d"]\s+)?defined', e['title'])
             assert m, ('an incorporated section is no term definition', ch, sec, e['title'])
             title, tree, get = section('NRS', ch, sec)
-            recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', [t.strip() for t in m.groups() if t], f"NRS {ch}.{sec}", clean(flatten(tree))))
+            recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', [t.strip() for t in m.groups() if t], f"NRS {ch}.{sec}", clean(flatten(tree, 'NRS'))))
         title, tree, get = section('NRS', '484B', '637')
         recs.append(("DEF-NRS-484B-637-1", 'NRS', ['Low-speed vehicle', 'Neighborhood occupantless vehicle'], "NRS 484B.637(1), (4)",
-                     clean(flatten(get(tree, '1')) + ' ' + flatten(get(tree, '4')))))
+                     clean(flatten(get(tree, '1'), 'NRS', '1') + ' ' + flatten(get(tree, '4'), 'NRS', '4'))))
         for sec, e in sorted(LVMC.items()):
             if sec.startswith('11.02.') and sec not in ('11.02.010', '11.02.020'):
                 title, tree, get = section('LVMC', None, sec)
-                recs.append((f"DEF-LVMC-{sec.replace('.', '-')}", 'LVMC', [title.split('\u2014')[0].strip()], f"LVMC {sec}", clean(flatten(tree))))
+                recs.append((f"DEF-LVMC-{sec.replace('.', '-')}", 'LVMC', [title.split('\u2014')[0].strip()], f"LVMC {sec}", clean(flatten(tree, 'LVMC'))))
         return recs
     term_recs = term_definitions()
     definition_ids = {r[0] for r in term_recs} | {d[0] for d in DEFS}
@@ -553,7 +558,7 @@ if __name__ == '__main__':
             for p in dpaths:
                 node = get(tree, p)
                 lead = [tree['text']] if (p and tree['text'].rstrip().endswith(':')) else []
-                parts.append(trim(' '.join(lead + [flatten(node)])))
+                parts.append(clean(' '.join(lead + [flatten(node, dsrc, p)])))
             label = f"NRS {dch}.{dsec}" if dsrc == 'NRS' else f"LVMC {dsec}"
             used = sorted(o['id'] for o in out if did in o.get('refs', []))
             f.write(json.dumps({'id': did, 'kind': 'provision', 'applies_to': dsrc, 'title': title, 'text': clean(' '.join(parts)),
