@@ -882,7 +882,11 @@ first launch (`results/<run>/handoff/imported.json` records that, locally).
    it, directly or through others; one nothing uses
    waits, returned, until a plan claims it again. A withdrawn or split concept returns every law
    whose held nodes claim it now to the planner (a withdrawal files a gap for the operator to see,
-   which blocks nothing); a node repair's withdrawn span files a gap, once the withdrawal's reasons
+   which blocks nothing); a concept repair that keeps a defect or withdraws keeps the reasons that
+   sent the concept to repair ahead of its own, for the next repair and plan. A concept the gate or
+   the commit finds alpha-equivalent to an accepted one (`DUPLICATE_CONCEPT`) is closed with no
+   repair session and no gap, and every law reaching it goes back to the planner, no attempt and no
+   dependency return counted, told to call the accepted concept instead. A node repair's withdrawn span files a gap, once the withdrawal's reasons
    pass the gap's own check (asked once more with the defects; one that keeps a defect returns the
    law; a label repair's withdrawal is held to the same check). Laws whose
    nodes wait on a repair stay `planned` on hold, uncharged. A repair that keeps a defect returns the
