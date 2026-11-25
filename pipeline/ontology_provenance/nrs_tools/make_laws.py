@@ -71,12 +71,33 @@ def section(src, ch, sec):
     if src == 'NRS':
         e = NRS[ch][sec]
         tree = nrs_tree.parse(e['text'])
+        close_flush_left(tree)
         title, root = split_title(e['title'], tree['text'])
         tree['text'] = root
         return title, tree, nrs_tree.get
     e = LVMC[sec]
     tree = lvmc_tree.parse(e['text'])
     return e['title'], tree, lvmc_tree.get
+
+def close_flush_left(tree):
+    """Hang each flush-left continuation ("Ê …"), which the NRS parser hangs on the paragraph it
+    follows, on the enclosing paragraph it closes: that paragraph's parent, when the paragraph is
+    its parent's last part and the parent is not itself the last part of its own enclosing
+    paragraph (or is the section). Where the text may close more than one level, it stays where
+    the parser hung it."""
+    moves = []
+    def walk(node, chain):
+        for c in node['subs']:
+            walk(c, chain + [node])
+        if node.get('tail') and chain:
+            parent = chain[-1]
+            last = parent['subs'][-1] is node
+            only = len(chain) == 1 or chain[-2]['subs'][-1] is not parent
+            if last and only:
+                moves.append((node, parent))
+    walk(tree, [])
+    for node, parent in moves:
+        parent['tail'] = ((parent.get('tail') or '') + ' ' + node.pop('tail')).strip()
 
 def posted_label(src, path):
     """The label the paragraph at `path` is posted with: '1.' for an NRS subsection, '(a)', '(1)',
@@ -89,9 +110,9 @@ def posted_label(src, path):
 def flatten(node, src, path=''):
     """The paragraph at `path` with everything under it, each part with its posted label."""
     parts = [posted_label(src, path), node['text']]
-    if node.get('tail'): parts.append(node['tail'].strip())
     for s in node['subs']:
         parts.append(flatten(s, src, f"{path}.{s['label']}" if path else s['label']))
+    if node.get('tail'): parts.append(node['tail'].strip())     # flush-left text closes the list
     return ' '.join(p for p in parts if p)
 
 def clean(t):
@@ -105,8 +126,11 @@ def path_label(path):
 def build(src, ch, sec, path, appended=(), pre=(), xapp=()):
     title, tree, get = section(src, ch, sec)
     leadins = []                       # each enclosing paragraph with its posted label, outermost first
+    closing = []                       # (path, text) of the flush-left text closing an enclosing list, innermost first
     node = tree
     if path:
+        closing = [(p, a['tail']) for p, a in reversed([('', tree)] + [('.'.join(path.split('.')[:k]), get(tree, '.'.join(path.split('.')[:k])))
+                                                                       for k in range(1, len(path.split('.')))]) if a.get('tail')]
         leadins += [clean(tree['text'])] if tree['text'].rstrip().endswith(':') else []
         parts = path.split('.')
         for k in range(1, len(parts)):
@@ -116,12 +140,14 @@ def build(src, ch, sec, path, appended=(), pre=(), xapp=()):
             leadins.append(clean(posted_label(src, p) + ' ' + anc['text']))
         node = get(tree, path)
     label = f"NRS {ch}.{sec}" if src == 'NRS' else f"LVMC {sec}"
-    joined = bool(pre or appended or xapp)
+    joined = bool(pre or appended or xapp or closing)
     def mark(kind, citation):
         """The display mark before a part of a line that joins several: no words of the law."""
         return f"[{kind}: {citation}] " if joined else ''
     text = ' '.join(mark('supplementary', label + path_label(p)) + clean(flatten(get(tree, p), src, p)) for p in pre)
     text = (text + ' ' if text else '') + mark('item', label + path_label(path)) + clean(' '.join(leadins + [flatten(node, src, path)]))
+    for p, words in closing:
+        text += ' ' + mark('supplementary', label + path_label(p)) + clean(words)
     for ap in appended:
         text += ' ' + mark('supplementary', label + path_label(ap)) + clean(flatten(get(tree, ap), src, ap))
     xlabels = []

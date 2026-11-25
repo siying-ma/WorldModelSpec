@@ -275,7 +275,11 @@ its own:
    484B.350(1)(a)] 1. The driver of a vehicle: (a) Shall stop …; and [supplementary: NRS
    484B.350(4)] 4. As used in this section, …". The mark names the part's full citation, for a
    paragraph of another section too ("[supplementary: NRS 484B.210(4)] 4. The provisions of …"),
-   and the posted label follows it. A line of one part carries no mark.
+   and the posted label follows it. A line of one part carries no mark. A flush-left sentence
+   that closes a list (marked "Ê" on the posted page) belongs to the enclosing paragraph, not to
+   the last item: a line of one of its items shows it after the item as a supplementary part
+   citing that paragraph ("[supplementary: NRS 484B.653(1)] A violation of paragraph (a), …").
+   Where such a sentence may close more than one level, it stays after the paragraph it follows.
 3. **Nested lists stay inside the line** where the items are alternative *conditions* of one
    obligation rather than separate obligations (the exceptions to driving on the right half; the
    triggers of the railroad stop; the vehicles allowed in a commercial loading zone).
