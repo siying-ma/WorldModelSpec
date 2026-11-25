@@ -583,6 +583,15 @@ word, and it relaxes no check of which place governs, the act, or the road users
 
 **A distance read along a carrier** — where a rule reads a distance along the way (`prim.region_offset_along`, `prim.region_gap_along`), or reads which side of a place the road user is on (`prim.region_offset_along`), the axis is the designated direction of a carrier (`st.lane_direction`), never the road user's heading or velocity. `prim.region_gap_along` uses heading only to place the body outline; `prim.region_offset_along` uses the reference point. A carrier has one direction, and a bend is written as carriers that are segments, each with its own direction, so on a bend the measure is taken along the direction of the segment the rule reads, not along the arc. The rule's reading states how it chooses that carrier from the place it judges and, where the road user occupies several such carriers, how its duty is decided across them. Where no such carrier has a direction, the measure is unknown, never read along the heading instead. A bound across the direction, such as how far to the side the place may lie, is the rule's own, written with its own atoms; where the rule cannot determine it, the duty is unknown.
 
+**Adjacent intersections along a way** — where words place a road user between two adjacent
+intersections, a rule reads adjacency through existing atoms: the road user occupies a directed
+carrier and no intersection (`rel.occupies`); two intersections lie on that carrier's way
+(`st.on_way`), one ahead of the road user and one behind it along the carrier
+(`prim.region_offset_along`, compared with zero), and no intersection of that way has an offset
+between theirs. The offsets order intersections on the carrier's straight axis, not along the path
+of a curved way. A rule uses this reading where that axis preserves the intersections' order along
+the way, and discloses this assumption in its reading.
+
 **Concepts** (`drv`) — manoeuvres, states of motion, road configurations and relations between
 road users over time (a stop, a turn, a pass, a following gap, a laned roadway) are not atoms.
 They are concept nodes the pipeline defines over atoms, primitives and other concepts, each with a
