@@ -3,10 +3,11 @@
     PKG=<built package copy> CASES=<recorded cases dir> python3 -m unittest -v tests/test_explain.py
 
 `run_tests.sh` builds a copy of the delivered package and passes it as PKG; the delivered package
-(`DELIVERED`, default ../../verifier/smoke25) is only read.
+(`DELIVERED`, default ../../verifier/demo38) is only read.
 
-Each test names the behaviour it checks. A case directory holds `trace.json`, `manifest.json` and
-`label.json`; a test whose case is missing is skipped, never passed. The package's own `monitor`
+Each test names the behaviour it checks. A case directory holds `trace.json` and `manifest.json`;
+CASES is a directory of them, by case name or, as in a delivery's `work/<set>/` folder, as
+`<case>--<hash>`. A test whose case is missing is skipped, never passed. The package's own `monitor`
 is the reference for verdicts and groundings, so every check compares the explainer with the
 program whose verdict it explains.
 """
@@ -14,7 +15,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,19 +24,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
-DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "smoke25")).resolve()
+DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo38")).resolve()
 PKG = Path(os.environ.get("PKG", DELIVERED)).resolve()
 BIN = PKG / "lean" / ".lake" / "build" / "bin"
 EXPLAIN, MONITOR = BIN / "explain", BIN / "monitor"
 READING = PKG / "data" / "reading.json"
-CASES = Path(os.environ.get("CASES", "/local-scratch2/sma407/scratch_recorded/data"))
+CASES = Path(os.environ.get("CASES", "/local-scratch2/sma407/deliveries/published39-r9-m2-carla/work/demo-train"))
 RULE = "NRS_484B_600_1e"
 ABOVE, BELOW = "C230222-focused-600-1e-80-above", "C230222-focused-600-1e-80-below"
-ALL_ABSENT = "C329610-600-1e-80-above"          # its manifest declares every atom absent
 
 
 def case(name: str) -> Path:
-    d = CASES / name
+    d = next(CASES.glob(name + "--*"), CASES / name)
     if not (d / "trace.json").exists():
         raise unittest.SkipTest(f"recorded case {name} is not under {CASES}")
     return d
@@ -82,7 +81,7 @@ class SingleSource(unittest.TestCase):
     def test_the_template_matches_the_delivered_package(self):
         template = TOOLS.parent / "verifier" / "template"
         for f in ("README.md", "install.sh", "verify", "traffic_verifier/core.py", "traffic_verifier/cli.py",
-                  "traffic_verifier/normalize.py", "traffic_verifier/__init__.py", "traffic_verifier/__main__.py"):
+                  "traffic_verifier/normalize.py", "traffic_verifier/intake.py", "traffic_verifier/__init__.py", "traffic_verifier/__main__.py"):
             self.assertEqual((template / f).read_bytes(), (DELIVERED / f).read_bytes(), f)
 
 
@@ -179,13 +178,15 @@ class ExplainProgram(unittest.TestCase):
         self.assertEqual(Fraction(lhs["num"], lhs["den"]), Fraction(speed))      # exact, not rounded
 
     def test_an_unsupported_rule_is_reported_and_not_explained(self):
-        c = case(ALL_ABSENT)
-        with tempfile.TemporaryDirectory() as t:                 # a short cut of the recording
+        c = case(ABOVE)
+        with tempfile.TemporaryDirectory() as t:                 # a short cut of the recording, every atom absent
             d = Path(t)
             trace = json.loads((c / "trace.json").read_text())
             trace["scenes"] = trace["scenes"][:40]
             (d / "trace.json").write_text(json.dumps(trace))
-            shutil.copy(c / "manifest.json", d / "manifest.json")
+            ids = json.loads((PKG / "data" / "atom_ids.json").read_text())
+            (d / "manifest.json").write_text(json.dumps({"source": "every atom absent", "reid_gap": 0,
+                                                         "atoms": {i: "absent" for i in ids}}))
             self.assertEqual(monitor_groundings(d), [])          # the monitor evaluates no grounding
             p = explain(d, "--scan", "--json")
             self.assertEqual(p.returncode, 0, p.stderr)

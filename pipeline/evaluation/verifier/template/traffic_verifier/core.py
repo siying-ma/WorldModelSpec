@@ -7,6 +7,10 @@ joins its groundings' episode verdicts; a law's verdict joins its rules' verdict
 order is: violated, undecided (the deadline passed or the monitor failed), unknown, compliant,
 not applicable — the first present wins. A rule the manifest leaves unsupported is unknown.
 
+An intake (`intake.py`, off by default) takes the data in by its parser's profile first: the
+classes and kinds the source declares it cannot produce are read as not present, so the rules that
+ask about them can decide; the report's `intake` names what was converted.
+
 A rule whose verdicts rest on an approved abstraction (the monitor names it on the rule's line) is
 partial coverage: its verdict checks the conduct the rule states, not full compliance with the law.
 Each rule and each law carries `abstractions` and `partial_coverage`; a law is partial coverage when
@@ -133,7 +137,7 @@ def _scan(rep: dict, trace: Path, manifest: Path, timeout: float) -> None:
 
 
 def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 600, jobs: int = 2,
-           normalize_input: bool = True, explain=True, workdir=None) -> dict:
+           normalize_input: bool = True, explain=True, intake: str | None = None, workdir=None) -> dict:
     """Verify one trace. Returns {"violated_laws": [...], "laws": {law: {...}}, "source": ..., "notes": [...]}.
 
     trace, manifest   paths; without a manifest every atom is taken as observed (`exact`)
@@ -141,6 +145,8 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
     timeout           seconds per rule; a rule past it is `undecided`
     jobs              rules monitored at once (each process holds the decoded trace in memory)
     normalize_input   align the manifest and trace with the packaged ontology first (default on)
+    intake            a parser profile (`intake.PROFILES`, e.g. "carla") to take the data in by, or None
+                      (default): the data as delivered, every absent atom blanked
     explain           True: for each violated grounding, say why the rule fails at its first violated
                       observation; "all": also, for every grounding whatever its verdict, explain the
                       observations the explain program chooses (`scan`); False: explain nothing
@@ -151,6 +157,10 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
     chosen = [r for r in table if (rules is None or r in rules) and (law_ids is None or table[r]["law"] in law_ids)]
     if not chosen:
         raise VerifierError("no packaged rule matches the selection")
+    if intake and not normalize_input:
+        raise VerifierError("an intake rewrites the trace and manifest: it needs normalize_input")
+    if intake and manifest is None:
+        raise VerifierError("an intake reads the source's manifest: give one")
     tmp = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="traffic_verifier_"))
     tmp.mkdir(parents=True, exist_ok=True)
     try:
@@ -160,8 +170,10 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
             manifest = tmp / "default_manifest.json"
             shutil.copy(DATA / "default_manifest.json", manifest)
             notes.append("no manifest given: every atom is taken as observed (exact)")
+        taken = None
         if normalize_input:
-            trace, manifest, more = normalize.prepare(trace, manifest, tmp, DATA / "atom_ids.json")
+            trace, manifest, more, taken = normalize.prepare(trace, manifest, tmp, DATA / "atom_ids.json", intake,
+                                                             DATA / "kinds.json")
             notes += more
         with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
             done = list(pool.map(lambda r: _run_rule(r, trace, manifest, timeout), chosen))
@@ -179,7 +191,7 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
             law["verdict"] = _join(r["verdict"] for r in law["rules"])
             law["abstractions"] = sorted({a for r in law["rules"] for a in r.get("abstractions", [])})
             law["partial_coverage"] = bool(law["abstractions"])
-        return {"trace": str(trace), "source": source, "notes": notes,
+        return {"trace": str(trace), "source": source, "notes": notes, "intake": taken,
                 "violated_laws": sorted(l for l, v in by_law.items() if v["verdict"] == "violated"),
                 "undecided_laws": sorted(l for l, v in by_law.items() if v["verdict"] == "undecided"),
                 "partial_coverage_laws": sorted(l for l, v in by_law.items() if v["partial_coverage"]),
