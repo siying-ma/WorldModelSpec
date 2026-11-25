@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests of the explain program and its use by the verifier, on a delivered package (default:
-# ../../verifier/smoke25).
+# ../../verifier/demo38).
 #
 #   tests/run_tests.sh            # Lean checks, then the Python checks
 #
@@ -14,12 +14,14 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$(dirname "$HERE")"
 EVAL="$(dirname "$TOOLS")"
-DELIVERED="${DELIVERED:-$EVAL/verifier/smoke25}"
+DELIVERED="${DELIVERED:-$EVAL/verifier/demo38}"
+# The pipeline tree that holds the package's run: the one its PROVENANCE names, else this tree.
+PIPELINE="${PIPELINE:-$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('pipeline') or '')" "$DELIVERED/PROVENANCE.json")}"
 PIPELINE="${PIPELINE:-$(cd "$EVAL/../traffic-spec-agent" && pwd)}"
 RUN="${RUN:-$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['run'])" "$DELIVERED/PROVENANCE.json")}"
 WORK="${WORK:-/local-scratch2/sma407/scratch_recorded/explain_test}"
 LAKE_CACHE="${LAKE_CACHE:-/local-scratch2/sma407/scratch_recorded/verifier_build_cache/lake}"
-export CASES="${CASES:-/local-scratch2/sma407/scratch_recorded/data}"
+export CASES="${CASES:-/local-scratch2/sma407/deliveries/published39-r9-m2-carla/work/demo-train}"
 
 echo "== copy the delivered package $DELIVERED to $WORK/pkg and build it there"
 rm -rf "$WORK"; mkdir -p "$WORK"
@@ -30,7 +32,9 @@ PKG="$WORK/pkg"
 
 echo "== Lean checks in $WORK/lean"
 cp -a "$PKG/lean" "$WORK/lean"
+# An archived run's witnesses are in its library snapshot; a live run's are in the library.
 SNAP="$PIPELINE/results/$RUN/library_snapshot/TrafficSpecWitness"
+[ -d "$SNAP" ] || SNAP="$PIPELINE/library/TrafficSpecWitness"
 for rule in $(python3 -c "import json,sys;print(' '.join(json.load(open(sys.argv[1]))['rules']))" "$PKG/PROVENANCE.json"); do
   src="$(ls "$SNAP"/*/"$rule".lean 2>/dev/null | head -1)"
   [ -n "$src" ] || { echo "no witness file for $rule under $SNAP"; exit 1; }
@@ -56,4 +60,4 @@ EOF
 "$WORK/lean/.lake/build/bin/explaintest" "$PKG/data/reading.json"
 
 echo "== Python checks (cases in $CASES)"
-[ "${SKIP_PY:-}" ] || PKG="$PKG" DELIVERED="$DELIVERED" python3 -B -m unittest -v "$HERE/test_explain.py"
+[ "${SKIP_PY:-}" ] || PKG="$PKG" DELIVERED="$DELIVERED" python3 -B -m unittest -v "$HERE/test_explain.py" "$HERE/test_intake.py"

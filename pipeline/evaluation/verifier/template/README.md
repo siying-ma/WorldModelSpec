@@ -28,6 +28,7 @@ then fetches the Lean version pinned in `lean/lean-toolchain`. Finally it builds
 | option | meaning |
 |---|---|
 | `--manifest M` | the source's capability manifest; without it every atom is taken as observed |
+| `--intake PROFILE` | optional: take the data in by its parser's profile first (see Intake below); default: the data as delivered |
 | `--law ID` / `--rule ID` | check only these laws or rules (repeatable) |
 | `--timeout S` | seconds per rule (default 600); a rule past it is `undecided` |
 | `--jobs N` | rules monitored at once (default 2) |
@@ -65,6 +66,45 @@ report["laws"]["NRS-484B-600-1e"]  # verdict, and per rule: groundings, violated
 
 By default the input is normalized first: atom ids the manifest does not list are declared absent,
 and retired road-user classes are dropped from `unobserved_classes`.
+
+## Intake (optional)
+
+The full specification reads every atom of the vocabulary. A parser that cannot produce some
+road-user classes, structure kinds or device kinds declares them `absent`, and then every rule that
+asks whether a road user, a structure or a device is of such a class or kind says `unknown`, even
+where the scene leaves no doubt. When the limit lies in the parser or the data source, an intake
+profile takes the data in by that parser's ruling first, so those rules can decide:
+
+```bash
+./verify TRACE.json --manifest MANIFEST.json --intake carla
+```
+
+```python
+report = verify("trace.json", "manifest.json", intake="carla")
+report["intake"]          # what was converted, what stayed absent and why, the entries removed
+```
+
+The profile reads the recording's own manifest. Every `absent` road-user class, structure kind or
+device kind becomes `exact`, meaning not produced by this source and so not present. The trace
+loses those classes and kinds from its `unobserved_classes` and `unobserved_kinds` lists. Everything
+else the manifest declares absent stays absent:
+- value attributes (gear, engine, civil time, occupant count, unladen mass, rider posture,
+  curvature, grade, sight distance), which no declaration can supply;
+- the boolean states the profile leaves as delivered (horn, siren, door, warning lamp, compression
+  brake, `ru.disabled`, `dev.governs_sidewalk`, `dev.governs_parking_space`);
+- the abstract kind `st.travel_region`.
+
+Rules reading these stay `unknown`. The profile accepts only manifests of its own parser (their
+`source`) and refuses any other. A trace that lists positively a class its manifest declares absent
+is refused. `./verify --list` names the profiles.
+
+| profile | parser | ruling |
+|---|---|---|
+| `carla` | the CARLA scene-graph generator (`traffic-spec-source-capabilities[-v11]` with the overlay's class-split or per-user suffix) | operator, 2026-11-24: what CARLA does not produce is not present |
+
+A verdict reached through an intake rests on the profile's ruling, not only on the trace. The
+report's `intake` block and its notes name the profile, so such a verdict can be told apart from one
+reached on the data as delivered.
 
 ## Output
 

@@ -1,14 +1,19 @@
 """Run a verifier package on every recorded case of a dataset and compare each law verdict with the
 case's label.
 
-    python3 evaluate_cases.py PACKAGE CASES [--case GLOB] [--law ID ...] [--rule ID ...]
+    python3 evaluate_cases.py PACKAGE CASES [--intake PROFILE] [--case GLOB] [--law ID ...] [--rule ID ...]
                               [--explain none|violations|all] [--timeout S] [--jobs N] [--out FILE.jsonl]
 
-PACKAGE is a built verifier package (e.g. `smoke25`, after its `./install.sh`). CASES is a directory
+PACKAGE is a built verifier package (e.g. `demo38`, after its `./install.sh`). CASES is a directory
 with one sub-directory per recording, holding `trace.json`, `manifest.json` (optional: without it
 every atom is taken as observed) and `label.json` (optional). A label names the law it is about
 (`law_id`) and the expected verdict (`recorded_label`: `compliant`, `violation` or `not applicable`;
-anything else is no label).
+anything else is no label). A recording of a delivery as the data producer writes it (its
+`work/<set>/` folder) has no `label.json`: its `metadata.json` gives the law (`law_id`) and the
+label (`expected_label`), read the same way.
+
+`--intake PROFILE` takes every recording in by its parser's profile before it is verified (see the
+package's `traffic_verifier/intake.py`); without it the data is read as delivered.
 
 Every case selected gets one status, so the denominator is fixed:
 
@@ -40,16 +45,19 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-LABELS = {"compliant": "compliant", "violation": "violated", "not applicable": "not_applicable"}
+LABELS = {"compliant": "compliant", "violation": "violated", "violated": "violated",
+          "not applicable": "not_applicable", "not_applicable": "not_applicable"}
 
 
 def label_of(case: Path) -> tuple[str | None, str | None]:
-    """(law id, expected verdict) from `label.json`; (law id or None, None) when there is no label."""
-    f = case / "label.json"
-    if not f.exists():
-        return None, None
-    d = json.loads(f.read_text(encoding="utf-8"))
-    return d.get("law_id"), LABELS.get(str(d.get("recorded_label", "")).strip().lower())
+    """(law id, expected verdict) from `label.json`, else from a delivery's `metadata.json`; (law id or
+    None, None) when there is no label."""
+    for name, key in (("label.json", "recorded_label"), ("metadata.json", "expected_label")):
+        f = case / name
+        if f.exists():
+            d = json.loads(f.read_text(encoding="utf-8"))
+            return d.get("law_id"), LABELS.get(str(d.get(key) or "").strip().lower())
+    return None, None
 
 
 def status(law: str | None, expected: str | None, laws: dict) -> tuple[str, str | None]:
@@ -68,6 +76,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Evaluate a verifier package on a directory of recorded cases.")
     ap.add_argument("package", type=Path, help="a built verifier package directory")
     ap.add_argument("cases", type=Path, help="a directory of case directories (trace.json, manifest.json, label.json)")
+    ap.add_argument("--intake", help="take each recording in by this parser's profile first (e.g. carla)")
     ap.add_argument("--case", default="*", help="only case directories whose name matches this glob")
     ap.add_argument("--law", action="append", dest="law_ids", help="check only this law id (repeatable)")
     ap.add_argument("--rule", action="append", dest="rules", help="check only this rule id (repeatable)")
@@ -86,7 +95,7 @@ def main(argv=None) -> int:
     if not cases:
         print(f"no case directory with a trace.json matches {a.case!r} under {a.cases}", file=sys.stderr)
         return 2
-    out = a.out or Path(f"evaluation_{pkg.name}.jsonl")
+    out = a.out or Path(f"evaluation_{pkg.name}{'_' + a.intake if a.intake else ''}.jsonl")
     explain = {"none": False, "violations": True, "all": "all"}[a.explain]
     tally: Counter = Counter()
     partial: Counter = Counter()
@@ -97,7 +106,8 @@ def main(argv=None) -> int:
             manifest = case / "manifest.json"
             try:
                 rep = verify(case / "trace.json", manifest if manifest.exists() else None, rules=a.rules,
-                             law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs, explain=explain)
+                             law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs, explain=explain,
+                             intake=a.intake)
                 st, verdict = status(law, expected, rep["laws"])
             except (VerifierError, ValueError, OSError) as e:
                 rep, st, verdict = {"error": str(e)}, "undecided", None
@@ -114,6 +124,8 @@ def main(argv=None) -> int:
     plabelled = sum(v for k, v in partial.items() if k != "unlabelled")
     if plabelled:
         print(f"partial coverage, apart (an approved abstraction, not full statutory compliance): {partial['match']}/{plabelled}")
+    if a.intake:
+        print(f"intake: every recording taken in by profile {a.intake} (each case's report names what was converted)")
     print(f"full reports: {out}")
     return 0
 
