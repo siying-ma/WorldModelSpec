@@ -346,6 +346,119 @@ class Conditional(Base):
             self.assertEqual(br.check_key(run, None, L[1], plan, [], None, "impl", {}, kind="exempt"), exempt)   # no entry reaches an exemption
 
 
+class RealProducer(Base):
+    """The stage on the real checks: S's judge (`s_review.S.judge`, the rules of `s_checks`) on answers in the
+    approved output form, judged on a context that shows an approved and a pending operator entry. Open
+    premises (naming the pending entry, plainly or in brackets, an unknown entry, or none) and data conditions
+    give conditional rows the stage keeps and lists for the operator by entry, question or condition; a
+    difference of both kinds is listed under both. Their holes keep the review from clear (strict
+    `s_incomplete`, bounded `s_conditional`) but are never shown to a repair, never counted against it, and a
+    repair that leaves only them meets its goal while the row stays the operator's."""
+
+    def world(self, **cfg):
+        from types import SimpleNamespace
+        from harness.phases import s_review
+        from scripts.tests import test_s_checks as C
+        self.C = C
+        w = rworld(kind="review", **cfg)
+        run, ledger, fake, persist = w.__enter__()
+        self.addCleanup(w.__exit__, None, None, None)
+        fake.judge = lambda text, rendered, policy, status=None: s_review.S().judge(
+            text, SimpleNamespace(context=C.CTX2), policy, status=status or "completed")
+        return run, ledger, fake, persist
+
+    def answers(self):
+        C = self.C
+        pend = dict(C.OPEN, entry="OR-0002")
+        return {
+            "finding_and_open": C.answer([C.cond("c1", r=C.rating("major_deviation", loc=C.L("bind[0]"),
+                                                                  scenario=C.bd(words_premises=[pend]))),
+                                          C.conduct(r=C.rating("major_deviation"))]),
+            "open_only": C.major(C.bd(words_premises=[dict(C.OPEN, entry="[OR-0002]")])),
+            "data_and_both": C.answer([C.cond("c1", r=C.rating("major_deviation", loc=C.L("bind[0]"),
+                                                               scenario=C.bd(data_conditions=[C.DATA]))),
+                                       C.conduct(r=C.rating("major_deviation", scenario=C.bd(
+                                           words_premises=[dict(C.OPEN, entry="OR-9999", question="which lane is opposing")],
+                                           data_conditions=[C.DATA])))]),
+        }
+
+    def test_judge_row_operator_lists(self):
+        run, ledger, fake, persist = self.world()
+        a = self.answers()
+        for law, k in ((L[1], "finding_and_open"), (L[2], "open_only"), (L[3], "data_and_both")):
+            script(fake, law, a[k])
+        said = []
+        br.review_iteration(run, ledger, persist, said)
+        rows = {law: br.own_status(run, ledger, law)["row"] for law in (L[1], L[2], L[3])}
+        self.assertEqual([rows[l]["disposition"] for l in (L[1], L[2], L[3])], ["s_finding", "s_incomplete", "s_incomplete"])
+        self.assertEqual([(len(rows[l]["reading_dependent"]), len(rows[l]["data_conditional"])) for l in (L[1], L[2], L[3])],
+                         [(1, 0), (1, 0), (1, 2)])
+        self.assertEqual([h["kind"] for h in rows[L[3]]["holes"]], ["conditional_difference"] * 2)
+        self.assertTrue(any(w["kind"] == "open_entry_unknown" for w in rows[L[3]]["warnings"]))
+        c = br.counts(run, ledger)
+        self.assertEqual([(g["entry"], g["laws"], g["occurrences"]) for g in c["reading_dependent"]],
+                         [("OR-0002", [L[1], L[2]], 2), (None, [L[3]], 1)])
+        self.assertEqual(c["reading_dependent"][1]["question"], "which lane is opposing")
+        self.assertEqual([r["both"] for r in c["reading_dependent"][1]["rows"]], [True])
+        self.assertEqual([(g["property"], g["condition"], g["laws"], g["occurrences"]) for g in c["data_conditional"]],
+                         [("region_drawn", "the crosswalk is drawn as one region", [L[3]], 2)])
+        self.assertEqual(sorted(r["both"] for r in c["data_conditional"][0]["rows"]), [False, True])
+        lines = br.conditional_lines(c)
+        self.assertEqual([sum(x == y for y in said) for x in lines], [1] * 3)
+        self.assertTrue(lines[0].startswith("open reading entry `OR-0002` for your decision"))
+        self.assertTrue(lines[1].startswith("open reading question (no pending entry) for your decision: \u201cwhich lane"))
+        self.assertTrue(lines[2].startswith("data-conditional difference(s) for your review (region_drawn)"))
+        for law in (L[2], L[3]):
+            self.assertNotEqual(br.own_status(run, ledger, law)["class"], "s_clear", law)
+            self.assertNotIn(law, br.work(run, ledger)["repair"])
+
+    def test_repair_evidence_and_goal(self):
+        run, ledger, fake, persist = self.world()
+        a = self.answers()
+        script(fake, L[1], a["finding_and_open"])
+        script(fake, L[2], a["open_only"])
+        script(fake, L[3], self.C.answer([self.C.cond("c1", r=self.C.rating("cannot_rate", loc=self.C.L("bind[0]"))),
+                                          self.C.conduct()]))
+        for law in (L[1], L[2], L[3]):
+            review(run, ledger, law, persist)
+        old, new, other = (br.own_status(run, ledger, law)["row"] for law in (L[1], L[2], L[3]))
+        self.assertEqual((old["disposition"], [h["kind"] for h in old["holes"]]), ("s_finding", ["conditional_difference"]))
+        shown = review_repair.render_findings(old)
+        self.assertEqual((len(shown["findings"]), shown["holes"]), (1, []))
+        text = review_repair.evidence_of(run, old)
+        for word in ("conditional_difference", "OR-0002", "near or the far", "open reading premise"):
+            self.assertNotIn(word, text, word)
+        # the finding resolved, the conditional row left: the goal is met, the row stays s_incomplete and held
+        self.assertEqual(new["disposition"], "s_incomplete")
+        self.assertEqual(br.repair_disposition(new), "s_clear")
+        ok, why = br.repair_goal({"row": old}, new)
+        self.assertTrue(ok, why)
+        self.assertIn("left to the operator", why)
+        p = review_repair.s_progress(old, new, json.loads(json.dumps(a["open_only"])), self.C.CTX2)
+        self.assertEqual((p.regressed, p.clean), ([], True), p.why)
+        self.assertEqual(br.non_regression({"class": "s_finding", "row": old}, new,
+                                           (json.loads(json.dumps(a["open_only"])), self.C.CTX2))[0], True)
+        # a hole a repair is measured on still counts: a new cannot_rate hole regresses and misses the goal
+        self.assertEqual(other["disposition"], "s_incomplete")
+        self.assertFalse(br.repair_goal({"row": old}, other)[0])
+        p = review_repair.s_progress(old, other, self.C.answer([self.C.cond("c1", r=self.C.rating("cannot_rate",
+                                                                                               loc=self.C.L("bind[0]"))),
+                                                                 self.C.conduct()]), self.C.CTX2)
+        self.assertTrue(any(x.startswith("new holes") for x in p.regressed), p.why)
+
+    def test_bounded(self):
+        run, ledger, fake, persist = self.world(coverage="bounded")
+        a = self.answers()
+        script(fake, L[1], a["finding_and_open"])
+        script(fake, L[2], a["open_only"])
+        review(run, ledger, L[1], persist)
+        review(run, ledger, L[2], persist)
+        old, new = (br.own_status(run, ledger, law)["row"] for law in (L[1], L[2]))
+        self.assertEqual((old["disposition"], new["disposition"], new["policy"]), ("s_finding", "s_conditional", "bounded"))
+        self.assertEqual(br.repair_goal({"row": old}, new)[0], True)
+        self.assertEqual(review_repair.render_findings(old)["holes"], [])
+
+
 if __name__ == "__main__":
     import unittest
     unittest.main()

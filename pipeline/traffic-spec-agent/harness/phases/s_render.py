@@ -37,9 +37,11 @@ fixed note on what a status and an approval are (`READINGS_NOTE`): each paramete
 (name, value, unit, status; no convention, no source), each declaration they read (id, meaning, status),
 each aggregate (id, included, unresolved) and each approved abstraction they declare with its catalogue
 row; a status is proposed or approved by the operator. Then the operator's entries (`operator_entries`):
-each entry of the operator's record of rulings and open readings (`OPERATOR_READINGS`; an absent file has
-none) that the record's module (`operator_readings.entries_for`) finds to bear on the law or a law a rated
-rule serves, on the sources shown, under its id and status (approved by the operator, or pending: a
+each entry of the operator's record of rulings and open readings (the file `operator_readings.PATH`; an
+absent file has none) that the record's module (`operator_readings.entries_for`) finds to bear on the law
+or a law a rated rule serves, on the sources shown (each law and definition shown, checked against its
+posted text: a part of the provision shown by some of its words is checked against its whole posted text,
+which is what the entry's digest was taken of), under its id and status (approved by the operator, or pending: a
 question the operator has not decided), with the words it is about (its law, source, quote and
 occurrence) and its text; none of its basis, dates or location hints. After the law come the other laws a
 rated rule of the closure is written for (its laws and its record's law references, those in the run's
@@ -101,8 +103,6 @@ CORE = paths.CORE
 PLACEHOLDERS = ("law", "definitions", "conventions", "atoms", "rules", "readings", "output_schema")
 CODES = ("permission_exempt", "render_defect", "input_too_large", "no_approved_list", "export_failed",
          "operator_readings_refused")
-#: The operator's record of rulings and open readings on the words of particular laws; absent, it has no entry.
-OPERATOR_READINGS = paths.REPO / "config" / "operator_readings.json"
 
 
 class RenderRefused(ValueError):
@@ -1392,13 +1392,13 @@ def _part(x, key):
 
 def operator_entries(laws: dict[str, str], sources: dict[str, str], path: Path | None = None) -> list[dict]:
     """[{id, status, text, law, source, quote, occurrence}] of the entries of the operator's record (`path`,
-    OPERATOR_READINGS by default) that the record's module finds to bear on the shown laws (`laws`, {law id:
-    text}) on the shown sources (`sources`, {source id: text}), sorted by id; [] when the file is absent.
-    RenderRefused `operator_readings_refused` when the module refuses the record or an entry."""
-    path = Path(OPERATOR_READINGS if path is None else path)
+    the module's `PATH` by default) that the record's module finds to bear on the shown laws (`laws`, {law id:
+    posted text}) on the shown sources (`sources`, {source id: posted text}), sorted by id; [] when the file
+    is absent. RenderRefused `operator_readings_refused` when the module refuses the record or an entry."""
+    from ..model import operator_readings as R
+    path = Path(R.PATH if path is None else path)
     if not path.exists():
         return []
-    from ..model import operator_readings as R
     try:
         got = R.entries_for(R.load(path), laws, sources)
     except R.Refused as e:
@@ -1677,7 +1677,9 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     provision, parts = provision_lines(the_law, laws, {l["id"] for l in served})
     rated_rules = [r for r in disclosed if r["id"] in rated]
     rows = source_rows(the_law, defs["applicable"], onto, served, parts, declarations_read(rated_rules, data))
-    entries = operator_entries({l["id"]: l["text"] for l in [the_law] + served}, {i: text for i, _k, text in rows})
+    posted = {**{d["id"]: str(d.get("text", "")) for d in defs["applicable"]},
+              **{i: laws[i]["text"] for i, k, _t in rows if k == "law" and i in laws}}
+    entries = operator_entries({l["id"]: l["text"] for l in [the_law] + served}, posted)
     readings_blk, params, bad2 = readings_block(rated_rules, data, onto, entries)
     defects = bad1 + bad2
     if defects:

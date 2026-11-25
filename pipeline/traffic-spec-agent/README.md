@@ -687,7 +687,8 @@ the recorded smoke34 and demo35 runs (264,889 bytes), rounded up, by the operato
 generated law in the stage's scope, S makes one call of a second vendor's model
 (`prompts/s_review.md`, the model, effort and bounds fixed in `s_review.py`): it is shown the law,
 its definitions, the conventions, the atom table and the law's rules as Lean evaluates them, with
-their disclosed contracts and statuses but no planner or coder rationale, label or ruling; it
+their disclosed contracts and statuses and the operator's readings entries on the laws shown (see
+the readings record below), but no planner or coder rationale, label or other ruling; it
 decomposes the law into obligations and conditions, rates the rules against each condition and each
 obligation's combination, and lists what the rules add. The answer must validate against
 `harness/phases/review_schemas/s_review.schema.json` (the schema the prompt shows, checked by the
@@ -737,8 +738,12 @@ repair:
   A difference of both kinds is in both lists. Neither is a finding: `summary.json` lists them
   (`review.reading_dependent`, grouped by pending entry id, or by the question's text when no entry
   is named; `review.data_conditional`, grouped by the data condition), and `TO_USER.md` has one line
-  per group.
-A repair is shown the findings and holes only.
+  per group. Each also adds a hole of kind `conditional_difference`, which keeps the review from
+  `s_clear` (`s_incomplete` under `strict`; under `bounded`, `s_conditional` when the difference is
+  bound to the law's words or to an obligation, `s_incomplete` otherwise).
+A repair is shown the findings and holes only, never a conditional difference nor the hole it adds:
+a repair is neither asked to remove such a hole nor charged for one, and a repair that leaves only
+conditional differences meets its goal while the law waits for the operator.
 
 A credential is the pointer the run's state holds to one row whose key equals the key computed now:
 any change to the law's rules, the concepts they call, a rule-set's members, the reading values or
@@ -1261,10 +1266,11 @@ it. It is `{"version": <int ≥ 1>, "entries": [...]}`; an entry is:
 - `scope`: `law`, `source` (the id of the posted law or definition the words are in: the law
   itself, another law shown with it, or a definition), `quote` (the exact words), `occurrence`
   (counted from 1; required when the quote occurs more than once in the source), `source_sha256`
-  (the sha256 of the source text the entry was decided on, as the reviewer is shown it: in NFC, each
-  run of whitespace written as one space; compute it with `operator_readings.source_digest`, which
-  gives the same digest from the posted text and from the shown one), and optionally `node` and
-  `branch`, a location hint that never by itself makes the entry apply;
+  (the sha256 of the posted text of the source the entry was decided on, in NFC, each run of
+  whitespace written as one space: compute it with `operator_readings.source_digest` over the posted
+  text; a part of the law's provision the reviewer is shown only in part is still checked against its
+  whole posted text), and optionally `node` and `branch`, a location hint that never by itself makes
+  the entry apply;
 - `text`: an approved entry's ruling, or a pending entry's precise question, never a default answer;
 - an approved entry's `basis` (where the ruling is recorded) and `decided_on`, a pending entry's
   `opened_on` (ISO dates); a pending entry carries no answer field;
@@ -1278,6 +1284,9 @@ is no posted law or definition refuses; it is never dropped. A run does not star
 refuses, nor on one with such an entry on a law of its corpus. Its effects:
 - its digest is one of a run's semantic inputs when the file exists: adding, changing or removing it
   makes every run started before unresumable, and no stage transition enters it;
+- the reviewer S is shown every applying entry on the law under review or on a law a rated rule
+  serves, under its id and status, and its answer may cite an approved entry or name a pending one;
+  the module is part of S's implementation digest;
 - the digest of the entries on the laws a review shows (the law and the laws its plan closure
   states) enters that review's key, so a changed entry makes the review stale; a law no entry
   reaches keeps its key.

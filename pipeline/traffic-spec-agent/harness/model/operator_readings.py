@@ -10,10 +10,10 @@ An entry:
   posted law shown with it, or a posted definition), `quote` (the exact words the entry is about),
   `occurrence` (which occurrence of the quote in the source, counted from 1, overlapping matches
   included; required when the quote occurs more than once), `source_sha256` (`source_digest` of the
-  source text the entry was decided on: the sha256 of that text as the reviewer is shown it, in NFC
-  with each run of whitespace written as one space; the shown text of a definition is already so
-  flattened and a law's is not, and both give the digest of their posted text), and optionally `node`
-  and `branch`, a location hint that never by itself makes the entry apply;
+  posted text of the source the entry was decided on: the sha256 of that text in NFC with each run of
+  whitespace written as one space, so a definition's text and a law's give the same digest flattened
+  or not; a caller passes each source's posted text, also for a law it shows only in part), and
+  optionally `node` and `branch`, a location hint that never by itself makes the entry apply;
 - `text`: for an approved entry the ruling, for a pending entry the precise question, never a default
   answer;
 - an approved entry carries `basis` (where the ruling is recorded) and `decided_on` (an ISO date); a

@@ -128,8 +128,9 @@ when there is none, then `verdicts_equal`, `rule_basis_not_indexed`, `parameter_
 fails thus invalidates only its behaviour difference, never the answer. A note keeps the
 assessment's rating, reason, location, law quote and behaviour difference; it neither drives repair
 nor changes the disposition. An `open` premise needs no support: its `entry`, when given, must name a
-pending entry of `operator_entries` (exactly or in square brackets); any other is dropped from the
-row's behaviour difference with the warning `open_entry_unknown`, and the premise stays open.
+pending entry of `operator_entries` (exactly or in square brackets), and is written as that entry's id
+in the row's behaviour difference; any other is dropped from it with the warning
+`open_entry_unknown`, and the premise stays open.
 A valid behaviour difference that concerns rule is a finding when it has no open premise and no
 data condition. With an open premise its row is listed in `reading_dependent`; with a non-empty
 `data_conditions` in `data_conditional`; with both, the one row is listed in both, and every such
@@ -592,14 +593,23 @@ def _premise_invalid(p, ctx):
 
 
 def _open_entries_checked(bd, row, ctx, d):
-    """`bd` with the `entry` of every open premise that names no shown pending operator entry dropped, each
-    drop warned as `open_entry_unknown`; the premise stays open. `bd` itself is not changed."""
+    """`bd` with the `entry` of every open premise resolved: one naming a shown pending operator entry
+    (exactly or in square brackets) written as that entry's id, so that the operator's lists group by it;
+    any other dropped, each drop warned as `open_entry_unknown`, the premise staying open. `bd` itself is
+    not changed."""
     pending, out = _operator_ids(ctx, "pending"), None
     for n, p in enumerate(bd.get("words_premises") or []):
-        if isinstance(p, dict) and p.get("basis") == "open" and "entry" in p and _entry(p["entry"], pending) is None:
-            out = out or copy.deepcopy(bd)
+        if not (isinstance(p, dict) and p.get("basis") == "open" and "entry" in p):
+            continue
+        entry = _entry(p["entry"], pending)
+        if entry == p["entry"]:
+            continue
+        out = out or copy.deepcopy(bd)
+        if entry is None:
             out["words_premises"][n].pop("entry")
             _warn(d, "open_entry_unknown", row, f"the open premise names {p['entry']!r}, no shown pending operator entry")
+        else:
+            out["words_premises"][n]["entry"] = entry
     return out or bd
 
 

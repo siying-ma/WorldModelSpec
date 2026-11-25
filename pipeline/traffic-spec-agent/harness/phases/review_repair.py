@@ -38,11 +38,13 @@ kept joint candidate need not yet be clean:
   confirmed as still assessed); a new finding is the same as an old one only on the covered partner
   of its target, with the same kind, item and distinction changed, one to one;
 - it regresses when the review failed, holds a new finding, or holds a hole whose key the old row
-  did not hold;
+  did not hold, a conditional difference's hole aside (`behaviour_review.repair_holes`: it rests on
+  an open reading or a data condition, which the operator decides; it is never shown to a repair);
 - it improves when an old finding is resolved and nothing regressed and no old target is pending or
   uncovered; an old finding that a new one matches is reviewed, not fixed;
 - it is clean when `behaviour_review.repair_goal` holds (`s_clear`, or under the run's `bounded`
-  policy an `s_conditional` with no new hole key);
+  policy an `s_conditional` with no new hole key, conditional differences aside: a row left with
+  conditional differences only is clean for the repair and stays the operator's);
 - a pending or uncovered old target is neither progress nor regression: the candidate fails its
   check and is rolled back, its content and staged review rows never committed as a credential; it
   counts as one repair attempt, and the next session is shown which old targets could not be
@@ -238,7 +240,7 @@ def s_progress(old: dict, new: dict, answer, ctx) -> SProgress:
     disp = new.get("disposition")
     nf, of = len(findings_of(new)), len(findings_of(old))
     ch = changes(old, new, answer, ctx)
-    new_holes = sorted(behaviour_review.hole_keys(new) - behaviour_review.hole_keys(old))
+    new_holes = sorted(behaviour_review.repair_hole_keys(new) - behaviour_review.repair_hole_keys(old))
     regressed = []
     if disp not in behaviour_review.CARRIED:
         regressed.append(f"the review is {disp}")
@@ -366,10 +368,12 @@ def render_findings(row: dict, labels: dict | None = None, rules: str | None = N
     """What a repair is shown of a review: its findings, each whole as the review row keeps it (with its
     behaviour difference: the situation, the verdicts of the words and of the rules, the rule locations
     that decide the rules' verdict, the parameters with their shown values, and the approved readings),
-    its holes and the run's coverage policy, the rules as the review rendered them (to resolve the
-    indexed locations), and with `labels` the label check's results the law already has; never a trace,
-    another law's rule, a note, a dispute or a diagnosis."""
-    return {"findings": findings_of(row), "holes": list(row.get("holes") or []), "policy": row.get("policy"),
+    its holes but a conditional difference's (`behaviour_review.repair_holes`) and the run's coverage
+    policy, the rules as the review rendered them (to resolve the indexed locations), and with `labels`
+    the label check's results the law already has; never a trace, another law's rule, a note, a
+    dispute, a conditional difference or a diagnosis."""
+    from . import behaviour_review
+    return {"findings": findings_of(row), "holes": behaviour_review.repair_holes(row), "policy": row.get("policy"),
             **({"rules": rules} if rules else {}), **({"label_context": labels} if labels else {})}
 
 

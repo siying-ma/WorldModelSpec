@@ -1617,10 +1617,12 @@ class Premises(RevisionTwo):
         self.assertEqual(self.where(d)["notes"], ["premise_approval"])
 
     def test_open_with_a_pending_entry_or_none(self):
+        """A named pending entry is kept as that entry's id, given plainly or in square brackets."""
         for p in (OPEN, dict(OPEN, entry="OR-0002"), dict(OPEN, entry="[OR-0002]")):
             d, _ = self.run2(major(bd(words_premises=[p])))
             self.assertEqual((self.placed(d), d["warnings"]), ("reading", []), p)
-            self.assertEqual(d["reading_dependent"][0]["behaviour_difference"]["words_premises"], [p])
+            want = dict(p, entry="OR-0002") if "entry" in p else p
+            self.assertEqual(d["reading_dependent"][0]["behaviour_difference"]["words_premises"], [want])
 
     def test_open_with_an_unknown_entry_is_dropped_and_warned(self):
         for entry in ("OR-0009", "OR-0001", "abs.scope", "Q-1"):

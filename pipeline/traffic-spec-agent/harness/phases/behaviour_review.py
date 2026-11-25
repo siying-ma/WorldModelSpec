@@ -28,7 +28,9 @@ are kept in cluster order, every finding present); the candidate findings of an 
 failed validation, which are never findings; and the conditional differences, which hold only on a
 reading the shown material leaves open (`reading_dependent`) or only under a condition on what the
 data shows (`data_conditional`): listed for the operator, grouped by the pending readings entry or
-the open question they depend on (`conditional_groups`), never repaired.
+the open question they depend on (`conditional_groups`), never repaired. Each conditional difference
+also adds a hole (`s_checks.CONDITIONAL_HOLE`) that keeps the row from clear; a repair is never shown
+that hole nor measured on it (`repair_holes`, `repair_disposition`).
 
 Keys. `check_key`: what the review of a law depends on, cheap to compute: the law's roots and plan,
 the dependency context of every node of its plan closure (records, files, concepts, reading values),
@@ -1573,12 +1575,39 @@ def hole_keys(row: dict | None) -> set[str]:
             for h in ((row or {}).get("holes") or [])}
 
 
+def repair_holes(row: dict | None) -> list:
+    """The holes of a row a repair is shown and measured on: every hole but those a conditional
+    difference adds (`s_checks.CONDITIONAL_HOLE`). A conditional difference rests on a reading the
+    shown material leaves open or on a condition on what the data shows: it is the operator's to
+    decide, so no repair is shown it or asked to remove it, and it still keeps the row from clear."""
+    from .s_checks import CONDITIONAL_HOLE
+    return [h for h in ((row or {}).get("holes") or []) if not (isinstance(h, dict) and h.get("kind") == CONDITIONAL_HOLE)]
+
+
+def repair_hole_keys(row: dict | None) -> set[str]:
+    """`hole_keys` of the holes a repair is measured on (`repair_holes`)."""
+    return hole_keys({"holes": repair_holes(row)})
+
+
+def repair_disposition(row: dict) -> str:
+    """The disposition a repair is measured on: the row's own, except that a row with no problem and
+    no finding whose holes include a conditional difference's, and no other hole, counts as `s_clear`.
+    The row keeps its own disposition (`s_incomplete` or `s_conditional`): its conditional differences
+    still block clear and wait for the operator."""
+    now = row.get("disposition")
+    holes = list(row.get("holes") or [])
+    if now in ("s_incomplete", "s_conditional") and holes and not repair_holes(row) \
+            and not row.get("problems") and not row.get("findings"):
+        return "s_clear"
+    return now
+
+
 def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tuple[bool, str]:
     """Whether a new row keeps what the law had: an `s_clear` stays `s_clear`, an `s_conditional`
     becomes `s_clear` or stays `s_conditional` with no hole key it did not have, an exemption stays.
     A law standing on findings, read against the new answer and its context (`assessment`; None for a
     row carried without a new answer) through `s_checks.finding_changes`: it introduces no new
-    finding, opens no new hole, and every old target is covered; a target that is pending or
+    finding, opens no new hole a repair is measured on (`repair_hole_keys`), and every old target is covered; a target that is pending or
     uncovered is not confirmed as still assessed, so the row does not keep what the law had. No
     other uncredentialed law has a prior result to keep here."""
     now = row["disposition"]
@@ -1587,7 +1616,7 @@ def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tup
         if now not in CARRIED:
             return False, f"its review was s_finding and is now {now}"
         ch = s_checks.finding_changes(was.get("row"), row, *(assessment or (None, None)))
-        holes = sorted(hole_keys(row) - hole_keys(was.get("row")))
+        holes = sorted(repair_hole_keys(row) - repair_hole_keys(was.get("row")))
         why = "; ".join(x for x in (
             f"new findings {list(ch.new[:4])}" if ch.new else "", f"new holes {holes[:4]}" if holes else "",
             f"old finding targets not confirmed as still assessed: pending {list(ch.pending[:4])}, uncovered {list(ch.uncovered[:4])}"
@@ -1612,12 +1641,16 @@ def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tup
 def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     """The target of a review repair: a fresh review of the whole law with no finding, `s_clear`
     under `strict`, or under `bounded` an `s_conditional` with no hole key the finding's row did not
-    have."""
-    now = row["disposition"]
+    have; both read as a repair is measured (`repair_disposition`, `repair_hole_keys`): a conditional
+    difference is neither asked of the repair nor counted against it, and the row it stands in stays
+    the operator's."""
+    now = repair_disposition(row)
     if now == "s_clear":
-        return True, "the finding is cleared: s_clear"
+        return True, ("the finding is cleared: s_clear" if now == row["disposition"] else
+                      f"the finding is cleared; the review is {row['disposition']} on conditional differences only, "
+                      "left to the operator")
     if now == "s_conditional" and row.get("policy") == "bounded":
-        new = sorted(hole_keys(row) - hole_keys(was.get("row")))
+        new = sorted(repair_hole_keys(row) - repair_hole_keys(was.get("row")))
         return (not new), (f"the repair opened new holes {new}" if new else "the finding is cleared: s_conditional")
     return False, f"the finding is not cleared: the review is now {now}"
 

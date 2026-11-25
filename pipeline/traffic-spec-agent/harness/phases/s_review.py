@@ -57,9 +57,11 @@ INPUT_BYTES: int | None = 397_334
 SERVED_MODELS: tuple[str, ...] = ("gpt-6.1-sol",)
 #: The part of every usage label that names this reviewer's requests: the budget's reviewer role.
 LABEL_ROLE = budget.ROLE_BEHAVIOUR_REVIEW
-#: The files the implementation digest reads, relative to the agent directory.
+#: The files the implementation digest reads, relative to the agent directory: the prompt, the schema, the
+#: renderer, the checks, and the operator readings module, whose code decides which entries of the
+#: operator's record reach the request and against which source text they are checked.
 SOURCES = ("prompts/s_review.md", "harness/phases/review_schemas/s_review.schema.json", "harness/phases/s_render.py",
-           "harness/phases/s_checks.py")
+           "harness/phases/s_checks.py", "harness/model/operator_readings.py")
 
 
 def _file_sha(rel: str) -> str | None:

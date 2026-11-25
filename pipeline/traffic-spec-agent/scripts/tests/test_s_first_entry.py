@@ -144,7 +144,7 @@ class FirstEntry(unittest.TestCase):
 
     def test_the_first_entry_files_are_the_approved_set(self):
         reviewer = {"harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/phases/s_render.py",
-                    "harness/phases/s_checks.py", "prompts/s_review.md"}
+                    "harness/phases/s_checks.py", "prompts/s_review.md", "harness/model/operator_readings.py"}
         billing = {"harness/store/budget.py", "harness/agents/session.py", "harness/agents/openai_runner.py"}
         wiring = {f"harness/{p}" for p in ("loop.py", "__main__.py", "phases/feedback.py", "phases/label_repair.py",
                                             "phases/review_repair.py", "phases/review_schema.py", "phases/training_data.py")}

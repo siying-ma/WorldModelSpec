@@ -39,6 +39,7 @@ from unittest import mock
 
 import harness.model
 from harness.checks import gate
+from harness.model import operator_readings
 from harness.lean import index_sync, lean
 from harness.phases import integrate, s_render, s_review
 from harness.store import paths
@@ -142,7 +143,7 @@ class World:
         st.enter_context(mock.patch.object(s_render, "CORE", self.tmp / "core"))
         st.enter_context(mock.patch.object(s_render, "TEMPLATE", FIX / "s_review.md"))
         st.enter_context(mock.patch.object(s_render, "SCHEMA", FIX / "s_review.schema.json"))
-        st.enter_context(mock.patch.object(s_render, "OPERATOR_READINGS", self.operator_readings))
+        st.enter_context(mock.patch.object(operator_readings, "PATH", self.operator_readings))
         return st
 
     def render(self, law, **kw):
@@ -1092,8 +1093,8 @@ class StubRecord:
     `load` reads the file (refusing one marked `conflict`), `entries_for` returns the entries whose law is
     shown and refuses one whose source text changed or whose quote is not found there. Each call is kept."""
 
-    def __init__(self, as_objects=False):
-        self.Refused, self.calls, self.loads, self.as_objects = StubRefused, [], [], as_objects
+    def __init__(self, as_objects=False, path=None):
+        self.Refused, self.calls, self.loads, self.as_objects, self.PATH = StubRefused, [], [], as_objects, path
 
     def load(self, path):
         self.loads.append(Path(path))
@@ -1133,6 +1134,7 @@ class OperatorEntries(Base):
         self.sha = hashlib.sha256(self.law_text.encode()).hexdigest()
 
     def stubbed(self, stub):
+        stub.PATH = self.world.operator_readings
         st = ExitStack()
         st.enter_context(mock.patch.dict(sys.modules, {"harness.model.operator_readings": stub}))
         st.enter_context(mock.patch.object(harness.model, "operator_readings", stub, create=True))
@@ -1176,8 +1178,11 @@ class OperatorEntries(Base):
             r = self.render(stub)
             (laws, sources), = stub.calls
             self.assertEqual(laws, {PARA_LAW: self.law_text})
-            self.assertEqual(sources, r.context["sources"])
-            self.assertIn(PARA_SIBLING, sources)
+            posted = s_render._laws(self.world.view)
+            defs = {d["id"]: d["text"] for d in s_render._definitions(self.world.view, PARA_LAW)["applicable"]}
+            self.assertEqual(sources, {**defs, PARA_LAW: self.law_text, PARA_SIBLING: posted[PARA_SIBLING]["text"]})
+            self.assertEqual({i for i, k in r.context["kinds"].items() if k in ("law", "definition")}, set(sources))
+            self.assertNotEqual(r.context["sources"][PARA_SIBLING], posted[PARA_SIBLING]["text"])   # shown in part, checked whole
             self.assertEqual(r.context["operator_entries"], {
                 "OR-0001": {"status": "pending", "text": pending["text"], "law": PARA_LAW, "quote": "the highway"},
                 "OR-0002": {"status": "approved", "text": approved["text"], "law": PARA_LAW,
@@ -1228,6 +1233,100 @@ class OperatorEntries(Base):
         self.assertIn("different texts", str(cm.exception))
 
 
+class RealRecord(Base):
+    """The operator's record read by its own module (no stub): an entry whose `source_sha256` is
+    `operator_readings.source_digest` of the posted text of its source resolves in a real render, for the
+    law, a law a rated rule serves, a posted definition and a neighbouring part of the provision shown by
+    some of its words only; the digest of the shown text of a law or a definition is the same. A digest of
+    the part's shown words alone is stale. The laws whose entries a render may show are within those the
+    review's key reads (the law and the `law_refs` of its plan closure)."""
+
+    def write(self, *entries):
+        f = self.world.operator_readings
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"version": 1, "entries": list(entries)}), encoding="utf-8")
+        self.addCleanup(lambda: f.unlink(missing_ok=True))
+
+    @staticmethod
+    def entry(i, law, source, text, quote, status="pending"):
+        n = len(operator_readings.occurrences(text, quote))
+        e = {"id": i, "status": status, "text": f"Which reading of {quote!r}?",
+             "scope": {"law": law, "source": source, "quote": quote, "source_sha256": operator_readings.source_digest(text),
+                       **({"occurrence": 1} if n > 1 else {})}}
+        assert n >= 1, quote
+        return {**e, **({"basis": "the operator's ruling", "decided_on": "2026-11-25"} if status == "approved" else
+                        {"opened_on": "2026-11-25"})}
+
+    def test_law_served_law_and_definition_sources(self):
+        laws = s_render._laws(self.world.view)
+        d = s_render._definitions(self.world.view, "LAW-22-1a")["applicable"][0]
+        e1 = self.entry("OR-0001", "LAW-22-1a", "LAW-22-1a", laws["LAW-22-1a"]["text"], "shall yield the right-of-way",
+                        "approved")
+        e2 = self.entry("OR-0002", "LAW-23", "LAW-23", laws["LAW-23"]["text"], "has the right-of-way")
+        e3 = self.entry("OR-0003", "LAW-22-1a", d["id"], d["text"], "a person afoot")
+        self.write(e1, e2, e3)
+        r = self.world.render("LAW-22-1a")
+        self.assertEqual(sorted(r.context["operator_entries"]), ["OR-0001", "OR-0002", "OR-0003"])
+        for e in (e1, e2, e3):
+            sc = e["scope"]
+            self.assertEqual(operator_readings.source_digest(r.context["sources"][sc["source"]]), sc["source_sha256"], e["id"])
+            self.assertIn(f"- `{e['id']}` (status: ", r.prompt)
+
+    def test_a_part_shown_in_part_is_checked_against_its_posted_text(self):
+        self.world.with_paragraph()
+        laws = s_render._laws(self.world.view)
+        posted = laws[PARA_SIBLING]["text"]
+        e = self.entry("OR-0004", PARA_LAW, PARA_SIBLING, posted, "traffic-control signal")
+        self.write(e)
+        r = self.world.render(PARA_LAW)
+        self.assertNotEqual(r.context["sources"][PARA_SIBLING], posted)
+        self.assertEqual(list(r.context["operator_entries"]), ["OR-0004"])
+        e["scope"]["source_sha256"] = operator_readings.source_digest(r.context["sources"][PARA_SIBLING])
+        self.write(e)
+        with self.assertRaises(s_render.RenderRefused) as cm:
+            self.world.render(PARA_LAW)
+        self.assertEqual(cm.exception.code, "operator_readings_refused")
+        self.assertIn("stale", str(cm.exception))
+
+    def test_a_declaration_is_never_an_entry_source(self):
+        """A shown declaration is a source S may cite, never the source of an operator entry: the render does not
+        show such an entry, and the record's corpus check refuses it before a run starts."""
+        r0 = self.renders["LAW-27-2a"]
+        decl = next(i for i, k in r0.context["kinds"].items() if k == "declaration")
+        meaning = r0.context["sources"][decl]
+        e = self.entry("OR-0005", "LAW-27-2a", decl, meaning, meaning.split()[0])
+        self.write(e)
+        r = self.world.render("LAW-27-2a")
+        self.assertEqual(r.context["operator_entries"], {})
+        laws = {i: l["text"] for i, l in s_render._laws(self.world.view).items()}
+        refused = operator_readings.corpus_refusals(operator_readings.load(self.world.operator_readings), laws, {})
+        self.assertEqual(len(refused), 1)
+        self.assertIn("no posted law or definition", refused[0])
+
+    def test_rendered_entry_laws_within_the_review_key_laws(self):
+        """For every rendered law of the fixture (the export's real rule values): the laws `operator_entries` is
+        asked about are within the law and the `law_refs` of its plan closure (`behaviour_review.readings_digest`),
+        each exported rule's `laws` being its record's `law_refs`, as the gate requires of an accepted node."""
+        from harness.loop import plan_closure
+        self.world.with_paragraph()
+        for i, rule in self.world.rules.items():
+            rec = self.world.view.nodes.get(i)
+            if rec is not None and i != SET_NODE:
+                self.assertEqual(sorted(rule["laws"]), sorted(rec["law_refs"]), i)
+        asked = []
+        real = s_render.operator_entries
+        with mock.patch.object(s_render, "operator_entries", lambda laws, sources, path=None: asked.append(set(laws)) or
+                               real(laws, sources, path)):
+            for law in PARITY + (PARA_LAW, SET_LAW):
+                del asked[:]
+                self.world.render(law)
+                plan = list(self.world.ledger.entries[law].nodes)
+                key_laws = {law} | {l for i in plan_closure(self.world.view, plan)
+                                    for l in (self.world.view.nodes.get(i) or {}).get("law_refs") or []}
+                self.assertEqual(len(asked), 1, law)
+                self.assertLessEqual(asked[0], key_laws, law)
+
+
 class Assemble(unittest.TestCase):
     def test_one_pass(self):
         blocks = {n: f"<{n}>" for n in s_render.PLACEHOLDERS}
@@ -1250,9 +1349,9 @@ class Assemble(unittest.TestCase):
         self.assertEqual(re.findall(r"\{([a-z_]+)\}", t), ["law", "definitions", "conventions", "atoms", "rules", "readings",
                                                            "output_schema"])
         self.assertEqual(hashlib.sha256((FIX / "s_review.md").read_bytes()).hexdigest(),
-                         "97039276a7c29a50b5661882171bf9722198e2acc1b9596db5aa8b1b0acac045")
+                         "53759bb73f0aa934fd1c2a221e90c4e0d3fccc867d76c6dc1beac4a7cb5a0332")
         self.assertEqual(hashlib.sha256((FIX / "s_review.schema.json").read_bytes()).hexdigest(),
-                         "bd6429a0fea3fc9330709fa88e7fcb32237d642ddaf29542d85b980d68c55e13")
+                         "5f8228a9600585fdf7f5e7733d7dc7ef1d873b9a8fb590c00a07aea5581b9b6d")
 
 
 class Export(unittest.TestCase):
