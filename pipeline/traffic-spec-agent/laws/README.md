@@ -367,6 +367,10 @@ iterations. To measure on a shorter budget, filter by `subject`, `theme` or id p
 - "[Effective through …]" version notes, legislative history brackets and the Municode ordinance
   history lines ("(Ord. 1278 § 13, 1967: prior code § 10-13-21)") that follow each section were
   dropped, as were Municode "Cross reference" notes.
+- LVMC 11.52.130(A)(13) ends in a colon in the Municode text ("… street or other public
+  thoroughfare:"), where its sibling items end in a semicolon. The retrieved section text goes
+  straight on to "(14)", so nothing was lost in retrieval; the colon is kept as posted in
+  `LVMC-11-52-130-A13`, a likely drafting slip of the Code, not resolved here.
 - Cross-references inside the text are kept and annotated with the id they resolve to (see
   `refs`); where the referenced provision is not in the corpus and not a definition, the line
   carries an `unresolved` mark and the reference is a residue the rule has to state.
