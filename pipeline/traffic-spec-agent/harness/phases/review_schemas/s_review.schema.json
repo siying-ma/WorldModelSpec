@@ -130,7 +130,11 @@
           "required": [
             "basis",
             "premise",
-            "question"
+            "quote",
+            "quote_source",
+            "question",
+            "alternative_meaning",
+            "verdict_under_alternative"
           ],
           "properties": {
             "basis": {
@@ -141,10 +145,35 @@
               "minLength": 1,
               "maxLength": 600
             },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            },
+            "quote_source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "occurrence": {
+              "type": "integer",
+              "minimum": 1
+            },
             "question": {
               "type": "string",
               "minLength": 1,
               "maxLength": 800
+            },
+            "alternative_meaning": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "verdict_under_alternative": {
+              "enum": [
+                "breaks",
+                "complies"
+              ]
             },
             "entry": {
               "type": "string",
@@ -154,31 +183,6 @@
           }
         }
       ]
-    },
-    "data_condition": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "property",
-        "condition"
-      ],
-      "properties": {
-        "property": {
-          "enum": [
-            "region_exists",
-            "region_drawn",
-            "region_boundary",
-            "sampling",
-            "source_coverage",
-            "other"
-          ]
-        },
-        "condition": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        }
-      }
     },
     "behaviour_difference": {
       "type": "object",
@@ -192,8 +196,7 @@
         "readings",
         "concerns",
         "conduct",
-        "words_premises",
-        "data_conditions"
+        "words_premises"
       ],
       "properties": {
         "situation": {
@@ -298,13 +301,6 @@
           "maxItems": 12,
           "items": {
             "$ref": "#/$defs/premise"
-          }
-        },
-        "data_conditions": {
-          "type": "array",
-          "maxItems": 12,
-          "items": {
-            "$ref": "#/$defs/data_condition"
           }
         }
       },

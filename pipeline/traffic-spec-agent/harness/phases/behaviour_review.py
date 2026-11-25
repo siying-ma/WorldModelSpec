@@ -26,11 +26,14 @@ what the judgment gives apart (`JUDGED_LISTS`): notes, approved minor difference
 (listed once for the run by their source and question, `corpus_questions`); clusters (the findings
 are kept in cluster order, every finding present); the candidate findings of an answer that
 failed validation, which are never findings; and the conditional differences, which hold only on a
-reading the shown material leaves open (`reading_dependent`) or only under a condition on what the
-data shows (`data_conditional`): listed for the operator, grouped by the pending readings entry or
-the open question they depend on (`conditional_groups`), never repaired. Each conditional difference
-also adds a hole (`s_checks.CONDITIONAL_HOLE`) that keeps the row from clear; a repair is never shown
-that hole nor measured on it (`repair_holes`, `repair_disposition`).
+reading the shown material leaves open (`reading_dependent`): listed for the operator, grouped by the
+pending readings entry or the open question they depend on (`conditional_groups`), never repaired.
+That S gives under the open premise's other meaning a verdict other than the words' is a necessary
+check only: it does not show that the other meaning is one the words reasonably bear. Each
+conditional difference also adds a hole (`s_checks.CONDITIONAL_HOLE`) that keeps the row from clear,
+and so does an open premise whose other meaning gives the words' own verdict, a contradiction inside
+the answer (`s_checks.INCONSISTENT_HOLE`, listed with the other holes and never bounded); a repair is
+never shown either hole nor measured on it (`repair_holes`, `repair_disposition`).
 
 Keys. `check_key`: what the review of a law depends on, cheap to compute: the law's roots and plan,
 the dependency context of every node of its plan closure (records, files, concepts, reading values),
@@ -159,15 +162,15 @@ IMPLEMENTATIONS: dict[str, Callable[[], object]] = {}
 #: (behaviour differences that lie in a posted definition or the atom table: reported once for the run,
 #: `corpus_questions`), `warnings` (parts of the answer dropped or not credited), `clusters` (lists of
 #: finding keys, which only order the findings), `candidate_findings` (the findings of an answer that
-#: failed validation: the review is incomplete, they are candidates only), `reading_dependent` (behaviour
-#: differences that hold only on a reading the shown material leaves open: an open premise, with its
-#: question and, when registered, its pending entry) and `data_conditional` (behaviour differences that
-#: hold only under a stated condition on what the data shows); a difference of both kinds is in both lists.
-#: The last two are listed for the operator (`conditional_groups`) and never shown to a repair.
+#: failed validation: the review is incomplete, they are candidates only) and `reading_dependent`
+#: (behaviour differences that hold only on a reading the shown material leaves open: an open premise,
+#: with its quote, question, other meaning and the words' verdict under it, and, when registered, its
+#: pending entry). The last is listed for the operator (`conditional_groups`) and never shown to a repair.
 JUDGED_LISTS = ("notes", "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings",
-                "reading_dependent", "data_conditional")
-#: The judged lists listed for the operator by what they depend on, never repaired.
-CONDITIONAL_LISTS = ("reading_dependent", "data_conditional")
+                "reading_dependent")
+#: What every operator line of a reading-dependent difference states about the check that made it one.
+LIMITATION = ("that S gives under the open premise's other meaning a verdict other than the words' is a necessary check "
+              "only: it does not show that the other meaning is one the words reasonably bear")
 
 
 class ReviewerUnavailable(RuntimeError):
@@ -1196,14 +1199,17 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
     if row["kind"] != "carried":
         consume_rereview(run.review_states, law, row)
     persist()
+    from .s_checks import INCONSISTENT_HOLE
+    inconsistent = sum(1 for h in row.get("holes") or [] if isinstance(h, dict) and h.get("kind") == INCONSISTENT_HOLE)
     to_user.append(f"`{law}`: review {row['disposition']}" + (f" — {row['why']}" if row.get("why") else "")
                    + (f"; {len(row['findings'])} finding(s), each a behaviour difference S describes, not a confirmed counterexample"
                       if row.get("findings") else "")
                    + (f"; {len(row['candidate_findings'])} candidate finding(s) of an answer that failed validation (the review is "
                       "incomplete)" if row.get("candidate_findings") else "")
-                   + (f"; {len(row.get('reading_dependent') or [])} reading-dependent and {len(row.get('data_conditional') or [])} "
-                      "data-conditional difference(s), listed for you by what they depend on, never repaired"
-                      if any(row.get(k) for k in CONDITIONAL_LISTS) else ""))
+                   + (f"; {len(row.get('reading_dependent') or [])} reading-dependent difference(s), listed for you by the "
+                      "reading they depend on, never repaired" if row.get("reading_dependent") else "")
+                   + (f"; {inconsistent} hole(s) where an open premise's other meaning gives the words' own verdict, a "
+                      "contradiction inside the answer that no repair is asked to remove" if inconsistent else ""))
     if row["kind"] != "carried":
         to_user += dispute_lines(law, row)
     return row["disposition"]
@@ -1577,11 +1583,14 @@ def hole_keys(row: dict | None) -> set[str]:
 
 def repair_holes(row: dict | None) -> list:
     """The holes of a row a repair is shown and measured on: every hole but those a conditional
-    difference adds (`s_checks.CONDITIONAL_HOLE`). A conditional difference rests on a reading the
-    shown material leaves open or on a condition on what the data shows: it is the operator's to
-    decide, so no repair is shown it or asked to remove it, and it still keeps the row from clear."""
-    from .s_checks import CONDITIONAL_HOLE
-    return [h for h in ((row or {}).get("holes") or []) if not (isinstance(h, dict) and h.get("kind") == CONDITIONAL_HOLE)]
+    difference adds (`s_checks.CONDITIONAL_HOLE`) and those an open premise contradicting its own
+    difference adds (`s_checks.INCONSISTENT_HOLE`). A conditional difference rests on a reading the
+    shown material leaves open, which is the operator's to decide; a contradiction inside the answer
+    is the reviewer's, which no change to the rules removes. So no repair is shown either or asked to
+    remove it, and each still keeps the row from clear."""
+    from .s_checks import CONDITIONAL_HOLE, INCONSISTENT_HOLE
+    return [h for h in ((row or {}).get("holes") or [])
+            if not (isinstance(h, dict) and h.get("kind") in (CONDITIONAL_HOLE, INCONSISTENT_HOLE))]
 
 
 def repair_hole_keys(row: dict | None) -> set[str]:
@@ -1591,9 +1600,9 @@ def repair_hole_keys(row: dict | None) -> set[str]:
 
 def repair_disposition(row: dict) -> str:
     """The disposition a repair is measured on: the row's own, except that a row with no problem and
-    no finding whose holes include a conditional difference's, and no other hole, counts as `s_clear`.
-    The row keeps its own disposition (`s_incomplete` or `s_conditional`): its conditional differences
-    still block clear and wait for the operator."""
+    no finding whose holes are all ones a repair is not shown (`repair_holes`) counts as `s_clear`.
+    The row keeps its own disposition (`s_incomplete` or `s_conditional`): those holes still block
+    clear and wait for the operator."""
     now = row.get("disposition")
     holes = list(row.get("holes") or [])
     if now in ("s_incomplete", "s_conditional") and holes and not repair_holes(row) \
@@ -1642,12 +1651,12 @@ def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     """The target of a review repair: a fresh review of the whole law with no finding, `s_clear`
     under `strict`, or under `bounded` an `s_conditional` with no hole key the finding's row did not
     have; both read as a repair is measured (`repair_disposition`, `repair_hole_keys`): a conditional
-    difference is neither asked of the repair nor counted against it, and the row it stands in stays
-    the operator's."""
+    difference, or an open premise contradicting its own difference, is neither asked of the repair
+    nor counted against it, and the row it stands in stays the operator's."""
     now = repair_disposition(row)
     if now == "s_clear":
         return True, ("the finding is cleared: s_clear" if now == row["disposition"] else
-                      f"the finding is cleared; the review is {row['disposition']} on conditional differences only, "
+                      f"the finding is cleared; the review is {row['disposition']} only on holes no repair is shown, "
                       "left to the operator")
     if now == "s_conditional" and row.get("policy") == "bounded":
         new = sorted(repair_hole_keys(row) - repair_hole_keys(was.get("row")))
@@ -1802,7 +1811,7 @@ def counts(run, ledger) -> dict[str, list[str]]:
     reaches (`exemption_dependencies`), never counted among the reviewed. A test stand-in's
     acceptances are counted apart (`test_credentials`) and as nothing else. Under `review: required`
     it adds the operator's lists of the current rows (`operator_lists`): `parameter_disputes`,
-    `corpus_questions`, `reading_dependent` and `data_conditional`."""
+    `corpus_questions` and `reading_dependent`."""
     keys = ("s_clear", "s_conditional", "generated_not_reviewed", "via_readers", "awaiting_review", "review_repair",
             "review_held", "s_incomplete", "s_failed", "test_credentials", "exemption_dependencies")
     out = {k: [] for k in keys}
@@ -1871,8 +1880,7 @@ def _flat_key(text) -> str:
 
 
 def _conditional_row(law: str, x: dict) -> dict:
-    return {"law": law, "item": x.get("item") or x.get("kind"), "location": x.get("location"), "reason": x.get("reason"),
-            "both": bool(x.get("both"))}
+    return {"law": law, "item": x.get("item") or x.get("kind"), "location": x.get("location"), "reason": x.get("reason")}
 
 
 def _behaviour(x: dict) -> dict:
@@ -1882,12 +1890,10 @@ def _behaviour(x: dict) -> dict:
 def conditional_groups(rows: dict[str, dict]) -> dict[str, list[dict]]:
     """The conditional differences of the laws' rows (`rows`: law → row), grouped for the operator:
     `reading_dependent` by each open premise's pending entry (`entry`), or by its question's text (case
-    and spacing ignored) when it names no entry; `data_conditional` by each data condition's property
-    and text. A difference is listed under every group it depends on. Each group: its key fields, the
-    questions or conditions as first given, the laws, the differences (`rows`) and how often it was
-    raised."""
+    and spacing ignored) when it names no entry. A difference is listed under every group it depends
+    on. Each group: its key fields, the question as first given, the laws, the differences (`rows`)
+    and how often it was raised."""
     reading: dict[tuple, dict] = {}
-    data: dict[tuple, dict] = {}
 
     def add(groups, k, head, law, x):
         g = groups.setdefault(k, {**head, "laws": [], "rows": [], "occurrences": 0})
@@ -1905,20 +1911,13 @@ def conditional_groups(rows: dict[str, dict]) -> dict[str, list[dict]]:
                 k = ("entry", entry) if entry else ("question", _flat_key(p.get("question")))
                 add(reading, k, {"entry": entry, "question": " ".join(str(p.get("question") or "").split())
                                  or "(the difference names no open premise)"}, law, x)
-        for x in row.get("data_conditional") or []:
-            if not isinstance(x, dict):
-                continue
-            conds = [c for c in _behaviour(x).get("data_conditions") or [] if isinstance(c, dict)]
-            for c in conds or [{}]:
-                k = (str(c.get("property") or ""), _flat_key(c.get("condition")))
-                add(data, k, {"property": c.get("property"), "condition": " ".join(str(c.get("condition") or "").split())
-                              or "(the difference names no data condition)"}, law, x)
     order = lambda k: (k[0] != "entry", k[0], k[1] or "")
-    return {"reading_dependent": [reading[k] for k in sorted(reading, key=order)], "data_conditional": [data[k] for k in sorted(data)]}
+    return {"reading_dependent": [reading[k] for k in sorted(reading, key=order)]}
 
 
 def conditional_lines(lists: dict) -> list[str]:
-    """The operator's lines for the conditional groups (`conditional_groups`), one per group."""
+    """The operator's lines for the conditional groups (`conditional_groups`), one per group, each
+    stating the limitation of the check that made it conditional."""
     def where(g):
         return ", ".join(f"`{r['law']}` {r['item']} at {_where_in_rules(r['location'])}" for r in g["rows"][:6]) + (
             f" and {len(g['rows']) - 6} more" if len(g["rows"]) > 6 else "")
@@ -1926,19 +1925,16 @@ def conditional_lines(lists: dict) -> list[str]:
     for g in lists.get("reading_dependent") or []:
         head = (f"open reading entry `{g['entry']}`" if g["entry"] else "open reading question (no pending entry)")
         out.append(f"{head} for your decision: \u201c{g['question'][:300]}\u201d — S describes {len(g['rows'])} behaviour difference(s) "
-                   f"that hold only on a reading of it: {where(g)}; they are not findings and drive no repair")
-    for g in lists.get("data_conditional") or []:
-        out.append(f"data-conditional difference(s) for your review ({g['property']}): \u201c{g['condition'][:300]}\u201d — S describes "
-                   f"{len(g['rows'])} behaviour difference(s) that hold only when the data shows this: {where(g)}; they are not "
-                   "findings and drive no repair")
+                   f"that hold only on a reading of it: {where(g)}; they are not findings and drive no repair; "
+                   f"{LIMITATION}")
     return out
 
 
 def operator_lists(run, ledger) -> dict[str, list[dict]]:
     """What the current review rows leave to the operator apart from the findings, for the run's report:
     `parameter_disputes` (each with its law, for the parameter review), `corpus_questions` (each once
-    for the run, `corpus_questions`), and `reading_dependent` and `data_conditional` (grouped by what
-    they depend on, `conditional_groups`). None drives a repair or changes a disposition."""
+    for the run, `corpus_questions`), and `reading_dependent` (grouped by what they depend on,
+    `conditional_groups`). None drives a repair or changes a disposition."""
     rows = {}
     for law in sorted(ledger.entries):
         if not ((run.review_states or {}).get(law) or {}).get("last"):

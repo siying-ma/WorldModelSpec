@@ -670,6 +670,21 @@ class RealCorrespondence(unittest.TestCase):
         self.assertTrue(review_repair.keep("review", {"progress": p}, None)[0])
         self.assertIsNone(review_repair.coverage_evidence(p))
 
+    def test_holes_no_repair_is_shown_are_neither_regression_nor_unclean(self):
+        """A new answer that fixes the finding but rests another difference on a load-bearing open premise, or
+        states an open premise whose other meaning gives the words' own verdict, adds a hole no repair is shown
+        (`behaviour_review.repair_holes`): the candidate is kept and clean, the row stays s_incomplete."""
+        from scripts.tests.test_s_checks import CTX2, OPEN, SAME, L as loc, answer, bd, cond, conduct, rating
+        old = answer([cond("c1"), conduct(r=rating("major_deviation"))])
+        for premise, kind in ((OPEN, "conditional_difference"), (SAME, "open_premise_inconsistent")):
+            new = answer([cond("c1", r=rating("major_deviation", loc=loc("bind[0]"), scenario=bd(words_premises=[premise]))),
+                          conduct()])
+            n = self.row(new, CTX2)
+            self.assertEqual((n["disposition"], [h["kind"] for h in n["holes"]], br.repair_holes(n)), ("s_incomplete", [kind], []))
+            p = self.progress(old, new, CTX2)
+            self.assertEqual((p.regressed, p.improved, p.clean), ([], True, True), (kind, p.why))
+            self.assertEqual(review_repair.render_findings(n)["holes"], [], kind)
+
     def test_a_pending_target_is_neither_progress_nor_regression(self):
         from scripts.tests.test_s_checks import answer, cond, conduct, rating
         p = self.progress(answer([cond("c1"), conduct(quote="shall stop before entering", r=rating("major_deviation"))]),

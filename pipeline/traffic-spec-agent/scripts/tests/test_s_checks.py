@@ -49,12 +49,12 @@ TERM = {"term": "driver", "atom": None, "grounding": "every person who drives", 
         "status": "grounded"}
 OK = {"rating": "full_match", "location": L("obl.implies[1].within.length"), "reason": "same", "reading_adopted": ""}
 #: A valid behaviour difference concerning the rules: the verdicts differ, its basis is indexed, it names no parameter,
-#: no reading, no premise and no data condition.
+#: no reading and no premise.
 BD = {"situation": "the driver enters the crosswalk on red without stopping", "words_verdict": "breaks",
       "rule_verdict": "complies", "rule_basis": [L("obl")], "parameters": [], "readings": [], "concerns": "rule",
       "conduct": {"road_users": "the driver", "event": "entering the crosswalk on red",
                   "observations": "the approach and the entry"},
-      "words_premises": [], "data_conditions": []}
+      "words_premises": []}
 
 
 def bd(**kw):
@@ -1159,8 +1159,9 @@ class ScenarioValidity(Base):
                          "rule_basis_not_indexed")
         self.assertEqual(tuple(K.NOTE_WHY), ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed",
                                              "parameter_not_shown", "parameter_value_mismatch", "reading_not_approved",
-                                             "premise_quote", "premise_approval", "parameter_value_without_parameter",
-                                             "corpus_source_invalid", "distinction_none"))
+                                             "premise_quote", "premise_approval", "open_premise_inconsistent",
+                                             "parameter_value_without_parameter", "corpus_source_invalid",
+                                             "distinction_none"))
 
 
 class WholeAndLocal(unittest.TestCase):
@@ -1455,7 +1456,7 @@ class Judge(unittest.TestCase):
     """The reviewer's judge returns what the stage reads: problems, findings, holes and disposition, the rows beside
     them, and candidate findings only for an invalid answer."""
 
-    KEYS = {"problems", "findings", "holes", "disposition", "reading_dependent", "data_conditional", "notes",
+    KEYS = {"problems", "findings", "holes", "disposition", "reading_dependent", "notes",
             "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings"}
 
     def judge(self, text, status="completed", policy="strict"):
@@ -1493,7 +1494,7 @@ class Judge(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------------------------
-# Revision two: declarations as grounding sources, premises, data conditions and conditional rows
+# Revision two and three: declarations as grounding sources, premises and conditional rows
 # ---------------------------------------------------------------------------------------------
 DECL = "asm.district"
 #: CTX with a displayed declaration (its shown meaning as its text) and the operator's entries for the law.
@@ -1509,8 +1510,12 @@ EXPLICIT = {"basis": "explicit", "premise": "each red phase is an occasion", "qu
             "quote_source": "T-1"}
 APPROVED = {"basis": "approved", "premise": "the signal governs the lane", "entry": "OR-0001",
             "quote": "governs every lane it faces"}
-OPEN = {"basis": "open", "premise": "the near crosswalk", "question": "whether the crosswalk is the near or the far one"}
-DATA = {"property": "region_drawn", "condition": "the crosswalk is drawn as one region"}
+#: A load-bearing open premise: under its other meaning the words' verdict (complies) differs from BD's (breaks).
+OPEN = {"basis": "open", "premise": "the near crosswalk", "quote": "the crosswalk", "quote_source": "T-1", "occurrence": 1,
+        "question": "whether the crosswalk is the near or the far one", "alternative_meaning": "the far crosswalk",
+        "verdict_under_alternative": "complies"}
+#: An open premise whose other meaning gives BD's own words' verdict: a contradiction inside the answer.
+SAME = dict(OPEN, verdict_under_alternative="breaks")
 
 
 def major(scenario, loc=None, **kw):
@@ -1529,7 +1534,7 @@ class RevisionTwo(Base):
 
     def where(self, d):
         """How many rows each list holds, and the notes' whys."""
-        return {"findings": len(d["findings"]), "reading": len(d["reading_dependent"]), "data": len(d["data_conditional"]),
+        return {"findings": len(d["findings"]), "reading": len(d["reading_dependent"]),
                 "notes": [n["why"] for n in d["notes"]], "disputes": len(d["parameter_disputes"]),
                 "questions": len(d["corpus_questions"])}
 
@@ -1538,7 +1543,7 @@ class RevisionTwo(Base):
         w = self.where(d)
         if w["notes"]:
             return "note", w["notes"][0]
-        return next(k for k in ("findings", "reading", "data", "disputes", "questions") if w[k])
+        return next(k for k in ("findings", "reading", "disputes", "questions") if w[k])
 
 
 class DeclarationGrounding(RevisionTwo):
@@ -1644,52 +1649,90 @@ class Premises(RevisionTwo):
                          (["verdicts_equal"], ["open_entry_unknown"]))
         self.assertEqual(d["notes"][0]["behaviour_difference"]["words_premises"], [dict(OPEN)])
 
+    def test_open_quote_is_checked_as_an_explicit_one(self):
+        """An open premise quotes a law or definition source in which its quote is found, with its occurrence where it
+        recurs and none beyond the matches; any other is the note premise_quote, never an invalid answer."""
+        once = dict(OPEN, quote="each time the signal is red")
+        once.pop("occurrence")
+        for p in (OPEN, dict(OPEN, occurrence=2), once, dict(OPEN, quote="every person who drives",
+                                                               quote_source="def:driver", occurrence=1)):
+            self.assertEqual(self.placed(self.run2(major(bd(words_premises=[p])))[0]), "reading", p)
+        recurring = dict(OPEN)
+        recurring.pop("occurrence")
+        for p in (recurring, dict(OPEN, occurrence=3), dict(OPEN, quote="the far crosswalk"), dict(OPEN, quote_source="T-9"),
+                  dict(OPEN, quote="declared to lie", quote_source=DECL),
+                  dict(OPEN, quote="the road user u is stationary", quote_source="atom:ev.stopped"),
+                  dict(OPEN, quote="read from the device state", quote_source="abs.scope")):
+            a = major(bd(words_premises=[p]))
+            got, problems = K.check_answer(json.dumps(a), "completed", CTX2)
+            self.assertEqual((problems, got is not None), ([], True), p)
+            self.assertEqual(self.placed(self.run2(a)[0]), ("note", "premise_quote"), p)
+
+    def test_inconsistency_follows_premise_approval(self):
+        """An open premise whose other meaning gives the words' verdict is checked after the premises' quotes and
+        approvals, and before the conditions of what the difference concerns."""
+        for premises, other, why in (([SAME, dict(EXPLICIT, quote="nowhere")], {}, "premise_quote"),
+                                     ([dict(SAME, quote="nowhere")], {}, "premise_quote"),
+                                     ([SAME, dict(APPROVED, entry="OR-0009")], {}, "premise_approval"),
+                                     ([OPEN, SAME], {}, "open_premise_inconsistent"),
+                                     ([SAME], {"concerns": "parameter_value"}, "open_premise_inconsistent"),
+                                     ([SAME], {"concerns": "corpus", "corpus_source": DECL}, "open_premise_inconsistent")):
+            d, _ = self.run2(major(bd(words_premises=premises, **other)))
+            self.assertEqual(self.where(d)["notes"], [why], (premises, other))
+        self.assertEqual(K.NOTE_WHY.index("open_premise_inconsistent"), K.NOTE_WHY.index("premise_approval") + 1)
+        d, _ = self.run2(major(bd(words_premises=[dict(OPEN, verdict_under_alternative="breaks")], words_verdict="complies",
+                                  rule_verdict="breaks")))
+        self.assertEqual(self.placed(d), "reading")
+
 
 class Routing(RevisionTwo):
-    """A valid behaviour difference concerning the rules: a finding with no open premise and no data condition; else a
-    conditional row, in one list or both. parameter_value and corpus are routed as before."""
+    """A valid behaviour difference concerning the rules: a finding with no open premise; else a conditional row in
+    reading_dependent. parameter_value and corpus are routed as before. An open premise whose other meaning gives the
+    words' own verdict makes its difference a note and adds a hole."""
 
-    def test_neither_is_a_finding(self):
+    def test_no_open_premise_is_a_finding(self):
         d, disp = self.run2(major(bd(words_premises=[EXPLICIT, APPROVED])))
-        self.assertEqual((self.where(d), disp), ({"findings": 1, "reading": 0, "data": 0, "notes": [], "disputes": 0,
+        self.assertEqual((self.where(d), disp), ({"findings": 1, "reading": 0, "notes": [], "disputes": 0,
                                                   "questions": 0}, "s_finding"))
         self.assertNotIn("both", d["findings"][0])
 
     def test_open_premise_is_reading_dependent(self):
         d, _ = self.run2(major(bd(words_premises=[EXPLICIT, OPEN])))
         w = self.where(d)
-        self.assertEqual((w["findings"], w["reading"], w["data"]), (0, 1, 0))
-        self.assertIs(d["reading_dependent"][0]["both"], False)
+        self.assertEqual((w["findings"], w["reading"]), (0, 1))
+        self.assertNotIn("both", d["reading_dependent"][0])
+        self.assertEqual([(h["kind"], h["reason"]) for h in d["holes"]],
+                         [("conditional_difference", "the difference the words and the rules give rests on an open reading "
+                                                     "premise")])
 
-    def test_data_condition_is_data_conditional(self):
-        d, _ = self.run2(major(bd(data_conditions=[DATA])))
-        w = self.where(d)
-        self.assertEqual((w["findings"], w["reading"], w["data"]), (0, 0, 1))
-        self.assertIs(d["data_conditional"][0]["both"], False)
-
-    def test_both_is_one_row_in_both_lists(self):
-        d, _ = self.run2(major(bd(words_premises=[OPEN], data_conditions=[DATA])))
-        self.assertEqual((len(d["reading_dependent"]), len(d["data_conditional"])), (1, 1))
-        self.assertIs(d["reading_dependent"][0], d["data_conditional"][0])
-        self.assertIs(d["reading_dependent"][0]["both"], True)
-        self.assertEqual([h["kind"] for h in d["holes"]], ["conditional_difference"])
+    def test_an_inconsistent_open_premise_is_a_note_with_a_hole(self):
+        a = major(bd(words_premises=[SAME]))
+        for policy in ("strict", "bounded"):
+            d, disp = self.run2(a, policy=policy)
+            self.assertEqual((self.where(d)["notes"], d["findings"], d["reading_dependent"], disp),
+                             (["open_premise_inconsistent"], [], [], "s_incomplete"), policy)
+        note, (hole,) = d["notes"][0], d["holes"]
+        self.assertEqual((hole["kind"], hole["key"], hole["bound_to"]),
+                         ("open_premise_inconsistent", note["key"], {"obligation": "o1", "condition": "c1"}))
+        self.assertEqual(note["key"], K._sha(K._finding_identity(note, "T-1")))
+        self.assertIn("\u201cwhether the crosswalk is the near or the far one\u201d", hole["reason"])
+        self.assertFalse(K.bounded_hole(hole))
+        self.assertNotIn("open_premise_inconsistent", K.BOUNDED_HOLES)
 
     def test_parameter_value_and_corpus_unchanged(self):
-        pv = bd(concerns="parameter_value", parameters=[{"name": "stop_speed", "value": "0.1 m/s"}],
-                words_premises=[OPEN], data_conditions=[DATA])
+        pv = bd(concerns="parameter_value", parameters=[{"name": "stop_speed", "value": "0.1 m/s"}], words_premises=[OPEN])
         d, disp = self.run2(major(pv))
         self.assertEqual((self.placed(d), d["holes"], disp), ("disputes", [], "s_clear"))
-        d, disp = self.run2(major(bd(concerns="corpus", corpus_source="def:driver", words_premises=[OPEN],
-                                     data_conditions=[DATA])))
+        d, disp = self.run2(major(bd(concerns="corpus", corpus_source="def:driver", words_premises=[OPEN])))
         self.assertEqual((self.placed(d), d["holes"], disp), ("questions", [], "s_clear"))
 
     def test_kinds_items_and_extras(self):
-        cnd = bd(data_conditions=[DATA])
+        cnd = bd(words_premises=[OPEN])
         a = answer([cond("c1", r=rating("major_deviation", loc="missing", scenario=cnd)),
                     conduct(order_rating=time_rating("major_deviation", scenario=cnd))],
                    comb=rating("major_deviation", loc=L("obl"), scenario=cnd), extras=[extra(scenario=cnd)])
         d, _ = self.run2(a)
-        self.assertEqual([(r["kind"], r["item"]) for r in d["data_conditional"]],
+        self.assertEqual([(r["kind"], r["item"]) for r in d["reading_dependent"]],
                          [("missing_condition", "condition"), ("order", "order"), ("combination", "combination"),
                           ("added_condition", "extra")])
         self.assertEqual(d["findings"], [])
@@ -1709,10 +1752,10 @@ class ConditionalDisposition(RevisionTwo):
 
     def test_one_hole_per_row_keyed_as_the_row(self):
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
-                    conduct(r=rating("major_deviation", scenario=bd(words_premises=[OPEN], data_conditions=[DATA])))],
-                   extras=[extra(scenario=bd(data_conditions=[DATA]))])
+                    conduct(r=rating("major_deviation", scenario=bd(words_premises=[OPEN])))],
+                   extras=[extra(scenario=bd(words_premises=[OPEN]))])
         d, _ = self.run2(a)
-        rows = d["reading_dependent"] + [r for r in d["data_conditional"] if not r["both"]]
+        rows = d["reading_dependent"]
         holes = [h for h in d["holes"] if h["kind"] == "conditional_difference"]
         self.assertEqual((len(rows), len(d["holes"])), (3, 3))
         self.assertEqual([h["key"] for h in holes], [r["key"] for r in rows])
@@ -1720,14 +1763,14 @@ class ConditionalDisposition(RevisionTwo):
             self.assertEqual(r["key"], K._sha(K._finding_identity(r, "T-1")))
             self.assertEqual({k: h[k] for k in ("item", "obligation", "condition", "location", "at", "law_quote")},
                              {k: r[k] for k in ("item", "obligation", "condition", "location", "at", "law_quote")})
-        self.assertIn("open reading premise and on a data condition", holes[1]["reason"])
-        self.assertTrue(holes[2]["reason"].endswith("rests on a data condition"))
+        self.assertEqual({h["reason"] for h in holes}, {"the difference the words and the rules give rests on an open "
+                                                        "reading premise"})
         self.assertIsNone(holes[2]["at"])
         self.assertEqual([h["bound_to"] for h in holes], [{"obligation": "o1", "condition": "c1"},
                                                           {"obligation": "o1", "condition": "c2"}, None])
 
     def test_strict_and_bounded(self):
-        for s in (bd(words_premises=[OPEN]), bd(data_conditions=[DATA]), bd(words_premises=[OPEN], data_conditions=[DATA])):
+        for s in (bd(words_premises=[OPEN]), bd(words_premises=[EXPLICIT, OPEN, dict(OPEN, entry="OR-0002")])):
             a = major(s)
             self.assertEqual(self.run2(a)[1], "s_incomplete")
             self.assertEqual(self.run2(a, policy="bounded")[1], "s_conditional")
@@ -1744,7 +1787,7 @@ class ConditionalDisposition(RevisionTwo):
         self.assertEqual(self.run2(a, policy="bounded")[1], "s_finding")
 
     def test_never_clear_never_repair_never_a_candidate(self):
-        a = major(bd(words_premises=[OPEN], data_conditions=[DATA]))
+        a = major(bd(words_premises=[OPEN]))
         d, disp = self.run2(a)
         self.assertEqual((d["findings"], disp), ([], "s_incomplete"))
         self.assertEqual(K.candidates(json.dumps(a), CTX2), [])
@@ -1767,17 +1810,17 @@ class ConditionalDisposition(RevisionTwo):
         for ops in (None, [], "x", {"OR-0001": None}, {"OR-0001": {"status": "approved"}}, {"OR-0002": []}):
             self.assertIsInstance(K.candidates(json.dumps(a), dict(CTX2, operator_entries=ops)), list, ops)
 
-    def test_judge_returns_the_two_lists(self):
+    def test_judge_returns_the_list(self):
         from types import SimpleNamespace
         from harness.phases import s_review
         a = answer([cond("c1", r=rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))),
-                    conduct(r=rating("major_deviation", scenario=bd(data_conditions=[DATA])))])
+                    conduct(r=rating("major_deviation", scenario=bd(words_premises=[OPEN])))])
         j = s_review.S().judge(json.dumps(a), SimpleNamespace(context=CTX2), "bounded", status="completed")
-        self.assertEqual((len(j["reading_dependent"]), len(j["data_conditional"]), j["findings"], j["disposition"]),
-                         (1, 1, [], "s_conditional"))
+        self.assertEqual((len(j["reading_dependent"]), j["findings"], j["disposition"]), (2, [], "s_conditional"))
+        self.assertNotIn("data_conditional", j)
         self.assertEqual(sorted(h["kind"] for h in j["holes"]), ["conditional_difference"] * 2)
         j = s_review.S().judge("{", SimpleNamespace(context=CTX2), "bounded", status="completed")
-        self.assertEqual((j["reading_dependent"], j["data_conditional"], j["disposition"]), ([], [], "s_failed"))
+        self.assertEqual((j["reading_dependent"], j["disposition"]), ([], "s_failed"))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1791,20 +1834,20 @@ R3_CASES = json.loads((R3 / "cases.json").read_text(encoding="utf-8"))
 
 
 def r3(cid, law):
-    """(raw answer text, context) of one recorded call. The answers predate the conduct, premise and data-condition
-    fields of a behaviour difference; `current_form` adds them for the schema check."""
+    """(raw answer text, context) of one recorded call. The answers predate the conduct and premise fields of a
+    behaviour difference; `current_form` adds them for the schema check."""
     return (gzip.decompress((R3 / f"{cid}.answer.json.gz").read_bytes()).decode("utf-8"),
             json.loads(gzip.decompress((R3 / f"{law}.context.json.gz").read_bytes())))
 
 
 def current_form(answer_):
-    """The answer with every behaviour difference given a conduct, no premise and no data condition."""
+    """The answer with every behaviour difference given a conduct and no premise: no judgment is added to it."""
     a = copy.deepcopy(answer_)
 
     def fix(x):
         if isinstance(x, dict) and isinstance(x.get("behaviour_difference"), dict):
             x["behaviour_difference"].update(conduct={"road_users": "r", "event": "e", "observations": "o"},
-                                             words_premises=[], data_conditions=[])
+                                             words_premises=[])
     for ob in a["obligations"]:
         fix(ob.get("combination"))
         for c in ob["conditions"]:
@@ -2067,14 +2110,14 @@ class BoundedConditional(RevisionTwo):
         return self.run2(a, policy="bounded")[1]
 
     def test_assessment_rows_are_bound_through_their_obligation(self):
-        cnd = bd(data_conditions=[DATA])
+        cnd = bd(words_premises=[OPEN])
         for a in (major(cnd), answer([cond("c1"), conduct(order_rating=time_rating("major_deviation", scenario=cnd))]),
                   answer(comb=rating("major_deviation", loc=L("obl"), scenario=cnd))):
             self.assertEqual(self.disp(a), "s_conditional")
 
     def test_an_added_condition_bound_by_rated_as_or_law_context(self):
         cnd = bd(words_premises=[OPEN])
-        dev = rating("major_deviation", loc=L("bind[0]"), scenario=bd(data_conditions=[DATA]))
+        dev = rating("major_deviation", loc=L("bind[0]"), scenario=bd(words_premises=[OPEN]))
         a = answer([cond("c1", r=dev), conduct()], extras=[extra(scenario=cnd, rated_as={"obligation": "o1",
                                                                                          "condition": "c1"})])
         d, disp = self.run2(a, policy="bounded")
@@ -2193,3 +2236,91 @@ class PartMarks(RevisionTwo):
         self.assertEqual(K.count(law, "A driver shall stop before entering the crosswalk"), 2)
         p, _d, disp = Base.run_answer(self, answer())
         self.assertEqual((p, disp), ([], "s_clear"))
+
+
+# ---------------------------------------------------------------------------------------------
+# Routing of revision three, on fixed synthetic answers: one test per branch
+# ---------------------------------------------------------------------------------------------
+ROUTING = Path(__file__).resolve().parent / "fixtures" / "s" / "routing"
+#: What each fixed answer tests, and its provenance: every answer and the context were written for the test; none is
+#: a model's answer.
+ROUTING_CASES = json.loads((ROUTING / "cases.json").read_text(encoding="utf-8"))
+
+
+class RoutingFixtures(unittest.TestCase):
+    """Each routing branch of a behaviour difference on a fixed synthetic answer, judged as received under both
+    coverage policies: a formal finding; a load-bearing open premise; an open premise contradicting its own difference,
+    alone and beside a finding; an open premise's quote that fails; parameter_value and corpus; data_conditions."""
+
+    CTX = json.loads((ROUTING / "context.json").read_text(encoding="utf-8"))
+    NONE = {"findings": 0, "reading_dependent": 0, "notes": 0, "parameter_disputes": 0, "corpus_questions": 0}
+
+    def judge(self, name):
+        """(problems, derived or None, {policy: disposition}) of the fixed answer `name`."""
+        raw = (ROUTING / f"synthetic_{name}.answer.json").read_text(encoding="utf-8")
+        got, problems = K.check_answer(raw, "completed", self.CTX)
+        d = K.derive(got, self.CTX) if got is not None else None
+        return problems, d, {p: K.disposition(problems, d, p) for p in K.POLICIES}
+
+    def lists(self, d):
+        return {k: len(d[k]) for k in self.NONE}
+
+    def test_every_fixture_is_synthetic_and_listed(self):
+        self.assertTrue(ROUTING_CASES["provenance"].startswith("synthetic"))
+        self.assertEqual(sorted(ROUTING_CASES["answers"]), sorted(f.name for f in ROUTING.glob("synthetic_*.answer.json")))
+
+    def test_formal_finding(self):
+        p, d, disp = self.judge("formal_finding")
+        self.assertEqual((p, self.lists(d), d["holes"], disp),
+                         ([], dict(self.NONE, findings=1), [], {"strict": "s_finding", "bounded": "s_finding"}))
+        self.assertNotIn("both", d["findings"][0])
+
+    def test_load_bearing_open_premise(self):
+        p, d, disp = self.judge("reading_dependent")
+        self.assertEqual((p, self.lists(d), disp),
+                         ([], dict(self.NONE, reading_dependent=1), {"strict": "s_incomplete", "bounded": "s_conditional"}))
+        row, (hole,) = d["reading_dependent"][0], d["holes"]
+        self.assertEqual((hole["kind"], hole["key"], hole["bound_to"], hole["reason"]),
+                         ("conditional_difference", row["key"], {"obligation": "o1", "condition": "c1"},
+                          "the difference the words and the rules give rests on an open reading premise"))
+        self.assertEqual([x.get("entry") for x in row["behaviour_difference"]["words_premises"]], [None, "OR-0002"])
+        self.assertNotIn("both", row)
+
+    def test_open_premise_contradicting_its_difference(self):
+        p, d, disp = self.judge("open_premise_inconsistent")
+        self.assertEqual((p, self.lists(d), [n["why"] for n in d["notes"]], disp),
+                         ([], dict(self.NONE, notes=1), ["open_premise_inconsistent"],
+                          {"strict": "s_incomplete", "bounded": "s_incomplete"}))
+        note, (hole,) = d["notes"][0], d["holes"]
+        self.assertEqual((hole["kind"], hole["key"], hole["bound_to"], hole["at"]),
+                         ("open_premise_inconsistent", note["key"], {"obligation": "o1", "condition": "c1"}, note["at"]))
+        self.assertIn("whether the crosswalk is the near or the far one", hole["reason"])
+
+    def test_open_premise_contradicting_its_difference_beside_a_finding(self):
+        p, d, disp = self.judge("open_premise_inconsistent_with_finding")
+        self.assertEqual((p, self.lists(d), [h["kind"] for h in d["holes"]], disp),
+                         ([], dict(self.NONE, findings=1, notes=1), ["open_premise_inconsistent"],
+                          {"strict": "s_finding", "bounded": "s_finding"}))
+        self.assertEqual((d["findings"][0]["condition"], d["notes"][0]["condition"]), ("c2", "c1"))
+
+    def test_open_premise_quote_fails(self):
+        for name in ("premise_quote_not_found", "premise_quote_recurring_without_occurrence",
+                     "premise_quote_occurrence_too_large", "premise_quote_declaration_source", "premise_quote_atom_source"):
+            p, d, disp = self.judge(name)
+            self.assertEqual((p, self.lists(d), [n["why"] for n in d["notes"]], d["holes"], disp),
+                             ([], dict(self.NONE, notes=1), ["premise_quote"], [], {"strict": "s_clear", "bounded": "s_clear"}),
+                             name)
+
+    def test_parameter_value_and_corpus_routes_unchanged(self):
+        for name, where in (("parameter_value", "parameter_disputes"), ("corpus", "corpus_questions")):
+            p, d, disp = self.judge(name)
+            self.assertEqual((p, self.lists(d), d["holes"], disp),
+                             ([], dict(self.NONE, **{where: 1}), [], {"strict": "s_clear", "bounded": "s_clear"}), name)
+
+    def test_data_conditions_are_invalid_against_the_schema(self):
+        p, d, disp = self.judge("data_conditions")
+        self.assertIsNone(d)
+        self.assertEqual(disp, {"strict": "s_failed", "bounded": "s_failed"})
+        self.assertIn("obligations/0/conditions/0/behaviour_difference: Additional properties are not allowed "
+                      "('data_conditions' was unexpected)", p)
+        self.assertNotIn("data_condition", K.schema()["$defs"])

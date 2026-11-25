@@ -10,7 +10,7 @@ from scripts.diagnostics.doctor import Doctor
 REPO = Path(__file__).resolve().parents[2]
 PROMPT = REPO / "prompts" / "s_review.md"
 #: sha256 of the approved single-call prompt.
-PROMPT_SHA256 = "53759bb73f0aa934fd1c2a221e90c4e0d3fccc867d76c6dc1beac4a7cb5a0332"
+PROMPT_SHA256 = "0249bf7f9a5079f366d9a4e508d8f67c949d6af8c9e47f2d7439c638b38e38af"
 PLACEHOLDERS = {"law", "definitions", "conventions", "atoms", "rules", "readings", "output_schema"}
 
 

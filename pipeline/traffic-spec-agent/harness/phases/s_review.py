@@ -20,10 +20,10 @@ check), each on the library in force:
   `call_dir` before it is settled; the outcome's state is `answered`, `not_executed`, `unknown` or
   `wrong_model`;
 - `judge(text, rendered, policy)`: the answer judged by `s_checks`: its problems, findings, holes and
-  disposition, with the differences that rest on an open reading (`reading_dependent`) or on a data
-  condition (`data_conditional`), the notes, approved minors, parameter disputes, corpus questions,
-  warnings and presentation clusters `s_checks.derive` gives beside them, and the candidate findings of an answer
-  that failed its checks (`s_checks.candidates`).
+  disposition, with the differences that rest on an open reading (`reading_dependent`), the notes,
+  approved minors, parameter disputes, corpus questions, warnings and presentation clusters
+  `s_checks.derive` gives beside them, and the candidate findings of an answer that failed its checks
+  (`s_checks.candidates`).
 
 `s-test` is a stand-in for rehearsals and tests: it renders the law's words and its rules' files
 without Lean, sends nothing and answers that it found nothing; its rows carry the test credential,
@@ -135,7 +135,7 @@ class S:
         without problems). An invalid answer has its `problems`, disposition `s_failed`, nothing
         derived, and as `candidate_findings` the findings it would give (`s_checks.candidates`), which
         are evidence only. A valid one has what `s_checks.derive` gives (its conditional rows in
-        `reading_dependent` and `data_conditional`) and its disposition under the run's coverage
+        `reading_dependent`) and its disposition under the run's coverage
         policy, which reads only the findings and the holes; `candidate_findings` is then empty."""
         from . import s_checks
         context = rendered.context
@@ -144,9 +144,9 @@ class S:
         derived = s_checks.derive(answer, context) if not problems else s_checks.empty()
         return {"problems": problems, "findings": derived["findings"], "holes": derived["holes"],
                 "disposition": s_checks.disposition(problems, None if problems else derived, policy),
-                "reading_dependent": derived["reading_dependent"], "data_conditional": derived["data_conditional"],
-                "notes": derived["notes"], "approved_minor": derived["approved_minor"],
-                "parameter_disputes": derived["parameter_disputes"], "corpus_questions": derived["corpus_questions"],
+                "reading_dependent": derived["reading_dependent"], "notes": derived["notes"],
+                "approved_minor": derived["approved_minor"], "parameter_disputes": derived["parameter_disputes"],
+                "corpus_questions": derived["corpus_questions"],
                 "warnings": derived["warnings"], "clusters": derived["clusters"],
                 "candidate_findings": s_checks.candidates(text, context) if problems else []}
 
@@ -199,7 +199,7 @@ class STest(S):
     def judge(self, text: str, rendered, policy: str, status: str | None = None) -> dict:
         ok = text == self.ANSWER
         return {"problems": [] if ok else ["not the stand-in's answer"], "findings": [], "holes": [],
-                "disposition": "s_clear" if ok else "s_failed", "reading_dependent": [], "data_conditional": [], "notes": [], "approved_minor": [],
+                "disposition": "s_clear" if ok else "s_failed", "reading_dependent": [], "notes": [], "approved_minor": [],
                 "parameter_disputes": [], "corpus_questions": [], "warnings": [], "clusters": [],
                 "candidate_findings": []}
 

@@ -27,8 +27,9 @@ do not authorize acceptance or repair.
    contiguous words, and name the shown source of the quote. Prefer a quote long enough to occur
    once in its source. If an obligation or condition quote occurs more than once in its source,
    give its occurrence, counted from the first. Omitting it makes the answer invalid as a whole; no
-   occurrence is assumed. For an explicit words_premises quote, omitting a required occurrence
-   instead invalidates that behaviour_difference; the harness retains the deviation only as a note.
+   occurrence is assumed. For an explicit or open words_premises quote, omitting a required
+   occurrence instead invalidates that behaviour_difference; the harness retains the deviation only
+   as a note.
    For each conduct the words require or forbid, also state its occasion and its order. The
    occasion is the event the duty attaches to: quote the words that name the event, and say
    whether the duty attaches to each occurrence of it or only to the first, quoting the words that
@@ -73,15 +74,22 @@ do not authorize acceptance or repair.
    parameter's binding, unit or scope, is at fault; parameter_value, where only the value of a
    shown parameter decides it; corpus, where it lies in a posted definition or in what an atom or
    a class of the table can carry for every law that uses it, naming that source's id. Give both
-   verdicts under the premises and data conditions you state. If either verdict needs an open
-   premise or a data condition, report that dependency explicitly; the difference remains
-   conditional. If you cannot establish both verdicts even under those stated premises and
-   conditions, give no behaviour_difference.
-   Use concerns parameter_value only after checking that the parameter is read for the right
-   objects, in the right unit and over the right scope, inside a computation that is itself right,
-   so that the difference turns on the calibrated value alone; say in the reason that you checked
-   this. Where a different value would only hide a wrong formula, binding, unit or scope, the
-   difference concerns the rule.
+   verdicts under the premises you state. If either verdict needs an open premise, report that
+   dependency explicitly; the difference remains conditional. If you cannot establish both
+   verdicts even under the stated premises, give no behaviour_difference.
+   Decide what the difference concerns by what would have to change for the rules to give the
+   words' verdict in your situation. It concerns parameter_value only when all of these hold: the
+   rules compute the quantity the words' condition turns on, between the same road users, places
+   and times, in the right unit; the parameter bounds that quantity on the side the words do; and
+   another value of that one parameter, the rules otherwise unchanged, would give the words'
+   verdict in your situation. Say in the reason that you checked each. The difference concerns the
+   rule where the rules compute another quantity than the words name (a forecast in place of an
+   effect, a distance between centres in place of a gap between bodies, one road user's motion in
+   place of another's), where a bound the words state is missing or on the wrong side, where the
+   parameter is read for the wrong objects, unit or scope, or where no value of it would give the
+   words' verdict in your situation. A value that would hide such a defect in one situation does
+   not make it a parameter_value difference, and that a parameter appears in your situation, or
+   at the location you cite, decides nothing about what the difference concerns.
    State the difference for one grounding of the rules and one conduct or event of it: give in
    conduct the road users bound, the conduct or event, and the observations it spans, with the
    earlier and later observations the rules' time operators need. Judge each side over that span
@@ -94,25 +102,40 @@ do not authorize acceptance or repair.
    entry sets that tolerance.
    Describe the situation with facts a trace can carry under the shown atom contracts, and with
    declared facts only as the shown declarations provide them: a declaration says what a source
-   declares, never that the declared fact was observed. State in data_conditions every property of
-   the map or the recording the situation needs that no shown contract guarantees: that a region
-   exists or is drawn in a certain way, where a region's boundary lies, how densely the recording is
-   sampled, what a source covers. Never assume such a property because the atoms allow it, and
-   never exclude it because it seems unusual. A concrete fact actually supplied in the shown trace
-   needs no data condition solely because a contract does not guarantee it for every recording.
-   That fact does not establish a general guarantee about the source. Never supply as a fact of the
-   situation a perception,
+   declares, never that the declared fact was observed. You are constructing a hypothetical trace,
+   not describing a recording supplied to you. State the concrete geometry, observations and
+   sampling the situation needs. They need not be guaranteed for every recording, but they must be
+   mutually consistent and permitted by the shown contracts. Do not turn a declaration into
+   evidence of an observed fact, invent an unobservable fact, or contradict an atom contract. If
+   the proposed situation cannot meet these requirements, give no behaviour_difference.
+   A relation of the situation holds only as its shown contract defines it and only for what the
+   source records it for: never extend it to a region or road user the contract excludes or the
+   source does not record it for, however near or connected, such as from the region a device
+   governs to another region. A relation the source records false is false; one it does not
+   observe is unknown, never true. Where you take the words to need a relation no shown contract
+   gives the rules, the difference concerns the corpus, naming that atom.
+   Never supply as a fact of the situation a perception,
    a capacity, an intention, or a judgement such as having yielded or having done all that was
    possible, unless a shown atom or declaration carries it as you describe.
    Give in words_premises every premise the words' verdict needs beyond what the quoted words
    state. Wherever the verdict needs one meaning chosen among several the words can bear, that
    choice is a premise, however ordinary the word. Give each premise with its basis: explicit,
-   where the law's or a shown definition's words state it (quote them, name the source, and give
+   where the law's or a shown definition's words settle it (quote them, name the source, and give
    the occurrence where the quote recurs); approved, where a shown approved entry or operator
-   ruling states it (name it and quote it); open, where nothing shown settles it (state the
-   question, the meanings between which the choice falls, and name the shown entry that lists it as
-   undecided where there is one; where none does, name none). A verdict that rests on an open
-   premise or on a data condition is still reported with it; it is not yours to decide.
+   ruling settles it (name it and quote it); open, where nothing shown settles it. A choice the
+   words or a shown approved entry settle is explicit or approved, never open.
+   For an open premise, quote the words whose meaning is open, name their source and give the
+   occurrence where the quote recurs; state the question; give as the premise the meaning your
+   verdict assumes and as alternative_meaning another meaning; and give as
+   verdict_under_alternative the words' verdict under that other meaning. Both meanings must be
+   meanings the quoted words can bear, consistent with the shown definitions and approved
+   readings; the rules' own formula, or a value the words do not state, is not a meaning of the
+   words. Compare the two verdicts with the road users, the facts of the situation, the parameters
+   and the scope of the review unchanged: change only the meaning. Declare a choice as an open
+   premise only where the two verdicts differ; a choice your verdict does not depend on is no open
+   premise of it. Name the shown entry that lists the question as undecided where there is one;
+   where none does, name none. A verdict that rests on an open premise is still reported with it;
+   it is not yours to decide.
    The main rating judges the words without assuming an unapproved reading. Where applying one
    would change the rating, give that conditional rating separately, naming the reading and its
    status. Where your rating turns on a meaning you take the words to have, state that meaning;
@@ -147,7 +170,7 @@ do not authorize acceptance or repair.
    the difference you rated under a condition, name that obligation and condition in rated_as.
    Where a shown approved entry permits this specific condition, within what the entry permits,
    name the entry and quote the words that permit it; otherwise give a behaviour_difference as in
-   step 3 where you can show its effect, with its conduct, premises and data conditions. Give a law context only where the words supply one, with
+   step 3 where you can show its effect, with its conduct and premises. Give a law context only where the words supply one, with
    its occurrence where the quote occurs more than once in its source; do not invent a quote for
    absent support. Return an empty rule_extra_conditions array when you found none.
 

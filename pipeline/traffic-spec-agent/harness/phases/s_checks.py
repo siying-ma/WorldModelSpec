@@ -35,7 +35,7 @@ case, and the reverse); any other difference of case fails. A quote that has an 
 located at its exact matches only, so the first-character rule never adds an occurrence to a quote
 that matched before; a quote matched only by that rule counts the matches of that rule. This holds
 wherever a quote is located: an obligation's, a condition's, an occasion's and an order's, a law
-context's, a grounding, an explicit premise, an approval's and an approved premise's. Occurrences
+context's, a grounding, an explicit or open premise, an approval's and an approved premise's. Occurrences
 are counted overlapping, the first being 1. Spans, counts, parameter values and keys are all
 computed with this one normalisation (a parameter value is compared whole, without the
 first-character rule).
@@ -50,8 +50,8 @@ text's order and numbering: the k-th occurrence is the k-th such match in the wh
 counted again from 1 in a later part. A text without a mark is one part, and its quotes are located
 as before. Which rule a quote located nowhere breaks is the rule for a quote not found: an
 obligation's, a condition's, a law context's, an occasion's, an order's and a grounding's make the
-whole answer invalid (`answer_problems`, which names the cause); an explicit premise's makes its
-behaviour difference a note (`premise_quote`); an approval's credits nothing.
+whole answer invalid (`answer_problems`, which names the cause); an explicit or an open premise's
+makes its behaviour difference a note (`premise_quote`); an approval's credits nothing.
 
 Locations are resolved before anything reads them (`canonical_answer`): a location whose rule and
 path are an alias of `aliases` is replaced by the node's indexed location; any other location is
@@ -97,8 +97,9 @@ candidates (`candidates`).
 - the answer has at most `MAX_CONDITIONS` conditions in all.
 Everything else is handled where it occurs, in `derive`, and leaves the answer valid: a related
 location that is not indexed, an approval that is not credited, a behaviour difference that fails
-its checks (a premise's quote, occurrence or approval among them), an open premise that names an
-unknown entry and a `rated_as` that names no deviating condition.
+its checks (a premise's quote, occurrence or approval, and an open premise contradicting its own
+difference, among them), an open premise that names an unknown entry and a `rated_as` that names no
+deviating condition.
 
 `derive` turns ratings into findings, approved minors, notes, parameter disputes, corpus questions,
 holes and warnings. Each assessment (a condition's main rating, the occasion and order ratings of a
@@ -125,34 +126,43 @@ the answer gives one and:
 3. every parameter it names is a name of `params` and its `value`, normalised, equals the `shown`
    text of an entry of that name, normalised;
 4. every entry of its `readings` is the id of an entry of `approved` (exactly or in square brackets);
-5. every `explicit` premise of its `words_premises` quotes a source of `sources` of kind law or
-   definition (never a declaration) in which its quote is found, giving its `occurrence` where the
-   quote occurs more than once there, and no occurrence beyond the number of matches;
+5. every `explicit` and every `open` premise of its `words_premises` quotes a source of `sources`
+   of kind law or definition (never a declaration or an atom contract) in which its quote is found,
+   giving its `occurrence` where the quote occurs more than once there, and no occurrence beyond the
+   number of matches;
 6. every `approved` premise names, exactly or in square brackets, an entry of `approved` or an
    approved entry of `operator_entries`, and its quote is found in that entry's text;
-7. a difference that `concerns` parameter_value names at least one parameter, and one that concerns
+7. no `open` premise gives as its `verdict_under_alternative` the difference's own `words_verdict`:
+   an open premise states that the words decide otherwise under its other meaning, and one whose
+   other meaning gives the same verdict contradicts the answer's own difference;
+8. a difference that `concerns` parameter_value names at least one parameter, and one that concerns
    corpus names as `corpus_source` a source of `sources` whose kind is definition or atom;
-8. the distinction the assessment says changed is not none (an occasion or order rating changes the
+9. the distinction the assessment says changed is not none (an occasion or order rating changes the
    time or order; a minor that names no distinction changes none).
 The first condition that fails, in this order, is the `why` of a note: `no_behaviour_difference`
 when there is none, then `verdicts_equal`, `rule_basis_not_indexed`, `parameter_not_shown`,
 `parameter_value_mismatch`, `reading_not_approved`, `premise_quote`, `premise_approval`,
-`parameter_value_without_parameter`, `corpus_source_invalid`, `distinction_none`. A premise that
-fails thus invalidates only its behaviour difference, never the answer. A note keeps the
-assessment's rating, reason, location, law quote and behaviour difference; it neither drives repair
-nor changes the disposition. An `open` premise needs no support: its `entry`, when given, must name a
-pending entry of `operator_entries` (exactly or in square brackets), and is written as that entry's id
-in the row's behaviour difference; any other is dropped from it with the warning
-`open_entry_unknown`, and the premise stays open.
-A valid behaviour difference that concerns rule is a finding when it has no open premise and no
-data condition. With an open premise its row is listed in `reading_dependent`; with a non-empty
-`data_conditions` in `data_conditional`; with both, the one row is listed in both, and every such
-conditional row carries `both`. A conditional row is never a finding, never drives repair and never
-becomes clear: it adds a hole of kind `conditional_difference` (below). A valid behaviour difference
-that concerns parameter_value is a parameter dispute, for the operator's review of parameter values
-(`parameter_disputes`), and one that concerns corpus is a corpus question about a posted definition
-or the atom table (`corpus_questions`, carrying `corpus_source`), whatever their premises and data
-conditions. Neither drives repair or changes the disposition.
+`open_premise_inconsistent`, `parameter_value_without_parameter`, `corpus_source_invalid`,
+`distinction_none`. A premise that fails thus invalidates only its behaviour difference, never the
+answer. A note keeps the assessment's rating, reason, location, law quote and behaviour difference;
+it neither drives repair nor changes the disposition, with one exception: a note
+`open_premise_inconsistent`, whatever its difference concerns, adds a hole of kind
+`open_premise_inconsistent` (below), since the answer contradicts itself on that row and its review
+is unfinished; the answer's other rows are judged as ever, and a finding among them still makes the
+disposition `s_finding`. An `open` premise's `entry`, when given, must name a pending entry of
+`operator_entries` (exactly or in square brackets), and is written as that entry's id in the row's
+behaviour difference; any other is dropped from it with the warning `open_entry_unknown`, and the
+premise stays open.
+A valid behaviour difference that concerns rule is a finding when it has no open premise. With an
+open premise its row is listed in `reading_dependent`: it is never a finding, never drives repair and
+never becomes clear, and it adds a hole of kind `conditional_difference` (below). This rests on a
+limitation: that the words' verdict under the premise's other meaning differs from the words'
+verdict under the premise is a necessary check only; it does not show that the other meaning is one
+the quoted words reasonably bear. A valid behaviour difference that concerns parameter_value is a
+parameter dispute, for the operator's review of parameter values (`parameter_disputes`), and one that
+concerns corpus is a corpus question about a posted definition or the atom table
+(`corpus_questions`, carrying `corpus_source`), whatever their premises. Neither drives repair or
+changes the disposition.
 A finding's kind is `missing_condition` for a condition's main rating located "missing", else
 `deviation`; `combination`, `occasion` or `order` for those ratings; `added_condition` for an extra
 condition. Conditional rows, notes, parameter disputes and corpus questions carry the kind the
@@ -167,11 +177,14 @@ source. A declaration grounds a term only as what a source declares, never as an
 note is an assessed doubt S could not support with a behaviour difference; a hole is necessary
 evidence that is missing or cannot be assessed; a note never replaces a hole. Each conditional row
 adds one hole of kind `conditional_difference`, with the row's item, obligation, condition, law
-quote, source, location, related locations and `at`, a reason naming what the row rests on, the
-row's own key, and `bound_to`: for a row of an assessment (a condition, its occasion or order, a
-combination) its own obligation and condition (null for a combination); for an added condition the
-obligation and condition its kept `rated_as` names; null for an added condition with no kept
-`rated_as`, which a law context alone binds only to words (`at`).
+quote, source, location, related locations and `at`, the reason "the difference the words and the
+rules give rests on an open reading premise", the row's own key, and `bound_to`: for a row of an
+assessment (a condition, its occasion or order, a combination) its own obligation and condition
+(null for a combination); for an added condition the obligation and condition its kept `rated_as`
+names; null for an added condition with no kept `rated_as`, which a law context alone binds only to
+words (`at`). Each note `open_premise_inconsistent` adds one hole of kind
+`open_premise_inconsistent`, located, keyed and bound the same way from its note, whose reason quotes
+the question of the first open premise whose verdict under its other meaning is the words' verdict.
 For a required conduct whose main rating gives a `missing_condition` finding, the occasion and order
 ratings give no finding, note or hole; they are attached to that finding as evidence (`attached`).
 Otherwise (the main rating located "missing" but only a note, a dispute or a question) they are
@@ -204,7 +217,8 @@ condition's quote), of an added condition the law context's quote (null without 
 the condition's, the obligation's or the law context's. `target` is what the finding stands on in
 the law's decomposition: `{"of": "condition" | "obligation", "kind": the condition's kind or null,
 "quote", "quote_source"}` with the condition's or obligation's own quote, null for an added
-condition. Every hole carries `kind` (cannot_rate, ungrounded, gap or conditional_difference),
+condition. Every hole carries `kind` (cannot_rate, ungrounded, gap, conditional_difference or
+open_premise_inconsistent),
 `item` (condition, occasion, order, combination, extra or term), `obligation`, `condition`,
 `law_quote`, `quote_source`, `location`, `related_locations`, `reason`, `term` for a term hole, `at` and `key`.
 
@@ -214,9 +228,10 @@ or null where there is none (an added condition without law context). The quote 
 condition's own for a condition, occasion, order or term item, the obligation's for a
 combination, the law context's for an added condition. `key` is the SHA-256 of a canonical JSON
 of fields the harness bound, never of a model's ids, reasons, scenarios or array positions:
-- a finding or a conditional row: the law id, its kind, its item, the condition's kind (null for a
-  combination or an added condition), `at`, and its resolved rule location (`[rule, path]` or
-  "missing"); findings and conditional rows are keyed in one sequence, in answer order;
+- a finding, a conditional row or a note `open_premise_inconsistent`: the law id, its kind, its
+  item, the condition's kind (null for a combination or an added condition), `at`, and its resolved
+  rule location (`[rule, path]` or "missing"); these rows are keyed in one sequence, in answer order,
+  and the hole such a row adds carries the row's key;
 - a hole: the law id, its kind, its item, the condition's kind, `at`, and for a term hole the
   term's words, normalised and case-folded. A hole's key names no rule location: a hole is a part
   of the law's words left unassessed, and keeps its identity when the rules that express it change.
@@ -240,7 +255,8 @@ problems, the findings and the holes:
   conditional_difference, explained and bound, so that the scope of the unfinished review is known:
   bound to the law's words by `at`, or to an obligation by `bound_to`) and at least one assessment
   was rated other than cannot_rate; otherwise `s_incomplete`. A gap term is never bounded: it is a
-  vocabulary gap for the operator.
+  vocabulary gap for the operator. A hole `open_premise_inconsistent` is never bounded: the answer
+  contradicts itself on its row, so neither `s_clear` nor `s_conditional` is possible while it stands.
 An answer that is invalid, a call that failed and an input too large to send never reach a bounded
 outcome: the first two are `s_failed`, the last is `s_incomplete` given by the stage without a call.
 `not_applicable_permission` is given by the stage to a law whose every node is a permission, never
@@ -292,13 +308,16 @@ POLICIES = ("strict", "bounded")
 BOUNDED_HOLES = ("cannot_rate", "ungrounded", "conditional_difference")
 #: The hole every conditional row adds, keyed by that row's finding identity.
 CONDITIONAL_HOLE = "conditional_difference"
+#: The hole every note of an open premise contradicting its own difference adds, keyed the same way; never bounded.
+INCONSISTENT_HOLE = "open_premise_inconsistent"
 #: The finding kinds. `unsupported_minor` is no longer derived; it names the findings of earlier rows.
 FINDING_KINDS = ("deviation", "missing_condition", "unsupported_minor", "combination", "added_condition",
                  "occasion", "order")
 #: Why an unapproved difference is a note, in the order its conditions are checked.
 NOTE_WHY = ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed", "parameter_not_shown",
             "parameter_value_mismatch", "reading_not_approved", "premise_quote", "premise_approval",
-            "parameter_value_without_parameter", "corpus_source_invalid", "distinction_none")
+            "open_premise_inconsistent", "parameter_value_without_parameter", "corpus_source_invalid",
+            "distinction_none")
 #: The warnings of what `derive` handles where it occurs.
 WARNINGS = ("related_location_dropped", "approval_not_credited", "rated_as_dropped", "open_entry_unknown")
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
@@ -601,10 +620,12 @@ def _operator_ids(ctx, status):
 
 
 def _premise_invalid(p, ctx):
-    """True when an explicit or approved premise is not supported by what S was shown (module docstring)."""
+    """True when an explicit, open or approved premise is not supported by what S was shown (module
+    docstring): an explicit or open one by its quote in a law or definition source, an approved one by
+    its entry."""
     sources, kinds = ctx.get("sources") or {}, ctx.get("kinds") or {}
     quote = p.get("quote", "")
-    if p.get("basis") == "explicit":
+    if p.get("basis") in ("explicit", "open"):
         src, occ = p.get("quote_source"), p.get("occurrence")
         if src not in sources or kinds.get(src) not in QUOTE_KINDS:
             return True
@@ -619,6 +640,13 @@ def _premise_invalid(p, ctx):
         entry = _entry(p.get("entry"), _operator_ids(ctx, "approved"))
         return entry is None or not count(operator[entry].get("text", ""), quote)
     return False
+
+
+def inconsistent_premise(bd):
+    """The first open premise of `bd` whose verdict under its other meaning is the difference's own
+    `words_verdict`, or None."""
+    return next((p for p in _premises(bd) if p.get("basis") == "open"
+                 and p.get("verdict_under_alternative") == bd.get("words_verdict")), None)
 
 
 def _open_entries_checked(bd, row, ctx, d):
@@ -665,9 +693,11 @@ def scenario_problem(bd, distinction, ctx):
     approved = ctx.get("approved") or {}
     if any(_entry(r, approved) is None for r in bd.get("readings") or []):
         return "reading_not_approved"
-    for basis, why in (("explicit", "premise_quote"), ("approved", "premise_approval")):
-        if any(_premise_invalid(p, ctx) for p in _premises(bd) if p.get("basis") == basis):
+    for bases, why in ((("explicit", "open"), "premise_quote"), (("approved",), "premise_approval")):
+        if any(_premise_invalid(p, ctx) for p in _premises(bd) if p.get("basis") in bases):
             return why
+    if inconsistent_premise(bd) is not None:
+        return "open_premise_inconsistent"
     concerns = bd.get("concerns")
     if concerns == "parameter_value" and not params:
         return "parameter_value_without_parameter"
@@ -703,7 +733,9 @@ def _related(x, row, ctx, d):
 
 def _place(row, bd, ctx, d):
     """Enter an unapproved difference: a finding, a conditional row, a parameter dispute or a corpus
-    question when its behaviour difference is valid, else a note. Returns the row."""
+    question when its behaviour difference is valid, else a note; a conditional row and a note
+    `open_premise_inconsistent` are also kept to be keyed with the findings, for the hole each adds.
+    Returns the row."""
     if isinstance(bd, dict):
         bd = _open_entries_checked(bd, row, ctx, d)
     if bd is not None:
@@ -712,18 +744,14 @@ def _place(row, bd, ctx, d):
     if why is not None:
         row["why"] = why
         d["notes"].append(row)
+        if why == "open_premise_inconsistent":
+            d["_keyed_rows"].append(row)
     elif bd["concerns"] == "rule":
-        reading = any(p.get("basis") == "open" for p in _premises(bd))
-        data = bool(bd.get("data_conditions"))
-        if reading or data:
-            row["both"] = reading and data
-            if reading:
-                d["reading_dependent"].append(row)
-            if data:
-                d["data_conditional"].append(row)
+        if any(p.get("basis") == "open" for p in _premises(bd)):
+            d["reading_dependent"].append(row)
         else:
             d["findings"].append(row)
-        d["_rule_rows"].append(row)
+        d["_keyed_rows"].append(row)
     elif bd["concerns"] == "parameter_value":
         d["parameter_disputes"].append(row)
     else:
@@ -855,31 +883,35 @@ def clusters(findings):
 
 def empty():
     """What `derive` gives when nothing is derived: every list empty, nothing assessed."""
-    return {"findings": [], "reading_dependent": [], "data_conditional": [], "approved_minor": [], "notes": [],
+    return {"findings": [], "reading_dependent": [], "approved_minor": [], "notes": [],
             "parameter_disputes": [], "corpus_questions": [], "holes": [], "warnings": [], "clusters": [], "assessed": 0}
 
 
-def _conditional_hole(row):
-    """The hole a conditional row adds: located and keyed as the row, its reason naming what it rests on,
-    and `bound_to` the obligation and condition it is bound to (module docstring), else None."""
+def _row_hole(row):
+    """The hole a conditional row or a note `open_premise_inconsistent` adds: located and keyed as the
+    row, its reason naming what the row rests on or quoting the inconsistent premise's question, and
+    `bound_to` the obligation and condition it is bound to (module docstring), else None."""
     ra = row.get("rated_as")
     bound = ({"obligation": row["obligation"], "condition": row.get("condition")} if row.get("obligation") is not None
              else {"obligation": ra.get("obligation"), "condition": ra.get("condition")} if isinstance(ra, dict) else None)
-    on = [w for w, x in (("an open reading premise", any(p.get("basis") == "open"
-                                                          for p in _premises(row["behaviour_difference"]))),
-                         ("a data condition", bool(row["behaviour_difference"].get("data_conditions")))) if x]
-    return {"kind": CONDITIONAL_HOLE, "item": row.get("item"), "obligation": row.get("obligation"),
+    if row.get("why") == "open_premise_inconsistent":
+        bd = row["behaviour_difference"]
+        kind = INCONSISTENT_HOLE
+        reason = (f"the open premise on \u201c{inconsistent_premise(bd).get('question')}\u201d gives under its other meaning "
+                  f"the words' own verdict ({bd.get('words_verdict')}), contradicting the difference it is stated for")
+    else:
+        kind, reason = CONDITIONAL_HOLE, "the difference the words and the rules give rests on an open reading premise"
+    return {"kind": kind, "item": row.get("item"), "obligation": row.get("obligation"),
             "condition": row.get("condition"), "law_quote": row.get("law_quote"), "quote_source": row.get("quote_source"),
             "location": row.get("location"), "related_locations": list(row.get("related_locations") or []),
-            "reason": "the difference the words and the rules give rests on " + " and on ".join(on),
-            "at": row.get("at"), "key": row["key"], "bound_to": bound}
+            "reason": reason, "at": row.get("at"), "key": row["key"], "bound_to": bound}
 
 
 def derive(answer, ctx):
-    """{"findings", "reading_dependent", "data_conditional", "approved_minor", "notes", "parameter_disputes",
-    "corpus_questions", "holes", "warnings", "clusters", "assessed"} of a valid answer (module docstring)."""
+    """{"findings", "reading_dependent", "approved_minor", "notes", "parameter_disputes", "corpus_questions",
+    "holes", "warnings", "clusters", "assessed"} of a valid answer (module docstring)."""
     answer = canonical_answer(answer, ctx)
-    d = dict(empty(), _rule_rows=[])
+    d = dict(empty(), _keyed_rows=[])
     kinds = ctx.get("kinds") if isinstance(ctx.get("kinds"), dict) else {}
     law = ctx.get("law_id")
     hole_kind, main_ratings = {}, {}
@@ -925,10 +957,10 @@ def derive(answer, ctx):
                     "quote_source": ob.get("quote_source"), "target": ob_target, "at": ob_at}, ctx, d)
     for e in answer.get("rule_extra_conditions", []):
         _extra(e, main_ratings, ctx, d)
-    rule_rows = d.pop("_rule_rows")
-    _keyed(rule_rows, lambda f: _finding_identity(f, law))
+    keyed = d.pop("_keyed_rows")
+    _keyed(keyed, lambda f: _finding_identity(f, law))
     _keyed(d["holes"], lambda h: _hole_identity(h, law, hole_kind.get(id(h))))
-    d["holes"] += [_conditional_hole(r) for r in rule_rows if not any(r is f for f in d["findings"])]
+    d["holes"] += [_row_hole(r) for r in keyed if not any(r is f for f in d["findings"])]
     d["clusters"] = clusters(d["findings"])
     return d
 

@@ -736,19 +736,25 @@ repair:
   incomplete, and they are never findings, never repaired and never read by the correspondence of
   old findings;
 - `reading_dependent`: behaviour differences that hold only on a reading the shown material leaves
-  open (an open premise, with its question and, when the operator registered it, its pending entry
-  of the readings record);
-- `data_conditional`: behaviour differences that hold only under a stated condition on what the
-  data shows (a region that exists or is drawn, its boundary, the sampling, the source's coverage).
-  A difference of both kinds is in both lists. Neither is a finding: `summary.json` lists them
-  (`review.reading_dependent`, grouped by pending entry id, or by the question's text when no entry
-  is named; `review.data_conditional`, grouped by the data condition), and `TO_USER.md` has one line
-  per group. Each also adds a hole of kind `conditional_difference`, which keeps the review from
-  `s_clear` (`s_incomplete` under `strict`; under `bounded`, `s_conditional` when the difference is
-  bound to the law's words or to an obligation, `s_incomplete` otherwise).
-A repair is shown the findings and holes only, never a conditional difference nor the hole it adds:
-a repair is neither asked to remove such a hole nor charged for one, and a repair that leaves only
-conditional differences meets its goal while the law waits for the operator.
+  open. Its open premise quotes the words whose meaning is open, from the law or a shown definition,
+  with their occurrence where they recur (a quote not found makes the difference a note,
+  `premise_quote`, as for an explicit premise); it states the question, the meaning S's verdict
+  assumes, another meaning and the words' verdict under it, and, when the operator registered it,
+  its pending entry of the readings record. Such a difference is not a finding: `summary.json` lists
+  them (`review.reading_dependent`, grouped by pending entry id, or by the question's text when no
+  entry is named), and `TO_USER.md` has one line per group. That the two verdicts differ is a
+  necessary check only: it does not show that the other meaning is one the words reasonably bear.
+  Each also adds a hole of kind `conditional_difference`, which keeps the review from `s_clear`
+  (`s_incomplete` under `strict`; under `bounded`, `s_conditional` when the difference is bound to
+  the law's words or to an obligation, `s_incomplete` otherwise).
+An open premise whose other meaning gives the words' own verdict contradicts the difference it is
+stated for: that difference is a note (`open_premise_inconsistent`), whatever it concerns, and adds a
+hole of kind `open_premise_inconsistent`, listed with the other holes. That hole is never bounded,
+so the review is `s_incomplete` under either policy while it stands; a finding elsewhere in the same
+answer is kept and makes it `s_finding`.
+A repair is shown the findings and holes only, never a conditional difference nor either of these
+two holes: a repair is neither asked to remove such a hole nor charged for one, and a repair that
+leaves only such holes meets its goal while the law waits for the operator.
 
 A credential is the pointer the run's state holds to one row whose key equals the key computed now:
 any change to the law's rules, the concepts they call, a rule-set's members, the reading values or

@@ -44,7 +44,8 @@ class SSchemaConsistent(unittest.TestCase):
     def test_an_open_object_fails(self):
         for path in (("$defs", "location"), ("$defs", "approval"), ("$defs", "behaviour_difference"),
                      ("$defs", "behaviour_difference", "properties", "parameters", "items"),
-                     ("$defs", "extra", "properties", "rated_as"), ("properties", "obligations", "items")):
+                     ("$defs", "extra", "properties", "rated_as"), ("properties", "obligations", "items"),
+                     ("$defs", "premise", "oneOf", 2)):
             s = copy.deepcopy(self.schema)
             node = s
             for k in path:

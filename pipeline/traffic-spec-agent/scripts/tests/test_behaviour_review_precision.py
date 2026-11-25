@@ -5,8 +5,8 @@ questions change no disposition, credential or repair; a repair is shown the fin
 cluster order, every finding present; the findings of an answer that failed validation are candidates,
 never findings, never in the correspondence of old findings and never repaired; parameter disputes
 are listed for the operator's parameter review and corpus questions once for the run; conditional
-differences are listed for the operator by what they depend on and never repaired, and the review's
-key follows the operator's readings entries on the laws it shows."""
+differences are listed for the operator by what they depend on and never repaired, nor is the hole of
+an open premise contradicting its own difference, and the review's key follows the operator's readings entries on the laws it shows."""
 import json
 
 from harness.phases import behaviour_review as br
@@ -211,69 +211,66 @@ class OperatorLists(Base):
 
 
 def premise_open(question: str, entry: str | None = None) -> dict:
-    return {"basis": "open", "premise": "the turn lane is an opposing lane", "question": question, **({"entry": entry} if entry else {})}
+    return {"basis": "open", "premise": "the turn lane is an opposing lane", "quote": "the turn lane", "quote_source": "T-1",
+            "question": question, "alternative_meaning": "a lane of the same direction", "verdict_under_alternative": "breaks",
+            **({"entry": entry} if entry else {})}
 
 
-def conditional(key: str, reason: str, premises=(), conditions=(), both: bool = False) -> dict:
-    """A conditional difference as the checks route it: its behaviour difference with its open premises
-    and data conditions."""
+def conditional(key: str, reason: str, premises=()) -> dict:
+    """A conditional difference as the checks route it: its behaviour difference with its open premises."""
     return {"key": key, "kind": "deviation", "item": "condition", "location": {"rule": "R", "path": "case[4]"}, "reason": reason,
-            "behaviour_difference": bd(words_premises=list(premises), data_conditions=list(conditions)), **({"both": True} if both else {})}
-
-
-def drawn(text: str = "the opposing lane is drawn") -> dict:
-    return {"property": "region_drawn", "condition": text}
+            "behaviour_difference": bd(words_premises=list(premises))}
 
 
 class Conditional(Base):
-    """The conditional differences (`reading_dependent`, `data_conditional`): kept in the row and carried,
-    listed for the operator by the pending entry or the question they depend on, never a finding and
-    never shown to a repair; and the review's key follows the operator's readings entries on its laws."""
+    """The conditional differences (`reading_dependent`): kept in the row and carried, listed for the
+    operator by the pending entry or the question they depend on, each line stating the limitation of
+    the check that made it conditional, never a finding and never shown to a repair; and the review's
+    key follows the operator's readings entries on its laws."""
 
     world = Lists.world
 
     def test_they_are_kept_in_the_row_and_carried(self):
         run, ledger, fake, persist = self.world()
         rd = [conditional("c1", "READING-REASON", [premise_open("Is the shared lane opposing?", "OR-0003")])]
-        dc = [conditional("c2", "DATA-REASON", conditions=[drawn()])]
-        script(fake, L[1], with_lists(answer(holes=[hole("cd:c1"), hole("cd:c2")]), reading_dependent=rd, data_conditional=dc))
+        script(fake, L[1], with_lists(answer(holes=[hole("cd:c1")]), reading_dependent=rd))
         self.assertEqual(review(run, ledger, L[1], persist), "s_incomplete")
         row = br.own_status(run, ledger, L[1])["row"]
-        self.assertEqual((row["reading_dependent"], row["data_conditional"], row["findings"]), (rd, dc, []))
+        self.assertEqual((row["reading_dependent"], row["findings"]), (rd, []))
+        self.assertNotIn("data_conditional", row)
         carried = br._carried_row(run, L[1], {"stage": "R1"}, "R1", list(ledger.entries[L[1]].nodes), [], [], "k", row["impl"],
                                   row["policy"], row["s_input_key"], row, br.row_sha(row))
-        self.assertEqual((carried["reading_dependent"], carried["data_conditional"]), (rd, dc))
+        self.assertEqual(carried["reading_dependent"], rd)
 
     def test_they_are_listed_for_the_operator_by_entry_or_question(self):
         run, ledger, fake, persist = self.world()
         q = "Is the shared turn lane an opposing lane?"
-        both = conditional("c4", "BOTH-REASON", [premise_open("Which direction does left name when backing?")], [drawn()], both=True)
         script(fake, L[1], with_lists(CLEAR, reading_dependent=[conditional("c1", "R1", [premise_open("Pending text", "OR-0003")]),
                                                                  conditional("c2", "R2", [premise_open(q)])]))
         script(fake, L[2], with_lists(answer(finding("f1")), reading_dependent=[
             conditional("c1", "R3", [premise_open("Pending text, said again", "OR-0003")]),
-            conditional("c3", "R4", [premise_open("  is the shared TURN lane an opposing lane? ")]), both],
-            data_conditional=[both, conditional("c5", "R5", conditions=[drawn("the opposing lane  is drawn")])]))
+            conditional("c3", "R4", [premise_open("  is the shared TURN lane an opposing lane? ")]),
+            conditional("c4", "R5", [premise_open("Which direction does left name when backing?")])]))
         said = []
         self.assertEqual(br.review_law(run, ledger, L[1], fake, persist, said), "s_clear")
-        self.assertIn("2 reading-dependent and 0 data-conditional difference(s), listed for you", said[-1])
+        self.assertIn("2 reading-dependent difference(s), listed for you by the reading they depend on", said[-1])
+        self.assertNotIn("data-conditional", said[-1])
         review(run, ledger, L[2], persist)
         c = br.counts(run, ledger)
+        self.assertNotIn("data_conditional", c)
         rd = c["reading_dependent"]
         self.assertEqual([(g["entry"], g["laws"], g["occurrences"]) for g in rd],
                          [("OR-0003", [L[1], L[2]], 2), (None, [L[1], L[2]], 2), (None, [L[2]], 1)])
         self.assertEqual([g["question"] for g in rd][1:], [q, "Which direction does left name when backing?"])
-        self.assertEqual([r["both"] for r in rd[2]["rows"]], [True])
-        dc = c["data_conditional"]
-        self.assertEqual([(g["property"], g["condition"], g["laws"], g["occurrences"]) for g in dc],
-                         [("region_drawn", "the opposing lane is drawn", [L[2]], 2)])
-        self.assertEqual(sorted(r["reason"] for r in dc[0]["rows"]), ["BOTH-REASON", "R5"])
+        self.assertEqual([sorted(r) for r in rd[2]["rows"]], [["item", "law", "location", "reason"]])
         lines = br.conditional_lines(c)
-        self.assertEqual(len(lines), 4)
+        self.assertEqual(len(lines), 3)
         self.assertTrue(lines[0].startswith("open reading entry `OR-0003` for your decision"))
         self.assertIn(f"`{L[1]}` condition at R case[4], `{L[2]}` condition at R case[4]", lines[0])
         self.assertTrue(lines[1].startswith("open reading question (no pending entry) for your decision: \u201cIs the shared turn lane"))
-        self.assertTrue(lines[3].startswith("data-conditional difference(s) for your review (region_drawn)"))
+        for line in lines:
+            self.assertTrue(line.endswith("a necessary check only: it does not show that the other meaning is one the words "
+                                          "reasonably bear"), line)
         self.assertEqual(br.own_status(run, ledger, L[1])["class"], "s_clear")        # the operator's list changes no disposition
 
     def test_the_stage_writes_the_operator_lines(self):
@@ -288,9 +285,8 @@ class Conditional(Base):
     def test_they_are_never_repaired(self):
         run, ledger, fake, persist = self.world()
         rd = [conditional("c1", "READING-REASON", [premise_open("QUESTION-WORDS", "OR-0003")])]
-        dc = [conditional("c2", "DATA-REASON", conditions=[drawn("CONDITION-WORDS")])]
-        script(fake, L[1], with_lists(answer(holes=[hole("cd:c1")]), reading_dependent=rd, data_conditional=dc))
-        script(fake, L[2], with_lists(answer(finding("f1")), reading_dependent=rd, data_conditional=dc))
+        script(fake, L[1], with_lists(answer(holes=[hole("cd:c1")]), reading_dependent=rd))
+        script(fake, L[2], with_lists(answer(finding("f1")), reading_dependent=rd))
         self.assertEqual(review(run, ledger, L[1], persist), "s_incomplete")
         self.assertEqual(review(run, ledger, L[2], persist), "s_finding")
         self.assertNotIn(L[1], br.work(run, ledger)["repair"])
@@ -300,7 +296,7 @@ class Conditional(Base):
         self.assertEqual(set(shown) - {"rules", "label_context"}, {"findings", "holes", "policy"})
         self.assertEqual([f["key"] for f in shown["findings"]], ["f1"])
         text = review_repair.evidence_of(run, row)
-        for word in ("READING-REASON", "DATA-REASON", "QUESTION-WORDS", "CONDITION-WORDS", "OR-0003"):
+        for word in ("READING-REASON", "QUESTION-WORDS", "OR-0003"):
             self.assertNotIn(word, text, word)
 
     def test_the_review_key_follows_the_readings_entries_on_its_laws(self):
@@ -349,11 +345,11 @@ class Conditional(Base):
 class RealProducer(Base):
     """The stage on the real checks: S's judge (`s_review.S.judge`, the rules of `s_checks`) on answers in the
     approved output form, judged on a context that shows an approved and a pending operator entry. Open
-    premises (naming the pending entry, plainly or in brackets, an unknown entry, or none) and data conditions
-    give conditional rows the stage keeps and lists for the operator by entry, question or condition; a
-    difference of both kinds is listed under both. Their holes keep the review from clear (strict
-    `s_incomplete`, bounded `s_conditional`) but are never shown to a repair, never counted against it, and a
-    repair that leaves only them meets its goal while the row stays the operator's."""
+    premises (naming the pending entry, plainly or in brackets, an unknown entry, or none) give conditional rows
+    the stage keeps and lists for the operator by entry or question. Their holes keep the review from clear
+    (strict `s_incomplete`, bounded `s_conditional`), and so does the hole of an open premise whose other meaning
+    gives the words' own verdict (`s_incomplete` under both); neither is ever shown to a repair or counted
+    against it, and a repair that leaves only them meets its goal while the row stays the operator's."""
 
     def world(self, **cfg):
         from types import SimpleNamespace
@@ -375,39 +371,39 @@ class RealProducer(Base):
                                                                   scenario=C.bd(words_premises=[pend]))),
                                           C.conduct(r=C.rating("major_deviation"))]),
             "open_only": C.major(C.bd(words_premises=[dict(C.OPEN, entry="[OR-0002]")])),
-            "data_and_both": C.answer([C.cond("c1", r=C.rating("major_deviation", loc=C.L("bind[0]"),
-                                                               scenario=C.bd(data_conditions=[C.DATA]))),
-                                       C.conduct(r=C.rating("major_deviation", scenario=C.bd(
-                                           words_premises=[dict(C.OPEN, entry="OR-9999", question="which lane is opposing")],
-                                           data_conditions=[C.DATA])))]),
+            "inconsistent_and_open": C.answer([C.cond("c1", r=C.rating("major_deviation", loc=C.L("bind[0]"),
+                                                                       scenario=C.bd(words_premises=[C.SAME]))),
+                                               C.conduct(r=C.rating("major_deviation", scenario=C.bd(
+                                                   words_premises=[dict(C.OPEN, entry="OR-9999",
+                                                                        question="which lane is opposing")])))]),
+            "inconsistent_only": C.major(C.bd(words_premises=[C.SAME])),
         }
 
     def test_judge_row_operator_lists(self):
         run, ledger, fake, persist = self.world()
         a = self.answers()
-        for law, k in ((L[1], "finding_and_open"), (L[2], "open_only"), (L[3], "data_and_both")):
+        for law, k in ((L[1], "finding_and_open"), (L[2], "open_only"), (L[3], "inconsistent_and_open")):
             script(fake, law, a[k])
         said = []
         br.review_iteration(run, ledger, persist, said)
         rows = {law: br.own_status(run, ledger, law)["row"] for law in (L[1], L[2], L[3])}
         self.assertEqual([rows[l]["disposition"] for l in (L[1], L[2], L[3])], ["s_finding", "s_incomplete", "s_incomplete"])
-        self.assertEqual([(len(rows[l]["reading_dependent"]), len(rows[l]["data_conditional"])) for l in (L[1], L[2], L[3])],
-                         [(1, 0), (1, 0), (1, 2)])
-        self.assertEqual([h["kind"] for h in rows[L[3]]["holes"]], ["conditional_difference"] * 2)
+        self.assertEqual([(len(rows[l]["reading_dependent"]), len(rows[l]["notes"])) for l in (L[1], L[2], L[3])],
+                         [(1, 0), (1, 0), (1, 1)])
+        self.assertEqual([h["kind"] for h in rows[L[3]]["holes"]], ["open_premise_inconsistent", "conditional_difference"])
+        self.assertEqual(rows[L[3]]["notes"][0]["why"], "open_premise_inconsistent")
         self.assertTrue(any(w["kind"] == "open_entry_unknown" for w in rows[L[3]]["warnings"]))
+        self.assertTrue(any(x.startswith(f"`{L[3]}`: review s_incomplete") and "1 hole(s) where an open premise's other "
+                            "meaning gives the words' own verdict" in x for x in said), said)
         c = br.counts(run, ledger)
+        self.assertNotIn("data_conditional", c)
         self.assertEqual([(g["entry"], g["laws"], g["occurrences"]) for g in c["reading_dependent"]],
                          [("OR-0002", [L[1], L[2]], 2), (None, [L[3]], 1)])
         self.assertEqual(c["reading_dependent"][1]["question"], "which lane is opposing")
-        self.assertEqual([r["both"] for r in c["reading_dependent"][1]["rows"]], [True])
-        self.assertEqual([(g["property"], g["condition"], g["laws"], g["occurrences"]) for g in c["data_conditional"]],
-                         [("region_drawn", "the crosswalk is drawn as one region", [L[3]], 2)])
-        self.assertEqual(sorted(r["both"] for r in c["data_conditional"][0]["rows"]), [False, True])
         lines = br.conditional_lines(c)
-        self.assertEqual([sum(x == y for y in said) for x in lines], [1] * 3)
+        self.assertEqual([sum(x == y for y in said) for x in lines], [1] * 2)
         self.assertTrue(lines[0].startswith("open reading entry `OR-0002` for your decision"))
         self.assertTrue(lines[1].startswith("open reading question (no pending entry) for your decision: \u201cwhich lane"))
-        self.assertTrue(lines[2].startswith("data-conditional difference(s) for your review (region_drawn)"))
         for law in (L[2], L[3]):
             self.assertNotEqual(br.own_status(run, ledger, law)["class"], "s_clear", law)
             self.assertNotIn(law, br.work(run, ledger)["repair"])
@@ -445,6 +441,28 @@ class RealProducer(Base):
                                                                                                loc=self.C.L("bind[0]"))),
                                                                  self.C.conduct()]), self.C.CTX2)
         self.assertTrue(any(x.startswith("new holes") for x in p.regressed), p.why)
+
+    def test_a_contradicting_open_premise_is_never_shown_to_a_repair(self):
+        """The hole of an open premise whose other meaning gives the words' own verdict keeps the row
+        s_incomplete under both policies, but a repair is neither shown it nor measured on it."""
+        run, ledger, fake, persist = self.world()
+        a = self.answers()
+        script(fake, L[1], a["finding_and_open"])
+        script(fake, L[2], a["inconsistent_only"])
+        for law in (L[1], L[2]):
+            review(run, ledger, law, persist)
+        old, new = (br.own_status(run, ledger, law)["row"] for law in (L[1], L[2]))
+        self.assertEqual((new["disposition"], [h["kind"] for h in new["holes"]]), ("s_incomplete", ["open_premise_inconsistent"]))
+        self.assertEqual((br.repair_holes(new), br.repair_hole_keys(new), br.repair_disposition(new)), ([], set(), "s_clear"))
+        self.assertEqual(review_repair.render_findings(new), {"findings": [], "holes": [], "policy": "strict"})
+        text = review_repair.evidence_of(run, new)
+        for word in ("open_premise_inconsistent", "near or the far", "the far crosswalk"):
+            self.assertNotIn(word, text, word)
+        ok, why = br.repair_goal({"row": old}, new)
+        self.assertTrue(ok, why)
+        self.assertIn("left to the operator", why)
+        p = review_repair.s_progress(old, new, json.loads(json.dumps(a["inconsistent_only"])), self.C.CTX2)
+        self.assertEqual((p.regressed, p.clean), ([], True), p.why)
 
     def test_bounded(self):
         run, ledger, fake, persist = self.world(coverage="bounded")
