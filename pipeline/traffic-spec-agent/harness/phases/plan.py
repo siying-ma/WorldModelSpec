@@ -166,8 +166,9 @@ def pending_concepts_table(pending: list[dict] | None) -> str:
 
 
 def pending_mappings_table(pending: list[dict] | None) -> str:
-    """Span text → atoms of the nodes earlier batches of this iteration planned: the validator holds
-    a later batch to the same mapping of the same words unless `PLAN.md` records a dispute."""
+    """Span text → atoms of the nodes earlier batches of this iteration planned, shown to a later
+    batch's planner, who reuses a mapping where the words mean the same and states in `PLAN.md` why a
+    different mapping is needed; no check holds it to them."""
     rows = {}
     for n in pending or []:
         if "node_id" not in n:
@@ -683,9 +684,10 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
     segmentation, the record, the law's other nodes in the records it is validated with (read-only,
     with their states and what the records compose), the verdict, the coder's result note and final
     files, the ontology, the catalogue and the reading, and writes a revised record (segmentation unchanged) or a
-    withdrawal to `record.jsonl` in its own directory. The record is validated in the plan's
-    context (the law's accepted and held siblings) with one re-ask, and a withdrawal that files a gap
-    (kind `atom` or `operator`) is held to the gap's reasons (`validate_a.withdraw_reason_defects`)
+    withdrawal to `record.jsonl` in its own directory. The record is validated by the check the
+    iteration then runs on it (`validate_a_for_run`: the run's corpus, definitions table, accepted
+    nodes and other plans), beside the law's accepted and held siblings, with one re-ask, and a
+    withdrawal that files a gap (kind `atom` or `operator`) is held to the gap's reasons (`validate_a.withdraw_reason_defects`)
     with one re-ask; `validation.txt` records the outcome, and a re-ask keeps the first attempt's
     record, verdict and the re-ask's prompt beside it (`_reask`). Returns the directory."""
     from ..checks import validate_a
@@ -737,10 +739,9 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     if run.opts.dry_run:
         return d
-    laws = {law.id: law}
-    index = MappingIndex(run.mapping_file)
+    from . import validate as validate_phase
+    laws = {l.id: l for l in corpus.load_laws(run.opts.laws)}
     reading.pending_aggregates = True            # an aggregate the selection did not admit is the loop's to correct, not this session's
-    accepted = {k: Node(v) for k, v in run.all_nodes().items()}
     ask, attempts = _repair_attempts(d, prompt)
     for attempt in attempts:
         _repair_session(run, d, ask, attempt)
@@ -771,9 +772,10 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
         rec2 = rep.records[0]
         errs = []
         others = [s for s in siblings if s.id != node.id]
-        outcomes = validate_a.validate([rec2] + others, laws, onto, reading, index, accepted, run.all_concepts(), [],
-                                       rejected_gaps=GapLedger.for_run(paths.GAPS_DIR, run).rejected(),
-                                       sources=definitions_mod.source_texts(run), ledger_gaps=GapLedger.for_run(paths.GAPS_DIR, run).rows)
+        # the iteration's own validator, on the record and its siblings with the iteration's repaired concepts: the repair directory holds no plan
+        _n, _c, outcomes, _co = validate_phase.validate_a_for_run(run, d, laws, reading, defs, onto=onto,
+                                                                  extra_concepts=validate_phase.session_repaired_concepts(run, d) or None,
+                                                                  extra_validate_nodes=[rec2] + others)
         errs += [r for o in outcomes if o.node.id == node.id for r in o.reasons]
         # a mapping the repair changed on words a sibling also carries: the same-words rule lands on the sibling, and is the repair's to keep or dispute
         errs += [f"{node.id}: your mapping of shared words differs from the held sibling's — {r}" for o in outcomes if o.node.id != node.id

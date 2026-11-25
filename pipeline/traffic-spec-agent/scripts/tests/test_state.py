@@ -50,6 +50,18 @@ class LifeCycle(unittest.TestCase):
         led.return_law("L", ["late"], 2); led.hold("L", 2); led.defer("L", ["outage"])
         self.assertEqual(led.entries["L"].state, "failed")
 
+    def test_a_new_attempt_clears_the_reasons_of_the_attempt_it_answers(self):
+        led = self.ledger(attempts=3)
+        led.return_law("L", ["n1 returned"], 1)
+        led.attempt = 2
+        self.assertTrue(led.mark_planned("L", ["n1", "n2"], 2))
+        e = led.entries["L"]
+        self.assertEqual((e.state, e.attempts, e.reasons), ("planned", 1, []))
+        led.return_uncharged("L", ["a held node no longer validates"])
+        led.attempt = 3
+        self.assertTrue(led.mark_planned("L", ["n1", "n2"], 3))       # an uncharged return answered: cleared too
+        self.assertEqual(led.entries["L"].reasons, [])
+
     def test_acceptance_only_from_planned_and_one_charge_per_attempt(self):
         led = self.ledger(attempts=3)
         led.return_law("L", ["a"], 1); led.return_law("L", ["b"], 1)

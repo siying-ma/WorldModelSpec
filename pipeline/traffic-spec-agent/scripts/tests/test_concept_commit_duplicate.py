@@ -1,9 +1,11 @@
 """Concepts are coded side by side, and each gate compares a concept's body only with the concepts
 accepted when it ran. The commit, on the loop's one thread, compares the gate's canonical body again
 with every accepted concept, those committed earlier in the same iteration included: a concept with
-the same body is not accepted and goes back with the gate's `DUPLICATE_CONCEPT` verdict naming the
-concept accepted first. Only same-body duplicates are caught; concepts with different bodies are both
-accepted, and a supersession is never a duplicate of the version it supersedes.
+the same body is not accepted: like the gate's own `DUPLICATE_CONCEPT` verdict, it is closed with no
+repair session and no gap, and the laws reaching it go back to their planner, no attempt and no
+dependency return counted, told to call the concept accepted first. Only same-body duplicates are
+caught; concepts with different bodies are both accepted, and a supersession is never a duplicate of
+the version it supersedes.
 
 The real loop runs over scripted sessions (`test_recovery`); the gate is scripted to pass every
 concept with the canonical body the scenario gives it, whatever was accepted when it ran."""
@@ -87,9 +89,10 @@ class CommitTimeDuplicate(unittest.TestCase):
         for first, second in ((A, B), (B, A)):
             accepted, ledger, library = self.run_order(first, second)
             self.assertEqual(sorted(accepted), [first], (first, second))
-            self.assertEqual(ledger[second]["state"], "returned", (first, second))
+            self.assertEqual(ledger[second]["state"], "failed", (first, second))
             self.assertEqual(ledger[second]["reasons"][0], "gate DUPLICATE_CONCEPT")
-            self.assertIn(f"alpha-equivalent to accepted `{first}`: call it instead", ledger[second]["reasons"][1])
+            self.assertIn(f"alpha-equivalent to accepted `{first}`", ledger[second]["reasons"][1])
+            self.assertIn(f"call `{first}` instead", ledger[second]["reasons"][1])
             self.assertFalse(any(second.split(".")[-1] in p for p in library), library)     # its files rolled back
 
     def test_different_bodies_are_both_accepted(self):
@@ -114,6 +117,55 @@ class CommitTimeDuplicate(unittest.TestCase):
         self.assertEqual(ledger[A + "_v2"]["state"], "accepted")
 
 
+class DuplicateRoutedToTheTwin(unittest.TestCase):
+    """A duplicate of an accepted concept, found by the gate or at the commit, runs no repair session
+    and files no gap (the vocabulary lacks nothing): its laws go back to their planner uncharged,
+    told to call the accepted concept, and a plan that does is accepted."""
+
+    def check(self, w: R.World, fixture) -> None:
+        w.plans[("L-2", 2)] = [R.node("L_2", "shall signal.", "L-2", derived=[A])]
+        with fixture(w, max_iterations=2) as f:
+            f.drive()
+            st = f.state()
+        concepts = {e["concept"]: e for e in st["concept_ledger"]}
+        self.assertEqual(concepts[B]["state"], "failed")
+        self.assertEqual([k for k in w.calls if k[0] == "concept_repair"], [])
+        self.assertEqual(st["gaps"], [])
+        self.assertEqual(sorted(st["accepted_concepts"]), [A])
+        law = next(x for x in st["ledger"] if x["law"] == "L-2")
+        self.assertEqual((law["state"], law["attempts"], law["dependency_returns"]), ("accepted", 0, 0))
+
+    def test_at_the_commit(self):
+        self.check(world({A: "same", B: "same"}), BodyFixture)
+
+    def test_at_the_gate(self):
+        w = world({})
+        w.gate[(B, 1)] = ("DUPLICATE_CONCEPT", [f"the body is alpha-equivalent to accepted `{A}`: call it instead"])
+        self.check(w, R.Fixture)
+
+    def test_the_returned_law_is_told_the_twin(self):
+        w = world({})
+        w.gate[(B, 1)] = ("DUPLICATE_CONCEPT", [f"the body is alpha-equivalent to accepted `{A}`: call it instead"])
+        with R.Fixture(w, max_iterations=1) as f:
+            f.drive()
+            st = f.state()
+            notes = (paths.RESULTS / "r" / "AUTO_NOTES.md").read_text()
+        law = next(x for x in st["ledger"] if x["law"] == "L-2")
+        self.assertEqual((law["state"], law["attempts"], law["dependency_returns"]), ("returned", 0, 0))
+        self.assertTrue(any(f"call `{A}` instead" in r for r in law["reasons"]), law["reasons"])
+        self.assertIn(f"call `{A}` instead", notes)
+        self.assertEqual(st["gaps"], [])
+
+    def test_a_verdict_naming_no_accepted_concept_goes_to_repair(self):
+        w = world({})
+        w.gate[(B, 1)] = ("DUPLICATE_CONCEPT", ["the body is alpha-equivalent to accepted `drv.motion.unknown`: call it instead"])
+        with R.Fixture(w, max_iterations=1) as f:
+            f.drive()
+            st = f.state()
+        e = next(x for x in st["concept_ledger"] if x["concept"] == B)
+        self.assertEqual(e["state"], "returned")
+
+
 def sequential() -> R.World:
     """One task at a time: A is committed, then B, whose gate (scripted) did not compare it with A."""
     return world({A: "same", B: "same"})
@@ -131,8 +183,11 @@ class AfterARestart(R.Interruptions, unittest.TestCase):
             ref, n = self.interrupt_everywhere(sequential)
         self.assertEqual(sorted(ref["accepted_concepts"]), [A])
         e = next(x for x in ref["concept_ledger"] if x["concept"] == B)
-        self.assertEqual((e["state"], e["reasons"][0]), ("returned", "gate DUPLICATE_CONCEPT"))
+        self.assertEqual((e["state"], e["reasons"][0]), ("failed", "gate DUPLICATE_CONCEPT"))
         self.assertIn(f"accepted `{A}`", e["reasons"][1])
+        law = next(x for x in ref["ledger"] if x["law"] == "L-2")
+        self.assertEqual((law["state"], law["attempts"], law["dependency_returns"]), ("returned", 0, 0))
+        self.assertEqual(ref["gaps"], [])
 
 
 if __name__ == "__main__":

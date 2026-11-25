@@ -22,7 +22,8 @@ _STRIP = re.compile(r"[\s\.,;:()\[\]“”\"'‘’—–-]+")
 
 
 def _bare(t: str) -> str:
-    return _STRIP.sub("", re.sub(r"\[[A-Z]+-[^\]]+\]", "", t)).lower()
+    """The words a coverage comparison reads: citation brackets and display marks dropped."""
+    return _STRIP.sub("", re.sub(r"\[[A-Z]+-[^\]]+\]", "", corpus.PART_MARK.sub("", t))).lower()
 
 
 @dataclass
@@ -56,6 +57,10 @@ def check_segmentation(node: Node, law: Law) -> list[str]:
             else:
                 errs.append(f"{node.id}: span {s.get('id')} is not a verbatim substring of the law")
             continue
+        if not corpus.in_one_part(law.text, i, i + len(t)):
+            errs.append(f"{node.id}: span {s.get('id')} crosses from one part of the law's text into another or takes in a "
+                        "display mark (`[item: …]`, `[supplementary: …]`): a mark is no word of the law, and each span lies "
+                        "wholly inside one part")
         covered.append(t); pos = i + len(t)
     if _bare("".join(covered)) != _bare(law.text):
         errs.append(f"{node.id}: the spans do not cover the whole text (missing or overlapping words)")
@@ -757,6 +762,61 @@ def check_scenarios(node: Node, onto: Ontology, concept_atoms: dict[str, set[str
     return errs
 
 
+def check_blind_mask(ident: str, scenarios, reads: set[str]) -> list[str]:
+    """The `blind` witness is unknown only for atoms its manifest masks, and Core reports an atom it
+    cannot read as that atom's own absence. Core computes some atoms from others where the source
+    does not supply them, and masking an atom can leave another unknown (`surface.mask_dependencies`).
+    So where the scenario masks an atom the record reads (`reads`: claimed, or read by a claimed
+    concept) that Core computes, it also masks one set of inputs that leaves Core no way to compute
+    it; and where it masks an atom whose mask leaves an unmasked atom the record reads unknown, it
+    masks that atom too. Each remedy named is the masks to add, with every atom the record reads
+    that they in turn leave unknown."""
+    from ..lean import surface
+    blind = next((s for s in scenarios or [] if isinstance(s, dict) and s.get("name") == "blind"), None)
+    masked = (blind or {}).get("masked")
+    if not isinstance(masked, list) or not masked or not all(isinstance(m, str) for m in masked):
+        return []
+    deps = surface.mask_dependencies()
+    mset = set(masked)
+
+    def left_unknown(m: set[str]) -> set[str]:          # the atoms the record reads that `m` leaves unknown, unmasked
+        return {a for a in reads - m if deps.get(a) and m & deps[a]["cascade"]}
+
+    def closed(m: set[str]) -> set[str]:
+        while extra := left_unknown(m):
+            m = m | extra
+        return m
+
+    def blanked(a: str, m: set[str]) -> bool:
+        d = deps.get(a)
+        return not d or not d["computed"] or any(s <= m for s in d["sufficient"])
+
+    def remedies(a: str, base: set[str]) -> str:
+        adds = {frozenset(closed(base | s) - mset) for s in deps[a]["sufficient"]}
+        return " or ".join("{" + ", ".join(f"`{x}`" for x in sorted(s)) + "}" for s in sorted(adds, key=lambda s: (len(s), sorted(s))))
+    errs = []
+    for a in sorted(mset & reads):
+        if blanked(a, mset):
+            continue
+        if deps[a]["sufficient"]:
+            errs.append(f"{ident}: the blind scenario masks `{a}`, which the record reads and Core computes from other atoms where the "
+                        f"source does not supply it; masked alone, it is computed again from any trace that carries them, and the witness "
+                        f"is decided: mask beside it one of {remedies(a, mset)} (inputs that leave Core no way to compute it, with the "
+                        "atoms the record reads that they leave unknown), or mask another atom the record reads")
+        else:
+            errs.append(f"{ident}: the blind scenario masks `{a}`, which Core never leaves unknown however it is masked: mask another "
+                        "atom the record reads")
+    if unknown := sorted(left_unknown(mset)):
+        hit = sorted(x for x in mset if any(x in deps[a]["cascade"] for a in unknown))
+        whole = closed(mset)
+        more = [f"`{a}` needs beside it one of {remedies(a, whole)}" for a in sorted(whole - mset) if not blanked(a, whole)]
+        errs.append(f"{ident}: the blind scenario masks {', '.join(f'`{x}`' for x in hit)}, which leaves {', '.join(f'`{a}`' for a in unknown)}, "
+                    "read by the record, unknown on any trace that does not supply them measured, and Core reports each as its own absence, "
+                    f"which the manifest does not mask, so the witness fails: mask beside it {{{', '.join(f'`{x}`' for x in sorted(whole - mset))}}}" + (f" ({'; '.join(more)})" if more else "")
+                    + ", or mask another atom")
+    return errs
+
+
 OCCASIONS = {"at_recognition", "some_moment", "throughout"}
 OCCASION_ROLES = {"trigger", "condition", "exception"}
 #: Where an act's stretch begins: a window of fixed length behind its recognition (`window`, the
@@ -1295,22 +1355,6 @@ def check_decomposition(nodes: list[Node], law: Law) -> list[str]:
     return errs
 
 
-def check_segment_roles(node: Node, index: MappingIndex) -> list[str]:
-    """The role of a law's words is fixed with its segmentation once a node of the law is accepted:
-    a sibling planned later segments the same words alike. (How another law maps the same words is
-    no constraint: the index is shown to the planner as information.)"""
-    errs = []
-    for e in node.get("elements", []):
-        sid = e.get("span")
-        text = node.spans().get(sid, {}).get("text", "")
-        prior_e = index.entry(text) if text.strip() else None
-        role = node.spans().get(sid, {}).get("role")
-        if prior_e and prior_e.get("role") and role and prior_e["role"] != role and nodeid.law_of(prior_e["node"])[0] == node.law:
-            errs.append(f"{node.id}: span {sid} `{text[:60]}` has role {role}; accepted node {prior_e['node']} of the same law segments these words "
-                        f"as {prior_e['role']}, and the role of words is fixed with the segmentation once a node of the law is accepted")
-    return errs
-
-
 def resolve_rule_ids(node: Node, known: dict[str, Node]) -> list[str]:
     """`rule` names a node; a law id (dashes) is rewritten to its node when the law has one node. A
     `definition` reference names no rule and is left as it is."""
@@ -1394,9 +1438,57 @@ def whole_rule_notes(node: Node, known: dict[str, Node]) -> list[str]:
     return out
 
 
+#: The class element that holds only for the road user whose conduct the scene judges (the ego).
+SUBJECT_ELEMENT = "ru.subject"
+
+
+def subject_binders(node: Node, with_subject_entry: bool = False) -> set[str]:
+    """The binders of `node` whose class lists `SUBJECT_ELEMENT` in `binders` (what each binder's class
+    formula is written from); with `with_subject_entry`, also the subject binder where the `subject`
+    entry lists it."""
+    out = {b.get("name") for b in node.get("binders", []) or [] if isinstance(b, dict)
+           and SUBJECT_ELEMENT in (b.get("class_elements") or [])}
+    subj = node.get("subject")
+    if with_subject_entry and isinstance(subj, dict) and SUBJECT_ELEMENT in (subj.get("class_elements") or []):
+        out.add(subj.get("binder"))
+    return out - {None}
+
+
+def subject_map_defects(node: Node, c: dict, target: Node) -> list[str]:
+    """An execution composition that maps a binder of `target` whose class lists `SUBJECT_ELEMENT` onto
+    a variable of `node` that no subject binder of `node` is. A binder's class holds at every instant
+    the rule is engaged, and a road user is bound to each binder, distinct from the others; so where
+    `node` has a subject binder, `node` is engaged only with it bound to the ego, and any other binder
+    of `node` is never the ego, and a variable the coder quantifies over is the ego only where it
+    denotes the same road user as that binder. The composed rule is then never engaged for any road
+    user but the ego, and its read on them is constant: a compliance reads it complied with, an
+    exception, a condition or an unless (a case of it too) reads it as not applying. A node with no
+    subject binder may be engaged with the ego on any binder, so its maps are not decided here."""
+    mine = subject_binders(node, with_subject_entry=True)
+    theirs = subject_binders(target)
+    if not mine or not theirs or not isinstance(c.get("map"), dict):
+        return []
+    subj = (node.get("subject") or {}).get("binder") if isinstance(node.get("subject"), dict) else None
+    me = subj if subj in mine else sorted(mine)[0]
+    out = []
+    for tb, var in c["map"].items():
+        if tb in theirs and isinstance(var, str) and var not in mine:
+            what = "a binder of this node other than its subject" if var in {b.get("name") for b in node.get("binders", []) or []
+                                                                             if isinstance(b, dict)} else "a road user this node quantifies over"
+            out.append(f"{node.id}: composition on span {c.get('span')} (as {c.get('as')}"
+                       + (f", case `{c.get('case')}`" if c.get("case") else "") + f") maps the binder `{tb}` of `{target.id}`, "
+                       f"whose class requires `{SUBJECT_ELEMENT}`, onto `{var}`, {what}, while `{me}` is this node's subject: "
+                       f"`{target.id}` applies only to the subject, so for every road user but the subject it is never engaged and the "
+                       "read is constant (a compliance reads it complied with; an exception, a condition or an unless reads it as not "
+                       "applying), and the span changes no verdict. Map the binder onto the subject, or compose a rule that applies to "
+                       f"the road user `{var}` stands for")
+    return out
+
+
 def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, str] | None = None) -> list[str]:
     """Each composition's kind and target: an execution dependency names a rule that resolves; a
-    `definition` reference is checked against its source (`check_definition_reference`)."""
+    `definition` reference is checked against its source (`check_definition_reference`); a composed
+    binder that applies only to the subject is mapped onto the subject (`subject_map_defects`)."""
     errs = resolve_rule_ids(node, known)
     for c in node.compositions():
         if c.get("as") not in AS_KINDS:
@@ -1437,6 +1529,7 @@ def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, st
         mapped = set((c.get("map") or {}).keys())
         if mapped != names:
             errs.append(f"{node.id}: composition of `{target.id}` maps {sorted(mapped)}, its binders are {sorted(names)}")
+        errs += subject_map_defects(node, c, target)
     return errs
 
 
@@ -1643,6 +1736,9 @@ def check_definition_reference(node: Node, c: dict, sources: dict[str, str]) -> 
                        "carry the words as this law's own, or propose a gap"]
     if quote and quote not in _ws(sources[src]):
         errs.append(f"{at}: the quote “{quote[:120]}” does not occur verbatim in `{src}`")
+    elif quote and not corpus.occurs_in_one_part(_ws(sources[src]), quote):
+        errs.append(f"{at}: the quote “{quote[:120]}” occurs in `{src}` only across two of its parts or with a display mark "
+                    "(`[item: …]`, `[supplementary: …]`); a mark is no word of the law, so quote words from inside one part")
     if not src.startswith("DEF-") and not _ws(c.get("why")):
         errs.append(f"{at} borrows from the law `{src}` and states no `why`: say which qualifiers it borrows and why that law's rule need "
                     "not apply, hold or be complied with here (where it must, the reference is an execution composition)")
@@ -1840,11 +1936,11 @@ def validate(nodes: list[Node], laws: dict[str, Law], onto: Ontology, reading: R
         errs += std_errs + proposal_conflicts.get(n.id, [])
         errs += check_anchoring(n)
         errs += check_scenarios(n, onto, concept_atoms)
+        errs += check_blind_mask(n.id, n.get("scenarios", []), readable_atoms(n, onto, concept_atoms))
         errs += check_occasion(n, acts_declared, onto, concept_ids, concept_atoms)
         errs += check_literals(n)
         errs += check_identity(n, by_law[law.id], law)
         errs += [e for e in check_decomposition(by_law[law.id], law) if re.search(rf"(?<![\w]){re.escape(n.id)}(?![\w])", e)]   # law-wide, each error to the nodes it names
-        errs += check_segment_roles(n, index)
         errs += check_admitted_aggregates(n, (resolved_terms or {}).get(law.id), reading)
         errs += check_compositions(n, known, sources)
         errs += check_rule_sets(n, conducts, purposes)
@@ -1893,6 +1989,14 @@ class ConceptOutcome:
 
 def _ws(text: str) -> str:
     return " ".join(str(text or "").split())
+
+
+def _reads_zero(value) -> bool:
+    """A literal's value reads as zero, whether written as a number or as text (`0`, `"0"`, `"0.0"`)."""
+    try:
+        return float(value) == 0
+    except (TypeError, ValueError):
+        return False
 
 
 def record_id(raw, key: str) -> str:
@@ -2260,11 +2364,11 @@ def check_concept(c: ConceptRecord, defs: dict[str, dict], onto: Ontology, accep
     for r in c.get("residues", []):
         if not _ws(r.get("why")):
             errs.append(f"{cid}: a residue states no `why`")
-    # literals
+    # literals: every defect of each one, in one pass
     for lit in c.literals():
         if not isinstance(lit.get("value"), (int, float)) or lit.get("unit") not in FACTORS or not _ws(lit.get("why")):
             errs.append(f"{cid}: a literal needs a numeric value, a unit in {sorted(FACTORS)} and a `why` (a geometric constant, or a figure the definition states)")
-        elif lit.get("value") == 0:
+        if _reads_zero(lit.get("value")):
             errs.append(f"{cid}: a literal of zero is never declared — it may appear in any body and the gate never collects one")
     declared = set()
     for lit in c.literals():
@@ -2345,6 +2449,7 @@ def validate_concepts(plan: list[ConceptRecord], defs: list[dict], onto: Ontolog
     cycles = _guarded("the plan's concepts", concept_refs_acyclic, plan, accepted)
     for c in plan:
         errs = _guarded(c.id, check_concept, c, by_def, onto, accepted, plan_ids, nodes_by_id, concept_atoms, mode)
+        errs += _guarded(c.id, check_blind_mask, c.id, c.get("scenarios", []), concept_atoms.get(c.id, set()))
         if c.id in dup:
             errs.append(f"{c.id}: proposed twice in this plan")
         errs += [f"concept cycle: {x}" for x in cycles if c.id in x]

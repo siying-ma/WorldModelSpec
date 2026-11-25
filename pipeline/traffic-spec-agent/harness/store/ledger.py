@@ -125,11 +125,15 @@ class Ledger:
 
     def mark_planned(self, law: str, node_ids: list[str], iteration: int) -> bool:
         """A new attempt registers the law's plan: from `open` or `returned` (or a re-registration
-        of the same attempt), never over a terminal state. Returns whether it was registered."""
+        of the same attempt), never over a terminal state. A plan of a new attempt clears the reasons
+        of the attempt it answers; within one attempt (its return charged in this iteration) they stay
+        and the attempt's later reasons join them. Returns whether it was registered."""
         e = self.entries[law]
         if e.state in TERMINAL:
             return False
         e.state, e.nodes, e.iteration = PLANNED, node_ids, iteration
+        if e.charged_iteration != iteration:
+            e.reasons = []
         return True
 
     @staticmethod
@@ -410,6 +414,7 @@ class ConceptEntry:
     core_panics: int = 0         # its gates whose evaluation panicked in isolation; never counted as attempts
     held_laws: list[str] = field(default_factory=list)   # the laws its hold for the operator paused (directly or through other concepts) and still pauses
     scope_violations: int = 0    # its coding sessions that ended SCOPE_VIOLATION; never counted as attempts
+    refuted: list[str] = field(default_factory=list)   # why its last coding attempt was returned (gate, review or integration): what sent it to repair
 
 
 class ConceptLedger:
@@ -446,12 +451,24 @@ class ConceptLedger:
             self.entries.pop(c, None)
 
     def returned(self, cid: str, reasons: list[str], last_task: str = "") -> None:
+        """A coding attempt counted. With `last_task` the gate, the review or the integration
+        returned the coded record: its reasons are what sends the concept to repair (`refuted`).
+        Without, its repair kept a defect: the reasons that sent it to repair stay ahead of the
+        repair's own, so the next repair and plan still see the finding the repair had to answer."""
         e = self.entries.setdefault(cid, ConceptEntry(cid))
         e.attempts += 1
-        e.reasons = reasons
         if last_task:
-            e.last_task = last_task
+            e.last_task, e.refuted, e.reasons = last_task, list(reasons), list(reasons)
+        else:
+            e.reasons = self._after_repair(e, reasons)
         e.state = FAILED if e.attempts >= self.attempts else RETURNED
+
+    @staticmethod
+    def _after_repair(e: ConceptEntry, reasons: list[str]) -> list[str]:
+        """A repair outcome's reasons, after those that sent the concept to repair. An entry saved
+        before `refuted` was recorded still holds them as its reasons."""
+        e.refuted = e.refuted or list(e.reasons)
+        return e.refuted + [r for r in reasons if r not in e.refuted]
 
     def noted(self, cid: str, reasons: list[str]) -> None:
         """The concept goes back with these reasons, no coding attempt counted: the validator or a
@@ -463,10 +480,11 @@ class ConceptLedger:
         if e.state != FAILED:
             e.state = RETURNED
 
-    def fail(self, cid: str, reasons: list[str]) -> None:
-        """The concept is closed with these reasons, whatever its budget: its repair session withdrew it."""
+    def fail(self, cid: str, reasons: list[str], after_repair: bool = False) -> None:
+        """The concept is closed with these reasons, whatever its budget. With `after_repair` (its
+        repair session withdrew or split it) the reasons that sent it to repair stay ahead of them."""
         e = self.entries.setdefault(cid, ConceptEntry(cid))
-        e.state, e.reasons = FAILED, reasons
+        e.state, e.reasons = FAILED, (self._after_repair(e, reasons) if after_repair else reasons)
 
     def defer_judge(self, cid: str, stage: str, reasons: list[str], bound: int = 2) -> bool:
         """The concept's review was left without a valid answer at `stage`: it goes back to

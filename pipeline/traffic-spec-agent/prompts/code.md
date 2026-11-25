@@ -45,8 +45,9 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
 ## Access
 
 - You **edit** `{rule_path}` and `{witness_path}` with the Edit and Write tools, and write
-  `task_result.md` (and, when you report a concept, `dependency_defect.json`) in your working
-  directory. Nothing else is writable.
+  `task_result.md` (and, when you report a concept, `dependency_defect.json`; when you finish on
+  `OK` with a doubt left open, `node_report.json`) in your working directory. Nothing else is
+  writable.
 - You **may read**, with the Read tool and by absolute path, the Core files under `{core_dir}`
   when a question is not answered by the surface above (a primitive's exact reading of a field, a
   tolerance's sense). Read the one file that answers it; do not page through Core to re-derive
@@ -57,7 +58,8 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
 - The **shell runs exactly one command**, the gate command below, as written: it runs from your
   working directory, so it needs no `cd`. Any other command — `cat`, `sed`, `grep`, `lake`,
   `python`, a redirection, a second command after `&&` — is denied and wastes a turn. If the
-  gate's behaviour surprises you, report it in `task_result.md`; do not re-implement the gate.
+  gate's behaviour surprises you, report it in `task_result.md`, and where it shaped the rule you
+  finish with, also as a doubt in `node_report.json`; do not re-implement the gate.
 
 ## How evaluation reads a built scene
 
@@ -126,7 +128,12 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
    must be related to a binder through the formula — an anchoring relation ({anchors}) between a
    binder and the variable, a relation to a variable that is itself anchored, a relation to a
    binder, or a comparison that reads both. A quantifier with no such tie asks whether any entity
-   of the scene qualifies, and the gate returns `UNANCHORED_VARIABLE`. If the node claims no
+   of the scene qualifies, and the gate returns `UNANCHORED_VARIABLE`. Each formula anchors its own
+   variables: the applicability, the obligation, each binder's class and each case's `when` and
+   `shown` are checked apart, sharing only the binders, so a relation in another formula — even on a
+   variable of the same name — anchors nothing here. A `.same` under an odd number of negations
+   (`.not`, or the antecedent of `.implies`) inside the variable's own quantifier ties nothing: that
+   a variable is not some road user places it nowhere. If the node claims no
    anchoring atom, the node is wrong: report it. A region kind the record names is written as
    named: where a kind is refined by others, a quantifier over it covers them, and no exclusion the
    record does not state is added.
@@ -135,7 +142,14 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
    applicability selected, write in it the record's whole selection of that region again, with
    every relation and declared intention that fixed it, so that it denotes the same region; a shared
    variable name alone never makes two regions the same, and a quantifier over the kind alone never
-   replaces the record's whole selection. Keep the quantifier the record states over the selected
+   replaces the record's whole selection. A `lifts_duty` exception whose words exclude some of the
+   selected regions and not others — it speaks of the selected region itself, of a property or
+   relation that one region has and another lacks — belongs to that selection: where the obligation
+   quantifies over the selected regions again, it carries the exception, negated, for each region,
+   so a region the exception excludes never raises the duty, while a region it does not exclude may
+   make the rule apply. An exception that speaks of the whole rule or of a road user, not of the
+   selected region, is no part of the selection: it stays in the applicability alone, as rule 6
+   places it. Keep the quantifier the record states over the selected
    regions: where the record requires the duty at each region selected, write it for every selected
    region; where it allows a choice among them, keep the choice. A record that leaves either open
    is the record's defect: report it.
@@ -300,6 +314,17 @@ computes on a situation what its own contract excludes, write `dependency_defect
 — and finish. The harness runs the concept on your trace and an adjudicator judges the report by
 the concept's contract before anything is charged; a report it does not uphold is your session's
 defect, and the gate's verdict stands.
+
+**A doubt you finish on `OK` with.** A node you know to be wrong is not finished on `OK`: you end
+the session and report it as above. Where you finish on `OK` and a doubt remains that you could not
+settle — whether the record maps a span's words as they read, or whether the form the gate accepted
+states what the record states — write `node_report.json`: the JSON object
+`{"doubts": [{"span": "<span id>", "why": "<the span's words, the record's reading, the written rule, and the possible discrepancy>", "check": "<what the reviewer must decide>"}]}`,
+one entry per span. A doubt is not a reading: it never lets you write a span otherwise than as the
+node maps it, nor narrow a span the gate does not let you narrow; such a choice makes the node
+wrong, and you end the session and report it. The harness shows each doubt to the operator and
+records it for later review; the report changes no verdict and uses no additional gate attempt.
+For an `OK` session, a doubt written only in `task_result.md` does not reach the operator or review.
 
 ## Finish
 

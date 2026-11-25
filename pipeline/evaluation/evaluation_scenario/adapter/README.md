@@ -347,7 +347,7 @@ lamps also need the modified generator.
 | `unobserved_kinds` | [kind] | kinds the source cannot tell for this region; refinement-aware (Kind refinement, below) |
 | `ways` | [highway region ids] | the public ways (`highway` regions) this region lies on (`st.on_way`): a lane, roadway, shoulder, crosswalk, stop line or median its road's; a junction every highway whose road connects there |
 | `entrance_of` | [carrier ids] | on a `stop_line` or a `crosswalk` only: the entrance carriers (Entrance carriers, below) whose entrance into an intersection this line or crossing marks (`st.entrance_of`), exactly that entrance: the line or crossing a vehicle approaching through the carrier halts at or before, not a line near the carrier or on its way. One line may list several carriers (several lanes, or lanes and a segment or a bicycle lane beside them), and a carrier may have a stop line and a crosswalk. Write the complete list when the source observes it (`[]` when it observes that the line marks none): a carrier the list omits is then read as not marked by it. Omit the key when the source cannot tell; it is then read as unknown, never as "this carrier has no stop line". Each id is a structure in the same scene of kind `lane` or a kind refining it (reserved, turn, centre turn or ramp lane), or `roadway`, `one_way_roadway`, `shoulder` or `bicycle_lane_or_path`. The intersection is not written here: it is the carrier's own `enters_intersection`, and a rule reads both on the same carrier, so listing a roadway that carries no `enters_intersection` gives it no entrance (which intersection stays unknown) |
-| others | `paved`, `opening`, `marked`, `sight_distance` (m), `reserved_class`, `turn_side`, `parking_angle`, `designation`, `angle_marking` and `axis` (Parking spaces, below), `curb_kind`, `curb_colour`, `obstruction_kind`, `entrance_kind` and `private` (Entrances, below), `railway_kind` (Railway tracks, below), `protected` | omit what CARLA lacks. `obstruction_kind` includes `sidewalk_elevator_or_chute` (a freight lift or chute opening in the sidewalk). `protected` is written on a `hose` obstruction only: `true` where a cover or bridge is laid over the hose, `false` where it lies bare; absent, unknown |
+| others | `paved`, `opening`, `marked`, `sight_distance` (m), `reserved_class`, `turn_side`, `parking_angle`, `designation`, `angle_marking` and `axis` (Parking spaces, below), `curb_kind`, `curb_colour`, `obstruction_kind`, `entrance_kind` and `private` (Entrances, below), `railway_kind` and `crossing_kind` (Railway tracks, below), `marked_by` (Stop lines, below), `protected` | omit what CARLA lacks. `obstruction_kind` includes `sidewalk_elevator_or_chute` (a freight lift or chute opening in the sidewalk). `protected` is written on a `hose` obstruction only: `true` where a cover or bridge is laid over the hose, `false` where it lies bare; absent, unknown |
 
 **Entrance carriers.** `enters_intersection` (`st.lane_enters`) names the intersection a directed
 approach carrier runs into at its entrance end. A carrier is a lane or a kind refining it (reserved,
@@ -405,6 +405,16 @@ length, on, beside or across the highway, so that the distance from a body to th
 `st.region_geometry` to that region; a level crossing stays its own `railway_crossing` region where
 the track meets the roadway. `railway_kind` is `railroad` or `streetcar` (`st.railway_track`
 **kind**); absent, which it is is unknown. A track is written whether or not a rail vehicle is on it.
+A `railway_crossing` region carries `crossing_kind`, `railroad` or `streetcar`: the kind of the track
+that crosses the roadway there (`st.railway_crossing` **kind**, the values of the track's
+`railway_kind`); absent, which it is is unknown.
+
+**Stop lines.** A `stop_line` region is the transverse place where vehicles halt for a device, as the
+source records it. `marked_by` says what marks that place (`st.stop_line` **marked_by**): `pavement`
+for a line marked on the pavement; `sign` where no line is marked and the place is the one a sign
+indicates for the stop. Write it where the source records which; omit it otherwise: it then reads
+unknown, never `pavement`. A stop line written without `marked_by` is still a stop line, and a rule
+that reads only the kind reads it as before.
 
 **Ramp lanes.** A `ramp_lane` region (`st.ramp_lane`) is an entrance or exit lane: a lane by which
 vehicles enter a roadway's through lanes or leave them, either an acceleration or deceleration lane
@@ -515,6 +525,7 @@ CARLA mapping:
 | `governs_parking_space` | [region ids] | on a `regulatory_sign` whose `code` is `angle_parking` only: the `parking_space` regions the sign governs, as the source records them (`dev.governs_parking_space`); written and refused as `governs_sidewalk` is, with `parking_space` for `sidewalk` |
 | `governs_crossing` | [region ids] | on a `pedestrian_signal` or `traffic_signal` only: the crosswalk ids (`crosswalk` regions, `st.crosswalk`) whose pedestrian crossing this head directs, as the source records it (`dev.governs_crossing`); on a `traffic_signal` head only where the source's record states that its indications direct pedestrians on that crosswalk. Write `[]` only where the source records that the head directs no crosswalk; omit the key where the source does not know (the relation is then unknown). Never inferred from the head's position, facing, distance, `governs`, the absence of a pedestrian head, or marking. |
 | `legend_angle` | number (degrees) or `"none"` | on an `angle_parking` sign: the angle of parking its legend states, or `"none"` where the source confirms that the legend states no angle (`dev.regulatory_sign` **legend_angle**). Omit the key where the source does not read the legend's angle: that is unknown, never `"none"` |
+| `mounting` | `roadside` / `overhead` | on a `traffic_signal`: where the head is mounted relative to the roadway it serves, on a post or structure at the side of the roadway (`roadside`) or over the roadway (`overhead`), as the source records it (`dev.traffic_signal` **mounting**). It is not state: the trace check rejects a head whose `mounting` differs from its first appearance. Omit it where the source does not record it: unknown, never a default |
 | `indications` | [indication] | what a signal shows now. CARLA `TrafficLightState`: Red → `circular_red`, Yellow → `circular_yellow`, Green → `circular_green`, Off → `dark`, Unknown → `unknown`. |
 | `speed_value`, `speed_kind` | m/s, `maximum`/`minimum`/`structure_maximum`/`zone` | speed-limit landmarks: the value converted from the landmark unit to m/s |
 | `inoperative`, `flashing`, `active`, `uncovered`, `ped_state`, `countdown`, `lane_control`, `zone_kind`, `is_end`, `rail_lights`, `gate`, `bell`, `human_role`, `human_indication` | | see `Decode.lean`; omit what CARLA lacks. A source that supplies `dev.pedestrian_signal` supplies `governs_crossing` too, and declares it in the manifest as its own capability (`dev.governs_crossing`). `human_role` includes `fire_official`, the fire department official in command at a fire; never write another role for that person |
@@ -560,7 +571,11 @@ authority. The ones CARLA needs:
   `trailer`, `vehicle_combination`, `bicycle`, `electric_bicycle`, `electric_scooter`,
   `pedestrian`, `pedestrian_with_white_cane_or_guide_animal`, `child`,
   `emergency_vehicle`, `fire_apparatus`, `official_vehicle`, `tow_car`,
-  `rail_vehicle`, `trimobile`. A person in a manual or motorized wheelchair, or on a device the
+  `rail_vehicle`, `trimobile`. `pedestrian_with_white_cane_or_guide_animal` is a pedestrian the source
+  records as wholly or partially blind, identified by carrying a white or white-and-red cane or
+  walking stick, being accompanied by a guide or service animal, or being led or assisted by another
+  person; the class does not tell these marks apart. A pedestrian the source does not record so is not of the class: leave the class out for it.
+  A person in a manual or motorized wheelchair, or on a device the
   jurisdiction treats as on foot, is one road user, the person, written `pedestrian` and never a vehicle
   class; the chair or device is no road user of its own. `transit_bus` is an RTC bus under LVMC 11.02.120 and no
   longer any bus in public transit service: a `transit_bus` label written under the earlier meaning is

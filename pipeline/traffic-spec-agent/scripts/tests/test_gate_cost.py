@@ -558,7 +558,7 @@ class Counts(unittest.TestCase):
                 self.assertFalse(retired.get(name, set()) & set(got), name)
                 self.assertEqual({k: v for k, v in got.items() if k not in kept},
                                  {"ledger.jsonl": {"cost_failures": {}, "core_panics": [], "waits_on": [], "scope_violations": {}, "own_gaps": []},
-                                  "concept_ledger.jsonl": {"cost_failures": 0, "core_panics": 0, "held_laws": [], "scope_violations": 0},
+                                  "concept_ledger.jsonl": {"cost_failures": 0, "core_panics": 0, "held_laws": [], "scope_violations": 0, "refuted": []},
                                   "node_ledger.jsonl": {}}[name], name)           # the new counts start at zero
                 led.save()
                 again = asdict(next(iter(cls(p).entries.values())))

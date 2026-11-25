@@ -4,12 +4,17 @@ The manifest: an atom id the ontology no longer has is dropped when declared abs
 atom with any other status is an error); an atom id the manifest does not list is declared absent.
 The trace: retired road-user classes are removed from `unobserved_classes`; a user positively
 classified in a retired class is an error. The trace is streamed scene by scene.
+
+With an intake profile (`intake.py`), the profile takes in the manifest as delivered, before the
+atoms it does not list are declared absent, and each scene of the trace in the same pass.
 """
 from __future__ import annotations
 
 import json
 import re
 from pathlib import Path
+
+from .intake import Intake
 
 RETIRED_CLASSES = {"low_speed_vehicle", "mobile_carrying_device", "personal_delivery_device", "procession_vehicle",
                    "vending_vehicle", "animal_drawn_vehicle", "other_conveyance", "ridden_or_herded_animal",
@@ -51,9 +56,15 @@ def _scenes(path: Path, chunk: int = 1 << 20):
             buf, first = buf[end:], False
 
 
-def prepare(trace: Path, manifest: Path, out: Path, atom_ids_file: Path):
+def prepare(trace: Path, manifest: Path, out: Path, atom_ids_file: Path, intake: str | None = None,
+            kinds_file: Path | None = None):
+    """The aligned trace and manifest written under `out`, the notes, and the intake's record (None
+    without an intake)."""
     ids = json.loads(atom_ids_file.read_text())
     m = json.loads(manifest.read_text())
+    taken = Intake(intake, m, ids, kinds_file) if intake else None
+    if taken:
+        m = taken.manifest
     atoms = m.setdefault("atoms", {})
     notes = []
     for old in sorted(set(atoms) - set(ids)):
@@ -72,6 +83,8 @@ def prepare(trace: Path, manifest: Path, out: Path, atom_ids_file: Path):
     with out_trace.open("w", encoding="utf-8") as w:
         w.write('{"scenes":[')
         for s in _scenes(trace):
+            if taken:
+                taken.scene(s)
             for u in s.get("users", []):
                 bad = set(u.get("classes") or []) & RETIRED_CLASSES
                 if bad:
@@ -81,4 +94,8 @@ def prepare(trace: Path, manifest: Path, out: Path, atom_ids_file: Path):
             w.write(("," if n else "") + json.dumps(s, separators=(",", ":"), allow_nan=False))
             n += 1
         w.write("]}")
-    return out_trace, out_manifest, notes
+    record = taken.record() if taken else None
+    if record:
+        notes.append(f"intake {record['profile']}: {len(record['converted'])} absent class/kind atom(s) declared exact "
+                     f"(not produced by this source); {len(record['excepted'])} absent atom(s) kept absent")
+    return out_trace, out_manifest, notes, record

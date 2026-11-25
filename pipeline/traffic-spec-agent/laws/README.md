@@ -143,7 +143,10 @@ A corpus line is posted law and nothing else:
   after the referring words ("subsection 4 [NRS-484B-250-4]", a `[DEF-…]` id for a defined term),
   or the referenced paragraph appended with a "[(2) appended below]" note. A reference no line can
   resolve keeps the law's words and the line goes to `audit_and_scripts/unresolvable.jsonl`. The
-  bracket is an annotation; the words of the law are unchanged. Every item is the preparer's
+  bracket is an annotation; the words of the law are unchanged. A line that joins several
+  paragraphs also carries a display mark before each part, `[item: <citation>]` and
+  `[supplementary: <citation>]` (*How lines were cut*, rule 2): it names where the part is posted,
+  is no word of the law, and is never quoted as law text. Every item is the preparer's
   responsibility; the pipeline does not resolve references itself.
 
 The pipeline renders exactly `id`, `title` and `text` (`format_laws`) and reads ids
@@ -247,9 +250,14 @@ they name; no corpus line's citation of one code resolves to a line of the other
 its own:
 
 1. **Lead-ins are prepended.** Where a subsection is a list under a stem that ends in a colon,
-   every item is its own line and the stem is repeated in front of it. The list conjunction that
-   belonged to the enumeration ("; and", "; or", a trailing ";" or ":") is replaced by a full
-   stop; no other word is changed.
+   every item is its own line and the stem is repeated in front of it. Every paragraph keeps the
+   punctuation it is posted with, the connective that ends an item included ("; and", "; or",
+   ";"), so a reader sees whether the items hold together or as alternatives, and the label it
+   is posted with ("1." for an NRS subsection, "(a)", "(1)", "(i)" below it; "(A)", "(1)", "(a)"
+   in the municipal code; a section's own text has none), in a line and in a definition alike:
+   "1. The driver of a vehicle: (a) Shall stop …; and". No other word is changed. Until
+   2026-11-25 the generator replaced the connective by a full stop and dropped the labels of
+   lead-ins, items and joined paragraphs.
 2. **Qualifying paragraphs are appended (or, for context that precedes, prepended).** Where the
    law puts an exception or a definition the obligation depends on into a *separate* subsection
    — or into another section, as with the list of vehicles in NRS 484B.210(4) that three other
@@ -262,6 +270,16 @@ its own:
    itself an excluded line, it is not joined: it is cited as a provision and the referring words carry its
    id ("The lights required by this Section [DEF-LVMC-11-38-120-A]", "lighted lamps meeting the
    requirements of subsection 1 [DEF-NRS-484D-165-1]").
+   A line that joins paragraphs besides its item marks each part, so the item and the
+   supplementary provisions stay distinct parts whatever connective ends the item: "[item: NRS
+   484B.350(1)(a)] 1. The driver of a vehicle: (a) Shall stop …; and [supplementary: NRS
+   484B.350(4)] 4. As used in this section, …". The mark names the part's full citation, for a
+   paragraph of another section too ("[supplementary: NRS 484B.210(4)] 4. The provisions of …"),
+   and the posted label follows it. A line of one part carries no mark. A flush-left sentence
+   that closes a list (marked "Ê" on the posted page) belongs to the enclosing paragraph, not to
+   the last item: a line of one of its items shows it after the item as a supplementary part
+   citing that paragraph ("[supplementary: NRS 484B.653(1)] A violation of paragraph (a), …").
+   Where such a sentence may close more than one level, it stays after the paragraph it follows.
 3. **Nested lists stay inside the line** where the items are alternative *conditions* of one
    obligation rather than separate obligations (the exceptions to driving on the right half; the
    triggers of the railroad stop; the vehicles allowed in a commercial loading zone).
@@ -353,6 +371,10 @@ iterations. To measure on a shorter budget, filter by `subject`, `theme` or id p
 - "[Effective through …]" version notes, legislative history brackets and the Municode ordinance
   history lines ("(Ord. 1278 § 13, 1967: prior code § 10-13-21)") that follow each section were
   dropped, as were Municode "Cross reference" notes.
+- LVMC 11.52.130(A)(13) ends in a colon in the Municode text ("… street or other public
+  thoroughfare:"), where its sibling items end in a semicolon. The retrieved section text goes
+  straight on to "(14)", so nothing was lost in retrieval; the colon is kept as posted in
+  `LVMC-11-52-130-A13`, a likely drafting slip of the Code, not resolved here.
 - Cross-references inside the text are kept and annotated with the id they resolve to (see
   `refs`); where the referenced provision is not in the corpus and not a definition, the line
   carries an `unresolved` mark and the reference is a residue the rule has to state.

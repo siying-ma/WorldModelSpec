@@ -64,7 +64,7 @@ removed, not kept.
 | `recorded/` | recorded driving data, shared by training and evaluation: the training dataset built from one delivery (`dataset`), the label contract (`labels`), the projection onto the active split (`projection`), verdict joins and scoring (`scoring`), what a manifest lets a rule decide (`decidability`) and the report-only source check (`source_check`); see *The training dataset* | code |
 | `scripts/gen_ontology.py`, `scripts/RegionKinds.lean`, `scripts/diagnostics/`, `scripts/setup_reviewer.sh` | the ontology generator, the exporter of the region kinds Core declares at each region argument, the doctor (`prompts vocabulary-free` holds the templates to injected context only: no vocabulary id, parameter or corpus-defined term in a rule) and the reviewer's one-time key setup | code |
 | `library/TrafficSpec/Gaps/proposals.jsonl`, `decisions.jsonl` | what the frozen vocabulary cannot carry (kinds `atom` and `operator`, proposed by plan and repair sessions, and `scope`, filed by the harness for a duty only laws outside the corpus give), decided by the operator (`retired` when the ontology or Core now carries it, `rejected` when the span is carried as it is); one ledger for every run, each plan shown only the gaps on its own corpus's laws (and its base run's); ids come from `counter.txt` beside it, which only grows | operator-decided |
-| `results/<run>/` | per-run artifacts: `options.json`, `reading.json` (the run's reading, with the admitted aggregates), `definition_resolution.json`, `aggregate_selection.jsonl`, `aggregate_certificates.jsonl`, `rulings.jsonl`, `review_evidence.jsonl` (the rule review's rows: every row is evidence; only a row the run's state points at, whose key equals the key computed now, is a review credential), `training_data.json` (which laws have training data, written once when the labels stage first fixes its comparison set, then only read and verified on every read), `recheck_answers.jsonl` (each valid concept recheck answer, under the digest of its full prompt, model and effort, taken again in any later iteration or restart of the run instead of a new session; never a ruling), the law, concept and node ledgers (`ledger.jsonl`, `concept_ledger.jsonl`, `node_ledger.jsonl`), `accepted_nodes.jsonl`, `accepted_concepts.jsonl`, `state.json` (the run's authoritative state: the current iteration's progress, the ledgers, the accepted and held records, the aggregate failures and the concept versions found defective), `mapping.json`, `AUTO_NOTES.md`, `TO_USER.md`, `summary.json`, `review_infra.jsonl` (the rule review's infrastructure failures, append only), `usage.jsonl` (each session's spend, a `pending` row before a reviewer request and a `settled` row after it), `validator_fault.txt` (only when the validator itself failed), `handoff/` (a split run's checkpoint manifest and file list, see *Remote generation, review and local label check*), and per iteration `iter-NNN/{plan,repair,validate,review,code,integrate}` (a coding task's directory keeps its `baseline.json` and `toolchain.jsonl`, each lake or Lean call of its gates with the attribution), with the rule review's operations log `iter-NNN/review_operations.jsonl` and each call's files under `iter-NNN/review_calls/` (append only, never rolled back with a candidate) | run output |
+| `results/<run>/` | per-run artifacts: `options.json`, `reading.json` (the run's reading, with the admitted aggregates), `definition_resolution.json`, `aggregate_selection.jsonl`, `aggregate_certificates.jsonl`, `rulings.jsonl`, `review_evidence.jsonl` (the rule review's rows: every row is evidence; only a row the run's state points at, whose key equals the key computed now, is a review credential), `training_data.json` (which laws have training data, written once when the labels stage first fixes its comparison set, then only read and verified on every read), `recheck_answers.jsonl` (each valid concept recheck answer, under the digest of its full prompt, model and effort, taken again in any later iteration or restart of the run instead of a new session; never a ruling), the law, concept and node ledgers (`ledger.jsonl`, `concept_ledger.jsonl`, `node_ledger.jsonl`), `accepted_nodes.jsonl`, `accepted_concepts.jsonl`, `state.json` (the run's authoritative state: the current iteration's progress, the ledgers, the accepted and held records, the aggregate failures and the concept versions found defective), `mapping.json`, `AUTO_NOTES.md`, `TO_USER.md`, `coder_doubts.jsonl` (each doubt a node coder left in its task's `node_report.json` on a passing gate, and each defect of such a report's form, also listed in `TO_USER.md`; recorded only, it changes no verdict), `summary.json`, `review_infra.jsonl` (the rule review's infrastructure failures, append only), `usage.jsonl` (each session's spend, a `pending` row before a reviewer request and a `settled` row after it), `validator_fault.txt` (only when the validator itself failed), `handoff/` (a split run's checkpoint manifest and file list, see *Remote generation, review and local label check*), and per iteration `iter-NNN/{plan,repair,validate,review,code,integrate}` (a coding task's directory keeps its `baseline.json` and `toolchain.jsonl`, each lake or Lean call of its gates with the attribution), with the rule review's operations log `iter-NNN/review_operations.jsonl` and each call's files under `iter-NNN/review_calls/` (append only, never rolled back with a candidate) | run output |
 
 ## Harness structure
 
@@ -490,7 +490,12 @@ At loop start, before any session, the run:
 2. holds each inherited and accepted record to today's gates (the admission recheck). Verdicts are
    cached in `admission.json` under what each rests on: the record's context and the gate's
    implementation. A record the run's own gate accepted is entered there when it is accepted, so it
-   is gated again only when something its verdict rests on changes;
+   is gated again only when something its verdict rests on changes. A node reading a rule-set
+   operator also keeps its judged verdict under its key without the library its operators range
+   over (`judged_key`): when only that library changed, its gate builds the registry as it is and
+   runs only what reads the library (the static check whose clauses read every registered rule, then
+   the real-library report), keeping the judged verdict; where a witness's own set members compose a
+   rule outside them and the node's closure, the witnesses read the library too and the whole gate runs;
 3. checks every record whose context is new or changed against its obligations.
 
 Each admission gate registers only its subject and the records it needs, so an unrelated broken
@@ -984,7 +989,11 @@ first launch (`results/<run>/handoff/imported.json` records that, locally).
    it, directly or through others; one nothing uses
    waits, returned, until a plan claims it again. A withdrawn or split concept returns every law
    whose held nodes claim it now to the planner (a withdrawal files a gap for the operator to see,
-   which blocks nothing); a node repair's withdrawn span files a gap, once the withdrawal's reasons
+   which blocks nothing); a concept repair that keeps a defect or withdraws keeps the reasons that
+   sent the concept to repair ahead of its own, for the next repair and plan. A concept the gate or
+   the commit finds alpha-equivalent to an accepted one (`DUPLICATE_CONCEPT`) is closed with no
+   repair session and no gap, and every law reaching it goes back to the planner, no attempt and no
+   dependency return counted, told to call the accepted concept instead. A node repair's withdrawn span files a gap, once the withdrawal's reasons
    pass the gap's own check (asked once more with the defects; one that keeps a defect returns the
    law; a label repair's withdrawal is held to the same check). Laws whose
    nodes wait on a repair stay `planned` on hold, uncharged. A repair that keeps a defect returns the
@@ -1029,8 +1038,10 @@ first launch (`results/<run>/handoff/imported.json` records that, locally).
    observable counterpart (an intention, a perception or a knowledge, a purpose, the legal status of
    a feature on the road, who or what controls a vehicle) read through the conduct or feature it refers to, of one of those five
    categories, on any carried span, which `TO_USER.md` lists for review; node id derived from the law id; one node per
-   obligation span, an accepted node never re-planned; the role of a law's words fixed once a node of
-   the law is accepted;
+   obligation span, an accepted node never re-planned; each node of a law segments the law's words
+   under roles of its own, so the same words may carry another role in another node of the same law
+   (an exception of one duty and a condition of a second), and `sibling` where only the other node
+   carries them;
    compositions resolve, no cycles; no residue on a trigger, subject, condition or exception span
    unless it declares `scope: none`; the four witnesses; the occasion of an act observed over time,
    with its witnesses). An obligation carried only by a residue
@@ -1099,7 +1110,9 @@ that passed, did not pass or never ran with their times, and for the adequacy ch
 resource failure or a panic recurred in isolation), `OK` (for a node reading a rule-set operator,
 each witness that is not decided once the operators range over the run's library instead of the
 witness's own members is reported to the operator, with Core's unknown reasons and whether they show a
-missing observation in the witness or a member's verdict; the report changes no verdict);
+missing observation in the witness or a member's verdict; the report changes no verdict, runs last within
+its own deadline of 300 s (`REAL_SET_DEADLINE`, provisional), apart from the 1800 s of the judged phases,
+and reports a witness it did not finish as `real-library check not finished`, never as passed);
 a session that spends its gate runs ends `BUDGET_EXHAUSTED`. A `GATE_TIMEOUT` judges the evaluation,
 not the mapping: it never accepts and never counts a plan, node or concept attempt. The record is held,
 and the next iteration gates its saved candidate again, without a session, at the same deadline (the
@@ -1168,10 +1181,13 @@ included. A run continues while any repairable
 work has budget left; the attempt budgets and `--max_iterations` bound it. A run ends `complete`,
 `incomplete`, `infrastructure_failure` (a session, the toolchain or the validator itself did not
 run; uncharged, resumable; a validator fault leaves `validator_fault.txt`), `paused_budget`,
-`paused_defect` (one `CHECK_FAIL` line, the node's id aside, in the gates of at least three laws of one
-iteration: no further session is submitted, the gates are charged as usual, and the pause is recorded
-with the raw lines, nodes and spend in `shared_failure_pauses.jsonl`; a cause in a shared input is
-fixed and the resume contract checked before resuming, and the same line never pauses the run again),
+`paused_defect` (one `CHECK_FAIL` line, the node's own id read as `<node>`, in the gates of at least three
+different laws of one iteration, several nodes of one law counting once; every line counts, one that names
+another rule or none included, except the notes a gate adds whatever the candidate, on a witness phase stopped
+at its deadline and on a session's gate run not counted against its budget: no further session is
+submitted, the gates are charged as usual, and the pause is recorded with the raw lines, nodes and spend
+in `shared_failure_pauses.jsonl`; a cause in a shared input is fixed and the resume contract checked
+before resuming, and the same line never pauses the run again),
 `protocol_failure` (the aggregate selection stayed defective for the same pair twice),
 `stale_aggregate` (an aggregate's inputs
 changed under nodes that claim it: start a new run) or `data_integrity_failure` (an audit file —
@@ -1326,14 +1342,24 @@ composition and its map stand, and its law is blocked on what the provider waits
 law's gaps or decision tokens, and `decision:<law>` for a law closed as failed. It reopens with them:
 a gap decision strikes the gap, and `reopen` of a law decides its `decision:<law>` token, reopening
 every law left waiting on nothing. The caller's own defects (a wrong map, a target of a law that
-does not wait) are charged as usual. A law with no record yet is planned past a named law that waits
+does not wait) are charged as usual. A composition naming a case its target does not declare returns
+the caller, and the target goes back to its planner with the request, no attempt counted for either
+(a caller with another defect is charged for that one): at most `case_requests.LIMIT` returns per
+caller, target, case and target version, then a gap on the caller; while the caller's or the target's
+records compose a law that waits for the operator, or the target's own law waits, the target is held
+with that wait instead (an accepted one keeps its acceptance), the request counts no return, and a
+caller returned only for case requests is held with it. A law with no record yet is planned past a named law that waits
 for the operator, with that law's text, since its reference may only borrow words; a law that never
 entered planning is listed in `summary.json` (`never_planned`).
 Once a law is returned or closed in an iteration, none of its nodes is coded in that iteration; a
 sibling's repaired record stays in its repair directory and is shown to the next plan as the
 latest version. A node
 whose concept was returned is held while the concept is repaired, uncharged; when the concept
-fails or cannot be repaired, its law is returned with the concept's reasons. An accepted node is never coded again: a returned law re-plans its
+fails or cannot be repaired, its law is returned with the concept's reasons. A record names the call
+interface (kind, formals in order, parameters, act declaration) of each concept it calls as validated
+beside it (`planned_on_concepts`); before it is coded, a called concept whose interface is now another,
+or a record naming none, returns its law to the planner, uncharged; a change of the concept's body or
+contract wording alone does not. An accepted node is never coded again: a returned law re-plans its
 returned nodes only.
 
 **Per-law termination** (`results/<run>/ledger.jsonl`): `open` → `planned` → `returned` (a fixable

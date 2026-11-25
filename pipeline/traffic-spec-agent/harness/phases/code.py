@@ -455,6 +455,60 @@ def run_code(run: Run, node: Node, reading: Reading, registry: dict | None = Non
     return v
 
 
+#: What a node coding session that finished on `OK` writes in its task directory for each doubt it left open.
+NODE_REPORT = "node_report.json"
+#: The run's record of every such doubt, and of every defect of a report's form, one row each.
+DOUBTS = "coder_doubts.jsonl"
+DOUBT_FIELDS = ("span", "why", "check")
+
+
+def _report_doubts(node: Node, report: Path) -> tuple[list[dict], list[str]]:
+    """The valid doubts of a node's report, and one problem per defect of its form: not JSON, not an
+    object with a `doubts` list, an entry that is not an object, a field of `DOUBT_FIELDS` missing or
+    not a non-empty string, a span that is not the node's. A defective entry is left out; the others are kept."""
+    try:
+        d = json.loads(report.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        return [], [f"{NODE_REPORT} cannot be read as JSON ({e})"]
+    if not isinstance(d, dict) or not isinstance(d.get("doubts"), list):
+        return [], [f"{NODE_REPORT} is not an object with a `doubts` list"]
+    spans, kept, problems = node.spans(), [], []
+    for i, x in enumerate(d["doubts"]):
+        if not isinstance(x, dict):
+            problems.append(f"doubt {i} is not an object")
+            continue
+        bad = [f for f in DOUBT_FIELDS if not isinstance(x.get(f), str) or not x[f].strip()]
+        if bad:
+            problems.append(f"doubt {i} lacks a non-empty string {', '.join(f'`{f}`' for f in bad)}")
+        elif x["span"] not in spans:
+            problems.append(f"doubt {i} names span `{x['span']}`, which is not a span of the node")
+        else:
+            kept.append({f: x[f] for f in DOUBT_FIELDS})
+    return kept, problems
+
+
+def coder_doubts(run: Run, node: Node, task: Path) -> list[str]:
+    """The doubts a node coding session whose gate passed left in `task` (`NODE_REPORT`), recorded in
+    the run's `DOUBTS`, one row per valid doubt and one per defect of the report's form, each once per
+    iteration; returns the operator's line for each. No report: nothing. The report changes no
+    verdict, record, attempt or budget."""
+    report = task / NODE_REPORT
+    if not report.is_file():
+        return []
+    kept, problems = _report_doubts(node, report)
+    where = paths.stored(report)
+    head = {"run": run.opts.run_id, "iteration": run.iteration, "law": node.law, "node": node.id}
+    rows = [{**head, **x, "report": where} for x in kept] + [{**head, "problem": p, "report": where} for p in problems]
+    f = run.dir / DOUBTS
+    key = lambda r: tuple(r.get(k) for k in ("iteration", "node", "span", "why", "check", "problem"))
+    have = {key(r) for r in jsonl.read_strict(f)}
+    for r in rows:
+        if key(r) not in have:
+            jsonl.append_atomic(f, r); have.add(key(r))
+    return ([f"`{node.law}` ({node.id}) coder's doubt on span {x['span']}: {x['why'][:240]} — recorded in {DOUBTS}; report {where}" for x in kept]
+            + [f"`{node.law}` ({node.id}): its coder's {NODE_REPORT} is defective, not recorded as a doubt: {p}; report {where}" for p in problems])
+
+
 def gate_from_cli(run_id: str, node_id: str) -> gate.Verdict:
     """The gate as the coding session calls it: counted against the budget, never authoritative, its
     verdict kept as `last_gate.json` for a relaunch after a cut-off, with the digest of the candidate

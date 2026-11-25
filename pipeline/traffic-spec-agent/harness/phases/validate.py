@@ -29,6 +29,7 @@ class NodeVerdict:
     kind: str                     # accept | return | fail
     reasons: list[str] = field(default_factory=list)
     filed: list[dict] = field(default_factory=list)   # gaps the harness files for the record (a `scope` gap): filed like its own
+    notes: list[str] = field(default_factory=list)    # findings for the operator's review that return nothing and change no verdict
 
 
 # ---------------------------------------------------------------------------------------------
@@ -61,30 +62,36 @@ def _other_plans(run: Run, entries: dict, nodes: list[Node], given: list[Node] |
     return out
 
 
-def validate_a_for_run(run: Run | None, plan_dir: Path, laws: dict[str, corpus.Law], reading: Reading, defs: list[dict],
+def validate_a_for_run(run: Run | None, plan_dir: Path | None, laws: dict[str, corpus.Law], reading: Reading, defs: list[dict],
                        onto: ontology.Ontology | None = None, blueprint_file: Path | None = None,
                        extra_concepts: list[ConceptRecord] | None = None, extra_nodes: list[Node] | None = None,
                        extra_validate_nodes: list[Node] | None = None, known_nodes: list[Node] | None = None,
-                       prior_nodes: list[Node] | None = None) -> tuple[list[Node], list[ConceptRecord], list[validate_a.Outcome], list[validate_a.ConceptOutcome]]:
+                       prior_nodes: list[Node] | None = None,
+                       revalidated: set[str] | frozenset = frozenset()) -> tuple[list[Node], list[ConceptRecord], list[validate_a.Outcome], list[validate_a.ConceptOutcome]]:
     """Validator A over the concepts and nodes of a blueprint, against everything the run knows:
-    its accepted nodes and concepts, its mapping index (for the roles of a law's own words) and its
-    mode. The loop and the `validate` command both call this, so a draft is checked by the
-    check that will accept it. With no run, nothing is accepted and the mapping index is empty. The
-    other planned laws' active plan records are known targets (`_other_plans`); a published node
-    its law's current plan no longer lists is marked superseded, which `check_compositions` refuses."""
-    bp = blueprint_file or (plan_dir / "blueprint.jsonl")
-    nodes = blueprint.load(bp) + list(extra_validate_nodes or [])          # repaired node records are validated with the plan's
+    its accepted nodes and concepts, its mapping index and its
+    mode. The loop, the `validate` command and a candidate transaction (whose view of the run holds
+    its own records, reading, mapping index and law ledger) all call this, so a draft is checked by
+    the check that will accept it. With no run, nothing is accepted and the mapping index is empty.
+    The other planned laws' active plan records are known targets (`_other_plans`); a published node
+    its law's current plan no longer lists is marked superseded, which `check_compositions` refuses.
+    With no `plan_dir` and no `blueprint_file` only the records given are validated. `revalidated`
+    names records of the run validated again as given (a transaction's affected records): none of
+    them counts as its own accepted version."""
+    bp = blueprint_file or (plan_dir / "blueprint.jsonl" if plan_dir is not None else None)
+    nodes = (blueprint.load(bp) if bp else []) + list(extra_validate_nodes or [])   # repaired node records are validated with the plan's
     repaired_ids = {c.id for c in extra_concepts or []}                    # repaired records join the plan's, and a plan
-    concepts = [c for c in blueprint.load_concepts(bp) if c.id not in repaired_ids] + list(extra_concepts or [])  # copy of one is dropped
+    concepts = [c for c in (blueprint.load_concepts(bp) if bp else []) if c.id not in repaired_ids] + list(extra_concepts or [])  # copy of one is dropped
     users = nodes + list(extra_nodes or [])                               # held nodes may be a concept's users
     if run is not None:
         onto = onto or ontology.load(run.opts.ontology)
         index = MappingIndex(run.mapping_file)
         entries = _law_entries(run)
         # a published node its law's current plan no longer lists is superseded: never a target to compose
-        accepted = {k: Node({**v, "superseded": True} if _superseded(entries, k, v) else v) for k, v in run.all_nodes().items()}
+        accepted = {k: Node({**v, "superseded": True} if _superseded(entries, k, v) else v) for k, v in run.all_nodes().items()
+                    if k not in revalidated}
         known_nodes = list(known_nodes or []) + _other_plans(run, entries, nodes, known_nodes)
-        accepted_concepts = run.all_concepts()
+        accepted_concepts = {k: v for k, v in run.all_concepts().items() if k not in revalidated}
         mode = run.opts.mode
     else:
         assert onto is not None, "an ontology is required without a run"
@@ -103,6 +110,64 @@ def validate_a_for_run(run: Run | None, plan_dir: Path, laws: dict[str, corpus.L
     return nodes, concepts, outcomes, concept_outcomes
 
 
+def repaired_concepts(run: Run, prog: dict, concept_ledger) -> list[ConceptRecord]:
+    """The concept records an iteration validates beside its plan (`extra_concepts`), the same for
+    every validator of the iteration (the loop's, a plan session's, a node repair's): first the
+    records the concept repairs keep (a revised record that passed its validation and is not
+    accepted; a withdrawal's replacement records), then each concept held from the iteration before
+    that is not accepted, not among them, and on the concept ledger in a state other than failed.
+    Once the repairs are applied the kept records are those `repair_results` saved; before (while
+    the node repairs run) they are read from each repair's directory, and their application's
+    effect on the ledger (a withdrawal fails the concept, a kept defect returns it, a concept
+    calling a failed one fails) is taken on a copy of `concept_ledger`, which is left unchanged."""
+    from ..loop import propagate_concept_failures
+    from .plan import read_repair
+    import copy
+    if prog.get("repairs_applied"):
+        out = [ConceptRecord(d) for d in prog["repair_results"]["concepts"]]
+    else:
+        concept_ledger = copy.deepcopy(concept_ledger)
+        out = []
+        for cid, rdir in prog.get("repairs", {}).items():
+            rep = read_repair(Path(rdir), concept=True)
+            wd = rep.withdrawal if rep.kind == "withdrawn" else None
+            if wd and wd.get("missing"):
+                concept_ledger.fail(cid, ["withdrawn by its repair session"])
+                out += rep.records
+            elif rep.kind != "revised" or not rep.accepted:
+                concept_ledger.returned(cid, ["the repaired record kept a defect"])
+            elif cid not in run.all_concepts():
+                out.append(rep.records[0])
+        propagate_concept_failures(concept_ledger)
+    for d in prog.get("carried_concepts", []):
+        cid = d.get("concept_id")
+        e = concept_ledger.entries.get(cid)
+        if cid not in run.all_concepts() and cid not in {c.id for c in out} and e is not None and e.state != "failed":
+            out.append(ConceptRecord(d))
+    return out
+
+
+def session_repaired_concepts(run: Run, where: Path) -> list[ConceptRecord]:
+    """`repaired_concepts` for a session's directory, read from the run's committed snapshot (the
+    progress and concept ledger the loop saved before it launched the session): the records of the
+    snapshot's iteration for a directory under that iteration's `plan` or `repair` directory, and
+    none for any other (an earlier iteration's plan, a candidate's area)."""
+    from ..store.ledger import ConceptLedger
+    from ..store.state import prog_paths
+    snap = run.load_state() or {}
+    if not snap.get("prog"):
+        return []
+    top = paths.iter_dir(run.opts.run_id, int(snap.get("iteration", 0))).resolve()
+    try:
+        rel = Path(where).resolve().relative_to(top)
+    except ValueError:
+        return []
+    if not rel.parts or rel.parts[0] not in ("plan", "repair"):
+        return []
+    return repaired_concepts(run, prog_paths(snap["prog"], paths.local),
+                             ConceptLedger(run.concept_ledger_file, run.opts.concept_attempts))
+
+
 def run_validate(run: Run, plan_dir: Path, laws: dict[str, corpus.Law], reading: Reading,
                  defs: list[dict] | None = None, extra_concepts: list[ConceptRecord] | None = None,
                  extra_nodes: list[Node] | None = None, extra_validate_nodes: list[Node] | None = None) -> tuple[list[NodeVerdict], list[validate_a.ConceptOutcome]]:
@@ -114,8 +179,10 @@ def run_validate(run: Run, plan_dir: Path, laws: dict[str, corpus.Law], reading:
     _nodes, _concepts, outcomes, concept_outcomes = validate_a_for_run(run, plan_dir, laws, reading, defs or [],
                                                                        extra_concepts=extra_concepts, extra_nodes=extra_nodes,
                                                                        extra_validate_nodes=extra_validate_nodes)
-    verdicts = [NodeVerdict(o.node, o.kind, o.reasons, o.filed) for o in outcomes]
-    (out_dir / "verdicts.jsonl").write_text("".join(json.dumps({"node_id": o.node.id, "kind": o.kind, "reasons": o.reasons, "gaps": o.gaps, "proposals": o.proposals, "filed": o.filed, "notes": o.notes}, ensure_ascii=False) + "\n" for o in outcomes), encoding="utf-8")
+    from ..loop import pin_digest
+    verdicts = [NodeVerdict(o.node, o.kind, o.reasons, o.filed, o.notes) for o in outcomes]
+    # each row names the version of the record it judged (`record`), by which a later iteration tells a note it already gave
+    (out_dir / "verdicts.jsonl").write_text("".join(json.dumps({"node_id": o.node.id, "kind": o.kind, "reasons": o.reasons, "gaps": o.gaps, "proposals": o.proposals, "filed": o.filed, "notes": o.notes, "record": pin_digest(o.node.raw)}, ensure_ascii=False) + "\n" for o in outcomes), encoding="utf-8")
     (out_dir / "concept_verdicts.jsonl").write_text("".join(json.dumps({"concept_id": o.concept.id, "kind": o.kind, "reasons": o.reasons}, ensure_ascii=False) + "\n" for o in concept_outcomes), encoding="utf-8")
     return verdicts, concept_outcomes
 

@@ -1,8 +1,13 @@
 """Generate laws.jsonl (verbatim statutory obligations) from parsed NRS and LVMC section trees.
 
-Cutting rules (see traffic-spec-agent/laws/README.md): one paragraph per line; lead-in
-stems that end in ':' are prepended; qualifying paragraphs are appended verbatim; enumeration
-conjunctions ('; and', '; or', trailing ';') become full stops; nothing else is changed.
+Cutting rules: one paragraph per line; lead-in stems that end in ':' are prepended; qualifying
+paragraphs are appended verbatim. Every paragraph keeps the punctuation it is posted with, the
+connective that ends an enumerated item ('; and', '; or', ';') included, and the label it is posted
+with ('1.' for an NRS subsection, '(a)', '(1)', '(i)' below it; '(A)', '(1)', '(a)' in the municipal
+code); a section's own text carries no label. A line that joins paragraphs besides its item marks
+each part with a display mark naming the part's full citation: "[item: NRS 484B.350(1)(a)]" before
+the item with its lead-ins, "[supplementary: NRS 484B.350(4)]" before each prepended or appended
+paragraph, of this section or another. The marks are no words of the law. Nothing else is changed.
 """
 import json, re
 from pathlib import Path
@@ -54,8 +59,11 @@ def split_title(title, root_text):
     if '. ' in title:
         i = title.rfind('. ')
         return title[:i], (title[i+2:] + ' ' + root_text).strip()
+    # The page wraps a catchline that has no period in its title line onto the text: the catchline
+    # runs to the first period, at once when it is short, and however long when the text starts
+    # in lower case (a catchline cut mid-phrase).
     j = root_text.find('.')
-    if 0 <= j < 220:
+    if 0 <= j and (j < 220 or root_text[:1].islower()):
         return (title + ' ' + root_text[:j]).strip(), root_text[j+1:].strip()
     return title, root_text
 
@@ -63,6 +71,7 @@ def section(src, ch, sec):
     if src == 'NRS':
         e = NRS[ch][sec]
         tree = nrs_tree.parse(e['text'])
+        close_flush_left(tree)
         title, root = split_title(e['title'], tree['text'])
         tree['text'] = root
         return title, tree, nrs_tree.get
@@ -70,11 +79,40 @@ def section(src, ch, sec):
     tree = lvmc_tree.parse(e['text'])
     return e['title'], tree, lvmc_tree.get
 
-def flatten(node):
-    parts = [node['text']]
-    if node.get('tail'): parts.append(node['tail'].strip())
+def close_flush_left(tree):
+    """Hang each flush-left continuation ("Ê …"), which the NRS parser hangs on the paragraph it
+    follows, on the enclosing paragraph it closes: that paragraph's parent, when the paragraph is
+    its parent's last part and the parent is not itself the last part of its own enclosing
+    paragraph (or is the section). Where the text may close more than one level, it stays where
+    the parser hung it."""
+    moves = []
+    def walk(node, chain):
+        for c in node['subs']:
+            walk(c, chain + [node])
+        if node.get('tail') and chain:
+            parent = chain[-1]
+            last = parent['subs'][-1] is node
+            only = len(chain) == 1 or chain[-2]['subs'][-1] is not parent
+            if last and only:
+                moves.append((node, parent))
+    walk(tree, [])
+    for node, parent in moves:
+        parent['tail'] = ((parent.get('tail') or '') + ' ' + node.pop('tail')).strip()
+
+def posted_label(src, path):
+    """The label the paragraph at `path` is posted with: '1.' for an NRS subsection, '(a)', '(1)',
+    '(i)' below it; '(A)', '(1)', '(a)' at every level of the municipal code; none for the section."""
+    if not path:
+        return ''
+    parts = path.split('.')
+    return f"{parts[-1]}." if src == 'NRS' and len(parts) == 1 else f"({parts[-1]})"
+
+def flatten(node, src, path=''):
+    """The paragraph at `path` with everything under it, each part with its posted label."""
+    parts = [posted_label(src, path), node['text']]
     for s in node['subs']:
-        parts.append(f"({s['label']}) " + flatten(s))
+        parts.append(flatten(s, src, f"{path}.{s['label']}" if path else s['label']))
+    if node.get('tail'): parts.append(node['tail'].strip())     # flush-left text closes the list
     return ' '.join(p for p in parts if p)
 
 def clean(t):
@@ -82,41 +120,44 @@ def clean(t):
     t = re.sub(r'\s+', ' ', t).strip()
     return t.replace('Ê', '').strip()
 
-def trim(t):
-    t = clean(t)
-    t = re.sub(r';\s*(?:and|or)$', '.', t)
-    t = re.sub(r'[;:]$', '.', t)
-    return t
-
 def path_label(path):
     return ''.join(f'({p})' for p in path.split('.')) if path else ''
 
 def build(src, ch, sec, path, appended=(), pre=(), xapp=()):
     title, tree, get = section(src, ch, sec)
-    leadins = []
+    leadins = []                       # each enclosing paragraph with its posted label, outermost first
+    closing = []                       # (path, text) of the flush-left text closing an enclosing list, innermost first
     node = tree
     if path:
-        if tree['text'].rstrip().endswith(':'):
-            leadins.append(tree['text'])
+        closing = [(p, a['tail']) for p, a in reversed([('', tree)] + [('.'.join(path.split('.')[:k]), get(tree, '.'.join(path.split('.')[:k])))
+                                                                       for k in range(1, len(path.split('.')))]) if a.get('tail')]
+        leadins += [clean(tree['text'])] if tree['text'].rstrip().endswith(':') else []
         parts = path.split('.')
         for k in range(1, len(parts)):
-            anc = get(tree, '.'.join(parts[:k]))
-            if anc['text'].rstrip().endswith(':'):
-                leadins.append(anc['text'])
+            p = '.'.join(parts[:k]); anc = get(tree, p)
+            # an enclosing paragraph is a lead-in, or a bare label whose text is all in its items
+            assert not anc['text'].strip() or anc['text'].rstrip().endswith(':'), ('an enclosing paragraph is no lead-in', src, ch, sec, path, p)
+            leadins.append(clean(posted_label(src, p) + ' ' + anc['text']))
         node = get(tree, path)
-    text = ' '.join(trim(flatten(get(tree, p))) for p in pre)
-    text = (text + ' ' if text else '') + trim(' '.join(leadins + [flatten(node)]))
+    label = f"NRS {ch}.{sec}" if src == 'NRS' else f"LVMC {sec}"
+    joined = bool(pre or appended or xapp or closing)
+    def mark(kind, citation):
+        """The display mark before a part of a line that joins several: no words of the law."""
+        return f"[{kind}: {citation}] " if joined else ''
+    text = ' '.join(mark('supplementary', label + path_label(p)) + clean(flatten(get(tree, p), src, p)) for p in pre)
+    text = (text + ' ' if text else '') + mark('item', label + path_label(path)) + clean(' '.join(leadins + [flatten(node, src, path)]))
+    for p, words in closing:
+        text += ' ' + mark('supplementary', label + path_label(p)) + clean(words)
     for ap in appended:
-        text += ' ' + trim(flatten(get(tree, ap)))
+        text += ' ' + mark('supplementary', label + path_label(ap)) + clean(flatten(get(tree, ap), src, ap))
     xlabels = []
     for (xs, xch, xsec, xpath) in xapp:
         _, xtree, xget = section(xs, xch, xsec)
         node = xget(xtree, xpath)
         lead = [xtree['text']] if (xpath and xtree['text'].rstrip().endswith(':')) else []
-        text += ' ' + trim(' '.join(lead + [flatten(node)]))
         xlabels.append((f"NRS {xch}.{xsec}" if xs == 'NRS' else f"LVMC {xsec}") + path_label(xpath))
+        text += ' ' + mark('supplementary', xlabels[-1]) + clean(' '.join(lead + [flatten(node, xs, xpath)]))
     text = clean(text)
-    label = f"NRS {ch}.{sec}" if src == 'NRS' else f"LVMC {sec}"
     srcs = f"{label}{path_label(path)}"
     extra = list(pre) + list(appended)
     if extra or xlabels:
@@ -467,21 +508,21 @@ if __name__ == '__main__':
                 if not (lo <= n <= hi and m): continue
                 terms = [t.strip() for t in m.groups() if t]
                 title, tree, get = section('NRS', ch, sec)
-                recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', terms, f"NRS {ch}.{sec}", clean(flatten(tree))))
+                recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', terms, f"NRS {ch}.{sec}", clean(flatten(tree, 'NRS'))))
         # the term definitions of other chapters a corpus text incorporates by citation
         for ch, sec in INCORPORATED:
             e = NRS[ch][sec]
             m = re.match(r'^\s*[\u201c"]([^\u201d"]+)[\u201d"]\s+(?:and\s+[\u201c"]([^\u201d"]+)[\u201d"]\s+)?defined', e['title'])
             assert m, ('an incorporated section is no term definition', ch, sec, e['title'])
             title, tree, get = section('NRS', ch, sec)
-            recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', [t.strip() for t in m.groups() if t], f"NRS {ch}.{sec}", clean(flatten(tree))))
+            recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', [t.strip() for t in m.groups() if t], f"NRS {ch}.{sec}", clean(flatten(tree, 'NRS'))))
         title, tree, get = section('NRS', '484B', '637')
         recs.append(("DEF-NRS-484B-637-1", 'NRS', ['Low-speed vehicle', 'Neighborhood occupantless vehicle'], "NRS 484B.637(1), (4)",
-                     clean(flatten(get(tree, '1')) + ' ' + flatten(get(tree, '4')))))
+                     clean(flatten(get(tree, '1'), 'NRS', '1') + ' ' + flatten(get(tree, '4'), 'NRS', '4'))))
         for sec, e in sorted(LVMC.items()):
             if sec.startswith('11.02.') and sec not in ('11.02.010', '11.02.020'):
                 title, tree, get = section('LVMC', None, sec)
-                recs.append((f"DEF-LVMC-{sec.replace('.', '-')}", 'LVMC', [title.split('\u2014')[0].strip()], f"LVMC {sec}", clean(flatten(tree))))
+                recs.append((f"DEF-LVMC-{sec.replace('.', '-')}", 'LVMC', [title.split('\u2014')[0].strip()], f"LVMC {sec}", clean(flatten(tree, 'LVMC'))))
         return recs
     term_recs = term_definitions()
     definition_ids = {r[0] for r in term_recs} | {d[0] for d in DEFS}
@@ -550,7 +591,7 @@ if __name__ == '__main__':
             for p in dpaths:
                 node = get(tree, p)
                 lead = [tree['text']] if (p and tree['text'].rstrip().endswith(':')) else []
-                parts.append(trim(' '.join(lead + [flatten(node)])))
+                parts.append(clean(' '.join(lead + [flatten(node, dsrc, p)])))
             label = f"NRS {dch}.{dsec}" if dsrc == 'NRS' else f"LVMC {dsec}"
             used = sorted(o['id'] for o in out if did in o.get('refs', []))
             f.write(json.dumps({'id': did, 'kind': 'provision', 'applies_to': dsrc, 'title': title, 'text': clean(' '.join(parts)),

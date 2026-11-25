@@ -35,7 +35,8 @@ class Ran:
     def __init__(self, files: list[str], own_modules: set[str], replay=None):
         self.files, self.own, self.replay, self.phases = files, own_modules, replay, []
 
-    def __call__(self, work: Path, targets, own, namespaces, harness: Path, register=None, phase="witnesses", timeout=gate.GATE_DEADLINE):
+    def __call__(self, work: Path, targets, own, namespaces, harness: Path, register=None, phase="witnesses", timeout=gate.GATE_DEADLINE,
+                 build=None):
         self.phases.append(phase)
         imports, bodies = [], []
         for text in [(paths.LIBRARY / f).read_text() for f in self.files] + [harness.read_text()]:
@@ -569,6 +570,17 @@ class TheGeneratedHarnesses(unittest.TestCase):
             self.assertTrue(src.rstrip().endswith('IO.println "DONE_WITNESSES"'))
         self.assertLess(concept.index("TIME\\twitnesses"), concept.index("DIFF\\t"))
 
+    def test_the_run_with_the_library_is_a_node_harness_phase_of_its_own(self):
+        node = gate._harness_source("L_1", Path("/r.json"), ("", ""))
+        concept = gate._concept_harness_source("drv.motion.halted_a", Path("/r.json"), ("", ""))
+        branch = node.index('if args == ["realset"] then')
+        self.assertLess(node.index('IO.println "DONE"\n    return'), branch)
+        self.assertLess(branch, node.index("realSetRun rules lib sc allConcepts"))
+        self.assertLess(node.index('IO.println "DONE_REALSET"\n    return'), node.index("SCEN\\t"))
+        self.assertEqual(node.count("REALSET\\t"), 1)                        # no row of it in the witness phase
+        self.assertIn('args != ["adequacy"] && args != ["realset"]', node)
+        self.assertNotIn("realset", concept)
+
 
 class SharedDeadline(unittest.TestCase):
     """The adequacy phase runs with what the witness phase left of the deadline."""
@@ -603,6 +615,77 @@ class SharedDeadline(unittest.TestCase):
         self.assertEqual(v.verdict, gate.GATE_TIMEOUT)
         self.assertEqual(v.details[0], f"the witness phase took {d} s of the {d} s deadline; none was left for the adequacy check")
         self.assertEqual(self.asked, [])
+
+
+class RealSetPhase(unittest.TestCase):
+    """The run of a rule-set reader's witnesses with the run's library: after every judged check,
+    within its own deadline (`REAL_SET_DEADLINE`) whatever the judged phases took, and reported
+    whatever it gives; a witness it did not finish is reported as not finished, never as passed."""
+
+    SCEN = [["forbid", "violated", "violated", "ok"], ["permit", "compliant", "compliant", "ok"],
+            ["blind", "unknown", "unknown", "ok"], ["idle", "not_applicable", "not_applicable", "ok"]]
+    ROWS = "REALSET\tforbid\tviolated\tunknown\tforbid: expected violated, got unknown [composition_unknown:#lawful:every]\n"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.work = Path(self.tmp.name)
+        self.asked, self.answer = [], ("", "")
+        self.node = Node({"node_id": "L_1", "rule_sets": [{"span": "e1", "op": "lawful", "scope": "every", "who": "v"}]})
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def spent(self, witnesses: float, adequacy: float):
+        with open(self.work / "toolchain.jsonl", "a") as f:
+            for phase, seconds in (("build", 300.0), ("harness", witnesses), ("harness_adequacy", adequacy)):
+                f.write(json.dumps({"phase": phase, "seconds": seconds}) + "\n")
+
+    def toolchain(self, **k):
+        self.asked.append(k)
+        return self.answer
+
+    def phase(self):
+        return gate.real_set_phase(self.work, self.toolchain, self.node, self.SCEN, "library abc")
+
+    def test_its_own_deadline_and_every_row(self):
+        self.spent(100.0, 300.0)
+        self.answer = ("", self.ROWS + "REALSET\tpermit\tcompliant\tcompliant\t\nREALSET\tidle\tnot_applicable\tnot_applicable\t\n"
+                           "TIME\trealset\t12\nDONE_REALSET\n")
+        found = self.phase()
+        self.assertEqual(self.asked, [{"phase": "realset", "timeout": gate.REAL_SET_DEADLINE}])
+        self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "set_member")])
+        self.assertTrue((self.work / "gate_harness.out").read_text().endswith("DONE_REALSET\n"))
+
+    def test_a_stop_at_its_deadline_reports_the_rows_after_it_not_finished(self):
+        self.spent(100.0, 300.0)
+        self.answer = ("", "TIMEOUT: lake env lean exceeded 300s\n" + self.ROWS)
+        found = self.phase()
+        self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "set_member"), ("permit", "not_run"), ("idle", "not_run")])
+        self.assertEqual(found[1]["reasons"], [f"stopped at the real-library check's own deadline of {gate.REAL_SET_DEADLINE:.0f} s"])
+        line = gate.real_set_notes("L_1", [found[1]])[0]
+        self.assertIn("it is not decided — real-library check not finished (stopped at the real-library check's own deadline", line)
+        self.assertEqual(gate.real_set_details(found), ["reported, not judged: 3 witness(es) not decided with the run's library as the "
+                                                        "rule-set members", "real-library check not finished: 2 witness(es)"])
+
+    def test_judged_phases_that_took_the_whole_gate_deadline_leave_its_own_whole(self):
+        self.spent(gate.GATE_DEADLINE - 300.0, 300.0)
+        self.answer = ("", "TIMEOUT: lake env lean exceeded 300s\n")
+        found = self.phase()
+        self.assertEqual(self.asked, [{"phase": "realset", "timeout": gate.REAL_SET_DEADLINE}])
+        self.assertEqual([(f["witness"], f["cause"]) for f in found], [("forbid", "not_run"), ("permit", "not_run"), ("idle", "not_run")])
+
+    def test_a_run_that_did_not_evaluate_is_reported_never_the_verdict(self):
+        self.spent(100.0, 300.0)
+        for v in (gate.Verdict(gate.GATE_TIMEOUT, ["the evaluation failed twice on a resource limit (SIGKILL)"]),
+                  gate.Verdict(gate.INFRA, ["could not run 'lake'"])):
+            self.answer = v
+            found = self.phase()
+            self.assertEqual({f["cause"] for f in found}, {"not_run"})
+            self.assertIn(f"did not evaluate ({v.verdict}: ", found[0]["reasons"][0])
+        self.answer = ("", "uncaught exception: boom\n" + self.ROWS)
+        found = self.phase()
+        self.assertEqual([f["cause"] for f in found], ["set_member", "not_run", "not_run"])
+        self.assertIn("ended before it finished: uncaught exception: boom", found[1]["reasons"][0])
 
 
 class AdequacyPhaseToolchain(unittest.TestCase):
@@ -646,6 +729,18 @@ class AdequacyPhaseToolchain(unittest.TestCase):
     def test_a_deadline_before_any_row_is_the_gates_to_classify(self):
         late = (124, "TIMEOUT: lake env lean exceeded 3s")
         self.assertEqual(self.run_with(late), ("", late[1]))
+
+    def test_a_report_phase_is_read_as_it_ended_and_never_reproduced(self):
+        for ended in ((-9, "REALSET\tforbid\tviolated\tunknown\t"), (0, "PANIC at x\nREALSET\tforbid\tviolated\tunknown\t"),
+                      (1, "uncaught exception: boom"), (124, "TIMEOUT: lake env lean exceeded 42s")):
+            runs, self.calls = [ended], []
+
+            def run(lib, f, timeout=None, args=()):
+                self.calls.append((timeout, args))
+                return runs.pop(0)
+            lean.lean_run = run
+            got = gate._toolchain(self.work, ["T"], set(), ("X.",), self.work / "gate_harness.lean", phase="realset", timeout=42.0)
+            self.assertEqual((got, self.calls), (("", ended[1]), [(42.0, ("realset",))]))
 
 
 NODE_ROWS = [TIMEOUT, "DECL\t{}", "RULEJSON\t{}", "ATOMS\tkin_speed", "MANIFEST\tforbid\t", "MANIFEST\tpermit\t", "MANIFEST\tidle\t",
@@ -810,8 +905,9 @@ FILE_ELEMENTS = [
      "atoms": ["rel.surface_gap"], "concepts": [], "justification": "the distance between the nearest points of two bodies"}]
 REACH_PARAMS = [{"name": "file_reach", "unit": "m", "meaning": "the largest distance between the nearest points of two bodies in one file"},
                 {"name": "same_direction_tolerance", "unit": "ratio", "meaning": "the cosine of the largest angle between headings read as one direction"}]
-FILE_BLIND = 'witness "blind" gaugedCars (.unknown []) ["rel.surface_gap"]'
-FILE_BLIND_SCENARIO = {"name": "blind", "expected": "unknown", "narrative": "the gap between the bodies unobserved", "masked": ["rel.surface_gap"]}
+FILE_BLIND = 'witness "blind" gaugedCars (.unknown []) ["rel.surface_gap", "kin.extent"]'
+FILE_BLIND_SCENARIO = {"name": "blind", "expected": "unknown", "narrative": "the gap between the bodies unobserved",
+                       "masked": ["rel.surface_gap", "kin.extent"]}
 
 # A file counted inside the concept, over every road user, with no formal for the members' class,
 # while its contract leaves that class to the caller.

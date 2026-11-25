@@ -169,6 +169,8 @@ structure Structure where
   obstructionKind : Option ObstructionKind := none
   entranceKind : Option EntranceKind := none
   railwayKind : Option RailwayKind := none
+  crossingKind : Option RailwayCrossingKind := none
+  markedBy : Option StopLineMarking := none
   isProtected : Option Bool := none         -- a hose with a cover or bridge laid over it
   privateWay : Option Bool := none          -- the way or property an entrance leads into is private
   deriving Repr, Inhabited
@@ -221,6 +223,7 @@ structure Device where
   governsCrossing : Option (List RegionId) := none
   indications : Option (List SignalIndication) := none
   uncovered : Option Bool := none
+  mounting : Option SignalMounting := none
   inoperative : Option Bool := none
   pedState : Option PedSignalState := none
   countdown : Option Bool := none

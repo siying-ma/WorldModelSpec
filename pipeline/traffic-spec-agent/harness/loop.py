@@ -20,7 +20,7 @@ from .store.ledger import Ledger, ConceptLedger, NodeLedger
 from .phases import plan as plan_phase, review as review_phase, validate as validate_phase, code as code_phase, integrate as integrate_phase, feedback as feedback_phase
 from .phases import aggregate as aggregate_phase
 from .model import definitions as definitions_mod
-from .store.ledger import TERMINAL, JUDGE_STAGES
+from .store.ledger import TERMINAL, JUDGE_STAGES, REPAIRED
 from .store import deferred_gaps, jsonl, stages
 from .store.paths import run_is_new
 from .store.budget import BudgetPaused, RunPaused, RunStopped
@@ -463,7 +463,7 @@ def admission_only(run: Run, ledger: Ledger, av: Availability, kind: str, ident:
 
 def admission_paused_records(run: Run, records: list[tuple[str, str]]) -> dict[str, dict]:
     """The records whose admission recheck is paused: a timeout entry under the record's current
-    admission key at `ADMISSION_TIMEOUT_BOUND`. Returns {id: entry}."""
+    timeout key (`integrate.timeout_key`) at `ADMISSION_TIMEOUT_BOUND`. Returns {id: entry}."""
     sem = semantic_inputs(run.opts)
     base, reading, gd = {"core": sem["core"], "ontology": sem["ontology"]}, Reading(run.reading_file), integrate_phase.gate_digest()
     cache, out = integrate_phase.read_admission(run), {}
@@ -472,7 +472,7 @@ def admission_paused_records(run: Run, records: list[tuple[str, str]]) -> dict[s
         if integrate_phase.entry_kind(hit) != "timeout" or hit["timeouts"] < integrate_phase.ADMISSION_TIMEOUT_BOUND:
             continue
         try:
-            key = integrate_phase.admission_key(run, kind, i, reading, base, gate_value=gd)
+            key = integrate_phase.timeout_key(run, kind, i, reading, base, gate_value=gd)
         except (ValueError, KeyError, OSError):
             continue
         if hit.get("key") == key:
@@ -890,6 +890,24 @@ def pin_digest(rec: dict) -> str:
     return record_digest({**rec, "narrowings": list(rec.get("narrowings") or [])})
 
 
+def validator_note_lines(run: Run, verdicts: list) -> list[str]:
+    """The operator's line for each note the validator gave a record of this iteration (a finding for
+    the operator's review: it returns nothing, changes no verdict and charges nothing), naming the
+    law and the node. A note an earlier iteration of the run gave on the same version of the same
+    record (`pin_digest`, kept with the note in that iteration's `verdicts.jsonl`) is not given again."""
+    given = {(r.get("node_id"), r.get("record"), m) for k in range(1, run.iteration)
+             for r in jsonl.read_strict(paths.iter_dir(run.opts.run_id, k) / "validate" / "verdicts.jsonl")
+             if r.get("record") for m in r.get("notes") or []}
+    out = []
+    for v in verdicts:
+        version = pin_digest(v.node.raw)
+        for m in v.notes:
+            line = f"`{v.node.law}` ({v.node.id}) validator note, for your review (it returns nothing): {m.removeprefix(v.node.id + ': ')}"
+            if (v.node.id, version, m) not in given and line not in out:
+                out.append(line)
+    return out
+
+
 def cross_law_targets(n: Node) -> list[str]:
     return sorted({str(c.get("rule")) for c in n.dependencies() if c.get("rule") and nodeid.law_of(str(c.get("rule")))[0] != n.law})
 
@@ -936,6 +954,56 @@ def pin_codes(run: Run, entries: dict, n: Node, plan: dict[str, dict], gap_held:
             out[d] = MISSING
         elif pin_digest(rec) != pins[d]:
             out[d] = PIN_MISMATCH
+    return out
+
+
+def call_interface(rec: dict) -> dict:
+    """What a caller's record fills or declares when it calls a concept: its kind, its formals in order
+    (name, sort and a literal formal's admissible values), its parameters (name and unit) and the act it
+    declares (`candidate.interface` without the contract's wording, which a repair may reword to state
+    the same notion), in its JSON form."""
+    from .phases.candidate import interface
+    return json.loads(json.dumps({k: v for k, v in interface(rec).items() if k != "contract"}, ensure_ascii=False))
+
+
+def write_interface_pins(nodes: list[Node], concepts: dict[str, dict]) -> dict[str, dict]:
+    """The interface pin of each record (`planned_on_concepts`): the call interface of every concept it
+    calls, as the validated stage knows the concept (`concepts`: the published records, else this
+    iteration's validated plan and repaired records), written on the record. A concept found nowhere
+    is left out. `nodes` are the records validated as new work (a plan's, a repair's): a held record is
+    never given, so it keeps the pin it was planned with, and a pin a session copied into a record it
+    wrote is replaced. Returns {id: pin}."""
+    out = {}
+    for n in nodes:
+        n.raw["planned_on_concepts"] = {cd: call_interface(concepts[cd]) for cd in sorted(concept_deps(n)) if cd in concepts}
+        out[n.id] = n.raw["planned_on_concepts"]
+    return out
+
+
+def _interface_words(key: str, value) -> str:
+    if key == "args":
+        return "(" + ", ".join(f"{a[0]}: {a[1]}" + (f" {a[2]}" if a[2] else "") for a in value) + ")"
+    if key == "params":
+        return "(" + ", ".join(f"{p[0]} [{p[1]}]" for p in value) + ")"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def interface_pin_changes(n: Node, concepts: dict[str, dict]) -> dict[str, str]:
+    """The concepts a record calls whose call interface now (`concepts`, the current records) is not the
+    one it was planned with (`planned_on_concepts`), each with the change in words. A concept with no
+    current record is left to the availability rule. A record with no interface pin, or none for a
+    concept it calls, is never read as unchanged."""
+    pins, out = n.raw.get("planned_on_concepts"), {}
+    names = {"kind": "kind", "args": "formals", "params": "parameters", "act": "act declaration"}
+    for cd in sorted(concept_deps(n)):
+        if cd not in concepts:
+            continue
+        now = call_interface(concepts[cd])
+        if not isinstance(pins, dict) or cd not in pins:
+            out[cd] = "no interface of it was pinned when the record was planned"
+        elif pins[cd] != now:
+            out[cd] = "; ".join(f"its {names.get(k, k)} changed from {_interface_words(k, pins[cd].get(k))} to {_interface_words(k, now[k])}"
+                                for k in now if pins[cd].get(k) != now[k])
     return out
 
 
@@ -2087,14 +2155,11 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         propagate_concept_failures(concept_ledger)
         persist()
     repaired_nodes = [Node(d) for d in prog["repair_results"]["nodes"]]
-    repaired = [ConceptRecord(d) for d in prog["repair_results"]["concepts"]]
     carried = [n for n in carried if n.id not in {r.id for r in repaired_nodes}] + repaired_nodes
-    # a concept held from the iteration before (a deferred review, a pause, a wait) is coded again, unrepaired
-    for d in prog["carried_concepts"]:
-        if d.get("concept_id") not in run.all_concepts() and d.get("concept_id") not in {r.id for r in repaired} \
-                and concept_ledger.entries.get(d.get("concept_id")) is not None and concept_ledger.entries[d["concept_id"]].state != "failed":
-            repaired.append(ConceptRecord(d))
-            notes.append(f"concept `{d.get('concept_id')}`: coded again, it was held")
+    # the repaired concepts, then those held from the iteration before (a deferred review, a pause, a wait), coded
+    # again unrepaired: the one reading every validator of this iteration takes (plan sessions, node repairs)
+    repaired = validate_phase.repaired_concepts(run, prog, concept_ledger)
+    notes += [f"concept `{c.id}`: coded again, it was held" for c in repaired[len(prog["repair_results"]["concepts"]):]]
     # a law a repair above returned or blocked takes its held nodes with it: judged without their
     # siblings they would fail for the missing sibling, and those reasons would bury the law's own
     carried = [n for n in carried if n.law not in ledger.entries or ledger.entries[n.law].state == "planned"]
@@ -2331,7 +2396,29 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     def law_of_id(i: str) -> str:                       # a node of a law closed earlier is in none of the above
         return law_of.get(i) or nodeid.law_of(i)[0]
     if not stage_at_least("validated"):
-        carried_ids = {c.id for c in carried}
+        # this iteration's repaired records are new work, judged like a plan's; a held record is one from an earlier iteration
+        repaired_ids = {str(d.get("node_id")) for d in prog.get("repair_results", {}).get("nodes", [])}
+        held_ids = {c.id for c in carried} - repaired_ids
+
+        def repair_returned(law: str, vs: list) -> list[str]:
+            """The reasons of a law whose repaired records the validator returned: each such record's
+            refuted reasons (why it was sent to repair) and its defects, its node entry failed as a
+            kept defect; the other returned records' reasons as they are."""
+            out = []
+            for v in vs:
+                if v.kind != "return":
+                    continue
+                if v.node.id not in repaired_ids:
+                    out += [r for r in v.reasons if r not in out]
+                    continue
+                ne = node_ledger.entries.get(v.node.id)
+                refuted = list(ne.reasons) if ne is not None and ne.state == REPAIRED else []
+                why = kept_defect_reasons(v.node.id, v.reasons)
+                node_ledger.failed(v.node.id, law, why, ne.last_task if ne is not None else "", run.iteration)
+                out += [r for r in refuted + why if r not in out]
+                notes.append(f"`{v.node.id}`: the repaired record was returned by the validator beside this iteration's plan; "
+                             "the law is returned to the planner — " + "; ".join(v.reasons[:2]))
+            return out
 
         def waits_of(law: str) -> tuple[dict[str, set[str]], list[str]]:
             """The law's composed rules whose law waits for the operator now, and its other defects."""
@@ -2343,20 +2430,26 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             """The returned law's outcome once no law of the batch can still close under it."""
             vs = by_law_verdicts[law]
             unavail, own = waits_of(law)
-            if unavail:
+            asked = [r for v in vs if v.kind == "return" for r in v.reasons]
+            if asked and all(validate_a.MISSING_CASE.match(r) for r in asked) and not any(
+                    v.node.id in repaired_ids for v in vs if v.kind == "return"):
+                # only case requests: the request is its own budget (`route_case_targets`), never the caller's attempts
+                ledger.return_uncharged(law, asked)
+                notes.append(f"`{law}`: returned for case requests only, no attempt counted")
+            elif unavail:
                 ledger.return_law(law, own + [f"composes {sorted(unavail)}, whose law waits for the operator: that composition stands, "
                                               "and the law waits for it once the defects above are fixed"], run.iteration)
             elif law in kept_claims:
                 # the plan claimed an aggregate the selection role, asked once, did not admit: no attempt is spent
                 ledger.return_uncharged(law, [kept_claims[law]] + [r for v in vs for r in v.reasons])
                 notes.append(f"`{law}`: {kept_claims[law]}; returned to the planner, no attempt counted")
-            elif all(v.node.id in carried_ids for v in vs if v.kind == "return"):
+            elif all(v.node.id in held_ids for v in vs if v.kind == "return"):
                 # a node held from an earlier iteration no longer validates beside the current plan (a node it
                 # composes was re-planned): the planner sees it again, and the law is not charged for it
                 ledger.return_uncharged(law, [r for v in vs for r in v.reasons])
                 notes.append(f"`{law}`: a held node no longer validates beside the current plan; returned to the planner, no attempt counted")
             else:
-                ledger.return_law(law, [r for v in vs for r in v.reasons], run.iteration)
+                ledger.return_law(law, repair_returned(law, vs), run.iteration)
         for law, vs in by_law_verdicts.items():
             if law in ledger.entries and any(v.kind == validate_a.FAIL for v in vs):
                 ledger.fail(law, [r for v in vs for r in v.reasons])
@@ -2380,7 +2473,8 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                 cycle_held.add(law)
                 notes.append(f"`{law}`: {why}")
                 run.pending_notices.append(f"`{law}`: {why} (python -m harness reopen {opts.run_id} --laws {law})")
-        case_gapped = route_missing_cases(run, ledger, gap_ledger, by_law_verdicts, law_of_id, opts.run_id, notes, to_user, gaps_filed)
+        case_gapped, case_pending = route_missing_cases(run, ledger, gap_ledger, by_law_verdicts, law_of_id, opts.run_id, notes, to_user,
+                                                        gaps_filed)
         rest = sorted(law for law, vs in by_law_verdicts.items() if law in ledger.entries and law not in cycle_held and law not in case_gapped
                       and not any(v.kind == validate_a.FAIL for v in vs) and any(v.kind == "return" for v in vs))
         while rest:
@@ -2420,19 +2514,26 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                 routed += back
                 waits[n.id] = got
             prog["gap_routes"][law] = {"nodes": [v.node.id for v in carrying], "gaps": ids, "routed": routed, "waits": waits}
+        route_case_targets(run, ledger, case_pending, by_law_verdicts, law_of_id, unavailable, prog["gap_routes"], notes, to_user, opts.run_id)
         # the pins: each validated record names the version of every other law's node it was planned on
         plan_now = active_plan_records(run, node_ledger, [v.node for v in verdicts])   # every record the validator knew
         # a held record keeps the pin it was planned with, or has none: only the plan's records and the repairs' new ones are pinned
-        repaired_ids = {str(d.get("node_id")) for d in prog.get("repair_results", {}).get("nodes", [])}
-        held_ids = {c.id for c in carried} - repaired_ids
-        prog["pins"] = write_pins(run, ledger.entries, [v.node for v in verdicts if v.kind == "accept" and v.node.id not in run.all_nodes()
-                                                         and v.node.id not in held_ids], plan_now)
+        pinned = [v.node for v in verdicts if v.kind == "accept" and v.node.id not in run.all_nodes() and v.node.id not in held_ids]
+        prog["pins"] = write_pins(run, ledger.entries, pinned, plan_now)
+        # and the call interface of every concept it calls, as validated beside it (this iteration's repaired records included)
+        known_concepts = {**{cv.concept.id: cv.concept.raw for cv in concept_verdicts if cv.kind == "accept"}, **run.all_concepts()}
+        prog["interface_pins"] = write_interface_pins(pinned, known_concepts)
+        for line in validator_note_lines(run, verdicts):   # once per version of a record; the operator's, never the planner's feedback
+            if line not in to_user:
+                to_user.append(line)
         prog["stage"] = "validated"; persist()
     # a node gated and reviewed `OK` this iteration stays a candidate whatever its law's state since: a
     # sibling's later return does not undo it, and a resume finds it in the progress, not in a planned law
     for v in verdicts:                                    # a resume reads the pins the validated stage wrote
         if v.node.id in prog.get("pins", {}) and "planned_on" not in v.node.raw:
             v.node.raw["planned_on"] = prog["pins"][v.node.id]
+        if v.node.id in prog.get("interface_pins", {}):
+            v.node.raw["planned_on_concepts"] = prog["interface_pins"][v.node.id]
     decided_ok = {nid for nid, o in prog["nodes"].items() if o == "OK"}
     gap_waits_now = gap_waits(prog.get("gap_routes", {}), [v.node for v in verdicts if v.node.id not in run.all_nodes()])
     gap_tokens = {law: list(r["gaps"]) for law, r in prog.get("gap_routes", {}).items() if r["gaps"]}
@@ -2572,6 +2673,8 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             code_phase.rollback_concept(c.id, concept_baselines[c.id], cdir)
             v = gate.Verdict("DUPLICATE_CONCEPT", [f"the body is alpha-equivalent to accepted `{twin}`: call it instead"])
             notes.append(f"concept `{c.id}`: at its commit, its body is alpha-equivalent to accepted `{twin}`")
+        if v.verdict == "DUPLICATE_CONCEPT" and route_duplicate(run, ledger, concept_ledger, c.id, v, laws_reaching(c.id), notes):
+            prog["concepts"][c.id] = v.verdict; persist(); return
         if v.verdict != "OK":
             concept_ledger.returned(c.id, [f"gate {v.verdict}"] + v.details[:6], last_task=str(cdir))
             prog["concepts"][c.id] = v.verdict; persist(); return
@@ -2732,6 +2835,13 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                         notes.append(f"`{n.id}`: held — uses {unmet_concepts}, pending (under repair or waiting); no attempt counted")
                         hold(n, f"uses {unmet_concepts}, pending"); ledger.hold(n.law, run.iteration)
                     failed_ids.add(n.id); prog["nodes"][n.id] = "HELD"; continue
+                changed = interface_pin_changes(n, run.all_concepts())
+                if changed:                                  # a concept it calls changed its interface after its plan: planned again with it
+                    why = [f"`{n.id}` was planned on another interface of concept `{cd}`: {change}; plan the law again with the concept "
+                           "as it is now; no attempt counted" for cd, change in sorted(changed.items())]
+                    notes.append(f"`{n.id}`: not coded — " + "; ".join(why))
+                    ledger.return_uncharged(n.law, why)
+                    failed_ids.add(n.id); prog["nodes"][n.id] = "PIN"; continue
                 pins = pin_codes(run, ledger.entries, n, active_plan_records(run, node_ledger, to_code), gap_waits_now)
                 if pins:                                     # its plan rests on another version of a record it composes
                     kind = route_unusable(run, ledger, n.law, pins, n.id, notes, to_user, opts.run_id, gap_tokens)
@@ -2929,6 +3039,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         if added:
             coder_narrowings[n.id] = added
         to_user.extend(x for x in gate.real_set_notes(n.id, v.extras.get(gate.REAL_SET, [])) if x not in to_user)
+        to_user.extend(x for x in code_phase.coder_doubts(run, n, ndir) if x not in to_user)
         accepted_now.append(n); prog["nodes"][n.id] = "OK"; persist()
     _rolling(remaining_nodes, opts.workers, node_ready, start_node, apply_node,
              lambda: sessions_down or bool(budget_paused) or bool(scope_dirty) or bool(defect_hits),
@@ -3054,15 +3165,13 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                 to_user.append(f"`{n.law}` ({n.id}) reads \"{words}\" ({x.get('category')}) through conduct: {str(x.get('why', ''))[:240]}")
         for c in n.dependencies():
             line = f"`{n.law}` span {c.get('span')} composes accepted `{c.get('rule')}` (as: {c.get('as')})"
-            effect = (f" — where `{c.get('rule')}` applies, this rule's duty does not, so they never both flag one episode"
-                      if c.get("as") in ("exception", "unless") else " — both rules can flag the same episode")
-            notes.append(line); to_user.append(line + effect)
+            notes.append(line); to_user.append(line + composition_effect(n, c))
         for c in n.definition_references():            # borrowed words: the node's own elements carry them, for the operator to see
             line = f"`{n.law}` span {c.get('span')} borrows from `{c.get('source')}` the words “{' '.join(str(c.get('quote', '')).split())}”"
             notes.append(line); to_user.append(line + " — its elements carry them; the source's duties are not this rule's")
         for e in n.get("elements", []):
             t = n.spans().get(e.get("span"), {}).get("text", "")
-            index.record(t, set(e.get("atoms", [])) | set(e.get("derived", [])), n.id, n.spans().get(e.get("span"), {}).get("role"))
+            index.record(t, set(e.get("atoms", [])) | set(e.get("derived", [])), n.id)
     index.save()
     if run.reconcile_fences():                         # a fence of a version this iteration replaced is history now
         refresh_inactive(run)
@@ -3956,18 +4065,19 @@ def label_route(run: Run, ledger: Ledger, training, to_user: list[str]) -> dict[
 
 
 def route_missing_cases(run: Run, ledger: Ledger, gap_ledger, by_law_verdicts: dict, law_of_id, run_id: str,
-                        notes: list[str], to_user: list[str], gaps_filed: list) -> set[str]:
-    """Each returned record that composes a case its target does not declare (`validate_a.MISSING_CASE`):
-    the target goes back to its planner with the request, at most `case_requests.LIMIT` times per
-    (caller, target, case) and target version, each such return counting one of the target's plan
-    attempts (an accepted target loses its acceptance first); past the limit a gap naming the caller,
-    the target, the case, the version and the returns is filed on the caller, which is blocked on it.
-    Returns the laws so blocked."""
+                        notes: list[str], to_user: list[str], gaps_filed: list) -> tuple[set[str], list[dict]]:
+    """Each returned record that composes a case its target does not declare (`validate_a.MISSING_CASE`),
+    before the batch's returned laws are settled: a request whose `case_requests.LIMIT` returns of the
+    target's version were made files a gap naming the caller, the target, the case, the version and the
+    returns on the caller, which is blocked on it, uncharged; every other request is left for
+    `route_case_targets`, once this iteration's gap routes are known. Returns the laws so blocked and
+    the requests left, one per (caller, target, case)."""
     from .phases import case_requests
     path = run.dir / "case_requests.json"
     state = case_requests.load(path)
     nodes = run.all_nodes()
     blocked: set[str] = set()
+    pending: dict[str, dict] = {}
     for law, vs in sorted(by_law_verdicts.items()):
         for v in vs:
             if v.kind != "return":
@@ -3977,28 +4087,97 @@ def route_missing_cases(run: Run, ledger: Ledger, gap_ledger, by_law_verdicts: d
                 if not m:
                     continue
                 caller, target, case = m["node"], m["rule"], m["case"]
-                tlaw = law_of_id(target)
                 version = case_requests.target_version(nodes, target)
-                action, n = case_requests.decide(state, caller, target, case, version)
-                if action == "return" and tlaw in ledger.entries and tlaw != law:
-                    why = (f"`{caller}` reads case `{case}` of `{target}`, which declares no such case: declare it where the words of "
-                           f"`{target}` provide for it (request {n} of {case_requests.LIMIT} for this version)")
-                    if ledger.entries[tlaw].state == "accepted":
-                        revoke_law(run, ledger, tlaw, why, [[target, caller, "case requested"]])
-                    ledger.return_law(tlaw, [why], run.iteration)
-                    notes.append(f"`{tlaw}`: returned to its planner — {why}")
-                elif action == "gap":
-                    gid, _decided = _file_gap(gap_ledger, {
-                        "span": case, "kind": "case", "law_refs": [law], "node_id": caller,
-                        "span_text": f"case {case} of {target}",
-                        "proposal": (f"`{caller}` reads case `{case}` of `{target}` (version {version}), which declares no such case after "
-                                     f"{n} returns of that version to its planner"), "nearest": []}, run_id, run.iteration, gaps_filed)
-                    ledger.block(law, [gid], [f"gap {gid}: `{caller}` reads case `{case}` of `{target}`, which its planner did not declare "
-                                              f"after {n} returns"])
-                    blocked.add(law)
-                    to_user.append(f"gap {gid}: `{caller}` reads case `{case}` of `{target}`, undeclared after {n} returns; `{law}` waits on it")
+                if not case_requests.spent(state, caller, target, case, version):
+                    pending.setdefault(case_requests.key(caller, target, case), {
+                        "law": law, "node": v.node, "caller": caller, "target": target, "case": case, "version": version})
+                    continue
+                _action, n = case_requests.decide(state, caller, target, case, version)
+                gid, _decided = _file_gap(gap_ledger, {
+                    "span": case, "kind": "case", "law_refs": [law], "node_id": caller,
+                    "span_text": f"case {case} of {target}",
+                    "proposal": (f"`{caller}` reads case `{case}` of `{target}` (version {version}), which declares no such case after "
+                                 f"{n} returns of that version to its planner"), "nearest": []}, run_id, run.iteration, gaps_filed)
+                ledger.block(law, [gid], [f"gap {gid}: `{caller}` reads case `{case}` of `{target}`, which its planner did not declare "
+                                          f"after {n} returns"])
+                blocked.add(law)
+                to_user.append(f"gap {gid}: `{caller}` reads case `{case}` of `{target}`, undeclared after {n} returns; `{law}` waits on it")
     case_requests.save(path, state)
-    return blocked
+    return blocked, list(pending.values())
+
+
+def route_case_targets(run: Run, ledger: Ledger, pending: list[dict], by_law_verdicts: dict, law_of_id,
+                       unavailable: dict[str, set[str]], gap_routes: dict, notes: list[str], to_user: list[str], run_id: str) -> None:
+    """The targets of the requests `route_missing_cases` left, once the batch's returned laws are
+    settled and this iteration's gap routes are known. A request is its own budget, never the target's
+    plan attempts: a target whose law waits for the operator — blocked or failed, carrying a gap of this
+    iteration (`gap_routes`), or with a record, or a record of the caller, that composes a law waiting
+    for the operator (`unavailable`, `unavailable_roots` with this iteration's gap laws as roots) — is
+    held with that wait, uncharged, and the request counts no return: a planned target is blocked on the
+    roots' tokens (`hold_on_unavailable`), an accepted one keeps its acceptance; the caller still reads
+    the case and raises it again once that wait ends. A caller returned uncharged this iteration (its
+    only defects are case requests, `settle`) with a request so held is held with it, on the same
+    roots, so it is not planned again while nothing is counted. Otherwise the target goes back to its planner
+    with the request and no attempt counted (an accepted target loses its acceptance first), the n-th
+    of at most `case_requests.LIMIT` returns per (caller, target, case) and target version; a request
+    whose target is of the caller's own law (returned with the caller) or of no law of the run is
+    only counted."""
+    if not pending:
+        return
+    from .phases import case_requests
+    path = run.dir / "case_requests.json"
+    state = case_requests.load(path)
+    gap_tokens = {law: list(r["gaps"]) for law, r in gap_routes.items() if r["gaps"]}
+    roots = {**unavailable, **unavailable_roots(ledger, {}, set(gap_tokens))}
+    waits = []                                          # on the state before any hold here, so no target waits on another one held here
+    held: dict[str, dict[str, set[str]]] = {}            # caller law ↦ target ↦ the roots its held request waits on
+    for p in pending:
+        law, tlaw = p["law"], law_of_id(p["target"])
+        own = {r: w for r, w in unavailable_rules([v.node for v in by_law_verdicts.get(tlaw, [])], ledger, law_of_id, roots,
+                                                  set(run.usable_nodes(tlaw))).items() if law_of_id(r) != tlaw}
+        callers = {r: w for r, w in unavailable_rules([p["node"]], ledger, law_of_id, roots, set(run.usable_nodes(law))).items()
+                   if law_of_id(r) not in (law, tlaw) and r not in own}
+        waits.append((own, callers))
+    for p, (own, callers) in zip(pending, waits):
+        law, caller, target, case, version = p["law"], p["caller"], p["target"], p["case"], p["version"]
+        tlaw = law_of_id(target)
+        e = ledger.entries.get(tlaw)
+        ask = f"`{caller}` reads case `{case}` of `{target}`, which declares no such case: declare it where the words of `{target}` provide for it"
+        if e is None or tlaw == law:
+            case_requests.decide(state, caller, target, case, version)
+            continue
+        if e.state in ("blocked", "failed") or tlaw in gap_tokens:
+            ledger.defer(tlaw, [ask])
+            notes.append(f"`{tlaw}`: {ask}; its law waits ({e.state if tlaw not in gap_tokens else 'its gap route'}), "
+                         "the request is held with it, no return counted")
+            held.setdefault(law, {})[target] = set(roots.get(tlaw, {tlaw}))
+            continue
+        if (own or callers) and e.state == "accepted":
+            notes.append(f"`{tlaw}`: {ask}; {sorted({**own, **callers})} wait for the operator: the target keeps its acceptance, and "
+                         "the request is raised again once that wait ends; no return counted")
+            held.setdefault(law, {})[target] = set().union(*own.values(), *callers.values())
+            continue
+        if own or callers:
+            hold_on_unavailable(ledger, tlaw, {**own, **callers}, [ask] + ([f"`{caller}`, which asks it, composes {sorted(callers)}: "
+                                                                            "the request waits with them"] if callers else []),
+                                tlaw, notes, to_user, run_id, gap_tokens)
+            held.setdefault(law, {})[target] = set().union(*own.values(), *callers.values())
+            continue
+        _action, n = case_requests.decide(state, caller, target, case, version)
+        why = f"{ask} (request {n} of {case_requests.LIMIT} for this version; no attempt counted)"
+        if e.state == "accepted":
+            revoke_law(run, ledger, tlaw, why, [[target, caller, "case requested"]])
+        if e.state == "returned":
+            ledger.defer(tlaw, [why])
+        else:
+            ledger.return_uncharged(tlaw, [why])
+        notes.append(f"`{tlaw}`: returned to its planner — {why}")
+    for law, rules in sorted(held.items()):
+        e = ledger.entries[law]
+        if e.state == "returned" and e.outcome_iteration == ledger.attempt and e.charged_iteration != run.iteration:
+            hold_on_unavailable(ledger, law, rules, [f"its case request(s) of {sorted(rules)} wait with them"] + e.reasons, law,
+                                notes, to_user, run_id, gap_tokens)
+    case_requests.save(path, state)
 
 
 def _file_gap(gap_ledger: GapLedger, proposal: dict, run_id: str, iteration: int, gaps_filed: list) -> tuple[str, tuple[str, str] | None]:
@@ -4105,14 +4284,71 @@ def _repair_waits(run: Run, ledger: Ledger, carried: list[Node], rep) -> dict[st
     return {r: unavail[r] for r in set(named)} if all(r in unavail for r in named) else {}
 
 
+def composition_effect(n: Node, c: dict) -> str:
+    """What an accepted composition does to the rule that makes it, as the operator is told it: an
+    exception — the rule does not apply where the composed rule (or the case it names) applies; an
+    unless — the span it scopes does not hold there; a condition — the rule applies only there; a
+    compliance — the composed rule's verdict is read, so both rules can flag one episode."""
+    rule, case, kind = c.get("rule"), c.get("case"), c.get("as")
+    where = f"case `{case}` of `{rule}` holds" if case else f"`{rule}` applies"
+    if kind == "exception":
+        return f" — where {where}, this rule does not apply"
+    if kind == "unless":
+        scoped = c.get("scopes")
+        role = (n.spans().get(scoped) or {}).get("role") or "span"
+        return f" — span {scoped} (the {role} it scopes) does not hold where {where}"
+    if kind == "condition":
+        return f" — this rule applies only where {where}"
+    return " — both rules can flag the same episode"
+
+
+def kept_defect_reasons(nid: str, kept: list[str]) -> list[str]:
+    """What the planner is told of a repaired record that kept a defect: its first four defects."""
+    return [f"node repair of `{nid}` kept a defect: {l}" for l in kept[:4]]
+
+
+#: The accepted concept a `DUPLICATE_CONCEPT` verdict names, as the gate and the commit word it.
+DUPLICATE_TWIN = re.compile(r"alpha-equivalent to accepted `([^`]+)`")
+
+
+def route_duplicate(run: Run, ledger: Ledger, concept_ledger: ConceptLedger, cid: str, v, laws: list[str], notes: list) -> bool:
+    """A concept whose body the gate or the commit found alpha-equivalent to an accepted, unfenced
+    concept (`v`, `DUPLICATE_CONCEPT`, naming it) is that concept under another name: a repair cannot
+    make it another notion and the vocabulary lacks nothing, so no repair session runs and no gap is
+    filed. The concept is closed, and every law reaching it (`laws`) still planned goes back to its
+    planner, told to call the accepted concept instead, with no attempt and no dependency return
+    counted: the duplicate is no failure of its plan or of a dependency (the accepted twin may have
+    been coded beside it in the same iteration), and a plan that names the closed id again is
+    returned and charged as for any failed concept. A law already returned hears the reason too.
+    Returns False, deciding nothing, when the verdict names no such accepted concept."""
+    twin = next((m.group(1) for d in v.details if (m := DUPLICATE_TWIN.search(str(d)))), None)
+    rec = run.all_concepts().get(twin) if twin and twin != cid else None
+    if rec is None or rec.get("fenced"):
+        return False
+    why = (f"concept `{cid}` is alpha-equivalent to accepted `{twin}` (the same body up to the names of its formals and parameters): "
+           f"call `{twin}` instead, giving its formals and parameters what `{cid}` was to be given, and do not propose `{cid}` again")
+    concept_ledger.fail(cid, [f"gate {v.verdict}", why])
+    for law in laws:
+        e = ledger.entries[law]
+        if e.state == "planned":
+            ledger.return_uncharged(law, [why])
+        elif e.state == "returned" and why not in e.reasons:
+            e.reasons = e.reasons + [why]
+    notes.append(f"concept `{cid}`: a duplicate of accepted `{twin}`, closed with no repair and no gap; {laws} return to the planner "
+                 f"to call `{twin}`, no attempt counted")
+    return True
+
+
 def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_ledger: ConceptLedger, node_ledger: NodeLedger,
                    gap_ledger: GapLedger, carried: list[Node], notes: list, to_user: list, gaps_filed: list) -> tuple[list[Node], list[ConceptRecord]]:
-    """Apply the repair sessions' outcomes to the ledgers: a node repair's revised record is coded
-    again; a withdrawal of kind `atom` or `operator` files a gap and blocks the law, unless its gap
-    reasons kept a defect (`validate_a.withdraw_reason_defects`); any other withdrawal, a missing
+    """Apply the repair sessions' outcomes to the ledgers: a node repair's revised record joins the
+    iteration's validation, and is coded again if it passes; a withdrawal of kind `atom` or
+    `operator` files a gap and blocks the law, unless its gap reasons kept a defect
+    (`validate_a.withdraw_reason_defects`); any other withdrawal, a missing
     record or a record or withdrawal that kept a defect returns the law to the planner. A
-    concept repair's record is coded again; its withdrawal returns the laws that use it. Returns the
-    revised node records and the concept records to code."""
+    concept repair's record is coded again; its withdrawal returns the laws that use it. A concept
+    repair that kept a defect or withdrew keeps the reasons that sent the concept to repair ahead of
+    its own. Returns the revised node records and the concept records to code."""
     repaired_nodes: list[Node] = []
     repaired: list[ConceptRecord] = []
     laws_by_id = {l.id: l for l in corpus.load_laws(opts.laws)} if prog.get("node_repairs") else {}
@@ -4120,7 +4356,7 @@ def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_
 
     def kept_defect(nid: str, rep, law_of_node: str, last_task: str, refuted: list[str]) -> None:
         kept = rep.validation or [f"record.jsonl could not be read: {rep.message}"]
-        why = [f"node repair of `{nid}` kept a defect: {l}" for l in kept[:4]]
+        why = kept_defect_reasons(nid, kept)
         node_ledger.failed(nid, law_of_node, why, last_task, run.iteration); ledger.return_law(law_of_node, refuted + why, run.iteration)
         notes.append(f"`{nid}`: the repaired record kept a defect; the law is returned to the planner — " + "; ".join(kept[:2]))
     for nid, rdir in prog.get("node_repairs", {}).items():
@@ -4191,7 +4427,7 @@ def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_
             kept_defect(nid, rep, law_of_node, last_task, refuted)
         else:
             node_ledger.repaired(nid); repaired_nodes.append(rep.records[0])
-            notes.append(f"`{nid}`: revised by a repair session; coded again this iteration")
+            notes.append(f"`{nid}`: revised by a repair session; validated beside this iteration's plan, and coded again if it passes")
     # a revised record whose only defects compose nodes not accepted is decided once the repairs that can
     # close their laws are applied, in an order independent of the repairs': held, uncharged, when every
     # such node's law waits for the operator (blocked, failed, or waiting only on such laws, by a repair of
@@ -4224,7 +4460,7 @@ def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_
             why = str(wd["missing"])
             replacements = rep.records
             laws = sorted({n.law for n in carried_now if cid in concept_deps(n)})   # the laws whose nodes claim it now
-            concept_ledger.fail(cid, [f"withdrawn by its repair session — {why}"])
+            concept_ledger.fail(cid, [f"withdrawn by its repair session — {why}"], after_repair=True)
             if replacements:
                 new_ids = [r.id for r in replacements]
                 repaired.extend(replacements)

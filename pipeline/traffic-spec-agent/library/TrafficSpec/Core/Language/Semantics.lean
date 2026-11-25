@@ -148,6 +148,8 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "st_driveway_or_alley_entrance_kind", [r, k] => pure (eqEnum (st_driveway_or_alley_entrance_kind s (← ent r)) (← enumLit EntranceKind.ofString k) name)
   | "st_driveway_or_alley_entrance_private", [r] => pure (b (st_driveway_or_alley_entrance_private s (← ent r)) name)
   | "st_railway_track_kind", [r, k] => pure (eqEnum (st_railway_track_kind s (← ent r)) (← enumLit RailwayKind.ofString k) name)
+  | "st_railway_crossing_kind", [r, k] => pure (eqEnum (st_railway_crossing_kind s (← ent r)) (← enumLit RailwayCrossingKind.ofString k) name)
+  | "st_stop_line_marked_by", [r, k] => pure (eqEnum (st_stop_line_marked_by s (← ent r)) (← enumLit StopLineMarking.ofString k) name)
   | "st_lane_adjacency", [r, sd, r'] =>
     match sd with
     | .s "left" => pure (b (st_lane_left_of s (← ent r) (← ent r')) name)
@@ -177,6 +179,7 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   -- devices
   | "dev_traffic_signal_shows", [d, k] => pure (b (dev_traffic_signal_shows s (← ent d) (← enumLit SignalIndication.ofString k)) name)
   | "dev_traffic_signal_uncovered", [d] => pure (b (dev_traffic_signal_uncovered s (← ent d)) name)
+  | "dev_traffic_signal_mounting", [d, k] => pure (eqEnum (dev_traffic_signal_mounting s (← ent d)) (← enumLit SignalMounting.ofString k) name)
   | "dev_pedestrian_signal_state", [d, k] => pure (eqEnum (dev_pedestrian_signal_state s (← ent d)) (← enumLit PedSignalState.ofString k) name)
   | "dev_pedestrian_signal_countdown", [d] => pure (b (dev_pedestrian_signal_countdown s (← ent d)) name)
   | "dev_lane_control_signal_state", [d, k] => pure (eqEnum (dev_lane_control_signal_state s (← ent d)) (← enumLit LaneControlState.ofString k) name)
@@ -270,9 +273,10 @@ where
     "st_road_edge_paved", "st_shoulder_paved", "st_median_or_divider_opening",
     "st_crosswalk_marked", "st_reserved_lane_class", "st_turn_lane_side", "st_parking_space_designation", "st_parking_space_angle_marking",
     "st_curb_zone_kind", "st_curb_zone_colour", "st_obstruction_kind", "st_obstruction_protected", "st_driveway_or_alley_entrance_kind",
-    "st_driveway_or_alley_entrance_private", "st_railway_track_kind", "st_lane_adjacency", "st_lane_adjacency_left",
-    "st_lane_adjacency_right", "st_lane_connectivity", "st_lane_enters", "st_on_way", "st_entrance_of", "st_lane_marking", "st_lane_marking_left", "st_lane_marking_right",
-    "rel_occupies", "dev_traffic_signal_shows", "dev_traffic_signal_uncovered", "dev_pedestrian_signal_state",
+    "st_driveway_or_alley_entrance_private", "st_railway_track_kind", "st_railway_crossing_kind", "st_stop_line_marked_by",
+    "st_lane_adjacency", "st_lane_adjacency_left", "st_lane_adjacency_right", "st_lane_connectivity", "st_lane_enters", "st_on_way",
+    "st_entrance_of", "st_lane_marking", "st_lane_marking_left", "st_lane_marking_right",
+    "rel_occupies", "dev_traffic_signal_shows", "dev_traffic_signal_uncovered", "dev_traffic_signal_mounting", "dev_pedestrian_signal_state",
     "dev_pedestrian_signal_countdown", "dev_lane_control_signal_state", "dev_speed_limit_beacon_flashing",
     "dev_crossing_warning_signal_active", "dev_speed_limit_sign_kind", "dev_regulatory_sign_code", "dev_regulatory_sign_legend_angle_stated",
     "dev_zone_sign_kind", "dev_zone_sign_end", "dev_railway_signal_or_gate_lights",

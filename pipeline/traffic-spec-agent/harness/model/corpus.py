@@ -9,6 +9,10 @@ from pathlib import Path
 POSTED = ("id", "title", "text", "source")
 BRACKET = re.compile(r"\[([^\]]*)\]")
 CITED_ID = re.compile(r"\b[A-Z]+-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
+#: The display mark before each part of a text that joins several posted paragraphs: `[item: <citation>]`
+#: before the item, `[supplementary: <citation>]` before each other paragraph. A mark is no word of the
+#: law; no other bracket is one.
+PART_MARK = re.compile(r"\[(item|supplementary): ([^\[\]]+)\]")
 
 
 @dataclass(frozen=True)
@@ -44,6 +48,46 @@ def bracketed_ids(text: str) -> list[str]:
             if i not in out:
                 out.append(i)
     return out
+
+
+def parts(text: str) -> list[tuple[int, int, str | None, str | None]]:
+    """Each part of a text as (start, end, kind, citation), in the text's own offsets: the words from
+    one display mark (`PART_MARK`) to the next, without the marks and the spaces beside them; kind
+    and citation are the mark's. Words before the first mark are a part of their own (kind None),
+    and a text without marks is one part, (0, len(text), None, None)."""
+    out: list[tuple[int, int, str | None, str | None]] = []
+    marks = list(PART_MARK.finditer(text))
+    bounds = [(0, marks[0].start() if marks else len(text), None, None)]
+    bounds += [(m.end(), marks[k + 1].start() if k + 1 < len(marks) else len(text), m.group(1), m.group(2))
+               for k, m in enumerate(marks)]
+    for start, end, kind, citation in bounds:
+        while start < end and text[start].isspace():
+            start += 1
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if end > start or (kind is None and not marks):
+            out.append((start, end, kind, citation))
+    return out
+
+
+def in_one_part(text: str, start: int, end: int) -> bool:
+    """True when text[start:end], spaces at its ends aside, lies wholly inside one part of `text`: it
+    crosses no part boundary and takes in no display mark, wholly or partly."""
+    while start < end and text[start].isspace():
+        start += 1
+    while end > start and text[end - 1].isspace():
+        end -= 1
+    return start == end or any(s <= start and end <= e for s, e, _k, _c in parts(text))
+
+
+def occurs_in_one_part(text: str, words: str) -> bool:
+    """True when `words` occur somewhere in `text` wholly inside one part (`in_one_part`)."""
+    i = text.find(words) if words else -1
+    while i >= 0:
+        if in_one_part(text, i, i + len(words)):
+            return True
+        i = text.find(words, i + 1)
+    return False
 
 
 def cited_law_ids(text: str) -> list[str]:

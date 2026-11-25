@@ -1,0 +1,151 @@
+"""A law's text that joins several posted paragraphs carries a display mark before each part
+(`[item: <citation>]`, `[supplementary: <citation>]`). A mark is no word of the law: the coverage
+comparison drops it, every span and every definition-reference quote lies wholly inside one part,
+no defined term is found across two parts, and offsets stay those of the text as posted. A text
+without marks reads as before."""
+from __future__ import annotations
+import unittest
+
+from harness.store import paths
+from harness.checks import validate_a
+from harness.model import corpus, definitions
+from harness.model.blueprint import Node, span_offsets
+
+LAW_ID, SRC_ID = "STA-900A-100-1a", "STA-900A-200-2"
+ITEM = "1. The driver of a vehicle: (a) Shall stop at the line; and"
+SUPP = "4. As used in this section, “line” means a marked stop line."
+TEXT = f"[item: STA 900A.100(1)(a)] {ITEM} [supplementary: STA 900A.100(4)] {SUPP}"
+LAW = corpus.Law(LAW_ID, "A duty", TEXT, "STA 900A.100(1)(a); with 900A.100(4)")
+GOOD = [{"id": "s1", "text": "1. The driver of a vehicle:", "role": "subject"},
+        {"id": "o1", "text": "(a) Shall stop at the line; and", "role": "obligation"},
+        {"id": "d1", "text": SUPP, "role": "condition"}]
+
+
+def seg_errs(segmentation, law=LAW) -> list[str]:
+    return validate_a.check_segmentation(Node({"node_id": "STA_900A_100_1a", "law_refs": [law.id], "segmentation": segmentation}), law)
+
+
+class Parts(unittest.TestCase):
+    def test_parts_are_in_the_texts_own_offsets(self):
+        ps = corpus.parts(TEXT)
+        self.assertEqual([(k, c) for _s, _e, k, c in ps], [("item", "STA 900A.100(1)(a)"), ("supplementary", "STA 900A.100(4)")])
+        self.assertEqual([TEXT[s:e] for s, e, _k, _c in ps], [ITEM, SUPP])
+        # the marks and the parts, with the spaces between them, are the whole text again
+        marks = [m.group(0) for m in corpus.PART_MARK.finditer(TEXT)]
+        self.assertEqual(" ".join(x for pair in zip(marks, [ITEM, SUPP]) for x in pair), TEXT)
+
+    def test_a_text_without_marks_is_one_part(self):
+        plain = "The driver shall stop [DEF-STA-900A-010] at the line; and (b) shall not proceed."
+        self.assertEqual(corpus.parts(plain), [(0, len(plain), None, None)])
+        self.assertTrue(corpus.in_one_part(plain, 0, len(plain)))
+        self.assertEqual(corpus.parts(""), [(0, 0, None, None)])
+
+    def test_only_the_two_mark_forms_are_marks(self):
+        for other in ("[(4) appended below]", "[list appended below]", "[DEF-STA-900A-010]", "[STA-900A-200-2]",
+                      "[note: STA 900A.100(4)]", "[Item: STA 900A.100(4)]"):
+            text = f"The driver shall stop {other} at the line."
+            self.assertEqual(corpus.parts(text), [(0, len(text), None, None)], other)
+        self.assertEqual(corpus.bracketed_ids(TEXT), [])
+
+    def test_the_training_corpus_reads_as_before(self):
+        laws = corpus.load_laws(paths.REPO / "laws" / "example" / "train" / "laws.jsonl")
+        for law in laws:
+            ps = corpus.parts(law.text)
+            if not corpus.PART_MARK.search(law.text):
+                self.assertEqual(ps, [(0, len(law.text), None, None)], law.id)
+            else:
+                self.assertTrue(law.text.startswith("[") and ps[0][2] is not None, law.id)
+                self.assertTrue(all(not corpus.PART_MARK.search(law.text[s:e]) for s, e, _k, _c in ps), law.id)
+                self.assertIn("item", [k for _s, _e, k, _c in ps], law.id)
+
+
+class Segmentation(unittest.TestCase):
+    def test_spans_inside_parts_cover_the_text_without_its_marks(self):
+        self.assertEqual(seg_errs(GOOD), [])
+
+    def test_a_span_across_two_parts_is_refused(self):
+        bad = [GOOD[0], {"id": "o1", "text": "(a) Shall stop at the line; and [supplementary: STA 900A.100(4)] 4. As used",
+                         "role": "obligation"},
+               {"id": "d1", "text": "in this section, “line” means a marked stop line.", "role": "condition"}]
+        self.assertTrue(any("crosses from one part" in e for e in seg_errs(bad)))
+
+    def test_a_span_taking_in_part_of_a_mark_is_refused(self):
+        bad = [GOOD[0], {"id": "o1", "text": "(a) Shall stop at the line; and [supplementary", "role": "obligation"}, GOOD[2]]
+        self.assertTrue(any("crosses from one part" in e for e in seg_errs(bad)))
+        lead = [{"id": "m1", "text": "STA 900A.100(1)(a)] 1. The driver of a vehicle:", "role": "subject"}] + GOOD[1:]
+        self.assertTrue(any("crosses from one part" in e for e in seg_errs(lead)))
+
+    def test_a_span_that_is_a_mark_is_refused(self):
+        bad = [{"id": "m1", "text": "[item: STA 900A.100(1)(a)]", "role": "subject"}] + GOOD
+        self.assertTrue(any("crosses from one part" in e for e in seg_errs(bad)))
+
+    def test_a_text_without_marks_validates_as_before(self):
+        plain = corpus.Law(LAW_ID, "A duty", f"{ITEM} {SUPP}", "")
+        self.assertEqual(seg_errs(GOOD, plain), [])
+        self.assertTrue(any("do not cover" in e for e in seg_errs(GOOD[:2], plain)))
+
+    def test_repeated_words_are_counted_over_the_whole_text(self):
+        text = "[item: STA 900A.100(2)] 2. Stop at the line. [supplementary: STA 900A.100(3)] 3. Stop at the line."
+        law = corpus.Law(LAW_ID, "A duty", text, "")
+        seg = [{"id": "a", "text": "2.", "role": "condition"}, {"id": "b", "text": "Stop at the line.", "role": "obligation"},
+               {"id": "c", "text": "3.", "role": "condition"}, {"id": "d", "text": "Stop at the line.", "role": "obligation"}]
+        self.assertEqual(seg_errs(seg, law), [])
+        offs = span_offsets(seg, text)
+        first, second = text.find("Stop at the line."), text.rfind("Stop at the line.")
+        self.assertEqual((offs["b"], offs["d"]), ((first, first + 17), (second, second + 17)))
+        # offsets are the posted text's: each maps back to the words it names, in the part it lies in
+        for sid, (i, j) in offs.items():
+            self.assertEqual(text[i:j], next(s["text"] for s in seg if s["id"] == sid))
+            self.assertTrue(corpus.in_one_part(text, i, j))
+
+
+class DefinitionQuotes(unittest.TestCase):
+    def node(self, quote: str) -> Node:
+        return Node({"node_id": "STA_900A_300_1", "law_refs": ["STA-900A-300-1"],
+                     "segmentation": [{"id": "r1", "text": "as defined in subsection 1 [STA-900A-100-1a]", "role": "reference"}],
+                     "compositions": [{"span": "r1", "as": "definition", "source": LAW_ID, "quote": quote, "why": "borrows the line"}]})
+
+    def errs(self, quote: str) -> list[str]:
+        n = self.node(quote)
+        return validate_a.check_definition_reference(n, n.definition_references()[0], {LAW_ID: TEXT})
+
+    def test_a_quote_inside_one_part_passes(self):
+        self.assertEqual(self.errs("“line” means a marked stop line"), [])
+        self.assertEqual(self.errs("Shall stop at the line; and"), [])
+
+    def test_a_quote_across_parts_or_with_a_mark_is_refused(self):
+        for q in ("at the line; and [supplementary: STA 900A.100(4)] 4. As used", "[supplementary: STA 900A.100(4)]",
+                  "and [supplementary", "STA 900A.100(4)] 4. As used"):
+            self.assertTrue(any("only across two of its parts" in e for e in self.errs(q)), q)
+
+    def test_a_quote_absent_from_the_source_is_reported_as_before(self):
+        self.assertTrue(any("does not occur verbatim" in e for e in self.errs("a line the text never states")))
+
+    def test_a_repeated_quote_passes_where_one_occurrence_is_inside_a_part(self):
+        text = "[item: STA 900A.100(2)] 2. Stop. [supplementary: STA 900A.100(3)] 3. Stop."
+        n = self.node("Stop.")
+        self.assertEqual(validate_a.check_definition_reference(n, n.definition_references()[0], {LAW_ID: text}), [])
+
+
+class TermUses(unittest.TestCase):
+    def test_no_term_is_found_across_parts(self):
+        text = "[item: STA 900A.100(1)] 1. Yield to the stop [supplementary: STA 900A.100(4)] line ahead."
+        self.assertEqual(definitions.uses(text, ["stop line"]), [])
+        self.assertEqual(definitions.uses(text.replace("[supplementary: STA 900A.100(4)] ", ""), ["stop line"]), ["stop line"])
+
+    def test_mark_words_are_no_use(self):
+        self.assertEqual(definitions.uses(TEXT, ["item", "supplementary"]), [])
+
+    def test_terms_inside_parts_are_found_in_the_order_of_before(self):
+        terms = ["driver", "vehicle", "stop line", "line"]
+        self.assertEqual(definitions.matches(TEXT, terms), definitions._matches(f"{ITEM} {SUPP}", terms))
+
+    def test_a_text_without_marks_matches_as_before(self):
+        for law in corpus.load_laws(paths.REPO / "laws" / "example" / "train" / "laws.jsonl"):
+            if not corpus.PART_MARK.search(law.text):
+                terms = ["driver", "vehicle", "highway", "crosswalk", "intersection", "school crossing guard"]
+                self.assertEqual(definitions.matches(law.text, terms), definitions._matches(law.text, terms), law.id)
+
+
+if __name__ == "__main__":
+    unittest.main()

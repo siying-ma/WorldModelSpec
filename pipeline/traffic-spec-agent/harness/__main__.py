@@ -284,8 +284,11 @@ class Cli:
                             prior_nodes += got
                     except ValueError:
                         pass
+        # this iteration's repaired concept records, as the loop's validator reads them beside the plan
+        repaired = validate_phase.session_repaired_concepts(run, plan_dir) if run is not None else []
+        extra = repaired + [c for c in sib_concepts if c.id not in {r.id for r in repaired}]
         _nodes, _concepts, outcomes, c_outcomes = validate_phase.validate_a_for_run(run, plan_dir, by_id, reading_obj, defs, onto=onto, blueprint_file=bp,
-                                                                                    extra_concepts=sib_concepts or None, known_nodes=sib_nodes or None,
+                                                                                    extra_concepts=extra or None, known_nodes=sib_nodes or None,
                                                                                     prior_nodes=prior_nodes or None)
         for o in c_outcomes:
             print(f"{o.kind:7s} concept {o.concept.id}")

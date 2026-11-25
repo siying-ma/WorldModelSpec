@@ -541,8 +541,9 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
     concept it calls computes what its contract excludes is judged in the candidate (`judge_report`).
     A `SCOPE_VIOLATION` stops the coding there: that session's report is not judged and no later record
     is coded in a candidate it may have changed outside its files (`_code` then refuses the candidate).
-    `earlier`: the candidate where the same repair coded before (`take_up`).
-    Returns id → {verdict, report, line}."""
+    `earlier`: the candidate where the same repair coded before (`take_up`). The doubts a node's coder
+    left on a passing gate are recorded in the run's record (`code.coder_doubts`), their lines kept as `doubts`.
+    Returns id → {verdict, report, line, doubts}."""
     from . import code as code_phase
     from ..loop import concept_deps, reached_concepts, report_of
     view, out = txn.view, {}
@@ -570,8 +571,9 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
                 break
             if v.verdict == "OK":
                 keep_sources(txn, kind, ident, task)
+            doubts = code_phase.coder_doubts(txn.run, rec, task) if kind == "node" and v.verdict == "OK" else []
             rep = report_of(view, task, reached_concepts(view, deps))
-            out[ident] = {"verdict": v.verdict, "report": rep.status, "line": rep.line, "concept": rep.concept}
+            out[ident] = {"verdict": v.verdict, "report": rep.status, "line": rep.line, "concept": rep.concept, "doubts": doubts}
             if rep.status != "none":
                 record_report(txn, law, rep, task)
     return out
@@ -1168,12 +1170,12 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
         if any(terminal.values()):                    # a composition it kept, made unusable by another commit since its answer
             raise Stale("; ".join(f"`{i}` → " + ", ".join(f"`{d}` ({c})" for d, c in ds.items()) for i, ds in terminal.items() if ds))
         raise Waiting(unusable)
-    _code(txn, coder, law.id)
+    _code(txn, coder, law.id, to_user)
     results = txn.verify()
     failed = [r.subject for r in results if r.check == "gate" and r.status == "fail" and r.subject in txn.changed
               and (txn.changed[r.subject], r.subject) not in coder]
     if failed:                                       # Lean the repair wrote that the gate refused: the coder's, in the same candidate
-        _code(txn, [(txn.changed[i], i) for i in failed], law.id)
+        _code(txn, [(txn.changed[i], i) for i in failed], law.id, to_user)
         notes.append(f"coded in the candidate after the gate refused the repair's Lean: {failed}")
         results = txn.verify()
     if any(r.status == "unavailable" for r in results):
@@ -1237,7 +1239,7 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     return "committed"
 
 
-def _code(txn, records: list[tuple[str, str]], law: str) -> None:
+def _code(txn, records: list[tuple[str, str]], law: str, to_user: list[str] | None = None) -> None:
     """The coder for these records in the candidate, taking up what the same repair coded in an
     earlier candidate (`take_up`); a coder that did not run, or whose report on a concept no one
     decided, is no failed repair. A coding session that ended `SCOPE_VIOLATION` stops the candidate
@@ -1250,6 +1252,8 @@ def _code(txn, records: list[tuple[str, str]], law: str) -> None:
     earlier = txn.run.dir / act["candidate"] if act.get("candidate") and txn.run.dir / act["candidate"] != txn.area else None
     act.update(stage="coding", candidate=str(txn.area.relative_to(txn.run.dir)))
     reports = code_in_candidate(txn, records, law, earlier)
+    if to_user is not None:                          # each doubt a coder left on a passing gate, said whatever becomes of the candidate
+        to_user.extend(x for r in reports.values() for x in r.get("doubts", []) if x not in to_user)
     scope = [i for i, x in reports.items() if x.get("verdict") == "SCOPE_VIOLATION"]
     if scope:
         raise OutOfScope(scope)
