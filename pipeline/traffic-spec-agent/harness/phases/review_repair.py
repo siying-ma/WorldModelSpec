@@ -38,8 +38,10 @@ kept joint candidate need not yet be clean:
   confirmed as still assessed); a new finding is the same as an old one only on the covered partner
   of its target, with the same kind, item and distinction changed, one to one;
 - it regresses when the review failed, holds a new finding, or holds a hole whose key the old row
-  did not hold, a conditional difference's hole aside (`behaviour_review.repair_holes`: it rests on
-  an open reading or a data condition, which the operator decides; it is never shown to a repair);
+  did not hold, a conditional difference's hole and an inconsistent open premise's hole aside
+  (`behaviour_review.repair_holes`: the first rests on an open reading, which the operator decides,
+  the second on a contradiction in the review's own answer, which no rule change removes; neither is
+  ever shown to a repair);
 - it improves when an old finding is resolved and nothing regressed and no old target is pending or
   uncovered; an old finding that a new one matches is reviewed, not fixed;
 - it is clean when `behaviour_review.repair_goal` holds (`s_clear`, or under the run's `bounded`
