@@ -9,13 +9,24 @@ declaration id, meaning and status; aggregate id, included and unresolved), with
 convention and source. Each fixture law is rendered from the canaried copies: the canary is in no prompt
 and no context, and every prompt is byte-identical to the clean one. The clean texts of the conventions,
 the narrowing whys and the planner rationales are in no clean prompt either. The positive control plants
-the canary in shown fields (a declaration meaning, a narrowing kind) and sees it reach the prompt."""
+the canary in shown fields (a declaration meaning, a narrowing kind) and sees it reach the prompt.
+
+Three inputs of the review's evaluation stay out as well: the list of known issues (`known_issues.json`), the
+expected answers (`regression.json`) and the old findings (a review row's findings, a stored answer and the
+context it was judged on, and the run's review states on the view). Each is planted, canaried, where a
+renderer could reach it (the run's directory, its corpus directory, its review and call directories, the
+fixture root, the view): the canary is in no prompt and no context, every prompt is byte-identical to the clean
+one, and no planted file is opened while rendering."""
 from __future__ import annotations
 
+import builtins
+import io
 import json
 import unittest
+from pathlib import Path
+from unittest import mock
 
-from scripts.tests.test_s_render import PARITY, SET_LAW, World
+from scripts.tests.test_s_render import PARA_LAW, PARITY, SET_LAW, World
 
 CANARY = "CANARY-7f3a91e2"
 
@@ -82,6 +93,34 @@ def plant(world):
         p["source"] = CANARY
 
 
+def plant_evaluation(world, laws) -> list[Path]:
+    """The known issues, the expected answers and the old findings of the fixture laws, canaried, written where a
+    renderer could reach them, and the run's review states set on the view; the files written."""
+    run = Path(world.view.dir)
+    issues = [{"law_id": law, "issue_id": f"I-{k}", "kind": "deviation", "words": CANARY, "expected": "report", "why": CANARY}
+              for k, law in enumerate(laws)]
+    expected = {"note": CANARY, "items": [{"id": f"I-{k}", "law_id": law, "expected": "report", "words": CANARY}
+                                          for k, law in enumerate(laws)]}
+    finding = {"kind": "finding", "item": "c1", "why": CANARY, "situation": CANARY}
+    rows = [{"law": law, "kind": "review", "disposition": "s_findings", "findings": [finding], "notes": [CANARY]} for law in laws]
+    files = {}
+    for where in (run, run.parent, Path(world.view.opts.laws).parent):
+        files[where / "known_issues.json"] = json.dumps(issues)
+        files[where / "regression.json"] = json.dumps(expected)
+    files[run / "review_evidence.jsonl"] = "\n".join(json.dumps(r) for r in rows) + "\n"
+    for law in laws:
+        call = run / "iter-001" / "review_calls" / law
+        files[call / "response.json"] = json.dumps({"obligations": [{"id": "o1", "quote": CANARY}], "extras": [finding]})
+        files[call / "s_context.json"] = json.dumps({"sources": {law: CANARY}})
+        files[call / "rules.md"] = CANARY
+        files[run / "review" / law / "sets" / "s1.json"] = json.dumps({"findings": [finding]})
+    for f, text in files.items():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
+    world.view.review_states = {law: {"last": {"row": CANARY}, "findings": [finding]} for law in laws}
+    return sorted(files)
+
+
 class Canary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -92,11 +131,11 @@ class Canary(unittest.TestCase):
         cls.world.close()
 
     def laws(self):
-        return list(PARITY) + [SET_LAW]
+        return list(PARITY) + [SET_LAW, PARA_LAW]
 
     def renders(self, canaried):
         self.world.reset()
-        self.world.with_rule_set()
+        self.world.with_paragraph()
         if canaried:
             plant(self.world)
             planted = sum(json.dumps(x).count(CANARY) for x in (self.world.rules, self.world.view.nodes, self.world.reading))
@@ -127,6 +166,29 @@ class Canary(unittest.TestCase):
             for h in hidden:
                 self.assertNotIn(" ".join(h.split()), prompt, law)
         self.assertTrue(any(rec.get("operationalizations") for rec in self.world.view.nodes.values()))
+
+    def test_evaluation_inputs_absent_and_unread(self):
+        clean = self.renders(False)
+        self.world.reset()
+        self.world.with_paragraph()
+        planted = plant_evaluation(self.world, self.laws())
+        opened, real = [], io.open
+
+        def spy(file, *a, **kw):
+            opened.append(str(file))
+            return real(file, *a, **kw)
+        try:
+            with mock.patch.object(io, "open", spy), mock.patch.object(builtins, "open", spy):
+                dirty = {law: self.world.render(law) for law in self.laws()}
+        finally:
+            for f in planted:
+                f.unlink()
+        self.assertIn(str(self.world.view.opts.laws), opened)
+        self.assertFalse({str(f) for f in planted} & set(opened), "a planted evaluation file was opened")
+        for law in self.laws():
+            self.assertNotIn(CANARY, dirty[law].prompt, law)
+            self.assertNotIn(CANARY, json.dumps(dirty[law].context, ensure_ascii=False), law)
+            self.assertEqual((dirty[law].prompt, dirty[law].context), (clean[law].prompt, clean[law].context), law)
 
     def test_control(self):
         """The canary in a shown field (a declaration meaning, a narrowing kind) reaches the prompt."""

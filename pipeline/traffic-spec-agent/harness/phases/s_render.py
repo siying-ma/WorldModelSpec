@@ -36,9 +36,17 @@ posted definitions whose terms occur in the law or whose ids an aggregate names.
 fixed note on what a status and an approval are (`READINGS_NOTE`): each parameter the rated rules name
 (name, value, unit, status; no convention, no source), each declaration they read (id, meaning, status),
 each aggregate (id, included, unresolved) and each approved abstraction they declare with its catalogue
-row; a status is proposed or approved by the operator. After the law come the other laws a rated rule of
-the closure is written for (its laws and its record's law references, those in the run's corpus), each
-under its source id.
+row; a status is proposed or approved by the operator. Then the operator's entries (`operator_entries`):
+each entry of the operator's record of rulings and open readings (`OPERATOR_READINGS`; an absent file has
+none) that the record's module (`operator_readings.entries_for`) finds to bear on the law or a law a rated
+rule serves, on the sources shown, under its id and status (approved by the operator, or pending: a
+question the operator has not decided), with the words it is about (its law, source, quote and
+occurrence) and its text; none of its basis, dates or location hints. After the law come the other laws a
+rated rule of the closure is written for (its laws and its record's law references, those in the run's
+corpus), each under its source id, then the law's place in its provision (`provision_lines`): along the
+chain of the law's ancestors, by citation, each level's lead-in once and each neighbouring part by its own
+words only (a neighbour's own parts listed by citation, never expanded), the law marked, so that the words
+it shares with its neighbours, the connectives the corpus carries and what its words refer to can be read.
 
 The conventions are ontology sections 8 and 9 in full, every entry under a heading naming its id
 (`§<section>.<k>`, the k-th bold-titled paragraph, `§<section>.0` the paragraphs before the first), and
@@ -48,14 +56,16 @@ sha256 (`APPROVED_TITLES_BY_ONTOLOGY`), and every catalogue row; an ontology wit
 The atoms are ontology sections 1-7, 10 and 11 with the names Core's decoder accepts.
 
 The context (`Rendered.context`): `sources` (every id S may cite: the law, each other law shown, each
-definition shown, each atom row, each convention entry and catalogue row; a later id replaces an earlier
-one), `kinds` (each source's kind: law, definition, atom or convention), `index` ([{rule, path}] of every
+definition shown, each atom row, each convention entry and catalogue row, each declaration shown with its
+shown meaning as its text; a later id replaces an earlier one), `kinds` (each source's kind: law,
+definition, atom, convention or declaration), `index` ([{rule, path}] of every
 rendered location), `aliases` ([{rule, alias, path}]: each quantifier or time-wrapper node at path P is
 also named `P.<construct>`, as `P.exists_region(lane l)` or `P.holds_for`, unless that name is a
 canonical path of the rule or names two nodes), `params` ([{name, shown}] of every parameter line with a
-value, `shown` its value and unit as the line shows them), `approved` ({id: text}), `law_id`, `version`
-(`<law>@<run id>`) and `closure` (roots, the rendered nodes, the plan closure's permissions, the rule sets
-read with their members).
+value, `shown` its value and unit as the line shows them), `approved` ({id: text}), `operator_entries`
+({id: {status, text, law, quote}} of every operator entry shown), `law_id`, `version` (`<law>@<run id>`)
+and `closure` (roots, the rendered nodes, the plan closure's permissions, the rule sets read with their
+members).
 
 Refusals (`RenderRefused(code)`), each made before any call: `permission_exempt` for a law whose plan
 is all permissions (`loop.permission_only`: never rendered; whether it holds the exemption is the
@@ -65,7 +75,10 @@ reference out of the shown rules, an abstraction without a catalogue row, a cons
 JSON, a node without a record or an export, a rule set whose members Core did not report, an exported
 rule no shown rule composes or selects); `input_too_large` for a prompt over the reviewer's input bound (`s_review.INPUT_BYTES`);
 `no_approved_list` for an ontology without approved titles; `export_failed` when the Lean program did not
-run. The template's placeholders are filled in one pass, each exactly once, so a block's text is never
+run; `operator_readings_refused` when the operator's record refuses (its schema, a duplicate id, an
+approved entry without its basis, a pending entry with an answer, conflicting approved rulings, or an
+entry bearing on a shown law whose source text changed or whose quote is not found there). The
+template's placeholders are filled in one pass, each exactly once, so a block's text is never
 substituted again.
 """
 from __future__ import annotations
@@ -86,7 +99,10 @@ SCHEMA = paths.REPO / "harness" / "phases" / "review_schemas" / "s_review.schema
 CORE = paths.CORE
 #: The placeholders of S's template, each filled once.
 PLACEHOLDERS = ("law", "definitions", "conventions", "atoms", "rules", "readings", "output_schema")
-CODES = ("permission_exempt", "render_defect", "input_too_large", "no_approved_list", "export_failed")
+CODES = ("permission_exempt", "render_defect", "input_too_large", "no_approved_list", "export_failed",
+         "operator_readings_refused")
+#: The operator's record of rulings and open readings on the words of particular laws; absent, it has no entry.
+OPERATOR_READINGS = paths.REPO / "config" / "operator_readings.json"
 
 
 class RenderRefused(ValueError):
@@ -804,8 +820,204 @@ TIME_NOTE = ('Time in the rules. A formula is judged at each observation of the 
              'DURATION_WITHIN and DEFINED_WHEN state their meaning on their own lines.')
 
 
-def law_block(law: dict, served: list[dict] = ()) -> str:
-    """The law, then each other law a rule composed into it serves (`served`), each under its source id."""
+#: A law's own citation, the first of its `source` (before any `; with` of the parts appended to it): the
+#: code, the section, and the subdivision path, one parenthesized step per level (`<code> <section>(1)(b)`).
+CITATION = re.compile(r"^(\S+) ([^\s()]+)((?:\([^()\s]+\))*)$")
+
+
+def citation(source) -> tuple[str, str, tuple[str, ...]] | None:
+    """(code, section, path steps) of a law's own citation, or None when its source names none."""
+    m = CITATION.match(str(source or "").split(";", 1)[0].strip())
+    return (m.group(1), m.group(2), tuple(re.findall(r"\(([^()]+)\)", m.group(3)))) if m else None
+
+
+def cite(code: str, section: str, path) -> str:
+    """The citation of a part: its code, its section and one parenthesized step per level."""
+    return f"{code} {section}" + "".join(f"({x})" for x in path)
+
+
+def _common_prefix(texts) -> str:
+    lo, hi = min(texts), max(texts)
+    i = 0
+    while i < len(lo) and lo[i] == hi[i]:
+        i += 1
+    return lo[:i]
+
+
+def lead_in(texts) -> str:
+    """The words all the texts begin with, up to and including the last colon followed by a space among them:
+    the lead-ins the corpus writes at the head of every part it cuts from one provision; "" when none."""
+    p = _common_prefix(list(texts))
+    i = p.rfind(": ")
+    return p[:i + 1] if i >= 0 else ""
+
+
+#: The end of a part's words: a full stop, a semicolon or a colon, or the connective "and" or "or", then whitespace.
+PART_END = re.compile(r"(?:[.;:]|\band|\bor)\s+$")
+
+
+#: A bracketed note the corpus writes after a reference (the id of the law or definition it names, or where
+#: the part it names is appended); two laws may note the same words differently.
+NOTE = re.compile(r"\s*\[[^\[\]]*\]")
+
+
+def _unnoted(text: str) -> tuple[str, list[int]]:
+    """The text without its bracketed notes, and the position in the text of each character kept."""
+    keep, at = [], 0
+    for m in NOTE.finditer(text):
+        keep += range(at, m.start())
+        at = m.end()
+    keep += range(at, len(text))
+    return "".join(text[k] for k in keep), keep
+
+
+def appended_start(text: str, peers) -> int | None:
+    """Where the parts appended to a law's own words (those its source names after `; with`) begin in its
+    text: the first part end (PART_END) at or after the start of the words the text ends with in common with
+    every peer (the other laws of its section that name the same appended parts), bracketed notes set aside;
+    None without a peer or such an end."""
+    peers = list(peers)
+    if not peers:
+        return None
+    plain, at = _unnoted(text)
+    k = len(plain) - len(_common_prefix([t[::-1] for t in [plain] + [_unnoted(x)[0] for x in peers]]))
+    start = at[k] if k < len(at) else len(text)
+    for k in range(start, len(text)):
+        if not text[k].isspace() and PART_END.search(text[:k]):
+            return k
+    return None
+
+
+def _next_label(label: str) -> str:
+    return str(int(label) + 1) if label.isdigit() else chr(ord(label) + 1)
+
+
+def inline_parts(words: str) -> tuple[str, list[str]]:
+    """(own words, labels) of a part whose text carries its own parts inline, as the corpus writes them
+    (`<own words>: (a) <part>; (b) <part> ...`): its words up to and including the colon before the first
+    label, and the labels of the consecutive parts of that level, each after a part end; (words, []) when the
+    text carries none."""
+    m = re.search(r":\s\(([a-z]|[0-9]+|[A-Z])\)\s", words)
+    if not m:
+        return words, []
+    labels, at = [m.group(1)], m.end()
+    while True:
+        n = re.compile(r"(?:[.;:,]|\band|\bor)\s\(" + re.escape(_next_label(labels[-1])) + r"\)\s").search(words, at)
+        if not n:
+            return words[:m.start() + 1], labels
+        labels.append(_next_label(labels[-1]))
+        at = n.end()
+
+
+def _appended(source) -> str:
+    return str(source or "").split(";", 1)[1].strip() if ";" in str(source or "") else ""
+
+
+PROVISION_HEAD = (
+    "### The law's place in its provision (status: posted)\n\n"
+    "The law is one part of a larger provision. Each level of the provision that holds the law is listed below by "
+    "its citation, with the words every part of that level begins with (its lead-in, which the corpus writes at the "
+    "head of each part; a lead-in of a level whose other parts the corpus does not hold is shown at the first level "
+    "below it that has them), then its parts in order. A neighbouring part is shown by its own words only, under its "
+    "source id, which may be cited; the parts within it are listed by citation and not shown. Only the part marked "
+    "as the law under review is the obligation reviewed; the others are laws of their own, shown for the words they "
+    "share with it and for what its words refer to.")
+
+
+def provision_lines(law: dict, laws: dict[str, dict], shown=()) -> tuple[list[str], list[tuple[str, str]]]:
+    """(lines, sources) of the law's place in its provision, from the citations and texts of the run's corpus
+    (`laws`, in its order). The parts of the provision are the laws whose own citation names the law's code
+    and section. From the first level of the law's path whose parts in the corpus fall under two or more
+    branches, each ancestor of the law is a line naming it as containing the law, with, where its parts
+    branch, its lead-in: the words all its parts begin with (`lead_in`) beyond those shown above it. Under
+    each ancestor come its branches in corpus order: the one holding the law (the next ancestor, or the law
+    itself, marked as the law under review), and each other branch by its own words only:
+    - a law cited at the branch: its text after the ancestor's lead-ins, before the parts appended to it
+      (`appended_start`) and before its inline parts (`inline_parts`), under its source id, with its inline
+      parts listed by citation; where the parts appended to it cannot be told apart (no other law of its
+      section names the same parts), its whole text after the lead-ins, said to include them, uncut; a law
+      in `shown` is named as shown in full above;
+    - a branch the corpus cuts into deeper laws: its lead-in where those laws branch, and its next level of
+      parts listed by citation only.
+    The text of a part is never rewritten. `sources` is [(law id, the words shown)] of each part shown by its
+    words, in the order shown. No lines for a law cited as a whole section or alone in its provision."""
+    me = citation(law.get("source"))
+    if not me or not me[2]:
+        return [], []
+    code, sec, path = me
+    same = [(i, c[2]) for i, c in ((i, citation(l.get("source"))) for i, l in laws.items()) if c and c[:2] == (code, sec)]
+    text = {i: laws[i]["text"] for i, _p in same}
+
+    def under(pre):
+        return [(i, q) for i, q in same if len(q) > len(pre) and q[:len(pre)] == pre]
+
+    def branches(pre, group=None):
+        return list(dict.fromkeys(q[:len(pre) + 1] for _i, q in (under(pre) if group is None else group)))
+
+    first = next((j for j in range(len(path)) if len(branches(path[:j])) > 1), None)
+    if first is None:
+        return [], []
+    lines, sources, after, above = [], [], [], ""
+    for j in range(first, len(path) + 1):
+        ind = "  " * (j - first)
+        if j == len(path):
+            lines.append(f"{ind}- {cite(code, sec, path)}: the law under review (source id `{law['id']}`; its words are shown above)")
+            break
+        anc, group = path[:j], under(path[:j])
+        kids = branches(anc, group)
+        head = f"{ind}- {cite(code, sec, anc)}: contains the law under review"
+        if len(kids) > 1:
+            cum = lead_in([text[i] for i, _q in group])
+            words = (cum[len(above):] if cum.startswith(above) else cum).strip()
+            head += f"; every part of it begins with \"{words}\"" if words else \
+                "; its parts share no lead-in" + (" beyond the one above" if above else "")
+            above = cum
+        lines.append(head)
+        here = kids.index(path[:j + 1])
+        later = []
+        for n, c in enumerate(kids):
+            if n == here:
+                continue
+            line = f"{ind}  - " + part_line(code, sec, c, [(i, q) for i, q in group if q[:j + 1] == c], text, laws, same, above, shown, sources)
+            (lines if n < here else later).append(line)
+        after.append(later)
+    for later in reversed(after):
+        lines += later
+    shown_text = "\n".join(lines)
+    return lines, sorted(sources, key=lambda x: shown_text.index(f"source id `{x[0]}`:"))
+
+
+def part_line(code, sec, c, members, text, laws, same, above, shown, sources) -> str:
+    """The line of a branch `c` beside the law: a law cited at it by its own words, or its lead-in and its next
+    parts by citation (`provision_lines`); a part shown by its words is added to `sources`."""
+    exact = [i for i, q in members if q == c]
+    if len(members) == 1 and exact:
+        i = exact[0]
+        if i in shown:
+            return f"{cite(code, sec, c)}: source id `{i}`, shown in full above"
+        t, w = text[i], _appended(laws[i].get("source"))
+        end = appended_start(t, [text[x] for x, _q in same if x != i and _appended(laws[x].get("source")) == w]) if w else len(t)
+        start = len(above) if t.startswith(above) and len(above) <= (len(t) if end is None else end) else 0
+        if end is None:
+            words = t[start:].strip()
+            sources.append((i, words))
+            return (f"{cite(code, sec, c)}, source id `{i}`: \"{words}\" (its text as the corpus holds it, with the parts appended "
+                    f"to it, {w}, which the corpus does not mark apart)")
+        words, labels = inline_parts(t[start:end].strip())
+        words = words.strip()
+        sources.append((i, words))
+        out = f"{cite(code, sec, c)}, source id `{i}`: \"{words}\""
+        return out + (f"; its parts {', '.join(cite(code, sec, c + (x,)) for x in labels)} are not shown" if labels else "")
+    subs = list(dict.fromkeys(q[:len(c) + 1] for _i, q in members if len(q) > len(c)))
+    lead = lead_in([text[i] for i, _q in members]) if len(subs) > 1 else ""
+    words = lead[len(above):].strip() if lead.startswith(above) else ""
+    return f"{cite(code, sec, c)}: " + (f"every part of it begins with \"{words}\"; " if words else "") + \
+        f"its parts {', '.join(cite(code, sec, x) for x in subs)} are not shown"
+
+
+def law_block(law: dict, served: list[dict] = (), provision: list[str] = ()) -> str:
+    """The law, then each other law a rule composed into it serves (`served`), each under its source id, then
+    the law's place in its provision (`provision`, the lines of `provision_lines`)."""
     out = (f"### The law (status: posted)\n\nSource id `{law['id']}`: the law's words, after its title line.\n\n"
            f"**{law['id']}** — {law.get('title', '')} ({law.get('source', '')})\n\n{law['text']}")
     if served:
@@ -813,6 +1025,8 @@ def law_block(law: dict, served: list[dict] = ()) -> str:
                 "is written for these laws as well. Each is named by its source id, its words after its title line.")
         for l in served:
             out += (f"\n\nSource id `{l['id']}`:\n\n**{l['id']}** — {l.get('title', '')} ({l.get('source', '')})\n\n{l['text']}")
+    if provision:
+        out += "\n\n" + PROVISION_HEAD + "\n\n" + "\n".join(provision)
     return out
 
 
@@ -1165,18 +1379,71 @@ def shown_value(p: dict) -> str:
     return f"{p['value']} {unit}" if unit else f"{p['value']}"
 
 
-def readings_block(rules, reading: dict, onto) -> tuple[str, list[dict], list[dict]]:
+def declarations_read(rules, reading: dict) -> list[dict]:
+    """The reading's declarations (assumptions, intentions, facts) the rules read, in the reading's order."""
+    read = {i for r in rules for k in ("assumptions", "intentions", "facts") for i in r.get(k) or []}
+    return [d for d in reading.get("declarations", []) or [] if d["id"] in read]
+
+
+def _part(x, key):
+    """A field of an operator entry or of its scope, whether the record gives it as a mapping or an object."""
+    return x.get(key) if isinstance(x, dict) else getattr(x, key, None)
+
+
+def operator_entries(laws: dict[str, str], sources: dict[str, str], path: Path | None = None) -> list[dict]:
+    """[{id, status, text, law, source, quote, occurrence}] of the entries of the operator's record (`path`,
+    OPERATOR_READINGS by default) that the record's module finds to bear on the shown laws (`laws`, {law id:
+    text}) on the shown sources (`sources`, {source id: text}), sorted by id; [] when the file is absent.
+    RenderRefused `operator_readings_refused` when the module refuses the record or an entry."""
+    path = Path(OPERATOR_READINGS if path is None else path)
+    if not path.exists():
+        return []
+    from ..model import operator_readings as R
+    try:
+        got = R.entries_for(R.load(path), laws, sources)
+    except R.Refused as e:
+        raise RenderRefused("operator_readings_refused", f"{path.name}: {e}") from e
+    out = []
+    for e in got:
+        scope = _part(e, "scope") or {}
+        out.append({"id": str(_part(e, "id")), "status": str(_part(e, "status")), "text": str(_part(e, "text")),
+                    "law": str(_part(scope, "law")), "source": str(_part(scope, "source")), "quote": str(_part(scope, "quote")),
+                    "occurrence": _part(scope, "occurrence")})
+    return sorted(out, key=lambda x: x["id"])
+
+
+#: The status words of an operator entry, by its record status.
+OPERATOR_STATUS = {"approved": "approved by the operator", "pending": "pending: a question the operator has not decided"}
+OPERATOR_HEAD = ("Operator entries on the words of these laws (the operator's record of rulings and open readings, each "
+                 "under its id and status: an approved entry is the operator's ruling on the quoted words; a pending "
+                 "entry is an open question on them, its text the question and no answer):")
+
+
+def operator_lines(entries: list[dict]) -> list[str]:
+    """The lines of the operator entries: each under its id and status, then the words it is about (its law,
+    its source, its quote and the quote's occurrence where given) and its text."""
+    out = []
+    for e in entries:
+        occ = f" (occurrence {e['occurrence']})" if e.get("occurrence") is not None else ""
+        what = "ruling" if e["status"] == "approved" else "question"
+        out += [f"- `{e['id']}` (status: {OPERATOR_STATUS.get(e['status'], e['status'])})",
+                f"  on the words of `{e['law']}` in source `{e['source']}`: \"{flat(e['quote'])}\"{occ}",
+                f"  {what}: {flat(e['text'])}"]
+    return out
+
+
+def readings_block(rules, reading: dict, onto, entries: list[dict] = ()) -> tuple[str, list[dict], list[dict]]:
     """(block, params, defects) of what the rules' readings disclose, after READINGS_NOTE, each with its
     status (proposed, or approved by the operator): parameters (name, value, unit), declarations (id,
     meaning), aggregates (id, included, unresolved) and the approved abstractions the rules declare with
-    their catalogue rows. No convention, source or certificate. `params` is [{name, shown}] of every
-    parameter line with a value, `shown` the value and unit as the line shows them."""
+    their catalogue rows; then the operator entries (`entries`, `operator_lines`) when there are any. No
+    convention, source or certificate. `params` is [{name, shown}] of every parameter line with a value,
+    `shown` the value and unit as the line shows them."""
     s = json.dumps(rules)
     pnames = sorted(set(re.findall(r'"param": "([^"]+)"', s)))
     params = [p for p in reading.get("params", []) if p["name"] in pnames]
     aggs = [g for g in reading.get("aggregates", []) if f'"{g["id"]}"' in s]
-    read = {i for r in rules for k in ("assumptions", "intentions", "facts") for i in r.get(k) or []}
-    decl = [d for d in reading.get("declarations", []) or [] if d["id"] in read]
+    decl = declarations_read(rules, reading)
     out = ["### The rules' parameters, declarations, aggregates and approved abstractions", "", READINGS_NOTE, "",
            "Parameters the rules name:"]
     defects = []
@@ -1201,18 +1468,22 @@ def readings_block(rules, reading: dict, onto) -> tuple[str, list[dict], list[di
             defects.append({"kind": "abstraction_not_in_catalogue", "abstraction": a})
     if not ids:
         out.append("- none")
+    if entries:
+        out += ["", OPERATOR_HEAD] + operator_lines(list(entries))
     return "\n".join(out), shown, defects
 
 
-def source_rows(law, applicable, onto, served=()):
+def source_rows(law, applicable, onto, served=(), parts=(), declarations=()):
     """[(source id, kind, text)] of every source S may cite, in order: the law, each other law a composed
-    rule serves (`served`), each definition shown, each atom contract, each entry of sections 8 and 9, each
-    catalogue row."""
-    out = [(law["id"], "law", law["text"])] + [(l["id"], "law", l["text"]) for l in served]
+    rule serves (`served`), each other part of its provision shown by its words (`parts`, [(law id, the
+    words shown)]), each definition shown, each atom contract, each entry of sections 8 and 9, each
+    catalogue row, each declaration shown (`declarations`, its meaning as the readings block shows it)."""
+    out = [(law["id"], "law", law["text"])] + [(l["id"], "law", l["text"]) for l in served] + [(i, "law", w) for i, w in parts]
     out += [(d["id"], "definition", flat(d.get("text", ""))) for d in applicable]
     out += [(i, "atom", row) for i, row in onto["rows"].items()]
     out += [(i, "convention", text) for _n, i, _t, text in convention_entries(onto)]
     out += [(i, "convention", row) for i, row in catalogue_rows(onto).items()]
+    out += [(d["id"], "declaration", str(d["meaning"])) for d in declarations]
     return out
 
 
@@ -1403,11 +1674,15 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     rules_blk, index, alias, bad1 = rules_block(the_law, disclosed, own, role_lines(entry, deps, members), got["sets"], defs, onto,
                                                 rated=rated, approved=approved, plain=got.get("plain") or {}, bodies=bodies,
                                                 cnames=cnames)
-    readings_blk, params, bad2 = readings_block([r for r in disclosed if r["id"] in rated], data, onto)
+    provision, parts = provision_lines(the_law, laws, {l["id"] for l in served})
+    rated_rules = [r for r in disclosed if r["id"] in rated]
+    rows = source_rows(the_law, defs["applicable"], onto, served, parts, declarations_read(rated_rules, data))
+    entries = operator_entries({l["id"]: l["text"] for l in [the_law] + served}, {i: text for i, _k, text in rows})
+    readings_blk, params, bad2 = readings_block(rated_rules, data, onto, entries)
     defects = bad1 + bad2
     if defects:
         raise RenderRefused("render_defect", f"{law}: {defects[:4]}", defects)
-    blocks = {"law": law_block(the_law, served), "definitions": definitions_block(defs["rows"], defs["applicable"]),
+    blocks = {"law": law_block(the_law, served, provision), "definitions": definitions_block(defs["rows"], defs["applicable"]),
               "conventions": conventions_block(onto), "atoms": atoms_block(onto, core_names(CORE)), "rules": rules_blk,
               "readings": readings_blk, "output_schema": schema_block(SCHEMA.read_text(encoding="utf-8"))}
     prompt = assemble(TEMPLATE.read_text(encoding="utf-8"), blocks)
@@ -1417,9 +1692,10 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     limit = max_bytes
     if n > limit:
         raise RenderRefused("input_too_large", f"{law}: the prompt is {n} bytes, over {limit}", nbytes=n)
-    rows = source_rows(the_law, defs["applicable"], onto, served)
     context = {"sources": {i: text for i, _k, text in rows}, "kinds": {i: kind for i, kind, _t in rows}, "index": index,
-               "aliases": alias, "params": params, "approved": approved, "law_id": law, "version": f"{law}@{view.opts.run_id}",
+               "aliases": alias, "params": params, "approved": approved,
+               "operator_entries": {e["id"]: {k: e[k] for k in ("status", "text", "law", "quote")} for e in entries},
+               "law_id": law, "version": f"{law}@{view.opts.run_id}",
                "closure": {"roots": roots, "nodes": sorted(shown), "permissions": entry["permissions"],
                            "sets": {r: dict(s) for r, s in sorted(got["sets"].items())}, "exempt": False}}
     return Rendered(prompt, context, sha(prompt), n, [], rules_blk)
