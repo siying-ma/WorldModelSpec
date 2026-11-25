@@ -96,7 +96,8 @@ TIMES = list(range(0, 10000, 1000))
 
 def make_dataset(root: Path, recs: list[tuple[str, str, str, bool, dict]], trace: dict | None = None,
                  manifest: dict | None = None) -> dataset.Dataset:
-    """recs: (recording_id, law, recorded_label, judgment_call, fake monitor spec), every trace observed
+    """recs: (recording_id, law, recorded_label, judgment_call, fake monitor spec; a judgment call is written with the
+    label `judgment call`, which names no verdict), every trace observed
     at TIMES unless `trace` is given. The dataset is built from a synthetic delivery of one source
     (`manifest`, by default `{"atoms": {}}`, under a library whose split has exactly its atoms), so
     every recording reads the same source manifest."""
@@ -106,7 +107,8 @@ def make_dataset(root: Path, recs: list[tuple[str, str, str, bool, dict]], trace
     for side in (".delivery", ".lib"):
         shutil.rmtree(root.with_name(root.name + side), ignore_errors=True)
     dl = make_delivery(root.with_name(root.name + ".delivery"),
-                       [{"rid": rid, "law": law, "label": label or None, "jc": jc, "trace": raw} for rid, law, label, jc, _ in recs],
+                       [{"rid": rid, "law": law, "label": "judgment call" if jc else (label or None), "jc": jc, "trace": raw}
+                        for rid, law, label, jc, _ in recs],
                        shared=manifest or {"atoms": {}})
     lib = fake_library(root.with_name(root.name + ".lib"), ", ".join(json.dumps(a) for a in (manifest or {}).get("atoms", {})))
     dataset.build(dl, root, lib, jobs=1)
@@ -226,8 +228,8 @@ class LabelCheckTests(_Fixture):
         self.assertEqual(c.outcome, "aligned")
         self.assertEqual(c.evidence, [])
         self.assertNotIn("j", label_check.render_evidence(c).split("Statuses")[1])
-        self.assertEqual(label_check.judgment_table(c), [{"recording_id": "j", "law_id": "L", "recorded_label": "compliant",
-                                                          "verdict": "violated", "status": "mismatch"}])
+        self.assertEqual(label_check.judgment_table(c), [{"recording_id": "j", "law_id": "L", "recorded_label": None,
+                                                          "verdict": "violated", "status": "unlabelled"}])
 
     def test_failures_are_failed_not_mismatches(self):
         for spec, status in (({**OK, "fail": "crash"}, "crash"), ({**OK, "fail": "sleep"}, "deadline"),

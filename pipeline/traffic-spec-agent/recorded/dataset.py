@@ -14,7 +14,7 @@ new dataset folder and a new data version. A delivery is a restored directory ho
 - `sets/demo-train/`: `manifest.json`, `scope.json` (the set id and split) and `selection.json`
   (every member with its split and status);
 - per recording, beside its `trace.json`: `manifest.json` and `metadata.json` (`recording_id`,
-  `case_id`, `law_id`, `expected_label`, `judgment_sweep`, `trace_sha256`, `manifest_sha256`, ...).
+  `case_id`, `law_id`, `expected_label`, `trace_sha256`, `manifest_sha256`, ...).
 
 The build reads only the demo-train set: a recording whose path lies outside `work/demo-train/`, or
 that the selection does not list as an accepted training member, is refused before any of its files
