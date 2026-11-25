@@ -956,6 +956,56 @@ def pin_codes(run: Run, entries: dict, n: Node, plan: dict[str, dict], gap_held:
     return out
 
 
+def call_interface(rec: dict) -> dict:
+    """What a caller's record fills or declares when it calls a concept: its kind, its formals in order
+    (name, sort and a literal formal's admissible values), its parameters (name and unit) and the act it
+    declares (`candidate.interface` without the contract's wording, which a repair may reword to state
+    the same notion), in its JSON form."""
+    from .phases.candidate import interface
+    return json.loads(json.dumps({k: v for k, v in interface(rec).items() if k != "contract"}, ensure_ascii=False))
+
+
+def write_interface_pins(nodes: list[Node], concepts: dict[str, dict]) -> dict[str, dict]:
+    """The interface pin of each record (`planned_on_concepts`): the call interface of every concept it
+    calls, as the validated stage knows the concept (`concepts`: the published records, else this
+    iteration's validated plan and repaired records), written on the record. A concept found nowhere
+    is left out. `nodes` are the records validated as new work (a plan's, a repair's): a held record is
+    never given, so it keeps the pin it was planned with, and a pin a session copied into a record it
+    wrote is replaced. Returns {id: pin}."""
+    out = {}
+    for n in nodes:
+        n.raw["planned_on_concepts"] = {cd: call_interface(concepts[cd]) for cd in sorted(concept_deps(n)) if cd in concepts}
+        out[n.id] = n.raw["planned_on_concepts"]
+    return out
+
+
+def _interface_words(key: str, value) -> str:
+    if key == "args":
+        return "(" + ", ".join(f"{a[0]}: {a[1]}" + (f" {a[2]}" if a[2] else "") for a in value) + ")"
+    if key == "params":
+        return "(" + ", ".join(f"{p[0]} [{p[1]}]" for p in value) + ")"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def interface_pin_changes(n: Node, concepts: dict[str, dict]) -> dict[str, str]:
+    """The concepts a record calls whose call interface now (`concepts`, the current records) is not the
+    one it was planned with (`planned_on_concepts`), each with the change in words. A concept with no
+    current record is left to the availability rule. A record with no interface pin, or none for a
+    concept it calls, is never read as unchanged."""
+    pins, out = n.raw.get("planned_on_concepts"), {}
+    names = {"kind": "kind", "args": "formals", "params": "parameters", "act": "act declaration"}
+    for cd in sorted(concept_deps(n)):
+        if cd not in concepts:
+            continue
+        now = call_interface(concepts[cd])
+        if not isinstance(pins, dict) or cd not in pins:
+            out[cd] = "no interface of it was pinned when the record was planned"
+        elif pins[cd] != now:
+            out[cd] = "; ".join(f"its {names.get(k, k)} changed from {_interface_words(k, pins[cd].get(k))} to {_interface_words(k, now[k])}"
+                                for k in now if pins[cd].get(k) != now[k])
+    return out
+
+
 def reference_records(run: Run, law_ids: list[str], by_id: dict[str, corpus.Law]) -> tuple[dict[str, set[str]], set[str]]:
     """For each law whose text names other laws: the named laws its latest records in this run only
     borrow words from (`definition` references) and compose no node of, and whether it has no
@@ -2445,8 +2495,11 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         # the pins: each validated record names the version of every other law's node it was planned on
         plan_now = active_plan_records(run, node_ledger, [v.node for v in verdicts])   # every record the validator knew
         # a held record keeps the pin it was planned with, or has none: only the plan's records and the repairs' new ones are pinned
-        prog["pins"] = write_pins(run, ledger.entries, [v.node for v in verdicts if v.kind == "accept" and v.node.id not in run.all_nodes()
-                                                         and v.node.id not in held_ids], plan_now)
+        pinned = [v.node for v in verdicts if v.kind == "accept" and v.node.id not in run.all_nodes() and v.node.id not in held_ids]
+        prog["pins"] = write_pins(run, ledger.entries, pinned, plan_now)
+        # and the call interface of every concept it calls, as validated beside it (this iteration's repaired records included)
+        known_concepts = {**{cv.concept.id: cv.concept.raw for cv in concept_verdicts if cv.kind == "accept"}, **run.all_concepts()}
+        prog["interface_pins"] = write_interface_pins(pinned, known_concepts)
         for line in validator_note_lines(run, verdicts):   # once per version of a record; the operator's, never the planner's feedback
             if line not in to_user:
                 to_user.append(line)
@@ -2456,6 +2509,8 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     for v in verdicts:                                    # a resume reads the pins the validated stage wrote
         if v.node.id in prog.get("pins", {}) and "planned_on" not in v.node.raw:
             v.node.raw["planned_on"] = prog["pins"][v.node.id]
+        if v.node.id in prog.get("interface_pins", {}):
+            v.node.raw["planned_on_concepts"] = prog["interface_pins"][v.node.id]
     decided_ok = {nid for nid, o in prog["nodes"].items() if o == "OK"}
     gap_waits_now = gap_waits(prog.get("gap_routes", {}), [v.node for v in verdicts if v.node.id not in run.all_nodes()])
     gap_tokens = {law: list(r["gaps"]) for law, r in prog.get("gap_routes", {}).items() if r["gaps"]}
@@ -2755,6 +2810,13 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                         notes.append(f"`{n.id}`: held — uses {unmet_concepts}, pending (under repair or waiting); no attempt counted")
                         hold(n, f"uses {unmet_concepts}, pending"); ledger.hold(n.law, run.iteration)
                     failed_ids.add(n.id); prog["nodes"][n.id] = "HELD"; continue
+                changed = interface_pin_changes(n, run.all_concepts())
+                if changed:                                  # a concept it calls changed its interface after its plan: planned again with it
+                    why = [f"`{n.id}` was planned on another interface of concept `{cd}`: {change}; plan the law again with the concept "
+                           "as it is now; no attempt counted" for cd, change in sorted(changed.items())]
+                    notes.append(f"`{n.id}`: not coded — " + "; ".join(why))
+                    ledger.return_uncharged(n.law, why)
+                    failed_ids.add(n.id); prog["nodes"][n.id] = "PIN"; continue
                 pins = pin_codes(run, ledger.entries, n, active_plan_records(run, node_ledger, to_code), gap_waits_now)
                 if pins:                                     # its plan rests on another version of a record it composes
                     kind = route_unusable(run, ledger, n.law, pins, n.id, notes, to_user, opts.run_id, gap_tokens)

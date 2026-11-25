@@ -763,9 +763,10 @@ def fences_of(snap: dict, run_id: str) -> dict[str, dict]:
 
 
 #: Record fields that are not what the record means: its recorded context, the accepted callers and
-#: planned users other records add to it, its fence, its inheritance, and the versions of other laws'
-#: records it was planned on (`planned_on`).
-NOT_SEMANTIC = ("context", "callers", "used_by", "fenced", "provenance", "planned_on")
+#: planned users other records add to it, its fence, its inheritance, the versions of other laws'
+#: records it was planned on (`planned_on`) and the interfaces of the concepts it was planned on
+#: (`planned_on_concepts`).
+NOT_SEMANTIC = ("context", "callers", "used_by", "fenced", "provenance", "planned_on", "planned_on_concepts")
 
 
 def record_digest(rec: dict) -> str:
