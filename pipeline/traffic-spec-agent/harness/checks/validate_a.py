@@ -15,7 +15,7 @@ from ..model.corpus import Law
 from ..model.mapping import MappingIndex
 from ..model.ontology import AGGREGATE, Ontology
 from .aggregates import NOT_CLASSES, road_user_classes
-from ..model.reading import Reading, DECLARED_ID, FACT_TERMS, declared_items, fact_terms_defects, meaning_citations, same_meaning
+from ..model.reading import Reading, DECLARED_ID, FACT_TERMS, declared_items, fact_terms_defects, held_values, meaning_citations, same_meaning
 
 ACCEPT, RETURN, FAIL = "accept", "return", "fail"
 _STRIP = re.compile(r"[\s\.,;:()\[\]“”\"'‘’—–-]+")
@@ -501,11 +501,14 @@ def formula_constructors() -> set[str]:
 _PARAM = re.compile(r"^p\.[a-z][a-z0-9_]*$")
 
 
-def proposal_conflicts_of(nodes: list[Node]) -> dict[str, list[str]]:
+def proposal_conflicts_of(nodes: list[Node], reading: Reading | None = None) -> dict[str, list[str]]:
     """One parameter, one value, one meaning: a later node of the plan that proposes a name an
     earlier node proposed with another value or unit, or with the same value and unit under another
-    convention (compared with whitespace normalised), is returned, naming both. The `source` is where
-    the figure comes from, not what the parameter means: it is not compared."""
+    convention (compared with whitespace normalised), is returned, naming both. Two values the
+    `reading`'s entry of the name holds or held before a change (`held_values`) are no conflict: the
+    reading holds the value in force, and a record that carries an earlier one proposed it before the
+    change. The `source` is where the figure comes from, not what the parameter means: it is not compared."""
+    held = {name: held_values(e) for name, e in (getattr(reading, "params", None) or {}).items()}
     seen: dict[str, tuple] = {}
     out: dict[str, list[str]] = {}
     for n in nodes:
@@ -518,7 +521,7 @@ def proposal_conflicts_of(nodes: list[Node]) -> dict[str, list[str]]:
                 seen[pr["name"]] = (key, convention, n.id)
                 continue
             (v, u), c, nid = seen[pr["name"]]
-            if (v, u) != key:
+            if (v, u) != key and not {(v, u), key} <= held.get(pr["name"], set()):
                 out.setdefault(n.id, []).append(f"{n.id}: proposes `{pr['name']}` = {pr.get('value')} {pr.get('unit')}, and node {nid} proposed it as {v} {u}; "
                                                 "one parameter has one value — propose it with the same value, unit and convention, or use another name for another bound")
             elif c != convention:
@@ -533,7 +536,8 @@ def check_standards(node: Node, reading: Reading, foreign_params: set[str] | fro
     reading as a proposal the operator reviews; a parameter neither the reading has nor the node
     proposes returns the node. A proposed value may not be a figure the law states. A value the
     catalogue holds is named as it is, unless a node of this law proposed it, the operator has not
-    reviewed it, and no node of another law (`foreign_params`) names the parameter, and the proposal
+    reviewed it, and no node of another law (`foreign_params`) names the parameter; a value the entry
+    held before a change (`held_values`) is the record's earlier proposal, not another value. The proposal
     keeps its convention: a proposal of a catalogued name under another convention (whitespace
     aside) is refused whatever its value and unit, reviewed or not, since a name means one thing. A
     parameter an
@@ -601,7 +605,7 @@ def check_standards(node: Node, reading: Reading, foreign_params: set[str] | fro
                 errs.append(f"{node.id}: proposed parameter `{name}` is already in the catalogue as {have.get('value')} {have.get('unit')} with the convention "
                             f"{_ws(have.get('convention'))!r}, and the node proposes it with the convention {_ws(pr.get('convention'))!r}; one parameter "
                             "has one meaning — name the catalogued parameter as it is, without proposing it, or use another name for a different meaning")
-            elif (have.get("value"), have.get("unit")) != (pr.get("value"), pr.get("unit")) and not revisable:
+            elif (pr.get("value"), pr.get("unit")) not in held_values(have) and not revisable:
                 errs.append(f"{node.id}: proposed parameter `{name}` is already in the catalogue as {have.get('value')} {have.get('unit')}; name it, do not propose another value")
         if name not in node.params():
             errs.append(f"{node.id}: proposed parameter `{name}` is bound by no operationalization or `params` entry of the node")
@@ -1871,7 +1875,7 @@ def validate(nodes: list[Node], laws: dict[str, Law], onto: Ontology, reading: R
             outcomes.append(Outcome(n, RETURN, malformed[id(n)]))
     nodes = [n for n in nodes if not malformed[id(n)]]
     known_nodes = [n for n in known_nodes or [] if not schema_errors("?", n.raw, NODE_SCHEMA)]
-    proposal_conflicts = _guarded("the plan's nodes", proposal_conflicts_of, list(known_nodes) + nodes)   # earlier batches first
+    proposal_conflicts = _guarded("the plan's nodes", proposal_conflicts_of, list(known_nodes) + nodes, reading)   # earlier batches first
     concept_ids = set(accepted_concepts) | {c.id for c in plan_concepts}
     concept_atoms = _guarded("the plan's concepts", concept_atom_map, onto, accepted_concepts, plan_concepts)
     acts_declared = {cid: rec["act"] for cid, rec in accepted_concepts.items() if isinstance(rec.get("act"), dict)}

@@ -113,6 +113,7 @@ class LawCheck:
     notes: list[str] = field(default_factory=list)
     versions: dict = field(default_factory=dict)   # what the check is bound to, when it ran on a candidate library
     source_check: dict = field(default_factory=dict)   # the source report of its recordings (`recorded.source_check`): reported, never scored
+    parameters: dict = field(default_factory=dict)     # the reading's parameters its rules read (`law_parameters`)
 
     @property
     def summary(self) -> dict:
@@ -146,7 +147,8 @@ class LawCheck:
                 "coverage": self.coverage, "summary": self.summary, "notes": self.notes,
                 "scored": [s.to_dict() for s in self.scored], "evidence": [_evidence_dict(e) for e in self.evidence],
                 **({"versions": self.versions} if self.versions else {}),
-                **({"source_check": self.source_check} if self.source_check else {})}
+                **({"source_check": self.source_check} if self.source_check else {}),
+                **({"parameters": self.parameters} if self.parameters else {})}
 
 
 def _evidence_dict(e: Evidence) -> dict:
@@ -370,6 +372,52 @@ def reading_params(reading: Path) -> dict:
     return out
 
 
+def law_parameters(nodes: dict[str, dict], rules: list[str], reading: Path) -> dict:
+    """The reading's parameters a law's rules read: every `p.*` its rules name, and the rules they
+    compose name, transitively (a concept names none: its parameters are formals its callers fill),
+    each with its value, unit and convention as the reading holds it, whether it is reviewed or
+    proposed, and the rules that read it; and whether the reading is delivered (`frozen`)."""
+    from ..model.blueprint import Node
+    try:
+        data = json.loads(reading.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    have = {p.get("name"): p for p in data.get("params", []) if isinstance(p, dict)} if isinstance(data, dict) else {}
+    readers: dict[str, list[str]] = {}
+    todo, seen = list(rules), set()
+    while todo:
+        rid = todo.pop(0)
+        if rid in seen or rid not in nodes:
+            continue
+        seen.add(rid)
+        n = Node(nodes[rid])
+        for name in n.params():
+            readers.setdefault(name, []).append(rid)
+        todo += [str(c.get("rule")) for c in n.dependencies() if c.get("rule")]
+    out = []
+    for name in sorted(readers):
+        e = have.get(name) or {}
+        out.append({"name": name, "value": e.get("value"), "unit": e.get("unit"), "convention": e.get("convention"),
+                    "state": "absent" if not e else "proposed" if e.get("proposed") else "reviewed", "read_by": sorted(readers[name])})
+    return {"frozen": bool(isinstance(data, dict) and data.get("frozen")), "params": out}
+
+
+def parameters_block(ps: dict) -> list[str]:
+    """The evidence's lines on the parameters the law's rules read (`law_parameters`)."""
+    if not ps.get("params"):
+        return []
+    out = ["", "### Parameters the rules read", ""]
+    if ps.get("frozen"):
+        out.append("The reading is delivered: these values are frozen and no repair changes them.")
+    else:
+        out.append("Each value is one possible cause of a mismatch. In a label repair any of them may be proposed again with "
+                   "another value under the same name, unit and convention (`param_proposals`); every law whose rules read it "
+                   "is checked again, and the change is kept only when none of them regresses.")
+    for p in ps["params"]:
+        out.append(f"- `{p['name']}` = {p['value']} {p['unit']} ({p['state']}; read by {', '.join(p['read_by'])}): {p['convention']}")
+    return out
+
+
 def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict, reading: Path, lim: Limits,
                 artifacts: Path | None = None) -> Evidence:
     """Explain's report of one grounding at the observations `--scan` chooses on the whole trace; the
@@ -496,8 +544,8 @@ def goal_for(outcome: str) -> str:
 
 def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
     """The `## Label mismatches` block for the planner: the contract, the goal, the fixed comparison
-    set, and each eligible recording that does not match with its derivations. No trace, video or
-    mapping, and no judgment-call recording."""
+    set, the parameters the law's rules read with their values, and each eligible recording that does
+    not match with its derivations. No trace, video or mapping, and no judgment-call recording."""
     eligible = [s for s in chk.scored if s.label is not None and not s.judgment_call]
     repair_goal = repair_goal or goal_for(chk.outcome)
     c = labels.CONTRACT
@@ -515,6 +563,7 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
            f"{chk.coverage['matched']} match. Every match must stay a match and no decided recording may become undecided.", ""]
     counts = {k: sum(s.status == k for s in eligible) for k in scoring.STATUSES if any(s.status == k for s in eligible)}
     out.append("Statuses: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+    out += parameters_block(chk.parameters)
     for s in eligible:
         if s.status == "match":
             continue
@@ -837,6 +886,7 @@ def check_in_candidate(txn, ctx: Training, laws: dict[str, list[str]], unavailab
                 raise ValueError(f"{law}: the eligible recordings differ from the run's fixed set")
             chk.versions = versions
             chk.source_check = ctx.source_summary(law)
+            chk.parameters = law_parameters(txn.view.all_nodes(), sorted(rules), txn.view.reading_file)
             checks[law] = chk
             write_check(chk, out)
     return checks
