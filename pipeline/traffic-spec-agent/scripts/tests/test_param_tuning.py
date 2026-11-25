@@ -237,3 +237,25 @@ class Evidence(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FreshStart(unittest.TestCase):
+    """A fresh run formalizes anew: a parameter a run tuned is still proposed, so `init --fresh` archives
+    it whole, with the reviewed value it replaced, and restores nothing."""
+
+    def test_a_tuned_parameter_is_archived_whole(self):
+        from unittest.mock import patch
+        from harness import __main__ as cli
+        from harness.store import paths
+        with tempfile.TemporaryDirectory() as t:
+            readings, results = Path(t) / "readings", Path(t) / "results"
+            readings.mkdir()
+            path = readings / "x.json"
+            path.write_text(json.dumps({"params": [prm(), {**prm(), "name": "p.other"}], "aggregates": []}))
+            Reading.add_proposals(path, [prm(value=6)], "r/iter-003 B_1", tune=True)
+            with patch.object(paths, "READINGS", readings), patch.object(paths, "RESULTS", results):
+                self.assertEqual(cli.archive_proposals("snap"), {"x.json": 1})
+                kept = json.loads(path.read_text())["params"]
+                archived = json.loads((results / cli.moved_name("snap") / "reading_proposals.json").read_text())["x.json"]
+        self.assertEqual([p["name"] for p in kept], ["p.other"])
+        self.assertEqual([(p["name"], p["value"], p["reviewed"]["value"]) for p in archived], [("p.gap", 6, 4)])

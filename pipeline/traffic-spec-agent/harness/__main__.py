@@ -29,7 +29,7 @@ from .store import paths
 from .lean import index_sync, lean
 from .model import blueprint, corpus, ontology
 from .checks import validate_a
-from .model.reading import Reading, reviewed_form, write_template
+from .model.reading import Reading, write_template
 from .store.state import Options
 
 DEFAULT_LAWS = "laws/example/train/laws.jsonl"
@@ -87,8 +87,9 @@ def archive_proposals(snapshot: str) -> dict[str, int]:
     """A fresh library starts from a reading without the previous run's unreviewed proposals: every
     `params` and `declarations` entry still marked `proposed` is moved out of each reading in
     `paths.READINGS` into `results/<snapshot>/reading_proposals.json` (a declaration under
-    `<reading>#declarations`), so a planner is shown only what the operator wrote or reviewed; a
-    parameter whose reviewed value a run changed is restored to that reviewed value (`reviewed_form`).
+    `<reading>#declarations`), so a planner is shown only what the operator wrote or reviewed. A
+    parameter whose reviewed value a run changed is still marked `proposed` and is archived whole, with
+    the reviewed value it replaced: a fresh run formalizes anew, and no value of the last run carries over.
     Returns the count removed per reading."""
     import datetime
     dest = paths.RESULTS / moved_name(snapshot) / "reading_proposals.json"
@@ -96,7 +97,7 @@ def archive_proposals(snapshot: str) -> dict[str, int]:
     removed: dict[str, int] = {}
     for f in sorted(paths.READINGS.glob("*.json")):
         data = json.loads(f.read_text(encoding="utf-8"))
-        keep = [r for x in data.get("params", []) if (r := reviewed_form(x)) is not None]     # a changed reviewed value: the reviewed one
+        keep = [x for x in data.get("params", []) if not x.get("proposed")]
         gone = [x for x in data.get("params", []) if x.get("proposed")]
         keep_d = [x for x in data.get("declarations", []) if not x.get("proposed")]
         gone_d = [x for x in data.get("declarations", []) if x.get("proposed")]
