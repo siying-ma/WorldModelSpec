@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 import time
 from .checks import aggregates, gate, validate_a
-from .model import acquisition, blueprint, corpus, nodeid, ontology
+from .model import acquisition, blueprint, corpus, nodeid, ontology, operator_readings
 from .lean import index_sync, lean
 from .store import paths
 from .agents import session
@@ -1424,8 +1424,10 @@ def semantic_inputs(opts: Options) -> dict:
     rendered, the base reading's reviewed values (a proposal awaiting the operator's review is a run's
     own state, never a semantic input), the pending gaps the operator carries over from earlier runs
     (`deferred_gaps`, read whole: a missing or unreadable list stops), the acquisition profile a run names with the parameter it
-    resolves to, and a base run's accepted records. A resume against another value of any of them, or
-    without one the run was started with, would mix two runs, and stops before any record is rewritten.
+    resolves to, the operator's readings record when its file exists (`operator_readings`, read whole: a record it
+    refuses, or one whose entries on the corpus' laws do not resolve against it, stops; an absent file adds no key),
+    and a base run's accepted records. A resume against another value of any of them, or without one the run was
+    started with, would mix two runs, and stops before any record is rewritten.
     The digests do not cover the whole harness: the run version is what refuses a run another version
     started."""
     import hashlib
@@ -1448,6 +1450,9 @@ def semantic_inputs(opts: Options) -> dict:
     out["generated_prompts"] = generated_prompts_digest(out["core"])
     if getattr(opts, "acquisition_profile", None):        # a run that names no profile reads no `heading_since`
         out["acquisition"] = acquisition.standard_digest(opts.acquisition_profile)
+    readings = operator_readings.semantic_digest(laws=laws)
+    if readings is not None:
+        out["operator_readings"] = readings
     if opts.base_run:
         from .store.state import base_view
         import hashlib as _h

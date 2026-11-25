@@ -4,7 +4,9 @@ the row and carried with it; notes, approved minor differences, parameter disput
 questions change no disposition, credential or repair; a repair is shown the findings alone, in
 cluster order, every finding present; the findings of an answer that failed validation are candidates,
 never findings, never in the correspondence of old findings and never repaired; parameter disputes
-are listed for the operator's parameter review and corpus questions once for the run."""
+are listed for the operator's parameter review and corpus questions once for the run; conditional
+differences are listed for the operator by what they depend on and never repaired, and the review's
+key follows the operator's readings entries on the laws it shows."""
 import json
 
 from harness.phases import behaviour_review as br
@@ -206,6 +208,142 @@ class OperatorLists(Base):
             self.assertEqual(len({(x["corpus_source"], br.question_key({"reason": x["question"]})) for x in got}), len(got))   # each once
             self.assertEqual(br.own_status(run, ledger, L[1])["class"], "s_clear")
             self.assertEqual(br.work(run, ledger)["repair"], [])
+
+
+def premise_open(question: str, entry: str | None = None) -> dict:
+    return {"basis": "open", "premise": "the turn lane is an opposing lane", "question": question, **({"entry": entry} if entry else {})}
+
+
+def conditional(key: str, reason: str, premises=(), conditions=(), both: bool = False) -> dict:
+    """A conditional difference as the checks route it: its behaviour difference with its open premises
+    and data conditions."""
+    return {"key": key, "kind": "deviation", "item": "condition", "location": {"rule": "R", "path": "case[4]"}, "reason": reason,
+            "behaviour_difference": bd(words_premises=list(premises), data_conditions=list(conditions)), **({"both": True} if both else {})}
+
+
+def drawn(text: str = "the opposing lane is drawn") -> dict:
+    return {"property": "region_drawn", "condition": text}
+
+
+class Conditional(Base):
+    """The conditional differences (`reading_dependent`, `data_conditional`): kept in the row and carried,
+    listed for the operator by the pending entry or the question they depend on, never a finding and
+    never shown to a repair; and the review's key follows the operator's readings entries on its laws."""
+
+    world = Lists.world
+
+    def test_they_are_kept_in_the_row_and_carried(self):
+        run, ledger, fake, persist = self.world()
+        rd = [conditional("c1", "READING-REASON", [premise_open("Is the shared lane opposing?", "OR-0003")])]
+        dc = [conditional("c2", "DATA-REASON", conditions=[drawn()])]
+        script(fake, L[1], with_lists(answer(holes=[hole("cd:c1"), hole("cd:c2")]), reading_dependent=rd, data_conditional=dc))
+        self.assertEqual(review(run, ledger, L[1], persist), "s_incomplete")
+        row = br.own_status(run, ledger, L[1])["row"]
+        self.assertEqual((row["reading_dependent"], row["data_conditional"], row["findings"]), (rd, dc, []))
+        carried = br._carried_row(run, L[1], {"stage": "R1"}, "R1", list(ledger.entries[L[1]].nodes), [], [], "k", row["impl"],
+                                  row["policy"], row["s_input_key"], row, br.row_sha(row))
+        self.assertEqual((carried["reading_dependent"], carried["data_conditional"]), (rd, dc))
+
+    def test_they_are_listed_for_the_operator_by_entry_or_question(self):
+        run, ledger, fake, persist = self.world()
+        q = "Is the shared turn lane an opposing lane?"
+        both = conditional("c4", "BOTH-REASON", [premise_open("Which direction does left name when backing?")], [drawn()], both=True)
+        script(fake, L[1], with_lists(CLEAR, reading_dependent=[conditional("c1", "R1", [premise_open("Pending text", "OR-0003")]),
+                                                                 conditional("c2", "R2", [premise_open(q)])]))
+        script(fake, L[2], with_lists(answer(finding("f1")), reading_dependent=[
+            conditional("c1", "R3", [premise_open("Pending text, said again", "OR-0003")]),
+            conditional("c3", "R4", [premise_open("  is the shared TURN lane an opposing lane? ")]), both],
+            data_conditional=[both, conditional("c5", "R5", conditions=[drawn("the opposing lane  is drawn")])]))
+        said = []
+        self.assertEqual(br.review_law(run, ledger, L[1], fake, persist, said), "s_clear")
+        self.assertIn("2 reading-dependent and 0 data-conditional difference(s), listed for you", said[-1])
+        review(run, ledger, L[2], persist)
+        c = br.counts(run, ledger)
+        rd = c["reading_dependent"]
+        self.assertEqual([(g["entry"], g["laws"], g["occurrences"]) for g in rd],
+                         [("OR-0003", [L[1], L[2]], 2), (None, [L[1], L[2]], 2), (None, [L[2]], 1)])
+        self.assertEqual([g["question"] for g in rd][1:], [q, "Which direction does left name when backing?"])
+        self.assertEqual([r["both"] for r in rd[2]["rows"]], [True])
+        dc = c["data_conditional"]
+        self.assertEqual([(g["property"], g["condition"], g["laws"], g["occurrences"]) for g in dc],
+                         [("region_drawn", "the opposing lane is drawn", [L[2]], 2)])
+        self.assertEqual(sorted(r["reason"] for r in dc[0]["rows"]), ["BOTH-REASON", "R5"])
+        lines = br.conditional_lines(c)
+        self.assertEqual(len(lines), 4)
+        self.assertTrue(lines[0].startswith("open reading entry `OR-0003` for your decision"))
+        self.assertIn(f"`{L[1]}` condition at R case[4], `{L[2]}` condition at R case[4]", lines[0])
+        self.assertTrue(lines[1].startswith("open reading question (no pending entry) for your decision: \u201cIs the shared turn lane"))
+        self.assertTrue(lines[3].startswith("data-conditional difference(s) for your review (region_drawn)"))
+        self.assertEqual(br.own_status(run, ledger, L[1])["class"], "s_clear")        # the operator's list changes no disposition
+
+    def test_the_stage_writes_the_operator_lines(self):
+        run, ledger, fake, persist = self.world()
+        script(fake, L[1], with_lists(CLEAR, reading_dependent=[conditional("c1", "R1", [premise_open("Which lane?", "OR-0007")])]))
+        script(fake, L[2], CLEAR)
+        script(fake, L[3], CLEAR)
+        said = []
+        br.review_iteration(run, ledger, persist, said)
+        self.assertEqual(sum(x.startswith("open reading entry `OR-0007` for your decision") for x in said), 1)
+
+    def test_they_are_never_repaired(self):
+        run, ledger, fake, persist = self.world()
+        rd = [conditional("c1", "READING-REASON", [premise_open("QUESTION-WORDS", "OR-0003")])]
+        dc = [conditional("c2", "DATA-REASON", conditions=[drawn("CONDITION-WORDS")])]
+        script(fake, L[1], with_lists(answer(holes=[hole("cd:c1")]), reading_dependent=rd, data_conditional=dc))
+        script(fake, L[2], with_lists(answer(finding("f1")), reading_dependent=rd, data_conditional=dc))
+        self.assertEqual(review(run, ledger, L[1], persist), "s_incomplete")
+        self.assertEqual(review(run, ledger, L[2], persist), "s_finding")
+        self.assertNotIn(L[1], br.work(run, ledger)["repair"])
+        self.assertNotEqual(review_repair.review_of(run, ledger, L[1])["class"], review_repair.FINDING)   # no repair line
+        row = br.own_status(run, ledger, L[2])["row"]
+        shown = review_repair.render_findings(row)
+        self.assertEqual(set(shown) - {"rules", "label_context"}, {"findings", "holes", "policy"})
+        self.assertEqual([f["key"] for f in shown["findings"]], ["f1"])
+        text = review_repair.evidence_of(run, row)
+        for word in ("READING-REASON", "DATA-REASON", "QUESTION-WORDS", "CONDITION-WORDS", "OR-0003"):
+            self.assertNotIn(word, text, word)
+
+    def test_the_review_key_follows_the_readings_entries_on_its_laws(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from harness.model import operator_readings as orr
+        from scripts.tests.test_operator_readings import entry, record
+        from scripts.tests.test_label_repair import N
+        run, ledger, fake, persist = self.world()
+        path = Path(tempfile.mkdtemp()) / "operator_readings.json"
+        orr._CACHE.clear()
+        self.addCleanup(orr._CACHE.clear)
+        script(fake, L[1], CLEAR)
+        plan = list(ledger.entries[L[1]].nodes)
+        from harness.model import corpus
+        texts = {x.id: x.text for x in corpus.load_laws(Path(run.opts.laws))}
+
+        def on(law, **kw):                              # an entry on the whole posted text of `law`: it resolves on the run's corpus
+            return entry("OR-0001", law=law, source=law, source_text=texts[law], quote=texts[law], occurrence=None, **kw)
+
+        def key():
+            return br.check_key(run, None, L[1], plan, plan, None, "impl", {})
+        with mock.patch.object(orr, "PATH", path):
+            self.assertEqual(review(run, ledger, L[1], persist), "s_clear")
+            k0 = key()
+            path.write_text(json.dumps(record(on(L[2]))))
+            self.assertEqual(key(), k0)                                             # an entry on another law: the key it had
+            self.assertEqual(br.own_status(run, ledger, L[1])["class"], "s_clear")
+            self.assertIsNone(br.readings_digest(run, L[1], plan))
+            self.assertIsNotNone(br.readings_digest(run, L[1], plan + [N[2]]))     # a law of the plan closure counts
+            path.write_text(json.dumps(record(on(L[1]))))
+            k1 = key()
+            self.assertNotEqual(k1, k0)
+            self.assertEqual(br.own_status(run, ledger, L[1])["class"], "stale")
+            path.write_text(json.dumps(record(on(L[1], text="another ruling"))))
+            self.assertNotEqual(key(), k1)
+            path.write_text(json.dumps(record(on(L[1], status="pending", text="Which?"))))
+            self.assertNotEqual(key(), k1)
+            exempt = br.check_key(run, None, L[1], plan, [], None, "impl", {}, kind="exempt")
+            path.unlink()
+            self.assertEqual(key(), k0)                                             # the record removed: the key it had
+            self.assertEqual(br.check_key(run, None, L[1], plan, [], None, "impl", {}, kind="exempt"), exempt)   # no entry reaches an exemption
 
 
 if __name__ == "__main__":

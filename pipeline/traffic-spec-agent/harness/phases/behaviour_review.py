@@ -24,12 +24,16 @@ credentials, acceptance and repair stand on the findings and holes alone. The ro
 what the judgment gives apart (`JUDGED_LISTS`): notes, approved minor differences and warnings
 (recorded only); parameter disputes (listed for the operator's parameter review); corpus questions
 (listed once for the run by their source and question, `corpus_questions`); clusters (the findings
-are kept in cluster order, every finding present); and the candidate findings of an answer that
-failed validation, which are never findings.
+are kept in cluster order, every finding present); the candidate findings of an answer that
+failed validation, which are never findings; and the conditional differences, which hold only on a
+reading the shown material leaves open (`reading_dependent`) or only under a condition on what the
+data shows (`data_conditional`): listed for the operator, grouped by the pending readings entry or
+the open question they depend on (`conditional_groups`), never repaired.
 
 Keys. `check_key`: what the review of a law depends on, cheap to compute: the law's roots and plan,
 the dependency context of every node of its plan closure (records, files, concepts, reading values),
-the library of a rule-set operator, and the reviewer's implementation digest. `s_input_key`: what one
+the library of a rule-set operator, the reviewer's implementation digest and, when any applies, the
+digest of the operator's readings entries on the laws of its plan closure (`readings_digest`). `s_input_key`: what one
 call is asked on: the rendered request's digest, the model, the effort, the output bound, the
 implementation digest (the prompt, the schema, the renderer and the checks among it), Core and the
 ontology. A stale row (its `check_key` changed) is rendered again; when its `s_input_key` is the last
@@ -152,9 +156,16 @@ IMPLEMENTATIONS: dict[str, Callable[[], object]] = {}
 #: differences only a parameter's value decides: the operator's parameter review), `corpus_questions`
 #: (behaviour differences that lie in a posted definition or the atom table: reported once for the run,
 #: `corpus_questions`), `warnings` (parts of the answer dropped or not credited), `clusters` (lists of
-#: finding keys, which only order the findings) and `candidate_findings` (the findings of an answer that
-#: failed validation: the review is incomplete, they are candidates only).
-JUDGED_LISTS = ("notes", "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings")
+#: finding keys, which only order the findings), `candidate_findings` (the findings of an answer that
+#: failed validation: the review is incomplete, they are candidates only), `reading_dependent` (behaviour
+#: differences that hold only on a reading the shown material leaves open: an open premise, with its
+#: question and, when registered, its pending entry) and `data_conditional` (behaviour differences that
+#: hold only under a stated condition on what the data shows); a difference of both kinds is in both lists.
+#: The last two are listed for the operator (`conditional_groups`) and never shown to a repair.
+JUDGED_LISTS = ("notes", "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings",
+                "reading_dependent", "data_conditional")
+#: The judged lists listed for the operator by what they depend on, never repaired.
+CONDITIONAL_LISTS = ("reading_dependent", "data_conditional")
 
 
 class ReviewerUnavailable(RuntimeError):
@@ -453,8 +464,22 @@ def check_key(view, reading, law: str, plan: list[str], roots: list[str], act_id
         except (KeyError, ValueError, OSError):
             return None
     sets = library_digest(view, set(plan)) if any((nodes.get(i) or {}).get("rule_sets") for i in closure) else None
-    return _sha({"kind": kind, "active": act_id, "roots": sorted(roots), "plan": sorted(plan), "contexts": {i: ctx(i) for i in closure},
-                 "rule_sets": sets, "check": impl_check})[:32]
+    out = {"kind": kind, "active": act_id, "roots": sorted(roots), "plan": sorted(plan), "contexts": {i: ctx(i) for i in closure},
+           "rule_sets": sets, "check": impl_check}
+    readings = readings_digest(view, law, closure) if kind == "check" else None
+    if readings is not None:                    # a law no entry applies to keeps the key it had without the record
+        out["operator_readings"] = readings
+    return _sha(out)[:32]
+
+
+def readings_digest(view, law: str, closure) -> str | None:
+    """The digest of the operator's effective readings entries on the laws a review of `law` may show:
+    the law and every law a node of its plan closure states (`law_refs`); None when none applies."""
+    from ..model import operator_readings as orr
+    nodes = view.all_nodes()
+    laws = {law} | {str(l) for i in closure for l in ((nodes.get(i) or {}).get("law_refs") or [])}
+    entries = orr.for_laws(orr.current(), laws)
+    return orr.digest(orr.Record(None, tuple(entries), True)) if entries else None
 
 
 def row_sha(row: dict) -> str:
@@ -1173,7 +1198,10 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
                    + (f"; {len(row['findings'])} finding(s), each a behaviour difference S describes, not a confirmed counterexample"
                       if row.get("findings") else "")
                    + (f"; {len(row['candidate_findings'])} candidate finding(s) of an answer that failed validation (the review is "
-                      "incomplete)" if row.get("candidate_findings") else ""))
+                      "incomplete)" if row.get("candidate_findings") else "")
+                   + (f"; {len(row.get('reading_dependent') or [])} reading-dependent and {len(row.get('data_conditional') or [])} "
+                      "data-conditional difference(s), listed for you by what they depend on, never repaired"
+                      if any(row.get(k) for k in CONDITIONAL_LISTS) else ""))
     if row["kind"] != "carried":
         to_user += dispute_lines(law, row)
     return row["disposition"]
@@ -1523,6 +1551,7 @@ def review_iteration(run, ledger, persist: Callable[[], None], to_user: list[str
             finally:
                 txn.close("the review checks of the stage")
     done["held"] = route_holds(run, ledger, to_user)
+    to_user += conditional_lines(operator_lists(run, ledger))
     persist()
     return done
 
@@ -1739,8 +1768,8 @@ def counts(run, ledger) -> dict[str, list[str]]:
     held for the operator, reviews incomplete or failed; and, for each accepted law, the exemptions it
     reaches (`exemption_dependencies`), never counted among the reviewed. A test stand-in's
     acceptances are counted apart (`test_credentials`) and as nothing else. Under `review: required`
-    it adds the operator's lists of the current rows (`operator_lists`): `parameter_disputes` and
-    `corpus_questions`."""
+    it adds the operator's lists of the current rows (`operator_lists`): `parameter_disputes`,
+    `corpus_questions`, `reading_dependent` and `data_conditional`."""
     keys = ("s_clear", "s_conditional", "generated_not_reviewed", "via_readers", "awaiting_review", "review_repair",
             "review_held", "s_incomplete", "s_failed", "test_credentials", "exemption_dependencies")
     out = {k: [] for k in keys}
@@ -1804,10 +1833,79 @@ def corpus_questions(rows: dict[str, dict]) -> list[dict]:
     return [out[k] for k in sorted(out)]
 
 
+def _flat_key(text) -> str:
+    return " ".join(str(text or "").split()).casefold()
+
+
+def _conditional_row(law: str, x: dict) -> dict:
+    return {"law": law, "item": x.get("item") or x.get("kind"), "location": x.get("location"), "reason": x.get("reason"),
+            "both": bool(x.get("both"))}
+
+
+def _behaviour(x: dict) -> dict:
+    return x.get("behaviour_difference") if isinstance(x.get("behaviour_difference"), dict) else {}
+
+
+def conditional_groups(rows: dict[str, dict]) -> dict[str, list[dict]]:
+    """The conditional differences of the laws' rows (`rows`: law → row), grouped for the operator:
+    `reading_dependent` by each open premise's pending entry (`entry`), or by its question's text (case
+    and spacing ignored) when it names no entry; `data_conditional` by each data condition's property
+    and text. A difference is listed under every group it depends on. Each group: its key fields, the
+    questions or conditions as first given, the laws, the differences (`rows`) and how often it was
+    raised."""
+    reading: dict[tuple, dict] = {}
+    data: dict[tuple, dict] = {}
+
+    def add(groups, k, head, law, x):
+        g = groups.setdefault(k, {**head, "laws": [], "rows": [], "occurrences": 0})
+        g["occurrences"] += 1
+        if law not in g["laws"]:
+            g["laws"].append(law)
+        g["rows"].append(_conditional_row(law, x))
+    for law, row in sorted(rows.items()):
+        for x in row.get("reading_dependent") or []:
+            if not isinstance(x, dict):
+                continue
+            opens = [p for p in _behaviour(x).get("words_premises") or [] if isinstance(p, dict) and p.get("basis") == "open"]
+            for p in opens or [{}]:
+                entry = p.get("entry") if isinstance(p.get("entry"), str) and p.get("entry") else None
+                k = ("entry", entry) if entry else ("question", _flat_key(p.get("question")))
+                add(reading, k, {"entry": entry, "question": " ".join(str(p.get("question") or "").split())
+                                 or "(the difference names no open premise)"}, law, x)
+        for x in row.get("data_conditional") or []:
+            if not isinstance(x, dict):
+                continue
+            conds = [c for c in _behaviour(x).get("data_conditions") or [] if isinstance(c, dict)]
+            for c in conds or [{}]:
+                k = (str(c.get("property") or ""), _flat_key(c.get("condition")))
+                add(data, k, {"property": c.get("property"), "condition": " ".join(str(c.get("condition") or "").split())
+                              or "(the difference names no data condition)"}, law, x)
+    order = lambda k: (k[0] != "entry", k[0], k[1] or "")
+    return {"reading_dependent": [reading[k] for k in sorted(reading, key=order)], "data_conditional": [data[k] for k in sorted(data)]}
+
+
+def conditional_lines(lists: dict) -> list[str]:
+    """The operator's lines for the conditional groups (`conditional_groups`), one per group."""
+    def where(g):
+        return ", ".join(f"`{r['law']}` {r['item']} at {_where_in_rules(r['location'])}" for r in g["rows"][:6]) + (
+            f" and {len(g['rows']) - 6} more" if len(g["rows"]) > 6 else "")
+    out = []
+    for g in lists.get("reading_dependent") or []:
+        head = (f"open reading entry `{g['entry']}`" if g["entry"] else "open reading question (no pending entry)")
+        out.append(f"{head} for your decision: \u201c{g['question'][:300]}\u201d — S describes {len(g['rows'])} behaviour difference(s) "
+                   f"that hold only on a reading of it: {where(g)}; they are not findings and drive no repair")
+    for g in lists.get("data_conditional") or []:
+        out.append(f"data-conditional difference(s) for your review ({g['property']}): \u201c{g['condition'][:300]}\u201d — S describes "
+                   f"{len(g['rows'])} behaviour difference(s) that hold only when the data shows this: {where(g)}; they are not "
+                   "findings and drive no repair")
+    return out
+
+
 def operator_lists(run, ledger) -> dict[str, list[dict]]:
     """What the current review rows leave to the operator apart from the findings, for the run's report:
-    `parameter_disputes` (each with its law, for the parameter review) and `corpus_questions` (each once
-    for the run, `corpus_questions`). Neither drives a repair or changes a disposition."""
+    `parameter_disputes` (each with its law, for the parameter review), `corpus_questions` (each once
+    for the run, `corpus_questions`), and `reading_dependent` and `data_conditional` (grouped by what
+    they depend on, `conditional_groups`). None drives a repair or changes a disposition."""
     rows = {}
     for law in sorted(ledger.entries):
         if not ((run.review_states or {}).get(law) or {}).get("last"):
@@ -1818,7 +1916,7 @@ def operator_lists(run, ledger) -> dict[str, list[dict]]:
     disputes = [{"law": law, "item": x.get("item") or x.get("kind"), "location": x.get("location"), "parameters": _parameters(x),
                  "reason": x.get("reason")}
                 for law, row in rows.items() for x in row.get("parameter_disputes") or [] if isinstance(x, dict)]
-    return {"parameter_disputes": disputes, "corpus_questions": corpus_questions(rows)}
+    return {"parameter_disputes": disputes, "corpus_questions": corpus_questions(rows), **conditional_groups(rows)}
 
 
 def transition_refusals(snap: dict, run_dir: Path | None = None) -> list[str]:
