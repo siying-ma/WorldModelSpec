@@ -2177,8 +2177,8 @@ class PartMarks(RevisionTwo):
                           "it crosses a part boundary or takes in a display mark"])
 
     def test_only_the_two_marks_part_a_text(self):
-        text = "A driver shall stop [(3) appended below] at the line [NRS-1-2]; and [note: x] then go."
-        for q in ("stop [(3) appended below] at the line [NRS-1-2]; and [note: x] then", "[note: x]"):
+        text = "A driver shall stop [(3) appended below] at the line [T-2]; and [note: x] then go."
+        for q in ("stop [(3) appended below] at the line [T-2]; and [note: x] then", "[note: x]"):
             self.assertEqual(K.count(text, q), 1, q)
 
     def test_an_unmarked_text_as_before(self):
