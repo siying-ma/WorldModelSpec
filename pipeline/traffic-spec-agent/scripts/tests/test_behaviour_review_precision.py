@@ -225,10 +225,12 @@ def drawn(text: str = "the opposing lane is drawn") -> dict:
     return {"property": "region_drawn", "condition": text}
 
 
-class Conditional(Lists):
+class Conditional(Base):
     """The conditional differences (`reading_dependent`, `data_conditional`): kept in the row and carried,
     listed for the operator by the pending entry or the question they depend on, never a finding and
     never shown to a repair; and the review's key follows the operator's readings entries on its laws."""
+
+    world = Lists.world
 
     def test_they_are_kept_in_the_row_and_carried(self):
         run, ledger, fake, persist = self.world()
