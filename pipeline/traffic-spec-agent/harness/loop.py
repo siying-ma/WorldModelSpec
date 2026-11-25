@@ -2595,6 +2595,8 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             code_phase.rollback_concept(c.id, concept_baselines[c.id], cdir)
             v = gate.Verdict("DUPLICATE_CONCEPT", [f"the body is alpha-equivalent to accepted `{twin}`: call it instead"])
             notes.append(f"concept `{c.id}`: at its commit, its body is alpha-equivalent to accepted `{twin}`")
+        if v.verdict == "DUPLICATE_CONCEPT" and route_duplicate(run, ledger, concept_ledger, c.id, v, laws_reaching(c.id), notes):
+            prog["concepts"][c.id] = v.verdict; persist(); return
         if v.verdict != "OK":
             concept_ledger.returned(c.id, [f"gate {v.verdict}"] + v.details[:6], last_task=str(cdir))
             prog["concepts"][c.id] = v.verdict; persist(); return
@@ -4191,6 +4193,38 @@ def kept_defect_reasons(nid: str, kept: list[str]) -> list[str]:
     return [f"node repair of `{nid}` kept a defect: {l}" for l in kept[:4]]
 
 
+#: The accepted concept a `DUPLICATE_CONCEPT` verdict names, as the gate and the commit word it.
+DUPLICATE_TWIN = re.compile(r"alpha-equivalent to accepted `([^`]+)`")
+
+
+def route_duplicate(run: Run, ledger: Ledger, concept_ledger: ConceptLedger, cid: str, v, laws: list[str], notes: list) -> bool:
+    """A concept whose body the gate or the commit found alpha-equivalent to an accepted, unfenced
+    concept (`v`, `DUPLICATE_CONCEPT`, naming it) is that concept under another name: a repair cannot
+    make it another notion and the vocabulary lacks nothing, so no repair session runs and no gap is
+    filed. The concept is closed, and every law reaching it (`laws`) still planned goes back to its
+    planner, told to call the accepted concept instead, with no attempt and no dependency return
+    counted: the duplicate is no failure of its plan or of a dependency (the accepted twin may have
+    been coded beside it in the same iteration), and a plan that names the closed id again is
+    returned and charged as for any failed concept. A law already returned hears the reason too.
+    Returns False, deciding nothing, when the verdict names no such accepted concept."""
+    twin = next((m.group(1) for d in v.details if (m := DUPLICATE_TWIN.search(str(d)))), None)
+    rec = run.all_concepts().get(twin) if twin and twin != cid else None
+    if rec is None or rec.get("fenced"):
+        return False
+    why = (f"concept `{cid}` is alpha-equivalent to accepted `{twin}` (the same body up to the names of its formals and parameters): "
+           f"call `{twin}` instead, giving its formals and parameters what `{cid}` was to be given, and do not propose `{cid}` again")
+    concept_ledger.fail(cid, [f"gate {v.verdict}", why])
+    for law in laws:
+        e = ledger.entries[law]
+        if e.state == "planned":
+            ledger.return_uncharged(law, [why])
+        elif e.state == "returned" and why not in e.reasons:
+            e.reasons = e.reasons + [why]
+    notes.append(f"concept `{cid}`: a duplicate of accepted `{twin}`, closed with no repair and no gap; {laws} return to the planner "
+                 f"to call `{twin}`, no attempt counted")
+    return True
+
+
 def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_ledger: ConceptLedger, node_ledger: NodeLedger,
                    gap_ledger: GapLedger, carried: list[Node], notes: list, to_user: list, gaps_filed: list) -> tuple[list[Node], list[ConceptRecord]]:
     """Apply the repair sessions' outcomes to the ledgers: a node repair's revised record joins the
@@ -4198,8 +4232,9 @@ def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_
     `operator` files a gap and blocks the law, unless its gap reasons kept a defect
     (`validate_a.withdraw_reason_defects`); any other withdrawal, a missing
     record or a record or withdrawal that kept a defect returns the law to the planner. A
-    concept repair's record is coded again; its withdrawal returns the laws that use it. Returns the
-    revised node records and the concept records to code."""
+    concept repair's record is coded again; its withdrawal returns the laws that use it. A concept
+    repair that kept a defect or withdrew keeps the reasons that sent the concept to repair ahead of
+    its own. Returns the revised node records and the concept records to code."""
     repaired_nodes: list[Node] = []
     repaired: list[ConceptRecord] = []
     laws_by_id = {l.id: l for l in corpus.load_laws(opts.laws)} if prog.get("node_repairs") else {}
@@ -4311,7 +4346,7 @@ def _apply_repairs(run: Run, opts: Options, prog: dict, ledger: Ledger, concept_
             why = str(wd["missing"])
             replacements = rep.records
             laws = sorted({n.law for n in carried_now if cid in concept_deps(n)})   # the laws whose nodes claim it now
-            concept_ledger.fail(cid, [f"withdrawn by its repair session — {why}"])
+            concept_ledger.fail(cid, [f"withdrawn by its repair session — {why}"], after_repair=True)
             if replacements:
                 new_ids = [r.id for r in replacements]
                 repaired.extend(replacements)
