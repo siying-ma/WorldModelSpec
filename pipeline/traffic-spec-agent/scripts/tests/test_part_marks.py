@@ -4,12 +4,14 @@ comparison drops it, every span and every definition-reference quote lies wholly
 no defined term is found across two parts, and offsets stay those of the text as posted. A text
 without marks reads as before."""
 from __future__ import annotations
+import re
 import unittest
 
 from harness.store import paths
 from harness.checks import aggregates, validate_a
 from harness.model import corpus, definitions
 from harness.model.blueprint import Node, span_offsets
+from harness.phases import review
 
 LAW_ID, SRC_ID = "STA-900A-100-1a", "STA-900A-200-2"
 ITEM = "1. The driver of a vehicle: (a) Shall stop at the line; and"
@@ -167,6 +169,56 @@ class AggregateQuotes(unittest.TestCase):
         plain = corpus.PART_MARK.sub("", self.LOCAL)
         self.assertTrue(aggregates._verbatim("yield to a pedestrian; and 4. As used in this section", plain))
         self.assertTrue(aggregates._verbatim("shall yield to a pedestrian … a person in a wheelchair", plain))
+
+
+class DutyContext(unittest.TestCase):
+    """A duty's qualifying context (`review.sentence_around`) is the sentence around it inside its
+    own part: it stops at a part boundary and never holds a mark."""
+    TEXT = ("[item: STA 900A.350(1)(a)] 1. The driver of a vehicle: (a) Shall stop at the guard's signal; and "
+            "[supplementary: STA 900A.350(4)] 4. As used in this section, “guard” means a school crossing guard. It includes a volunteer.")
+
+    def at(self, words: str) -> tuple[int, int]:
+        i = self.TEXT.index(words)
+        return i, i + len(words)
+
+    def test_the_context_of_an_item_stops_at_its_part(self):
+        ctx = review.sentence_around(self.TEXT, *self.at("Shall stop at the guard's signal"))
+        self.assertEqual(ctx, "1. The driver of a vehicle: (a) Shall stop at the guard's signal; and")
+        self.assertIsNone(corpus.PART_MARK.search(ctx))
+
+    def test_the_context_inside_a_supplementary_part_is_its_own_sentence(self):
+        self.assertEqual(review.sentence_around(self.TEXT, *self.at("“guard” means")),
+                         "4. As used in this section, “guard” means a school crossing guard.")
+
+    def test_characters_in_two_parts_give_each_parts_sentence_without_the_mark(self):
+        a, _ = self.at("Shall stop")
+        _, z = self.at("“guard” means")
+        ctx = review.sentence_around(self.TEXT, a, z)
+        self.assertEqual(ctx.split("\n"), ["1. The driver of a vehicle: (a) Shall stop at the guard's signal; and",
+                                            "4. As used in this section, “guard” means a school crossing guard."])
+        self.assertNotIn("[", ctx)
+
+    def test_a_subsection_label_begins_its_sentence(self):
+        text = "2. A vehicle must not be driven at any time: (a) When approaching a curve. 3. Subsection 2 does not apply."
+        i = text.index("When approaching")
+        self.assertEqual(review.sentence_around(text, i, i + 5), "2. A vehicle must not be driven at any time: (a) When approaching a curve.")
+        i = text.index("does not apply")
+        self.assertEqual(review.sentence_around(text, i, i + 5), "3. Subsection 2 does not apply.")
+        # a number that ends a sentence is no label
+        text = "The driver shall comply with subsection 2. A person who violates this is guilty."
+        i = text.index("A person")
+        self.assertEqual(review.sentence_around(text, i, i + 5), "A person who violates this is guilty.")
+
+    def test_a_text_without_marks_or_numbered_labels_gives_the_sentence_of_before(self):
+        def before(text, start, end):
+            breaks = [0] + [m.end() for m in re.finditer(r"(?<=[.?!])\s+(?=[A-Z(\[\u201c\"])", text)] + [len(text)]
+            return text[max(b for b in breaks if b <= start):min((b for b in breaks if b >= end), default=len(text))].strip()
+        for law in corpus.load_laws(paths.REPO / "laws" / "example" / "train" / "laws.jsonl"):
+            if corpus.PART_MARK.search(law.text) or re.match(r"\d{1,3}\. ", law.text) or re.search(r"(?:[.;:,]|\band|\bor) \d{1,3}\. ", law.text):
+                continue
+            n = len(law.text)
+            for a, z in ((0, 0), (0, n), (n // 3, n // 2), (n // 2, n // 2), (n - 1, n)):
+                self.assertEqual(review.sentence_around(law.text, a, z), before(law.text, a, z), (law.id, a, z))
 
 
 if __name__ == "__main__":
