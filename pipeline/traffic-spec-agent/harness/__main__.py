@@ -1,6 +1,7 @@
 """CLI: python -m harness <command>.
 
   init          write the readings template, regenerate the registries, build the library (--fresh: archive the nodes and concepts first)
+  deliver       freeze a reading's parameter values when the library is delivered
   loop          run plan → validate → code → integrate → feedback
   validate      validate A over a blueprint file, no sessions
   gate          the gate for one node (what a coding session calls)
@@ -86,7 +87,9 @@ def archive_proposals(snapshot: str) -> dict[str, int]:
     """A fresh library starts from a reading without the previous run's unreviewed proposals: every
     `params` and `declarations` entry still marked `proposed` is moved out of each reading in
     `paths.READINGS` into `results/<snapshot>/reading_proposals.json` (a declaration under
-    `<reading>#declarations`), so a planner is shown only what the operator wrote or reviewed.
+    `<reading>#declarations`), so a planner is shown only what the operator wrote or reviewed. A
+    parameter whose reviewed value a run changed is still marked `proposed` and is archived whole, with
+    the reviewed value it replaced: a fresh run formalizes anew, and no value of the last run carries over.
     Returns the count removed per reading."""
     import datetime
     dest = paths.RESULTS / moved_name(snapshot) / "reading_proposals.json"
@@ -143,6 +146,22 @@ class Cli:
         code, out = lean.lake_build(paths.LIBRARY); ok = code == 0
         print("library builds" if ok else out[-2000:])
         return 0 if ok else 1
+
+    def deliver(self, reading: str = DEFAULT_READING) -> int:
+        """Mark a reading delivered when the library is: its parameter values become coefficients,
+        recorded under `frozen` with the day, after which every proposal that would change a value is
+        refused and the doctor fails if one changed. Refused while a parameter is still proposed."""
+        import datetime
+        from .model import reading as reading_mod
+        from .store import owner
+        owner.acquire_for_command("deliver")
+        try:
+            fz = reading_mod.deliver(_p(reading), datetime.date.today().isoformat())
+        except ValueError as e:
+            print(e)
+            return 1
+        print(f"{reading}: delivered {fz['date']}, {len(fz['params'])} parameter value(s) frozen")
+        return 0
 
     def loop(self, run_id: str, **given) -> int:
         """Run the loop. Every option of `Options` may be given as `--<name> <value>`; an option left
@@ -408,6 +427,7 @@ class Cli:
                                incomplete,
                                {i for i, rec in run.all_nodes().items() if rec.get("permission")})
             chk.source_check = source_check.summary({r["recording_id"]: sources.get(r["recording_id"]) for r in rows if r["law_id"] == law})
+            chk.parameters = lc.law_parameters(run.all_nodes(), rules, run.reading_file)
             (out_dir / "laws").mkdir(parents=True, exist_ok=True)
             (out_dir / "evidence").mkdir(parents=True, exist_ok=True)
             (out_dir / "laws" / f"{law}.json").write_text(json.dumps(chk.to_dict(), indent=1) + "\n", encoding="utf-8")

@@ -234,10 +234,13 @@ You are a one-shot session. Nothing waits for a reply.
    which it holds only before the act began (`some_moment`) or throughout the act but not before it
    (`throughout`). An occasion the formula language cannot state is an `operator` gap.
 5. **Parameters come from the catalogue or are proposed** (`param_proposals`: name, unit, a
-   provisional value, convention, source); never a value in the record or the prose. A value the
-   catalogue marks proposed by a node of this law, not yet reviewed, may be proposed again with
-   another value, never to change a verdict on a labelled recording; any other catalogued value is
-   named as it is.
+   provisional value, convention, source); never a value in the record or the prose. Outside a
+   label repair in training, a value the catalogue marks proposed by a node of this law, not yet
+   reviewed, may be proposed again with another value, never to change a verdict on a labelled
+   recording; any other catalogued value is named as it is. During a label repair in training,
+   before delivery, any catalogued value may be proposed again with another value, under the same
+   name, unit and convention, where the label evidence shows the value is a cause of a mismatch;
+   the change is kept only when no law whose rules read the parameter regresses.
 6. **The four scenarios stay** (`forbid`, `permit`, `idle`, `blind` with `masked`; a permission
    node has no `forbid`); scenarios named `branch_<n>` with `expected` `compliant` or `violated`
    may be added for a side of the duty or the exception the four do not visit, or with
@@ -333,9 +336,10 @@ because its run enables label repair.
   undecided. The harness checks progress and commits it.
 - **Fix the cause where it lies.** Where a rule or a concept reads the law's words otherwise than
   the label takes them on such a scene (a mapping, a reading, an occasion, a composition, a
-  contract, a body), revise that record. Where the cause lies in what you may not change (Core, the
+  contract, a body), revise that record; where it lies in a parameter's value, propose another
+  value (rule 5). Where the cause lies in what you may not change (Core, the
   ontology, the prompts, the corpus, the labels, a source's declarations or a trace that misreports
-  the scene, a parameter's value, a record the run inherits), change no record to compensate:
+  the scene, a record the run inherits), change no record to compensate:
   write a change request (Output).
 - **A fix holds for every recording of its kind.** Agreement is never bought by a condition that
   singles out a recording, a scene, a source or a law, and no rule reads which road user a label
