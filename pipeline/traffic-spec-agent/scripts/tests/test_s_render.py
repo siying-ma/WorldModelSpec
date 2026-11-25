@@ -3,8 +3,11 @@ model: parity with the pilot's reviewed renders (the prompt byte for byte and th
 permission exemption, roots first under their role lines, narrowings merged by the gate's key and checked
 against each node's own law, readable fact, rule_case and primitive leaves, the approved entries per
 ontology digest, the context, rule-set members rendered in full, the refusals (defects, overflow, an
-ontology without a list, an export that did not run), the one-pass template, and the export program
-(the gate's expression and Core's rule-set members, its output parsed).
+ontology without a list, an export that did not run), the one-pass template, the export program
+(the gate's expression and Core's rule-set members, its output parsed), the other parts of a law's provision
+shown as law sources, the shown declarations as declaration sources, the narrowings shown without their
+`why`, and the operator's entries (the record's module stubbed by its interface: absent, present, stale,
+conflicting).
 
 The fixture (`fixtures/s/smoke34`): eight node records of five laws of run smoke34-1120-1915 with their
 exported rule values as the run's gate logs printed them, the reading entries they name, the run's
@@ -26,6 +29,7 @@ import hashlib
 import json
 import re
 import shutil
+import sys
 import tempfile
 import unittest
 from contextlib import ExitStack
@@ -33,6 +37,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import harness.model
 from harness.checks import gate
 from harness.lean import index_sync, lean
 from harness.phases import integrate, s_render, s_review
@@ -43,6 +48,8 @@ RUN_ID = "smoke34-1120-1915"
 EXEMPT = "LAW-24-12a"
 PARITY = ("LAW-20-1", "LAW-22-1a", "LAW-23", "LAW-27-2a")
 SET_LAW, SET_NODE = "LAW-26-1", "LAW_26_1"
+#: The fixture's laws cut from paragraphs (b) and (a) of one provision (NRS 484B.350(1)), and the node of (b).
+PARA_LAW, PARA_SIBLING, PARA_NODE = "LAW-25-1b", "LAW-25-1a", "LAW_25_1b"
 APPROVED_S34 = [s_render.entry_id(8, k) for k in (1, 2, 3)] + [s_render.entry_id(9, k) for k in range(1, 13)] + \
     ["equipment_specification_of_observed_use"]
 SHOWN_ONLY_S34 = tuple(s_render.entry_id(*e) for e in ((8, 0), (9, 13), (9, 14), (9, 15)))
@@ -101,6 +108,7 @@ class World:
         self.exported: list = []
         self.plain: dict = {}
         self.bodies: dict = {}
+        self.operator_readings = self.tmp / "config" / "operator_readings.json"
 
     def with_rule_set(self):
         """The law reading `#requiredBy:halt` (its node, which smoke34 did not accept, given a record that
@@ -111,6 +119,12 @@ class World:
         self.sets = parsed["sets"]
         self.view.nodes[SET_NODE] = {"node_id": SET_NODE, "law_refs": [], "segmentation": [], "narrowings": [], "compositions": []}
         self.ledger.entries[SET_LAW] = SimpleNamespace(nodes=[SET_NODE])
+
+    def with_paragraph(self):
+        """The law cut from paragraph (b) of a provision whose paragraph (a) is another law of the corpus
+        (`PARA_LAW`), planned as its own node, whose rule value the rule-set fixture holds."""
+        self.with_rule_set()
+        self.ledger.entries[PARA_LAW] = SimpleNamespace(nodes=[PARA_NODE])
 
     def exporter(self, view, nodes):
         """The export's value for the targets: the fixture's rule values, the members of `sets`, the rules
@@ -128,6 +142,7 @@ class World:
         st.enter_context(mock.patch.object(s_render, "CORE", self.tmp / "core"))
         st.enter_context(mock.patch.object(s_render, "TEMPLATE", FIX / "s_review.md"))
         st.enter_context(mock.patch.object(s_render, "SCHEMA", FIX / "s_review.schema.json"))
+        st.enter_context(mock.patch.object(s_render, "OPERATOR_READINGS", self.operator_readings))
         return st
 
     def render(self, law, **kw):
@@ -156,7 +171,11 @@ def rule_section(prompt, rid):
 
 
 def shown_ids(prompt):
-    return set(re.findall(r"`([^`\n]+)`", prompt)) | set(re.findall(r"^#### \[([^\]\n]+)\] ", prompt, re.M))
+    """The ids the prompt names: in backticks, in a convention entry's heading, or opening a declaration's line
+    of the readings block."""
+    decl = prompt[prompt.index("Declarations the rules read"):prompt.index("Aggregates the rules name")]
+    return set(re.findall(r"`([^`\n]+)`", prompt)) | set(re.findall(r"^#### \[([^\]\n]+)\] ", prompt, re.M)) | \
+        set(re.findall(r"^- ((?:asm|int|fact)\.[^:\s]+): ", decl, re.M))
 
 
 class Base(unittest.TestCase):
@@ -242,8 +261,10 @@ class Parity(Base):
             closure = ctx.pop("closure")
             served = {l["id"] for l in served_laws(self.world, self.renders[law])}
             ctx.pop("aliases"), ctx.pop("params")
-            ctx["sources"] = {i: t for i, t in ctx["sources"].items() if i not in served}
-            ctx["kinds"] = {i: k for i, k in ctx["kinds"].items() if i not in served}
+            self.assertEqual(ctx.pop("operator_entries"), {}, law)
+            added = served | {i for i, k in ctx["kinds"].items() if k == "declaration"}
+            ctx["sources"] = {i: t for i, t in ctx["sources"].items() if i not in added}
+            ctx["kinds"] = {i: k for i, k in ctx["kinds"].items() if i not in added}
             old = expected(law)
             ctx["index"] = [{"rule": rid, "path": x} for rid in re.findall(r"^#### Rule (\S+)$", old, re.M)
                             for x in PATH_LINE.findall(rule_section(old, rid))]
@@ -737,11 +758,13 @@ class Context(Base):
         conventions = {i for _n, i, _t, _x in s_render.convention_entries(onto)} | set(s_render.catalogue_rows(onto))
         for law, r in self.renders.items():
             ctx = r.context
-            self.assertEqual(sorted(ctx), ["aliases", "approved", "closure", "index", "kinds", "law_id", "params", "sources", "version"])
+            self.assertEqual(sorted(ctx), ["aliases", "approved", "closure", "index", "kinds", "law_id", "operator_entries", "params",
+                                           "sources", "version"])
             defs = [i for i, k in ctx["kinds"].items() if k == "definition"]
             served = {"LAW-22-1a": ["LAW-23"]}.get(law, [])
+            decl = {"LAW-27-2a": ["fact.conduct_required_by_emergency", "fact.emergency_vehicle_permit"]}.get(law, [])
             want = {law: "law", **{l: "law" for l in served}, **{d: "definition" for d in defs}, **{i: "atom" for i in onto["rows"]},
-                    **{i: "convention" for i in conventions}}
+                    **{i: "convention" for i in conventions}, **{i: "declaration" for i in decl}}
             self.assertEqual(ctx["kinds"], want, law)
             self.assertEqual(set(ctx["sources"]), set(ctx["kinds"]), law)
             ids = shown_ids(r.prompt)
@@ -877,7 +900,257 @@ class Refusals(Base):
         with self.assertRaises(ValueError):
             s_render.RenderRefused("something_else")
         self.assertEqual(set(s_render.CODES), {"permission_exempt", "render_defect", "input_too_large", "no_approved_list",
-                                               "export_failed"})
+                                               "export_failed", "operator_readings_refused"})
+
+
+class ParagraphContext(Base):
+    """A law cut from a part of a larger provision is shown with the other parts of that provision: the laws of
+    the run's corpus whose own citation has the law's code, section and path but its last step. Each is a
+    source of kind `law` under its own id; a law cited as a whole section, or alone in its provision, has none."""
+
+    def test_citation(self):
+        self.assertEqual(s_render.citation("NRS 100X.200(1)(b); with 100X.200(4)"), ("NRS", "100X.200", ("1", "b")))
+        self.assertEqual(s_render.citation("LVMC 1.2.300(A)(10)"), ("LVMC", "1.2.300", ("A", "10")))
+        self.assertEqual(s_render.citation("NRS 100X.200"), ("NRS", "100X.200", ()))
+        self.assertIsNone(s_render.citation(""))
+        laws = s_render._laws(self.world.view)
+        self.assertEqual([s_render.citation(laws[i]["source"]) for i in (PARA_LAW, PARA_SIBLING)],
+                         [("NRS", "484B.350", ("1", "b")), ("NRS", "484B.350", ("1", "a"))])
+
+    def test_fixture_corpus(self):
+        laws = s_render._laws(self.world.view)
+        got = {i: [x["id"] for x in s_render.sibling_laws(l, laws)] for i, l in laws.items()}
+        self.assertEqual(got, {**{i: [] for i in laws}, PARA_LAW: [PARA_SIBLING], PARA_SIBLING: [PARA_LAW]})
+        self.assertEqual(s_render.sibling_laws(laws[PARA_LAW], laws, {PARA_SIBLING}), [])
+
+    def test_train_corpus(self):
+        """On the training corpus: every sibling found shares the law's code, section and parent path at the same
+        depth, the relation is symmetric, and no law cited as a whole section has any."""
+        from harness.model import corpus
+        laws = {l.id: {"id": l.id, "title": l.title, "text": l.text, "source": l.source}
+                for l in corpus.load_laws(paths.REPO / "laws" / "example" / "train" / "laws.jsonl")}
+        n = 0
+        for l in laws.values():
+            me = s_render.citation(l["source"])
+            sibs = s_render.sibling_laws(l, laws)
+            if not me[2]:
+                self.assertEqual(sibs, [], l["id"])
+            for x in sibs:
+                c = s_render.citation(x["source"])
+                self.assertEqual((c[:2], len(c[2]), c[2][:-1]), (me[:2], len(me[2]), me[2][:-1]), (l["id"], x["id"]))
+                self.assertNotEqual(c[2], me[2])
+                self.assertIn(l["id"], [y["id"] for y in s_render.sibling_laws(x, laws)])
+                n += 1
+        self.assertGreater(n, 100)
+
+    def test_rendered_as_law_sources(self):
+        self.world.with_paragraph()
+        r = self.world.render(PARA_LAW)
+        laws = s_render._laws(self.world.view)
+        block = s_render.law_block(laws[PARA_LAW], [], [laws[PARA_SIBLING]])
+        self.assertIn(block + "\n", r.prompt)
+        self.assertIn(s_render.SIBLINGS_HEAD, r.prompt)
+        self.assertIn("Shall stop in obedience to the direction or traffic-control signal of a school crossing guard.", r.prompt)
+        self.assertEqual((r.context["kinds"][PARA_SIBLING], r.context["sources"][PARA_SIBLING]), ("law", laws[PARA_SIBLING]["text"]))
+        self.assertEqual([i for i, k in r.context["kinds"].items() if k == "law"], [PARA_LAW, PARA_SIBLING])
+
+    def test_no_siblings_no_block(self):
+        for law, r in self.renders.items():
+            self.assertNotIn(s_render.SIBLINGS_HEAD, r.prompt, law)
+        laws = s_render._laws(self.world.view)
+        self.assertEqual(s_render.law_block(laws["LAW-20-1"], [], []), s_render.law_block(laws["LAW-20-1"]))
+
+
+class Declarations(Base):
+    """Every declaration the readings block shows is a source of kind `declaration`, its text the meaning the
+    block shows; a declaration of the reading no rated rule reads is no source."""
+
+    def test_shown_declarations_are_sources(self):
+        r = self.renders["LAW-27-2a"]
+        shown = s_render.declarations_read([self.world.rules["LAW_27_2a"]], self.world.reading)
+        self.assertEqual(len(shown), 2)
+        for d in shown:
+            self.assertEqual((r.context["kinds"][d["id"]], r.context["sources"][d["id"]]), ("declaration", d["meaning"]))
+            self.assertIn(f"- {d['id']}: {d['meaning']} (status: ", r.prompt)
+        other = [d["id"] for d in self.world.reading["declarations"] if d not in shown]
+        self.assertTrue(other)
+        for law, r in self.renders.items():
+            self.assertFalse(set(other) & set(r.context["sources"]), law)
+            if law != "LAW-27-2a":
+                self.assertNotIn("declaration", r.context["kinds"].values(), law)
+
+    def test_a_declaration_grounds_a_term(self):
+        """The checks find a grounding quoted from a shown declaration's meaning in the context's sources."""
+        from harness.phases import s_checks
+        r = self.renders["LAW-27-2a"]
+        d = s_render.declarations_read([self.world.rules["LAW_27_2a"]], self.world.reading)[0]
+        self.assertEqual(s_checks.count(r.context["sources"][d["id"]], d["meaning"][:40]), 1)
+
+
+class StructuredReadings(Base):
+    """Each reading a rule declares (its narrowings) is shown by its kind, its category or abstraction, the words
+    of its span and its approval; never by its `why`, the one free text a narrowing holds (no record or rule
+    value field states the chosen meaning apart from the reason for it)."""
+
+    def test_kind_and_words_never_why(self):
+        self.world.with_paragraph()
+        r = self.world.render(PARA_LAW)
+        rec = self.world.view.nodes[PARA_NODE]
+        words = {x["id"]: x["text"] for x in rec["segmentation"]}
+        want = [f"- {n['kind']}" + (f" (category {n['category']})" if n.get("category") else "") +
+                f" on the words: \"{s_render.flat(words[n['span']])}\"; {s_render.DECLARED}" for n in rec["narrowings"]]
+        sec = rule_section(r.prompt + "\n#### ", PARA_NODE)
+        got = sec[sec.index("Narrowings shown on the law's words"):].strip().split("\n")[1:]
+        self.assertEqual(got, want)
+        flat_prompt = s_render.flat(r.prompt)
+        for n in rec["narrowings"]:
+            self.assertNotIn(s_render.flat(n["why"]), flat_prompt)
+            self.assertNotIn(s_render.flat(n["why"])[:60], flat_prompt)
+
+
+class StubRefused(ValueError):
+    pass
+
+
+class StubRecord:
+    """The operator-readings module as its interface states it, with the J1 behaviour the render relies on:
+    `load` reads the file (refusing one marked `conflict`), `entries_for` returns the entries whose law is
+    shown and refuses one whose source text changed or whose quote is not found there. Each call is kept."""
+
+    def __init__(self, as_objects=False):
+        self.Refused, self.calls, self.loads, self.as_objects = StubRefused, [], [], as_objects
+
+    def load(self, path):
+        self.loads.append(Path(path))
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+        if d.get("conflict"):
+            raise StubRefused("two effective approved entries on one quote give different texts")
+        return d
+
+    def entries_for(self, record, laws, sources):
+        self.calls.append((dict(laws), dict(sources)))
+        out = []
+        for e in record["entries"]:
+            sc = e["scope"]
+            if sc["law"] not in laws:
+                continue
+            text = sources.get(sc["source"])
+            if text is None or hashlib.sha256(text.encode()).hexdigest() != sc["source_sha256"]:
+                raise StubRefused(f"{e['id']}: the source text changed since the entry was decided")
+            if sc["quote"] not in text:
+                raise StubRefused(f"{e['id']}: the quote is not found")
+            out.append(SimpleNamespace(**{**e, "scope": SimpleNamespace(**sc)}) if self.as_objects else e)
+        return out
+
+    def digest(self, record):
+        return "stub"
+
+
+class OperatorEntries(Base):
+    """The operator's record: absent, nothing changes; present, every entry the module finds for the law (or a law
+    a rated rule serves) on the shown sources is shown in the readings block under its id and status, with its
+    quote and its text, and is in the context's `operator_entries`; a refusal of the module refuses the render."""
+
+    def setUp(self):
+        super().setUp()
+        self.world.with_paragraph()
+        self.law_text = s_render._laws(self.world.view)[PARA_LAW]["text"]
+        self.sha = hashlib.sha256(self.law_text.encode()).hexdigest()
+
+    def stubbed(self, stub):
+        st = ExitStack()
+        st.enter_context(mock.patch.dict(sys.modules, {"harness.model.operator_readings": stub}))
+        st.enter_context(mock.patch.object(harness.model, "operator_readings", stub, create=True))
+        return st
+
+    def entry(self, i, status, quote, text, **kw):
+        e = {"id": i, "status": status, "scope": {"law": PARA_LAW, "source": PARA_LAW, "quote": quote, "source_sha256": self.sha,
+                                                  "node": "CANARY-node-hint"}, "text": text}
+        e.update({"basis": "CANARY-basis", "decided_on": "2026-11-25"} if status == "approved" else {"opened_on": "2026-11-25"})
+        e["scope"].update(kw)
+        return e
+
+    def write(self, entries, **extra):
+        f = self.world.operator_readings
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"version": 1, "entries": entries, **extra}), encoding="utf-8")
+        self.addCleanup(lambda: f.unlink(missing_ok=True))
+
+    def render(self, stub):
+        with self.stubbed(stub):
+            return self.world.render(PARA_LAW)
+
+    def test_absent_file_changes_nothing(self):
+        stub = StubRecord()
+        r = self.render(stub)
+        self.assertEqual((stub.loads, stub.calls), ([], []))
+        self.assertEqual(r.context["operator_entries"], {})
+        self.assertNotIn(s_render.OPERATOR_HEAD, r.prompt)
+
+    def test_entries_rendered_and_in_context(self):
+        base = self.render(StubRecord())
+        approved = self.entry("OR-0002", "approved", "until the highway is clear of all persons",
+                              "The duty to wait holds within one guard-controlled crossing event.")
+        pending = self.entry("OR-0001", "pending", "the highway", "Which part of the highway must be clear: the "
+                             "roadway the subject is on, or the sidewalks too?", occurrence=1)
+        other = {**self.entry("OR-0003", "approved", "x", "y"), "scope": {**self.entry("OR-0003", "approved", "x", "y")["scope"],
+                                                                         "law": "LAW-20-1"}}
+        self.write([approved, pending, other])
+        for as_objects in (False, True):
+            stub = StubRecord(as_objects)
+            r = self.render(stub)
+            (laws, sources), = stub.calls
+            self.assertEqual(laws, {PARA_LAW: self.law_text})
+            self.assertEqual(sources, r.context["sources"])
+            self.assertIn(PARA_SIBLING, sources)
+            self.assertEqual(r.context["operator_entries"], {
+                "OR-0001": {"status": "pending", "text": pending["text"], "law": PARA_LAW, "quote": "the highway"},
+                "OR-0002": {"status": "approved", "text": approved["text"], "law": PARA_LAW,
+                            "quote": "until the highway is clear of all persons"}})
+            want = "\n\n" + "\n".join([s_render.OPERATOR_HEAD,
+                              "- `OR-0001` (status: pending: a question the operator has not decided)",
+                              f"  on the words of `{PARA_LAW}` in source `{PARA_LAW}`: \"the highway\" (occurrence 1)",
+                              f"  question: {pending['text']}",
+                              "- `OR-0002` (status: approved by the operator)",
+                              f"  on the words of `{PARA_LAW}` in source `{PARA_LAW}`: \"until the highway is clear of all persons\"",
+                              f"  ruling: {approved['text']}"])
+            end = "\n\n\n## Deciding"
+            self.assertEqual(base.prompt.count(end), 1)
+            self.assertEqual(r.prompt, base.prompt.replace(end, want + end, 1))
+            self.assertNotIn("CANARY", r.prompt)
+            self.assertNotIn("OR-0003", r.prompt)
+
+    def test_no_entry_for_the_law_changes_nothing(self):
+        base = self.render(StubRecord())
+        e = self.entry("OR-0003", "approved", "x", "y")
+        e["scope"]["law"] = "LAW-20-1"
+        self.write([e])
+        stub = StubRecord()
+        r = self.render(stub)
+        self.assertEqual(len(stub.calls), 1)
+        self.assertEqual((r.prompt, r.context), (base.prompt, base.context))
+
+    def test_stale_entry_refuses(self):
+        e = self.entry("OR-0001", "approved", "until the highway is clear", "z")
+        e["scope"]["source_sha256"] = "0" * 64
+        self.write([e])
+        with self.stubbed(StubRecord()), self.assertRaises(s_render.RenderRefused) as cm:
+            self.world.render(PARA_LAW)
+        self.assertEqual(cm.exception.code, "operator_readings_refused")
+        self.assertIn("OR-0001", str(cm.exception))
+
+    def test_quote_not_found_refuses(self):
+        self.write([self.entry("OR-0001", "pending", "words the law does not have", "q?")])
+        with self.stubbed(StubRecord()), self.assertRaises(s_render.RenderRefused) as cm:
+            self.world.render(PARA_LAW)
+        self.assertEqual(cm.exception.code, "operator_readings_refused")
+
+    def test_conflicting_record_refuses(self):
+        self.write([], conflict=True)
+        with self.stubbed(StubRecord()), self.assertRaises(s_render.RenderRefused) as cm:
+            self.world.render(PARA_LAW)
+        self.assertEqual(cm.exception.code, "operator_readings_refused")
+        self.assertIn("different texts", str(cm.exception))
 
 
 class Assemble(unittest.TestCase):
