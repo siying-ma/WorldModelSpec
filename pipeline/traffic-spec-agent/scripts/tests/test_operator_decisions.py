@@ -116,7 +116,7 @@ class DecisionWords(unittest.TestCase):
         run = SimpleNamespace(iter=d, dir=d, iteration=2, mapping_file=d / "mapping.json", law_entries={}, deferred_nodes=[],
                               node_ledger_file=d / "node_ledger.jsonl",
                               opts=SimpleNamespace(dry_run=False, plan_turns=1, plan_effort="low", run_id="t", laws=d / "laws.jsonl", node_attempts=2, mode="train"),
-                              all_nodes=lambda: {}, all_concepts=lambda: {})
+                              all_nodes=lambda: {}, all_concepts=lambda: {}, load_state=lambda: None)
         last = d / "last"
         last.mkdir(parents=True)
         def session_run(*_a, cwd=None, **_k):

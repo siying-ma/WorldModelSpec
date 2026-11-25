@@ -2079,14 +2079,11 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         propagate_concept_failures(concept_ledger)
         persist()
     repaired_nodes = [Node(d) for d in prog["repair_results"]["nodes"]]
-    repaired = [ConceptRecord(d) for d in prog["repair_results"]["concepts"]]
     carried = [n for n in carried if n.id not in {r.id for r in repaired_nodes}] + repaired_nodes
-    # a concept held from the iteration before (a deferred review, a pause, a wait) is coded again, unrepaired
-    for d in prog["carried_concepts"]:
-        if d.get("concept_id") not in run.all_concepts() and d.get("concept_id") not in {r.id for r in repaired} \
-                and concept_ledger.entries.get(d.get("concept_id")) is not None and concept_ledger.entries[d["concept_id"]].state != "failed":
-            repaired.append(ConceptRecord(d))
-            notes.append(f"concept `{d.get('concept_id')}`: coded again, it was held")
+    # the repaired concepts, then those held from the iteration before (a deferred review, a pause, a wait), coded
+    # again unrepaired: the one reading every validator of this iteration takes (plan sessions, node repairs)
+    repaired = validate_phase.repaired_concepts(run, prog, concept_ledger)
+    notes += [f"concept `{c.id}`: coded again, it was held" for c in repaired[len(prog["repair_results"]["concepts"]):]]
     # a law a repair above returned or blocked takes its held nodes with it: judged without their
     # siblings they would fail for the missing sibling, and those reasons would bury the law's own
     carried = [n for n in carried if n.law not in ledger.entries or ledger.entries[n.law].state == "planned"]

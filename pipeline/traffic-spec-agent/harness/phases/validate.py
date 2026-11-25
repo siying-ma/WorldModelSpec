@@ -110,6 +110,64 @@ def validate_a_for_run(run: Run | None, plan_dir: Path | None, laws: dict[str, c
     return nodes, concepts, outcomes, concept_outcomes
 
 
+def repaired_concepts(run: Run, prog: dict, concept_ledger) -> list[ConceptRecord]:
+    """The concept records an iteration validates beside its plan (`extra_concepts`), the same for
+    every validator of the iteration (the loop's, a plan session's, a node repair's): first the
+    records the concept repairs keep (a revised record that passed its validation and is not
+    accepted; a withdrawal's replacement records), then each concept held from the iteration before
+    that is not accepted, not among them, and on the concept ledger in a state other than failed.
+    Once the repairs are applied the kept records are those `repair_results` saved; before (while
+    the node repairs run) they are read from each repair's directory, and their application's
+    effect on the ledger (a withdrawal fails the concept, a kept defect returns it, a concept
+    calling a failed one fails) is taken on a copy of `concept_ledger`, which is left unchanged."""
+    from ..loop import propagate_concept_failures
+    from .plan import read_repair
+    import copy
+    if prog.get("repairs_applied"):
+        out = [ConceptRecord(d) for d in prog["repair_results"]["concepts"]]
+    else:
+        concept_ledger = copy.deepcopy(concept_ledger)
+        out = []
+        for cid, rdir in prog.get("repairs", {}).items():
+            rep = read_repair(Path(rdir), concept=True)
+            wd = rep.withdrawal if rep.kind == "withdrawn" else None
+            if wd and wd.get("missing"):
+                concept_ledger.fail(cid, ["withdrawn by its repair session"])
+                out += rep.records
+            elif rep.kind != "revised" or not rep.accepted:
+                concept_ledger.returned(cid, ["the repaired record kept a defect"])
+            elif cid not in run.all_concepts():
+                out.append(rep.records[0])
+        propagate_concept_failures(concept_ledger)
+    for d in prog.get("carried_concepts", []):
+        cid = d.get("concept_id")
+        e = concept_ledger.entries.get(cid)
+        if cid not in run.all_concepts() and cid not in {c.id for c in out} and e is not None and e.state != "failed":
+            out.append(ConceptRecord(d))
+    return out
+
+
+def session_repaired_concepts(run: Run, where: Path) -> list[ConceptRecord]:
+    """`repaired_concepts` for a session's directory, read from the run's committed snapshot (the
+    progress and concept ledger the loop saved before it launched the session): the records of the
+    snapshot's iteration for a directory under that iteration's `plan` or `repair` directory, and
+    none for any other (an earlier iteration's plan, a candidate's area)."""
+    from ..store.ledger import ConceptLedger
+    from ..store.state import prog_paths
+    snap = run.load_state() or {}
+    if not snap.get("prog"):
+        return []
+    top = paths.iter_dir(run.opts.run_id, int(snap.get("iteration", 0))).resolve()
+    try:
+        rel = Path(where).resolve().relative_to(top)
+    except ValueError:
+        return []
+    if not rel.parts or rel.parts[0] not in ("plan", "repair"):
+        return []
+    return repaired_concepts(run, prog_paths(snap["prog"], paths.local),
+                             ConceptLedger(run.concept_ledger_file, run.opts.concept_attempts))
+
+
 def run_validate(run: Run, plan_dir: Path, laws: dict[str, corpus.Law], reading: Reading,
                  defs: list[dict] | None = None, extra_concepts: list[ConceptRecord] | None = None,
                  extra_nodes: list[Node] | None = None, extra_validate_nodes: list[Node] | None = None) -> tuple[list[NodeVerdict], list[validate_a.ConceptOutcome]]:

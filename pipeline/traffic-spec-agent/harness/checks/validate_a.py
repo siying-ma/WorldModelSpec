@@ -1983,6 +1983,14 @@ def _ws(text: str) -> str:
     return " ".join(str(text or "").split())
 
 
+def _reads_zero(value) -> bool:
+    """A literal's value reads as zero, whether written as a number or as text (`0`, `"0"`, `"0.0"`)."""
+    try:
+        return float(value) == 0
+    except (TypeError, ValueError):
+        return False
+
+
 def record_id(raw, key: str) -> str:
     """A record's id as an error message names it: the id when it is a string, else a placeholder."""
     v = raw.get(key) if isinstance(raw, dict) else None
@@ -2348,11 +2356,11 @@ def check_concept(c: ConceptRecord, defs: dict[str, dict], onto: Ontology, accep
     for r in c.get("residues", []):
         if not _ws(r.get("why")):
             errs.append(f"{cid}: a residue states no `why`")
-    # literals
+    # literals: every defect of each one, in one pass
     for lit in c.literals():
         if not isinstance(lit.get("value"), (int, float)) or lit.get("unit") not in FACTORS or not _ws(lit.get("why")):
             errs.append(f"{cid}: a literal needs a numeric value, a unit in {sorted(FACTORS)} and a `why` (a geometric constant, or a figure the definition states)")
-        elif lit.get("value") == 0:
+        if _reads_zero(lit.get("value")):
             errs.append(f"{cid}: a literal of zero is never declared — it may appear in any body and the gate never collects one")
     declared = set()
     for lit in c.literals():

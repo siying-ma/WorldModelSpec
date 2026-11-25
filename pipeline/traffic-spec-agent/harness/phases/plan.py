@@ -772,8 +772,9 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
         rec2 = rep.records[0]
         errs = []
         others = [s for s in siblings if s.id != node.id]
-        # the iteration's own validator, on the record and its siblings: the repair directory holds no plan
+        # the iteration's own validator, on the record and its siblings with the iteration's repaired concepts: the repair directory holds no plan
         _n, _c, outcomes, _co = validate_phase.validate_a_for_run(run, d, laws, reading, defs, onto=onto,
+                                                                  extra_concepts=validate_phase.session_repaired_concepts(run, d) or None,
                                                                   extra_validate_nodes=[rec2] + others)
         errs += [r for o in outcomes if o.node.id == node.id for r in o.reasons]
         # a mapping the repair changed on words a sibling also carries: the same-words rule lands on the sibling, and is the repair's to keep or dispute
