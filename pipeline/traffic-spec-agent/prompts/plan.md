@@ -16,7 +16,12 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
 - **Laws to plan** — the corpus lines whose state is open or returned, each with `id`, `title`,
   `text`, `source`, and for a returned line the reason it came back (in Feedback). The text is the
   law's own words; bracketed ids inside it resolve its references to other lines or to
-  definitions. Laws that are accepted, blocked on a gap or closed as failed are not in the list
+  definitions. A line that joins several parts marks where each begins: `[item: <citation>]` before
+  the item and its lead-ins, `[supplementary: <citation>]` before each supplementary provision
+  supplied as context. These display marks identify sources and boundaries; they neither change the
+  provisions' scope nor join them into one list. They are not the law's words. No span or quotation
+  contains a mark or crosses a boundary between parts.
+  Laws that are accepted, blocked on a gap or closed as failed are not in the list
   and are not yours. A returned law may already have an accepted node (Feedback names it): that
   node is never re-planned or re-coded — re-emit it unchanged (same obligation span, same atoms)
   or leave it out, and re-plan the returned nodes only.

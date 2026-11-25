@@ -22,7 +22,11 @@ You are a one-shot session. Nothing waits for a reply.
 
 ## Inputs (injected below)
 
-- **The law** — its text and the segmentation, with each span's role: fixed.
+- **The law** — its text and the segmentation, with each span's role: fixed. Its text may carry the
+  display marks `[item: <citation>]` and `[supplementary: <citation>]`, which identify the sources
+  and boundaries of joined parts. They neither change the provisions' scope nor join them into one
+  list. They are not the law's words. No span or quotation contains a mark or crosses a boundary
+  between parts.
 - **The definitions** — the posted definitions that apply to the law's words, and the definitions
   they use: a defined word means what its definition says; then, whole, each text the law names in
   brackets or the node borrows words from, with the definitions that apply to it.
