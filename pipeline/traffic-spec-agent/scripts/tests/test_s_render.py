@@ -14,7 +14,8 @@ exported rule values as the run's gate logs printed them, the reading entries th
 corpus, resolution rows and precedence for those laws, smoke34's ontology and the Core files the atoms
 block reads (compressed), S's template (the approved single-call prompt) and output schema, the pilot's
 renders of four laws (compressed) with their digests, each carried to that template and schema (its blocks
-kept, reassembled under the template with the schema's block), and the export program's real output for a rule
+kept, reassembled under the template with the schema's block) and to the approved part-marks note at the head
+of the law block (inserted after its heading), and the export program's real output for a rule
 reading `#requiredBy:halt` and its three members (run on smoke34's built library). Every law id and node
 id in it is synthetic (`LAW-<n>…`, node `LAW_<n>…`): each real id was replaced once, by an order-keeping
 map, in every fixture file and in the pilot's renders, whose digests were then recomputed; a law's text,
@@ -236,7 +237,7 @@ def pilot_forward(prompt, old) -> str:
 
 class Parity(Base):
     """The production render of the fixture laws keeps the pilot's reviewed renders (round 19 of the smoke34
-    pilot, carried to the fixture's template and schema) and adds only what the precision revision adds: with those additions taken out, and each node not
+    pilot, carried to the fixture's template and schema and to the law block's part-marks note) and adds only what the precision revision adds: with those additions taken out, and each node not
     rated replaced by its heading and role line in the pilot's prompt, the two prompts are byte-identical;
     the context is the pilot's (its six keys) once the laws served, the aliases and the parameters are taken
     out and the index is read off the pilot's prompt; only `closure` is new."""
@@ -278,15 +279,23 @@ class Parity(Base):
 #: The sha256 of each fixed text as the operator approved it, as a file ending in one newline.
 READINGS_NOTE_SHA = "b41349e249c1ada4063f4797250a2dddca15f8724691cb8fbdd1ae3d8624308e"
 TIME_NOTE_SHA = "2642987b6c904db32309d3c6ea79e5c4a6025d67b913e3410cee2ed983a32e6a"
+LAW_NOTE_SHA = "b8140ee539e60ca622a4901dd69c8294c057ea0b4149e67282d831e604f2682b"
 
 
 class FixedTexts(Base):
-    """The readings note opens the readings block and the time note follows the rules block's head, each
-    byte for byte the approved text."""
+    """The readings note opens the readings block, the time note follows the rules block's head and the part-marks
+    note follows the law block's heading, each byte for byte the approved text."""
 
     def test_digests(self):
         self.assertEqual(hashlib.sha256((s_render.READINGS_NOTE + "\n").encode()).hexdigest(), READINGS_NOTE_SHA)
         self.assertEqual(hashlib.sha256((s_render.TIME_NOTE + "\n").encode()).hexdigest(), TIME_NOTE_SHA)
+        self.assertEqual(hashlib.sha256((s_render.LAW_NOTE + "\n").encode()).hexdigest(), LAW_NOTE_SHA)
+
+    def test_law_note_opens_the_law_block(self):
+        """The part-marks note follows the law block's heading, once, before the law's source line."""
+        for law, r in self.renders.items():
+            self.assertEqual(r.prompt.count(s_render.LAW_NOTE), 1, law)
+            self.assertIn(f"### The law (status: posted)\n\n{s_render.LAW_NOTE}\n\nSource id `{law}`: ", r.prompt, law)
 
     def test_placed_byte_for_byte(self):
         for law, r in self.renders.items():
@@ -729,7 +738,7 @@ class Approved(Base):
         exactly one entry; the opening, concepts, dataset fields and the catalogue's opening not approved."""
         f = paths.REPO / "ontology" / "ATOMS_train.md"
         onto = s_render.ontology(f)
-        self.assertEqual(onto["sha256"], "e6fd31d684700a6cd9c54fce7d800056408e8bd0de8b00e9b0e7fcd8f4ff5bdc")
+        self.assertEqual(onto["sha256"], "aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72")
         self.assertIsNone(s_render.ontology_refusal(f))
         titles = s_render.approved_titles(onto)
         self.assertEqual(titles, s_render.APPROVED_TITLES_BY_ONTOLOGY["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"]
@@ -925,6 +934,26 @@ def synthetic():
     return {i: {"id": i, "title": "t", "text": t, "source": src} for i, src, t in SYNTHETIC}
 
 
+#: A synthetic section written as the regenerated corpus writes one: every paragraph with its posted label and
+#: connective, a line that joins paragraphs marking each part (`[item: …]` before the item with its lead-ins,
+#: `[supplementary: …]` before each other paragraph), a line of one paragraph unmarked.
+M_SUPP4 = "[supplementary: NRS 100X.500(4)] 4. As used in this section, “line” [DEF-X-1] means a mark."
+MARKED_SECTION = [
+    ("M-1a", "NRS 100X.500(1)(a); with 100X.500(4)",
+     f"[item: NRS 100X.500(1)(a)] 1. A driver shall: (a) Stop at the line; and {M_SUPP4}"),
+    ("M-1b", "NRS 100X.500(1)(b); with 100X.500(4)",
+     f"[item: NRS 100X.500(1)(b)] 1. A driver shall: (b) Not proceed until it is clear. {M_SUPP4}"),
+    ("M-2", "NRS 100X.500(2); with 100X.500(5)",
+     "[item: NRS 100X.500(2)] 2. A pedestrian may cross only: (a) At a crosswalk; or (b) At a signal. "
+     "[supplementary: NRS 100X.500(5)] 5. Keep right."),
+    ("M-3", "NRS 100X.500(3)", "3. Yield to riders."),
+]
+
+
+def marked_section():
+    return {i: {"id": i, "title": "t", "text": t, "source": src} for i, src, t in MARKED_SECTION}
+
+
 class ParagraphContext(Base):
     """The law's place in its provision, from the citations and texts of the run's corpus: along the chain of the
     law's ancestors, each level's lead-in once with its citation, each neighbouring part by its own words only
@@ -1014,6 +1043,41 @@ class ParagraphContext(Base):
         self.assertIn("    - NRS 100X.200(1)(a): source id `S-1a`, shown in full above", lines)
         self.assertNotIn("S-1a", [i for i, _w in parts])
 
+    def test_marked_section(self):
+        """A neighbour is shown by the words of its item only, its posted label and connective kept: no
+        supplementary part and no display mark reaches a line, whether or not another law names the same parts;
+        the law's own text is shown whole, its marks kept."""
+        laws = marked_section()
+        lines, parts = s_render.provision_lines(laws["M-1b"], laws)
+        self.assertEqual(lines, [
+            "- NRS 100X.500: contains the law under review; its parts share no lead-in",
+            "  - NRS 100X.500(1): contains the law under review; every part of it begins with \"1. A driver shall:\"",
+            "    - NRS 100X.500(1)(a), source id `M-1a`: \"(a) Stop at the line; and\"",
+            "    - NRS 100X.500(1)(b): the law under review (source id `M-1b`; its words are shown above)",
+            "  - NRS 100X.500(2), source id `M-2`: \"2. A pedestrian may cross only:\"; its parts NRS 100X.500(2)(a), "
+            "NRS 100X.500(2)(b) are not shown",
+            "  - NRS 100X.500(3), source id `M-3`: \"3. Yield to riders.\""])
+        self.assertEqual(parts, [("M-1a", "(a) Stop at the line; and"), ("M-2", "2. A pedestrian may cross only:"),
+                                 ("M-3", "3. Yield to riders.")])
+        text = "\n".join(lines)
+        for words in ("[item:", "[supplementary:", "As used", "Keep right", "At a crosswalk"):
+            self.assertNotIn(words, text)
+        self.assertIn(laws["M-1b"]["text"], s_render.law_block(laws["M-1b"], [], lines))
+        self.assertEqual(s_render.item_words(laws["M-2"]["text"]),
+                         "2. A pedestrian may cross only: (a) At a crosswalk; or (b) At a signal.")
+        self.assertEqual(s_render.item_words(laws["M-3"]["text"]), "3. Yield to riders.")
+
+    def test_span_words_lie_in_one_part(self):
+        """A narrowing's or a standard's span is shown only where it lies wholly in one part of its law's text."""
+        laws = marked_section()
+        own = {"law_texts": {"M-1b": laws["M-1b"]["text"]},
+               "segmentation": [{"id": "s1", "text": "Not proceed until it is clear."},
+                                {"id": "s2", "text": "until it is clear. [supplementary: NRS 100X.500(4)] 4. As used"},
+                                {"id": "s3", "text": "[item: NRS 100X.500(1)(b)]"}]}
+        self.assertEqual(s_render.span_words(own, "s1"), ("Not proceed until it is clear.", "M-1b"))
+        for sid in ("s2", "s3"):
+            self.assertEqual(s_render.span_words(own, sid)[1], None, sid)
+
     def test_training_corpus(self):
         """On the training corpus: each part shown by its words is a piece of its law's text, each part listed by
         citation is one level below the branch it is listed under, and the block's size per law."""
@@ -1024,7 +1088,9 @@ class ParagraphContext(Base):
         for l in laws.values():
             lines, parts = s_render.provision_lines(l, laws)
             for i, w in parts:
-                self.assertIn(w, laws[i]["text"], (l["id"], i))
+                self.assertIn(w, s_render.item_words(laws[i]["text"]), (l["id"], i))
+                self.assertIsNone(corpus.PART_MARK.search(w), (l["id"], i))
+            self.assertIsNone(corpus.PART_MARK.search("\n".join(lines)), l["id"])
             for line in lines:
                 m = re.match(r"\s*- (\S+ \S+?)((?:\([^()\s]+\))+)\S*.* its parts (.*) are not shown$", line)
                 if m:

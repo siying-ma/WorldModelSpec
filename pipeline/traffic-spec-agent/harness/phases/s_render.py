@@ -46,9 +46,14 @@ question the operator has not decided), with the words it is about (its law, sou
 occurrence) and its text; none of its basis, dates or location hints. After the law come the other laws a
 rated rule of the closure is written for (its laws and its record's law references, those in the run's
 corpus), each under its source id, then the law's place in its provision (`provision_lines`): along the
-chain of the law's ancestors, by citation, each level's lead-in once and each neighbouring part by its own
-words only (a neighbour's own parts listed by citation, never expanded), the law marked, so that the words
+chain of the law's ancestors, by citation, each level's lead-in once and each neighbouring part by the own
+words of its item only (a neighbour's own parts listed by citation, never expanded; no supplementary part of
+its text and no display mark), the law marked, so that the words
 it shares with its neighbours, the connectives the corpus carries and what its words refer to can be read.
+
+The law block opens, after its heading, with a fixed note (`LAW_NOTE`) on the display marks `[item: <citation>]`
+and `[supplementary: <citation>]` of a text that joins several posted parts: they are no words of the law, never
+quoted, and no quotation crosses from one part to another. Every text is shown with its marks.
 
 The conventions are ontology sections 8 and 9 in full, every entry under a heading naming its id
 (`§<section>.<k>`, the k-th bold-titled paragraph, `§<section>.0` the paragraphs before the first), and
@@ -92,6 +97,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..model import corpus
 from ..store import paths
 
 #: The template of S's prompt and the output schema S is shown and validated against.
@@ -734,6 +740,7 @@ APPROVED_TITLES_BY_ONTOLOGY = {
     "6d497be00f13395f078b0d043a0d53e99c180f1b6d922573e4bd0aee925dffae": _APPROVED_202FF016,
     "8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d": _APPROVED_SMOKE34,
     "e6fd31d684700a6cd9c54fce7d800056408e8bd0de8b00e9b0e7fcd8f4ff5bdc": _APPROVED_SMOKE34 + ("A distance read along a carrier",),
+    "aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72": _APPROVED_SMOKE34 + ("A distance read along a carrier",),
 }
 
 
@@ -775,6 +782,13 @@ CONVENTIONS_NAMING = ("Sections 8 and 9 of the ontology in full. Each entry is h
                       "catalogue of approved abstractions is named by the id in its first cell; name an entry or a row by that id.")
 RULES_HEAD = ("### The formalized rules (Lean's evaluated rule values, concepts expanded)\n\n"
               "Cite a part of a rule by the rule's id and the path at the start of its line; the paths shown are the whole index.")
+#: The note at the head of the law block, right after its heading: what the display marks of a text that joins
+#: several posted parts are, and that a quotation never takes one in or crosses from one part to another.
+LAW_NOTE = ("In the law's text, `[item: <citation>]` and `[supplementary: <citation>]` identify where the item "
+            "under review and each supplementary provision begin. Supplementary provisions are supplied as "
+            "context for the item; determine how their words apply. These display marks neither change the "
+            "provisions' scope nor join them into one list. They are not words of the law: never quote them, "
+            "and keep each quotation within one part.")
 #: The note at the head of the readings block: what a status says, and what an approval is.
 READINGS_NOTE = ("A parameter's value is reviewed by the operator apart from this review: proposed means not yet\n"
                  'reviewed, never that the reading is wrong. A claim or reading the rules declare is not an\n'
@@ -844,9 +858,17 @@ def _common_prefix(texts) -> str:
     return lo[:i]
 
 
+def item_words(text: str) -> str:
+    """The words of the item a law's text states: the part its `[item: <citation>]` mark opens (`corpus.parts`),
+    or the whole text when it carries no mark. The lead-ins of the item are in it; a supplementary part is not."""
+    ps = corpus.parts(text)
+    return next((text[s:e] for s, e, kind, _c in ps if kind == "item"), text[ps[0][0]:ps[0][1]] if ps else "")
+
+
 def lead_in(texts) -> str:
     """The words all the texts begin with, up to and including the last colon followed by a space among them:
-    the lead-ins the corpus writes at the head of every part it cuts from one provision; "" when none."""
+    the lead-ins, each with its posted label, the corpus writes at the head of every item it cuts from one
+    provision, the items parting at their own labels; "" when none."""
     p = _common_prefix(list(texts))
     i = p.rfind(": ")
     return p[:i + 1] if i >= 0 else ""
@@ -872,10 +894,10 @@ def _unnoted(text: str) -> tuple[str, list[int]]:
 
 
 def appended_start(text: str, peers) -> int | None:
-    """Where the parts appended to a law's own words (those its source names after `; with`) begin in its
-    text: the first part end (PART_END) at or after the start of the words the text ends with in common with
-    every peer (the other laws of its section that name the same appended parts), bracketed notes set aside;
-    None without a peer or such an end."""
+    """Where the parts appended to a law's own words (those its source names after `; with`) begin in a text
+    that carries no display mark (a corpus written before the marks): the first part end (PART_END) at or
+    after the start of the words the text ends with in common with every peer (the other laws of its section
+    that name the same appended parts), bracketed notes set aside; None without a peer or such an end."""
     peers = list(peers)
     if not peers:
         return None
@@ -932,21 +954,25 @@ def provision_lines(law: dict, laws: dict[str, dict], shown=()) -> tuple[list[st
     branch, its lead-in: the words all its parts begin with (`lead_in`) beyond those shown above it. Under
     each ancestor come its branches in corpus order: the one holding the law (the next ancestor, or the law
     itself, marked as the law under review), and each other branch by its own words only:
-    - a law cited at the branch: its text after the ancestor's lead-ins, before the parts appended to it
-      (`appended_start`) and before its inline parts (`inline_parts`), under its source id, with its inline
-      parts listed by citation; where the parts appended to it cannot be told apart (no other law of its
-      section names the same parts), its whole text after the lead-ins, said to include them, uncut; a law
-      in `shown` is named as shown in full above;
+    - a law cited at the branch: the words of its item after the ancestor's lead-ins and before its inline
+      parts (`inline_parts`), under its source id, with its inline parts listed by citation; a law in `shown`
+      is named as shown in full above;
     - a branch the corpus cuts into deeper laws: its lead-in where those laws branch, and its next level of
       parts listed by citation only.
-    The text of a part is never rewritten. `sources` is [(law id, the words shown)] of each part shown by its
-    words, in the order shown. No lines for a law cited as a whole section or alone in its provision."""
+    A law's item is the part of its text its `[item: <citation>]` mark opens (`item_words`), so no lead-in or
+    word shown is taken from a supplementary part, and no display mark is shown. A text with no mark (a corpus
+    written before the marks) is its own item; where its source names appended parts, they are found as the
+    words it ends with in common with the other laws of its section naming the same parts (`appended_start`),
+    and where no such law exists its whole text after the lead-ins is shown, said to include them, uncut. The
+    text of a part is never rewritten: its posted label and its connective stay in its words. `sources` is
+    [(law id, the words shown)] of each part shown by its words, in the order shown. No lines for a law cited
+    as a whole section or alone in its provision."""
     me = citation(law.get("source"))
     if not me or not me[2]:
         return [], []
     code, sec, path = me
     same = [(i, c[2]) for i, c in ((i, citation(l.get("source"))) for i, l in laws.items()) if c and c[:2] == (code, sec)]
-    text = {i: laws[i]["text"] for i, _p in same}
+    text = {i: item_words(laws[i]["text"]) for i, _p in same}
 
     def under(pre):
         return [(i, q) for i, q in same if len(q) > len(pre) and q[:len(pre)] == pre]
@@ -996,7 +1022,8 @@ def part_line(code, sec, c, members, text, laws, same, above, shown, sources) ->
         if i in shown:
             return f"{cite(code, sec, c)}: source id `{i}`, shown in full above"
         t, w = text[i], _appended(laws[i].get("source"))
-        end = appended_start(t, [text[x] for x, _q in same if x != i and _appended(laws[x].get("source")) == w]) if w else len(t)
+        end = len(t) if corpus.PART_MARK.search(laws[i]["text"]) or not w else \
+            appended_start(t, [text[x] for x, _q in same if x != i and _appended(laws[x].get("source")) == w])
         start = len(above) if t.startswith(above) and len(above) <= (len(t) if end is None else end) else 0
         if end is None:
             words = t[start:].strip()
@@ -1018,7 +1045,7 @@ def part_line(code, sec, c, members, text, laws, same, above, shown, sources) ->
 def law_block(law: dict, served: list[dict] = (), provision: list[str] = ()) -> str:
     """The law, then each other law a rule composed into it serves (`served`), each under its source id, then
     the law's place in its provision (`provision`, the lines of `provision_lines`)."""
-    out = (f"### The law (status: posted)\n\nSource id `{law['id']}`: the law's words, after its title line.\n\n"
+    out = (f"### The law (status: posted)\n\n{LAW_NOTE}\n\nSource id `{law['id']}`: the law's words, after its title line.\n\n"
            f"**{law['id']}** — {law.get('title', '')} ({law.get('source', '')})\n\n{law['text']}")
     if served:
         out += ("\n\n### The other laws the composed rules serve (status: posted)\n\nA rule composed into this law's verdict "
@@ -1124,12 +1151,14 @@ def disclosed_rule(rule: dict, record: dict) -> tuple[dict, dict]:
 
 def span_words(own: dict, span) -> tuple[str | None, str | None]:
     """(words, law id) of a span of a node: its text in the node's own segmentation (`own["segmentation"]`)
-    and the first of the node's own laws (`own["law_texts"]`) whose text holds it; (words, None) when no
+    and the first of the node's own laws (`own["law_texts"]`) whose text holds it wholly inside one part
+    (`corpus.occurs_in_one_part`: across no part boundary and over no display mark); (words, None) when no
     law's text does, (None, None) when the segmentation has no text for the span."""
     words = {s.get("id"): s.get("text") for s in own.get("segmentation") or [] if isinstance(s, dict)}.get(span)
     if not isinstance(words, str) or not words.strip():
         return None, None
-    return words, next((l for l, t in own.get("law_texts", {}).items() if flat(words) in flat(t)), None)
+    return words, next((l for l, t in own.get("law_texts", {}).items()
+                        if corpus.occurs_in_one_part(flat(t), flat(words))), None)
 
 
 #: How a narrowing or a claim the rule itself declares is marked: no operator approved it.
