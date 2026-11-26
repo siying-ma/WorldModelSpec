@@ -413,6 +413,11 @@ the observable evidence of that status: a rule reads the feature and presumes th
 `observable_reading` of category `status`). A category that no feature on the road displays is a
 legal region class (above).
 
+**Why a device shows what it shows** — the cause of a device's indication (a malfunction, a
+detector that failed to detect a road user, a preemption) is not observable: a span naming it is
+read through the outcome it explains, the indication the device holds over the time the words
+state, and adds no condition beyond that outcome.
+
 **Identity of a road user and the legal kind it carries** — what kind of road user a vehicle is in
 law, where a posted definition defines the kind by the vehicle's design or capacity, its service,
 its designation, its use or its status. This is an approved reading with a trust boundary. The
