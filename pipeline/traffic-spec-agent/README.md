@@ -684,9 +684,10 @@ among them still needs `--prompts-approved` equal to the new prompts' digest (`P
 automatic one. S refuses to be fixed while a file of its implementation is missing, its list of
 served model names or its input bound is not set, or the run's ontology has no approved list of
 titles. Its input bound (`INPUT_BYTES`, one constant in `harness/phases/s_review.py`, which the render
-applies) is 397,334 bytes: one and a half times the largest prompt measured over the target laws of
-the recorded smoke34 and demo35 runs (264,889 bytes), rounded up, by the operator's rule (never above
-512,000).
+applies) is 850,000 bytes, by the operator's rule: well above every prompt measured (the largest so far
+426,435 bytes), and the largest prompt the model is sure to accept without counting tokens (one token
+per byte of the request, its JSON body allowed 5.5% above the prompt, plus the budget's framing tokens,
+stays under the model's 922,000 input tokens).
 
 **The review stage.** `RUN_ID=<run id> STAGE=review scripts/run-generation.sh resume` runs it. For each
 generated law in the stage's scope, S makes one call of a second vendor's model

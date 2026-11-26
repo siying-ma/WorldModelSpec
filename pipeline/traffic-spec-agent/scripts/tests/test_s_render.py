@@ -782,6 +782,14 @@ class Approved(Base):
         moved.write_text((paths.REPO / "ontology" / "ATOMS_train.md").read_text(encoding="utf-8") + "\n", encoding="utf-8")
         self.assertIn("no approved-entry list", s_render.ontology_refusal(moved))
 
+    def test_input_bound_fits_the_model(self):
+        """The input bound counted one token per byte of the request (its JSON body at most 5.5% above the
+        prompt) with the budget's framing tokens stays under the model's 922,000 input tokens."""
+        from harness.phases import s_review
+        from harness.store import budget
+        self.assertEqual(s_review.INPUT_BYTES, 850_000)
+        self.assertLessEqual(s_review.INPUT_BYTES * 1055 // 1000 + budget.FRAMING_TOKENS, 922_000)
+
     def test_demo38_ontology_list(self):
         """The training ontology demo38 was generated on (the merged ontology without its adjacent-intersections entry)
         approves the merged ontology's titles that it holds: all but adjacent intersections along a way."""
