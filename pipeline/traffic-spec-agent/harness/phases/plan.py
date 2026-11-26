@@ -398,7 +398,8 @@ def _cases(raw: dict) -> list[str]:
 
 def _composes(run: Run, raw: dict, entries: list[_Entry], laws: dict[str, corpus.Law], elsewhere: list[str]) -> list[str]:
     """One line per composition and `no_effect` entry of a record: the referring span's words and what
-    the named node is (its duty and state, and the cases it declares), or `missing`; a node of another
+    the named node is (its duty and state, and the cases it declares), or `missing`; for a `no_effect`
+    entry, how the binders its map leaves out are read (`no_effect_unmapped_words`); a node of another
     law is added to `elsewhere`, where its cases are listed."""
     spans = {s.get("id"): s.get("text", "") for s in raw.get("segmentation") or [] if isinstance(s, dict)}
     out = []
@@ -430,8 +431,10 @@ def _composes(run: Run, raw: dict, entries: list[_Entry], laws: dict[str, corpus
             what = "a node of another law, below"
             if rid not in elsewhere:
                 elsewhere.append(rid)
+        target = same[0].versions[-1][1] if len(same) == 1 and same[0].versions else hit[1] if hit else None
+        free = blueprint.no_effect_unmapped_words(blueprint.no_effect_unmapped(c.get("map") if isinstance(c.get("map"), dict) else {}, target))
         how = (f"composes `{rid}` as {c.get('as')}" if c.get("as") else
-               f"marks `{rid}` no_effect ({c.get('reason')}: {_ws(c.get('why'))}; no formula reads it)")
+               f"marks `{rid}` no_effect ({c.get('reason')}: {_ws(c.get('why'))}; no formula reads it" + (f"; its {free}" if free else "") + ")")
         out.append(f"- span `{c.get('span')}` “{_ws(spans.get(c.get('span'), ''))}” {how}: {what}")
         out += cases
     return out or ["- composes no rule"]

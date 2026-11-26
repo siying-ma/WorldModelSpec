@@ -151,6 +151,42 @@ class EntryFormat(unittest.TestCase):
         kind, why = reasons(disposing(FIVE[1:], [(FIVE[0], "cumulative")]), known)
         self.assertEqual((kind, why), (validate_a.ACCEPT, []))
 
+    def test_an_empty_map_is_accepted_where_no_target_binder_admits_only_the_subject(self):
+        known = five_nodes()
+        known[FIVE[0]] = Node({"node_id": FIVE[0], "law_refs": [G.A], "binders": [{"name": "veh"}, {"name": "other"}]})
+        r = disposing(FIVE[1:], [(FIVE[0], "cumulative")])
+        r["no_effect"][0]["map"] = {}
+        self.assertEqual(reasons(r, known), (validate_a.ACCEPT, []))
+
+    def subject_only(self, node_subject: bool, ne_map: dict) -> tuple[str, list[str]]:
+        """The entry for a target whose `subj` binder admits only the subject (and `other` any road
+        user), from a node whose `veh` binder is (`node_subject`) or is not the subject."""
+        known = five_nodes()
+        known[FIVE[0]] = Node({"node_id": FIVE[0], "law_refs": [G.A],
+                               "binders": [{"name": "subj", "class_elements": [validate_a.SUBJECT_ELEMENT]}, {"name": "other"}]})
+        r = disposing(FIVE[1:], [(FIVE[0], "cumulative")])
+        if node_subject:
+            r["binders"] = [{"name": "veh", "class_elements": [validate_a.SUBJECT_ELEMENT]}]
+        r["no_effect"][0]["map"] = ne_map
+        return reasons(r, known)
+
+    def test_a_subject_only_target_binder_mapped_onto_the_subject_is_accepted(self):
+        self.assertEqual(self.subject_only(True, {"subj": "veh"}), (validate_a.ACCEPT, []))
+
+    def test_a_subject_only_target_binder_left_unmapped_is_refused(self):
+        for ne_map in ({"other": "veh"}, {}):
+            kind, why = self.subject_only(True, ne_map)
+            self.assertEqual(kind, validate_a.RETURN, ne_map)
+            self.assertTrue(any(f"leaves the binder `subj` of `{FIVE[0]}` unmapped, whose class requires `{validate_a.SUBJECT_ELEMENT}`: "
+                                "a binder that admits only the subject is mapped explicitly onto this node's subject" in x for x in why), why)
+
+    def test_a_subject_only_target_binder_is_refused_where_this_node_has_no_subject_binder(self):
+        for ne_map, verb in (({"subj": "veh"}, "maps"), ({}, "leaves")):
+            kind, why = self.subject_only(False, ne_map)
+            self.assertEqual(kind, validate_a.RETURN, ne_map)
+            self.assertTrue(any(f"{verb} the binder `subj` of `{FIVE[0]}`" in x and "this node has no subject binder to map it onto" in x
+                                for x in why), why)
+
     def test_a_map_key_that_is_no_binder_of_the_target_is_refused(self):
         r = disposing(FIVE[1:], [(FIVE[0], "disjoint")])
         r["no_effect"][0]["map"] = {"veh": "veh", "ghost": "veh"}
@@ -165,7 +201,7 @@ class EntryFormat(unittest.TestCase):
 NODE, TARGET = "TEST_NOEFF_9", "TEST_YIELD_9"
 
 
-def record(marks=(("r1", "disjoint"),), comps=(), ped: bool = True, target: str = TARGET) -> dict:
+def record(marks=(("r1", "disjoint"),), comps=(), ped: bool = True, target: str = TARGET, ne_map: dict | None = None) -> dict:
     r = {"node_id": NODE, "law_refs": [NODE.replace("_", "-")],
          "subject": {"binder": "v", "class_elements": ["ru.motor_vehicle"]},
          "binders": [{"name": "v", "class_elements": ["ru.motor_vehicle"]}],
@@ -176,7 +212,8 @@ def record(marks=(("r1", "disjoint"),), comps=(), ped: bool = True, target: str 
          "elements": [{"span": "s1", "atoms": ["ru.motor_vehicle"]}, {"span": "t1", "atoms": ["st.intersection", "rel.occupies"] + (["ru.pedestrian"] if ped else [])},
                       {"span": "o1", "atoms": ["kin.speed"]}],
          "compositions": [{"span": s, "rule": TARGET, "map": {"v": "v"}, "as": "exception", "reads": "rule"} for s in comps],
-         "no_effect": [{"span": s, "rule": target, "map": {"v": "v"}, "reason": why, "why": "w"} for s, why in marks],
+         "no_effect": [{"span": s, "rule": target, "map": {"v": "v"} if ne_map is None else dict(ne_map), "reason": why, "why": "w"}
+                       for s, why in marks],
          "params": [], "applicability": "a", "obligation": "o",
          "scenarios": [{"name": "forbid", "expected": "violated"}, {"name": "permit", "expected": "compliant"},
                        {"name": "idle", "expected": "not_applicable"}, {"name": "blind", "expected": "unknown", "masked": ["rel.occupies"]}]}
@@ -399,9 +436,9 @@ class GateUnmappedBinder(unittest.TestCase):
     where it is for every one."""
     BROKEN = '(scene [car 110 (m 5), other 3 105 (m 5)]) .violated'
 
-    def gate(self, applicability: str, pair: str, reason: str) -> gate.Verdict:
-        return run_gate(node_rule(applicability), node_witness(pair), record((("r1", reason),), ped=applicability == WITHOUT_PED, target=OTHER),
-                        (OTHER, OTHER_RULE))
+    def gate(self, applicability: str, pair: str, reason: str, ne_map: dict | None = None) -> gate.Verdict:
+        return run_gate(node_rule(applicability), node_witness(pair),
+                        record((("r1", reason),), ped=applicability == WITHOUT_PED, target=OTHER, ne_map=ne_map), (OTHER, OTHER_RULE))
 
     def test_a_cumulative_pair_over_another_road_user_is_accepted(self):
         v = self.gate(IN_JUNCTION, pair_of("cumulative", '(scene [car 110 Q.zero, other 3 105 Q.zero]) .compliant', self.BROKEN), "cumulative")
@@ -412,15 +449,15 @@ class GateUnmappedBinder(unittest.TestCase):
         v = self.gate(IN_JUNCTION, pair_of("cumulative", '(scene [car 110 Q.zero, other 3 105 Q.zero, other 4 115 (m 5)]) .compliant',
                                            self.BROKEN), "cumulative")
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
-        self.assertTrue(any(f"in no_effect_1_complied `{OTHER}` does not apply to the road users the entry maps, or is not complied with" in d
-                            for d in entry_lines(v)), v.details)
+        self.assertTrue(any(f"in no_effect_1_complied `{OTHER}` does not apply to the road users the entry maps and some other road user as "
+                            "`o`, or is not complied with for every other road user as `o` (or is unknown)" in d for d in entry_lines(v)), v.details)
 
     def test_complied_fails_where_no_road_user_breaks_the_target_and_one_is_unknown(self):
         v = self.gate(IN_JUNCTION, pair_of("cumulative", '(scene [car 110 Q.zero, other 3 105 Q.zero, unseen 4 115]) .compliant',
                                            self.BROKEN), "cumulative")
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
-        self.assertTrue(any(f"in no_effect_1_complied `{OTHER}` does not apply to the road users the entry maps, or is not complied with" in d
-                            for d in entry_lines(v)), v.details)
+        self.assertTrue(any(f"in no_effect_1_complied `{OTHER}` does not apply to the road users the entry maps and some other road user as "
+                            "`o`, or is not complied with for every other road user as `o` (or is unknown)" in d for d in entry_lines(v)), v.details)
 
     def test_a_disjoint_pair_is_accepted_and_the_mapped_road_user_is_not_the_other(self):
         v = self.gate(WITHOUT_PED, pair_of("disjoint", '(scene [car 110 (m 5), walker, other 3 105 (m 5)]) .notApplicable',
@@ -433,8 +470,45 @@ class GateUnmappedBinder(unittest.TestCase):
                                            '(scene [car 110 Q.zero, other 3 105 Q.zero]) .compliant'), "disjoint")
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
         lines = entry_lines(v)
-        self.assertTrue(any(f"in no_effect_1_node `{OTHER}` applies, or is unknown, at some observation" in d for d in lines), v.details)
+        self.assertTrue(any(f"in no_effect_1_node `{OTHER}` applies, or is unknown, at some observation to the road users the entry maps "
+                            "and some other road user as `o`" in d for d in lines), v.details)
         self.assertFalse(any("in no_effect_1_target" in d for d in lines), v.details)
+
+    def test_target_fails_where_only_the_mapped_road_user_could_fill_the_unmapped_binder(self):
+        v = self.gate(WITHOUT_PED, pair_of("disjoint", '(scene [car 110 (m 5), walker]) .notApplicable', '(scene [car 110 Q.zero]) .compliant'),
+                      "disjoint")
+        self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
+        lines = entry_lines(v)
+        self.assertTrue(any(f"in no_effect_1_target `{OTHER}` applies at no observation to the road users the entry maps and some other "
+                            "road user as `o`" in d for d in lines), v.details)
+        self.assertFalse(any("in no_effect_1_node" in d for d in lines), v.details)
+
+    def test_two_unmapped_binders_are_filled_by_distinct_road_users(self):
+        v = self.gate(WITHOUT_PED, pair_of("disjoint", '(scene [car 110 (m 5), walker, other 3 105 (m 5)]) .notApplicable',
+                                           '(scene [car 110 Q.zero]) .compliant'), "disjoint", ne_map={})
+        self.assertEqual(v.verdict, "OK", v.details)          # in `_node` the one vehicle cannot fill both `o` and `v`
+        self.assertIn(f"no_effect 1 of `{OTHER}` checked on no_effect_1_target and no_effect_1_node", v.details)
+
+    def test_two_unmapped_binders_one_road_user_does_not_make_the_target_apply(self):
+        v = self.gate(WITHOUT_PED, pair_of("disjoint", '(scene [car 110 (m 5), walker]) .notApplicable', '(scene [car 110 Q.zero]) .compliant'),
+                      "disjoint", ne_map={})
+        self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
+        self.assertTrue(any(f"in no_effect_1_target `{OTHER}` applies at no observation to the road users the entry maps and some other "
+                            "road user as `o`, `v`" in d for d in entry_lines(v)), v.details)
+
+    def test_an_empty_map_is_held_to_its_controls(self):
+        v = self.gate(IN_JUNCTION, pair_of("cumulative", '(scene [car 110 Q.zero, other 3 105 (m 5)]) .compliant', self.BROKEN), "cumulative",
+                      ne_map={})
+        self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
+        self.assertTrue(any(f"in no_effect_1_complied `{OTHER}` does not apply to the road users the entry maps and some other road user as "
+                            "`o`, `v`, or is not complied with for every other road user as `o`, `v`" in d for d in entry_lines(v)), v.details)
+
+    def test_broken_names_some_other_road_user(self):
+        v = self.gate(IN_JUNCTION, pair_of("cumulative", '(scene [car 110 Q.zero, other 3 105 Q.zero]) .compliant',
+                                           '(scene [car 110 (m 5), other 3 105 Q.zero]) .violated'), "cumulative")
+        self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
+        self.assertTrue(any(f"in no_effect_1_broken `{OTHER}` is violated for some other road user as `o` at no observation" in d
+                            for d in entry_lines(v)), v.details)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -719,6 +793,26 @@ class Shown(unittest.TestCase):
             g = validate_phase.glosses_for(Node(record(comps=("r2",))), None, run, {TARGET: self.PROVIDER})[TARGET]
             self.assertIn("read here through whether it applies", g)
             self.assertIn("`no_effect` entry 1 (disjoint)", g)
+
+    def test_the_gloss_and_the_repair_context_read_an_unmapped_binder(self):
+        two = {**self.PROVIDER, "binders": [{"name": "o", "class_elements": ["ru.motor_vehicle"]}, {"name": "v", "class_elements": ["ru.motor_vehicle"]}]}
+        words = ("its `o` not mapped: read over the other road users of the scene (never one the map binds or another unmapped binder "
+                 "binds); the rule applies where it applies for some such road user, is complied with where no such road user violates it "
+                 "and none is unknown, and is violated where some such road user violates it, so a `_complied` witness makes every such "
+                 "road user comply, not one alone")
+        run = mock.Mock(all_concepts=lambda: {}, reading_file=Path("/nonexistent"))
+        with mock.patch.object(validate_phase, "glosses_of", lambda *a, **k: {}):
+            g = validate_phase.glosses_for(Node(record((("r1", "cumulative"),))), None, run, {TARGET: two})[TARGET]
+            full = validate_phase.glosses_for(Node(record((("r1", "cumulative"),))), None, run, {TARGET: self.PROVIDER})[TARGET]
+        self.assertIn(f"binding its `v` to this rule's `v`, {words}: no call of it", g)
+        self.assertNotIn("not mapped", full)
+        self.assertNotIn(".md", g)
+        from scripts.tests.test_plan_records import world
+        law = corpus.Law(NODE.replace("_", "-"), "", "a vehicle within the junction shall stand except as otherwise provided and as provided", "")
+        with world((law,)) as w:
+            w.accepted = {TARGET: two}
+            block = plan.repair_context(w.run, Node(record()), law, [Node(record())])
+        self.assertIn(f"marks `{TARGET}` no_effect (disjoint: w; no formula reads it; {words})", block)
 
     def test_the_skeleton_lists_the_entry_apart_from_the_compositions(self):
         text = skeleton.rule_skeleton(Node(record()))
