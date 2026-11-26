@@ -29,7 +29,7 @@ def reviewed(run, ledger, fake, persist, *ks):
 
 def table(run, with_data=(1,)):
     """The run's table as its first labels launch writes it: laws `with_data` have a plain label."""
-    fixed = fixed_of({L[k]: [(f"r{k}", "compliant", False)] for k in with_data})
+    fixed = fixed_of({L[k]: [(f"r{k}", "compliant")] for k in with_data})
     training_data.ensure(run.dir, list(L.values()), fixed)
 
 

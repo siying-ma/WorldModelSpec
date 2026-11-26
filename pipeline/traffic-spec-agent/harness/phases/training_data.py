@@ -20,10 +20,13 @@ Only an estimate of what is pending may be made without the table (`written` Fal
 a repair or an acceptance that reads it needs it verified (`load`, `refusal`): a missing or invalid
 table is a refusal of the harness, never read as a law without training data.
 
-What counts as having training data is the operator's decision (`label_definition`): a plain label,
-or a judgment-call label a frozen standard decided (`standard_decided`). The definition in force is
-the one function `DEFINITION` names, applied only when a table is first written, so a run keeps the
-definition it started with."""
+What counts as having training data is the operator's decision (`label_definition`): a law has
+training data when its fixed recording set holds at least one plain label, that is a recording whose
+label names a verdict (violated, compliant or not applicable). Nothing else counts. A recording
+labelled `judgment call` names no verdict: it counts as unlabelled until the independent human study
+labels it, and its label then counts as a plain label. The definition in force is the one function
+`DEFINITION` names, applied only when a table is first written, so a run keeps the definition it
+started with."""
 from __future__ import annotations
 
 import hashlib
@@ -56,27 +59,15 @@ def fixed_digest(fixed: dict | None) -> str | None:
     return None if fixed is None else _digest({"laws": (fixed or {}).get("laws") or {}, "cases": (fixed or {}).get("cases") or {}})
 
 
-def standard_decided(label: dict) -> bool:
-    """Whether a judgment-call label was decided by a frozen standard: the producer's measured value
-    lies outside the error band of the frozen p0 threshold under the run's declared model, so the
-    standard, not a judgment, gives its verdict. The fact this needs is that decision itself, carried
-    with the label by the dataset; no dataset carries it yet, so no label is decided by a standard
-    and this is False for every label."""
-    return False
-
-
 def label_definition(law: str, entry: dict | None, cases: dict) -> tuple[bool, str]:
-    """The operator's definition: a law has training data when its fixed recording set holds at least
-    one label that is either a plain label (an explicit verdict that is no judgment call) or a
-    judgment-call label decided by a frozen standard (`standard_decided`). Returns (has training
-    data, the basis in words)."""
+    """The operator's definition: a law has training data when at least one recording of its fixed
+    recording set has a plain label, a label that names a verdict (`cases[r]["verdict"]` is not None);
+    a recording without one counts as unlabelled.
+    Returns (has training data, the basis in words: how many plain labels and how many recordings the
+    fixed set holds for the law)."""
     recordings = list((entry or {}).get("recordings", []))
-    labelled = [(r, cases.get(r) or {}) for r in recordings if (cases.get(r) or {}).get("verdict") is not None]
-    plain = [r for r, c in labelled if not c.get("judgment_call")]
-    calls = [r for r, c in labelled if c.get("judgment_call")]
-    decided = [r for r, c in labelled if c.get("judgment_call") and standard_decided(c)]
-    return bool(plain or decided), (f"labels: {len(plain)} plain label(s), {len(calls)} judgment call(s) of which "
-                                    f"{len(decided)} decided by a frozen standard, {len(recordings)} recording(s) in the fixed set")
+    plain = [r for r in recordings if (cases.get(r) or {}).get("verdict") is not None]
+    return bool(plain), f"labels: {len(plain)} plain label(s), {len(recordings)} recording(s) in the fixed set"
 
 
 #: The definition of "has training data" in force: `(law, its entry of the fixed set's `laws` or None,

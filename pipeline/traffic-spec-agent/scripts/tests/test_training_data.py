@@ -16,44 +16,44 @@ from scripts.tests.test_label_repair import L, setting
 
 
 def fixed_of(laws: dict) -> dict:
-    """A fixed set with the given law → [(recording, verdict, judgment call)]."""
+    """A fixed set with the given law → [(recording, verdict)]; a verdict None is a recording whose
+    label names no verdict."""
     out = {"laws": {}, "cases": {}}
     for law, recs in laws.items():
-        out["laws"][law] = {"recordings": [r for r, _v, _j in recs]}
-        for r, v, j in recs:
-            out["cases"][r] = {"law": law, "verdict": v, "judgment_call": j}
+        out["laws"][law] = {"recordings": [r for r, _v in recs]}
+        for r, v in recs:
+            out["cases"][r] = {"law": law, "verdict": v}
     return out
 
 
 class Definition(unittest.TestCase):
 
-    def test_a_plain_label_counts_and_a_judgment_call_does_not_today(self):
-        fixed = fixed_of({"A": [("a1", "compliant", False), ("a2", "violated", True)],
-                          "B": [("b1", "violated", True)],
-                          "C": [("c1", None, False)]})
+    def test_a_law_has_training_data_when_one_recording_names_a_verdict(self):
+        fixed = fixed_of({"A": [("a1", "compliant"), ("a2", None)],
+                          "B": [("b1", "violated"), ("b2", "not_applicable")],
+                          "C": [("c1", None), ("c2", None)]})
         t = training_data.build(["A", "B", "C", "D"], fixed)
-        self.assertEqual({k: v["has_training_data"] for k, v in t.items()}, {"A": True, "B": False, "C": False, "D": False})
+        self.assertEqual({k: v["has_training_data"] for k, v in t.items()}, {"A": True, "B": True, "C": False, "D": False})
         self.assertEqual(t["A"]["recordings"], ["a1", "a2"])
-        self.assertTrue(t["A"]["basis"].startswith("labels: 1 plain label(s), 1 judgment call(s) of which 0 decided"))
+        self.assertEqual(t["A"]["basis"], "labels: 1 plain label(s), 2 recording(s) in the fixed set")
+        self.assertEqual(t["B"]["basis"], "labels: 2 plain label(s), 2 recording(s) in the fixed set")
+        self.assertEqual(t["C"]["basis"], "labels: 0 plain label(s), 2 recording(s) in the fixed set")
         self.assertEqual(t["D"]["recordings"], [])
 
-    def test_no_label_is_decided_by_a_standard_until_the_dataset_says_so(self):
-        for label in ({"law": "B", "verdict": "violated", "judgment_call": True}, {"law": "A", "verdict": "compliant", "judgment_call": False}):
-            self.assertFalse(training_data.standard_decided(label))
-
-    def test_a_judgment_call_a_frozen_standard_decided_counts(self):
-        fixed = fixed_of({"B": [("b1", "violated", True)], "E": [("e1", None, True)]})
-        with mock.patch.object(training_data, "standard_decided", lambda label: True):
-            t = training_data.build(["B", "E"], fixed)
-        self.assertEqual({k: v["has_training_data"] for k, v in t.items()}, {"B": True, "E": False})   # a label needs its verdict
-        self.assertIn("1 judgment call(s) of which 1 decided by a frozen standard", t["B"]["basis"])
+    def test_only_the_verdict_is_read(self):
+        # a case's other keys never make a recording count or not count
+        fixed = {"laws": {"A": {"recordings": ["a1"]}, "B": {"recordings": ["b1"]}},
+                 "cases": {"a1": {"law": "A", "verdict": None, "label": "judgment call", "extra": True},
+                           "b1": {"law": "B", "verdict": "violated", "extra": True}}}
+        t = training_data.build(["A", "B"], fixed)
+        self.assertEqual({k: v["has_training_data"] for k, v in t.items()}, {"A": False, "B": True})
 
     def test_a_run_without_a_dataset_has_no_training_data(self):
         t = training_data.build(["A"], None)
         self.assertEqual(t["A"]["has_training_data"], False)
 
     def test_the_definition_is_swapped_in_one_place(self):
-        fixed = fixed_of({"B": [("b1", "violated", True)]})
+        fixed = fixed_of({"B": [("b1", None)]})
         with mock.patch.object(training_data, "DEFINITION", lambda law, entry, cases: (True, "any recording")):
             self.assertEqual(training_data.build(["B"], fixed)["B"], {"has_training_data": True, "basis": "any recording",
                                                                       "recordings": ["b1"]})
@@ -64,7 +64,7 @@ class Frozen(unittest.TestCase):
     def test_written_once_and_read_from_the_file(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            fixed = fixed_of({"A": [("a1", "compliant", False)]})
+            fixed = fixed_of({"A": [("a1", "compliant")]})
             training_data.ensure(d, ["A", "B"], fixed)
             self.assertTrue(training_data.has_training_data(d, "A"))
             self.assertFalse(training_data.has_training_data(d, "B"))
@@ -87,7 +87,7 @@ class Frozen(unittest.TestCase):
         and every reader refuses it; it is never read as a law without training data."""
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            training_data.ensure(d, ["A", "B"], fixed_of({"A": [("a1", "compliant", False)]}))
+            training_data.ensure(d, ["A", "B"], fixed_of({"A": [("a1", "compliant")]}))
             self.assertIsNone(training_data.refusal(d))
             f = d / training_data.TABLE_FILE
             rec = json.loads(f.read_text())
