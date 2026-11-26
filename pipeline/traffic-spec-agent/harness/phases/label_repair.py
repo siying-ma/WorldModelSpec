@@ -16,9 +16,11 @@ inside a repair keeps its count), and the run at most `label_repair_budget` over
 - writes any of: `record.jsonl` (node records with `node_id`, concept records, withdrawals with
   `node_id`), `lean.diff` (a unified diff over the files shown), `change_request.json`; an output
   with none of them is refused, a malformed one asked again once.
-Its output is applied to the candidate only; in a training run, a node record's parameter proposal may
-change the value of any parameter under its name, unit and convention (`Candidate.tunes`), and every law
-whose rules read the parameter is checked again with the rest. A Lean change is applied where the change is local (the
+Its output is applied to the candidate only; in a training run, on the label and joint lines (below), a
+node record's parameter proposal may change the value of any parameter under its name, unit and
+convention (`Candidate.tunes`), and every law whose rules read the parameter is checked again with the
+rest; the review line's candidate is not tunable, so a proposal there that changes a value the operator
+reviewed or another law proposed is refused with its reason (`ChangeRefused`). A Lean change is applied where the change is local (the
 record keeps its segmentation, each span its atoms and concepts, its parameters, and a concept its
 interface); a record whose mapping changed, or whose Lean does not pass the gate, is coded by a coding
 session in the same candidate. A withdrawal of kind `plan` plans the law again inside the same
@@ -1040,7 +1042,8 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
         return review_repair.keep(line, record, cmp)
     out, gaps, notes, result = Output(), [], [], ""
     with SCHEDULING.pause(timeout=600):
-        txn = Candidate.open(run, hooks=hooks, tunable=True)      # in training its proposals may change any parameter value
+        # a label or joint repair in training may change any parameter value (`Candidate.tunes`); a review repair never does
+        txn = Candidate.open(run, hooks=hooks, tunable=line in ("label", "joint"))
         try:
             try:
                 training.bind(txn)

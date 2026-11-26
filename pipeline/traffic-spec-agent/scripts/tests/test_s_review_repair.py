@@ -28,6 +28,7 @@ from unittest import mock
 
 from harness.agents import session
 from harness.model import nodeid
+from harness.model.reading import Reading
 from harness.phases import behaviour_review as br
 from harness.phases import candidate as cand
 from harness.phases import label_repair, review_repair, training_data
@@ -409,6 +410,84 @@ class Joint(Base):
                 self.assertFalse(review_repair.label_checkable(run, ledger, L[5]))
             del fake.rows[L[5]]
             self.assertFalse(review_repair.label_checkable(run, ledger, L[5]))         # not reviewed
+
+
+PARAM = "p.repair_window"
+
+
+def with_param(run, readers=()) -> None:
+    """The run's readings hold `PARAM` = 3 s, reviewed by the operator, and the nodes `readers` read it."""
+    for f in (Path(run.reading_file), Path(run.opts.reading)):
+        d = json.loads(f.read_text())
+        d.setdefault("params", []).append({"name": PARAM, "value": 3, "unit": "s", "convention": "t", "source": "t"})
+        f.write_text(json.dumps(d))
+    for n in readers:
+        run.accepted_nodes[n]["params"] = [PARAM]
+
+
+def tune(nid: str, value=5) -> dict[str, str]:
+    """A revision of `nid` whose record proposes another value of `PARAM`."""
+    rec = {k: v for k, v in node_rec(nid, params=[PARAM]).items() if k != "segmentation"}
+    rec["param_proposals"] = [{"name": PARAM, "value": value, "unit": "s", "convention": "t", "source": "t"}]
+    return {"record.jsonl": json.dumps(rec), "lean.diff": rule_diff(nid)}
+
+
+def value_of(run) -> list:
+    return [Reading(f).params[PARAM]["value"] for f in (run.reading_file, run.opts.reading)]
+
+
+class Tuning(Base):
+    """A joint repair is a label repair: in training its candidate tunes parameter values, kept only
+    when neither check regresses (every law whose rules read a changed value is label-checked again); a
+    review repair's candidate never tunes: a value change there is refused with its reason."""
+
+    def test_a_joint_repair_that_tunes_is_kept_with_no_regression(self):
+        with reviewed({L[5]: tune(N[5])}) as (run, ledger, training, by_id, fake):
+            with_param(run, readers=(N[5], N[1]))
+            fake.rows[L[5]] = s_row("s_finding", ["f1", "f2"])
+            fake.next[L[5]] = s_row("s_finding", ["f2"])                 # the review improves; the labels as they were
+            self.assertEqual(review_repair.line_of(run, ledger, L[5]), "joint")
+            self.assertEqual(repair(run, ledger, training, by_id, L[5]), "committed")
+            self.assertEqual(value_of(run), [5, 5])
+            e = Reading(run.reading_file).params[PARAM]
+            self.assertEqual((e["history"][0]["from"], e["reviewed"]["value"]), (3, 3))
+            checked = run.label_states[L[1]]["check"]                     # L-1 reads the value: checked again in the candidate
+            self.assertIn("candidate", checked)
+
+    def test_a_joint_repair_that_tunes_is_rolled_back_when_a_reader_regresses(self):
+        with reviewed({L[5]: tune(N[5])}) as (run, ledger, training, by_id, fake):
+            with_param(run, readers=(N[5], N[1]))
+            fake.rows[L[5]] = s_row("s_finding", ["f1", "f2"])
+            fake.next[L[5]] = s_row("s_finding", ["f2"])
+            set_verdict(training, "r1a", N[1], "violated")                # L-1, reached only through the value, loses a match
+            self.assertEqual(repair(run, ledger, training, by_id, L[5]), "rolled_back")
+            self.assertEqual(value_of(run), [3, 3])
+            self.assertIn(f"label_non_regression {L[1]}", run.label_states[L[5]]["last_repair"]["outcome"])
+
+    def test_a_joint_repair_that_tunes_is_rolled_back_when_its_review_regresses(self):
+        with reviewed({L[5]: tune(N[5])}) as (run, ledger, training, by_id, fake):
+            with_param(run, readers=(N[5],))
+            fake.rows[L[5]] = s_row("s_finding", ["f1"])
+            fake.next[L[5]] = s_row("s_finding", ["f1", "f9"])           # a new finding
+            set_verdict(training, "r5a", N[5], "compliant")               # the label side improves
+            self.assertEqual(repair(run, ledger, training, by_id, L[5]), "rolled_back")
+            self.assertEqual(value_of(run), [3, 3])
+
+    def test_a_review_repair_that_tunes_is_refused_with_its_reason(self):
+        with reviewed({L[1]: tune(N[1])}) as (run, ledger, training, by_id, fake):
+            with_param(run, readers=(N[1],))
+            fake.rows[L[1]] = s_row("s_finding", ["f1"], law=L[1])
+            ledger.entries[L[1]].state = "planned"
+            run.label_states[L[1]]["state"] = "awaiting_review"
+            fake.next[L[1]] = s_row("s_clear", law=L[1])
+            self.assertEqual(review_repair.line_of(run, ledger, L[1]), "review")
+            to_user = []
+            self.assertEqual(repair(run, ledger, training, by_id, L[1], to_user), "rolled_back")
+            outcome = run.label_states[L[1]]["last_repair"]["outcome"]
+            self.assertRegex(outcome, rf"^refused: .*proposed parameter `{re.escape(PARAM)}`: .*only a label repair in training")
+            self.assertTrue(any(PARAM in x and "refused" in x for x in to_user), to_user)
+            self.assertEqual(value_of(run), [3, 3])
+            self.assertEqual(fake.rows[L[1]]["disposition"], "s_finding")
 
 
 class Disputes(Base):

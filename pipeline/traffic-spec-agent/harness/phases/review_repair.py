@@ -21,7 +21,10 @@ The lines (`line_of`), under `review: required`:
   training data, or one whose label check is aligned or unverified): the findings go to the repair
   session alone, counted against the review configuration's `repair_attempts`. A candidate must meet
   the complete review goal before it is kept, and every law it reaches, the target included where
-  it has training data, keeps its label results. A law without training data is accepted, with the
+  it has training data, keeps its label results. A review repair never tunes a parameter: its candidate
+  is not tunable, so a proposal that changes a value the operator reviewed or another law proposed is
+  refused with its reason (`candidate.ChangeRefused`), as in every candidate that is not tunable; the
+  joint line is a label repair and tunes in training as the label line does (`Candidate.tunes`). A law without training data is accepted, with the
   disposition `accepted_without_training_data`, when its review allows it (`route_without_data`); it
   is never label-checked and never counted as `unverified`.
 A law with neither findings nor label evidence to repair has no repair line.
