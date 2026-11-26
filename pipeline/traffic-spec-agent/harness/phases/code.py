@@ -323,15 +323,16 @@ def reading_table(node: Node, reading: Reading) -> str:
     return "\n".join(out) + "\n"
 
 
-def contracts_block(run: Run, rec: Node | ConceptRecord) -> str:
+def contracts_block(run: Run, rec: Node | ConceptRecord, catalogue: dict | None = None) -> str:
     """The contracts a coding session writes by, from the run's ontology and catalogue through the
     one gloss path the concept reviewer and its judges are shown: for a node, every id it claims,
-    the atoms its claimed primitives and concepts read, its declared facts and its compositions; for
+    the atoms its claimed primitives and concepts read, its declared facts and its compositions (each
+    from the composed record in `catalogue`, the view the node is coded in); for
     a concept, every atom, primitive and concept its elements map to and the
     atoms those primitives and concepts read."""
     onto = ontology.load(run.opts.ontology)
     if isinstance(rec, Node):
-        glosses = validate_phase.glosses_for(rec, onto, run)
+        glosses = validate_phase.glosses_for(rec, onto, run, (catalogue or {}).get("nodes"))
     else:
         concepts = run.all_concepts()
         ids = validate_phase.claimed_closure(rec, onto) | rec.refs()
@@ -423,7 +424,7 @@ def run_code(run: Run, node: Node, reading: Reading, registry: dict | None = Non
     prompt = render.render("code.md", {
         "node": json.dumps(node.raw, ensure_ascii=False, indent=1) + "\n\n" + GapLedger.for_run(paths.GAPS_DIR, run).cited_block(node.raw)
                 + definitions_mod.render_sources(definitions_mod.source_records(run, node.definition_sources()), definitions_mod.SOURCES_HEADING),
-        "files": files, "core_surface": surface.core_surface(run.all_concepts(), claimed=node.claimed_atoms()), "contracts": contracts_block(run, node),
+        "files": files, "core_surface": surface.core_surface(run.all_concepts(), claimed=node.claimed_atoms()), "contracts": contracts_block(run, node, catalogue),
         "reading": reading_table(node, reading) + acquisition.standard_note(getattr(run.opts, "acquisition_profile", None)),
         "example": worked_example(run), "skeletons": skeletons, "gate": gate_text,
         "rule_path": str(rule_abs), "witness_path": str(wit_abs), "node_id": node.id,

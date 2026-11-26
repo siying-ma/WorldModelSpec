@@ -303,9 +303,10 @@ def glosses_of(names, onto: ontology.Ontology, run: Run | None = None) -> dict[s
     return out
 
 
-def glosses_for(node: Node, onto: ontology.Ontology, run: Run) -> dict[str, str]:
+def glosses_for(node: Node, onto: ontology.Ontology, run: Run, providers: dict[str, dict] | None = None) -> dict[str, str]:
     """Contracts of every id the node claims, what its claimed concepts and primitives read, and
-    its compositions."""
+    its compositions, each glossed from the composed rule's record in `providers` (the view the
+    node is coded in; by default the run's published nodes)."""
     ids = set(claimed_closure(node, onto))
     for cid, rec in run.all_concepts().items():
         if cid in node.claimed_atoms():
@@ -313,9 +314,56 @@ def glosses_for(node: Node, onto: ontology.Ontology, run: Run) -> dict[str, str]
             ids |= set(rec.get("reads", []))
     ids |= {d.get("id") for d in declared_items(node) if d.get("id")}
     out = glosses_of(sorted(ids), onto, run)
+    providers = run.all_nodes() if providers is None else providers
+    by_rule: dict[str, list[dict]] = {}
     for c in node.dependencies():
-        out[c.get("rule", "")] = "another rule of the library; its verdict, or whether it applies, is read here"
+        by_rule.setdefault(str(c.get("rule", "")), []).append(c)
+    for rid, comps in by_rule.items():
+        out[rid] = composition_gloss(comps, providers.get(rid))
     return out
+
+
+#: The gloss of a composition whose composed rule has no record in the view.
+COMPOSITION_UNKNOWN = "another rule of the library; its verdict, or whether it applies, is read here"
+
+
+def composition_gloss(comps: list[dict], provider: dict | None) -> str:
+    """What a coder is told of a composed rule, from its record: how each composition reads it (a
+    case's name, kind and situation; its applicability; its verdict), its binders with their classes
+    and the variables each map binds them to, its applicability, and its obligation where its verdict
+    is read. Given only to build witnesses, never to be written into the composing rule. A rule with
+    no record in the view, or a case its record does not declare, keeps the generic gloss."""
+    if not isinstance(provider, dict):
+        return COMPOSITION_UNKNOWN
+    def ws(x) -> str:
+        return " ".join(str(x or "").split()).rstrip(". ").replace("|", "\\|")
+    cases = {str(k.get("name")): k for k in provider.get("cases") or [] if isinstance(k, dict)}
+    spans = {s.get("id"): s.get("text", "") for s in provider.get("segmentation") or [] if isinstance(s, dict)}
+    reads, situations, verdict = [], [], False
+    for c in comps:
+        bound = ", ".join(f"its `{k}` to this rule's `{v}`" for k, v in (c.get("map") or {}).items()) or "none of its binders"
+        if c.get("case") or c.get("reads") == "case":
+            k = cases.get(str(c.get("case")))
+            if k is None:
+                return COMPOSITION_UNKNOWN
+            reads.append(f"its case `{k.get('name')}` ({k.get('kind')}; it holds where the rule's binders' classes, its applicability "
+                         f"and the case's situation hold), binding {bound}")
+            words = spans.get(k.get("span"))
+            situations.append(f"Situation of `{k.get('name')}`" + (f" (span `{k.get('span')}` “{ws(words)}”)" if words else "")
+                              + f": {ws(k.get('situation'))}")
+        elif c.get("as") == "compliance":
+            verdict = True
+            reads.append(f"its verdict (complied with where it is not engaged or its obligation holds), binding {bound}")
+        else:
+            reads.append(f"whether it applies (its binders' classes and applicability hold), binding {bound}")
+    binders = "; ".join(f"`{b.get('name')}` ({', '.join(b.get('class_elements') or []) or 'no class stated'})"
+                        for b in provider.get("binders") or [] if isinstance(b, dict))
+    out = [f"another rule of the library, read here through {' and '.join(dict.fromkeys(reads))}. From its record, to build witnesses "
+           "only (never inline it: this rule reads it through the composition). Binders: " + (binders or "(none)"),
+           f"Applicability: {ws(provider.get('applicability'))}"]
+    if verdict:
+        out.append(f"Obligation: {ws(provider.get('obligation'))}")
+    return ". ".join(out + list(dict.fromkeys(situations))) + "."
 
 
 def contracts_table(glosses: dict[str, str]) -> str:
