@@ -156,13 +156,14 @@ def agree(test: unittest.TestCase, rd: Path, active: str, opened: list[str]) -> 
 
 def stage_world():
     """`split_world` and a fourth law: the gate's scripted failures leave work for each next stage and
-    each restored one, and G1 and G2 each publish a rule (L_22's repair, then L_21's)."""
+    each restored one, and G1 and G2 each publish a rule (L_22's repair, then L_21's). Each law's failure
+    is its own check, so no failure is shared across laws."""
     w = split_world()
     w.laws["L-23"] = "shall yield."
     w.plans["L-23"] = [node("L_23", "shall yield.", "L-23")]
-    for n, its in (("L_22", (1,)), ("L_21", (2,)), ("L_23", (1, 2, 3))):
+    for k, (n, its) in enumerate((("L_22", (1,)), ("L_21", (2,)), ("L_23", (1, 2, 3)))):
         for it in its:
-            w.gate[(n, it)] = "CHECK_FAIL"
+            w.gate[(n, it)] = ("CHECK_FAIL", [f"scripted check {k} failed"])
     return w
 
 

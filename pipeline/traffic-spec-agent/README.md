@@ -1070,11 +1070,14 @@ work has budget left; the attempt budgets and `--max_iterations` bound it. A run
 `incomplete`, `infrastructure_failure` (a session, the toolchain or the validator itself did not
 run; uncharged, resumable; a validator fault leaves `validator_fault.txt`), `paused_budget`,
 `paused_defect` (one `CHECK_FAIL` line, the node's own id read as `<node>`, in the gates of at least three
-different laws of one iteration, several nodes of one law counting once; every line counts, one that names
+different laws whose records at least two different sessions wrote (a plan session or batch, a node
+repair session; a held node keeps the session that wrote it), counted over the run's iterations, several
+nodes of one law counting once; the nodes of one session share its mistake, which node repair answers, so
+they never pause the run alone; every line counts, one that names
 another rule or none included, except the notes a gate adds whatever the candidate, on a witness phase stopped
 at its deadline and on a session's gate run not counted against its budget: no further session is
-submitted, the gates are charged as usual, and the pause is recorded with the raw lines, nodes and spend
-in `shared_failure_pauses.jsonl`; a cause in a shared input is fixed and the resume contract checked
+submitted, the gates are charged as usual, and the pause is recorded with the raw lines, nodes, sessions and
+spend in `shared_failure_pauses.jsonl`; a cause in a shared input is fixed and the resume contract checked
 before resuming, and the same line never pauses the run again),
 `protocol_failure` (the aggregate selection stayed defective for the same pair twice),
 `stale_aggregate` (an aggregate's inputs

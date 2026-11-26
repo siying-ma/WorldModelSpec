@@ -966,6 +966,14 @@ def origin_of(plan_dir: Path, raw: dict) -> dict | None:
     return json.loads(f.read_text(encoding="utf-8")).get(_record_digest(raw)) if f.exists() else None
 
 
+def plan_sessions(plan_dir: Path) -> dict[str, Path]:
+    """The plan session that planned each law (`record_origins`): its batch's directory, or `plan_dir`
+    itself for a plan of one session."""
+    f = plan_dir / "origins.json"
+    rows = json.loads(f.read_text(encoding="utf-8")).values() if f.exists() else []
+    return {law: plan_dir if o["batch"] == plan_dir.name else plan_dir / o["batch"] for o in rows for law in o.get("laws", [])}
+
+
 def merge_batches(run: Run, batch_dirs: list[Path]) -> Path:
     """The batches' outputs concatenated under `iter/plan/`, in batch order, which validation reads;
     `settle_identity` then resolves records that share an id."""
