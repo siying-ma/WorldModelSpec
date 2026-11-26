@@ -444,6 +444,170 @@ class PinsAndCoverage(unittest.TestCase):
         self.assertEqual([e["rule"] for e in st["accepted_nodes"][B1]["no_effect"]], [A1, A2])
 
 
+class PublishedReferrer(unittest.TestCase):
+    """A referring node already published when its cited law's node set changes: rechecked whenever
+    acceptance is revalidated, returned to its plan uncharged with the coverage reason and withdrawn
+    from the published view until it is planned, coded and accepted again; an inherited one is never
+    so returned, since a continuation that plans its cited law again refuses to start without its law."""
+    C1, D1 = "L_C", "L_D"
+
+    def world(self, cited_again: list, referrer=None) -> World:
+        """L-B's B1 is coded in iteration 2 on L-A's one node A1. L-C composes a case A1 does not
+        declare (its plan is returned twice first), so L-A goes back to its planner in iteration 3 and
+        is planned again in iteration 4 with `cited_again`; a returned L-B is planned with `referrer`."""
+        w = World({"L-A": "shall a.", "L-B": B_TEXT, "L-C": "shall c.", "L-D": "shall d."})
+        w.plans = {"L-A": [node(A1, "shall a.", "L-A")], ("L-B", 1): [referring(A1)], "L-B": [referrer or referring(A1)],
+                   "L-C": [node(self.C1, "shall c.", "L-C", compositions=[A1])], ("L-A", 4): cited_again,
+                   "L-D": [node(self.D1, "shall d.", "L-D", compositions=[B1])]}
+        w.validate[(self.C1, 1)] = ("return", ["scripted plan defect"])
+        w.validate[(self.C1, 2)] = ("return", ["scripted plan defect"])
+        w.validate[(self.C1, 3)] = ("return", [validate_a.missing_case(self.C1, A1, "crossing")])
+        return w
+
+    def drive(self, f, iterations: int = 8, **over):
+        from harness.store.ledger import Ledger
+        returned, real = [], Ledger.return_uncharged
+
+        def return_uncharged(led, law, why):
+            returned.append((law, list(why)))
+            real(led, law, why)
+        with mock.patch.object(Ledger, "return_uncharged", return_uncharged):
+            out = f.drive(1, **{"label_deferred": True, "plan_attempts": 5, "max_iterations": iterations, **over})
+        return out, f.state(), returned
+
+    def meanwhile(self) -> dict:
+        """Every view of the committed run through which the old B1, or a record composing it, could
+        take part in a verdict: the published records (`Run.all_nodes`), the availability rule for a
+        node of another law (`Run.provider_code`, `Run.usable_nodes`), the library a rule-set operator
+        ranges over (`integrate.set_library`), the registry every library build, gate and label monitor
+        registers (`index_sync.registered`: the files on disk less the fenced records), the laws the
+        label check may run or accept (`loop.label_ready`, `loop.own_generated`), L-B's ledger state and
+        the fences."""
+        from harness.lean import index_sync
+        from harness.store.ledger import Ledger
+        run = loop.Run.load("r")
+        led = Ledger(run.ledger_file, [], 5)
+        run.law_entries = led.entries
+        return {"published": sorted(run.all_nodes()), "code": {i: run.provider_code(i, "L-X") for i in (B1, self.D1)},
+                "usable": sorted(run.usable_nodes("L-X")), "set_library": integrate.set_library(run),
+                "registered": index_sync.registered()[0], "label_ready": sorted(loop.label_ready(run, led)),
+                "generated": {l: loop.own_generated(run, led, l) for l in ("L-B", "L-D")}, "state": led.entries["L-B"].state,
+                "fenced": {i: (x["reason"], x.get("provider")) for i, x in run.fenced.items()}}
+
+    def test_a_cited_law_that_gains_a_usable_node_returns_the_published_referrer(self):
+        w = self.world([node(A1, "shall a.", "L-A"), node(A2, "shall a.", "L-A")], referring(A1, A2))
+        with Fixture(w, **SPLIT) as f:
+            _out, _st, first = self.drive(f, 4)                   # A2 is published in iteration 4, and B1 returned in it
+            seen, admitted_then = self.meanwhile(), collections.Counter(w.admitted)
+            out, st, returned = self.drive(f)
+            snap = json.loads((paths.RESULTS / "r" / "state.json").read_text())
+        returned = first + returned
+        led = {e["law"]: e for e in st["ledger"]}
+        self.assertEqual(out, ["awaiting_labels"])
+        self.assertEqual(sorted(calls(w, "code")), [(A1, 1), (A2, 4), (B1, 2), (B1, 5), (self.C1, 4), (self.D1, 4)])
+        self.assertEqual([r for r in returned if r[0] == "L-B"], [("L-B", [
+            f"`{B1}` cites `L-A` on span r1: the law `L-A` it cites now has the nodes ['{A1}', '{A2}'], of which the record disposes "
+            f"of ['{A1}']; plan the law again, disposing of every node of it on that span; no attempt counted"])])
+        # meanwhile, B1 and what composes it take part in no verdict: withdrawn, waiting, fenced out of every registry
+        self.assertEqual(seen, {"published": [A1, A2, self.C1, self.D1], "code": {B1: "replanning", self.D1: f"via:{B1}:replanning"},
+                                "usable": [A1, A2, self.C1], "set_library": [A1, A2, self.C1], "registered": [A1, A2, self.C1],
+                                "label_ready": ["L-A", "L-C"], "generated": {"L-B": False, "L-D": False}, "state": "returned",
+                                "fenced": {self.D1: ("dependency", B1)}})
+        self.assertEqual(admitted_then[self.D1], 0)                             # no gate ran on its caller while it waited
+        self.assertEqual(led["L-B"]["attempts"], 0)
+        self.assertEqual([e["rule"] for e in st["accepted_nodes"][B1]["no_effect"]], [A1, A2])    # planned again, accepted again
+        self.assertEqual((st["fenced"], [(h["id"], h["provider"], h["lifted"]) for h in snap["fence_history"]]),
+                         ({}, [(self.D1, B1, "every record it calls or composes is usable again")]))   # its caller waited, then was gated again
+        self.assertEqual(w.admitted[self.D1], 1)
+
+    def test_an_accepted_referrer_loses_its_acceptance_until_it_is_accepted_again(self):
+        w = self.world([node(A1, "shall a.", "L-A"), node(A2, "shall a.", "L-A")], referring(A1, A2))
+        with Fixture(w) as f:                                         # no split: a law is accepted once label-ready
+            _out, st2, _r = self.drive(f, 2, label_deferred=False)
+            _out, st3, _r = self.drive(f, 3, label_deferred=False)
+            _out, _st, returned = self.drive(f, 4, label_deferred=False)
+            seen = self.meanwhile()
+            out, st, _r = self.drive(f, label_deferred=False)
+        led2, led3, led = ({e["law"]: e for e in x["ledger"]} for x in (st2, st3, st))
+        self.assertEqual(led2["L-B"]["state"], "accepted")                     # accepted on B1 as first planned
+        self.assertEqual((led3["L-B"]["state"], led3["L-D"]["state"]), ("planned", "planned"))     # L-A is planned again then
+        self.assertEqual([r[0] for r in returned if r[0] == "L-B"], ["L-B"])
+        self.assertEqual((seen["state"], seen["code"][B1], seen["published"].count(B1), seen["registered"].count(B1)),
+                         ("returned", "replanning", 0, 0))
+        self.assertEqual(out, ["complete"])
+        self.assertEqual({l: (e["state"], e["attempts"]) for l, e in led.items() if l in ("L-B", "L-D")},
+                         {"L-B": ("accepted", 0), "L-D": ("accepted", 0)})
+        self.assertEqual([e["rule"] for e in st["accepted_nodes"][B1]["no_effect"]], [A1, A2])
+
+    def test_a_cited_law_planned_again_on_the_same_nodes_returns_nothing(self):
+        w = self.world([node(A1, "shall a.", "L-A")])
+        with Fixture(w, **SPLIT) as f:
+            out, st, returned = self.drive(f)
+            self.assertEqual(sorted(calls(w, "plan")), [("L-A,L-B,L-C,L-D", 1), ("L-A,L-C", 4), ("L-C", 2), ("L-C", 3)])
+            rule = paths.LIBRARY / nodeid.rule_path(A1)
+            rule.write_text(rule.read_text() + "-- recoded\n")            # its code changes, its record and its node set do not
+            before = collections.Counter(w.admitted)
+            again, st2, returned2 = self.drive(f)
+        self.assertEqual((out, again), (["awaiting_labels"], ["awaiting_labels"]))
+        self.assertEqual([r for r in returned + returned2 if r[0] == "L-B"], [])
+        self.assertEqual([i for i, _it in calls(w, "code")].count(B1), 1)
+        self.assertGreaterEqual((collections.Counter(w.admitted) - before)[B1], 1)   # the relevance recheck gates it again
+        self.assertEqual((st2["fenced"], {e["law"]: e["attempts"] for e in st2["ledger"]}["L-B"]), ({}, 0))
+
+    def test_a_cited_law_that_loses_a_node_returns_the_published_referrer(self):
+        w = World({"L-A": "shall a.", "L-B": B_TEXT})
+        w.plans = {"L-A": [node(A1, "shall a.", "L-A"), node(A2, "shall a.", "L-A")], ("L-B", 1): [referring(A1, A2)], "L-B": [referring(A1)]}
+        with Fixture(w, **SPLIT) as f:
+            self.assertEqual(f.drive(1, label_deferred=True, max_iterations=4), ["awaiting_labels"])
+            withdraw_committed(A2, "L-A", [A1])                     # a label repair's re-plan of L-A, committed, left A2 out
+            _out, _st, first = self.drive(f, 2)                   # at the launch, before any iteration: returned
+            seen = self.meanwhile()
+            out, st, returned = self.drive(f)
+        returned = first + returned
+        self.assertEqual(out, ["awaiting_labels"])
+        self.assertEqual([r for r in returned if r[0] == "L-B"], [("L-B", [
+            f"`{B1}` cites `L-A` on span r1: the law `L-A` it cites now has the nodes ['{A1}'], of which the record disposes of "
+            f"['{A1}'] (and names ['{A2}'], which it no longer lists); plan the law again, disposing of every node of it on that span; "
+            "no attempt counted"])])
+        self.assertEqual((seen["published"], seen["code"][B1], seen["registered"], seen["label_ready"], seen["state"]),
+                         ([A1], "replanning", [A1], ["L-A"], "returned"))
+        self.assertEqual(({e["law"]: e["attempts"] for e in st["ledger"]}["L-B"], [e["rule"] for e in st["accepted_nodes"][B1]["no_effect"]]),
+                         (0, [A1]))
+
+    def test_an_inherited_referrer_whose_cited_law_is_planned_again_needs_its_own_law(self):
+        from scripts.subset_laws import subset
+        w = World({"L-A": "shall a.", "L-B": B_TEXT})
+        w.plans = {"L-A": [node(A1, "shall a.", "L-A")], "L-B": [referring(A1)]}
+        with Fixture(w) as f:
+            self.assertEqual(f.drive(1, run_id="A", max_iterations=4), ["complete"])
+            corpus_file = f.root / "corpus" / "laws.jsonl"
+            w.plans = {"L-A": [node(A1, "shall a.", "L-A"), node(A2, "shall a.", "L-A")], "L-B": [referring(A1, A2)]}
+            with self.assertRaises(SystemExit) as refused:
+                loop.run_loop(f.options(run_id="B", base_run="A", laws=subset("B", corpus_file, ["L-A"]), max_iterations=4))
+            self.assertEqual(f.drive(1, run_id="C", base_run="A", laws=subset("C", corpus_file, ["L-A", "L-B"]), max_iterations=4),
+                             ["complete"])
+            c = json.loads((paths.RESULTS / "C" / "state.json").read_text())
+        self.assertIn(f"node(s) ['{B1}'] compose a node of a law this run plans again", str(refused.exception))
+        self.assertIn("list their laws too", str(refused.exception))
+        self.assertEqual([e["rule"] for e in c["accepted_nodes"][B1]["no_effect"]], [A1, A2])
+
+
+def withdraw_committed(nid: str, law: str, plan: list[str]) -> None:
+    """The run `r` as a committed candidate leaves it after withdrawing `nid` from `law`, whose plan
+    is now `plan`: the record and its two files gone, the snapshot and its projections agreeing."""
+    rd = paths.RESULTS / "r"
+    snap = json.loads((rd / "state.json").read_text())
+    del snap["accepted_nodes"][nid]
+    for e in snap["ledger"]:
+        if e["law"] == law:
+            e["nodes"] = list(plan)
+    (rd / "state.json").write_text(json.dumps(snap))
+    (rd / "ledger.jsonl").write_text("".join(json.dumps(e) + "\n" for e in snap["ledger"]))
+    (rd / "accepted_nodes.jsonl").write_text("".join(json.dumps(r) + "\n" for r in snap["accepted_nodes"].values()))
+    for rel in (nodeid.rule_path(nid), nodeid.witness_path(nid)):
+        (paths.LIBRARY / rel).unlink()
+
+
 # ---------------------------------------------------------------------------------------------
 # What the repair session and the coder are shown
 # ---------------------------------------------------------------------------------------------

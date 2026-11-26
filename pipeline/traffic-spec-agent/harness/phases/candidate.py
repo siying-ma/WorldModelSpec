@@ -202,6 +202,23 @@ def own_files(kind: str, ident: str) -> tuple[str, str]:
     return nodeid.rule_path(ident), nodeid.witness_path(ident)
 
 
+def update_callers(concepts: dict[str, dict], nid: str, old: dict | None, new: dict | None) -> None:
+    """Each accepted concept of `concepts` lists the accepted nodes that call it: a changed node
+    (`old` → `new`, None for a node withdrawn) leaves the lists of the concepts it no longer calls and
+    joins those it now calls."""
+    from ..loop import concept_deps
+    was = concept_deps(Node(old)) if old else set()
+    now = concept_deps(Node(new)) if new is not None else set()
+    for cid in was | now:
+        rec = concepts.get(cid)
+        if rec is None:
+            continue
+        cur = rec.get("callers", [])
+        callers = [c for c in cur if c != nid or cid in now] + ([nid] if cid in now and nid not in cur else [])
+        if callers != cur:
+            rec["callers"] = callers
+
+
 def _ws(s) -> str:
     return " ".join(str(s or "").split())
 
@@ -804,19 +821,7 @@ class Candidate:
             e.nodes = list(e.nodes) + [ch.ident]
 
     def _callers(self, nid: str, old: dict, new: dict | None) -> None:
-        """Each of the run's own accepted concepts lists the accepted nodes that call it: a changed
-        node leaves the lists of the concepts it no longer calls and joins those it now calls."""
-        from ..loop import concept_deps
-        was = concept_deps(Node(old)) if old else set()
-        now = concept_deps(Node(new)) if new is not None else set()
-        for cid in was | now:
-            rec = self.view.accepted_concepts.get(cid)
-            if rec is None:
-                continue
-            cur = rec.get("callers", [])
-            callers = [c for c in cur if c != nid or cid in now] + ([nid] if cid in now and nid not in cur else [])
-            if callers != cur:
-                rec["callers"] = callers
+        update_callers(self.view.accepted_concepts, nid, old, new)
 
     def stage_rulings(self, rows: list[dict]) -> None:
         """Rulings a check made on the candidate: appended to the candidate's rulings, published with

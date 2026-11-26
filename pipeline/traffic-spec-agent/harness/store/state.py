@@ -583,6 +583,15 @@ WAITING_CODES = (UNPUBLISHED, REPLANNING, UNJUDGED)
 PLANNER_CODES = (SUPERSEDED, MISSING, PIN_MISMATCH, COVERAGE_CHANGED)
 
 
+def returned_to_plan(entries: dict, nodes: dict, nid: str) -> bool:
+    """Whether a node was withdrawn from the published view to be planned again under its id: no
+    record of it in `nodes`, and its law (from the id) in the ledger `entries`, not closed, its plan
+    still listing it."""
+    from ..model import nodeid
+    e = entries.get(nodeid.law_of(nid)[0])
+    return nid not in nodes and e is not None and e.state not in ("blocked", "failed") and nid in e.nodes
+
+
 def base_code(code: str) -> str:
     """The code of a dependency's own unavailability, without its `via:<id>:` prefixes."""
     return code.rsplit(":", 1)[-1]
@@ -690,10 +699,12 @@ class Availability:
         return code
 
     def _fenced(self, nid: str, for_law: str | None, seen: frozenset) -> str:
-        """A fenced node's code: a node fenced only for composing a fenced node (reason `dependency`)
-        names that provider (`via:<provider>:`), so the code ends at the record the fence comes from."""
+        """A fenced node's code: a node fenced only for composing a fenced node, or a node returned to
+        its plan (`returned_to_plan`), (reason `dependency`) names that provider (`via:<provider>:`), so
+        the code ends at the record the fence comes from."""
         p = self.fenced[nid].get("provider")
-        if self.fenced[nid].get("reason") == "dependency" and isinstance(p, str) and p in self.nodes and (p, None) not in seen:
+        if self.fenced[nid].get("reason") == "dependency" and isinstance(p, str) \
+                and (p in self.nodes or returned_to_plan(self.entries, self.nodes, p)) and (p, None) not in seen:
             pc = self.code(p, for_law, seen | {(nid, None)})
             if pc != USABLE:
                 return f"via:{p}:{pc}"

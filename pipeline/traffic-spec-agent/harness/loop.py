@@ -339,7 +339,7 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
             return notes, ("the obligations of accepted records could not be checked before any spend — " + "; ".join(unresolved[:4])
                            + "; nothing was spent, rerun the loop once the cause is fixed")
     notes += [f"`{i}` fenced: {ev.get('evidence', '')[:200]}" for i, ev in run.fenced.items() if ev.get("reason") == "dependency" and i not in failed]
-    kept = sorted(i for i in run.fenced if i in run.all_nodes())
+    kept = sorted(i for i in run.fenced if i in run.all_nodes() and not awaits_returned(run, i))
     if not kept:
         return notes, ""
     split = opts.label_deferred or opts.label_stage or opts.review_stage or (run.dir / "handoff" / "manifest.json").exists()
@@ -348,6 +348,24 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
     lines = [f"`{i}`: {run.fenced[i].get('evidence', '')[:240]}" for i in kept]
     return notes, ("accepted node(s) this run keeps are fenced (they fail today's gates, or call or compose a record that does) — "
                    + "; ".join(lines) + f". Re-plan their laws in a subset continuation: {subset_command(run, opts, kept)}")
+
+
+def awaits_returned(run: Run, ident: str) -> bool:
+    """Whether a fenced record is fenced only for composing, directly or through other records fenced
+    the same way, a node returned to its plan (`returned_to_plan`, `coverage_returns`): its law plans
+    that node again under its id, and the admission recheck lifts the fence once it is usable, so it is
+    no stop and no decision of the operator."""
+    from .store.state import returned_to_plan
+    entries = run.law_entries if run.law_entries is not None else Availability(run).entries
+    nodes, seen = run.all_nodes(), set()
+    while ident in run.fenced and ident not in seen and run.fenced[ident].get("reason") == "dependency":
+        seen.add(ident)
+        ident = run.fenced[ident].get("provider")
+        if not isinstance(ident, str):
+            return False
+        if returned_to_plan(entries, nodes, ident):
+            return True
+    return False
 
 
 def split_fence_routes(run: Run, ledger: Ledger, kept: list[str]) -> list[str]:
@@ -997,6 +1015,57 @@ def coverage_changes(av: Availability, n: Node) -> dict[str, str]:
                         "which it no longer lists)" if set(named) - set(current) else "")
                         + "; plan the law again, disposing of every node of it on that span; no attempt counted")
     return out
+
+
+def coverage_returns(run: Run, ledger: Ledger, to_user: list[str]) -> list[str]:
+    """A published node of the run's own whose cited law's node set changed since it was planned
+    (`coverage_changes`, read as for a record still to be coded: only once each node it names that
+    the law still lists is usable, and counting the law's usable nodes only) goes back to its plan as
+    such a record does: its law, revoked first when accepted (`revoke_law`), is returned to the
+    planner, uncharged, with that reason. The node is withdrawn from the published view as a
+    candidate withdraws one (its record, its two files, its place in the callers of the concepts it
+    calls), its law's plan still listing it, so it is planned and coded again under its id and nothing
+    is built on it meanwhile (`Availability`: its law planned again, then not yet published). Each
+    published record that composes it, directly or through others, is fenced for it (reason
+    `dependency`), which keeps it out of every build and gate until the admission recheck lifts the
+    fence once the node is usable again and holds the record to its gate under its new key. A node of
+    a law that is not planned or accepted, or not listed by its plan, a fenced node and an inherited
+    node are left alone: an inherited node's cited laws are inherited (a continuation that plans one
+    of them again refuses to start unless the citing node's law is planned too, `Run.load_accepted`).
+    Returns the laws returned."""
+    from .phases.candidate import own_files, update_callers
+    av = Availability(run, entries=ledger.entries)
+    hits: dict[str, dict[str, Node]] = {}
+    for nid, rec in sorted(run.accepted_nodes.items()):
+        n = Node(rec)
+        e = ledger.entries.get(n.law)
+        if nid in run.fenced or e is None or e.state not in ("planned", "accepted") or nid not in e.nodes:
+            continue
+        cover = coverage_changes(av, n)
+        if cover:
+            hits.setdefault(n.law, {})[nid] = cover
+    for law, nodes in sorted(hits.items()):
+        why = [r for nid in sorted(nodes) for _lid, r in sorted(nodes[nid].items())]
+        if ledger.entries[law].state == "accepted":
+            revoke_law(run, ledger, law, f"acceptance revoked in iteration {run.iteration}: " + "; ".join(why),
+                       [[nid, lid, COVERAGE_CHANGED] for nid in sorted(nodes) for lid in sorted(nodes[nid])])
+        ledger.return_uncharged(law, why)
+        for nid in sorted(nodes):
+            old = run.accepted_nodes.pop(nid)
+            for rel in own_files("node", nid):
+                (paths.LIBRARY / rel).unlink(missing_ok=True)
+            update_callers(run.accepted_concepts, nid, old, None)
+        to_user += [f"`{law}` returned to its plan, no attempt counted: {r}" for r in why]
+    withdrawn = {nid for nodes in hits.values() for nid in nodes}
+    if withdrawn:
+        for ident, rec in sorted(run.all_nodes().items()):
+            hit = sorted({str(c.get("rule")) for c in Node(rec).dependencies()} & withdrawn)
+            if hit and ident not in run.fenced:
+                run.fence(ident, "node", "dependency", provider=hit[0],
+                          evidence=f"composes `{hit[0]}`, returned to its plan: its law cites a law whose nodes changed")
+        integrate_phase.fence_closure(run)
+        refresh_inactive(run)
+    return sorted(hits)
 
 
 def call_interface(rec: dict) -> dict:
@@ -1971,6 +2040,7 @@ def _run_loop(opts: Options) -> dict:
     pre_notes, stop = admission_preflight(run, opts, Reading(run.reading_file), {"core": semantic["core"], "ontology": semantic["ontology"]},
                                           context_base(opts, semantic), effective_laws(run, by_id), ledger)
     if not stop:                                          # an acceptance that no longer holds is revoked before anything else
+        coverage_returns(run, ledger, pre_notes)
         revalidate_acceptance(run, ledger, pre_notes)
     run.pending_notices += [x for x in pre_notes if x not in run.pending_notices]   # delivered by the next iteration
     commit_state(run, ledger, concept_ledger, node_ledger)          # the fences, with the saved progress left as it is
@@ -3274,6 +3344,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         from .phases import label_repair as label_repair_phase
         persist()
         label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=persist)
+        coverage_returns(run, ledger, to_user)            # a repair that changed a cited law's nodes: what cites it is planned again
         revalidate_acceptance(run, ledger, to_user)       # a repair that closed or held a law: what composes it is not accepted on it
         scope_dirty = code_phase.scope_unrestored(run)     # a candidate's session may have changed the production tree
         aggregate_phase.write_current_view(run, closure=True)   # what a revalidation revoked after the repairs leaves the closure
@@ -3313,6 +3384,7 @@ def label_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger
         from .phases import behaviour_review, label_repair as label_repair_phase
         # per law, a finding's review repair first (its own goal and count, the label hook), then its label repair
         label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=persist)
+        coverage_returns(run, ledger, to_user)
         revalidate_acceptance(run, ledger, to_user)
         behaviour_review.revoke_unreviewed(run, ledger, to_user)
         behaviour_review.route_holds(run, ledger, to_user)    # a review only the operator can move (its repairs spent): held here too
@@ -3355,6 +3427,7 @@ def accept_ready(run: Run, opts: Options, ledger: Ledger, training, to_user: lis
     with `label_deferred`, it is not accepted here: its generated nodes are kept and it is recorded
     `awaiting_labels` (`defer_labels`)."""
     from .phases import behaviour_review
+    coverage_returns(run, ledger, to_user)
     revoke_stale_labels(run, ledger, to_user)
     invalidate_set_readers(run, ledger, to_user)
     revalidate_acceptance(run, ledger, to_user)

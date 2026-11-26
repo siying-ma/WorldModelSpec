@@ -1201,7 +1201,16 @@ stated reason, not a proof of no effect. An entry is a dependency like a composi
 (`Node.dependencies`: ordering, holds, pins, fences, the dependency context and so the admission
 recheck), while what the rule reads is `Node.compositions_read`. A named law whose node set changed
 after the record was planned (a node added, withdrawn or renumbered) returns the record to its plan,
-uncharged, where its pins are read (`coverage_changes`).
+uncharged, where its pins are read (`coverage_changes`). A published node of the run's own is held to
+the same check whenever acceptance is revalidated (after each integration, at a launch and after the
+label repairs; `coverage_returns`), counting only the cited law's usable nodes: on a change its law,
+revoked first when accepted, is returned to the planner, uncharged, with the same reason, and the node
+is withdrawn from the published view as a candidate withdraws one, so it is planned, coded and
+accepted again under its id and nothing is built on it meanwhile; each published record that
+composes it is fenced for it (reason `dependency`), no stop and no decision of the operator, until the
+admission recheck lifts the fence once it is usable again and gates that record under its new key. An
+inherited node is never returned so: a continuation that plans its cited law again refuses to start
+unless the citing node's law is planned too.
 Every other composition is an execution dependency. A node is coded only after every node it composes is usable for building it (`Run.provider_code`): its own law's siblings once their gate passed in the iteration, another law's nodes once published, whatever that law's formal acceptance; a law is checked on its labels, and accepted, only once its own nodes and those of every law they reach are usable (`label_ready`); a node whose
 composed node is not accepted yet is held in the run's state and coded in a
 later iteration without re-planning and without an attempt counted, its law staying `planned`
@@ -1234,8 +1243,8 @@ the record waits, uncharged, however often the provider is revised, and a provid
 operator or the planner routes it as any unusable dependency does. Before it is coded, a usable node
 of another version, a called concept whose interface is now another, or a record naming none, returns
 its law to the planner, uncharged, naming what changed; a change of the concept's body or
-contract wording alone does not. An accepted node is never coded again: a returned law re-plans its
-returned nodes only.
+contract wording alone does not. An accepted node is never coded again, save one returned to its
+plan on its coverage (above): a returned law re-plans its returned nodes only.
 
 **Per-law termination** (`results/<run>/ledger.jsonl`): `open` → `planned` → `returned` (a fixable
 defect; one attempt per law per iteration, however many of its nodes fail; a law returned because a
