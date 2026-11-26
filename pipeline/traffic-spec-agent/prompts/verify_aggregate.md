@@ -30,14 +30,23 @@ For each class, exactly one:
   the class (an admitting clause, or a closed enumeration naming it) and no exception that removes
   it; for `excluded`, an exception or a closed enumeration that leaves it out, or admitting words
   that reach no member of the class as its contract describes it; for `covered`, admitting words
-  that reach members of the class only as members of the classes in `covered_by`, each proposed
-  `included`, and contracts (quoted in `basis`) under which every member the words admit within the
-  class carries one of those classes; for `unresolved`, the words decide neither inclusion,
+  that reach the member of the class the reason names, a road user its contract describes (or, for
+  a reason that names no member, the conditions stated under contradicted below), and that
+  can reach members of the class only as members of the classes in `covered_by`, each proposed
+  `included` or `unresolved`, and contracts (quoted in `basis`) under which every member the words
+  may admit within the class carries one of those classes; for `unresolved`, the words decide neither inclusion,
   exclusion nor coverage of the class as its contract describes it. An exception removes
   a class only where it names the class or describes what the class's contract describes; an
   exception about something no class of the ontology covers leaves the other classes decided.
 - **contradicted** — the posted words support another decided status (included, excluded or
-  covered) than the one proposed.
+  covered) than the one proposed. A covered class whose reason names no member the words admit,
+  or names one the words do not admit, while the words reach no member of the class as its contract
+  describes it, is contradicted: the words support `excluded`. A covered class whose reason names
+  no member, while the words and the contracts do not decide whether a member is admitted, is
+  supported only where every class in `covered_by` is proposed `included` and its contract,
+  quoted in `basis`, states a legal classification under the definition under review (not another
+  definition), that the source lists it for every road user it confirms is of that kind, and that
+  the source marks it unobserved where it cannot decide; otherwise it is not supported.
 - **underdetermined** — the proposal is a decided status, but the words support no decided status.
 
 A source lists every class that applies to a road user and marks unobserved a class it cannot
@@ -45,7 +54,12 @@ settle; no class implies another. A covered class is therefore one whose own lab
 membership evidence: a qualifying road user is shown by a covering class. A coverage claim is
 supported only on the posted words and the class contracts: not on a class's name, and not because
 a source can label a class of the same name. Where the words admit a member of the class that
-carries none of the covering classes, the coverage is not supported.
+carries none of the covering classes, the coverage is not supported. A covering class may itself be
+`unresolved`: the coverage then claims only that every member the words may admit carries it, never
+that a road user carrying it is admitted. An unobserved covering class yields `unknown`; its possible
+absence from the observed labels is not, by itself, a reason to reject otherwise established
+coverage. The verifier must still check that the words admit a member of the covered class and that
+every admitted member carries a covering class or has that covering class marked unobserved.
 
 Identity and the legal kind it carries (an approved reading with a trust boundary): a source
 declares the classes of a road user on evidence of its own, lists every class it so decides, and

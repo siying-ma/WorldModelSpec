@@ -1,6 +1,8 @@
 {
   "test_ids": [
+    "LVMC-11-06-030",
     "LVMC-11-12-020",
+    "LVMC-11-12-050",
     "LVMC-11-12-060",
     "LVMC-11-12-100-C",
     "LVMC-11-18-030-B",
@@ -11,6 +13,7 @@
     "NRS-484B-200-1",
     "NRS-484B-207-1",
     "NRS-484B-207-2",
+    "NRS-484B-223-1a",
     "NRS-484B-223-2",
     "NRS-484B-250-3",
     "NRS-484B-310-2",
@@ -39,6 +42,7 @@
   ],
   "test_only_primitives": [],
   "zero_support_atoms_kept_in_train": [
+    "dev.governs_crossing",
     "dev.governs_parking_space",
     "dev.governs_sidewalk",
     "kin.gear",
@@ -54,6 +58,7 @@
     "st.impassable_section",
     "st.on_way",
     "st.railway_track",
+    "st.ramp_lane",
     "st.sight_along_way",
     "st.travel_region"
   ],
@@ -70,6 +75,7 @@
   "train_atoms": [
     "dev.crossing_warning_signal",
     "dev.governs",
+    "dev.governs_crossing",
     "dev.governs_parking_space",
     "dev.governs_sidewalk",
     "dev.human_direction",
@@ -192,6 +198,7 @@
     "st.pedestrian_grade_separation",
     "st.railway_crossing",
     "st.railway_track",
+    "st.ramp_lane",
     "st.region_geometry",
     "st.reserved_lane",
     "st.road_edge",
@@ -207,5 +214,5 @@
     "st.travel_region",
     "st.turn_lane"
   ],
-  "split_version": "demo-overlap-v5"
+  "split_version": "demo-overlap-v6"
 }

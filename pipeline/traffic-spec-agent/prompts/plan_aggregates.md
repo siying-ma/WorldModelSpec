@@ -54,22 +54,37 @@ support is admitted as unresolved, never changed by it.
    admitting clause, an exception or a closed enumeration decides a class; where the words decide
    neither, the class is `unresolved` with the closest words and a `reason` saying why they do not
    decide it. A class is never included or excluded by what such words usually mean elsewhere.
-   `excluded` means the definition leaves the class out: no member of it is admitted.
-2a. **Covered: a class admitted only through narrower included classes.** A source lists every
+   `excluded` means the definition leaves the class out: no member of it is admitted. A class none
+   of whose members the words admit is `excluded`, never `covered`: coverage needs admitted members.
+2a. **Covered: a class admitted only through other classes.** A source lists every
    class that applies to a road user, and a class it cannot settle it marks unobserved; no class
-   implies another. So where the definition admits members of a class only as members of other
-   classes you mark `included`, a qualifying road user already carries one of those, and the
-   class's own label adds no membership evidence: the class is `covered`, not `excluded` (some of
-   its members are admitted) and not `unresolved` (the words decide every member). A covered class
-   names its covering classes in `covered_by` (at least one; never the class itself; each one you
-   mark `included`), quotes in `quotes` the definition words that admit its members only as those
-   classes, quotes in `basis`, verbatim, the class contracts above that make the coverage complete
+   implies another. So where the definition can admit members of a class only as members of other
+   classes you mark `included` or `unresolved`, a qualifying road user already carries one of those,
+   and the class's own label adds no membership evidence: the class is `covered`, not `excluded`
+   (some of its members may be admitted) and not `unresolved` (its own label decides nothing the
+   covering classes leave open). A covering class you mark `unresolved` stays undecided for the road
+   users that carry it; the coverage claims only that every member the words may admit carries it. A
+   covered class names its covering classes in `covered_by` (at least one; never the class itself;
+   each one you mark `included` or `unresolved`, never `excluded` or `covered`), quotes in `quotes`
+   the definition words that admit its members only as those classes, quotes in `basis`, verbatim, the class contracts above that make the coverage complete
    (each naming the class it quotes: the covered class or a covering one), and says in `reason` why
-   every member the words admit within the class carries a covering class. Coverage is never
+   every member the words admit within the class carries a covering class, naming a member the words
+   admit: a road user that the class's contract describes and that meets the words. A reason that
+   says only that any member the words could admit would carry a covering class names no admitted
+   member. If the words and the class contract establish that no member is admitted, mark the class
+   `excluded`; if they do not decide whether a member is admitted, mark it `unresolved`, not
+   `covered`, with one exception: the class is `covered` without a named member where every class
+   in `covered_by` is one you mark `included` whose contract states a legal classification under
+   the very definition you classify, states that the source lists it for every road user it
+   confirms is of that kind, and states that the source marks it unobserved where it cannot decide.
+   Quote those statements in `basis`, and say in `reason` that the words do not decide whether a
+   member is admitted and that any member would carry that class. The exception never applies
+   where the words and the contracts establish that no member is admitted: that class is
+   `excluded`. Coverage is never
    inferred from a class's name, or because a source can label a class of the same name: it rests
    on the definition's words and the contracts. Where the words admit members of the class that no
-   included class carries, the class is `included` if they admit all of its members, and otherwise
-   `unresolved`.
+   class you mark `included` or `unresolved` carries, the class is `included` if they admit all of
+   its members, and otherwise `unresolved`.
 2b. **Identity and the legal kind it carries** (an approved reading with a trust boundary). A source
    declares the classes of a road user on evidence of its own, lists every class it so decides, and
    marks unobserved a class it cannot decide; the classes are its declaration, which is neither

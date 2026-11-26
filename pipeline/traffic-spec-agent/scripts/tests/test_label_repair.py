@@ -31,7 +31,7 @@ def spec(nid: str, verdict: str) -> dict:
 
 
 RECS = [("r1a", L[1], "compliant", False, spec(N[1], "compliant")),
-        ("r1j", L[1], "violation", True, spec(N[1], "compliant")),            # a judgment call the rule disagrees with
+        ("r1j", L[1], "violation", True, spec(N[1], "compliant")),            # labelled `judgment call`: no verdict
         ("r1u", L[1], "", False, {"fail": "crash"}),                           # unlabelled, and its run failed
         ("r3a", L[3], "compliant", False, spec(N[3], "compliant")),
         ("r4a", L[4], "compliant", False, {"fail": "crash"}),
@@ -71,7 +71,7 @@ class Routing(Base):
             st = {k: ledger.entries[L[k]].state for k in L}
             self.assertEqual(st, {1: "accepted", 2: "accepted", 3: "planned", 4: "blocked", 5: "planned"})
             self.assertEqual([run.label_states[L[k]]["outcome"] for k in (1, 2)], ["aligned", "unverified"])
-            self.assertEqual(run.label_states[L[1]]["coverage"], {"eligible": 1, "matched": 1})     # the judgment call and the unlabelled failure apart
+            self.assertEqual(run.label_states[L[1]]["coverage"], {"eligible": 1, "matched": 1})     # the two unlabelled recordings apart
             self.assertEqual(ledger.entries[L[3]].attempts, 0)                                      # waits uncharged
             self.assertEqual(ledger.entries[L[4]].gaps, [f"decision:{L[4]}"])
             self.assertEqual(ledger.entries[L[5]].attempts, 0)                                      # no re-plan from labels
@@ -107,7 +107,7 @@ class FixedSet(unittest.TestCase):
             run_dir.mkdir()
             first = label_check.training_context(run_dir, list(L.values()), ds.path)
             self.assertEqual(first.fixed["laws"][L[5]]["eligible"], ["r5a", "r5b", "r5c"])
-            self.assertEqual(first.fixed["laws"][L[1]], {"recordings": ["r1a", "r1j", "r1u"], "eligible": ["r1a"], "judgment_calls": ["r1j"]})
+            self.assertEqual(first.fixed["laws"][L[1]], {"recordings": ["r1a", "r1j", "r1u"], "eligible": ["r1a"]})
             saved = (run_dir / "comparison_set.json").read_bytes()
             label_check.training_context(run_dir, list(L.values()), ds.path)                   # the same inputs resume
             meta = json.loads((ds.path / "DATASET.json").read_text())
@@ -115,14 +115,14 @@ class FixedSet(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "data_version"):
                 label_check.training_context(run_dir, list(L.values()), ds.path)
             (ds.path / "DATASET.json").write_text(json.dumps(meta))
-            set_label(ds, "r5c", "violation", True)
+            set_label(ds, "r5c", "judgment call")
             with self.assertRaisesRegex(SystemExit, "laws"):
                 label_check.training_context(run_dir, list(L.values()), ds.path)
             self.assertEqual((run_dir / "comparison_set.json").read_bytes(), saved)
 
 
 def prior(statuses: dict[str, str], outcome: str = "mismatch") -> dict:
-    return {"outcome": outcome, "scored": [{"recording_id": r, "label": "compliant", "judgment_call": False, "status": s}
+    return {"outcome": outcome, "scored": [{"recording_id": r, "label": "compliant", "status": s}
                                            for r, s in statuses.items()]}
 
 
@@ -152,7 +152,8 @@ class Compare(unittest.TestCase):
         cov = label_check.progress("coverage", {"a": "unknown", "b": "match"}, {"a": "mismatch", "b": "match"})
         self.assertTrue(cov[0])
         self.assertFalse(label_check.progress("coverage", {"a": "unknown", "b": "match"}, {"a": "match", "b": "mismatch"})[0])
-        self.assertFalse(label_check.progress("sweep", {}, {})[0])
+        with self.assertRaises(ValueError):
+            label_check.progress("sweep", {}, {})
 
 
 class Hook(Base):

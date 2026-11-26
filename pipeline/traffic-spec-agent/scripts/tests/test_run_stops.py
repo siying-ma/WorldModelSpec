@@ -330,7 +330,7 @@ class TwoStops(unittest.TestCase):
         budget.acknowledge(paths.RESULTS / "r" / "usage.jsonl", stop_id, "sha-" + stop_id, rec)
 
     def test_a_resume_answers_the_pause_only_and_sends_nothing_while_the_stop_stands(self):
-        with R.Fixture(self.world()) as f:
+        with R.Fixture(self.world(), **repeated.opts) as f:
             defect, stop = self.first_launch(f)
             for _ in range(2):                                           # the resume, then a restart of it
                 self.assertEqual(self.launch(f), "awaiting_operator")
@@ -347,7 +347,7 @@ class TwoStops(unittest.TestCase):
             self.kept()
 
     def test_an_acknowledgement_confirms_the_stop_only_and_leaves_the_pause_active(self):
-        with R.Fixture(self.world()) as f:
+        with R.Fixture(self.world(), **repeated.opts) as f:
             defect, stop = self.first_launch(f)
             self.acknowledge(stop)
             s = self.summary()

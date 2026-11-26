@@ -9,7 +9,7 @@ from the citation. Everything the corpus construction inferred — who is bound,
 judgement tier, the overlap decisions, the reference resolution — is analysis, not law, and lives
 beside the audit under laws/audit_and_scripts/:
 
-  laws_meta.jsonl         id + subject, theme, tier, supersedes, refs, unresolved, reinstated_for
+  laws_meta.jsonl         id + subject, theme, tier, overlaps, refs, unresolved
   definitions_meta.jsonl  id + kind, applies_to, terms, term_in_corpus, note, used_by
   excluded.jsonl, unobservable.jsonl, unresolvable.jsonl, laws_full.jsonl   the lines kept out, and
                           the excluded lines, with their analysis fields
@@ -32,7 +32,7 @@ CORPUS_DIR = LAWS_ROOT / "full_list"
 AUDIT_DIR = LAWS_ROOT / "audit_and_scripts"
 
 POSTED = ("id", "title", "text", "source")
-LAW_META = ("subject", "theme", "tier", "supersedes", "refs", "unresolved", "reinstated_for", "excluded_reason",
+LAW_META = ("subject", "theme", "tier", "overlaps", "refs", "unresolved", "excluded_reason",
             "unobservable_reason", "blocking", "scope_edit")
 DEF_META = ("kind", "applies_to", "terms", "term_in_corpus", "note", "used_by")
 

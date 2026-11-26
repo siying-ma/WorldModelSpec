@@ -202,6 +202,23 @@ def own_files(kind: str, ident: str) -> tuple[str, str]:
     return nodeid.rule_path(ident), nodeid.witness_path(ident)
 
 
+def update_callers(concepts: dict[str, dict], nid: str, old: dict | None, new: dict | None) -> None:
+    """Each accepted concept of `concepts` lists the accepted nodes that call it: a changed node
+    (`old` → `new`, None for a node withdrawn) leaves the lists of the concepts it no longer calls and
+    joins those it now calls."""
+    from ..loop import concept_deps
+    was = concept_deps(Node(old)) if old else set()
+    now = concept_deps(Node(new)) if new is not None else set()
+    for cid in was | now:
+        rec = concepts.get(cid)
+        if rec is None:
+            continue
+        cur = rec.get("callers", [])
+        callers = [c for c in cur if c != nid or cid in now] + ([nid] if cid in now and nid not in cur else [])
+        if callers != cur:
+            rec["callers"] = callers
+
+
 def _ws(s) -> str:
     return " ".join(str(s or "").split())
 
@@ -420,32 +437,29 @@ DEFAULT_HOOKS: tuple[Hook, ...] = (concept_review, label_check_pending)
 
 
 def validate_records(txn: "Candidate", nodes: list[Node], concepts: list[ConceptRecord]) -> list[CheckResult]:
-    """The plan validator on the affected records, in the candidate: each concept against the
-    candidate's other concepts and nodes, each node against the run's corpus (its base chain's laws
-    included), the candidate's reading, mapping index and records."""
+    """The plan validator on the affected records, in the candidate: the loop's own validation
+    (`validate.validate_a_for_run`) on the candidate's view of the run, so with its records, its
+    reading, its mapping index, its law ledger (which nodes are superseded, which plans are active) and
+    the run's definitions table. Each concept is validated with every node of the candidate as a
+    possible user, each node against the run's corpus (its base chain's laws included); no affected
+    record counts as its own accepted version."""
     from ..checks import validate_a
-    from ..model import corpus, definitions as definitions_mod, ontology
-    from ..model.mapping import MappingIndex
-    from ..store.gaps import GapLedger
+    from ..model import corpus
     from ..store.state import chain_laws
+    from .validate import validate_a_for_run
     view = txn.view
-    onto = ontology.load(view.opts.ontology)
+    ids = {n.id for n in nodes} | {c.id for c in concepts}
+    laws = {**chain_laws(view), **({l.id: l for l in corpus.load_laws(view.opts.laws)} if Path(view.opts.laws).exists() else {})}
+    others = [Node(r) for k, r in view.all_nodes().items() if k not in ids]
     out = []
     try:
-        if concepts:
-            cids = {c.id for c in concepts}
-            accepted = {k: v for k, v in view.all_concepts().items() if k not in cids}
-            users = [Node(r) for r in view.all_nodes().values()]
-            for o in validate_a.validate_concepts(concepts, corpus.load_definitions(view.opts.laws), onto, accepted, users, view.opts.mode):
-                out.append(CheckResult("validate", o.concept.id, "pass" if o.kind == validate_a.ACCEPT else "fail", list(o.reasons)))
-        if nodes:
-            nids = {n.id for n in nodes}
-            laws = {**chain_laws(view), **({l.id: l for l in corpus.load_laws(view.opts.laws)} if Path(view.opts.laws).exists() else {})}
-            accepted_n = {k: Node(v) for k, v in view.all_nodes().items() if k not in nids}
-            for o in validate_a.validate(nodes, laws, onto, txn.reading, MappingIndex(view.mapping_file), accepted_n, view.all_concepts(), [],
-                                         rejected_gaps=GapLedger.for_run(paths.GAPS_DIR, view).rejected(),
-                                         sources=definitions_mod.source_texts(view), ledger_gaps=GapLedger.for_run(paths.GAPS_DIR, view).rows):
-                out.append(CheckResult("validate", o.node.id, "pass" if o.kind == validate_a.ACCEPT else "fail", list(o.reasons)))
+        _n, _c, outcomes, concept_outcomes = validate_a_for_run(view, None, laws, txn.reading, corpus.load_definitions(Path(view.opts.laws)),
+                                                                extra_concepts=list(concepts), extra_nodes=others,
+                                                                extra_validate_nodes=list(nodes), revalidated=ids)
+        for o in concept_outcomes:
+            out.append(CheckResult("validate", o.concept.id, "pass" if o.kind == validate_a.ACCEPT else "fail", list(o.reasons)))
+        for o in outcomes:
+            out.append(CheckResult("validate", o.node.id, "pass" if o.kind == validate_a.ACCEPT else "fail", list(o.reasons)))
     except validate_a.ValidatorFault as e:
         out.append(CheckResult("validate", "validator", "unavailable", [str(e)]))
     return out
@@ -499,6 +513,7 @@ class Candidate:
         self.label_states: dict = {}               # its own copy of the label states
         self.review_touched: set[str] = set()      # the laws whose review pointers its review check staged (in `view.review_states`)
         self.plans: dict | None = None             # the plans given to the label hook, part of what results rest on
+        self.tunable = False                       # a label repair's: its proposals may change any value in training (`tunes`)
         self.baseline: dict = {}
         self.scope_baseline: dict = {}
         self.view: _View
@@ -507,11 +522,12 @@ class Candidate:
     # -- opening ---------------------------------------------------------------------------------
     @classmethod
     def open(cls, run: Run, *, base: dict | None = None, validator: Validator | None = None,
-             hooks=DEFAULT_HOOKS, scheduling: Scheduling = SCHEDULING) -> "Candidate":
+             hooks=DEFAULT_HOOKS, scheduling: Scheduling = SCHEDULING, tunable: bool = False) -> "Candidate":
         """Copy the run's library and state into a new candidate. `base` is what every dependency
         context is computed against besides the record (Core and the ontology; by default the run's
         current semantic inputs); `validator` the validator the affected records go through
-        (`validate_records` by default); `hooks` the checks run after the gates and witnesses."""
+        (`validate_records` by default); `hooks` the checks run after the gates and witnesses;
+        `tunable` for a label repair, whose proposals may change parameter values (`tunes`)."""
         why = scheduling.drained()
         if why:
             raise NotDrained("a candidate opens only while the loop's scheduling is paused and drained: " + "; ".join(why))
@@ -526,6 +542,7 @@ class Candidate:
                 base = {"core": sem["core"], "ontology": sem["ontology"]}
             area = run.iter / "candidate" / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
             txn = cls(run, area, base, validator or validate_records, hooks, scheduling)
+            txn.tunable = tunable
             txn._copy()
             return txn
         except BaseException:
@@ -597,18 +614,50 @@ class Candidate:
         return Reading(self.view.reading_file)
 
     @property
+    def tunes(self) -> bool:
+        """Whether a proposal may change the value of any parameter under its unit and convention: in a
+        label repair (`tunable`) of a training run, while neither reading is delivered. Every law whose
+        rules read a changed value is in the closure (its dependency context holds the value), so the
+        label hook checks it again."""
+        return (self.tunable and self.run.opts.mode == "train"
+                and not any(Reading(f).frozen for f in (self.view.reading_file, self.base_reading)))
+
+    @property
     def scope(self) -> gate.CandidateScope:
         return gate.CandidateScope(self.tree, frozenset(self.write_set))
 
     # -- changes ---------------------------------------------------------------------------------
-    def refusals(self, changes: list[Change], declarations: list[dict] | None = None) -> list[str]:
-        """Why a change set, with the declared ids proposed beside it, may not be applied (empty when
-        it may). A node's parameter proposal of a name either candidate reading holds under another
-        convention (whitespace aside) is refused whatever its value, as validation refuses it: a name
-        means one thing, and entering the proposal would give it a second meaning. A node record that
-        carries a gap is refused: such a node is never coded or accepted, and only a plan's registration
-        files its gaps."""
+    def refusals(self, changes: list[Change], declarations: list[dict] | None = None, params: list[dict] | None = None,
+                 origin: str | None = None) -> list[str]:
+        """Why a change set, with the declared ids and parameter proposals (`params`, by `origin`)
+        proposed beside it, may not be applied (empty when it may). A node's parameter proposal of a
+        name either candidate reading holds under another convention (whitespace aside) is refused
+        whatever its value, as validation refuses it: a name means one thing, and entering the proposal
+        would give it a second meaning. Every new proposal (one the record's previous version did not
+        carry) that either reading would not enter is refused with the reason
+        (`Reading.proposal_refusals`: a value change outside a training label repair, a change of unit,
+        a delivered reading), and so are two values proposed for one name in one change set. A node
+        record that carries a gap is refused: such a node is never coded or accepted, and only a plan's
+        registration files its gaps."""
         run, out, seen = self.run, [], set()
+        key = lambda pr: (pr.get("name"), pr.get("value"), pr.get("unit"))
+        new: list[tuple[str, dict]] = [(origin or f"{run.opts.run_id}/candidate-{self.id}", pr) for pr in params or [] if isinstance(pr, dict)]
+        for ch in changes:
+            if ch.kind == "node" and ch.record is not None:
+                was = {key(pr) for pr in ((self.view.accepted_nodes.get(ch.ident) or {}).get("param_proposals") or []) if isinstance(pr, dict)}
+                new += [(f"{run.opts.run_id}/iter-{self.view.iteration:03d} {ch.ident}", pr)
+                        for pr in ch.record.get("param_proposals") or [] if isinstance(pr, dict) and key(pr) not in was]
+        values: dict = {}
+        for who, pr in new:
+            values.setdefault(pr.get("name"), {}).setdefault((pr.get("value"), pr.get("unit")), who.split()[-1])
+            for f in (self.view.reading_file, self.view.opts.reading):
+                for why in Reading.proposal_refusals(Path(f), [pr], who, self.tunes):
+                    if why not in out:
+                        out.append(why)
+        for name, vs in sorted(values.items()):
+            if len(vs) > 1:
+                out.append(f"proposed parameter `{name}`: two values in one change set ("
+                           + "; ".join(f"{v} {u} by {w}" for (v, u), w in vs.items()) + "); one parameter has one value")
         decls = Reading(self.view.reading_file).declarations()
         ws = lambda text: " ".join(str(text or "").split())
         catalogues = [Reading(self.view.reading_file).params, Reading(self.view.opts.reading).params]
@@ -715,7 +764,7 @@ class Candidate:
         Earlier results no longer describe the candidate and are dropped."""
         from ..loop import enter_proposed
         self._require_open()
-        why = self.refusals(changes, declarations)
+        why = self.refusals(changes, declarations, params, origin)
         if why:
             raise ChangeRefused("; ".join(why))
         view = self.view
@@ -740,7 +789,7 @@ class Candidate:
                             rec[k] = old[k]
                     records[ch.ident] = rec
                     if ch.kind == "node":
-                        enter_proposed(view, view.opts, Node(rec))
+                        enter_proposed(view, view.opts, Node(rec), self.tunes, old.get("param_proposals") or [])
                 if ch.kind == "node":
                     self._callers(ch.ident, old, ch.record)
                     self._plan(ch, old, plans)
@@ -748,7 +797,7 @@ class Candidate:
                 self.changed[ch.ident] = ch.kind
             if params or declarations:
                 for target in (view.reading_file, view.opts.reading):
-                    Reading.add_proposals(target, list(params or []), origin or f"{view.opts.run_id}/candidate-{self.id}")
+                    Reading.add_proposals(target, list(params or []), origin or f"{view.opts.run_id}/candidate-{self.id}", self.tunes)
                     Reading.add_declarations(target, list(declarations or []), origin or f"{view.opts.run_id}/candidate-{self.id}")
             view.reconcile_fences()
             index_sync.set_inactive(set(view.fenced), view.opts.run_id)
@@ -772,19 +821,7 @@ class Candidate:
             e.nodes = list(e.nodes) + [ch.ident]
 
     def _callers(self, nid: str, old: dict, new: dict | None) -> None:
-        """Each of the run's own accepted concepts lists the accepted nodes that call it: a changed
-        node leaves the lists of the concepts it no longer calls and joins those it now calls."""
-        from ..loop import concept_deps
-        was = concept_deps(Node(old)) if old else set()
-        now = concept_deps(Node(new)) if new is not None else set()
-        for cid in was | now:
-            rec = self.view.accepted_concepts.get(cid)
-            if rec is None:
-                continue
-            cur = rec.get("callers", [])
-            callers = [c for c in cur if c != nid or cid in now] + ([nid] if cid in now and nid not in cur else [])
-            if callers != cur:
-                rec["callers"] = callers
+        update_callers(self.view.accepted_concepts, nid, old, new)
 
     def stage_rulings(self, rows: list[dict]) -> None:
         """Rulings a check made on the candidate: appended to the candidate's rulings, published with

@@ -17,7 +17,7 @@ def record(carrier: str) -> Node:
            "segmentation": [{"id": "o1", "role": "obligation", "text": "a driver shall keep clear"},
                             {"id": "c1", "role": "condition", "text": "but may pass a cyclist"},
                             {"id": "r1", "role": "reference", "text": "except as otherwise provided"}],
-           "compositions": [{"span": "r1", "rule": "T_OTHER", "map": {"subject": "subject"}, "as": "unless", "scopes": "c1"}],
+           "compositions": [{"span": "r1", "rule": "T_OTHER", "map": {"subject": "subject"}, "as": "unless", "scopes": "c1", "reads": "rule"}],
            "elements": [{"span": "o1", "atoms": ["kin.speed"]}], "residues": []}
     if carrier == "residue":
         raw["residues"].append({"span": "c1", "why": "it relaxes other rules and leaves this duty unchanged", "scope": "none"})

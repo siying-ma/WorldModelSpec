@@ -7,9 +7,11 @@ situations its words provide for (a conduct its duty requires, an act it permits
 nodes read through `required_by` or a composition naming the case; a line that only permits is a
 permission node. The validator holds the records to Core's vocabulary, to the case anchoring and to
 the strata; the gate holds the rule's operators and cases to the record and each case to the rule's
-own verdicts on its witnesses (positive and negative controls); the label check passes the sets that
-may lack a rule to the monitor. The gate cases run on real Lean; they are skipped where the
-toolchain or the built Core is absent."""
+own verdicts on its witnesses (positive and negative controls); a node reading an operator has each
+witness expecting a decided verdict run again with the operators ranging over the rules the gate
+registers instead of the witness's own members, and one left unknown there is reported with its
+reasons, never failed; the label check passes the sets that may lack a rule to the monitor. The gate cases run on real Lean; they are
+skipped where the toolchain or the built Core is absent."""
 import copy
 import json
 import tempfile
@@ -116,7 +118,7 @@ class Records(unittest.TestCase):
     def test_an_exception_reading_a_case_the_target_does_not_declare(self):
         known = G.accepted()
         r = G.record("Except as otherwise provided in subsection 2 [STA-900A-200-2],",
-                     compositions=[{"span": "r1", "as": "exception", "rule": "STA_900A_200_2", "map": {"veh": "veh"}, "case": "crossing"}])
+                     compositions=[{"span": "r1", "as": "exception", "rule": "STA_900A_200_2", "map": {"veh": "veh"}, "case": "crossing", "reads": "case"}])
         out = G.validate(r, known=known)
         self.assertReturned(out, "composes case `crossing` of `STA_900A_200_2`, which declares no such case")
         self.assertTrue(any(validate_a.MISSING_CASE.match(x) for x in out.reasons))
@@ -269,11 +271,83 @@ class LabelCheck(unittest.TestCase):
         self.assertEqual(lc.incomplete_sets({"L1": {"nodes": ["A"]}, "L2": {"nodes": ["B"]}}, {**acc, "B": {"fenced": {"reason": "x"}}}), both)
         self.assertEqual(lc.incomplete_sets({"L2": {"nodes": ["B", "C"]}}, {"B": {}}), [])                         # no set is read
 
+    def test_a_set_waits_only_on_a_node_that_could_join_it(self):
+        from harness.phases import label_check as lc
+        reads = [{"op": "required_by", "conduct": "halt"}, {"op": "lawful", "scope": "every"},
+                 {"op": "lawful", "scope": "subject_class", "aggregate": "TST-D1::walker"},
+                 {"op": "lawful", "scope": "purpose", "purpose": "device_instruction"},
+                 {"op": "lawful", "scope": "as_class_purpose", "aggregate": "TST-D1::walker", "purpose": "device_instruction"}]
+        acc = {"TST_A": {"node_id": "TST_A", "binders": [], "rule_sets": reads}}
+        ledger = {"TST-L1": {"nodes": ["TST_A"]}, "TST-L2": {"nodes": ["TST_B"]}}
+        every, halt = "#lawful:every", "#requiredBy:halt"
+        cls, purp, both = "#lawful:class:TST-D1::walker", "#lawful:purpose:device_instruction", \
+            "#lawful:aspurpose:device_instruction:TST-D1::walker"
+
+        def node(**over) -> dict:
+            return {"node_id": "TST_B", "binders": [{"name": "s", "class_elements": ["ru.aggregate=TST-D2::car"]}],
+                    "subject": {"binder": "s", "class_elements": ["ru.aggregate=TST-D2::car"]},
+                    "elements": [], "cases": [], "purposes": [], "operationalizations": [], **over}
+
+        def sets(*versions) -> list[str]:
+            return lc.incomplete_sets(ledger, acc, {"TST_B": list(versions)})
+        self.assertEqual(sets(node()), [every])                                             # another subject, no case, no purpose
+        self.assertEqual(sets(node(cases=[{"name": "c", "kind": "requires", "conduct": "halt"}])), [every, halt])
+        self.assertEqual(sets(node(cases=[{"name": "c", "kind": "permits"}])), [every])
+        self.assertEqual(sets(node(purposes=[{"purpose": "device_instruction"}])), [every, purp])
+        self.assertEqual(sets(node(purposes=[{"purpose": "standing_or_parking"}])), [every])
+        walker = node(binders=[{"name": "s", "class_elements": ["ru.aggregate=TST-D1::walker"]}],
+                      subject={"binder": "s", "class_elements": ["ru.aggregate=TST-D1::walker"]})
+        self.assertEqual(sets(walker), [cls, every])
+        self.assertEqual(sets({**walker, "purposes": [{"purpose": "device_instruction"}]}), [both, cls, every, purp])
+        self.assertEqual(sets(node(elements=[{"span": "x", "atoms": ["ru.aggregate=TST-D1::walker"]}])), [cls, every])   # any claim of it
+        self.assertEqual(sets(node(permission=True, cases=[{"name": "c", "kind": "permits"}])), [])          # a permission is in no set
+        self.assertEqual(sets(node(operationalizations=[{"span": "x", "surrogate": True}])), [])            # nor is a surrogate
+        self.assertEqual(sets(node(permission=True), node()), [every])                     # any version that could join counts
+        everything = sorted([halt, every, cls, purp, both])
+        self.assertEqual(sets(), everything)                                                # a node with no record
+        self.assertEqual(lc.incomplete_sets(ledger, acc), everything)                        # no versions known at all
+        self.assertEqual(lc.incomplete_sets(ledger, acc, {}), everything)
+        self.assertEqual(sets(node(cases="requires halt")), everything)                    # a field not of the record's shape
+        self.assertEqual(sets({"node_id": "TST_B"}), everything)                            # not a node record
+        self.assertEqual(lc.incomplete_sets({**ledger, "TST-L3": {"nodes": []}}, acc, {"TST_B": [node(permission=True)]}), everything)
+        fenced = {**acc, "TST_B": {**node(), "fenced": {"reason": "gate"}}}
+        self.assertEqual(lc.incomplete_sets(ledger, fenced), everything)                     # a fenced node with no version listed
+        self.assertEqual(lc.incomplete_sets(ledger, fenced, {"TST_B": [fenced["TST_B"]]}), [every])
+        self.assertEqual(lc.incomplete_sets(ledger, {**acc, "TST_B": node()}, {}), [])       # every node accepted
+
+    def test_a_run_lists_every_recorded_version(self):
+        from harness.phases import label_check as lc
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "iter-001" / "plan").mkdir(parents=True)
+            (d / "iter-002" / "code" / "TST_B").mkdir(parents=True)
+            planned = {"node_id": "TST_B", "binders": [], "purposes": [{"purpose": "device_instruction"}]}
+            coded = {"node_id": "TST_B", "binders": [], "cases": [{"name": "c", "kind": "requires", "conduct": "halt"}]}
+            (d / "iter-001" / "plan" / "blueprint.jsonl").write_text(
+                json.dumps({"concept_id": "drv.tst.x"}) + "\n" + json.dumps(planned) + "\n", encoding="utf-8")
+            (d / "iter-002" / "code" / "TST_B" / "node.json").write_text(json.dumps(coded), encoding="utf-8")
+            held = {"node_id": "TST_B", "binders": [], "permission": True}
+            acc = {"TST_A": {"node_id": "TST_A", "binders": [], "rule_sets": [{"op": "lawful", "scope": "purpose", "purpose": "device_instruction"},
+                                                                              {"op": "lawful", "scope": "purpose", "purpose": "standing_or_parking"}]}}
+            run = mock.Mock(dir=d, deferred_nodes=[held], all_nodes=lambda: acc)
+            got = lc.node_versions(run, ["TST_B", "TST_C"])
+            self.assertEqual(got, {"TST_B": [held, planned, coded], "TST_C": []})
+            (d / "state.json").write_text(json.dumps({"ledger": [{"law": "TST-L1", "nodes": ["TST_A"]},
+                                                                 {"law": "TST-L2", "nodes": ["TST_B"]}]}), encoding="utf-8")
+            self.assertEqual(lc.run_incomplete(run), ["#lawful:purpose:device_instruction"])
+            (d / "iter-001" / "plan" / "blueprint.jsonl").write_text("{not json\n", encoding="utf-8")
+            self.assertIsNone(lc.node_versions(run, ["TST_B"]))                                # an unreadable plan hides no version
+            self.assertEqual(lc.run_incomplete(run), ["#lawful:purpose:device_instruction", "#lawful:purpose:standing_or_parking"])
+
 
 # --- the gate, on real Lean -------------------------------------------------------------------------
 CALLER = "TEST_RULESET_9"
 MEMBER = "TEST_DEMAND_9"
 PED = '.existsUser "p" (.and (.atom "ru_pedestrian" [.var "p"] []) (.not (.same (.var "p") vV)))'
+#: The member's condition: a pedestrian in the junction the vehicle is in or its lane enters (`¬same` alone anchors nothing).
+PED_AHEAD = ('.existsUser "p" (.and (.atom "ru_pedestrian" [.var "p"] []) (.and (.not (.same (.var "p") vV)) '
+             '(.existsRegion (.lit "intersection") "j" (.and (.atom "rel_occupies" [.var "p", .var "j"] []) (.or (.atom "rel_occupies" [vV, .var "j"] []) '
+             '(.existsRegion (.lit "lane") "l" (.and (.atom "rel_occupies" [vV, .var "l"] []) (.atom "st_lane_enters" [.var "l", .var "j"] []))))))))')
 
 
 def rule_source(node: str, applicability: str, obligation: str, cases: str = "[]") -> str:
@@ -334,12 +408,13 @@ end {nodeid.witness_namespace(node)}
 
 IN_JUNCTION = '.existsRegion (.lit "intersection") "j" (.atom "rel_occupies" [vV, .var "j"] [])'
 CALLER_RULE = rule_source(CALLER, IN_JUNCTION, '.or (.not halted) (.requiredBy .halt "v")')
-CALLER_WITNESS = witness_source(CALLER, '''
+CALLER_SCENARIOS = '''
   [ witness "forbid" (scene [car 110 Q.zero]) .violated
   , witness "permit" (scene [car 110 (m 5)]) .compliant
   , witness "idle" (scene [car 70 Q.zero]) .notApplicable
   , witness "blind" (scene [car 110 Q.zero]) (.unknown []) ["kin.speed"]
-  , witness "branch_1" (scene [car 110 Q.zero, walker]) .compliant ]''', "[waitForWalker]")
+  , witness "branch_1" (scene [car 110 Q.zero, walker]) .compliant ]'''
+CALLER_WITNESS = witness_source(CALLER, CALLER_SCENARIOS, "[waitForWalker]")
 CALLER_RECORD = {
     "node_id": CALLER, "law_refs": ["TEST-RULESET-9"], "subject": {"binder": "v", "class_elements": ["ru.motor_vehicle"]},
     "binders": [{"name": "v", "class_elements": ["ru.motor_vehicle"]}],
@@ -355,7 +430,7 @@ CALLER_RECORD = {
                   {"name": "branch_1", "expected": "compliant", "narrative": "the halt is one a rule of the witness's set requires"}]}
 
 CASE = '[ { name := "wait_for_walker", kind := .requires .halt, shown := halted } ]'
-MEMBER_RULE = rule_source(MEMBER, PED, "halted", CASE)
+MEMBER_RULE = rule_source(MEMBER, PED_AHEAD, "halted", CASE)
 MEMBER_WITNESS = witness_source(MEMBER, '''
   [ witness "forbid" (scene [car 80 (m 5), walker]) .violated
   , witness "permit" (scene [car 80 Q.zero, walker]) .compliant
@@ -363,41 +438,160 @@ MEMBER_WITNESS = witness_source(MEMBER, '''
   , witness "blind" (scene [car 80 Q.zero, walker]) (.unknown []) ["kin.speed"]
   , witness "stop_wait_for_walker_halt" (scene [car 80 Q.zero, walker]) .compliant
   , witness "stop_wait_for_walker_drive" (scene [car 80 (m 5), walker]) .violated
-  , witness "stop_wait_for_walker_creep" (scene [car 80 (m 1), walker]) .violated ]''')
+  , witness "stop_wait_for_walker_creep" (scene [car 80 (m 1), walker]) .violated
+  , witness "in_junction" (scene [car 110 Q.zero, walker]) .compliant ]''')
 MEMBER_RECORD = {
     "node_id": MEMBER, "law_refs": ["TEST-DEMAND-9"], "subject": {"binder": "v", "class_elements": ["ru.motor_vehicle"]},
     "binders": [{"name": "v", "class_elements": ["ru.motor_vehicle"]}],
     "segmentation": [{"id": "s1", "role": "subject", "text": "a vehicle"}, {"id": "c1", "role": "condition", "text": "while a person stands by"},
                      {"id": "o1", "role": "obligation", "text": "shall stay at rest"}],
-    "elements": [{"span": "s1", "atoms": ["ru.motor_vehicle"]}, {"span": "c1", "atoms": ["ru.pedestrian"]}, {"span": "o1", "atoms": ["kin.speed"]}],
+    "elements": [{"span": "s1", "atoms": ["ru.motor_vehicle"]}, {"span": "c1", "atoms": ["ru.pedestrian", "st.lane", "st.intersection", "st.lane_enters", "rel.occupies"]}, {"span": "o1", "atoms": ["kin.speed"]}],
     "cases": [{"span": "o1", "name": "wait_for_walker", "kind": "requires", "conduct": "halt", "situation": "a person stands by"}],
     "params": [], "applicability": "a", "obligation": "o",
     "scenarios": [{"name": "forbid", "expected": "violated"}, {"name": "permit", "expected": "compliant"},
                   {"name": "idle", "expected": "not_applicable"}, {"name": "blind", "expected": "unknown", "masked": ["kin.speed"]},
                   {"name": "stop_wait_for_walker_halt", "expected": "compliant"}, {"name": "stop_wait_for_walker_drive", "expected": "violated"},
-                  {"name": "stop_wait_for_walker_creep", "expected": "violated"}]}
+                  {"name": "stop_wait_for_walker_creep", "expected": "violated"}, {"name": "in_junction", "expected": "compliant"}]}
 
 
-def run_gate(node: str, rule: str, witness: str, rec: dict) -> gate.Verdict:
+def run_gate(node: str, rule: str, witness: str, rec: dict, library: dict[str, str] | None = None, replay=None,
+             seen: dict | None = None, judged: bool = True) -> gate.Verdict:
+    """The gate on one node, its registry the node and the rules of `library` (id ↦ rule source);
+    `replay` rewrites a phase's output before the gate reads it (`Ran`); `seen`, when given, receives
+    the phases run and the harness output the task directory keeps; `judged` as the gate takes it."""
     with tempfile.TemporaryDirectory() as t:
         lib, work, dirs = _library(t)
-        files = [nodeid.rule_path(node), nodeid.witness_path(node)]
-        own = {f"import {nodeid.rule_module(node)}", f"import {nodeid.witness_module(node)}"}
-        for rel, src in zip(files, [rule, witness]):
+        others = sorted(library or {})
+        files = [nodeid.rule_path(i) for i in others] + [nodeid.rule_path(node), nodeid.witness_path(node)]
+        own = {f"import {nodeid.rule_module(i)}" for i in others} | {f"import {nodeid.rule_module(node)}", f"import {nodeid.witness_module(node)}"}
+        for rel, src in zip(files, [library[i] for i in others] + [rule, witness]):
             (lib / rel).parent.mkdir(parents=True, exist_ok=True)
             (lib / rel).write_text(src, encoding="utf-8")
+        (work / "registry.json").write_text(json.dumps({"nodes": others, "concepts": []}))
         (Path(t) / "reading.json").write_text(json.dumps({"params": [], "aggregates": []}))
+        ran = Ran(files, own, replay)
         with mock.patch.multiple(paths, **dirs), mock.patch.object(gate, "repo_digest", lambda *a, **k: {}), \
-                mock.patch.object(gate, "_toolchain", Ran(files, own)):
-            return gate.run_gate(Node(copy.deepcopy(rec)), Reading(Path(t) / "reading.json"), {}, work, 0, 5, accepted_concepts={})
+                mock.patch.object(gate, "_toolchain", ran):
+            v = gate.run_gate(Node(copy.deepcopy(rec)), Reading(Path(t) / "reading.json"), {}, work, 0, 5, accepted_concepts={}, judged=judged)
+        if seen is not None:
+            seen.update(phases=ran.phases, out=(work / "gate_harness.out").read_text())
+        return v
 
 
 @unittest.skipUnless(P.TOOLCHAIN, P.SKIP)
 class Gate(unittest.TestCase):
 
-    def test_a_caller_gated_on_its_own_members(self):
+    def test_a_caller_gated_on_its_own_members_and_the_runs_library(self):
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, {MEMBER: MEMBER_RULE})
+        self.assertEqual(v.verdict, "OK", v.details)
+        self.assertNotIn(gate.REAL_SET, v.extras)
+
+    def test_a_library_that_leaves_the_reading_unknown_is_reported_and_the_gate_passes(self):
+        # no rule of the run declares a case requiring a halt: `required_by` is unknown wherever the halt matters
         v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD)
         self.assertEqual(v.verdict, "OK", v.details)
+        found = v.extras[gate.REAL_SET]
+        self.assertEqual(sorted(f["witness"] for f in found), ["branch_1", "forbid"], found)
+        self.assertTrue(all(f["sets"] == ["#requiredBy:halt"] and f["cause"] == "no_member"
+                            and "no rule of the library declares a case requiring halt" in f["reasons"][0] for f in found), found)
+        self.assertIn("reported, not judged: 2 witness(es) not decided with the run's library as the rule-set members", v.details)
+
+    def test_the_run_with_the_library_follows_every_judged_check(self):
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, seen=seen)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["witnesses", "adequacy", "realset"]), v.details)
+        lines = seen["out"].splitlines()
+        self.assertLess(lines.index("DONE_WITNESSES"), lines.index("DONE"))
+        self.assertLess(lines.index("DONE"), min(i for i, l in enumerate(lines) if l.startswith("REALSET\t")))
+        self.assertEqual(lines[-1], "DONE_REALSET")
+        self.assertEqual([l.split("\t")[1] for l in lines if l.startswith("REALSET\t")], ["forbid", "permit", "idle", "branch_1"])
+
+    def test_a_run_with_the_library_stopped_at_its_deadline_leaves_the_verdict_standing(self):
+        """The run with the library is stopped after its first row: the judged checks all passed, so
+        the verdict is OK; the row printed is reported, the witnesses after it are reported not run."""
+        def stopped(phase: str, out: str) -> str:
+            if phase != "realset":
+                return out
+            lines = out.splitlines()
+            k = next(i for i, l in enumerate(lines) if l.startswith("REALSET\t"))
+            return "\n".join(["TIMEOUT: lake env lean --run /w/standalone.lean exceeded 1400s"] + lines[:k + 1]) + "\n"
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, replay=stopped, seen=seen)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["witnesses", "adequacy", "realset"]), v.details)
+        found = {f["witness"]: f for f in v.extras[gate.REAL_SET]}
+        self.assertEqual(sorted(found), ["branch_1", "forbid", "idle", "permit"])
+        self.assertEqual(found["forbid"]["cause"], "no_member")
+        for w in ("permit", "idle", "branch_1"):
+            self.assertEqual(found[w]["cause"], "not_run", found[w])
+            self.assertEqual(found[w]["reasons"], [f"stopped at the real-library check's own deadline of {gate.REAL_SET_DEADLINE:.0f} s"])
+        self.assertIn("reported, not judged: 4 witness(es) not decided with the run's library as the rule-set members", v.details)
+        self.assertIn("real-library check not finished: 3 witness(es)", v.details)
+        self.assertIn("it is not decided — real-library check not finished", gate.real_set_notes(CALLER, [found["idle"]])[0])
+
+    def test_only_the_library_changed_runs_only_what_reads_it(self):
+        """Without `judged`: the library phase and the real-library phase run, after a build; the
+        witness and adequacy phases do not, and the verdict is the judged one, with the report."""
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, seen=seen, judged=False)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["library", "realset"]), v.details)
+        self.assertIs(v.extras.get("judged"), False)
+        self.assertIn("the witness and adequacy phases were not run again: only the run's library changed since they passed", v.details)
+        self.assertEqual(sorted((f["witness"], f["cause"]) for f in v.extras[gate.REAL_SET]), [("branch_1", "no_member"), ("forbid", "no_member")])
+        lines = seen["out"].splitlines()
+        self.assertNotIn("DONE_WITNESSES", lines)
+        self.assertLess(lines.index("DONE_LIBRARY"), lines.index("DONE_REALSET"))
+        self.assertEqual([l.split("\t")[1:] for l in lines if l.startswith("EXPECT\t")],
+                         [["forbid", "violated"], ["permit", "compliant"], ["idle", "not_applicable"], ["blind", "unknown"], ["branch_1", "compliant"]])
+        self.assertFalse([l for l in lines if l.startswith(("CHECK\t", "SETREF\t", "SCEN\t", "ADEQ"))])
+
+    def test_a_real_library_check_past_its_deadline_leaves_the_kept_verdict(self):
+        def stopped(phase: str, out: str) -> str:
+            if phase != "realset":
+                return out
+            lines = out.splitlines()
+            k = next(i for i, l in enumerate(lines) if l.startswith("REALSET\t"))
+            return "\n".join([f"TIMEOUT: lake env lean --run /w/standalone.lean exceeded {gate.REAL_SET_DEADLINE:.0f}s"] + lines[:k + 1]) + "\n"
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, replay=stopped, seen=seen, judged=False)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["library", "realset"]), v.details)
+        found = {f["witness"]: f for f in v.extras[gate.REAL_SET]}
+        self.assertEqual({w: f["cause"] for w, f in found.items()},
+                         {"forbid": "no_member", "permit": "not_run", "idle": "not_run", "branch_1": "not_run"})
+        self.assertIn("real-library check not finished: 3 witness(es)", v.details)
+        self.assertTrue(all("— real-library check not finished (stopped at the real-library check's own deadline of 300 s)" in x
+                            for x in gate.real_set_notes(CALLER, [found["permit"], found["idle"], found["branch_1"]])))
+
+    def test_the_check_that_reads_the_library_runs_again_without_the_judged_phases(self):
+        """The static check reads every registered rule for an operator read ahead of the judged
+        observation: a library rule that reads a declared intention fails it, with no witness run."""
+        ahead = rule_source(CALLER, IN_JUNCTION, '.or (.not halted) (.eventually (.requiredBy .halt "v"))')
+        intent = rule_source(MEMBER, ".tt", '.intent "int.turn_left" vV vV')
+        seen: dict = {}
+        v = run_gate(CALLER, ahead, CALLER_WITNESS, CALLER_RECORD, {MEMBER: intent}, seen=seen, judged=False)
+        self.assertEqual((v.verdict, seen["phases"]), ("CHECK_FAIL", ["library"]), v.details)
+        self.assertIn("a rule-set operator, over a library a rule of which reads a declared intention, is read ahead of the judged observation",
+                      v.details[0])
+        v = run_gate(CALLER, ahead, CALLER_WITNESS, CALLER_RECORD, {MEMBER: MEMBER_RULE}, seen=seen, judged=False)
+        self.assertEqual(v.verdict, "OK", v.details)                              # the same rule over a library reading no intention
+
+    def test_witness_members_that_compose_a_library_rule_run_the_full_gate(self):
+        composer = ('{ id := "fixture/composer", laws := [], binders := [ { name := "v", cls := .atom "ru_motor_vehicle" [vV] [] } ], '
+                    'applicability := .rule "' + MEMBER + '" [("v", "v")], obligation := .tt }')
+        witness = witness_source(CALLER, CALLER_SCENARIOS, f"[waitForWalker, {composer}]")
+        seen: dict = {}
+        v = run_gate(CALLER, CALLER_RULE, witness, CALLER_RECORD, {MEMBER: MEMBER_RULE}, seen=seen, judged=False)
+        self.assertEqual((v.verdict, seen["phases"]), ("OK", ["library", "witnesses", "adequacy", "realset"]), v.details)
+        self.assertNotIn("judged", v.extras)
+
+    def test_a_library_deciding_otherwise_than_the_witness_is_reported_not_failed(self):
+        # the run's member requires the halt without a pedestrian: `forbid` is compliant there, decided, not unknown
+        always = rule_source(MEMBER, ".tt", "halted", CASE)
+        v = run_gate(CALLER, CALLER_RULE, CALLER_WITNESS, CALLER_RECORD, {MEMBER: always})
+        self.assertEqual(v.verdict, "OK", v.details)
+        found = v.extras.get(gate.REAL_SET, [])
+        self.assertEqual([(f["witness"], f["expected"], f["got"], f["cause"]) for f in found],
+                         [("forbid", "violated", "compliant", "decided_other")])
+        self.assertTrue(found[0]["library"].startswith("library "))
 
     def test_an_operator_the_record_does_not_declare(self):
         rec = copy.deepcopy(CALLER_RECORD)
@@ -444,7 +638,7 @@ class Gate(unittest.TestCase):
     def test_a_case_wider_than_the_duty(self):
         # the duty has an exception (an emergency vehicle need not stay at rest) the case ignores
         exempt = '(.atom "ru_emergency_vehicle" [vV] [])'
-        rule = rule_source(MEMBER, PED, f".or halted {exempt}", CASE)
+        rule = rule_source(MEMBER, PED_AHEAD, f".or halted {exempt}", CASE)
         witness = MEMBER_WITNESS.replace('  , witness "blind"', BRANCH)
         rec = copy.deepcopy(MEMBER_RECORD)
         rec["segmentation"].append({"id": "e1", "role": "exception", "text": "unless it is an emergency vehicle"})
@@ -483,7 +677,7 @@ class Gate(unittest.TestCase):
         self.assertEqual(v.verdict, "DECLARATION_MISMATCH", v.details)
 
     def test_a_case_met_by_creeping_requires_no_stop(self):
-        rule = rule_source(MEMBER, PED, '(.cmp (.measure "kin_speed" [vV]) .le (.lit (Units.metres 2) .metrePerSecond))', CASE)
+        rule = rule_source(MEMBER, PED_AHEAD, '(.cmp (.measure "kin_speed" [vV]) .le (.lit (Units.metres 2) .metrePerSecond))', CASE)
         rec = copy.deepcopy(MEMBER_RECORD)
         rec["literals"] = [{"span": "o1", "text": "shall stay at rest", "value": 2, "unit": "m/s"}]
         for x in rec["scenarios"]:

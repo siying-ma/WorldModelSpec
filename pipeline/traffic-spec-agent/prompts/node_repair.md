@@ -22,13 +22,20 @@ You are a one-shot session. Nothing waits for a reply.
 
 ## Inputs (injected below)
 
-- **The law** — its text and the segmentation, with each span's role: fixed.
+- **The law** — its text and the segmentation, with each span's role: fixed. Its text may carry the
+  display marks `[item: <citation>]` and `[supplementary: <citation>]`, which identify the sources
+  and boundaries of joined parts. They neither change the provisions' scope nor join them into one
+  list. They are not the law's words. No span or quotation contains a mark or crosses a boundary
+  between parts.
 - **The definitions** — the posted definitions that apply to the law's words, and the definitions
   they use: a defined word means what its definition says; then, whole, each text the law names in
   brackets or the node borrows words from, with the definitions that apply to it.
 - **The node** — the record as it was planned, without the parts that are not yours (its id, its
   law and the segmentation); then, read-only, the law's other nodes in the records your revision is
-  validated with, each with its state, and the nodes the records compose. You revise this node
+  validated with, each with its state, and the nodes the records compose or mark `no_effect`, each
+  with its applicability, obligation and declared cases (name, kind and situation), shown only to
+  understand the records and build witnesses. A revision reads a composed rule only through its
+  composition, never by inlining it; a `no_effect` entry adds no call. You revise this node
   only; a different cut of the text is a plan defect (rule 2). During a law-level label repair the law's
   other nodes are yours to revise as well.
 - **The verdict** — the gate's result and details; or, during a law-level label or review
@@ -120,9 +127,19 @@ You are a one-shot session. Nothing waits for a reply.
    to apply, hold or be complied with, is a `definition` reference: it names that source and quotes
    the borrowed words, composes no rule and waits on nothing, and each element whose words use them
    carries their meaning with its own atoms, every qualification the quoted words keep, naming the
-   reference span in `source_spans`. An exception that composes another rule excepts only the case
-   that rule permits or requires, and a road user mapped onto a binder of the composed rule is of
-   a class that binder admits. An earlier
+   reference span in `source_spans`. An exception that composes another rule excepts only a case
+   that rule permits or requires, or, where the target's whole applicability itself provides
+   otherwise for this node's duty, that applicability (`reads: "rule"`). A node named by an "except
+   as otherwise provided" reference that provides nothing otherwise for this node's duty is entered
+   as `no_effect`, never as a composition or residue; every node of the law the reference names is
+   disposed of on that span.
+   A `no_effect` entry maps a binder of the target onto a binder of this node where the words name
+   the same road user; a binder the words leave to any road user is not mapped and is read as a
+   composition reads a road user it quantifies over: the target applies where it applies to some
+   such road user, is complied with where it is complied with for every one, and is violated where
+   it is violated for one.
+   A road user mapped onto a binder of a composed rule is of a class that
+   binder admits. An earlier
    record's error is corrected, not kept because a record held it.
 3b. **A narrowing the coder declared is decided by its span.** On a trigger, subject, condition
    or exception span it is never adopted: the span is re-mapped to what its words say, assumed,
@@ -230,10 +247,13 @@ You are a one-shot session. Nothing waits for a reply.
    which it holds only before the act began (`some_moment`) or throughout the act but not before it
    (`throughout`). An occasion the formula language cannot state is an `operator` gap.
 5. **Parameters come from the catalogue or are proposed** (`param_proposals`: name, unit, a
-   provisional value, convention, source); never a value in the record or the prose. A value the
-   catalogue marks proposed by a node of this law, not yet reviewed, may be proposed again with
-   another value, never to change a verdict on a labelled recording; any other catalogued value is
-   named as it is.
+   provisional value, convention, source); never a value in the record or the prose. Outside a
+   label repair in training, a value the catalogue marks proposed by a node of this law, not yet
+   reviewed, may be proposed again with another value, never to change a verdict on a labelled
+   recording; any other catalogued value is named as it is. During a label repair in training,
+   before delivery, any catalogued value may be proposed again with another value, under the same
+   name, unit and convention, where the label evidence shows the value is a cause of a mismatch;
+   the change is kept only when no law whose rules read the parameter regresses.
 6. **The four scenarios stay** (`forbid`, `permit`, `idle`, `blind` with `masked`; a permission
    node has no `forbid`); scenarios named `branch_<n>` with `expected` `compliant` or `violated`
    may be added for a side of the duty or the exception the four do not visit, or with
@@ -311,17 +331,14 @@ because its run enables label repair.
 - **The evidence.** It states the label contract (whose conduct a label judges, over what stretch
   of the recording, and what each label means) and the repair goal. Each case gives a recording's
   plain label, the law's verdict joined from its rules, the instants and unknown reasons that
-  decided it, and derivation trees with the exact values compared; a sweep case gives the fixed
-  relation between recordings that the rules fail. A label whose verdict depends on a parameter's
-  value is never shown here. You see no trace, video or mapping and need none: the derivation shows
-  what each rule read.
+  decided it, and derivation trees with the exact values compared. You see no trace, video or
+  mapping and need none: the derivation shows what each rule read.
 - **What is trusted.** The check trusts the verdict a fixed Core computes on a recording: a
   disagreement is answered in the library, in the trace, or in the label. A defect of Core is
   claimed only with evidence independent of the labels (a derivation that contradicts the
   documented contract of a Core term or primitive), as a change request.
 - **The repair goal.** The evidence states the repair goal. For labelled semantic repair, at least
-  one old mismatch must become a match. For sweep repair, fewer eligible fixed relations must fail;
-  missing or insufficient evidence is not a pass. For performance repair, an old deadline must
+  one old mismatch must become a match. For performance repair, an old deadline must
   finish within budget without changing previously completed verdicts, and the finished case still
   meets the labels and relations that apply to it. For coverage repair, more cases must become
   decidable without changing prior decided conclusions. Every repair preserves prior matches and
@@ -329,9 +346,10 @@ because its run enables label repair.
   undecided. The harness checks progress and commits it.
 - **Fix the cause where it lies.** Where a rule or a concept reads the law's words otherwise than
   the label takes them on such a scene (a mapping, a reading, an occasion, a composition, a
-  contract, a body), revise that record. Where the cause lies in what you may not change (Core, the
+  contract, a body), revise that record; where it lies in a parameter's value, propose another
+  value (rule 5). Where the cause lies in what you may not change (Core, the
   ontology, the prompts, the corpus, the labels, a source's declarations or a trace that misreports
-  the scene, a parameter's value, a record the run inherits), change no record to compensate:
+  the scene, a record the run inherits), change no record to compensate:
   write a change request (Output).
 - **A fix holds for every recording of its kind.** Agreement is never bought by a condition that
   singles out a recording, a scene, a source or a law, and no rule reads which road user a label
@@ -411,9 +429,16 @@ every change; its repair goals do not apply: a review repair has the goal below.
 ## Output
 
 `record.jsonl`: one line, the revised node record in the schema below (the harness attaches
-`node_id`, `law_refs` and `segmentation` from the planned record), or one line
-`{"withdraw": {"span": "<span id>", "kind": "atom" | "operator" | "plan" | "concept", "missing": "<what is
-lacking>", "nearest": ["<nearest id>: <the clause that excludes the span>"]}}`. Of the kinds: `atom` and
+`node_id`, `law_refs` and `segmentation` from the planned record), or one line of one of these shapes:
+
+```text
+{"withdraw": {"span": "<span id>", "kind": "atom" | "operator", "missing": "<what is lacking>", "distinction": "action" | "place" | "time_or_order" | "road_users" | "feasibility", "changes": "<how the missing distinction changes the verdict>", "nearest": [{"id": "<nearest id>", "why": "<why its contract or semantics cannot carry the span>"}]}}
+{"withdraw": {"span": "<span id>", "kind": "plan" | "concept", "missing": "<what must be replanned or which concept contract fails>"}}
+```
+
+With kind `atom` or `operator`, state `distinction`, `changes`, and a separate `why` for each nearest
+id as a gap does. Each reason must explain the driving distinction in its own words; a placeholder,
+the proposal repeated as `changes`, an id alone, or a repeated `why` is returned for repair. Of the kinds: `atom` and
 `operator` say the vocabulary lacks what the span needs — the harness files the gap and blocks the
 law for the operator; `plan` says the text needs another cut — the law goes back to the planner,
 with no gap; `concept` says a concept the node calls computes what its own contract excludes — write
@@ -429,13 +454,13 @@ that keeps a defect returns the law to the planner.
 During a law-level label repair, write instead:
 - `record.jsonl`: one line per record you revise, each whole and carrying its own id: a node record
   in the schema below with its `node_id` (the harness keeps its `law_refs` and `segmentation`), or a
-  concept record in the concept schema below; a withdrawal is the line above with the node's
+  concept record in the concept schema below; a withdrawal is a line of a shape above with the node's
   `node_id` beside `withdraw`. A record you leave as it is is not written; with nothing to revise,
   the file is left out.
 - `lean.diff`, where Label feedback lets you write Lean: one unified diff over the files shown,
   against their text as shown.
 - `change_request.json`, when a cause lies where you may not change it: a list of
-  `{"type": "semantic" | "sweep_relation" | "performance" | "coverage" | "generation", "object": "core" |
+  `{"type": "semantic" | "performance" | "coverage" | "generation", "object": "core" |
   "ontology" | "prompt" | "corpus" | "adapter" | "label" | "parameter" | "inherited", "target": "<the term,
   primitive, convention, rule, clause, label or parameter>", "words": "<the kind of words of the corpus
   it concerns, never one law's>" | "not applicable", "evidence": "<the cases it answers, by the ids
@@ -448,15 +473,16 @@ subject{binder, class_elements},
 elements[{span, atoms, derived, justification, source_spans (only on an element whose words are borrowed: the `definition` reference spans they come from, each one's quote repeated in the justification)}], operationalizations[{span, standard, concepts,
 params, convention, surrogate}], assumptions[{span, id, meaning}], intentions[{span, id, meaning}],
 facts[{span, id, meaning, kind, subjects, true_when, false_when} (a reused id: span and id only)],
-compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability)} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
+compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability), reads ("case" | "rule": always on an exception or unless composition on a `reference` span, and on an exception, condition or unless composition of a rule that declares cases)} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
+no_effect[{span (a `reference` span), rule (a node of a law that span names), map, reason: "disjoint" | "cumulative", why}],
 rule_sets[{span, op: "required_by" | "lawful", who, conduct (required_by), scope: "every" | "subject_class" | "as_class" | "purpose" | "as_class_purpose" (lawful), aggregate (subject_class, as_class, as_class_purpose), purpose (purpose, as_class_purpose), why}], cases[{span, name, kind: "requires" | "permits", conduct (requires), situation}], permission (a permission node only: true), purposes[{purpose, span, why}], residues[{span, why, scope}],
 narrowings[{span, why, kind ("reading", "observable_reading" with `category`: "intention" | "perception" | "status" | "purpose" | "agency", or "abstraction" with `abstraction`: an id of the ontology's catalogue of approved abstractions), gap (a rejected gap id of this law whose decision this reading follows, where the gap table shows one)}] (a `reading` on obligation or standard spans the record carries; an `observable_reading` also on a trigger, subject, condition or exception span; an `abstraction` on the span whose words it omits),
 exception_kinds[{span (each `exception` span), kind: "meets_duty" | "lifts_duty"}],
 binders[{name, class_elements}], applicability, obligation, params,
 param_proposals[{name, unit, value, convention, source}],
-scenarios[{name: "forbid" | "permit" | "idle" | "blind" | "branch_<n>" | "occasion_<span>" | "occasion_<span>_outside" | "history_boundary", expected, narrative, masked (blind only, a list), boundary (history_boundary only)}],
+scenarios[{name: "forbid" | "permit" | "idle" | "blind" | "branch_<n>" | "occasion_<span>" | "occasion_<span>_outside" | "history_boundary" | "no_effect_<n>_target" | "no_effect_<n>_node" | "no_effect_<n>_complied" | "no_effect_<n>_broken", expected, narrative, masked (blind only, a list), boundary (history_boundary only)}],
 occasion{act (a concept id, or a list of them for alternative acts), boundary: "window" | "event" (absent: "window"), window (boundary "window"), onset{words, atoms, derived, justification} (boundary "event"), recognition (boundary "event"), gap (boundary "event", only where the formula language cannot write it: the span of an `operator` gap), under_way{words, atoms, derived, justification}, spans{"<span id>": "at_recognition" | "some_moment" | "throughout"}} (rule 4e only),
-literals[{span, text, value, unit}], gaps[{span, kind: "atom" | "operator", proposal, nearest}],
+literals[{span, text, value, unit}], gaps[{span, kind: "atom" | "operator", proposal, distinction: "action" | "place" | "time_or_order" | "road_users" | "feasibility", changes, nearest[{id, why}]}],
 gap_resolutions[{gap, span, basis}]
 ```
 

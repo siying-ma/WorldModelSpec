@@ -86,7 +86,7 @@ def isUnknown : Verdict → Bool | .unknown _ => true | _ => false
 def check (rules : List Rule) (τ : Trace) (ρ : Reading) (m : Manifest) (cs : List Concept := [])
     (incomplete : List String := []) : Except (List String) Report := do
   let rules := rules.map (Concept.expandRule cs)
-  let S ← (Setup.admit rules (maskTrace m τ) ρ m.reidGap).map fun S => { S with incomplete := incomplete }
+  let S ← (Setup.admit rules (maskTrace m τ) ρ m.reidGap).map (·.withSets none incomplete)
   let per := rules.map fun r =>
     let sup := support rules r m
     let abs := RuleSet.abstractionsOf rules r

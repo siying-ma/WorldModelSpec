@@ -8,7 +8,9 @@
   (an abstract kind is the union of the kinds refining it, read only by a formula); a sign's
   `governs_sidewalk` names only sidewalks of the scene, on a regulatory sign whose code is a riding
   prohibition, and its `governs_parking_space` only parking spaces of the scene, on an
-  `angle_parking` regulatory sign; and the accepted re-identification links are one-to-one.
+  `angle_parking` regulatory sign; a signal head's `governs_crossing` names only crosswalks of the
+  scene, on a pedestrian or traffic signal head; and the accepted re-identification links are
+  one-to-one.
 
   The checks are exact and read no geometry, so a recorded trace, a JSON case and a Lean witness
   are held to them alike. `Grounding.Setup.admit` calls them; every evaluation builds its setup
@@ -36,7 +38,7 @@ private def recordedRegionDefects (s : Scene) (d : Device) (field : String) (reg
     | none => some s!"{who}: {r} is not a structure of the scene"
     | some st => if st.kind.refines kind then none else some s!"{who}: structure {r} is `{st.kind}`, not `{kind}`"
 
-/-- The defects of one scene's devices' sidewalk and parking-space records. -/
+/-- The defects of one scene's devices' sidewalk, parking-space and crosswalk records. -/
 def deviceDefects (s : Scene) : List String :=
   s.devices.flatMap fun d =>
     let sign := d.kind == .regulatorySign
@@ -45,6 +47,8 @@ def deviceDefects (s : Scene) : List String :=
       "a regulatory sign whose code is a riding prohibition (bicycles_prohibited, bicycle_ebike_escooter_prohibited)"
     ++ recordedRegionDefects s d "governs_parking_space" (d.governsParkingSpace.getD []) .parkingSpace
       (sign && d.code == some .angleParking) "an angle_parking regulatory sign"
+    ++ recordedRegionDefects s d "governs_crossing" (d.governsCrossing.getD []) .crosswalk
+      (d.kind == .pedestrianSignal || d.kind == .trafficSignal) "a pedestrian_signal or traffic_signal head"
 
 /-- The defects of one scene's declared facts. -/
 def sceneDefects (s : Scene) : List String :=

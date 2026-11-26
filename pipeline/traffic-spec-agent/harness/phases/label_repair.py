@@ -16,7 +16,9 @@ inside a repair keeps its count), and the run at most `label_repair_budget` over
 - writes any of: `record.jsonl` (node records with `node_id`, concept records, withdrawals with
   `node_id`), `lean.diff` (a unified diff over the files shown), `change_request.json`; an output
   with none of them is refused, a malformed one asked again once.
-Its output is applied to the candidate only. A Lean change is applied where the change is local (the
+Its output is applied to the candidate only; in a training run, a node record's parameter proposal may
+change the value of any parameter under its name, unit and convention (`Candidate.tunes`), and every law
+whose rules read the parameter is checked again with the rest. A Lean change is applied where the change is local (the
 record keeps its segmentation, each span its atoms and concepts, its parameters, and a concept its
 interface); a record whose mapping changed, or whose Lean does not pass the gate, is coded by a coding
 session in the same candidate. A withdrawal of kind `plan` plans the law again inside the same
@@ -47,7 +49,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..agents import render, session
-from ..checks import gate
+from ..checks import gate, validate_a
 from ..lean import surface
 from ..model import acquisition, blueprint, corpus, definitions as definitions_mod, nodeid, ontology
 from ..model.blueprint import ConceptRecord, Node, normalize_concept
@@ -55,7 +57,7 @@ from ..store import jsonl, paths
 from . import candidate as candidate_phase
 from . import label_check, review
 
-REQUEST_TYPES = ("semantic", "sweep_relation", "performance", "coverage", "generation")
+REQUEST_TYPES = ("semantic", "performance", "coverage", "generation")
 #: Where a change request goes, by its object: the outer loop's request file, or the operator's queue.
 OUTER = ("core", "ontology", "prompt")
 OPERATOR = ("corpus", "adapter", "label", "parameter", "inherited")
@@ -95,11 +97,15 @@ def request_errors(reqs) -> list[str]:
     return out
 
 
-def read_output(d: Path, nodes: dict[str, dict]) -> Output:
+def read_output(d: Path, nodes: dict[str, dict], onto=None, concept_ids: set[str] | frozenset = frozenset()) -> Output:
     """The one reader of a label repair's output. A node record keeps the `law_refs` and the
     segmentation of the run's record of its id (`nodes`, the candidate's); a node id the run does not
-    hold is a new cut, the planner's (a withdrawal of kind `plan`)."""
+    hold is a new cut, the planner's (a withdrawal of kind `plan`). With `onto`, a withdrawal that
+    files a gap (kind `atom` or `operator`) is held to the gap's reasons
+    (`validate_a.withdraw_reason_defects`, the nearest ids among the ontology's, `concept_ids` and the
+    formula language's), each defect an error of the output."""
     out = Output()
+    constructors = validate_a.formula_constructors() if onto is not None else set()
     f = d / "record.jsonl"
     for i, line in enumerate([l for l in f.read_text(encoding="utf-8").splitlines() if l.strip()] if f.exists() else [], 1):
         try:
@@ -112,7 +118,10 @@ def read_output(d: Path, nodes: dict[str, dict]) -> Output:
             if r.get("node_id") not in nodes:
                 out.errors.append(f"line {i}: a withdrawal names the `node_id` of a node of the run ({r.get('node_id')!r} is none)"); continue
             w = r["withdraw"]
-            out.withdrawals.append({"node_id": r["node_id"], "withdraw": dict(w) if isinstance(w, dict) else {"missing": str(w)}})
+            wd = dict(w) if isinstance(w, dict) else {"missing": str(w)}
+            if onto is not None:
+                out.errors += [f"line {i}: {e}" for e in validate_a.withdraw_reason_defects(r["node_id"], wd, onto, set(concept_ids), constructors)]
+            out.withdrawals.append({"node_id": r["node_id"], "withdraw": wd})
         elif isinstance(r.get("concept_id"), str):
             out.records.append(ConceptRecord({**normalize_concept(r)}))
         elif isinstance(r.get("node_id"), str):
@@ -168,13 +177,13 @@ def _strip(x):
 
 #: The parts of a node record besides its spans' mapping whose change is a change of the rule's
 #: structure: the coder writes it again.
-STRUCTURE = ("subject", "binders", "compositions", "rule_sets", "cases", "permission", "purposes", "operationalizations", "occasion", "assumptions", "intentions", "facts")
+STRUCTURE = ("subject", "binders", "compositions", "no_effect", "rule_sets", "cases", "permission", "purposes", "operationalizations", "occasion", "assumptions", "intentions", "facts")
 
 
 def not_local(kind: str, old: dict, new: dict) -> list[str]:
     """Why a revised record's Lean is not the repair's to write: its segmentation, its mapping span
-    by span, its parameters, its structure (subject, binders, the rules it composes and how, its
-    operationalizations, its occasion, its declared facts), or (a concept) its interface changed.
+    by span, its parameters, its structure (subject, binders, the rules it composes and how, those it
+    marks `no_effect` and the witnesses they owe, its operationalizations, its occasion, its declared facts), or (a concept) its interface changed.
     Empty when the change is local."""
     out = []
     if kind == "node":
@@ -415,7 +424,7 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
                         label="session" + attempt, allow=allow(d, txn), deny=session.deny_rules("plan", run.opts.run_id),
                         tools=session.REPAIR_TOOLS, env=session.harness_env(),
                         relaunch=lambda: [(d / n).unlink(missing_ok=True) for n in OUTPUT_FILES])
-        out = read_output(d, txn.view.all_nodes())
+        out = read_output(d, txn.view.all_nodes(), onto, set(txn.view.all_concepts()))
         (d / "validation.txt").write_text("\n".join(out.errors) or "accept", encoding="utf-8")
         if not out.errors or attempt:
             return d, out
@@ -468,8 +477,9 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
     concept it calls computes what its contract excludes is judged in the candidate (`judge_report`).
     A `SCOPE_VIOLATION` stops the coding there: that session's report is not judged and no later record
     is coded in a candidate it may have changed outside its files (`_code` then refuses the candidate).
-    `earlier`: the candidate where the same repair coded before (`take_up`).
-    Returns id → {verdict, report, line}."""
+    `earlier`: the candidate where the same repair coded before (`take_up`). The doubts a node's coder
+    left on a passing gate are recorded in the run's record (`code.coder_doubts`), their lines kept as `doubts`.
+    Returns id → {verdict, report, line, doubts}."""
     from . import code as code_phase
     from ..loop import concept_deps, reached_concepts, report_of
     view, out = txn.view, {}
@@ -497,8 +507,9 @@ def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = Non
                 break
             if v.verdict == "OK":
                 keep_sources(txn, kind, ident, task)
+            doubts = code_phase.coder_doubts(txn.run, rec, task) if kind == "node" and v.verdict == "OK" else []
             rep = report_of(view, task, reached_concepts(view, deps))
-            out[ident] = {"verdict": v.verdict, "report": rep.status, "line": rep.line, "concept": rep.concept}
+            out[ident] = {"verdict": v.verdict, "report": rep.status, "line": rep.line, "concept": rep.concept, "doubts": doubts}
             if rep.status != "none":
                 record_report(txn, law, rep, task)
     return out
@@ -655,7 +666,7 @@ def source_block(run, st: dict) -> str:
     shows no adapter wrong, asks no rule to change, and no status, comparison or coverage reads it."""
     chk = jsonl.read_json(run.dir / st["check"], None) if st.get("check") else None
     rep = (chk or {}).get("source_check") or {}
-    rows = [s for s in (chk or {}).get("scored", []) if s.get("label") is not None and not s.get("judgment_call")
+    rows = [s for s in (chk or {}).get("scored", []) if s.get("label") is not None
             and s.get("status") in ("unknown", "mismatch")]
     if not rep or not rows:
         return ""
@@ -935,7 +946,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
         hooks += (behaviour_review.review_hook(run, ledger, behaviour_review.prior(run, ledger), plans),)
     out, gaps, notes, result = Output(), [], [], ""
     with SCHEDULING.pause(timeout=600):
-        txn = Candidate.open(run, hooks=hooks)
+        txn = Candidate.open(run, hooks=hooks, tunable=True)      # in training its proposals may change any parameter value
         try:
             try:
                 training.bind(txn)
@@ -994,8 +1005,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     for w in gaps:
         n = Node(txn.view.all_nodes().get(w["node_id"]) or {"node_id": w["node_id"], "law_refs": [law.id]})
         span = w["withdraw"].get("span")
-        gid, _decided = _file_gap(gap_ledger, {"span": span, "kind": w["withdraw"].get("kind"), "proposal": w["withdraw"].get("missing", ""),
-                                               "nearest": w["withdraw"].get("nearest", []), "span_text": n.spans().get(span, {}).get("text", ""),
+        gid, _decided = _file_gap(gap_ledger, {**validate_a.withdrawal_gap(w["withdraw"]), "span_text": n.spans().get(span, {}).get("text", ""),
                                                "law_refs": [law.id], "node_id": n.id}, run.opts.run_id, run.iteration, gaps_filed)
         ledger.block(law.id, [gid], [f"label repair withdrew span {span}: {w['withdraw'].get('missing', '')}"])
     return "dependency_report" if result == "pending" else result
@@ -1056,12 +1066,12 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
         if any(terminal.values()):                    # a composition it kept, made unusable by another commit since its answer
             raise Stale("; ".join(f"`{i}` → " + ", ".join(f"`{d}` ({c})" for d, c in ds.items()) for i, ds in terminal.items() if ds))
         raise Waiting(unusable)
-    _code(txn, coder, law.id)
+    _code(txn, coder, law.id, to_user)
     results = txn.verify()
     failed = [r.subject for r in results if r.check == "gate" and r.status == "fail" and r.subject in txn.changed
               and (txn.changed[r.subject], r.subject) not in coder]
     if failed:                                       # Lean the repair wrote that the gate refused: the coder's, in the same candidate
-        _code(txn, [(txn.changed[i], i) for i in failed], law.id)
+        _code(txn, [(txn.changed[i], i) for i in failed], law.id, to_user)
         notes.append(f"coded in the candidate after the gate refused the repair's Lean: {failed}")
         results = txn.verify()
     if any(r.status == "unavailable" for r in results):
@@ -1114,7 +1124,7 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     return "committed"
 
 
-def _code(txn, records: list[tuple[str, str]], law: str) -> None:
+def _code(txn, records: list[tuple[str, str]], law: str, to_user: list[str] | None = None) -> None:
     """The coder for these records in the candidate, taking up what the same repair coded in an
     earlier candidate (`take_up`); a coder that did not run, or whose report on a concept no one
     decided, is no failed repair. A coding session that ended `SCOPE_VIOLATION` stops the candidate
@@ -1127,6 +1137,8 @@ def _code(txn, records: list[tuple[str, str]], law: str) -> None:
     earlier = txn.run.dir / act["candidate"] if act.get("candidate") and txn.run.dir / act["candidate"] != txn.area else None
     act.update(stage="coding", candidate=str(txn.area.relative_to(txn.run.dir)))
     reports = code_in_candidate(txn, records, law, earlier)
+    if to_user is not None:                          # each doubt a coder left on a passing gate, said whatever becomes of the candidate
+        to_user.extend(x for r in reports.values() for x in r.get("doubts", []) if x not in to_user)
     scope = [i for i, x in reports.items() if x.get("verdict") == "SCOPE_VIOLATION"]
     if scope:
         raise OutOfScope(scope)

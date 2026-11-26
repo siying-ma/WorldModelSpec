@@ -33,7 +33,7 @@ def node() -> Node:
                                {"name": "blind", "expected": "unknown", "masked": ["kin.speed"]}]})
 
 
-class CoderContracts(unittest.TestCase):
+class _CodingRun(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
@@ -59,6 +59,8 @@ class CoderContracts(unittest.TestCase):
             p.stop()
         self.tmp.cleanup()
 
+
+class CoderContracts(_CodingRun):
     def rows(self) -> dict[str, str]:
         """The contracts block of the rendered node coder prompt, by id."""
         n = node()
@@ -79,6 +81,58 @@ class CoderContracts(unittest.TestCase):
             self.assertEqual(rows[i], onto.contract(i))
         self.assertEqual(rows, validate_phase.glosses_for(node(), onto, self.run_))
         self.assertNotIn("rel.occupies", rows)
+
+
+def provider() -> dict:
+    return {"node_id": "M_1", "law_refs": ["M-1"],
+            "binders": [{"name": "subject", "class_elements": ["ru.car"]}, {"name": "other", "class_elements": []}],
+            "segmentation": [{"id": "m2", "role": "permission", "text": "may go on when waved through"}],
+            "applicability": "The subject occupies some region r.", "obligation": "The subject halts.",
+            "cases": [{"span": "m2", "name": "waved_on", "kind": "permits", "situation": "an officer waves the subject on"}]}
+
+
+def composing(**comp) -> Node:
+    return Node({**node().raw, "compositions": [{"span": "s1", "rule": "M_1", "map": {"subject": "v", "other": "w"}, **comp}]})
+
+
+class CompositionGlosses(_CodingRun):
+    """A composition is glossed from the composed rule's record in the view the node is coded in:
+    a case read with its name, kind and situation, the rule read with its applicability (and its
+    obligation where its verdict is read), each for witnesses only; a rule with no record keeps the
+    generic gloss."""
+    def gloss(self, n: Node, providers=None) -> str:
+        return validate_phase.glosses_for(n, ontology.load(ONTO_FILE), self.run_, providers)["M_1"]
+
+    def test_case_composition(self):
+        g = self.gloss(composing(**{"as": "exception", "case": "waved_on", "reads": "case"}), {"M_1": provider()})
+        for words in ("its case `waved_on` (permits;", "binding its `subject` to this rule's `v`, its `other` to this rule's `w`",
+                      "`subject` (ru.car); `other` (no class stated)", "Applicability: The subject occupies some region r",
+                      "Situation of `waved_on` (span `m2` “may go on when waved through”): an officer waves the subject on",
+                      "to build witnesses only (never inline it"):
+            self.assertIn(words, g)
+        self.assertNotIn("Obligation", g)
+
+    def test_rule_composition(self):
+        g = self.gloss(composing(**{"as": "condition", "reads": "rule"}), {"M_1": provider()})
+        self.assertIn("read here through whether it applies", g)
+        self.assertIn("Applicability: The subject occupies some region r", g)
+        self.assertNotIn("Situation", g)
+        self.assertNotIn("Obligation", g)
+        g = self.gloss(composing(**{"as": "compliance"}), {"M_1": provider()})
+        self.assertIn("read here through its verdict", g)
+        self.assertIn("Obligation: The subject halts.", g)
+
+    def test_provider_missing(self):
+        self.assertEqual(self.gloss(composing(**{"as": "exception", "reads": "rule"}), {}), validate_phase.COMPOSITION_UNKNOWN)
+        self.assertEqual(self.gloss(composing(**{"as": "exception", "case": "absent", "reads": "case"}), {"M_1": provider()}),
+                         validate_phase.COMPOSITION_UNKNOWN)
+
+    def test_rendered_prompt_reads_the_coding_view(self):
+        n = composing(**{"as": "exception", "case": "waved_on", "reads": "case"})
+        code_phase.run_code(self.run_, n, Reading(self.run_.reading_file), catalogue={"nodes": {"M_1": provider()}, "concepts": {}})
+        prompt = (code_phase.node_dir(self.run_, n.id) / "prompt.md").read_text(encoding="utf-8")
+        self.assertIn("| `M_1` | " + self.gloss(n, {"M_1": provider()}) + " |", prompt)
+        self.assertEqual(self.gloss(n), validate_phase.COMPOSITION_UNKNOWN)   # the run publishes no `M_1`
 
 
 if __name__ == "__main__":

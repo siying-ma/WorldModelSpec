@@ -13,7 +13,7 @@ from pathlib import Path
 from ..store import paths
 from ..model import nodeid
 from ..lean import lean, index_sync, relations
-from ..model.blueprint import Node, SCENARIOS, standard_scenarios, unless_case_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
+from ..model.blueprint import Node, SCENARIOS, EXCEPTION_KINDS, standard_scenarios, unless_case_checks, no_effect_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
 from ..model.reading import Reading
 
 VERDICTS = ["SCOPE_VIOLATION", "BUILD_FAIL", "UNSOUND", "CHECK_FAIL", "UNANCHORED_VARIABLE", "DECLARATION_MISMATCH",
@@ -83,7 +83,7 @@ DIGEST_SKIP_RUN_FILES = {"ledger.jsonl", "concept_ledger.jsonl", "node_ledger.js
                          "state.json", "mapping.json", "summary.json", "AUTO_NOTES.md",
                          "rulings.jsonl", "recheck_answers.jsonl", "usage.jsonl", "reading.json", "definition_resolution.json",
                          "aggregate_selection.jsonl", "aggregate_certificates.jsonl", "aggregate_input_manifest.json", "TO_USER.md", "AGGREGATE_DOWNGRADES.md", "OBSERVABLE_READINGS.md",
-                         "gaps_measured.jsonl", "candidate_journal.json"}
+                         "gaps_measured.jsonl", "candidate_journal.json", "coder_doubts.jsonl"}
 DIGEST_SKIP_SUFFIXES = (".log", ".pid", ".lock")
 
 
@@ -201,8 +201,9 @@ def scope_stray(baseline: dict[str, str], own: set[str], work: Path) -> list[str
     record's own files among them only when declared); a gate there whose library is not the
     candidate's is out of scope as a whole. A changed file that is the atomic-write temporary file
     (`ATOMIC_WRITE_SIBLING`) of a tolerated file in the same directory is tolerated with it: a session
-    beside this task may be writing that file at the moment of the digest. It tolerates no other file,
-    and nothing is removed."""
+    beside this task may be writing that file at the moment of the digest. A tolerated entry ending
+    in `/` is a task directory another task writes beside this one: every file under it is
+    tolerated. It tolerates no other file, and nothing is removed."""
     if _CANDIDATE is None:
         now = repo_digest()
         tolerated = own | task_concurrent(work)
@@ -212,50 +213,68 @@ def scope_stray(baseline: dict[str, str], own: set[str], work: Path) -> list[str
         now = repo_digest(_CANDIDATE.root)
         tolerated = set(_CANDIDATE.write_set)
     changed = {p for p in (set(now) | set(baseline)) - GENERATED if now.get(p) != baseline.get(p)}
-    return sorted(p for p in changed - tolerated if _atomic_write_target(p) not in tolerated)
+    dirs = tuple(t for t in tolerated if t.endswith("/"))
+    return sorted(p for p in changed - tolerated if _atomic_write_target(p) not in tolerated and not p.startswith(dirs))
 
 
 _OCC_DEFS = '''-- Variable connectivity: each atom, derived-concept or measure occurrence groups the variables it
 -- relates (a comparison does not); `?v` marks a quantifier variable, `$` a composition or a
 -- rule-set operator (its mapped variables, or its road user, are anchored by the rules it reads). A comparison with a literal zero ties nothing: a
--- measure compared with zero says that it is measured, not which entity it is measured of.
+-- measure compared with zero says that it is measured, not which entity it is measured of. An
+-- identity (`same`) ties nothing where, counted from the quantifier of the inner of its variables
+-- (from the rule's root for binders), it lies under an odd number of negations (`not`, and the
+-- antecedent of `implies`): within that variable's scope it says the two are distinct, which
+-- places neither. Every other operator keeps the parity of its operands. `n` is the parity from
+-- the root, `ρ` the parity at each enclosing quantifier, innermost first.
 def argVars (as : List TrafficSpec.Arg) : List String := as.filterMap fun a => match a with | .var v => some v | _ => none
 def isZeroLit : TrafficSpec.Term → Bool
   | .lit q _ => TrafficSpec.Q.isZero q
   | _ => false
 mutual
-partial def occT : TrafficSpec.Term → List (List String)
+partial def occTn (n : Bool) (ρ : List (String × Bool)) : TrafficSpec.Term → List (List String)
   | .measure _ as => [argVars as]
-  | .quantity _ as ps => argVars as :: ps.flatMap occT
-  | .distanceWhile s φ => [s] :: occF φ
-  | .sinceRise φ => occF φ
-  | .headingSince s g φ => [s] :: (occT g ++ occF φ)
-  | .aggregate _ v φ t => ["?" ++ v] :: (occF φ ++ occT t)
-  | .add a b | .sub a b | .mul a b | .div a b => occT a ++ occT b
-  | .neg a | .abs a => occT a
-  | .cond φ a b => occF φ ++ occT a ++ occT b
+  | .quantity _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .distanceWhile s φ => [s] :: occFn n ρ φ
+  | .sinceRise φ => occFn n ρ φ
+  | .headingSince s g φ => [s] :: (occTn n ρ g ++ occFn n ρ φ)
+  | .aggregate _ v φ t => ["?" ++ v] :: (occFn n ((v, n) :: ρ) φ ++ occTn n ((v, n) :: ρ) t)
+  | .add a b | .sub a b | .mul a b | .div a b => occTn n ρ a ++ occTn n ρ b
+  | .neg a | .abs a => occTn n ρ a
+  | .cond φ a b => occFn n ρ φ ++ occTn n ρ a ++ occTn n ρ b
   | _ => []
-partial def occF : TrafficSpec.Formula → List (List String)
-  | .atom _ as ps => argVars as :: ps.flatMap occT
-  | .same a b => [argVars [a, b]]
+partial def occFn (n : Bool) (ρ : List (String × Bool)) : TrafficSpec.Formula → List (List String)
+  | .atom _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .same a b =>
+    let vs := argVars [a, b]
+    if n != ((ρ.find? fun q => vs.contains q.1).map (·.2)).getD false then [] else [vs]
   | .cmp l _ r =>                        -- a comparison relates magnitudes, not entities: no tie
-    if isZeroLit l || isZeroLit r then (occT l ++ occT r).flatMap (·.map fun v => [v]) else occT l ++ occT r
-  | .derived _ as ps => argVars as :: ps.flatMap occT
-  | .rule _ m | .ruleApplies _ m => [("$" :: m.map (·.2))]
+    if isZeroLit l || isZeroLit r then (occTn n ρ l ++ occTn n ρ r).flatMap (·.map fun v => [v]) else occTn n ρ l ++ occTn n ρ r
+  | .derived _ as ps => argVars as :: ps.flatMap (occTn n ρ)
+  | .rule _ m | .ruleApplies _ m | .ruleCase _ _ m => [("$" :: m.map (·.2))]
   | .requiredBy _ w | .lawful _ w => [["$", w]]
-  | .not φ | .always φ | .eventually φ => occF φ
-  | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ => occF φ ++ occF ψ
-  | .holdsFor _ d s φ | .within _ d s φ => [s] :: (occT d ++ occF φ)
-  | .untilWithin _ d s φ ψ => [s] :: (occT d ++ occF φ ++ occF ψ)
-  | .atLast _ d s ψ φ => [s] :: (occT d ++ occF ψ ++ occF φ)
-  | .count e s _ _ => occF e ++ occF s
-  | .durationWithin w g φ _ b => occT w ++ occT g ++ occF φ ++ occT b
-  | .rises φ => occF φ
-  | .definedWhen p φ => occF p ++ occF φ
+  | .not φ => occFn (!n) ρ φ
+  | .implies φ ψ => occFn (!n) ρ φ ++ occFn n ρ ψ
+  | .always φ | .eventually φ => occFn n ρ φ
+  | .and φ ψ | .or φ ψ | .until φ ψ | .since φ ψ => occFn n ρ φ ++ occFn n ρ ψ
+  | .holdsFor _ d s φ | .within _ d s φ => [s] :: (occTn n ρ d ++ occFn n ρ φ)
+  | .untilWithin _ d s φ ψ => [s] :: (occTn n ρ d ++ occFn n ρ φ ++ occFn n ρ ψ)
+  | .atLast _ d s ψ φ => [s] :: (occTn n ρ d ++ occFn n ρ ψ ++ occFn n ρ φ)
+  | .count e s _ _ => occFn n ρ e ++ occFn n ρ s
+  | .durationWithin w g φ _ b => occTn n ρ w ++ occTn n ρ g ++ occFn n ρ φ ++ occTn n ρ b
+  | .rises φ => occFn n ρ φ
+  | .definedWhen p φ => occFn n ρ p ++ occFn n ρ φ
   | .existsRegion _ v φ | .forallRegion _ v φ | .existsDevice _ v φ | .forallDevice _ v φ
-  | .existsUser v φ | .forallUser v φ => ["?" ++ v] :: occF φ
+  | .existsUser v φ | .forallUser v φ => ["?" ++ v] :: occFn n ((v, n) :: ρ) φ
   | _ => []
 end
+def occF : TrafficSpec.Formula → List (List String) := occFn false []
+-- The groups the anchoring check reads, each with the formula it belongs to (`class <binder>`,
+-- `applicability`, `obligation`, `case <name> when`, `case <name> shown`): each formula is
+-- anchored on its own, so a relation of one formula anchors no variable of another.
+def occRows (r : TrafficSpec.Rule) : List (List String × String) :=
+  r.binders.flatMap (fun b => (occF b.cls).map (·, "class " ++ b.name)) ++ (occF r.applicability).map (·, "applicability") ++
+  (occF r.obligation).map (·, "obligation") ++
+  r.cases.flatMap fun c => (occF c.when).map (·, "case " ++ c.name ++ " when") ++ (occF c.shown).map (·, "case " ++ c.name ++ " shown")
 '''
 
 
@@ -269,7 +288,7 @@ def unlessRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (k 
   match rules.find? (·.id == sc.rule), Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
   | some r, .ok S0 =>
     (r.cases[k]?).map fun c =>
-      let S := { S0 with setRules := some (sc.setMembers.map (Concept.expandRule concepts)) }
+      let S := S0.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) []
       let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
       let ctx := S.ctx g.binding
       let cv := (RuleSet.caseRule r c).engagedAll ctx
@@ -304,24 +323,140 @@ def unlessControls (rules : List Rule) (sc : Scenario) (concepts : List Concept)
       (if rows.all (fun (_, (_, x)) => x == .t) then []
        else [s!"in {sc.name}, with the applicability of `{rid}` removed, the case does not hold where `{rid}` applied: the witness does not show that the suspension alone removes it"])
   | _, _ => [s!"not verified: {sc.name} is not evaluated (its rule, its case or its trace)"]
+
+/-- The binders of rule `rid` in `rules` that map `m` leaves out, in the rule's order. -/
+def noEffectFree (rules : List Rule) (rid : String) (m : List (String × String)) : List String :=
+  match rules.find? (·.id == rid) with
+  | some t => (t.binders.map (·.name)).filter fun b => !(m.any (·.1 == b))
+  | none => []
+
+/-- Rule `rid` read with map `m` (its binder ↦ a variable of the reader), each of its binders `free`
+    the map leaves out bound to a road user of the scene other than those the map binds and those
+    bound before it: with `applies`, that it applies for some such road user; else that it is
+    complied with (not engaged counts as complied with) for every such road user, false where one
+    violates it and unknown where none does and one is unknown. -/
+def noEffectRead (applies : Bool) (rid : String) (m : List (String × String)) (free : List String) : Formula :=
+  go 1 m free
+where
+  go (k : Nat) (done : List (String × String)) : List String → Formula
+    | [] => if applies then .ruleApplies rid done else .rule rid done
+    | b :: rest =>
+      let v := s!"#ne{k}"
+      let distinct : Formula := (done.map (·.2)).foldr (fun u acc => .and (.not (.same (.var v) (.var u))) acc) .tt
+      let inner := go (k + 1) (done ++ [(b, v)]) rest
+      if applies then .existsUser v (.and distinct inner) else .forallUser v (.implies distinct inner)
+
+/-- Per observation of witness `sc` within its window, for the rule `rid` read with map `m` on the
+    witness's grounding (its binders the map leaves out read by `noEffectRead`): whether it applies,
+    whether it is complied with, and whether the witness's rule is engaged; with `rules`. -/
+def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (rid : String) (m : List (String × String)) :
+    Option (List (Tri × Tri × Tri)) :=
+  let rules := rules.map (Concept.expandRule concepts)
+  match rules.find? (·.id == sc.rule), Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
+  | some r, .ok S0 =>
+    let S := S0.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) []
+    let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
+    let ctx := S.ctx g.binding
+    let ev := r.engagedAll ctx
+    let free := noEffectFree rules rid m
+    let ta := Rule.evalRuleFormula ctx (noEffectRead true rid m free)
+    let tc := Rule.evalRuleFormula ctx (noEffectRead false rid m free)
+    let vs := (Grounding.evaluate S r g).verdicts
+    some ((List.range vs.size).filterMap fun i =>
+      match vs[i]?, ta[i]?, tc[i]?, ev[i]? with
+      | some (t, _), some a, some c, some e =>
+        let inWin := match sc.window with | some (lo, hi) => lo ≤ t && t ≤ hi | none => true
+        if inWin then some (a.v, c.v, e.v) else none
+      | _, _, _, _ => none)
+  | _, _ => none
+
+/-- The controls of a `no_effect` entry naming rule `rid` with the record's map `m`, on its two
+    witnesses `a` and `b`. A binder of `rid` the map leaves out is any road user of the scene other
+    than those the map binds and those its other unmapped binders bind: the rule applies where it
+    applies for some such road user, is complied with where it is complied with for every one, and
+    is violated where it is violated for one; a failed control names those binders so.
+    Disjoint (`cumulative` false): on `a` the rule applies at some observation and the witness's rule
+    is engaged at none; on `b` the witness's rule is engaged at some observation and the rule applies
+    at none. Cumulative: on `a` the rule applies at some observation and is complied with at every
+    one; on `b` it applies and is violated at some observation; the witness's rule is engaged at
+    some observation of `a` or `b`. Controls of the stated reason on two witnesses, not a proof that
+    the rule has no effect. -/
+def noEffectControls (rules : List Rule) (a b : Scenario) (concepts : List Concept) (cumulative : Bool)
+    (rid : String) (m : List (String × String)) : List String :=
+  let free := noEffectFree rules rid m
+  let names := ", ".intercalate (free.map fun x => s!"`{x}`") ++ s!" of `{rid}`"
+  let andSome := if free.isEmpty then "" else s!" and some other road user as {names}"
+  let forSome := if free.isEmpty then "" else s!" for some other road user as {names}"
+  let forEvery := if free.isEmpty then "" else s!" for every other road user as {names}"
+  match noEffectRows rules a concepts rid m, noEffectRows rules b concepts rid m with
+  | some ra, some rb =>
+    if cumulative then
+      (if ra.any (fun (x, _, _) => x == .t) && ra.all (fun (_, c, _) => c == .t) then []
+       else [s!"in {a.name} `{rid}` does not apply to the road users the entry maps{andSome}, or is not complied with{forEvery} (or is unknown) at some observation"]) ++
+      (if rb.any (fun (x, c, _) => x == .t && c == .f) then []
+       else [s!"in {b.name} `{rid}` is violated{forSome} at no observation at which it applies to the road users the entry maps"]) ++
+      (if (ra ++ rb).any (fun (_, _, e) => e == .t) then []
+       else [s!"this rule applies at no observation of {a.name} or {b.name}: its situation never meets that of `{rid}` there, which is the disjoint reason"])
+    else
+      (if ra.any (fun (x, _, _) => x == .t) then []
+       else [s!"in {a.name} `{rid}` applies at no observation to the road users the entry maps{andSome}"]) ++
+      (if ra.all (fun (_, _, e) => e == .f) then []
+       else [s!"in {a.name} this rule applies, or is unknown, at some observation: the witness does not show the situation of `{rid}` without this rule's"]) ++
+      (if rb.any (fun (_, _, e) => e == .t) then []
+       else [s!"in {b.name} this rule applies at no observation"]) ++
+      (if rb.all (fun (x, _, _) => x == .f) then []
+       else [s!"in {b.name} `{rid}` applies, or is unknown, at some observation to the road users the entry maps{andSome}: the witness does not show this rule's situation without its"])
+  | _, _ => [s!"not verified: {a.name} or {b.name} is not evaluated (its rule or its trace)"]
+
+/-- Witness `sc` run with its rule-set operators ranging over `lib` instead of its own members: the
+    decided tag Core's `Scenario.run` confirms there, else `unknown` with the error of the run that
+    expected the witness's own tag. -/
+def realSetRun (rules lib : List Rule) (sc : Scenario) (concepts : List Concept) : String × String :=
+  let real : Scenario := { sc with setMembers := lib }
+  let holds := fun (x : Verdict) => match ({ real with expected := x } : Scenario).run rules concepts with
+    | .ok _ => true
+    | .error _ => false
+  match real.run rules concepts with
+  | .ok v => (v.tag, "")
+  | .error e =>
+    match [Verdict.compliant, .violated, .notApplicable].find? holds with
+    | some x => (x.tag, "")
+    | none => ("unknown", (e.replace "\\t" " ").replace "\\n" " ")
 end TrafficSpec
 """
 
-#: The two phases of a gate harness, one program: run with no argument it prints everything up to
+#: The phases of a gate harness, one program: run with no argument it prints everything up to
 #: and including the witnesses and ends with `DONE_WITNESSES`; run with `adequacy` it prints the
 #: adequacy check (`ADEQ_SIZE` per rule it checks: its leaves and the witnesses expecting a decided
 #: verdict; `TIME adequacy_start`, ms after `main` began; `ADEQ` rows; `TIME adequacy`) and ends
-#: with `DONE`. The gate runs the second phase only when its checks of the first reject nothing.
-#: Every `TIME`, `SCEN` and `ADEQ` row is flushed as it is printed, so a run stopped at the
-#: deadline keeps the rows before it.
-_PHASES = """  if !args.isEmpty && args != ["adequacy"] then throw (IO.userError s!"unknown phase {args}")
+#: with `DONE`. A node's harness has a third phase, `realset`, the report-only run of its witnesses
+#: with its rule-set operators ranging over the run's library (`REALSET` rows; `TIME realset`),
+#: ending with `DONE_REALSET`. The gate runs each phase only when its checks of the ones before
+#: reject nothing. A node's harness has a fourth phase, `library`, run in place of the witness and
+#: adequacy phases when only the run's library changed since they passed (`library_recheck`): the
+#: static check whose clauses read every registered rule (`CHECK` rows), each witness with its
+#: expected tag (`EXPECT` rows) and each rule its own set members compose that is neither one of
+#: them nor in the rule's closure (`SETREF` rows), ending with `DONE_LIBRARY`. Every `TIME`,
+#: `SCEN`, `ADEQ` and `REALSET` row is flushed as it is printed, so a run stopped at the deadline
+#: keeps the rows before it.
+def _phases(*extra: str) -> str:
+    """The head of a harness's `main`: the phases it accepts (`adequacy` and `extra`), the output
+    handle and the time `main` began."""
+    allowed = " && ".join(f'args != ["{p}"]' for p in ("adequacy", *extra))
+    return f"""  if !args.isEmpty && {allowed} then throw (IO.userError s!"unknown phase {{args}}")
   let out ← IO.getStdout
   let tMain ← IO.monoMsNow"""
 #: The line that ends each phase's output.
-PHASE_END = {"witnesses": "DONE_WITNESSES", "adequacy": "DONE"}
-#: The deadline of a gate's evaluation, in seconds: the witness phase's run has it whole, and the
-#: adequacy phase's run what the witness phase left of it.
-GATE_DEADLINE = 900.0
+PHASE_END = {"witnesses": "DONE_WITNESSES", "adequacy": "DONE", "realset": "DONE_REALSET", "library": "DONE_LIBRARY"}
+#: Phases whose rows are reported and judge nothing: their run is read as far as it got, never
+#: reproduced in isolation, and nothing it gives becomes the gate's verdict.
+REPORT_PHASES = {"realset"}
+#: The deadline of a gate's judged evaluation, in seconds: the witness phase's run has it whole, the
+#: adequacy phase's run what the witness phase left of it; the library phase's run has it whole.
+GATE_DEADLINE = 1800.0
+#: The deadline of the report-only real-library phase, in seconds, apart from `GATE_DEADLINE`: the
+#: witnesses it has not finished by then are reported as not finished, never as passed.
+REAL_SET_DEADLINE = 300.0
 
 
 def _unless_lean(checks: list[dict]) -> str:
@@ -331,7 +466,15 @@ def _unless_lean(checks: list[dict]) -> str:
                            + (f"some {q(u['rule_case'])}" if u.get("rule_case") else "none") + ")" for u in checks) + "]"
 
 
-def _harness_source(node_id: str, reading_json_path: Path, registry: tuple[str, str], unless: list[dict] | None = None) -> str:
+def _no_effect_lean(checks: list[dict]) -> str:
+    """The witness pairs of the `no_effect` entries (`no_effect_checks`) as a Lean list literal."""
+    q = lambda x: json.dumps(str(x), ensure_ascii=True)
+    return "[" + ", ".join(f"({q(u['n'])}, {q(u['witnesses'][0])}, {q(u['witnesses'][1])}, {'true' if u['reason'] == 'cumulative' else 'false'}, "
+                           f"{q(u['rule'])}, [{', '.join(f'({q(k)}, {q(v)})' for k, v in u['map'].items())}])" for u in checks) + "]"
+
+
+def _harness_source(node_id: str, reading_json_path: Path, registry: tuple[str, str], unless: list[dict] | None = None,
+                    no_effect: list[dict] | None = None) -> str:
     """The node's gate harness; `registry` is its own registry (`index_sync.registry_source`), so the
     evaluation reads no generated file another gate may be rewriting."""
     rns, wns = nodeid.rule_namespace(node_id), nodeid.witness_namespace(node_id)
@@ -350,7 +493,7 @@ import {nodeid.witness_module(node_id)}
 {relations.lean_defs()}
 {index_sync.WITNESS_RUN_DEFS}
 def main (args : List String) : IO Unit := do
-{_PHASES}
+{_phases("realset", "library")}
   let r := {rns}.rule
   let scs := {wns}.scenarios
   let rules := (allRules.filter (·.id != r.id)) ++ [r]
@@ -368,6 +511,32 @@ def main (args : List String) : IO Unit := do
     IO.println s!"TIME\\tadequacy\\t{{(← IO.monoMsNow) - tAdq}}"
     out.flush
     IO.println "DONE"
+    return
+  if args == ["realset"] then
+    let tReal ← IO.monoMsNow
+    if !(r.formulas.flatMap Formula.ruleSets).isEmpty then
+      let lib := rules.filter (·.id != r.id)
+      for sc in scs' do
+        if sc.expected.tag != "unknown" then
+          let (got, why) := realSetRun rules lib sc allConcepts
+          IO.println s!"REALSET\\t{{sc.name}}\\t{{sc.expected.tag}}\\t{{got}}\\t{{why}}"
+          out.flush
+    IO.println s!"TIME\\trealset\\t{{(← IO.monoMsNow) - tReal}}"
+    out.flush
+    IO.println "DONE_REALSET"
+    return
+  if args == ["library"] then
+    let tLib ← IO.monoMsNow
+    for e in Rule.check (rules.map (Concept.expandRule allConcepts)) (Concept.expandRule allConcepts r) do IO.println s!"CHECK\\t{{e}}"
+    let closure := (Rule.closure rules r).map (·.id)
+    for sc in scs' do
+      IO.println s!"EXPECT\\t{{sc.name}}\\t{{sc.expected.tag}}"
+      let mine := sc.setMembers.map (·.id)
+      for x in (sc.setMembers.flatMap Rule.composes).eraseDups do
+        if !mine.contains x && !closure.contains x then IO.println s!"SETREF\\t{{sc.name}}\\t{{x}}"
+    IO.println s!"TIME\\tlibrary\\t{{(← IO.monoMsNow) - tLib}}"
+    out.flush
+    IO.println "DONE_LIBRARY"
     return
   let decl := Json.mkObj [
     ("id", r.id), ("laws", Json.arr (r.laws.map Json.str).toArray),
@@ -394,8 +563,8 @@ def main (args : List String) : IO Unit := do
   for sc in scs do IO.println s!"MANIFEST\\t{{sc.name}}\\t{{String.intercalate "," sc.manifest.absentIds}}"
   for sc in scs do if !sc.boundary.isEmpty then IO.println s!"BOUNDARY\\t{{sc.name}}"
   let tOcc ← IO.monoMsNow
-  for g in (r.binders.flatMap fun b => occF b.cls) ++ occF r.applicability ++ occF r.obligation do
-    IO.println s!"OCC\\t{{String.intercalate "," g}}"
+  for (g, k) in occRows r do
+    IO.println s!"OCC\\t{{String.intercalate "," g}}\\t{{k}}"
   for (q, u) in r.formulas.flatMap Formula.literals do IO.println s!"LITERAL\\t{{q.num}}/{{q.den}}\\t{{repr u}}"
   IO.println s!"TIME\\toccurrences\\t{{(← IO.monoMsNow) - tOcc}}"
   out.flush
@@ -452,6 +621,13 @@ def main (args : List String) : IO Unit := do
       match byName w with
       | some sc => for e in unlessControls rules sc allConcepts k rid m rc do IO.println s!"PAIRDEFECT\\tunless {{cn}}\\t{{e}}"
       | none => IO.println s!"PAIRDEFECT\\tunless {{cn}}\\tnot verified: the witness {{w}}, on which `{{rid}}` applies, is not written"
+  let noEffectChecks : List (String × String × String × Bool × String × List (String × String)) := {_no_effect_lean(no_effect or [])}
+  for (n, wa, wb, cum, rid, m) in noEffectChecks do
+    match byName wa, byName wb with
+    | some a, some b =>
+      for e in noEffectControls rules a b allConcepts cum rid m do IO.println s!"PAIRDEFECT\\tno_effect {{n}}\\t{{e}}"
+      IO.println s!"NOEFFECT\\t{{n}}\\t{{rid}}\\t{{wa}}\\t{{wb}}"
+    | _, _ => IO.println s!"PAIRDEFECT\\tno_effect {{n}}\\tthe witnesses {{wa}} and {{wb}} are not both written"
   IO.println s!"TIME\\twitnesses\\t{{(← IO.monoMsNow) - tWit}}"
   out.flush
   IO.println "DONE_WITNESSES"
@@ -522,10 +698,11 @@ def _located(out: str, own: set[str], namespaces: tuple[str, ...], generated: di
 
 def _toolchain(work: Path, targets: list[str], own: set[str], namespaces: tuple[str, ...], harness: Path,
                register: "Callable[[], None] | None" = None, phase: str = "witnesses",
-               timeout: float = GATE_DEADLINE) -> "Verdict | tuple[str, str]":
+               timeout: float = GATE_DEADLINE, build: bool | None = None) -> "Verdict | tuple[str, str]":
     """Build the candidate and run one phase of its harness (`PHASE_END`): the witness phase after the
-    build, the adequacy phase on the build the witness phase made, with `timeout` the deadline of the
-    run. The build holds the library lock, after `register`
+    build, the adequacy and real-library phases on the build the witness phase made, the library
+    phase after a build of its own (`build`, by default only the witness phase builds), with `timeout`
+    the deadline of the run. The build holds the library lock, after `register`
     has written the registries it builds; the harness run reads no generated file and holds the
     evaluation lock shared, so it runs beside other gates' evaluations and the reviews. Returns the
     (build, harness) outputs (the build's empty in the adequacy phase), or the verdict a failure is
@@ -540,17 +717,20 @@ def _toolchain(work: Path, targets: list[str], own: set[str], namespaces: tuple[
       once in isolation, holding the evaluation lock exclusive across the phase's build and run, so
       that no other evaluation's load is charged to the candidate: reproduced, it is the
       candidate's (`GATE_TIMEOUT`, a panic also in `extras`, a possible Core defect); not
-      reproduced, the isolated run's outputs stand."""
+      reproduced, the isolated run's outputs stand;
+    - a report phase's run (`REPORT_PHASES`) returns its output however it ended, for the gate to
+      read as far as it got."""
     lib = paths.LIBRARY
     generated = {**{g: lib / g for g in GENERATED_LIB}, str(harness.resolve()): harness}
     first: dict | None = None
     witnesses = phase == "witnesses"
+    build = witnesses if build is None else build
     for trial in (1, 2):
         with ExitStack() as alone:
             if trial == 2:
                 alone.enter_context(_timed(work, "evaluation_lock", lean.evaluation_lock(lib, exclusive=True)))
             bcode, out = 0, ""
-            if witnesses:
+            if build:
                 with _timed(work, "lock", lean.library_lock(lib)):
                     if register is not None:
                         register()
@@ -579,6 +759,8 @@ def _toolchain(work: Path, targets: list[str], own: set[str], namespaces: tuple[
                 except lean.LeanUnavailable as e:
                     return Verdict(INFRA, [str(e)])
             h = _record(work, "harness" if witnesses else f"harness_{phase}", hcode, hout, time.monotonic() - t0)
+        if phase in REPORT_PHASES:
+            return out, hout
         evaluated = bool(re.search(r"^[A-Z_]+\t", hout, re.M))
         if h["stop"] in ("run_stop", "stop_signal") or (h["stop"] == "deadline" and not evaluated and witnesses):
             return Verdict(INFRA, [f"the gate harness was stopped ({h['stop']}) before it evaluated the candidate"])
@@ -607,8 +789,9 @@ def ended(hout: str, phase: str) -> bool:
 
 
 def _save_output(work: Path, phase: str, hout: str) -> None:
-    """The harness output kept in the task directory: the witness phase's, then the adequacy phase's."""
-    with open(work / "gate_harness.out", "w" if phase == "witnesses" else "a", encoding="utf-8") as f:
+    """The harness output kept in the task directory: the first phase's (the witness or the library
+    phase's), then those after it."""
+    with open(work / "gate_harness.out", "w" if phase in ("witnesses", "library") else "a", encoding="utf-8") as f:
         f.write(hout if hout.endswith("\n") or not hout else hout + "\n")
 
 
@@ -617,10 +800,14 @@ def _imports(text: str) -> set[str]:
 
 
 def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path, budget_used: int, budget: int,
-             accepted_concepts: dict[str, dict] | None = None, acquisition: str | None = None) -> Verdict:
+             accepted_concepts: dict[str, dict] | None = None, acquisition: str | None = None, judged: bool = True) -> Verdict:
     """The gate for one node. `work` is the node's task directory (harness file, reports);
     `accepted_concepts` the catalogue, whose recorded reads count a claim as used; `acquisition` the
-    run's acquisition profile, whose parameter every `heading_since` step bound of the rule must be."""
+    run's acquisition profile, whose parameter every `heading_since` step bound of the rule must be.
+    Without `judged` (a node reading a rule-set operator whose witness and adequacy phases passed on
+    everything its verdict rests on but the run's library), those phases are not run again:
+    `library_recheck` runs what reads the library, and the full gate runs only where it finds that the
+    judged phases read the library too."""
     work.mkdir(parents=True, exist_ok=True)
     lib = paths.LIBRARY
     rule_rel, wit_rel = nodeid.rule_path(node.id), nodeid.witness_path(node.id)
@@ -660,9 +847,14 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     harness = work / "gate_harness.lean"
     reading_json = work / "reading.json"
     reading_json.write_text(reading.lean_json(), encoding="utf-8")
-    harness.write_text(_harness_source(node.id, reading_json, index_sync.registry_source(**reg), unless_case_checks(node)), encoding="utf-8")
+    harness.write_text(_harness_source(node.id, reading_json, index_sync.registry_source(**reg), unless_case_checks(node),
+                                         no_effect_checks(node)), encoding="utf-8")
     toolchain = functools.partial(_toolchain, work, ["TrafficSpec.Index", nodeid.rule_module(node.id), nodeid.witness_module(node.id)],
                                   {rule_rel, wit_rel}, (nodeid.rule_namespace(node.id) + ".", nodeid.witness_namespace(node.id) + "."), harness)
+    if not judged and node.get("rule_sets"):
+        kept = library_recheck(work, toolchain, lambda: index_sync.write_index(**reg), node, library_version(lib))
+        if kept is not None:
+            return kept
     ran = toolchain(register=lambda: index_sync.write_index(**reg))
     if isinstance(ran, Verdict):
         return ran
@@ -701,14 +893,10 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     if cut.stopped and not cut.reached("checks"):
         return harness_failure(hout)
 
-    # 4b. anchoring: every quantifier variable reaches a binder through shared arguments
-    binders = [b["name"] for b in node.get("binders", [])]
-    unanchored = unanchored_variables([row[0].split(",") if row and row[0] else [] for row in col("OCC")], binders)
+    # 4b. anchoring: every quantifier variable reaches a binder through shared arguments, within its formula
+    unanchored = rule_unanchored([b["name"] for b in node.get("binders", [])], col("OCC"))
     if unanchored:
-        return Verdict("UNANCHORED_VARIABLE", [f"in the formula, the quantified variable `{v}` shares no atom with a binder, nor with a variable "
-                                               "that does: the region, device or user it ranges over is any in the scene, not the subject's — "
-                                               "tie it in the formula through `rel_occupies`, `st_region_geometry_distance`, `dev_governs` or a "
-                                               "relation to a binder (the record's claims are already checked)" for v in unanchored])
+        return Verdict("UNANCHORED_VARIABLE", unanchored)
 
     # 5. declarations
     decl = json.loads(col("DECL")[0][0])
@@ -857,10 +1045,61 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     adeq = [r[1] for r in (l.split("\t") for l in adequacy.splitlines()) if r[0] == "ADEQ" and len(r) > 1]
     if adeq:
         return Verdict("VACUOUS", adeq)
+    # 9. the report against the run's library, once every judged check passed: it changes no verdict
+    real_set = real_set_phase(work, toolchain, node, scen, library_version(lib)) if node.get("rule_sets") else []
     return Verdict("OK", [f"{len(scen)} witnesses, {len(used)} names, composes {col('COMPOSES')[0][0] or 'nothing'}"]
-                   + ([f"narrowings declared by the coder: {len(narrowings)}"] if narrowings else []),
+                   + [f"no_effect {r[0]} of `{r[1]}` checked on {r[2]} and {r[3]}" for r in col("NOEFFECT") if len(r) > 3]
+                   + ([f"narrowings declared by the coder: {len(narrowings)}"] if narrowings else []) + real_set_details(real_set),
                    extras={"rule_json": json.loads(col("RULEJSON")[0][0]),
-                           **({"narrowings_added": narrowings} if narrowings else {})})
+                           **({"narrowings_added": narrowings} if narrowings else {}),
+                           **({REAL_SET: real_set} if real_set else {})})
+
+
+def library_recheck(work: Path, toolchain: Callable, register: Callable[[], None], node: Node, library: str) -> "Verdict | None":
+    """The gate of a node reading a rule-set operator whose judged verdict `OK` rests on everything
+    but the run's library, which changed since: the witness and adequacy phases evaluate the witnesses
+    with their own set members, so only what reads the library runs, after a build of the registry as
+    it is now: the library phase, then the real-library phase. The library phase holds the rule to
+    the static check whose clauses read every registered rule (a rule-set operator read ahead of the
+    judged observation where a rule of the library reads a declared intention, or inside a search
+    into the past where one reads the distance travelled since the trace began): a row is
+    `CHECK_FAIL`. Where a witness's own set members compose a rule outside them and the rule's
+    closure, the judged phases read the library too: None, and the caller runs the full gate. Else
+    the verdict is `OK`, with what the real-library phase reports (`extras[REAL_SET]`) and `judged`
+    false in `extras`; a build or a library phase that did not judge is its verdict."""
+    ran = toolchain(register=register, phase="library", build=True)
+    if isinstance(ran, Verdict):
+        return ran
+    _out, lout = ran
+    _save_output(work, "library", lout)
+    if not ended(lout, "library"):
+        if lean.timed_out(lout):
+            return Verdict(GATE_TIMEOUT, ["the library phase was stopped at its deadline"] + lout.splitlines()[:1])
+        return Verdict(INFRA, ["gate harness did not run (the library phase)"] + lout.splitlines()[:3])
+    tagged = lambda tag: [r[1:] for r in (l.split("\t") for l in lout.splitlines()) if r[0] == tag]
+    checks = [r[0] for r in tagged("CHECK") if r]
+    if checks:
+        return Verdict("CHECK_FAIL", checks + ["found by the static check against the run's library; the witness and adequacy "
+                                               "phases were not run again"])
+    if tagged("SETREF"):
+        return None
+    scen = [r[:2] for r in tagged("EXPECT") if len(r) > 1]
+    real_set = real_set_phase(work, toolchain, node, scen, library)
+    return Verdict("OK", ["the witness and adequacy phases were not run again: only the run's library changed since they passed"]
+                   + real_set_details(real_set), extras={"judged": False, **({REAL_SET: real_set} if real_set else {})})
+
+
+#: The beginnings of the lines `real_set_details` writes.
+REAL_SET_DETAILS = ("reported, not judged: ", "real-library check not finished: ")
+
+
+def real_set_details(real_set: list[dict]) -> list[str]:
+    """The lines a passing verdict carries about its real-library report (`REAL_SET_DETAILS`): how
+    many witnesses it left undecided, and how many of them the real-library check did not finish."""
+    unfinished = sum(1 for f in real_set if f.get("cause") == "not_run")
+    return (([f"{REAL_SET_DETAILS[0]}{len(real_set)} witness(es) not decided with the run's library as the rule-set members"]
+             if real_set else [])
+            + ([f"{REAL_SET_DETAILS[1]}{unfinished} witness(es)"] if unfinished else []))
 
 
 def owner_name(n: str) -> str:
@@ -988,6 +1227,121 @@ def rule_set_id(entry: dict) -> str:
         return f"#lawful:aspurpose:{name('purpose')}:{name('aggregate')}"
     raise ValueError(f"rule-set operator {entry!r}: scope {scope!r} is none of Core's (every, subject_class, as_class, purpose, "
                      "as_class_purpose)")
+
+
+#: The key of a verdict's `extras` under which the gate reports what the run's library leaves undecided.
+REAL_SET = "real_set_unknown"
+#: Unknown reasons that say the witness's trace lacks what a rule read: an atom not observed, a gap in
+#: the observations, a window past the trace, a lost track, or a declaration the scene did not make.
+UNOBSERVED_REASONS = ("absent_atom:", "sampling_gap:", "window_truncated:", "identity_gap:", "assumption_missing:",
+                      "intention_missing:", "fact_missing:")
+#: The unknown reason Core gives where a composed rule, a member of a rule set among them, is unknown.
+MEMBER_REASON = "composition_unknown:"
+
+
+def real_set_phase(work: Path, toolchain: Callable, node: Node, scen: list[list[str]], library: str) -> list[dict]:
+    """The harness's real-library phase (`realset`), run once every judged check has passed, within
+    its own deadline `REAL_SET_DEADLINE`, and its findings (`real_set_findings`). It judges nothing:
+    whatever its run gives (every row, the rows printed before that deadline, a run that failed or
+    did not start), the verdict stands, and each decided witness without its row is reported as not
+    finished, with why."""
+    ran = toolchain(phase="realset", timeout=REAL_SET_DEADLINE)
+    if isinstance(ran, Verdict):
+        return real_set_findings(node, scen, [], f"the run with the run's library did not evaluate ({ran.verdict}: "
+                                                 f"{'; '.join(ran.details[:1])[:200]})", library)
+    _out, rout = ran
+    _save_output(work, "realset", rout)
+    rows = [l.split("\t")[1:] for l in rout.splitlines() if l.startswith("REALSET\t")]
+    cut = ("" if ended(rout, "realset") else
+           f"stopped at the real-library check's own deadline of {REAL_SET_DEADLINE:.0f} s" if lean.timed_out(rout) else
+           "the run with the run's library ended before it finished: " + "; ".join(rout.splitlines()[:2])[:200])
+    return real_set_findings(node, scen, rows, cut, library)
+
+
+def real_set_findings(node: Node, scen: list[list[str]], rows: list[list[str]], cut: str = "", library: str = "") -> list[dict]:
+    """A node that reads a rule-set operator, run against the run's library, reported and never
+    judged: every witness expecting a decided verdict is run again with the operators ranging over
+    the rules its gate registers (the run's library, `integrate.set_library`) in place of the
+    witness's own members (`REALSET` rows: name, expected, the tag there, the error). Each witness
+    unknown there is one finding: `witness`, `expected`, `sets` (the composition ids), `reasons` (the
+    unknown reasons Core gave, or its error where it gave none) and `cause`, which tells what the
+    reasons show (`real_set_reason_kind`): `unobserved` (each says the witness's trace lacks what a
+    rule read: the witness cannot decide), `no_member` (each says no rule of the library is in the
+    set), `set_member` (each says a set member, or another composed rule, is unknown, or no rule is in
+    the set), `mixed` (a missing observation beside a member's verdict or an empty set) or `other`.
+    A decided witness without its row is a finding of cause `not_run` (the real-library check did not
+    finish it: never passed), its reasons `cut` (why the phase did not finish) when one is given. A
+    witness the run's library decides otherwise than its own members (another decided tag) is a
+    finding of cause `decided_other`, with that tag (`got`). Every finding names the `library` it was
+    run against (`library_version`). A finding changes no verdict and routes nothing."""
+    ids = sorted({rule_set_id(x) for x in node.get("rule_sets", []) if isinstance(x, dict)})
+    out, seen = [], set()
+    for r in rows:
+        name, expected, got, why = (list(r) + ["", "", "", ""])[:4]
+        seen.add(name)
+        if got != "unknown":
+            if expected not in ("", "unknown") and got not in ("", expected):
+                out.append({"witness": name, "expected": expected, "got": got, "sets": ids, "reasons": [],
+                            "cause": "decided_other", "library": library})
+            continue
+        m = _GOT.search(why)
+        reasons = [x.strip() for x in m[3].split(", ") if x.strip()] if m else [why.strip()]
+        kinds = {real_set_reason_kind(x) for x in reasons}
+        if len(kinds) == 1:
+            cause = kinds.pop()
+        elif "unobserved" in kinds and kinds - {"unobserved"} <= {"set_member", "no_member"}:
+            cause = "mixed"
+        elif kinds <= {"set_member", "no_member"}:
+            cause = "set_member"
+        else:
+            cause = "other"
+        out.append({"witness": name, "expected": expected, "sets": ids, "reasons": reasons, "cause": cause, "library": library})
+    out += [{"witness": s[0], "expected": s[1], "sets": ids, "reasons": [cut] if cut else [], "cause": "not_run", "library": library}
+            for s in scen if len(s) > 1 and s[1] != "unknown" and s[0] not in seen]
+    return out
+
+
+def real_set_reason_kind(reason: str) -> str:
+    """What one unknown reason (or error) of a witness run against the run's library shows:
+    `unobserved` (the witness's trace lacks what a rule read), `no_member` (Core reports that no rule
+    of the library is in the set), `set_member` (another composed rule, a set member among them, is
+    unknown) or `other`."""
+    if reason.startswith(UNOBSERVED_REASONS):
+        return "unobserved"
+    if "no rule of the library declares" in reason or "holds no rule of the library" in reason:
+        return "no_member"
+    return "set_member" if reason.startswith(MEMBER_REASON) else "other"
+
+
+#: What each cause of a reported finding says, in the operator's words.
+REAL_SET_CAUSES = {"unobserved": "the witness's trace lacks what the library's members read: the witness cannot decide",
+                   "set_member": "a member of the set is unknown on the witness",
+                   "mixed": "both a missing observation in the witness and a member unknown on it",
+                   "no_member": "no rule of the run's library is in the set",
+                   "not_run": "real-library check not finished",
+                   "decided_other": "the run's library decides it otherwise than the witness's own members",
+                   "other": "a reason that is neither a missing observation nor a member's verdict"}
+
+
+def real_set_notes(ident: str, findings: list[dict]) -> list[str]:
+    """The operator's lines for the findings of `real_set_findings` on node `ident`: one per witness,
+    with its reasons and their cause, the verdict the run's library gives where it decides otherwise,
+    and the library's version; a report that blocks, fences and routes nothing."""
+    return [f"`{ident}` (rule-set reader, reported only): witness `{f.get('witness')}` expects {f.get('expected')} with its own set "
+            f"members; with the run's library{' ' + f['library'] if f.get('library') else ''} as the members of "
+            f"{', '.join(f.get('sets') or [])} "
+            + (f"it is {f.get('got')} — " if f.get("cause") == "decided_other" else "it is not decided — ")
+            + f"{REAL_SET_CAUSES.get(f.get('cause'), f.get('cause'))}"
+            + (f" ({'; '.join(f.get('reasons'))[:300]})" if f.get("reasons") else "") for f in findings]
+
+
+def library_version(lib: Path) -> str:
+    """The version of the rules and concepts a gate registers: a digest of the text of every rule and
+    concept file of the library, by path."""
+    h = hashlib.sha256()
+    for f in sorted([*(lib / "TrafficSpec" / "Rules").rglob("*.lean"), *(lib / "TrafficSpec" / "Concepts").rglob("*.lean")]):
+        h.update(str(f.relative_to(lib)).encode()); h.update(b"\0"); h.update(f.read_bytes())
+    return "library " + h.hexdigest()[:12]
 
 
 def rule_set_defects(node: Node) -> list[str]:
@@ -1119,29 +1473,56 @@ def _rule_reads(f, sign: int = 1, bound: tuple = (), anchors: frozenset | set = 
 
 
 #: The sign towards a violation a read of a composed rule has, by the composition's kind: the
-#: composed rule holding can only remove a violation for an exception and an unless (-1), can only
-#: bring one for a condition (1), and either for a compliance (None).
-_COMPOSED_SIGN = {"exception": -1, "unless": -1, "condition": 1, "compliance": None}
+#: composed rule holding can only remove a violation for an exception (-1), can only bring one for a
+#: condition (1), and either for a compliance (None). An unless takes its sign from the span it
+#: scopes (`_unless_sign`).
+_COMPOSED_SIGN = {"exception": -1, "condition": 1, "compliance": None}
 _SIGN_WORDS = {1: "where its holding can only bring a violation", -1: "where its holding can only remove a violation",
                0: "where its holding can bring or remove a violation"}
 
 
-def _composed_form(c: dict) -> tuple[str, str | None, dict, int | None]:
+def _carried_sign(node: Node, span) -> int | None:
+    """The sign towards a violation at which the rule carries the content of the record's own span
+    `span`: a condition holds in the applicability (1); an exception recorded as `lifts_duty` is
+    negated in the applicability, and one recorded as `meets_duty` stands beside the duty in the
+    obligation (-1 for both). None for any other span, and for an exception whose kind the record
+    does not state."""
+    role = node.spans().get(span, {}).get("role")
+    if role == "condition":
+        return 1
+    if role == "exception" and node.exception_kind(span) in EXCEPTION_KINDS:
+        return -1
+    return None
+
+
+def _unless_sign(node: Node, c: dict, on_span=None) -> int:
+    """The sign towards a violation of a read of an `unless` composition `c`. The unless conjoins
+    `.not (.ruleApplies …)`, or `.not (.ruleCase …)` with the case it names, into the formula of the
+    span it scopes, so its read has the sign opposite to the one at which that span's content is
+    carried: in the `when` of a case on that span (`on_span`), which carries the content positively,
+    -1; elsewhere the opposite of `_carried_sign`: -1 for a condition, 1 for an exception. A scoped
+    span carried at no known sign reads -1."""
+    if on_span is not None and on_span == c.get("scopes"):
+        return -1
+    carried = _carried_sign(node, c.get("scopes"))
+    return -carried if carried is not None else -1
+
+
+def _composed_form(c: dict, sign: int | None) -> tuple[str, str | None, dict, int | None]:
     """How an execution composition reads its rule: the leaf (`rule` for a compliance; `rule_case`
     where the composition names a case, else `rule_applies`), the case, the record's map and the sign
-    towards a violation (`_COMPOSED_SIGN`)."""
+    towards a violation `sign` the read must have there (`_COMPOSED_SIGN`, `_unless_sign`)."""
     kind = "rule" if c.get("as") == "compliance" else ("rule_case" if c.get("case") else "rule_applies")
-    return (kind, c.get("case") if kind == "rule_case" else None, {str(k): str(v) for k, v in (c.get("map") or {}).items()},
-            _COMPOSED_SIGN.get(c.get("as")))
+    return kind, c.get("case") if kind == "rule_case" else None, {str(k): str(v) for k, v in (c.get("map") or {}).items()}, sign
 
 
-def _fits(c: dict, r: RuleRead) -> bool:
-    kind, case, m, sign = _composed_form(c)
+def _fits(c: dict, r: RuleRead, sign: int | None) -> bool:
+    kind, case, m, sign = _composed_form(c, sign)
     return str(c.get("rule")) == r.rule and (r.kind, r.case, r.map) == (kind, case, m) and sign in (None, r.sign)
 
 
-def _show_composed(c: dict) -> str:
-    kind, case, m, sign = _composed_form(c)
+def _show_composed(c: dict, sign: int | None) -> str:
+    kind, case, m, sign = _composed_form(c, sign)
     return (f"as {c.get('as')}: {kind} `{c.get('rule')}`" + (f" case `{case}`" if case else "") + f" map {m}"
             + (f", {_SIGN_WORDS[sign]}" if sign is not None else ""))
 
@@ -1155,10 +1536,13 @@ def composition_read_defects(node: Node, rule_json: dict) -> list[str]:
     compliance, beside which the composed rule's `ruleApplies` with the same map is admitted only
     where it places the observation compliance is judged at (`_compliance_anchors`), never counting
     as the composition's read), and its sign towards
-    a violation: the composed rule holding can only remove a violation for an exception and an
-    unless (an odd number of negations, `not` or the antecedent of `implies`, around it in a binder's
-    class, the applicability or a case's `when`; an even number in the obligation or a case's
-    `shown`), can only bring one for a condition (the reverse), and either for a compliance; a read
+    a violation: the composed rule holding can only remove a violation for an exception (an odd
+    number of negations, `not` or the antecedent of `implies`, around it in a binder's class, the
+    applicability or a case's `when`; an even number in the obligation or a case's `shown`), can
+    only bring one for a condition (the reverse), and either for a compliance; for an unless it has
+    the sign opposite to the one at which the span it scopes is carried (`_unless_sign`): it can
+    only remove a violation where it suspends a condition, or a case's `when` on the scoped span,
+    and only bring one where it suspends an exception; a read
     inside a comparison, `rises`, `count`, `at_last`'s `when` or a `defined_when` guard can do both,
     so it carries no exception, condition or unless. A variable the map names is reached as the
     record names it: one of the rule's binders is bound by no quantifier around the read (else the
@@ -1167,34 +1551,45 @@ def composition_read_defects(node: Node, rule_json: dict) -> list[str]:
     re-binds it, so what the outer one states of it does not reach the read). Which road users that
     quantifier admits is the rule's own writing, which the record does not state. Every composition
     is read at least once, and each case the rule declares on a span an `unless` composition scopes
-    reads that composition in its `when`. A case the rule does not declare is the declaration
-    check's; an unbound variable, or a map key that is no binder of the composed rule, is Core's
-    check's."""
-    comps = [c for c in node.dependencies() if c.get("rule")]
-    if not comps:
+    reads that composition in its `when`. A node the record names only in `no_effect` entries is
+    read nowhere (`.rule`, `.ruleApplies` or `.ruleCase`): it provides nothing otherwise for the duty,
+    and only its witnesses evaluate it. A case the rule does not declare is the declaration check's;
+    an unbound variable, or a map key that is no binder of the composed rule, is Core's check's."""
+    comps = [c for c in node.compositions_read() if c.get("rule")]
+    composed = {str(c["rule"]) for c in comps}
+    unread = {str(e.get("rule")) for e in node.no_effect() if e.get("rule")} - composed
+    if not comps and not unread:
         return []
     binders = {b.get("name") for b in rule_json.get("binders", []) if isinstance(b, dict)}
     cases = [c for c in rule_json.get("cases", []) if isinstance(c, dict)]
-    formulas = ([(f"binder `{b.get('name')}`", b.get("cls"), 1) for b in rule_json.get("binders", []) if isinstance(b, dict)]
-                + [("the applicability", rule_json.get("applicability"), 1), ("the obligation", rule_json.get("obligation"), -1)]
-                + [(f"case `{c.get('name')}` {k}", c.get(k), sign) for c in cases for k, sign in (("when", 1), ("shown", -1))])
-    composed = {str(c["rule"]) for c in comps}
+    case_span = {c.get("name"): c.get("span") for c in node.get("cases", []) or [] if isinstance(c, dict)}
+    formulas = ([(f"binder `{b.get('name')}`", b.get("cls"), 1, None) for b in rule_json.get("binders", []) if isinstance(b, dict)]
+                + [("the applicability", rule_json.get("applicability"), 1, None), ("the obligation", rule_json.get("obligation"), -1, None)]
+                + [(f"case `{c.get('name')}` {k}", c.get(k), sign, case_span.get(c.get("name")) if k == "when" else None)
+                   for c in cases for k, sign in (("when", 1), ("shown", -1))])
+    want = lambda c, on_span=None: _unless_sign(node, c, on_span) if c.get("as") == "unless" else _COMPOSED_SIGN.get(c.get("as"))
     placed = lambda r: r.anchor and any(c.get("as") == "compliance" and str(c["rule"]) == r.rule
-                                         and _composed_form(c)[2] == r.map for c in comps)
+                                         and _composed_form(c, None)[2] == r.map for c in comps)
     out, read = [], set()
-    for where, f, sign in formulas:
+    for where, f, sign, on_span in formulas:
         for r in _rule_reads(f, sign, anchors=_compliance_anchors(f)):
+            if r.rule in unread:
+                out.append(f"{where} reads {r.show()}; the record names `{r.rule}` only in `no_effect` entries: it provides nothing "
+                           "otherwise for this duty, so no formula of the rule reads it (no `.rule`, `.ruleApplies` or `.ruleCase`); "
+                           "its witnesses evaluate it beside the rule")
+                continue
             if r.rule not in composed:
                 continue
-            fits = [i for i, c in enumerate(comps) if _fits(c, r)]
+            fits = [i for i, c in enumerate(comps) if _fits(c, r, want(c, on_span))]
             if not fits and not placed(r):
                 out.append(f"{where} reads {r.show()}, {_SIGN_WORDS[r.sign]}; the record composes `{r.rule}` "
-                           + " or ".join(_show_composed(c) for c in comps if str(c["rule"]) == r.rule)
-                           + ": a composed rule is read as the record composes it, its map variable by variable (an exception or an "
-                             "unless `.not (.ruleApplies …)`, or `.not (.ruleCase …)` with the case it names, in the applicability; a "
-                             "condition `.ruleApplies` or `.ruleCase` there, not negated; a compliance `.rule`, its `.ruleApplies` "
-                             "only as the `when` of an `atLast` whose body is that `.rule`, or that window's `holdsFor` of its negation "
-                             "beside it in an `or`)")
+                           + " or ".join(_show_composed(c, want(c, on_span)) for c in comps if str(c["rule"]) == r.rule)
+                           + ": a composed rule is read as the record composes it, its map variable by variable (an exception "
+                             "`.not (.ruleApplies …)`, or `.not (.ruleCase …)` with the case it names, in the applicability; an unless "
+                             "that negated read conjoined into the formula of the span it scopes, wherever the rule carries that span, so "
+                             "its sign is the opposite of the one that span is carried at; a condition `.ruleApplies` or `.ruleCase` in the applicability, not "
+                             "negated; a compliance `.rule`, its `.ruleApplies` only as the `when` of an `atLast` whose body is that "
+                             "`.rule`, or that window's `holdsFor` of its negation beside it in an `or`)")
                 continue
             read.update(fits)
             for k, v in r.map.items():
@@ -1207,13 +1602,13 @@ def composition_read_defects(node: Node, rule_json: dict) -> list[str]:
                                f"user the record maps `{k}` to, so what the outer one states of it does not reach the read")
     for i, c in enumerate(comps):
         if i not in read:
-            out.append(f"no formula of the rule reads `{c.get('rule')}` {_show_composed(c)}, the record's composition on span "
+            out.append(f"no formula of the rule reads `{c.get('rule')}` {_show_composed(c, want(c))}, the record's composition on span "
                        f"{c.get('span')}")
     when = {c.get("name"): c.get("when") for c in cases}
     for u in unless_case_checks(node):
         c = {"as": "unless", "rule": u["rule"], "case": u["rule_case"], "map": u["map"]}
-        if u["case"] in when and not any(_fits(c, r) for r in _rule_reads(when[u["case"]])):
-            out.append(f"case `{u['case']}`: its `when` does not read `{u['rule']}` {_show_composed(c)}: a case on a span an "
+        if u["case"] in when and not any(_fits(c, r, -1) for r in _rule_reads(when[u["case"]])):
+            out.append(f"case `{u['case']}`: its `when` does not read `{u['rule']}` {_show_composed(c, -1)}: a case on a span an "
                        "`unless` scopes conjoins that suspension")
     return out
 
@@ -1317,11 +1712,12 @@ def not_run(rows: list[list[str]]) -> list[str]:
     return [f"{n} ({rule})" if rule else n for n, rule in listed if (n, rule) not in ran]
 
 
-def _harness_seconds(work: Path) -> float:
-    """The wall time of the task's latest witness-phase run, as `toolchain.jsonl` records it."""
+def _harness_seconds(work: Path, phase: str = "harness") -> float:
+    """The wall time of the task's latest run of a harness phase (the witness phase's by default), as
+    `toolchain.jsonl` records it."""
     f = work / "toolchain.jsonl"
     rows = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()] if f.exists() else []
-    return next((float(r.get("seconds") or 0.0) for r in reversed(rows) if r.get("phase") == "harness"), 0.0)
+    return next((float(r.get("seconds") or 0.0) for r in reversed(rows) if r.get("phase") == phase), 0.0)
 
 
 def adequacy_phase(work: Path, toolchain: Callable, hout: str) -> "Verdict | str":
@@ -1428,7 +1824,8 @@ LOOKBACK_OPERATORS = {"holds_for", "at_last"}
 LOOKBACK_PRIMITIVE_PARAMS = {"prim_heading_change": 0}
 #: Every primitive that takes no look-back parameter; with the table above it covers every primitive.
 NO_LOOKBACK_PRIMITIVES = {"prim_closest_approach_within", "prim_closest_approach_time", "prim_closest_approach_distance",
-                          "prim_conditions_hold", "prim_region_lateral_offset", "prim_region_offset_along"}
+                          "prim_conditions_hold", "prim_region_lateral_offset", "prim_region_offset_along",
+                          "prim_region_gap_along"}
 
 
 #: The operators that integrate over sampling intervals, with the key of their step bound in Core's
@@ -1709,6 +2106,28 @@ def unanchored_variables(groups: list[list[str]], binders: list[str]) -> list[st
     return seen
 
 
+def rule_unanchored(binders: list[str], occ_rows: list[list[str]]) -> list[str]:
+    """The anchoring defects of a rule, from its `OCC` rows (a group, then the key of its formula):
+    the groups of each formula (a binder's class, the applicability, the obligation, a case's `when`
+    or `shown`) in a union-find of their own, the binders and the compositions (`$`) the only roots
+    the formulas share."""
+    by_formula: dict[str, list[list[str]]] = {}
+    for row in occ_rows:
+        by_formula.setdefault(row[1] if len(row) > 1 else "", []).append(row[0].split(",") if row and row[0] else [])
+    def where(key: str) -> str:
+        if key.startswith("class "):
+            return f"the class of binder `{key[6:]}`"
+        if key.startswith("case "):
+            case, _, part = key[5:].rpartition(" ")
+            return f"the `{part}` of case `{case}`"
+        return f"the {key or 'formula'}"
+    return [f"in {where(key)}, the quantified variable `{v}` shares no atom with a binder, nor with a variable of that formula "
+            "that does: the region, device or user it ranges over is any in the scene, not the subject's — tie it in that "
+            "formula through `rel_occupies`, `st_region_geometry_distance`, `dev_governs` or a relation to a binder; a negated "
+            "`same` ties nothing, and a relation in another formula of the rule does not anchor it (the record's claims are "
+            "already checked)" for key, groups in by_formula.items() for v in unanchored_variables(groups, binders)]
+
+
 # =============================================================================================
 # Concepts: the gate for a concept node — two files, the same
 # steps as a rule, plus the cycle, supersession and duplicate checks.
@@ -1738,7 +2157,7 @@ import {nodeid.concept_witness_module(cid)}
 {relations.lean_defs()}
 {index_sync.WITNESS_RUN_DEFS}
 def main (args : List String) : IO Unit := do
-{_PHASES}
+{_phases()}
   let c := {ns}.concept
   let cs := (allConcepts.filter (·.id != c.id)) ++ [c]
   let insts := {wns}.instances

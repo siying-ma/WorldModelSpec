@@ -1,8 +1,8 @@
 """The label repair of a law (`--label_repair`): the session's five output shapes, a Lean change
 applied only where the change is local (else the coder's, in the same candidate), the one same-id
 rule by a concept's state, a law planned again inside the candidate keeping its repair count, a
-repair that fixes one of two mismatches kept while the law stays in disagreement, judgment calls
-that never open a session, and the review path's evidence block unchanged.
+repair that fixes one of two mismatches kept while the law stays in disagreement, a `judgment call`
+label (no verdict) that never opens a session, and the review path's evidence block unchanged.
 
 Every session is a stand-in that writes the files a session would; the monitor and Explain are the
 label check's stand-in programs over a synthetic dataset; the gate's toolchain step, the
@@ -98,6 +98,23 @@ class Shapes(unittest.TestCase):
         self.assertEqual((record_request.errors, len(record_request.records), len(record_request.requests)), ([], 1, 1))
         empty = self.read({})
         self.assertIn("is refused", empty.errors[0])
+
+    def test_a_gap_withdrawal_is_held_to_the_gaps_reasons(self):
+        import tempfile
+        from scripts.tests.test_review_routing import ONTO
+
+        def read(wd):
+            with tempfile.TemporaryDirectory() as t:
+                (Path(t) / "record.jsonl").write_text(json.dumps({"node_id": N[5], "withdraw": wd}))
+                return label_repair.read_output(Path(t), {N[5]: node_rec(N[5])}, ONTO, set())
+        bare = read({"kind": "atom", "span": "o1", "missing": "a lamp state", "nearest": ["sig.warning_lamp"]})
+        self.assertTrue(any(e.startswith("line 1: ") and "leaves `why` of `sig.warning_lamp` in `nearest` empty" in e for e in bare.errors),
+                        bare.errors)
+        stated = read({"kind": "atom", "span": "o1", "missing": "a lamp state", "distinction": "action",
+                       "changes": "a halt beside a lamp in the named state is forbidden, and beside one in another state it is not",
+                       "nearest": ["sig.warning_lamp: it tells whether a warning lamp is lit, not the lamp state the words name"]})
+        self.assertEqual(stated.errors, [])
+        self.assertEqual(read({"kind": "plan", "missing": "a new cut"}).errors, [])
 
     def test_malformed_outputs(self):
         bad = self.read({"change_request.json": json.dumps([{**REQUEST, "object": "law", "words": ""}])})
@@ -210,7 +227,7 @@ class Repair(Base):
             shown = label_repair.reports_block(rows)
             self.assertIn("report refused, no ruling; the concept takes no obligation from it", shown)
             self.assertNotIn("not finished", shown)
-        gap = {"node_id": N[5], "withdraw": {"kind": "atom", "span": "o1", "missing": "a lamp state", "nearest": []}}
+        gap = {"node_id": N[5], "withdraw": {"kind": "atom", "span": "o1", "missing": "a lamp state", "distinction": "action", "changes": "a halt beside a lamp in the named state is forbidden, and beside one in another state it is not", "nearest": ["sig.warning_lamp: it tells whether a warning lamp is lit, not the lamp state the words name"]}}
         with repairing(outputs={"record.jsonl": json.dumps(gap)}) as (run, ledger, training, by_id):
             self.assertEqual(repair(run, ledger, training, by_id), "gap")
             e = ledger.entries[L[5]]
@@ -706,7 +723,7 @@ class Evidence(Base):
             block = plan.evidence_block(run, [by_id[L[5]], by_id[L[1]]], label_repair=True)
             self.assertTrue(block.startswith("## Label mismatches"))
             self.assertIn("r5a", block)
-            self.assertNotIn("r1j", block)                              # a judgment call never enters it
+            self.assertNotIn("r1j", block)                              # a `judgment call` label (no verdict) never enters it
             with cand.SCHEDULING.pause():
                 txn = cand.Candidate.open(run, hooks=())
                 try:
@@ -912,7 +929,7 @@ class PromptScope(unittest.TestCase):
             self.assertEqual(text.count("**Library summary** — published and currently planned nodes"), 1, name)
             self.assertIn("“not composable” is not\n  a usable build dependency", text, name)
             self.assertNotIn("**Library summary** — accepted nodes", text, name)
-            self.assertIn("| node | law | binders | atoms claimed | build | law state |", text, name)
+            self.assertIn("| node | law | binders | atoms claimed | cases declared | build | law state |", text, name)
 
     def test_no_prompt_of_a_labels_run_carries_the_old_node_review_wording(self):
         with self.labels_run() as (run, _ledger, _training, by_id):

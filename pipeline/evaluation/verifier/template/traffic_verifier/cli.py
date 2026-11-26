@@ -1,4 +1,5 @@
-"""verify TRACE [--manifest M] [--law ID ...] [--rule ID ...] [--timeout S] [--jobs N] [--json] [--explain-all]
+"""verify TRACE [--manifest M] [--intake PROFILE] [--all-road-users] [--law ID ...] [--rule ID ...] [--timeout S] [--jobs N] [--json]
+       [--explain-all]
 
 Exit status: 0 when no law is violated, 1 when at least one is, 2 on an error."""
 from __future__ import annotations
@@ -8,6 +9,7 @@ import json
 import sys
 
 from .core import VerifierError, laws, verify
+from .intake import PROFILES
 
 
 def _secs(ms) -> str:
@@ -18,6 +20,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="verify", description="Report which formalized traffic laws a trace violates.")
     ap.add_argument("trace", nargs="?", help="trace JSON in the Core format ({\"scenes\": [...]})")
     ap.add_argument("--manifest", help="the source's capability manifest (default: every atom observed)")
+    ap.add_argument("--intake", choices=sorted(PROFILES),
+                    help="take the data in by this parser's profile first: the classes and kinds its manifest declares "
+                         "absent are read as not present (default: the data as delivered)")
+    ap.add_argument("--all-road-users", action="store_true",
+                    help="judge every road user a rule can bind, not only the trace's subject (the ego)")
     ap.add_argument("--law", action="append", dest="law_ids", help="check only this law id (repeatable)")
     ap.add_argument("--rule", action="append", dest="rules", help="check only this rule id (repeatable)")
     ap.add_argument("--timeout", type=float, default=600, help="seconds per rule (default 600)")
@@ -32,12 +39,15 @@ def main(argv=None) -> int:
     if a.list:
         for rule, meta in laws().items():
             print(f"{meta['law']:<20} {rule:<22} {meta.get('title', '')}")
+        for p in PROFILES.values():
+            print(f"intake profile {p.name} ({p.version}): {p.ruling}")
         return 0
     if not a.trace:
         ap.error("a trace is required")
     try:
         rep = verify(a.trace, a.manifest, rules=a.rules, law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs,
-                     normalize_input=not a.no_normalize,
+                     normalize_input=not a.no_normalize, intake=a.intake,
+                     all_road_users=a.all_road_users,
                      explain=False if a.no_explain else ("all" if a.explain_all else True))
     except (VerifierError, ValueError, OSError) as e:
         print(f"verify: {e}", file=sys.stderr)

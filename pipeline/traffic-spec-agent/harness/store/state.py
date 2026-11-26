@@ -571,12 +571,25 @@ class Run:
 # ---------------------------------------------------------------------------------------------
 USABLE, OPERATOR, REPLANNING, FENCED, SUPERSEDED, UNPUBLISHED, MISSING, UNJUDGED = (
     "usable", "operator", "replanning", "fenced", "superseded", "unpublished", "missing", "unjudged")
-#: A record composing another law's node whose pin (`planned_on`) is not that node's current record.
+#: A record composing another law's node, usable for building it, whose pin (`planned_on`) is not that
+#: node's published record.
 PIN_MISMATCH = "pin_mismatch"
+#: A law a normative reference of a record names whose node set changed since the record was planned
+#: (keyed by the law, not a node): a node added, withdrawn or renumbered.
+COVERAGE_CHANGED = "coverage_changed"
 #: Codes that end only by the operator (`OPERATOR`, a fenced node), by the planner (`SUPERSEDED`,
 #: `MISSING`), or by waiting for generation, a publication or a later admission check.
 WAITING_CODES = (UNPUBLISHED, REPLANNING, UNJUDGED)
-PLANNER_CODES = (SUPERSEDED, MISSING, PIN_MISMATCH)
+PLANNER_CODES = (SUPERSEDED, MISSING, PIN_MISMATCH, COVERAGE_CHANGED)
+
+
+def returned_to_plan(entries: dict, nodes: dict, nid: str) -> bool:
+    """Whether a node was withdrawn from the published view to be planned again under its id: no
+    record of it in `nodes`, and its law (from the id) in the ledger `entries`, not closed, its plan
+    still listing it."""
+    from ..model import nodeid
+    e = entries.get(nodeid.law_of(nid)[0])
+    return nid not in nodes and e is not None and e.state not in ("blocked", "failed") and nid in e.nodes
 
 
 def base_code(code: str) -> str:
@@ -686,10 +699,12 @@ class Availability:
         return code
 
     def _fenced(self, nid: str, for_law: str | None, seen: frozenset) -> str:
-        """A fenced node's code: a node fenced only for composing a fenced node (reason `dependency`)
-        names that provider (`via:<provider>:`), so the code ends at the record the fence comes from."""
+        """A fenced node's code: a node fenced only for composing a fenced node, or a node returned to
+        its plan (`returned_to_plan`), (reason `dependency`) names that provider (`via:<provider>:`), so
+        the code ends at the record the fence comes from."""
         p = self.fenced[nid].get("provider")
-        if self.fenced[nid].get("reason") == "dependency" and isinstance(p, str) and p in self.nodes and (p, None) not in seen:
+        if self.fenced[nid].get("reason") == "dependency" and isinstance(p, str) \
+                and (p in self.nodes or returned_to_plan(self.entries, self.nodes, p)) and (p, None) not in seen:
             pc = self.code(p, for_law, seen | {(nid, None)})
             if pc != USABLE:
                 return f"via:{p}:{pc}"
@@ -763,9 +778,10 @@ def fences_of(snap: dict, run_id: str) -> dict[str, dict]:
 
 
 #: Record fields that are not what the record means: its recorded context, the accepted callers and
-#: planned users other records add to it, its fence, its inheritance, and the versions of other laws'
-#: records it was planned on (`planned_on`).
-NOT_SEMANTIC = ("context", "callers", "used_by", "fenced", "provenance", "planned_on")
+#: planned users other records add to it, its fence, its inheritance, the versions of other laws'
+#: records it was planned on (`planned_on`) and the interfaces of the concepts it was planned on
+#: (`planned_on_concepts`).
+NOT_SEMANTIC = ("context", "callers", "used_by", "fenced", "provenance", "planned_on", "planned_on_concepts")
 
 
 def record_digest(rec: dict) -> str:

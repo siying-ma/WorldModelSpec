@@ -5,12 +5,19 @@ Format (JSON; `Decode.reading` in Core decodes the same fields):
 {"run": "<name>",
  "params": [{"name": "p.<name>", "value": 1.5, "unit": "s", "convention": "<where the value comes from>"}],
    (a param whose value equals a figure a law of the corpus states also carries "figure_review": "<why it is a
-    convention, not that figure>"; the doctor lists every such param until it does)
+    convention, not that figure>"; the doctor lists every such param until it does; a param whose value a
+    run changed carries "history": [{"from", "to", "unit", "origin", "run", "iteration", "record", "law"}],
+    and, where the value it replaced was reviewed, "reviewed": <that reviewed entry>)
  "aggregates": [{"id": "<definition id>::<term>", "included": ["ru.*", ...], "unresolved": ["ru.*", ...],
                  "covered": [{"class": "ru.*", "covered_by": ["ru.*", ...], "quotes": [...], "basis": [...]}]?, ...}],
  "declarations": [{"id": "asm.<name>" | "int.<name>" | "fact.<name>", "meaning": "<what the id states>",
                    "kind": "<FACT_KINDS>", "subjects": "<FACT_SUBJECTS>", "true_when": "<...>", "false_when": "<...>"
-                     (the last four for a `fact.*` id only), "proposed": "<origin>"?}]}
+                     (the last four for a `fact.*` id only), "proposed": "<origin>"?}],
+ "frozen": {"date": "<day>", "params": {"p.<name>": [<value>, "<unit>", "<convention>"]}}?}
+A reading the operator delivered is `frozen` (`deliver`): no proposal changes one of its values after that.
+In training a label repair may change the value of any parameter under its name, unit and convention
+(`Reading.add_proposals` with `tune`); the entry records each change and is marked `proposed` again until
+the operator reviews it, and the reviewed value it replaced stays the reading's reviewed form (`reviewed_form`).
 A declaration is a fact a trace supplies and no camera observes, an assumption (`asm.*`), a declared
 intention (`int.*`) or a declared fact (`fact.*`): one catalogue for all, so an id has one meaning and
 an adapter can read every id it must supply. A declared fact is of one of two families: a temporary
@@ -195,6 +202,76 @@ def same_meaning(a, b) -> bool:
     return isinstance(a, str) and isinstance(b, str) and " ".join(a.split()) == " ".join(b.split())
 
 
+#: The fields of a parameter entry that record its review and its changes, not what it states.
+STATE_FIELDS = ("proposed", "history", "reviewed")
+#: An origin a node's proposal is entered under: the run, the iteration and the record.
+ORIGIN = re.compile(r"^(?P<run>.+)/iter-(?P<iteration>\d+) (?P<record>\S+)$")
+
+
+def value_change(old: dict, pr: dict, origin: str) -> dict:
+    """One change of a parameter's value, as its entry's `history` records it: the old and new value,
+    the unit, and the origin (the run, the iteration, the record and its law, where the origin names them)."""
+    from .nodeid import law_of
+    m = ORIGIN.match(origin or "")
+    return {"from": old.get("value"), "to": pr.get("value"), "unit": pr.get("unit"), "origin": origin,
+            "run": m["run"] if m else None, "iteration": int(m["iteration"]) if m else None,
+            "record": m["record"] if m else None, "law": law_of(m["record"])[0] if m else None}
+
+
+def reviewed_form(entry: dict) -> dict | None:
+    """The operator-reviewed form of a parameter entry: the entry itself when it is not marked
+    `proposed`; the reviewed entry a change replaced (`reviewed`) when it is; else None."""
+    if not isinstance(entry, dict):
+        return None
+    return entry if not entry.get("proposed") else entry.get("reviewed")
+
+
+def held_values(entry: dict) -> set[tuple]:
+    """Every (value, unit) a parameter entry holds or held before a change (its `history`)."""
+    out = {(entry.get("value"), entry.get("unit"))}
+    for h in entry.get("history") or []:
+        if isinstance(h, dict):
+            out |= {(h.get("from"), h.get("unit")), (h.get("to"), h.get("unit"))}
+    return out
+
+
+def _frozen_values(params: list) -> dict:
+    return {p["name"]: [p.get("value"), p.get("unit"), " ".join(str(p.get("convention", "")).split())]
+            for p in params if isinstance(p, dict) and p.get("name")}
+
+
+def deliver(path: Path, date: str) -> dict:
+    """Mark the reading at `path` delivered: `frozen` records the day and every parameter's value,
+    unit and convention, after which no proposal changes a value. Refused while a parameter is still
+    proposed (a delivered value is a reviewed one), while the reading has a defect, and when it is
+    delivered already. Returns the `frozen` record."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    errs = reading_defects(data)
+    if data.get("frozen"):
+        errs.append(f"the reading was delivered on {data['frozen'].get('date')}")
+    errs += [f"`{p.get('name')}` is still proposed by {p.get('proposed')}" for p in data.get("params", []) if isinstance(p, dict) and p.get("proposed")]
+    if errs:
+        raise ValueError("the reading cannot be delivered: " + "; ".join(errs))
+    data["frozen"] = {"date": date, "params": _frozen_values(data.get("params", []))}
+    from ..store import jsonl
+    jsonl.write_atomic(path, json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    return data["frozen"]
+
+
+def frozen_changes(data: dict) -> list[str]:
+    """How a delivered reading's parameters differ from what its delivery recorded: each delivered
+    parameter whose value, unit or convention changed, or that is gone."""
+    fz = (data or {}).get("frozen") or {}
+    now = _frozen_values(data.get("params", []))
+    out = []
+    for name, was in sorted((fz.get("params") or {}).items()):
+        if name not in now:
+            out.append(f"`{name}` (delivered {was[0]} {was[1]}) is gone")
+        elif list(now[name]) != list(was):
+            out.append(f"`{name}` was delivered as {was[0]} {was[1]} ({was[2][:60]!r}), now {now[name][0]} {now[name][1]} ({now[name][2][:60]!r})")
+    return out
+
+
 class Reading:
     def __init__(self, path: Path):
         self.path = path
@@ -203,6 +280,11 @@ class Reading:
 
     def has(self, name: str) -> bool:
         return name in self.params
+
+    @property
+    def frozen(self) -> dict | None:
+        """The delivery record of a reading the operator delivered (`deliver`), else None."""
+        return self.data.get("frozen") or None
 
     @staticmethod
     def own_proposal(entry: dict | None, law: str) -> bool:
@@ -214,34 +296,81 @@ class Reading:
         return bool(origin) and law_of(origin[-1])[0] == law
 
     @staticmethod
-    def add_proposals(path: Path, proposals: list[dict], origin: str) -> list[dict]:
-        """Enter a planner's parameter proposals into the reading at `path` as the proposed tier:
-        each becomes a `params` entry carrying `proposed: <origin>` (the run, iteration and node
-        that proposed it), its convention and source, until the operator reviews it by removing
-        the marker or changing the value. A name the reading already has is left as it is, except
-        an unreviewed value a node of the same law proposed under the same convention, which the
-        new proposal replaces. A proposal of a name the reading has under another convention
-        (whitespace aside), whatever its value and unit, is a broken invariant (validation refuses
-        it, since a name means one thing) and raises before anything is written, so no meaning is
-        dropped or replaced. Returns the entries added or replaced."""
+    def proposal_outcome(have: dict | None, pr: dict, origin: str, tune: bool = False, frozen: bool = False) -> tuple[str, str]:
+        """What entering one parameter proposal does to the reading's entry `have` (None: the name is
+        new): `add`; `same` (the value and unit it holds: nothing to enter); `replace` (an unreviewed
+        value a node of the same law proposed); `tune` (a training repair's change of any value under
+        the same unit); or `refuse` with the reason: a change of unit while tuning, any value change
+        of a delivered reading, and any other value change. A proposal under another convention
+        (whitespace aside) is a broken invariant (a name means one thing) and raises."""
         from .nodeid import law_of
+        if have is None:
+            return "add", ""
+        name = pr.get("name")
+        if " ".join(str(have.get("convention", "")).split()) != " ".join(str(pr.get("convention", "")).split()):
+            raise ValueError(f"parameter `{name}`: the reading's convention is {have.get('convention')!r}, "
+                             f"a proposal by {origin!r} {pr.get('convention')!r}")
+        if (have.get("value"), have.get("unit")) == (pr.get("value"), pr.get("unit")):
+            return "same", ""
+        where = (f"the reading holds `{name}` = {have.get('value')} {have.get('unit')} "
+                 + (f"proposed by {have['proposed']}" if have.get("proposed") else "reviewed by the operator")
+                 + f", and {origin!r} proposes {pr.get('value')} {pr.get('unit')}")
+        if frozen:
+            return "refuse", f"{where}; the reading is delivered (frozen): no value changes after delivery"
+        if tune:
+            if have.get("unit") != pr.get("unit"):
+                return "refuse", f"{where}; a change of unit is a change of meaning: propose the value in {have.get('unit')}, or name another parameter"
+            return "tune", ""
+        law = law_of(origin.split()[-1])[0] if origin.split() else ""
+        if Reading.own_proposal(have, law):
+            return "replace", ""
+        return "refuse", f"{where}; only a label repair in training changes a value another law proposed or the operator reviewed"
+
+    @staticmethod
+    def proposal_refusals(path: Path, proposals: list[dict], origin: str, tune: bool = False) -> list[str]:
+        """Why each proposal `add_proposals` would not enter into the reading at `path` is refused, one
+        line per proposal (a proposal under another convention is left to the caller's convention check)."""
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        have = {p.get("name"): p for p in data.get("params", []) if isinstance(p, dict)}
+        out = []
+        for pr in proposals:
+            try:
+                kind, why = Reading.proposal_outcome(have.get(pr.get("name")), pr, origin, tune, bool(data.get("frozen")))
+            except ValueError:
+                continue
+            if kind == "refuse":
+                out.append(f"proposed parameter `{pr.get('name')}`: {why}")
+        return out
+
+    @staticmethod
+    def add_proposals(path: Path, proposals: list[dict], origin: str, tune: bool = False) -> list[dict]:
+        """Enter parameter proposals into the reading at `path` as the proposed tier: each becomes a
+        `params` entry carrying `proposed: <origin>` (the run, iteration and record that proposed it),
+        its convention and source, until the operator reviews it by removing the marker. A name the
+        reading already has is changed as `proposal_outcome` decides: an unreviewed value of the same
+        law, or with `tune` (a label repair in training) any value under the same unit, unless the
+        reading is delivered. A change appends to the entry's `history` (old value, new value, origin)
+        and keeps the reviewed entry it replaced under `reviewed`. A proposal `proposal_outcome`
+        refuses is not entered (`proposal_refusals` gives why). A proposal under another convention
+        raises before anything is written, so no meaning is dropped or replaced. Returns the entries
+        added or changed."""
         data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"params": [], "aggregates": []}
         have = {p.get("name"): p for p in data.get("params", [])}
-        law = law_of(origin.split()[-1])[0] if origin.split() else ""
+        frozen = bool(data.get("frozen"))
         added = []
         for pr in proposals:
             entry = {"name": pr["name"], "value": pr["value"], "unit": pr["unit"], "convention": pr.get("convention", ""),
                      "source": pr.get("source", ""), "proposed": origin}
             old = have.get(pr.get("name"))
-            if old is not None:
-                if " ".join(str(old.get("convention", "")).split()) != " ".join(str(entry["convention"]).split()):
-                    raise ValueError(f"parameter `{pr['name']}`: the reading's convention is {old.get('convention')!r}, "
-                                     f"a proposal by {origin!r} {entry['convention']!r}")
-                if not Reading.own_proposal(old, law) or (old.get("value"), old.get("unit")) == (pr["value"], pr["unit"]):
-                    continue
+            kind, _why = Reading.proposal_outcome(old, pr, origin, tune, frozen)
+            if kind == "add":
+                data.setdefault("params", []).append(entry); have[pr["name"]] = entry; added.append(entry)
+            elif kind in ("replace", "tune"):
+                reviewed = old.get("reviewed") if old.get("proposed") else {k: v for k, v in old.items() if k not in STATE_FIELDS}
+                entry["history"] = list(old.get("history") or []) + [value_change(old, pr, origin)]
+                if reviewed:
+                    entry["reviewed"] = reviewed
                 old.clear(); old.update(entry); added.append(entry)
-                continue
-            data.setdefault("params", []).append(entry); have[pr["name"]] = entry; added.append(entry)
         if added:                                     # replaced whole, so a stop midway leaves the previous reading
             from ..store import jsonl
             jsonl.write_atomic(path, json.dumps(data, ensure_ascii=False, indent=1) + "\n")

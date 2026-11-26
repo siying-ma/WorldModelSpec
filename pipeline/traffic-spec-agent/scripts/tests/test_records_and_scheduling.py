@@ -212,9 +212,10 @@ class RepairReask(unittest.TestCase):
         n = record({"span": "s2", "why": "w"})
         tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
         d0 = Path(tmp.name) / "run"
-        run = NS(iter=d0, dir=d0, iteration=2, mapping_file=d0 / "mapping.json",
-                 opts=NS(dry_run=False, plan_turns=1, plan_effort="low", run_id="t", laws=d0 / "laws.jsonl"),
-                 all_nodes=lambda: {}, all_concepts=lambda: {})
+        run = NS(iter=d0, dir=d0, iteration=2, mapping_file=d0 / "mapping.json", law_entries={}, deferred_nodes=[],
+                 node_ledger_file=d0 / "node_ledger.jsonl",
+                 opts=NS(dry_run=False, plan_turns=1, plan_effort="low", run_id="t", laws=d0 / "laws.jsonl", node_attempts=2, mode="train"),
+                 all_nodes=lambda: {}, all_concepts=lambda: {}, load_state=lambda: None)
         last = d0 / "last"; last.mkdir(parents=True)
         launched: list[tuple[str, str]] = []
         crash = {"again": True}
@@ -259,9 +260,10 @@ class RepairReask(unittest.TestCase):
         n = record({"span": "s2", "why": "w"})
         tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
         d0 = Path(tmp.name) / "run"
-        run = NS(iter=d0, dir=d0, iteration=2, mapping_file=d0 / "mapping.json",
-                 opts=NS(dry_run=False, plan_turns=1, plan_effort="low", run_id="t", laws=d0 / "laws.jsonl"),
-                 all_nodes=lambda: {}, all_concepts=lambda: {})
+        run = NS(iter=d0, dir=d0, iteration=2, mapping_file=d0 / "mapping.json", law_entries={}, deferred_nodes=[],
+                 node_ledger_file=d0 / "node_ledger.jsonl",
+                 opts=NS(dry_run=False, plan_turns=1, plan_effort="low", run_id="t", laws=d0 / "laws.jsonl", node_attempts=2, mode="train"),
+                 all_nodes=lambda: {}, all_concepts=lambda: {}, load_state=lambda: None)
         last = d0 / "last"; last.mkdir(parents=True)
         d = d0 / "repair" / n.id; d.mkdir(parents=True)
         body = {k: v for k, v in n.raw.items() if k not in ("node_id", "law_refs", "segmentation")}

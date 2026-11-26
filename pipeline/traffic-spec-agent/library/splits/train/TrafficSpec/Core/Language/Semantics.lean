@@ -148,6 +148,8 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "st_driveway_or_alley_entrance_kind", [r, k] => pure (eqEnum (st_driveway_or_alley_entrance_kind s (← ent r)) (← enumLit EntranceKind.ofString k) name)
   | "st_driveway_or_alley_entrance_private", [r] => pure (b (st_driveway_or_alley_entrance_private s (← ent r)) name)
   | "st_railway_track_kind", [r, k] => pure (eqEnum (st_railway_track_kind s (← ent r)) (← enumLit RailwayKind.ofString k) name)
+  | "st_railway_crossing_kind", [r, k] => pure (eqEnum (st_railway_crossing_kind s (← ent r)) (← enumLit RailwayCrossingKind.ofString k) name)
+  | "st_stop_line_marked_by", [r, k] => pure (eqEnum (st_stop_line_marked_by s (← ent r)) (← enumLit StopLineMarking.ofString k) name)
   | "st_lane_adjacency", [r, sd, r'] =>
     match sd with
     | .s "left" => pure (b (st_lane_left_of s (← ent r) (← ent r')) name)
@@ -177,6 +179,7 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   -- devices
   | "dev_traffic_signal_shows", [d, k] => pure (b (dev_traffic_signal_shows s (← ent d) (← enumLit SignalIndication.ofString k)) name)
   | "dev_traffic_signal_uncovered", [d] => pure (b (dev_traffic_signal_uncovered s (← ent d)) name)
+  | "dev_traffic_signal_mounting", [d, k] => pure (eqEnum (dev_traffic_signal_mounting s (← ent d)) (← enumLit SignalMounting.ofString k) name)
   | "dev_pedestrian_signal_state", [d, k] => pure (eqEnum (dev_pedestrian_signal_state s (← ent d)) (← enumLit PedSignalState.ofString k) name)
   | "dev_pedestrian_signal_countdown", [d] => pure (b (dev_pedestrian_signal_countdown s (← ent d)) name)
   | "dev_lane_control_signal_state", [d, k] => pure (eqEnum (dev_lane_control_signal_state s (← ent d)) (← enumLit LaneControlState.ofString k) name)
@@ -195,6 +198,7 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "dev_governs", [d, r] => pure (b (dev_governs s (← ent d) (← ent r)) name)
   | "dev_governs_sidewalk", [d, r] => pure (b (dev_governs_sidewalk s (← ent d) (← ent r)) name)
   | "dev_governs_parking_space", [d, r] => pure (b (dev_governs_parking_space s (← ent d) (← ent r)) name)
+  | "dev_governs_crossing", [d, r] => pure (b (dev_governs_crossing s (← ent d) (← ent r)) name)
   | "dev_inoperative", [d] => pure (b (dev_inoperative s (← ent d)) name)
   -- signals emitted
   | "sig_turn_indicator", [x, k] => pure (eqEnum (sig_turn_indicator s (← ent x)) (← enumLit TurnIndicatorState.ofString k) name)
@@ -269,15 +273,16 @@ where
     "st_road_edge_paved", "st_shoulder_paved", "st_median_or_divider_opening",
     "st_crosswalk_marked", "st_reserved_lane_class", "st_turn_lane_side", "st_parking_space_designation", "st_parking_space_angle_marking",
     "st_curb_zone_kind", "st_curb_zone_colour", "st_obstruction_kind", "st_obstruction_protected", "st_driveway_or_alley_entrance_kind",
-    "st_driveway_or_alley_entrance_private", "st_railway_track_kind", "st_lane_adjacency", "st_lane_adjacency_left",
-    "st_lane_adjacency_right", "st_lane_connectivity", "st_lane_enters", "st_on_way", "st_entrance_of", "st_lane_marking", "st_lane_marking_left", "st_lane_marking_right",
-    "rel_occupies", "dev_traffic_signal_shows", "dev_traffic_signal_uncovered", "dev_pedestrian_signal_state",
+    "st_driveway_or_alley_entrance_private", "st_railway_track_kind", "st_railway_crossing_kind", "st_stop_line_marked_by",
+    "st_lane_adjacency", "st_lane_adjacency_left", "st_lane_adjacency_right", "st_lane_connectivity", "st_lane_enters", "st_on_way",
+    "st_entrance_of", "st_lane_marking", "st_lane_marking_left", "st_lane_marking_right",
+    "rel_occupies", "dev_traffic_signal_shows", "dev_traffic_signal_uncovered", "dev_traffic_signal_mounting", "dev_pedestrian_signal_state",
     "dev_pedestrian_signal_countdown", "dev_lane_control_signal_state", "dev_speed_limit_beacon_flashing",
     "dev_crossing_warning_signal_active", "dev_speed_limit_sign_kind", "dev_regulatory_sign_code", "dev_regulatory_sign_legend_angle_stated",
     "dev_zone_sign_kind", "dev_zone_sign_end", "dev_railway_signal_or_gate_lights",
     "dev_railway_signal_or_gate_gate", "dev_railway_signal_or_gate_bell", "dev_human_direction_role",
     "dev_human_direction_indication", "dev_governs", "dev_governs_sidewalk",
-    "dev_governs_parking_space", "dev_inoperative",
+    "dev_governs_parking_space", "dev_governs_crossing", "dev_inoperative",
     "sig_turn_indicator", "sig_brake_lamp", "sig_hazard", "sig_headlamp", "sig_position_lamp",
     "sig_warning_lamp", "sig_siren", "sig_horn", "sig_hand_signal",
     "sig_door_open", "sig_compression_brake", "env_darkness", "env_precipitation", "env_wet_road",
@@ -388,7 +393,7 @@ def atomArgSorts (name : String) : Option (List (Option EntityKind)) :=
   match name with
   | "rel_occupies" => some [t, r]
   | "ru_aggregate" => some [t, none]
-  | "dev_governs" | "dev_governs_sidewalk" | "dev_governs_parking_space" => some [d, r]
+  | "dev_governs" | "dev_governs_sidewalk" | "dev_governs_parking_space" | "dev_governs_crossing" => some [d, r]
   | "st_region_geometry_distance" | "st_sight_along_way" => some [t, r]
   | "st_curvature" | "st_grade" => some [t]
   | "st_lane_adjacency" => some [r, none, r]

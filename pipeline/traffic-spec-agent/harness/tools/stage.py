@@ -75,6 +75,7 @@ from . import handoff
 FORBIDDEN_FILES = frozenset({
     "library/TrafficSpec/Core.lean", "config/definition_precedence.json", "harness/model/definitions.py",
     "library/lean-toolchain", "library/lakefile.lean", "library/lake-manifest.json", "scripts/RegionKinds.lean",
+    "scripts/MaskDependencies.lean",
     "harness/tools/split.py", "scripts/gen_ontology.py", handoff.DOCTOR_TOOL,
     "harness/phases/review.py", "prompts/review_concept.md", "prompts/adjudicate_concept.md", "prompts/recheck_concept.md",
     "harness/phases/aggregate.py", "harness/checks/aggregates.py", "prompts/verify_aggregate.md",

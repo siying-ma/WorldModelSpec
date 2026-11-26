@@ -37,7 +37,7 @@ from scripts.tests.test_candidate import Base, Txn, files, node_rec, standard, w
 from scripts.tests.test_review_routing import ONTO
 
 TEXT = "shall stop. shall yield."
-GAP = {"span": "s1", "kind": "atom", "proposal": "| `ru.disabled_test` | a vehicle that cannot move |", "nearest": ["kin.speed"]}
+GAP = {"span": "s1", "kind": "atom", "proposal": "| `ru.disabled_test` | a vehicle that cannot move |", "distinction": "action", "changes": "a disabled vehicle is not owed the duty", "nearest": [{"id": "kin.speed", "why": "a speed is no disablement"}]}
 
 
 def gapped(nid: str, law: str, text: str = "shall stop.") -> dict:
@@ -352,7 +352,7 @@ class GapWaits(unittest.TestCase):
                 b = laws(st)["L-41"]
                 if name == "withdrawn":
                     self.assertEqual((mid["L-41"]["state"], mid["L-41"]["attempts"]), ("returned", 0))
-                    self.assertTrue(any(f"`{A_GAP}` (pin_mismatch)" in r for r in mid["L-41"]["reasons"]), mid["L-41"]["reasons"])
+                    self.assertTrue(any(f"`{A_GAP}` (missing)" in r for r in mid["L-41"]["reasons"]), mid["L-41"]["reasons"])
                     self.assertEqual(planned_in(w, "L-41"), [1, 2, 3])
                     self.assertEqual(st["accepted_nodes"]["L_41"]["planned_on"], {"L_40_o4": loop.pin_digest(st["accepted_nodes"]["L_40_o4"])})
                 else:
@@ -363,7 +363,8 @@ class GapWaits(unittest.TestCase):
     def test_a_decision_between_validate_and_integrate_clears_the_association(self):
         """The operator decides the gap while the run is stopped after its filing: the resume strikes it
         from the association, the provider law goes back to its planner with the decision, and the
-        dependent follows the missing rule; the record that carried the gap is never coded."""
+        dependent waits on the provider's new plan, held, uncharged and not planned again; the record
+        that carried the gap is never coded."""
         stop = validated_commit(dependent)
         w = dependent()
         with rec.Fixture(w) as f:
@@ -371,12 +372,12 @@ class GapWaits(unittest.TestCase):
             f.drive(launches=1, max_iterations=1)
             GapLedger(paths.GAPS_DIR).decide("G1", "rejected", "read the words through the halt", resolved_by="particular")
             f.drive(max_iterations=1)
-            prog = snapshot(f)["prog"]
+            prog, held = snapshot(f)["prog"], [d["node_id"] for d in snapshot(f)["deferred_nodes"]]
             led = laws(f.state())
         self.assertEqual((led["L-40"]["state"], led["L-40"]["gaps"]), ("returned", []))
         self.assertTrue(any("G1" in r and "rejected" in r for r in led["L-40"]["reasons"]), led["L-40"]["reasons"])
-        self.assertEqual((led["L-41"]["state"], led["L-41"]["gaps"], led["L-41"]["attempts"]), ("returned", [], 0))
-        self.assertTrue(any(f"`{A_GAP}` (missing)" in r for r in led["L-41"]["reasons"]), led["L-41"]["reasons"])
+        self.assertEqual((led["L-41"]["state"], led["L-41"]["gaps"], led["L-41"]["attempts"]), ("planned", [], 0))
+        self.assertEqual((held, planned_in(w, "L-41")), (["L_41"], [1]))
         self.assertEqual(prog["gap_routes"]["L-40"]["waits"], {A_GAP: []})
         self.assertEqual(coded(w)[(A_GAP, 1)], 0)
 
@@ -387,7 +388,7 @@ class GapWaits(unittest.TestCase):
             f.drive(max_iterations=1)
             e = laws(f.state())["L-41"]
         self.assertEqual((e["state"], e["attempts"]), ("returned", 0))
-        self.assertTrue(any("`L_99` (pin_mismatch)" in r and "re-plan" in r for r in e["reasons"]), e["reasons"])
+        self.assertTrue(any("`L_99` (missing)" in r and "re-plan" in r for r in e["reasons"]), e["reasons"])
 
 
 def commits(build) -> list[tuple[int, dict]]:
@@ -479,7 +480,7 @@ class CandidateRefusal(Base):
             with Txn(run) as txn:
                 with self.assertRaisesRegex(cand.ChangeRefused, r"carries a gap on span\(s\) \['o1'\]"):
                     txn.apply([cand.Change("node", NN, node_rec(NN, [CB], gaps=[{"span": "o1", "kind": "atom", "proposal": "x",
-                                                                                   "nearest": ["kin.speed"]}]), files("node", NN, "v2"))])
+                                                                                   "distinction": "action", "changes": "a disabled vehicle is not owed the duty", "nearest": [{"id": "kin.speed", "why": "a speed is no disablement"}]}]), files("node", NN, "v2"))])
                 txn.apply([cand.Change("node", NN, node_rec(NN, [CB]), files("node", NN, "v2"))])    # without the gap it is applied
 
 
@@ -549,7 +550,7 @@ class Withdrawal(unittest.TestCase):
         self.assertTrue(any("not on this law" in e for e in errs), errs)
 
     def test_a_record_that_keeps_the_gap_or_does_not_carry_the_words_asks_nothing(self):
-        keeps = withdrawing(gaps=[{"span": "s1", "kind": "atom", "proposal": "p", "nearest": ["kin.speed"]}])
+        keeps = withdrawing(gaps=[{"span": "s1", "kind": "atom", "proposal": "p", "distinction": "action", "changes": "a disabled vehicle is not owed the duty", "nearest": [{"id": "kin.speed", "why": "a speed is no disablement"}]}])
         self.assertEqual(self.check(keeps, [ledger_row()]), [])
         sibling = withdrawing(segmentation=[{"id": "s0", "role": "boilerplate", "text": "A "},
                                             {"id": "s1", "role": "sibling", "text": "disabled vehicle"},

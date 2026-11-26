@@ -15,7 +15,7 @@ ACCOUNT_FILE=${CLAUDE_CONFIG_DIR:+$CLAUDE_CONFIG_DIR/.claude.json}; ACCOUNT_FILE
 MIN_FREE_GB=${MIN_FREE_GB:-20}; MIN_CONFIG_FREE_GB=${MIN_CONFIG_FREE_GB:-5}
 OPENAI_KEY_FILE=${OPENAI_KEY_FILE:-$HOME/.config/traffic-spec/openai.env}
 PYTHON=${PYTHON:-python3}; REMOTE=${REMOTE:-origin}
-BASELINE_BRANCH=remote/full-train-generation; LAWS=laws/example/train/laws.jsonl; N_LAWS=224
+BASELINE_BRANCH=remote/full-train-generation; LAWS=laws/example/train/laws.jsonl; N_LAWS=265
 FAILS=0
 pass() { echo "PASS  $*"; }
 fail() { echo "FAIL  $*"; FAILS=$((FAILS + 1)); }

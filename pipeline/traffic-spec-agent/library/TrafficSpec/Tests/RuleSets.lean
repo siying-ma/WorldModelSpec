@@ -47,7 +47,7 @@ def τ (users : List RoadUser) (devices : List Device) : Trace :=
   Build.trace 3 0 (seconds 1) fun _ t => Build.scene t (some 1) users [lane, crosswalk, sidewalk] devices
 def ρ : Reading := { aggregates := [{ id := "T-1::vehicle", included := ["ru.motor_vehicle"] }] }
 def setup (rules : List Rule) (tr : Trace) (incomplete : List String := []) : Setup :=
-  { Setup.mk' rules tr ρ (seconds 2) with incomplete := incomplete }
+  (Setup.mk' rules tr ρ (seconds 2)).withSets none incomplete
 def at0 (rules : List Rule) (tr : Trace) (r : Rule) (incomplete : List String := []) : Verdict :=
   Grounding.verdictAt (setup rules tr incomplete) r { assign := [("subject", 1)] } 0
 def moving : Q := metresPerSecond 5
@@ -125,15 +125,17 @@ def bike (speed : Q) : RoadUser := Build.user 1 [.bicycle] (metres 0, metres 2) 
 #guard at0 lib2 (τ [bike (metresPerSecond 30)] []) asVehicle ["#lawful:as:T-1::vehicle"] = .violated
 -- a scope that holds no rule: unknown
 #guard (at0 [ofVehicles] (τ [bike Q.zero] []) ofVehicles).tag = "unknown"
--- a rule of the scope left out by the strata (it uses `lawful` itself) whose class the road user
--- meets makes the result unknown, never true: `lawfulAny` is in its own scope
+-- a rule of the scope that reads `lawful` itself is in the scope; where its verdict depends on
+-- itself (`lawfulAny` is in its own scope, at the same road user and instant) the result is
+-- unknown, never true
 #guard (at0 ([speedLimit, lawfulAny]) (τ [car (metresPerSecond 10)] []) lawfulAny).tag = "unknown"
 #guard at0 ([speedLimit, lawfulAny]) (τ [car (metresPerSecond 30)] []) lawfulAny = .violated
 -- one whose class the road user does not meet is not relevant to it: a bicycle is no motor vehicle
 def lawfulBikeAny : Rule := { asVehicle with id := "test/bike_lawful", obligation := .lawful .every "subject" }
 def strictBike : Rule := { speedLimit with id := "test/bike_speed", binders := [⟨"subject", cls "ru_bicycle" "subject"⟩] }
 #guard (at0 [strictBike, lawfulAny, lawfulBikeAny] (τ [bike (metresPerSecond 10)] []) lawfulBikeAny).tag = "unknown"  -- itself
-#guard (RuleSet.lawfulMembers (lib2 ++ library) .every).map Rule.id = ["test/speed", "test/stop", "test/give_way", "test/no_halt"]
+#guard (RuleSet.lawfulMembers (lib2 ++ library) .every).map Rule.id =
+  ["test/speed", "test/as_vehicle", "test/of_vehicles", "test/stop", "test/give_way", "test/no_halt"]
 
 -- purpose scopes (D4): the members are the rules that declare the purpose, held to what they read
 def obeySign : Rule :=
@@ -291,5 +293,88 @@ def witNo (members : List Rule) (tr : Trace) (expected : Verdict) : Scenario :=
 #guard Formula.caseRefs keepStill.obligation = [("test/may_pass", "pass_when_clear")]
 #guard ((RuleSet.ofId (RuleSet.lawfulId (.subjectClass "T-1::vehicle"))).bind RuleSet.idOf) = some "#lawful:class:T-1::vehicle"
 #guard RuleSet.ofCaseId (RuleSet.caseId "test/may_pass" "pass_when_clear") = some ("test/may_pass", "pass_when_clear")
+
+-- lawful over readers: the least fixed point (`lawfulFix`)
+def fast : Q := metresPerSecond 30
+def tl (rules : List Rule) (tr : Trace) (r : Rule) (g : List (String × TrackId) := [("subject", 1)]) (incomplete : List String := []) : List String :=
+  (Grounding.timeline (setup rules tr incomplete) r { assign := g }).toList.map (·.2.tag)
+def ofPurpose (p : Purpose) (r : Rule) (id : String) (obl : Formula) : Rule := { r with id := id, obligation := obl, purposes := [p] }
+def underLimit : Formula := .cmp (.measure "kin_speed" [S]) .le (.lit (metresPerSecond 20) .metrePerSecond)
+-- a chain: `top` reads the device instructions, whose one rule reads the parking constraints
+def cY : Rule := ofPurpose .standingOrParking speedLimit "test/c_y" speedLimit.obligation
+def bX : Rule := ofPurpose .deviceInstruction lawfulAny "test/b_x" (.lawful (.purpose .standingOrParking) "subject")
+def top : Rule := { lawfulAny with id := "test/top", obligation := .lawful (.purpose .deviceInstruction) "subject" }
+def chain : List Rule := [cY, bX, top]
+#guard at0 chain (τ [car moving] []) top = .compliant          -- `b_x` decides through `c_y`
+#guard at0 chain (τ [car fast] []) top = .violated
+#guard at0 chain (τ [car fast] []) bX = .violated
+-- the scope declared incomplete: still never true
+#guard (at0 chain (τ [car moving] []) top ["#lawful:purpose:device_instruction"]).tag = "unknown"
+#guard at0 chain (τ [car fast] []) top ["#lawful:purpose:device_instruction"] = .violated
+-- a witness ranges over its own set members, readers among them
+#guard (Scenario.run chain { wit top (τ [car moving] []) with setMembers := [cY, bX] }).toOption = some .compliant
+#guard ((Scenario.observe chain { wit top (τ [car moving] []) with setMembers := [bX] } []).map (·.1.tag)) = some "unknown"
+-- a cycle at the same road user and instant: unknown where it depends on itself, decided where
+-- a rule of the cycle is broken whatever the others say
+def aC : Rule := ofPurpose .deviceInstruction lawfulAny "test/a_c" (.and underLimit (.lawful (.purpose .deviceInstruction) "subject"))
+def bC : Rule := ofPurpose .deviceInstruction lawfulAny "test/b_c" (.lawful (.purpose .deviceInstruction) "subject")
+#guard (at0 [aC, bC] (τ [car moving] []) bC).tag = "unknown"
+#guard (at0 [aC, bC] (τ [car moving] []) aC).tag = "unknown"
+#guard at0 [aC, bC] (τ [car fast] []) bC = .violated
+#guard at0 [aC, bC] (τ [car fast] []) aC = .violated
+-- a cycle between rules that is none between road users and instants: a walker's rule reads the
+-- cars' lawfulness, a car's rule the walkers' only where it drives too fast
+def onWalkers : Rule :=
+  ofPurpose .deviceInstruction { lawfulAny with binders := [⟨"subject", cls "ru_pedestrian" "subject"⟩] } "test/on_walkers"
+    (.forallUser "v" (.implies (cls "ru_motor_vehicle" "v") (.lawful (.purpose .deviceInstruction) "v")))
+def onCars : Rule :=
+  ofPurpose .deviceInstruction lawfulAny "test/on_cars"
+    (.or underLimit (.forallUser "w" (.implies (cls "ru_pedestrian" "w") (.lawful (.purpose .deviceInstruction) "w"))))
+def walkerG : List (String × TrackId) := [("subject", 2)]
+def slowThenFast : Trace :=
+  Build.trace 3 0 (seconds 1) fun k t => Build.scene t (some 1) [car (if k = 0 then moving else fast), walker 7] [lane, crosswalk, sidewalk] []
+#guard tl [onWalkers, onCars] (τ [car moving, walker 7] []) onWalkers walkerG = ["compliant", "compliant", "compliant"]
+#guard tl [onWalkers, onCars] slowThenFast onWalkers walkerG = ["compliant", "unknown", "unknown"]
+#guard tl [onWalkers, onCars] slowThenFast onCars = ["compliant", "unknown", "unknown"]
+-- every round keeps the values the rounds before decided: none changes, none is reported changed
+def rounds (rules : List Rule) (tr : Trace) (k : Nat) : List ((String × TrackId) × List Tri) :=
+  let S := setup rules tr
+  (lawfulFix S.rules none [] S.d (some k)).toList.map fun (key, v) => (key, v.toList.map (·.v))
+def refines (a b : List ((String × TrackId) × List Tri)) : Bool :=
+  a.all fun (key, xs) => match b.lookup key with
+    | some ys => xs.length == ys.length && (xs.zip ys).all fun (x, y) => x == .u || x == y
+    | none => false
+def noChanged (rules : List Rule) (tr : Trace) : Bool :=
+  let S := setup rules tr
+  (lawfulFix S.rules none [] S.d).toList.all fun ((id, _), v) => v.all fun x => !x.why.contains (fixChanged id)
+#guard [0, 1, 2, 3].all fun k => refines (rounds [onWalkers, onCars] slowThenFast k) (rounds [onWalkers, onCars] slowThenFast (k + 1))
+#guard [0, 1, 2].all fun k => refines (rounds (chain ++ [aC, bC]) (τ [car fast] []) k) (rounds (chain ++ [aC, bC]) (τ [car fast] []) (k + 1))
+#guard noChanged [onWalkers, onCars] slowThenFast && noChanged (chain ++ [aC, bC]) (τ [car moving] []) && noChanged chain (τ [car fast] [])
+-- round 0, from the rules that read no `lawful` evaluated apart, is the set read with every reader
+-- through its class, reasons and all; and a round's value is the set with its readers composed
+abbrev Cells := List ((String × TrackId) × List (Tri × List UnknownReason))
+def cells (v : LawfulValues) : Cells := v.toList.map fun (k, a) => (k, a.toList.map fun x => (x.v, x.why))
+def direct (rules : List Rule) (tr : Trace) (readers : Bool) (lv : LawfulValues) : Cells :=
+  let S := setup rules tr
+  (cells (lawfulFix S.rules none [] S.d (some 0))).map fun (k, _) =>
+    (k, (setMask [] k.1 (setEval S.rules none S.d (fun rs => composeWith rs none [] (Thunk.pure lv) S.d (contextFuel S.rules none))
+      k.1 ⟨[("who", .track k.2)]⟩ readers)).toList.map fun x => (x.v, x.why))
+def fixed (rules : List Rule) (tr : Trace) (k : Nat) : LawfulValues :=
+  let S := setup rules tr
+  lawfulFix S.rules none [] S.d (some k)
+def sameAs (a b : Cells) (reasons : Bool) : Bool :=
+  a.length == b.length && a.all fun (k, xs) => match b.lookup k with
+    | some ys => if reasons then xs == ys else xs.map (·.1) == ys.map (·.1)
+    | none => false
+#guard [(chain ++ [aC, bC], τ [car moving] []), ([onWalkers, onCars], slowThenFast)].all fun (rs, tr) =>
+  sameAs (cells (fixed rs tr 0)) (direct rs tr false {}) true && sameAs (cells (fixed rs tr 1)) (direct rs tr true (fixed rs tr 0)) false
+-- a round's value that would change a decided one is unknown, and stays so
+#guard (keepDecided "s" #[R.t, R.u .outOfRange, R.f] #[R.f, R.t, R.f]).toList.map (·.v) = [.u, .t, .f]
+#guard (keepDecided "s" #[R.t, R.u .outOfRange, R.f] #[R.f, R.t, R.f])[0]!.why = [fixChanged "s"]
+#guard (keepDecided "s" #[R.u (fixChanged "s")] #[R.t]).toList.map (·.why) = [[fixChanged "s"]]
+-- requiredBy reads no reader: its members and verdicts are those of the library without them
+#guard (RuleSet.caseMembers (library ++ chain ++ [aC, bC]) .halt).map Rule.id = ["test/stop", "test/give_way"]
+#guard at0 (library ++ chain) (τ [car Q.zero] [sign]) noHalt = .compliant
+#guard at0 (library ++ chain) (τ [car Q.zero] []) noHalt = .violated
 
 end TrafficSpec.Tests.RuleSets

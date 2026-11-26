@@ -1,6 +1,7 @@
 """CLI: python -m harness <command>.
 
   init          write the readings template, regenerate the registries, build the library (--fresh: archive the nodes and concepts first)
+  deliver       freeze a reading's parameter values when the library is delivered
   loop          run plan → validate → code → integrate → feedback
   validate      validate A over a blueprint file, no sessions
   gate          the gate for one node (what a coding session calls)
@@ -86,7 +87,9 @@ def archive_proposals(snapshot: str) -> dict[str, int]:
     """A fresh library starts from a reading without the previous run's unreviewed proposals: every
     `params` and `declarations` entry still marked `proposed` is moved out of each reading in
     `paths.READINGS` into `results/<snapshot>/reading_proposals.json` (a declaration under
-    `<reading>#declarations`), so a planner is shown only what the operator wrote or reviewed.
+    `<reading>#declarations`), so a planner is shown only what the operator wrote or reviewed. A
+    parameter whose reviewed value a run changed is still marked `proposed` and is archived whole, with
+    the reviewed value it replaced: a fresh run formalizes anew, and no value of the last run carries over.
     Returns the count removed per reading."""
     import datetime
     dest = paths.RESULTS / moved_name(snapshot) / "reading_proposals.json"
@@ -143,6 +146,22 @@ class Cli:
         code, out = lean.lake_build(paths.LIBRARY); ok = code == 0
         print("library builds" if ok else out[-2000:])
         return 0 if ok else 1
+
+    def deliver(self, reading: str = DEFAULT_READING) -> int:
+        """Mark a reading delivered when the library is: its parameter values become coefficients,
+        recorded under `frozen` with the day, after which every proposal that would change a value is
+        refused and the doctor fails if one changed. Refused while a parameter is still proposed."""
+        import datetime
+        from .model import reading as reading_mod
+        from .store import owner
+        owner.acquire_for_command("deliver")
+        try:
+            fz = reading_mod.deliver(_p(reading), datetime.date.today().isoformat())
+        except ValueError as e:
+            print(e)
+            return 1
+        print(f"{reading}: delivered {fz['date']}, {len(fz['params'])} parameter value(s) frozen")
+        return 0
 
     def loop(self, run_id: str, **given) -> int:
         """Run the loop. Every option of `Options` may be given as `--<name> <value>`; an option left
@@ -283,8 +302,11 @@ class Cli:
                             prior_nodes += got
                     except ValueError:
                         pass
+        # this iteration's repaired concept records, as the loop's validator reads them beside the plan
+        repaired = validate_phase.session_repaired_concepts(run, plan_dir) if run is not None else []
+        extra = repaired + [c for c in sib_concepts if c.id not in {r.id for r in repaired}]
         _nodes, _concepts, outcomes, c_outcomes = validate_phase.validate_a_for_run(run, plan_dir, by_id, reading_obj, defs, onto=onto, blueprint_file=bp,
-                                                                                    extra_concepts=sib_concepts or None, known_nodes=sib_nodes or None,
+                                                                                    extra_concepts=extra or None, known_nodes=sib_nodes or None,
                                                                                     prior_nodes=prior_nodes or None)
         for o in c_outcomes:
             print(f"{o.kind:7s} concept {o.concept.id}")
@@ -358,9 +380,8 @@ class Cli:
         each law's outcome (aligned, mismatch, failed, unverified) and the evidence for every eligible
         recording that does not match. Run once the loop has stopped; nothing it finds reaches a plan,
         a repair or the run's notes. Writes `results/<run>/label_check/`: `summary.json` (the versions
-        it is bound to and every law's outcome and coverage), `laws/<law>.json`, `evidence/<law>.md`,
-        `judgment_calls.json`, and the whole Explain reports under `explain/`. Each law's record and its
-        summary line also carry the source report of its recordings (`recorded/source_check.py`, kept
+        it is bound to and every law's outcome and coverage), `laws/<law>.json`, `evidence/<law>.md`
+        and the whole Explain reports under `explain/`. Each law's record and its summary line also carry the source report of its recordings (`recorded/source_check.py`, kept
         once per recording in the run's `source_check.json`), which changes no outcome."""
         import hashlib
         from .phases import label_check as lc
@@ -388,12 +409,13 @@ class Cli:
         sha = lambda f: hashlib.sha256(Path(f).read_bytes()).hexdigest()
         out_dir = paths.run_dir(run_id) / "label_check"
         lim = lc.Limits(deadline_s=float(deadline_s), memory_gb=float(memory_gb), explain_s=float(explain_s), jobs=int(jobs))
-        results, judgment = {}, []
+        results = {}
         rows = [r for r in ds.rows if r["law_id"] in set(wanted)]
         sources = source_check.ensure(run.dir / "source_check.json", ds, [r["recording_id"] for r in rows],
                                       {r["recording_id"]: ds.expected_sha256(r["recording_id"]) for r in rows},
                                       jobs=lc.SOURCE_CHECK_JOBS)
         frozen_sha = hashlib.sha256((run.dir / "frozen" / "manifest.json").read_bytes()).hexdigest()
+        incomplete = lc.run_incomplete(run)
         for law in wanted:
             entry = ledger.get(law, {})
             rules = sorted(entry.get("nodes") or [])                 # the law's final plan, accepted or not
@@ -401,14 +423,14 @@ class Cli:
                            for r in rules if r not in accepted}
             chk = lc.check_law(law, rules, {r: law for r in rules}, ds, bin_ / "monitor", bin_ / "explain",
                                run.reading_file, lim, out_dir / "explain", unavailable,
-                               lc.incomplete_sets(ledger, run.all_nodes()),
+                               incomplete,
                                {i for i, rec in run.all_nodes().items() if rec.get("permission")})
             chk.source_check = source_check.summary({r["recording_id"]: sources.get(r["recording_id"]) for r in rows if r["law_id"] == law})
+            chk.parameters = lc.law_parameters(run.all_nodes(), rules, run.reading_file)
             (out_dir / "laws").mkdir(parents=True, exist_ok=True)
             (out_dir / "evidence").mkdir(parents=True, exist_ok=True)
             (out_dir / "laws" / f"{law}.json").write_text(json.dumps(chk.to_dict(), indent=1) + "\n", encoding="utf-8")
             (out_dir / "evidence" / f"{law}.md").write_text(lc.render_evidence(chk), encoding="utf-8")
-            judgment += lc.judgment_table(chk)
             results[law] = {"outcome": chk.outcome, "scope": chk.scope, "abstractions": chk.abstractions,
                             "sampled_duration": {k: chk.summary["sampled_duration"][k] for k in ("recordings", "labelled", "matched")},
                             "rules": rules, "not_run": unavailable, **chk.coverage,
@@ -425,7 +447,6 @@ class Cli:
                    "reading_sha256": sha(run.reading_file), "limits": lim.__dict__,
                    "outcomes": {k: sum(v["outcome"] == k for v in results.values()) for k in lc.OUTCOMES}, "laws": results}
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
-        (out_dir / "judgment_calls.json").write_text(json.dumps(judgment, indent=1) + "\n", encoding="utf-8")
         print(json.dumps(summary["outcomes"]))
         return 0
 

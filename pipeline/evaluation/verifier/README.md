@@ -6,7 +6,7 @@ formalized, and says, for every law, whether the trace violates it and why.
 
 | path | what it is |
 |---|---|
-| `smoke25/` | The package built from pipeline run `smoke25`: 3 rules (NRS-484A-450-2, NRS-484B-600-1a, NRS-484B-600-1e), the monitor, the explainer, the `verify` command and its Python API. Its own `README.md` is the reference for the package. |
+| `demo38/` | The package built from pipeline run `demo38-1124-1747` (main 3176faa2): 28 rules of the 22 demo laws, 13 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run's laws await their review: the rules are generated and gated, not yet reviewed or label-aligned. Its own `README.md` is the reference for the package. |
 | `template/` | The package's command, Python API, `install.sh` and README, copied into every package that is built. Edit here, not in a package. |
 | `evaluate_cases.py` | Runs a package on every recorded case of a dataset and compares each law verdict with the case's label. |
 
@@ -19,7 +19,7 @@ Building packages and testing the explainer live next door, in `../verifier_tool
 Requirements: Linux or macOS, `bash`, `curl`, `git`, Python 3.8+, about 2 GB of disk.
 
 ```bash
-cd smoke25
+cd demo38
 ./install.sh
 ```
 
@@ -34,7 +34,8 @@ programs: `lean/.lake/build/bin/monitor` (computes verdicts) and `lean/.lake/bui
 ./verify TRACE.json --manifest MANIFEST.json --law NRS-484B-600-1e
 ./verify TRACE.json --manifest MANIFEST.json --explain-all    # explain every verdict, not only violations
 ./verify TRACE.json --manifest MANIFEST.json --json           # the full report as JSON
-./verify --list                                               # the packaged laws and rules
+./verify TRACE.json --manifest MANIFEST.json --intake carla  # take CARLA data in first (section 1.3)
+./verify --list                                               # the packaged laws, rules and intake profiles
 ```
 
 - `TRACE.json` is a trace in the Core format, `{"scenes": [...]}`, one scene per observation.
@@ -52,7 +53,7 @@ Exit status:
 | `1` | at least one law is violated |
 | `2` | an error |
 
-Real output, a vehicle at 85 mph against the 80 mph cap:
+Real output (from the earlier smoke25 package; the format is the same), a vehicle at 85 mph against the 80 mph cap:
 
 ```
 NRS-484B-600-1e      VIOLATED        Basic rule (1)(e)
@@ -68,7 +69,13 @@ NRS-484B-600-1e      VIOLATED        Basic rule (1)(e)
 
 A law's verdict joins the verdicts of its rules. A rule's verdict joins the verdicts of its
 groundings, one grounding per assignment of road users to the rule's roles (for example
-`veh=track 31`). The first verdict of this list that occurs wins:
+`veh=track 31`). Only the trace's subject (the ego, the scenes' `subject`) is judged by default: a rule's first role,
+its subject, is bound to the ego alone, and the other road users enter only where the rule ranges
+over them (for instance "every vehicle approaching from the opposite direction"). A trace whose
+scenes name no subject is refused. `--all-road-users` (Python: `all_road_users=True`) binds the
+subject role to every road user the rule admits, and takes about that many times longer.
+
+The first verdict of this list that occurs wins:
 
 | verdict | meaning |
 |---|---|
@@ -78,7 +85,38 @@ groundings, one grounding per assignment of road users to the rule's roles (for 
 | `compliant` | the rule applied and its obligation held throughout |
 | `not_applicable` | the rule never applied |
 
-### 1.3 Evaluate a dataset against its labels
+### 1.3 Data from a limited parser: the intake (optional)
+
+The full specification needs every atom of the vocabulary, and the verifier reads data as delivered
+by default. A parser that cannot produce some road-user classes, structure kinds or device kinds
+declares them `absent` in its manifest. Every rule asking whether a road user, structure or device
+is of such a class or kind then says `unknown`. For such a source the verifier can take the data in
+by the parser's profile first:
+
+```bash
+./verify TRACE.json --manifest MANIFEST.json --intake carla
+python3 evaluate_cases.py demo38 /path/to/delivery/work/demo-train --intake carla
+python3 evaluate_cases.py demo38 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
+```
+
+The profile is not tied to one version of the manifest. It reads the manifest it is given: each
+recording's own, or, with `--manifest`, one the data producer provides again, whatever its version
+or `source`. The rule depends on that manifest's atom statuses alone. An `absent` road-user class, structure kind or
+device kind becomes `exact`, meaning not produced, hence not present, and the trace drops it from
+its `unobserved_classes` and `unobserved_kinds` lists. Value attributes (curvature, grade, gear,
+civil time, ...), the boolean states the profile leaves as delivered, and the abstract
+`st.travel_region` stay absent, so rules reading them stay `unknown`.
+
+Choosing the profile is the caller's statement that the data comes from that parser. A trace that
+lists positively a class its manifest declares absent is refused. The report's `intake` block names
+the manifest's `source`, what was converted, and what stayed absent and why. The package's README
+lists the profiles: `carla` is the operator's ruling of 2026-11-24 for the CARLA generator. Its rule
+and lists are those of the pipeline's delivery intake (`../overlays/intake.py`), which in addition
+admits only the manifest sources of the training deliveries it was written for; where both are in
+the tree, the verifier's tests check that the rule and lists agree. A verdict reached through an
+intake rests on the profile's ruling as well as on the trace.
+
+### 1.4 Evaluate a dataset against its labels
 
 A dataset is a directory with one sub-directory per recording. Each recording holds:
 
@@ -87,10 +125,11 @@ A dataset is a directory with one sub-directory per recording. Each recording ho
 | `trace.json` | the trace |
 | `manifest.json` | optional: the manifest |
 | `label.json` | optional: the law the recording is about (`law_id`) and the expected verdict (`recorded_label`: `compliant`, `violation` or `not applicable`) |
+| `metadata.json` | read when there is no `label.json`, as in a delivery's `work/<set>/` folder: `law_id` and `expected_label` |
 
 ```bash
-python3 evaluate_cases.py smoke25 /path/to/cases --law NRS-484B-600-1e
-python3 evaluate_cases.py smoke25 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
+python3 evaluate_cases.py demo38 /path/to/cases --law NRS-484B-600-1e
+python3 evaluate_cases.py demo38 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
 ```
 
 Every selected case gets exactly one status, so the denominator never shrinks:
@@ -104,7 +143,7 @@ Every selected case gets exactly one status, so the denominator never shrinks:
 | `no_rule` | the package holds no rule of the labelled law |
 | `unlabelled` | the case has no label; its verdict is still reported |
 
-Only `match` counts as agreement. Real output on four recordings:
+Only `match` counts as agreement. Real output (from the earlier smoke25 package) on four recordings:
 
 ```
 case                                             law                label           verdict         status
@@ -117,39 +156,46 @@ C329610-600-1e-80-above                          NRS-484B-600-1e    violated    
 The last recording's manifest declares every atom absent, so the rule is unsupported and the law
 is `unknown`. It is not counted as agreement. Each case's full report, with its verdicts, violated
 intervals and explanations, is written as one JSON line. The output file is `--out`, by default
-`evaluation_<package>.jsonl`. The case directories are only read.
+`evaluation_<package>.jsonl` (`evaluation_<package>_<profile>.jsonl` with `--intake`). The case directories are only read.
 
 Options:
 
 | option | meaning |
 |---|---|
+| `--manifest M` | read every recording under this manifest instead of its own (e.g. one the data producer provides again) |
+| `--intake PROFILE` | take each recording in by this parser's profile first (section 1.3) |
+| `--all-road-users` | judge every road user a rule can bind, not only the subject the labels judge |
 | `--case GLOB` | select case directories by name |
 | `--law ID`, `--rule ID` | restrict the laws or rules checked |
 | `--explain none\|violations\|all` | what to explain; the default is `violations` |
 | `--timeout S` | seconds per rule; the default is 600 |
 | `--jobs N` | rules run at once per case; the default is 2 |
 
-### 1.4 From Python
+### 1.5 From Python
 
 ```python
-import sys; sys.path.insert(0, "/path/to/smoke25")
+import sys; sys.path.insert(0, "/path/to/demo38")
 from traffic_verifier import verify
 rep = verify("trace.json", "manifest.json", law_ids=["NRS-484B-600-1e"], timeout=600, jobs=2,
-             explain="all")              # True: violations only (default); "all": every grounding; False: none
+             explain="all",              # True: violations only (default); "all": every grounding; False: none
+             intake=None)                # or "carla": take the data in by that profile first (section 1.3)
 rep["violated_laws"]                     # ["NRS-484B-600-1e"]
 rep["laws"]["NRS-484B-600-1e"]["rules"][0]["groundings"][0]["scan"]   # the explanations (with explain="all")
 ```
 
-### 1.5 A package for another run
+### 1.6 A package for another run
 
 ```bash
 python3 ../verifier_tools/make_package.py <run> --out <dir>        # then <dir>/install.sh
+python3 ../verifier_tools/make_package.py demo38-1124-1747 --pipeline /local-scratch2/sma407/demo38-local/pipeline/traffic-spec-agent --out demo38
 ```
+
+`--pipeline` names the pipeline tree that holds the run, when the run was made in its own clone.
 
 The package takes the run's accepted rules and concepts, its reading, the full split's Core,
 the monitor and the explainer from the pipeline library, and `template/`.
 
-### 1.6 Time and memory
+### 1.7 Time and memory
 
 - **Run time depends on the rule, not only on the trace.**
   - A speed cap takes about 16 ms per observation.

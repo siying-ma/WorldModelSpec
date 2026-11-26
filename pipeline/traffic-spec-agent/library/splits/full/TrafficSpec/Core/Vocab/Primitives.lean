@@ -292,6 +292,26 @@ def prim_region_offset_along (c : Ctx) (x : TrackId) (r l : RegionId) : Array QR
         else if ts.all (Q.lt · Q.zero) then pure (rest.foldl Q.max t)
         else throw (.undefined "prim_region_offset_along")
 
+/-- The gap (m) between road user x's body and region r along carrier l's designated direction: the
+    distance between the intervals that x's footprint and r's boundary cover on that direction; zero
+    where they share a point (x abreast of r, however far across the direction), positive otherwise,
+    never negative and with no side. x's heading places its footprint only, never the axis. Unknown
+    where x's position, heading (a zero vector included) or extent is absent, where l has no
+    direction (a zero vector included), or where r has no boundary or an empty one; r's reference
+    point is never used, and any non-empty boundary is measured by its vertices. The direction is
+    normalised as `st_lane_direction` is read and the gap is counted in lengths of that normalised
+    vector. -/
+def prim_region_gap_along (c : Ctx) (x : TrackId) (r l : RegionId) : Array QR :=
+  eachQ c fun s => do
+    let some p := kin_position s x | throw (.absentAtom "kin_position")
+    let some _ := (kin_heading s x).bind Geom.unit | throw (.absentAtom "kin_heading")
+    let some fp := footprint s x | throw (.absentAtom "kin_extent")
+    let some u := (st_lane_direction s l).bind Geom.unit | throw (.absentAtom "st_lane_direction")
+    let some poly := st_region_geometry_boundary s r | throw (.absentAtom "st_region_geometry")
+    let some (loX, hiX) := Geom.span u p fp | throw (.absentAtom "kin_extent")
+    let some (loR, hiR) := Geom.span u p poly | throw (.absentAtom "st_region_geometry")
+    pure (Q.div (Q.max Q.zero (Q.max (Q.sub loR hiX) (Q.sub loX hiR))) (Geom.dot u u))
+
 /-- Path length over which `holds` has held continuously up to each instant (`Term.distanceWhile`). -/
 def distanceWhile (c : Ctx) (x : TrackId) (holds : Array R) : Array QR :=
   Temporal.distanceWhileAll (pathPos c x) holds
@@ -310,7 +330,7 @@ def headingSince (c : Ctx) (x : TrackId) (maxStep : Q) (ψ : Array R) : Array QR
 def primitiveNames : List String :=
   ["prim_heading_change", "prim_closest_approach_within", "prim_closest_approach_time",
    "prim_closest_approach_distance", "prim_conditions_hold", "prim_region_lateral_offset",
-   "prim_region_offset_along"]
+   "prim_region_offset_along", "prim_region_gap_along"]
 
 /-- The atoms each primitive reads (Lean names of Atoms.lean); Manifest.lean turns a primitive
     into the atoms a source must observe. -/
@@ -321,6 +341,7 @@ def reads (n : String) : List String :=
   | "prim_conditions_hold" => ["dev_zone_sign", "dev_regulatory_sign", "env_civil_time", "ru_occupant_count", "ru_child"]
   | "prim_region_lateral_offset" => ["kin_position", "kin_heading", "st_region_geometry"]
   | "prim_region_offset_along" => ["kin_position", "st_lane_direction", "st_region_geometry"]
+  | "prim_region_gap_along" => ["kin_position", "kin_heading", "kin_extent", "st_lane_direction", "st_region_geometry"]
   | _ => []
 
 /-- The sort each entity argument of a primitive must have (`none` marks a literal or natural
@@ -333,6 +354,7 @@ def argSorts (name : String) : Option (List (Option EntityKind)) :=
   | "prim_conditions_hold" => some [some EntityKind.device, t]
   | "prim_region_lateral_offset" => some [t, some EntityKind.region]
   | "prim_region_offset_along" => some [t, some EntityKind.region, some EntityKind.region]
+  | "prim_region_gap_along" => some [t, some EntityKind.region, some EntityKind.region]
   | _ => none
 
 private def tid (a : DArg) : Except UnknownReason TrackId :=
@@ -357,6 +379,7 @@ def evalQ (name : String) (c : Ctx) (args : List DArg) (ps : List Q) : Except Un
   | "prim_closest_approach_distance", [a, b], [h] => do pure (prim_closest_approach_distance c (← tid a) (← tid b) h)
   | "prim_region_lateral_offset", [x, r], [] => do pure (prim_region_lateral_offset c (← tid x) (← tid r))
   | "prim_region_offset_along", [x, r, l], [] => do pure (prim_region_offset_along c (← tid x) (← tid r) (← tid l))
+  | "prim_region_gap_along", [x, r, l], [] => do pure (prim_region_gap_along c (← tid x) (← tid r) (← tid l))
   | n, _, _ => .error (unknownName n)
 
 
@@ -388,7 +411,8 @@ theorem size_evalQ (name : String) (c : Ctx) (args : List DArg) (ps : List Q) (a
   split at h <;> (try simp only [bind, Except.bind, pure, Except.pure] at h) <;> (repeat' split at h) <;>
     first
     | (cases h; simp [prim_heading_change, yawChange, prim_closest_approach_time, prim_closest_approach_distance,
-                      prim_region_lateral_offset, prim_region_offset_along, size_eachQ, Ctx.n])
+                      prim_region_lateral_offset, prim_region_offset_along, prim_region_gap_along, size_eachQ,
+                      Ctx.n])
     | cases h
 
 -- ---------------------------------------------------------------------------------------------

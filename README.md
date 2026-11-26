@@ -1,7 +1,7 @@
 # WorldModelSpec: the full training-split generation run
 
 This branch, `remote/full-train-generation`, launches one job on the server: the pipeline's generation stage over
-all 224 laws of the training split. It plans, codes and checks each law with Claude, and uses OpenAI for the concept reviewer
+all 265 laws of the training split. It plans, codes and checks each law with Claude, and uses OpenAI for the concept reviewer
 and the aggregate verifier. It reads no driving recordings. The run finds which laws can be formalized, which
 gaps block the others, and why; it is not a final result.
 
@@ -24,7 +24,7 @@ the clone (for example `export TMPDIR=$HOME/tmp`) and keep it set for every late
 its task output there, and inside the clone the coding gate reads it as a change to the tree.
 
 `launch.sh` first runs `launch/full221/preflight.sh` (clone at the branch tip and clean, accounts and keys, tools,
-disk, the 224 laws, TMPDIR outside the clone, the Lean build, the doctor). If any check fails, nothing starts: send `preflight-<run id>.txt`.
+disk, the 265 laws, TMPDIR outside the clone, the Lean build, the doctor). If any check fails, nothing starts: send `preflight-<run id>.txt`.
 Keep the clone's normal all-branch fetch configuration: the launcher needs `origin/runs/<run id>` after each
 checkpoint to verify the run branch and to resume after a failed push. Do not clone with `--single-branch`.
 
@@ -32,7 +32,7 @@ checkpoint to verify the run branch and to resume after a failed push. Do not cl
 
 | Setting | Value |
 |---|---|
-| Laws | all 224 laws of the training split (`laws/example/train/laws.jsonl`) |
+| Laws | all 265 laws of the training split (`laws/example/train/laws.jsonl`) |
 | Stage | generation only; the run records that its laws need a review before any label check, and no reviewer is named here |
 | Workers | 16 Claude sessions at once |
 | Claude model | `claude-opus-5-5[1m]` (planning and coding effort high, judging medium) |

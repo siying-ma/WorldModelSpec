@@ -121,7 +121,8 @@ class GapLedger:
         that cites the decided gap it follows (`linked_to`) and names the contract clause that still
         excludes the span (`excluding_clause`) is a linked new proposal, for the operator to judge. A
         match on a carried-over pending gap files a live gap on its occurrence, recording its source
-        (`deferred_from`); from then on that live gap is the match."""
+        (`deferred_from`); from then on that live gap is the match. A new row keeps the distinction a
+        planned gap states and how the verdict changes with it (`distinction`, `changes`)."""
         m = self.match(proposal)
         linked = proposal.get("linked_to") if proposal.get("excluding_clause") else None
         carried = m.get("deferred") if m is not None and isinstance(m.get("deferred"), dict) else None
@@ -133,7 +134,8 @@ class GapLedger:
         row = {"id": gid, "kind": proposal.get("kind"), "span": proposal.get("span_text") or proposal.get("span"),
                "law_refs": proposal.get("law_refs", []), "node_id": proposal.get("node_id"),
                "proposal": proposal.get("proposal", ""), "nearest": proposal.get("nearest", []),
-               "proposed_in": f"{run}/iter-{iteration:03d}", **({"occurrence": proposal["occurrence"]} if proposal.get("occurrence") else {})}
+               "proposed_in": f"{run}/iter-{iteration:03d}", **({"occurrence": proposal["occurrence"]} if proposal.get("occurrence") else {}),
+               **{k: proposal[k] for k in ("distinction", "changes") if proposal.get(k)}}
         if carried:
             row.update({"occurrence": m["occurrence"], "deferred_from": dict(carried)})
         elif linked:

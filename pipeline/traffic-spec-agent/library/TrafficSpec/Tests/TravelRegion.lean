@@ -12,14 +12,16 @@ open TrafficSpec Units TrafficSpec.Semantics TrafficSpec.Grounding
 def concreteKinds : List StructureKind := StructureKind.all.filter (!·.isAbstract)
 def children : List StructureKind := StructureKind.all.filter (·.parent? == some .travelRegion)
 def governsList : List StructureKind :=
-  [.lane, .reservedLane, .turnLane, .centreTurnLane, .bicycleLaneOrPath, .roadway, .oneWayRoadway, .shoulder, .intersection]
+  [.lane, .reservedLane, .turnLane, .centreTurnLane, .rampLane, .bicycleLaneOrPath, .roadway, .oneWayRoadway, .shoulder,
+   .intersection]
 #guard StructureKind.all.filter (·.isAbstract) = [.travelRegion]
 #guard children = [.roadway, .lane, .shoulder, .intersection, .bicycleLaneOrPath]
 #guard TraceLint.governedKinds.length = governsList.length && governsList.all TraceLint.governedKinds.contains
 -- the derived list is, as a set, the hand-written one it replaced; the direction kinds are unchanged
 def oldGovernedKinds : List StructureKind := TraceLint.directionKinds ++ [.centreTurnLane, .intersection]
 #guard TraceLint.governedKinds.length = oldGovernedKinds.length && oldGovernedKinds.all TraceLint.governedKinds.contains
-#guard TraceLint.directionKinds = [.lane, .reservedLane, .turnLane, .bicycleLaneOrPath, .roadway, .oneWayRoadway, .shoulder]
+#guard TraceLint.directionKinds = [.lane, .reservedLane, .turnLane, .rampLane, .bicycleLaneOrPath, .roadway, .oneWayRoadway,
+  .shoulder]
 #guard !TraceLint.governedKinds.contains .sidewalk
 #guard ![StructureKind.sidewalk, .crosswalk, .stopLine, .highway, .controlledAccess].any (·.refines .travelRegion)
 
@@ -29,7 +31,7 @@ def oldGovernedKinds : List StructureKind := TraceLint.directionKinds ++ [.centr
 -- ---------------------------------------------------------------------------------------------
 def oldAncestors : StructureKind → List StructureKind
   | .oneWayRoadway => [.roadway]
-  | .reservedLane | .centreTurnLane | .turnLane => [.lane]
+  | .reservedLane | .centreTurnLane | .turnLane | .rampLane => [.lane]
   | _ => []
 def refinesBy (anc : StructureKind → List StructureKind) (a b : StructureKind) : Bool := a == b || (anc a).contains b
 def generic (par : StructureKind → Option StructureKind) (anc : StructureKind → List StructureKind)

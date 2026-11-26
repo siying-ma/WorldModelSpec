@@ -34,7 +34,7 @@ RECS3 = RECS + [("r3b", L[3], "violation", False, spec(N[3], "compliant"))]
 #: L-3's label repair withdraws a span for want of an atom: a gap is filed and the law blocked, nothing committed.
 #: L-5's label repair answers on the rule as its review repair left it (mark v2).
 DIFF5_V3 = f"--- {RULE5}\n+++ {RULE5}\n@@ -3 +3 @@\n--- v2\n+-- v3\n"
-GAP3 = json.dumps({"node_id": N[3], "withdraw": {"kind": "atom", "span": "o1", "missing": "a lamp state", "nearest": []}})
+GAP3 = json.dumps({"node_id": N[3], "withdraw": {"kind": "atom", "span": "o1", "missing": "a lamp state", "distinction": "action", "changes": "a halt beside a lamp in the named state is forbidden, and beside one in another state it is not", "nearest": ["sig.warning_lamp: it tells whether a warning lamp is lit, not the lamp state the words name"]}})
 REPAIR_LABEL = "/review/repair"
 CAND_ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{6}")
 

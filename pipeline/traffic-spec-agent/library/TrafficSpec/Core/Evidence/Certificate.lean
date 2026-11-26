@@ -385,7 +385,7 @@ def record (rules : List Rule) (r : Rule) (ρ : Reading) (k : Nat) (traceText ca
         | some a, some s => triTag (Semantics.aggregateMembership s t a).v
         | _, _ => "unknown"
       [true, false].map fun b =>
-        let S' := { S with d := { S.d with aggregateOverrides := [(t, id, b)] } }
+        let S' := Grounding.Setup.withSets { S with d := { S.d with aggregateOverrides := [(t, id, b)] } } S.setRules S.incomplete
         Json.mkObj [("aggregate_id", id), ("track", toJson t), ("original", original),
                     ("override", toJson b), ("rule_verdict", (verdictAt S' r g i).tag)])).toArray
   let orNull := fun (o : Option Json) => o.getD Json.null

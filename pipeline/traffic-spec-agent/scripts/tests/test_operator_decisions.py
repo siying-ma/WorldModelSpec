@@ -113,9 +113,10 @@ class DecisionWords(unittest.TestCase):
             return []
         n = record({"span": "s2", "why": "w", "gap": "G1"})
         d = Path(self.tmp.name) / "run"
-        run = SimpleNamespace(iter=d, dir=d, iteration=2, mapping_file=d / "mapping.json",
-                              opts=SimpleNamespace(dry_run=False, plan_turns=1, plan_effort="low", run_id="t", laws=d / "laws.jsonl"),
-                              all_nodes=lambda: {}, all_concepts=lambda: {})
+        run = SimpleNamespace(iter=d, dir=d, iteration=2, mapping_file=d / "mapping.json", law_entries={}, deferred_nodes=[],
+                              node_ledger_file=d / "node_ledger.jsonl",
+                              opts=SimpleNamespace(dry_run=False, plan_turns=1, plan_effort="low", run_id="t", laws=d / "laws.jsonl", node_attempts=2, mode="train"),
+                              all_nodes=lambda: {}, all_concepts=lambda: {}, load_state=lambda: None)
         last = d / "last"
         last.mkdir(parents=True)
         def session_run(*_a, cwd=None, **_k):
@@ -165,8 +166,9 @@ class DrivingDistinctions(unittest.TestCase):
     def test_each_prompt_states_the_list(self):
         for name in ("plan", "node_repair", "concept_repair"):
             text = " ".join((paths.REPO / "prompts" / f"{name}.md").read_text(encoding="utf-8").split())
-            self.assertIn("where it is required, its time or order", text, name)
-            self.assertIn("whether a plan can be carried out", text, name)
+            for phrase in ("requires or forbids", "where it is required", "its time or order",
+                           "the road users it concerns", "whether a plan can be carried out"):
+                self.assertIn(phrase, text, name)
 
 
 if __name__ == "__main__":

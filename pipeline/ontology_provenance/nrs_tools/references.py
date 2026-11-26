@@ -12,7 +12,7 @@ UNRESOLVED: line id -> [{phrase, kind, note}] references that cannot be resolved
 D_480_3 = 'DEF-NRS-484A-480-3'; D_460_2 = 'DEF-NRS-484A-460-2'; D_210 = 'DEF-NRS-484D-210-1-2'
 D_420 = 'DEF-NRS-484B-420'; D_647 = 'DEF-LVMC-6-47-100-C'; D_60010 = 'DEF-LVMC-11-60-010'
 D_185A = 'DEF-LVMC-11-40-185-A'; D_135A = 'DEF-LVMC-11-52-135-A'; D_38120A = 'DEF-LVMC-11-38-120-A'
-D_165_1 = 'DEF-NRS-484D-165-1'
+D_165_1 = 'DEF-NRS-484D-165-1'; D_60050 = 'DEF-LVMC-11-60-050'
 
 # Definitions that are operative provisions cited by a line (kind 'provision'); the term
 # definitions of the definition chapters are enumerated by make_laws.term_definitions().
@@ -24,6 +24,7 @@ DEFS = [
  (D_420, 'NRS', '484B', '420', [''], "The meaning of each hand-and-arm signal."),
  (D_647, 'LVMC', None, '6.47.100', ['C'], "The 'safety equipment' an ice cream truck engages: roof flashing amber light, extended yellow signal arm with alternately flashing amber lamps, hazard flashers."),
  (D_60010, 'LVMC', None, '11.60.010', [''], "Bus stops, bus stands, taxicab stands and route origin/destination points are designated by appropriate signs."),
+ (D_60050, 'LVMC', None, '11.60.050', [''], "How a taxistand is designated: a stand designated for taxicabs and marked by appropriate signs and curb painting. The section's own prohibition (parking to seek or await employment elsewhere) is no corpus line."),
  (D_185A, 'LVMC', None, '11.40.185', ['A'], "The local ordinance that NRS 484B.785(1) defers to: where an electric bicycle or electric scooter may be operated in the City."),
  (D_135A, 'LVMC', None, '11.52.135', ['A'], "How a parking space designated for the handicapped is signed."),
  (D_38120A, 'LVMC', None, '11.38.120', ['A'], "Which lights 'the lights required by this Section' are: the headlamp and the tail lamp the Section requires a motorcycle or motor scooter to carry. The carrying requirement itself is equipment and is no corpus line."),
@@ -63,6 +64,7 @@ REFS = {
  'NRS-484B-270-4': [('subsection 3', ['NRS-484B-270-3'])],
  'NRS-484B-283-1d3': [('subparagraph (1)', ['NRS-484B-283-1d1'])],
  'NRS-484B-283-1d4': [('subparagraph (1) or (2)', ['NRS-484B-283-1d1', 'NRS-484B-283-1d2'])],
+ 'NRS-484B-297-1': [('subsection 6', ['NRS-484B-297-6'])],
  'NRS-484B-297-2': [('subsection 6', ['NRS-484B-297-6'])],
  'NRS-484B-307-8a': [('paragraphs (c) and (d)', ['(c) is appended below', 'NRS-484B-307-8d'])],
  'NRS-484B-307-9a': [('paragraph (b)', ['NRS-484B-307-9b'])],
@@ -104,12 +106,16 @@ REFS = {
  'LVMC-11-60-030-A1': [('designated in accordance with Section 11.60.010', [D_60010])],
  'LVMC-11-60-030-A2': [('designated in accordance with Section 11.60.010', [D_60010])],
  'LVMC-11-60-030-A5': [('in accordance with Section 11.60.010', [D_60010])],
+ 'LVMC-11-60-080': [('in accordance with the provisions of Section 11.60.050 et seq.', [D_60050])],
+ 'LVMC-11-30-020': [('Section 11.30.060', ['LVMC-11-30-060-A', 'LVMC-11-30-060-B'])],
+ 'LVMC-11-52-130-A1': [('Paragraph (3) below', ['LVMC-11-52-130-A3'])],
+ 'LVMC-11-52-240': [('Except as provided in LVMC 11.52.030', ['LVMC-11-52-030-A', 'LVMC-11-52-030-B', 'LVMC-11-52-030-E'])],
  'LVMC-11-52-250': [('Except as provided in LVMC 11.52.030', ['LVMC-11-52-030-A', 'LVMC-11-52-030-B', 'LVMC-11-52-030-E'])],
  'LVMC-11-52-260': [('Except as provided in LVMC 11.52.030', ['LVMC-11-52-030-A', 'LVMC-11-52-030-B', 'LVMC-11-52-030-E'])],
  'LVMC-11-52-030-E': [('pursuant to LVMC 11.52.135', [D_135A])],
  'LVMC-11-38-120-B': [('The lights required by this Section', [D_38120A])],
  # ---- the exceptions of NRS 484B.283(1) (NRS 484B.287, 484B.290, 484B.350) and of NRS 484B.287(1) (NRS 484B.290) ----
- 'NRS-484B-283-1a': _EXCEPT_283, 'NRS-484B-283-1b': _EXCEPT_283, 'NRS-484B-283-1d1': _EXCEPT_283, 'NRS-484B-283-1d2': _EXCEPT_283,
+ 'NRS-484B-283-1a': _EXCEPT_283, 'NRS-484B-283-1b': _EXCEPT_283, 'NRS-484B-283-1c': _EXCEPT_283, 'NRS-484B-283-1d1': _EXCEPT_283, 'NRS-484B-283-1d2': _EXCEPT_283,
  'NRS-484B-287-1a': _EXCEPT_287, 'NRS-484B-287-1b': _EXCEPT_287, 'NRS-484B-287-1c': _EXCEPT_287,
  'NRS-484B-287-1d': _EXCEPT_287, 'NRS-484B-287-1e': _EXCEPT_287,
 }
@@ -171,6 +177,7 @@ UNRESOLVED = {
  'NRS-484D-220-1': [dict(phrase="meeting the requirements of NRS 484D.110", kind='external_equipment', note="headlamp count and mounting height; equipment law, not conduct")],
  'NRS-486-251-1': [dict(phrase="as respectively required pursuant to NRS 486.011 to 486.381, inclusive", kind='external_equipment', note="the lamps a motorcycle carries (head lamp, tail lamp); the observable is a lit head lamp and tail lamp")],
  'LVMC-11-16-050': [dict(phrase="provided after a traffic study the City Traffic Engineer determines that such a prima facie speed is necessary", kind='administrative', note="whether the limit is in force at a given park is an administrative fact; reading assumption per map")],
+ 'LVMC-11-16-070': [dict(phrase="Schedule 25-I shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-II shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-III shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-IV shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-V shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-VI shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-VIII shall", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 25-IX shall", kind='schedule', note=SCHEDULE_NOTE)],
  'LVMC-11-16-110': [dict(phrase="Schedule 25-VII", kind='schedule', note=SCHEDULE_NOTE), dict(phrase="Schedule 29-II", kind='schedule', note="truck routes; posted with signs per 11.48.080")],
  'LVMC-11-41-020': [dict(phrase="locations designated by Schedule 28-I", kind='schedule_region', note="the streets where golf carts may operate are listed, not signed; region as reading assumption")],
  'LVMC-11-44-020': [dict(phrase="Schedule 18-I", kind='schedule', note=SCHEDULE_NOTE)],
@@ -180,7 +187,9 @@ UNRESOLVED = {
  'LVMC-11-44-080': [dict(phrase="Schedule 18-VI", kind='schedule', note=SCHEDULE_NOTE)],
  'LVMC-11-48-030': [dict(phrase="Schedule 29-II", kind='schedule', note="truck routes; posted with signs per 11.48.080; the sign is the observable"),
                     dict(phrase="temporary truck routes hereafter designated by the Department of Public Works pursuant to Section 11.48.070", kind='external_designation', note="temporary routes are posted with temporary truck-route signs (11.48.070); the sign is the observable")],
+ 'LVMC-11-42-020': [dict(phrase="Schedules 26-I and 26-II", kind='schedule', note="street lists held by the City Clerk, not in the corpus and not observable on the road; the direction is the one indicated on the street")],
  'LVMC-11-52-180-A': [dict(phrase="Schedule 17-I", kind='schedule', note=SCHEDULE_NOTE)],
+ 'LVMC-11-52-240': [dict(phrase="Schedule 17-III", kind='schedule', note=SCHEDULE_NOTE)],
  'LVMC-11-52-180-B': [dict(phrase="Schedule 17-II", kind='schedule', note=SCHEDULE_NOTE)],
  'LVMC-11-52-250': [dict(phrase="Schedule 17-IV", kind='schedule', note=SCHEDULE_NOTE)],
  'LVMC-11-52-260': [dict(phrase="Schedule 17-V", kind='schedule', note=SCHEDULE_NOTE)],

@@ -13,9 +13,9 @@ source report) and the monitor built in that library (it must register the run's
 What is compared, as the label stage fixes it:
 - a law's rules are the nodes of its final plan in the run's ledger (`state.json`, `ledger[].nodes`),
   accepted or not; a node the monitor does not register cannot be run, and its law is `no rule`;
-- a law's recordings, plain labels (an explicit verdict that is no judgment call) and judgment calls
-  are those `harness.phases.label_check.comparison_set` fixes, which also refuses a dataset whose
-  traces or manifests differ from its index.
+- a law's recordings and plain labels (an explicit verdict) are those
+  `harness.phases.label_check.comparison_set` fixes, which also refuses a dataset whose traces or
+  manifests differ from its index; every other recording is unlabelled.
 
 What can block a plain label, each a blocker with the rule it concerns, a class and a handling (who
 the evidence points at, as `recorded.scoring` names them):
@@ -295,8 +295,7 @@ def law_report(law: str, plan: dict, fixed: dict, cases: dict, have: set, sups: 
     return {"ledger_state": plan.get("state") if plan else None, "rules": rules, "not_registered": missing,
             "recordings": len(fixed.get("recordings", [])),
             "plain": {**{k: plain.get(k, 0) for k in LABELS}, "total": len(fixed.get("eligible", []))},
-            "judgment_call": len(fixed.get("judgment_calls", [])),
-            "unlabelled": len(fixed.get("recordings", [])) - len(fixed.get("eligible", [])) - len(fixed.get("judgment_calls", [])),
+            "unlabelled": len(fixed.get("recordings", [])) - len(fixed.get("eligible", [])),
             **{k: counts.get(k, 0) for k in STATUSES}, "verdict": verdict_of(rules, missing, counts),
             "reasons": reasons(per), "per_recording": per}
 
@@ -347,7 +346,7 @@ def precheck(dataset: Path, run_dir: Path, library: Path, monitor: Path, laws: l
 def totals(out_laws: dict) -> dict:
     t = Counter()
     for x in out_laws.values():
-        t.update({k: x[k] for k in ("recordings", "judgment_call", "unlabelled", *STATUSES)})
+        t.update({k: x[k] for k in ("recordings", "unlabelled", *STATUSES)})
         t["plain"] += x["plain"]["total"]
     return {**dict(t), "verdicts": {v: sum(x["verdict"] == v for x in out_laws.values()) for v in VERDICTS}}
 
@@ -356,7 +355,7 @@ def totals(out_laws: dict) -> dict:
 # The table
 # ---------------------------------------------------------------------------------------------
 def render(doc: dict) -> str:
-    head = f"{'law':20s} {'ledger':9s} {'rules':>5s} {'rec':>4s} {'plain v/c/na':>14s} {'jc':>3s} {'unl':>4s} " \
+    head = f"{'law':20s} {'ledger':9s} {'rules':>5s} {'rec':>4s} {'plain v/c/na':>14s} {'unl':>4s} " \
            f"{'dec':>4s} {'risk':>4s} {'blk':>4s}  verdict"
     out = [f"precheck (static; the label stage remains the authority) of {doc['run']}",
            f"dataset {doc['dataset']} (data version {doc['data_version'][:12]}); monitor registers {doc['registered_rules']} rule(s)",
@@ -366,7 +365,7 @@ def render(doc: dict) -> str:
         p = x["plain"]
         plain = f"{p['total']} ({p['violated']}/{p['compliant']}/{p['not_applicable']})"
         out.append(f"{law:20s} {str(x['ledger_state']):9s} {len(x['rules']):5d} {x['recordings']:4d} {plain:>14s} "
-                   f"{x['judgment_call']:3d} {x['unlabelled']:4d} {x['decidable']:4d} {x['at_risk']:4d} {x['blocked']:4d}  {x['verdict']}")
+                   f"{x['unlabelled']:4d} {x['decidable']:4d} {x['at_risk']:4d} {x['blocked']:4d}  {x['verdict']}")
         if x["not_registered"]:
             out.append(f"    not registered in the monitor: {', '.join(x['not_registered'])}")
         for g in x["reasons"]:

@@ -116,7 +116,7 @@ class Admitted(unittest.TestCase):
         known = accepted()
         known["STA_900A_200_2_o2"] = Node({"node_id": "STA_900A_200_2_o2", "law_refs": [A], "binders": [{"name": "veh"}]})
         r = record("Except as otherwise provided in subsection 2 [STA-900A-200-2],",
-                   compositions=[{"span": "r1", "as": "exception", "rule": i, "map": {"veh": "veh"}} for i in ("STA_900A_200_2", "STA_900A_200_2_o2")])
+                   compositions=[{"span": "r1", "as": "exception", "rule": i, "map": {"veh": "veh"}, "reads": "rule"} for i in ("STA_900A_200_2", "STA_900A_200_2_o2")])
         out = validate(r, known=known)
         self.assertEqual((out.kind, out.reasons), (validate_a.ACCEPT, []))
 
@@ -163,7 +163,13 @@ class Admitted(unittest.TestCase):
         ids = {l["id"] for l in fx["laws"]}
         self.assertEqual(validate_a.check_accounting(n, ids), [])
         self.assertEqual(validate_a.check_reference_positions(n, law), [])
-        self.assertEqual(validate_a.check_compositions(n, known, {l["id"]: l["text"] for l in fx["laws"]}), [])
+        sources = {l["id"]: l["text"] for l in fx["laws"]}
+        unstated = validate_a.check_compositions(n, known, sources)    # recorded before an unless on a reference span stated `reads`
+        self.assertEqual(len(unstated), len(n.compositions()), unstated)
+        self.assertTrue(all("on a `reference` span and does not state what it reads" in e for e in unstated), unstated)
+        for c in n.compositions():
+            c["reads"] = "rule"
+        self.assertEqual(validate_a.check_compositions(n, known, sources), [])
         moved = copy.deepcopy(fx["record"])                 # the same reference composing a node of another law is refused
         target = next(iter(fx["targets"].values()))
         moved["compositions"][0]["rule"] = "STA_900A_300_1"
@@ -217,7 +223,7 @@ class ScopeAndCoverage(unittest.TestCase):
         both = [{"span": "r1", "as": "compliance", "rule": i, "map": {"veh": "veh"}} for i in ("STA_900A_200_2", "STA_900A_300_1")]
         out = validate(record(self.LIST, compositions=both))
         self.assertEqual((out.kind, out.reasons), (validate_a.ACCEPT, []))
-        either = [{"span": "r1", "as": "exception", "rule": i, "map": {"veh": "veh"}} for i in ("STA_900A_200_2", "STA_900A_300_1")]
+        either = [{"span": "r1", "as": "exception", "rule": i, "map": {"veh": "veh"}, "reads": "rule"} for i in ("STA_900A_200_2", "STA_900A_300_1")]
         out = validate(record("Except as otherwise provided in subsection 2 [STA-900A-200-2] or 3 [STA-900A-300-1],", compositions=either))
         self.assertEqual((out.kind, out.reasons), (validate_a.ACCEPT, []))
 
@@ -390,8 +396,9 @@ class CandidatePath(unittest.TestCase):
         nodes = {k: v.raw for k, v in accepted().items()}
         with tempfile.TemporaryDirectory() as t:
             (Path(t) / "reading.json").write_text('{"params":[],"aggregates":[]}')
-            view = NS(opts=NS(ontology=Path("ontology/ATOMS_train.md"), laws=Path(t) / "absent.jsonl", mode="train"),
-                      mapping_file=Path(t) / "none.json", all_nodes=lambda: {**nodes, rec["node_id"]: rec}, all_concepts=lambda: {})
+            view = NS(opts=NS(ontology=Path("ontology/ATOMS_train.md"), laws=Path(t) / "absent.jsonl", mode="train", node_attempts=3),
+                      mapping_file=Path(t) / "none.json", all_nodes=lambda: {**nodes, rec["node_id"]: rec}, all_concepts=lambda: {},
+                      law_entries={}, deferred_nodes=[], node_ledger_file=Path(t) / "none.jsonl", dir=Path(t))
             txn = NS(view=view, reading=Reading(Path(t) / "reading.json"))
             with mock.patch.object(state, "chain_laws", lambda v: laws), \
                     mock.patch.object(definitions, "source_texts", lambda v: {i: l.text for i, l in laws.items()}), \

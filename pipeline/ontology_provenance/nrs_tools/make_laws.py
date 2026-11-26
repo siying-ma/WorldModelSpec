@@ -1,8 +1,13 @@
 """Generate laws.jsonl (verbatim statutory obligations) from parsed NRS and LVMC section trees.
 
-Cutting rules (see traffic-spec-agent/laws/README.md): one paragraph per line; lead-in
-stems that end in ':' are prepended; qualifying paragraphs are appended verbatim; enumeration
-conjunctions ('; and', '; or', trailing ';') become full stops; nothing else is changed.
+Cutting rules: one paragraph per line; lead-in stems that end in ':' are prepended; qualifying
+paragraphs are appended verbatim. Every paragraph keeps the punctuation it is posted with, the
+connective that ends an enumerated item ('; and', '; or', ';') included, and the label it is posted
+with ('1.' for an NRS subsection, '(a)', '(1)', '(i)' below it; '(A)', '(1)', '(a)' in the municipal
+code); a section's own text carries no label. A line that joins paragraphs besides its item marks
+each part with a display mark naming the part's full citation: "[item: NRS 484B.350(1)(a)]" before
+the item with its lead-ins, "[supplementary: NRS 484B.350(4)]" before each prepended or appended
+paragraph, of this section or another. The marks are no words of the law. Nothing else is changed.
 """
 import json, re
 from pathlib import Path
@@ -54,8 +59,11 @@ def split_title(title, root_text):
     if '. ' in title:
         i = title.rfind('. ')
         return title[:i], (title[i+2:] + ' ' + root_text).strip()
+    # The page wraps a catchline that has no period in its title line onto the text: the catchline
+    # runs to the first period, at once when it is short, and however long when the text starts
+    # in lower case (a catchline cut mid-phrase).
     j = root_text.find('.')
-    if 0 <= j < 220:
+    if 0 <= j and (j < 220 or root_text[:1].islower()):
         return (title + ' ' + root_text[:j]).strip(), root_text[j+1:].strip()
     return title, root_text
 
@@ -63,6 +71,7 @@ def section(src, ch, sec):
     if src == 'NRS':
         e = NRS[ch][sec]
         tree = nrs_tree.parse(e['text'])
+        close_flush_left(tree)
         title, root = split_title(e['title'], tree['text'])
         tree['text'] = root
         return title, tree, nrs_tree.get
@@ -70,11 +79,40 @@ def section(src, ch, sec):
     tree = lvmc_tree.parse(e['text'])
     return e['title'], tree, lvmc_tree.get
 
-def flatten(node):
-    parts = [node['text']]
-    if node.get('tail'): parts.append(node['tail'].strip())
+def close_flush_left(tree):
+    """Hang each flush-left continuation ("Ê …"), which the NRS parser hangs on the paragraph it
+    follows, on the enclosing paragraph it closes: that paragraph's parent, when the paragraph is
+    its parent's last part and the parent is not itself the last part of its own enclosing
+    paragraph (or is the section). Where the text may close more than one level, it stays where
+    the parser hung it."""
+    moves = []
+    def walk(node, chain):
+        for c in node['subs']:
+            walk(c, chain + [node])
+        if node.get('tail') and chain:
+            parent = chain[-1]
+            last = parent['subs'][-1] is node
+            only = len(chain) == 1 or chain[-2]['subs'][-1] is not parent
+            if last and only:
+                moves.append((node, parent))
+    walk(tree, [])
+    for node, parent in moves:
+        parent['tail'] = ((parent.get('tail') or '') + ' ' + node.pop('tail')).strip()
+
+def posted_label(src, path):
+    """The label the paragraph at `path` is posted with: '1.' for an NRS subsection, '(a)', '(1)',
+    '(i)' below it; '(A)', '(1)', '(a)' at every level of the municipal code; none for the section."""
+    if not path:
+        return ''
+    parts = path.split('.')
+    return f"{parts[-1]}." if src == 'NRS' and len(parts) == 1 else f"({parts[-1]})"
+
+def flatten(node, src, path=''):
+    """The paragraph at `path` with everything under it, each part with its posted label."""
+    parts = [posted_label(src, path), node['text']]
     for s in node['subs']:
-        parts.append(f"({s['label']}) " + flatten(s))
+        parts.append(flatten(s, src, f"{path}.{s['label']}" if path else s['label']))
+    if node.get('tail'): parts.append(node['tail'].strip())     # flush-left text closes the list
     return ' '.join(p for p in parts if p)
 
 def clean(t):
@@ -82,41 +120,44 @@ def clean(t):
     t = re.sub(r'\s+', ' ', t).strip()
     return t.replace('Ê', '').strip()
 
-def trim(t):
-    t = clean(t)
-    t = re.sub(r';\s*(?:and|or)$', '.', t)
-    t = re.sub(r'[;:]$', '.', t)
-    return t
-
 def path_label(path):
     return ''.join(f'({p})' for p in path.split('.')) if path else ''
 
 def build(src, ch, sec, path, appended=(), pre=(), xapp=()):
     title, tree, get = section(src, ch, sec)
-    leadins = []
+    leadins = []                       # each enclosing paragraph with its posted label, outermost first
+    closing = []                       # (path, text) of the flush-left text closing an enclosing list, innermost first
     node = tree
     if path:
-        if tree['text'].rstrip().endswith(':'):
-            leadins.append(tree['text'])
+        closing = [(p, a['tail']) for p, a in reversed([('', tree)] + [('.'.join(path.split('.')[:k]), get(tree, '.'.join(path.split('.')[:k])))
+                                                                       for k in range(1, len(path.split('.')))]) if a.get('tail')]
+        leadins += [clean(tree['text'])] if tree['text'].rstrip().endswith(':') else []
         parts = path.split('.')
         for k in range(1, len(parts)):
-            anc = get(tree, '.'.join(parts[:k]))
-            if anc['text'].rstrip().endswith(':'):
-                leadins.append(anc['text'])
+            p = '.'.join(parts[:k]); anc = get(tree, p)
+            # an enclosing paragraph is a lead-in, or a bare label whose text is all in its items
+            assert not anc['text'].strip() or anc['text'].rstrip().endswith(':'), ('an enclosing paragraph is no lead-in', src, ch, sec, path, p)
+            leadins.append(clean(posted_label(src, p) + ' ' + anc['text']))
         node = get(tree, path)
-    text = ' '.join(trim(flatten(get(tree, p))) for p in pre)
-    text = (text + ' ' if text else '') + trim(' '.join(leadins + [flatten(node)]))
+    label = f"NRS {ch}.{sec}" if src == 'NRS' else f"LVMC {sec}"
+    joined = bool(pre or appended or xapp or closing)
+    def mark(kind, citation):
+        """The display mark before a part of a line that joins several: no words of the law."""
+        return f"[{kind}: {citation}] " if joined else ''
+    text = ' '.join(mark('supplementary', label + path_label(p)) + clean(flatten(get(tree, p), src, p)) for p in pre)
+    text = (text + ' ' if text else '') + mark('item', label + path_label(path)) + clean(' '.join(leadins + [flatten(node, src, path)]))
+    for p, words in closing:
+        text += ' ' + mark('supplementary', label + path_label(p)) + clean(words)
     for ap in appended:
-        text += ' ' + trim(flatten(get(tree, ap)))
+        text += ' ' + mark('supplementary', label + path_label(ap)) + clean(flatten(get(tree, ap), src, ap))
     xlabels = []
     for (xs, xch, xsec, xpath) in xapp:
         _, xtree, xget = section(xs, xch, xsec)
         node = xget(xtree, xpath)
         lead = [xtree['text']] if (xpath and xtree['text'].rstrip().endswith(':')) else []
-        text += ' ' + trim(' '.join(lead + [flatten(node)]))
         xlabels.append((f"NRS {xch}.{xsec}" if xs == 'NRS' else f"LVMC {xsec}") + path_label(xpath))
+        text += ' ' + mark('supplementary', xlabels[-1]) + clean(' '.join(lead + [flatten(node, xs, xpath)]))
     text = clean(text)
-    label = f"NRS {ch}.{sec}" if src == 'NRS' else f"LVMC {sec}"
     srcs = f"{label}{path_label(path)}"
     extra = list(pre) + list(appended)
     if extra or xlabels:
@@ -410,27 +451,18 @@ if __name__ == '__main__':
     for o in out:
         for ov in o.get('overlaps', []):
             assert ov in ids, ('dangling overlap', o['id'], ov)
-    # ---- resolve overlaps: keep the narrower text, drop the other (overlaps.py) ----
-    from overlaps import DROP, PARTIAL, CRITERION
-    for d, (kept, _) in DROP.items():
-        assert d in ids, ('drop of unknown id', d)
-        for k in kept: assert k in ids and k not in DROP, ('kept id missing or itself dropped', d, k)
-    for pid, (others, _) in PARTIAL.items():
-        assert pid in ids and pid not in DROP
-        for o in others: assert o in ids and o not in DROP, ('partial partner dropped', pid, o)
+    # ---- overlapping obligations: both texts stay; each line names its partners (overlaps.py) ----
+    from overlaps import PAIRS, CRITERION, KEPT_BESIDE_OUT
+    partners = {}
+    for a, (others, _) in PAIRS.items():
+        for b in others:
+            assert a in ids and b in ids, ('pair of unknown id', a, b)
+            partners.setdefault(a, set()).add(b); partners.setdefault(b, set()).add(a)
     tagged = {o['id'] for o in out if 'overlaps' in o}
-    unresolved = tagged - set(DROP) - set(PARTIAL) - {k for kept, _ in DROP.values() for k in kept}
-    assert not unresolved, ('overlap-tagged lines without a decision', sorted(unresolved))
-    supersedes = {}
-    for d, (kept, _) in DROP.items():
-        for k in kept: supersedes.setdefault(k, []).append(d)
-    kept_rows = []
+    assert not tagged - set(partners), ('overlap-tagged lines without a recorded pair', sorted(tagged - set(partners)))
     for o in out:
-        if o['id'] in DROP: continue
         o.pop('overlaps', None)
-        if o['id'] in supersedes: o['supersedes'] = sorted(supersedes[o['id']])
-        kept_rows.append(o)
-    out = kept_rows
+        if o['id'] in partners: o['overlaps'] = sorted(partners[o['id']])
     # ---- reference annotation: every internal reference gets the id(s) it resolves to ----
     kept_ids = [o['id'] for o in out]
     def expand(ids):
@@ -476,21 +508,21 @@ if __name__ == '__main__':
                 if not (lo <= n <= hi and m): continue
                 terms = [t.strip() for t in m.groups() if t]
                 title, tree, get = section('NRS', ch, sec)
-                recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', terms, f"NRS {ch}.{sec}", clean(flatten(tree))))
+                recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', terms, f"NRS {ch}.{sec}", clean(flatten(tree, 'NRS'))))
         # the term definitions of other chapters a corpus text incorporates by citation
         for ch, sec in INCORPORATED:
             e = NRS[ch][sec]
             m = re.match(r'^\s*[\u201c"]([^\u201d"]+)[\u201d"]\s+(?:and\s+[\u201c"]([^\u201d"]+)[\u201d"]\s+)?defined', e['title'])
             assert m, ('an incorporated section is no term definition', ch, sec, e['title'])
             title, tree, get = section('NRS', ch, sec)
-            recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', [t.strip() for t in m.groups() if t], f"NRS {ch}.{sec}", clean(flatten(tree))))
+            recs.append((f"DEF-NRS-{ch}-{sec}", 'NRS', [t.strip() for t in m.groups() if t], f"NRS {ch}.{sec}", clean(flatten(tree, 'NRS'))))
         title, tree, get = section('NRS', '484B', '637')
         recs.append(("DEF-NRS-484B-637-1", 'NRS', ['Low-speed vehicle', 'Neighborhood occupantless vehicle'], "NRS 484B.637(1), (4)",
-                     clean(flatten(get(tree, '1')) + ' ' + flatten(get(tree, '4')))))
+                     clean(flatten(get(tree, '1'), 'NRS', '1') + ' ' + flatten(get(tree, '4'), 'NRS', '4'))))
         for sec, e in sorted(LVMC.items()):
             if sec.startswith('11.02.') and sec not in ('11.02.010', '11.02.020'):
                 title, tree, get = section('LVMC', None, sec)
-                recs.append((f"DEF-LVMC-{sec.replace('.', '-')}", 'LVMC', [title.split('\u2014')[0].strip()], f"LVMC {sec}", clean(flatten(tree))))
+                recs.append((f"DEF-LVMC-{sec.replace('.', '-')}", 'LVMC', [title.split('\u2014')[0].strip()], f"LVMC {sec}", clean(flatten(tree, 'LVMC'))))
         return recs
     term_recs = term_definitions()
     definition_ids = {r[0] for r in term_recs} | {d[0] for d in DEFS}
@@ -501,30 +533,6 @@ if __name__ == '__main__':
             o['refs'] = list(o.get('refs', [])) + [x for x in re.findall(r'\[(DEF-NRS-[\w-]+)\]', marked) if x not in o.get('refs', [])]
     for o in out:
         mark(o)
-    # ---- OVERLAPS.md: the record of every decision ----
-    by_kept = {}
-    for d, (kept, why) in DROP.items():
-        by_kept.setdefault(tuple(kept), []).append((d, why))
-    lines = ["# Overlapping obligations — which text was kept, and why", "",
-             "Generated by `pipeline/ontology_provenance/nrs_tools/make_laws.py` from `overlaps.py`; edit that",
-             "file, not this one. The corpus carries the kept line with a `supersedes` field naming the",
-             "dropped ids; the dropped lines are not in `laws.jsonl`.", "", "## Criterion", "", CRITERION, "",
-             f"## Decisions ({len(DROP)} lines dropped, {len(set(k for kept,_ in DROP.values() for k in kept))} lines kept as the narrower text)", "",
-             "| kept | dropped | why the kept text is the narrower definition |", "|---|---|---|"]
-    def label(i):
-        return i.replace('NRS-','NRS ').replace('LVMC-','LVMC ')
-    for kept, items in sorted(by_kept.items(), key=lambda kv: kv[0]):
-        for d, why in items:
-            lines.append(f"| {', '.join('`'+k+'`' for k in kept)} | `{d}` | {why} |")
-    lines += ["", f"## Partial overlaps — both texts kept ({len(PARTIAL)})", "",
-              "| line | flagged against | why both stay |", "|---|---|---|"]
-    for pid, (others, why) in PARTIAL.items():
-        lines.append(f"| `{pid}` | {', '.join('`'+o+'`' for o in others)} | {why} |")
-    lines += ["", "## Tally", "",
-              f"- dropped municipal lines: {sum(1 for d in DROP if d.startswith('LVMC'))}",
-              f"- dropped statutory lines: {sum(1 for d in DROP if d.startswith('NRS'))}",
-              f"- lines in the corpus after resolution: {len(out)}", ""]
-    open(AUDIT_DIR / 'OVERLAPS.md', 'w', encoding='utf-8').write('\n'.join(lines))
     # ---- classification into the four views (tiers.py) ----
     from tiers import tier, bucket, EXCLUDED, BLOCKING, UNOBSERVABLE, SCOPE_EDITS
     for k in list(EXCLUDED) + list(BLOCKING) + list(UNOBSERVABLE):
@@ -540,36 +548,36 @@ if __name__ == '__main__':
             o['blocking'] = BLOCKING.get(o['id']) or ('carries an unresolved reference: ' + ', '.join(sorted({e['kind'] for e in o['unresolved']})))
         elif o['id'] in BLOCKING:
             o['bucket'] = 'unresolvable'; o['blocking'] = BLOCKING[o['id']]
-    # 2026-09-20: when the narrower text kept in the overlap resolution turns out to be unresolvable,
-    # the broader statutory text it superseded is reinstated if it is itself resolvable
     by_id = {o['id']: o for o in out}
-    dropped_rows = {}
-    for src, ch, sec, path, app, subj, theme, pre, overlaps in SPEC:
-        i0 = lid(src, ch, sec, path)
-        if i0 in DROP and i0 not in by_id:
-            try:
-                title, text, srcs = build(src, ch, sec, path, tuple(app) + tuple(APP_MORE.get(i0, ())), pre, XAPP.get(i0, ()))
-            except StopIteration:
-                continue
-            short = title.split(';')[0].split(':')[0].strip()
-            dropped_rows[i0] = {'id': i0, 'title': short + (f" {path_label(path)}" if path else ''), 'text': text,
-                                'source': srcs, 'subject': subj, 'theme': theme}
-    reinstated = []
-    for o in list(out):
-        if o['bucket'] == 'unresolvable' and o.get('supersedes'):
-            for d in o['supersedes']:
-                if d in dropped_rows and d not in UNRESOLVED and d not in EXCLUDED and d not in by_id:
-                    r = dropped_rows[d]
-                    annotate(r); mark(r)
-                    r['tier'] = tier(r); r['bucket'] = 'judgement' if r['tier'] in ('S', 'Q') else 'concrete'
-                    r['reinstated_for'] = o['id']
-                    out.append(r); by_id[d] = r; reinstated.append((d, o['id']))
-    if reinstated:
-        print('reinstated (survivor unresolvable):', reinstated)
+    # ---- OVERLAPS.md: every pair, with the view each side is in ----
+    def view(i):
+        return 'pipeline' if by_id[i]['bucket'] in ('concrete', 'judgement') else by_id[i]['bucket']
+    for i in KEPT_BESIDE_OUT:
+        assert view(i) == 'pipeline' and any(view(p) in ('excluded', 'unobservable') for p in partners[i]), ('KEPT_BESIDE_OUT names no such line', i)
+    for a, others in partners.items():
+        for b in others:
+            assert not (view(a) in ('excluded', 'unobservable') and view(b) == 'pipeline' and b not in KEPT_BESIDE_OUT), \
+                ('a line left for the content of its obligation and its partner stays', a, b)
+    edges = [(a, b) for a, (others, _) in PAIRS.items() for b in others]
+    checkable = [e for e in edges if view(e[0]) == view(e[1]) == 'pipeline']
+    lines = ["# Overlapping obligations", "",
+             "Generated by `pipeline/ontology_provenance/nrs_tools/make_laws.py` from `overlaps.py`; edit that",
+             "file, not this one. Both texts of every pair are corpus lines; each line's sidecar names its",
+             "partners (`overlaps`).", "", "## Rule", "", CRITERION, "",
+             f"## Pairs ({len(PAIRS)} lines, {len(edges)} pair edges)", "",
+             "| line | overlaps | views | how the texts differ |", "|---|---|---|---|"]
+    for a, (others, why) in PAIRS.items():
+        lines.append(f"| `{a}` | {', '.join('`'+o+'`' for o in others)} | {view(a)} / {', '.join(view(o) for o in others)} | {why} |")
+    lines += ["", "## Tally", "",
+              f"- pair edges with both sides in the pipeline corpus (checkable): {len(checkable)}",
+              f"- pair edges with both sides out: {sum(1 for a, b in edges if view(a) != 'pipeline' and view(b) != 'pipeline')}",
+              f"- pair edges with one side out: {sum(1 for a, b in edges if (view(a) == 'pipeline') != (view(b) == 'pipeline'))}",
+              f"- lines generated, every view: {len(out)}", ""]
+    open(AUDIT_DIR / 'OVERLAPS.md', 'w', encoding='utf-8').write('\n'.join(lines))
     for k in list(REFS) + list(UNRESOLVED) + list(APP_MORE) + list(XAPP):
         assert k in by_id, ('reference table names a line not in the corpus', k)
     # ---- definitions.jsonl, written once the set of lines is final: a provision's `used_by` names
-    # every line that cites it, reinstated lines included ----
+    # every line that cites it ----
     with open(CORPUS_DIR / 'definitions.jsonl', 'w', encoding='utf-8') as f:
         for did, applies, terms, label, text in term_recs:
             text = mark_incorporations(text, definition_ids)
@@ -583,7 +591,7 @@ if __name__ == '__main__':
             for p in dpaths:
                 node = get(tree, p)
                 lead = [tree['text']] if (p and tree['text'].rstrip().endswith(':')) else []
-                parts.append(trim(' '.join(lead + [flatten(node)])))
+                parts.append(clean(' '.join(lead + [flatten(node, dsrc, p)])))
             label = f"NRS {dch}.{dsec}" if dsrc == 'NRS' else f"LVMC {dsec}"
             used = sorted(o['id'] for o in out if did in o.get('refs', []))
             f.write(json.dumps({'id': did, 'kind': 'provision', 'applies_to': dsrc, 'title': title, 'text': clean(' '.join(parts)),
@@ -594,7 +602,7 @@ if __name__ == '__main__':
     missing = missing_incorporations(defs_written + out, {d['id'] for d in defs_written})
     assert not missing, ('a text takes a term from a section that is no definition of the corpus: '
                          'add it to INCORPORATED in references.py', missing)
-    # scope edits (tiers.SCOPE_EDITS), applied to the final set of lines, reinstated ones included
+    # scope edits (tiers.SCOPE_EDITS), applied to the final set of lines
     for k in SCOPE_EDITS:
         assert k in by_id, ('tiers.py SCOPE_EDITS names a line not in the corpus', k)
         words, why = SCOPE_EDITS[k]

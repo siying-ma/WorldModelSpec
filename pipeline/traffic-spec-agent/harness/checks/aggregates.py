@@ -19,12 +19,12 @@ Each class exactly once; no class that is not a road-user class of the ontology,
 aggregate (no nesting); an included or excluded status quotes words that decide it, an
 unresolved one the closest words and a reason; every quote verbatim in the posted text it names,
 which is the controlling definition, a definition its cross-references or nested defined terms
-reach, or, for a law-local aggregate, the law itself.
+reach, a posted definition a class contract cites, or, for a law-local aggregate, the law itself.
 
 `excluded` means the definition leaves the class out. `covered` means the definition admits members
-of the class only as members of other classes the same mapping includes, so the class's own label
+of the class only as members of other classes the same mapping includes or leaves unresolved, so the class's own label
 adds no membership evidence: a covered class names those classes in `covered_by` (at least one,
-never itself, each proposed `included`), quotes in `basis`, verbatim, the class contracts that make
+never itself, each proposed `included` or `unresolved`), quotes in `basis`, verbatim, the class contracts that make
 the coverage complete (of the covered class or of a covering one), and gives a reason. Only a
 covered class carries `covered_by` and `basis`. A reading entry lists the classes included and
 unresolved, which is all the evaluator reads, and the covered ones with their covering classes for
@@ -38,7 +38,7 @@ import json
 import re
 from pathlib import Path
 
-from ..model import definitions as definitions_mod
+from ..model import corpus, definitions as definitions_mod
 from ..model.ontology import NOT_KINDS, Ontology
 
 REPRESENTATIONS = ("aggregate", "not_aggregate", "gap")
@@ -86,9 +86,17 @@ def _ws(s) -> str:
 
 
 def _verbatim(words: str, text: str) -> bool:
-    """The words occur in the text, quotation marks and spacing aside. A quote elided with `…`,
-    `...` or `[...]` occurs when every fragment does, in order, and the fragments together carry at
-    least three words — the review's rule for a quotation."""
+    """The words occur in the text, quotation marks and spacing aside, wholly inside one part of it
+    (`corpus.parts`: a law's text that joins several paragraphs is cut at its display marks, which
+    are no words of the law). A quote elided with `…`, `...` or `[...]` occurs when every fragment
+    does, in order, in the same part, and the fragments together carry at least three words — the
+    review's rule for a quotation."""
+    text = str(text or "")
+    return any(_verbatim_in(words, text[s:e]) for s, e, _kind, _citation in corpus.parts(text))
+
+
+def _verbatim_in(words: str, text: str) -> bool:
+    """`_verbatim` within one part."""
     norm = lambda s: _ws(re.sub(r"[`\"“”]", "", str(s or ""))).lower()
     frags = [f for f in (norm(x).strip(" .,;:") for x in re.split(r"\[\s*(?:\u2026|\.\.\.)\s*\]|\u2026|\.\.\.", str(words or ""))) if f]
     if not frags or (len(frags) > 1 and sum(len(f.split()) for f in frags) < 3):
@@ -196,14 +204,14 @@ def record_defects(rec: dict, onto: Ontology, allowed_sources: dict[str, str]) -
             errs += _named_kind_defects(c, where, onto)
         elif COVER_KEYS & set(c):
             errs.append(f"{where}: only a covered class carries `covered_by`, and `basis` only a covered class or an included "
-                        "one whose contract names its members as the defined kind")
+                        "one whose contract states its legal classification")
         qs = c.get("quotes")
         if not isinstance(qs, list) or not qs:
             errs.append(f"{where}: quotes the controlling words"); continue
         for q in qs:
             src = q.get("definition") if isinstance(q, dict) else None
             if src not in allowed_sources:
-                errs.append(f"{where}: quotes `{src}`, which is not its controlling definition or resolved definition dependency")
+                errs.append(f"{where}: quotes `{src}`, which is not its controlling definition, a resolved definition dependency, a definition a class contract cites or the meaning of a word a cited definition uses")
             elif not _verbatim(q.get("words", ""), allowed_sources[src]):
                 errs.append(f"{where}: the quote \"{_ws(q.get('words'))[:80]}\" is not verbatim in `{src}`")
         if c.get("status") == "unresolved" and not _ws(c.get("reason")):
@@ -213,8 +221,8 @@ def record_defects(rec: dict, onto: Ontology, allowed_sources: dict[str, str]) -
 
 def _named_kind_defects(c: dict, where: str, onto: Ontology) -> list[str]:
     """An included classification's `basis`: the words of its own contract, quoted verbatim, that
-    name its members as the kind the definition defines (the proof that the presumption of legal
-    status by identification reaches it); a non-empty list naming only the class itself."""
+    state its legal classification under the definition (the proof that the source's classification
+    reaches it); a non-empty list naming only the class itself."""
     basis = c.get("basis")
     if not isinstance(basis, list) or not basis:
         return [f"{where}: `basis` quotes the class's own contract words that name its members as the defined kind"]
@@ -222,7 +230,8 @@ def _named_kind_defects(c: dict, where: str, onto: Ontology) -> list[str]:
     for b in basis:
         k = b.get("class") if isinstance(b, dict) else None
         if k != c.get("class"):
-            errs.append(f"{where}: an included class's `basis` quotes its own contract, not `{k}`")
+            errs.append(f"{where}: an included class's `basis` quotes only that class's own contract: remove the entry that quotes `{k}`, "
+                        f"and where a `basis` is needed, quote the contract of `{c.get('class')}` itself")
         elif not _verbatim(b.get("words", ""), onto.contract(k)):
             errs.append(f"{where}: the basis \"{_ws(b.get('words'))[:80]}\" is not verbatim in the contract of `{k}`")
     return errs
@@ -230,13 +239,14 @@ def _named_kind_defects(c: dict, where: str, onto: Ontology) -> list[str]:
 
 def _cover_defects(c: dict, where: str, cls: list, onto: Ontology, classes: set[str]) -> list[str]:
     """A covered classification's own fields: `covered_by` names at least one other road-user class,
-    each proposed `included` in the same mapping (so no covered class rests on another covered one);
+    each proposed `included` or `unresolved` in the same mapping (so no covered class rests on an
+    excluded or another covered one);
     `basis` quotes, verbatim, the contract of the covered class or of a covering one; a reason."""
     errs = []
     by = c.get("covered_by")
     proposed = {x.get("class"): x.get("status") for x in cls if isinstance(x, dict)}
     if not isinstance(by, list) or not by or not all(isinstance(t, str) for t in by):
-        errs.append(f"{where}: `covered_by` is a non-empty list of the included classes that cover it")
+        errs.append(f"{where}: `covered_by` is a non-empty list of the included or unresolved classes that cover it")
         by = []
     if len(set(by)) != len(by):
         errs.append(f"{where}: `covered_by` names a class twice")
@@ -245,8 +255,8 @@ def _cover_defects(c: dict, where: str, cls: list, onto: Ontology, classes: set[
             errs.append(f"{where}: `covered_by` names the class itself")
         elif t not in classes:
             errs.append(f"{where}: `covered_by` names `{t}`, which is not a road-user class of the ontology")
-        elif proposed.get(t) != "included":
-            errs.append(f"{where}: `covered_by` names `{t}`, which the mapping does not include (it is {proposed.get(t)})")
+        elif proposed.get(t) not in ("included", "unresolved"):
+            errs.append(f"{where}: `covered_by` names `{t}`, which the mapping neither includes nor leaves unresolved (it is {proposed.get(t)})")
     basis = c.get("basis")
     if not isinstance(basis, list) or not basis:
         errs.append(f"{where}: `basis` quotes the class contracts that make the coverage complete")

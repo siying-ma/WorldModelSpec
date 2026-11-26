@@ -238,12 +238,16 @@ def late_fence() -> R.World:
 
 
 def late_fence_composed() -> R.World:
-    """As `late_fence`, with a second law whose node composes the node that waits."""
+    """As `late_fence`, with a second law whose node composes the node that waits: it waits until the
+    replacement is published, then goes back to its planner once."""
     w = R.World({"L-1": "shall creep.", "L-2": "shall wait."})
     _successor_plans(w, "L-1", "shall creep.", "L_1")
     w.plans["L-2"] = [R.node("L_2", "shall wait.", "L-2", compositions=["L_1"])]
     w.late_fence = {CID}
     return w
+
+
+late_fence_composed.opts = {"max_iterations": 4}
 
 
 class LateFence(R.Interruptions, unittest.TestCase):
@@ -262,8 +266,9 @@ class LateFence(R.Interruptions, unittest.TestCase):
         self.assertEqual({e["law"]: e["attempts"] for e in ref["ledger"]}, {"L-1": 0})   # a fence after the plan charges nothing
 
     def test_a_composed_pending_caller_waits_too(self):
-        ref, _log, _calls, _st = R.reference(late_fence_composed)
+        ref, _log, calls, _st = R.reference(late_fence_composed)
         self.assertIn(CID, ref["fenced"])
+        self.assertEqual(sorted(it for (k, ident, it) in calls if k == "plan" and "L-2" in ident.split(",")), [1, 4])
         self.assert_no_use_of_a_fence(ref)
         self.assertEqual(ref["accepted_nodes"]["L_1"]["elements"][0]["derived"], [V2])
         self.assertIn("L_2", ref["accepted_nodes"])            # it composes the replacement, accepted after it

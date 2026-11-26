@@ -101,6 +101,49 @@ def nearRails : RoadUser := { track := 1, classes := some [.motorVehicle], kin :
 #guard TraceLint.checkReferences [scene [rails] [nearRails]] = []
 #guard (TraceLint.checkReferences [scene [crossingRegion] [{ nearRails with sightAlongWay := some [(53, metres 120)] }]]).length = 1
 #guard st_railway_track_kind (decodeScene "{\"t\": 0, \"structures\": [{\"id\": 51, \"kind\": \"railway_track\", \"railway_kind\": \"streetcar\"}]}") 51 = some .streetcar
+-- a level crossing's kind: the kind of the track that crosses there
+def tramCrossing : Structure := { id := 54, kind := .railwayCrossing, crossingKind := some .streetcar }
+#guard st_railway_crossing_kind (scene [tramCrossing]) 54 = some .streetcar
+#guard st_railway_crossing_kind (scene [crossingRegion]) 53 = none
+#guard atomV (scene [tramCrossing]) "st_railway_crossing_kind" [.v 54, .s "streetcar"] = some (some true)
+#guard atomV (scene [tramCrossing]) "st_railway_crossing_kind" [.v 54, .s "railroad"] = some (some false)
+#guard atomV (scene [crossingRegion]) "st_railway_crossing_kind" [.v 53, .s "railroad"] = some none
+#guard atomV (scene [tramCrossing]) "st_railway_crossing_kind" [.v 54, .s "tram"] = none
+#guard atomV (scene [tramCrossing]) "st_railway_crossing" [.v 54] = some (some true)
+#guard st_railway_crossing_kind (decodeScene "{\"t\": 0, \"structures\": [{\"id\": 54, \"kind\": \"railway_crossing\", \"crossing_kind\": \"railroad\"}]}") 54 = some .railroad
+#guard st_railway_crossing_kind (decodeScene "{\"t\": 0, \"structures\": [{\"id\": 54, \"kind\": \"railway_crossing\"}]}") 54 = none
+
+-- a stop line marked on the pavement or indicated by a sign; the class atom reads the kind alone
+def paintedLine : Structure := { id := 55, kind := .stopLine, markedBy := some .pavement }
+def signedLine : Structure := { id := 56, kind := .stopLine, markedBy := some .sign }
+def plainLine : Structure := { id := 57, kind := .stopLine }
+#guard st_stop_line_marked_by (scene [paintedLine]) 55 = some .pavement
+#guard st_stop_line_marked_by (scene [signedLine]) 56 = some .sign
+#guard st_stop_line_marked_by (scene [plainLine]) 57 = none
+#guard atomV (scene [paintedLine]) "st_stop_line_marked_by" [.v 55, .s "pavement"] = some (some true)
+#guard atomV (scene [signedLine]) "st_stop_line_marked_by" [.v 56, .s "pavement"] = some (some false)
+#guard atomV (scene [plainLine]) "st_stop_line_marked_by" [.v 57, .s "sign"] = some none
+#guard atomV (scene [plainLine]) "st_stop_line_marked_by" [.v 57, .s "paint"] = none
+#guard [paintedLine, signedLine, plainLine].all fun l => atomV (scene [l]) "st_stop_line" [.v l.id] = some (some true)
+#guard st_stop_line_marked_by (decodeScene "{\"t\": 0, \"structures\": [{\"id\": 56, \"kind\": \"stop_line\", \"marked_by\": \"sign\"}]}") 56 = some .sign
+#guard st_stop_line_marked_by (decodeScene "{\"t\": 0, \"structures\": [{\"id\": 57, \"kind\": \"stop_line\"}]}") 57 = none
+#guard st_stop_line (decodeScene "{\"t\": 0, \"structures\": [{\"id\": 57, \"kind\": \"stop_line\"}]}") 57 = some true
+
+-- a signal head's mounting: at the roadside or over the roadway, unknown where not recorded
+def postHead : Device := { id := 43, kind := .trafficSignal, mounting := some .roadside, governs := [7] }
+def mastHead : Device := { id := 44, kind := .trafficSignal, mounting := some .overhead, governs := [7] }
+def unmountedHead : Device := { id := 45, kind := .trafficSignal, governs := [7] }
+#guard dev_traffic_signal_mounting (scene [] [] [postHead]) 43 = some .roadside
+#guard dev_traffic_signal_mounting (scene [] [] [mastHead]) 44 = some .overhead
+#guard dev_traffic_signal_mounting (scene [] [] [unmountedHead]) 45 = none
+#guard atomV (scene [] [] [mastHead]) "dev_traffic_signal_mounting" [.v 44, .s "overhead"] = some (some true)
+#guard atomV (scene [] [] [postHead]) "dev_traffic_signal_mounting" [.v 43, .s "overhead"] = some (some false)
+#guard atomV (scene [] [] [unmountedHead]) "dev_traffic_signal_mounting" [.v 45, .s "roadside"] = some none
+#guard atomV (scene [] [] [mastHead]) "dev_traffic_signal_mounting" [.v 44, .s "mast_arm"] = none
+#guard dev_traffic_signal_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 44, \"kind\": \"traffic_signal\", \"mounting\": \"overhead\", \"governs\": []}]}") 44 = some .overhead
+#guard dev_traffic_signal_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 45, \"kind\": \"traffic_signal\", \"governs\": []}]}") 45 = none
+#guard !Device.stateFields.contains "mounting"
+#guard reprStr mastHead.staticPart != reprStr { mastHead with mounting := some .roadside }.staticPart
 
 -- a disabled vehicle: true or false as the source records it, unknown otherwise, never a class
 def brokenDown : RoadUser := { track := 1, classes := some [.motorVehicle], disabled := some true, sig := { hazard := some true } }

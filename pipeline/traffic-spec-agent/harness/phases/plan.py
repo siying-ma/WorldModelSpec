@@ -115,10 +115,18 @@ def concept_catalogue(run: Run) -> str:
     return text + f"\nConcept families (the fixed grammar `drv.<family>.<name>`): {', '.join(nodeid.CONCEPT_FAMILIES)}.\n"
 
 
+def cases_cell(rec: dict) -> str:
+    """The cases a node record declares, for a table cell: each one's name, kind and situation
+    (whitespace normalised, `|` escaped), or `none`."""
+    out = [f"`{c.get('name')}` ({c.get('kind')}): {' '.join(str(c.get('situation', '')).split())}"
+           for c in rec.get("cases") or [] if isinstance(c, dict)]
+    return "; ".join(out).replace("\\", "\\\\").replace("|", "\\|") if out else "none"
+
+
 def library_summary(run: Run, pending: list[dict] | None = None) -> str:
     """The published nodes with two states apart: whether a node may be composed now (`build`, the
     run's availability rule `Run.provider_code`, never its law's formal acceptance) and its law's
-    ledger state (`law`)."""
+    ledger state (`law`); every node, published or planned, with the cases it declares."""
     from ..store.state import Availability, USABLE
     from ..store.ledger import Entry, _load
     entries = run.law_entries if run.law_entries is not None else _load(run.ledger_file, Entry, "law")
@@ -129,14 +137,15 @@ def library_summary(run: Run, pending: list[dict] | None = None) -> str:
         code = av.code(n["node_id"], None)
         build = "composable (build)" if code == USABLE else f"not composable: {code}"
         law = (entries.get(Node(n).law).state if entries.get(Node(n).law) else "inherited")
-        rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n['binders'])} | {', '.join(atoms)} | {build} | {law} |")
+        rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n['binders'])} | {', '.join(atoms)} | "
+                    f"{cases_cell(n)} | {build} | {law} |")
     for n in pending or []:
         atoms = sorted(Node(n).claimed_atoms())
         rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n.get('binders', []))} | {', '.join(atoms)} | "
-                    "not composable: planned this iteration, not yet published | planned |")
+                    f"{cases_cell(n)} | not composable: planned this iteration, not yet published | planned |")
     if not rows:
         return "(the library carries no accepted node yet)\n"
-    return "\n".join(["| node | law | binders | atoms claimed | build | law state |", "|---|---|---|---|---|---|"] + rows) + "\n"
+    return "\n".join(["| node | law | binders | atoms claimed | cases declared | build | law state |", "|---|---|---|---|---|---|---|"] + rows) + "\n"
 
 
 def pending_concepts_table(pending: list[dict] | None) -> str:
@@ -157,8 +166,9 @@ def pending_concepts_table(pending: list[dict] | None) -> str:
 
 
 def pending_mappings_table(pending: list[dict] | None) -> str:
-    """Span text → atoms of the nodes earlier batches of this iteration planned: the validator holds
-    a later batch to the same mapping of the same words unless `PLAN.md` records a dispute."""
+    """Span text → atoms of the nodes earlier batches of this iteration planned, shown to a later
+    batch's planner, who reuses a mapping where the words mean the same and states in `PLAN.md` why a
+    different mapping is needed; no check holds it to them."""
     rows = {}
     for n in pending or []:
         if "node_id" not in n:
@@ -380,12 +390,21 @@ def _latest_elsewhere(run: Run, rid: str) -> tuple[str, dict, str] | None:
     return None
 
 
+def _cases(raw: dict) -> list[str]:
+    """One line per case a record declares: its name, kind and situation."""
+    return [f"  - case `{k.get('name')}` ({k.get('kind')}" + (f", {k.get('conduct')}" if k.get("conduct") else "") + f"): {_ws(k.get('situation'))}"
+            for k in raw.get("cases") or [] if isinstance(k, dict)]
+
+
 def _composes(run: Run, raw: dict, entries: list[_Entry], laws: dict[str, corpus.Law], elsewhere: list[str]) -> list[str]:
-    """One line per composition of a record: the referring span's words and what the named node is
-    (its duty and state), or `missing`; a node of another law is added to `elsewhere`."""
+    """One line per composition and `no_effect` entry of a record: the referring span's words and what
+    the named node is (its duty and state, and the cases it declares), or `missing`; for a `no_effect`
+    entry, how the binders its map leaves out are read (`no_effect_unmapped_words`); a node of another
+    law is added to `elsewhere`, where its cases are listed."""
     spans = {s.get("id"): s.get("text", "") for s in raw.get("segmentation") or [] if isinstance(s, dict)}
     out = []
-    for c in raw.get("compositions") or []:
+    marked = [{**e, "as": None} for e in raw.get("no_effect") or [] if isinstance(e, dict)]
+    for c in list(raw.get("compositions") or []) + marked:
         if not isinstance(c, dict):
             continue
         if c.get("as") == blueprint.DEFINITION:
@@ -395,9 +414,11 @@ def _composes(run: Run, raw: dict, entries: list[_Entry], laws: dict[str, corpus
         rid = str(c.get("rule"))
         same = [e for e in entries if e.id == rid]
         hit = None if same else _latest_elsewhere(run, rid)
+        cases: list[str] = []
         if len(same) == 1:
             what = (f"its duty at characters {_chars(same[0].duty)}; " if same[0].duty["ranges"]
                     else "its duty is not located in the law's text; ") + same[0].state()
+            cases = _cases(same[0].versions[-1][1]) if same[0].versions else []
         elif same:
             what = "ambiguous: records of different duties carry this id — " + " | ".join(_words(e.duty) for e in same)
         elif hit is None:
@@ -405,12 +426,23 @@ def _composes(run: Run, raw: dict, entries: list[_Entry], laws: dict[str, corpus
         elif _law_id(hit[1]) == _law_id(raw):
             law = laws.get(_law_id(raw))
             what = (f"{_words(_duty(hit[1], law))}; " if law else "") + f"{hit[2]}; a record {hit[0]}, not a node of the plan above"
+            cases = _cases(hit[1])
         else:
             what = "a node of another law, below"
             if rid not in elsewhere:
                 elsewhere.append(rid)
-        out.append(f"- span `{c.get('span')}` “{_ws(spans.get(c.get('span'), ''))}” composes `{rid}` as {c.get('as')}: {what}")
+        target = same[0].versions[-1][1] if len(same) == 1 and same[0].versions else hit[1] if hit else None
+        free = blueprint.no_effect_unmapped_words(blueprint.no_effect_unmapped(c.get("map") if isinstance(c.get("map"), dict) else {}, target))
+        how = (f"composes `{rid}` as {c.get('as')}" if c.get("as") else
+               f"marks `{rid}` no_effect ({c.get('reason')}: {_ws(c.get('why'))}; no formula reads it" + (f"; its {free}" if free else "") + ")")
+        out.append(f"- span `{c.get('span')}` “{_ws(spans.get(c.get('span'), ''))}” {how}: {what}")
+        out += cases
     return out or ["- composes no rule"]
+
+
+#: What the cases listed under a composed or `no_effect` node are shown for.
+CASES_NOTE = ("Each composed or `no_effect` node is listed with every case it declares (name, kind, situation), shown to understand "
+              "the records and build witnesses only: a record never inlines a composed rule, it reads it through its composition.")
 
 
 def _elsewhere_block(run: Run, elsewhere: list[str], laws: dict[str, corpus.Law]) -> list[str]:
@@ -430,9 +462,9 @@ def _elsewhere_block(run: Run, elsewhere: list[str], laws: dict[str, corpus.Law]
         law = laws.get(_law_id(raw))
         out += [f"`{rid}` ({_law_id(raw)}) — " + (_words(_duty(raw, law)) if law else "its law is not in this corpus"), "",
                 f"- state: {state}; the record {src}", f"- applicability: {_ws(raw.get('applicability'))}",
-                f"- obligation: {_ws(raw.get('obligation'))}"]
+                f"- obligation: {_ws(raw.get('obligation'))}"] + _cases(raw)
         out += _composes(run, raw, [], laws, elsewhere) + [""]
-    return (["### Nodes of other laws these records compose", ""] + out) if out else []
+    return (["### Nodes of other laws these records compose or mark no_effect", "", CASES_NOTE, ""] + out) if out else []
 
 
 def _known_laws(run: Run, laws: list[corpus.Law]) -> dict[str, corpus.Law]:
@@ -499,7 +531,7 @@ def repair_context(run: Run, node, law: corpus.Law, siblings: list) -> str:
     _k, entries, _unread = law_history(run, law)
     elsewhere: list[str] = []
     out = ["## The law's other nodes and what the records compose (read-only)", "",
-           "Each other node of the law in the record your revision is validated with, with its state.", ""]
+           "Each other node of the law in the record your revision is validated with, with its state.", "", CASES_NOTE, ""]
     for s in [s for s in siblings if s.id != node.id]:
         e = next((x for x in entries if x.matches(s.raw, law)), None)
         src = next((label for label, raw in reversed(e.versions) if raw == s.raw), "") if e else ""
@@ -674,10 +706,12 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
     segmentation, the record, the law's other nodes in the records it is validated with (read-only,
     with their states and what the records compose), the verdict, the coder's result note and final
     files, the ontology, the catalogue and the reading, and writes a revised record (segmentation unchanged) or a
-    withdrawal to `record.jsonl` in its own directory. The record is validated in the plan's
-    context (the law's accepted and held siblings) with one re-ask; `validation.txt` records the
-    outcome, and a re-ask keeps the first attempt's record, verdict and the re-ask's prompt beside
-    it (`_reask`). Returns the directory."""
+    withdrawal to `record.jsonl` in its own directory. The record is validated by the check the
+    iteration then runs on it (`validate_a_for_run`: the run's corpus, definitions table, accepted
+    nodes and other plans), beside the law's accepted and held siblings, with one re-ask, and a
+    withdrawal that files a gap (kind `atom` or `operator`) is held to the gap's reasons (`validate_a.withdraw_reason_defects`)
+    with one re-ask; `validation.txt` records the outcome, and a re-ask keeps the first attempt's
+    record, verdict and the re-ask's prompt beside it (`_reask`). Returns the directory."""
     from ..checks import validate_a
     from ..model.blueprint import Node
     d = run.iter / "repair" / node.id
@@ -717,17 +751,19 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
         "anchors": ontology.anchors_text(onto), "aggregate_atom": ontology.AGGREGATE})
     prompt += (f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write `record.jsonl` there with the Write tool: one JSON "
                "object, the revised node record (the harness attaches `node_id`, `law_refs` and `segmentation` itself), or a withdrawal "
-               "`{\"withdraw\": {\"span\": \"<span id>\", \"kind\": \"atom\" | \"operator\" | \"plan\" | \"concept\", \"missing\": \"<what is lacking>\", "
-               "\"nearest\": [\"<nearest id>: <the clause that excludes the span>\"]}}` (with `concept`, also `dependency_defect.json` as the "
+               "`{\"withdraw\": {\"span\": \"<span id>\", \"kind\": \"atom\" | \"operator\", \"missing\": \"<what is lacking>\", "
+               "\"distinction\": \"action\" | \"place\" | \"time_or_order\" | \"road_users\" | \"feasibility\", \"changes\": \"<how the missing "
+               "distinction changes the verdict>\", \"nearest\": [{\"id\": \"<nearest id>\", \"why\": \"<why its contract or semantics cannot "
+               "carry the span>\"}]}}` or `{\"withdraw\": {\"span\": \"<span id>\", \"kind\": \"plan\" | \"concept\", \"missing\": \"<what must be "
+               "replanned or which concept contract fails>\"}}` (with `concept`, also `dependency_defect.json` as the "
                "Output says). Everything you may know is in this prompt: you read no "
                "file and the shell runs nothing.\n")
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     if run.opts.dry_run:
         return d
-    laws = {law.id: law}
-    index = MappingIndex(run.mapping_file)
+    from . import validate as validate_phase
+    laws = {l.id: l for l in corpus.load_laws(run.opts.laws)}
     reading.pending_aggregates = True            # an aggregate the selection did not admit is the loop's to correct, not this session's
-    accepted = {k: Node(v) for k, v in run.all_nodes().items()}
     ask, attempts = _repair_attempts(d, prompt)
     for attempt in attempts:
         _repair_session(run, d, ask, attempt)
@@ -738,6 +774,14 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
             if bad:                                       # a report in the wrong form is returned once, before anything is run
                 ask = _reask(d, prompt + "\n\n## Defects of your report\n\nWrite `dependency_defect.json` again without these defects:\n" + "".join(f"- {e}\n" for e in bad))
                 continue
+        if rep.kind == "withdrawn" and (rep.withdrawal or {}).get("kind") in blueprint.GAP_KINDS:
+            # a withdrawal that files a gap states the gap's reasons, held to the gap's own check
+            errs = validate_a.withdraw_reason_defects(node.id, rep.withdrawal, onto, set(run.all_concepts()), validate_a.formula_constructors())
+            (d / "validation.txt").write_text("\n".join(errs) or "accept", encoding="utf-8")
+            if not errs or attempt:
+                return d
+            ask = _reask(d, prompt + "\n\n## Defects of your previous record\n\nThe validator returned it. Write `record.jsonl` again without these defects:\n" + "".join(f"- {e}\n" for e in errs))
+            continue
         if rep.kind in ("withdrawn", "missing"):
             return d
         if rep.kind == "malformed":
@@ -750,9 +794,10 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
         rec2 = rep.records[0]
         errs = []
         others = [s for s in siblings if s.id != node.id]
-        outcomes = validate_a.validate([rec2] + others, laws, onto, reading, index, accepted, run.all_concepts(), [],
-                                       rejected_gaps=GapLedger.for_run(paths.GAPS_DIR, run).rejected(),
-                                       sources=definitions_mod.source_texts(run), ledger_gaps=GapLedger.for_run(paths.GAPS_DIR, run).rows)
+        # the iteration's own validator, on the record and its siblings with the iteration's repaired concepts: the repair directory holds no plan
+        _n, _c, outcomes, _co = validate_phase.validate_a_for_run(run, d, laws, reading, defs, onto=onto,
+                                                                  extra_concepts=validate_phase.session_repaired_concepts(run, d) or None,
+                                                                  extra_validate_nodes=[rec2] + others)
         errs += [r for o in outcomes if o.node.id == node.id for r in o.reasons]
         # a mapping the repair changed on words a sibling also carries: the same-words rule lands on the sibling, and is the repair's to keep or dispute
         errs += [f"{node.id}: your mapping of shared words differs from the held sibling's — {r}" for o in outcomes if o.node.id != node.id
@@ -774,8 +819,9 @@ class Repair:
     """What a repair session's `record.jsonl` says: `revised` (its record in `records`), `withdrawn`
     (its `withdrawal`, `{span, kind, missing, nearest, ...}` or `{missing}`, and for a concept split the
     replacement records in `records`), `missing` (no record written) or `malformed` (the parser's
-    `message`). `validation` is the validator's verdict on a revised record: None before it ran, []
-    when it accepted, else the defects (a record that stayed malformed after the re-ask is one)."""
+    `message`). `validation` is the validator's verdict on a revised record, or on a withdrawal that
+    files a gap: None before it ran, [] when it accepted, else the defects (a record that stayed
+    malformed after the re-ask is one)."""
     kind: str
     records: list = field(default_factory=list)
     withdrawal: dict | None = None
@@ -940,6 +986,14 @@ def origin_of(plan_dir: Path, raw: dict) -> dict | None:
     """The batch a plan record came from (`record_origins`), or None."""
     f = plan_dir / "origins.json"
     return json.loads(f.read_text(encoding="utf-8")).get(_record_digest(raw)) if f.exists() else None
+
+
+def plan_sessions(plan_dir: Path) -> dict[str, Path]:
+    """The plan session that planned each law (`record_origins`): its batch's directory, or `plan_dir`
+    itself for a plan of one session."""
+    f = plan_dir / "origins.json"
+    rows = json.loads(f.read_text(encoding="utf-8")).values() if f.exists() else []
+    return {law: plan_dir if o["batch"] == plan_dir.name else plan_dir / o["batch"] for o in rows for law in o.get("laws", [])}
 
 
 def merge_batches(run: Run, batch_dirs: list[Path]) -> Path:

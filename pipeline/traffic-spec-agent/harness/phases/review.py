@@ -457,7 +457,10 @@ def _trace_remedy(reason: str, windows: str = "", history: str = "") -> str:
 # ---------------------------------------------------------------------------------------------
 # A duty as an occurrence in the posted law
 # ---------------------------------------------------------------------------------------------
-_SENTENCE_BREAK = re.compile(r"(?<=[.?!])\s+(?=[A-Z(\[\u201c\"])")
+_SENTENCE_BREAK = re.compile(r"(?<=[.?!])\s+(?=[A-Z(\[\u201c\"]|\d{1,3}\.\s)")
+#: The posted label of a numbered subsection ("1."): at the start, after the end of a paragraph or
+#: after an item's connective. Its period ends no sentence.
+_LABEL_BEFORE = re.compile(r"(?:^|[.;:,]\s+|\b(?:and|or)\s+)\d{1,3}\.$")
 
 
 def law_digest(text: str) -> str:
@@ -465,11 +468,21 @@ def law_digest(text: str) -> str:
 
 
 def sentence_around(text: str, start: int, end: int) -> str:
-    """The sentence of the law's text that contains the characters `start`..`end`."""
-    breaks = [0] + [m.end() for m in _SENTENCE_BREAK.finditer(text)] + [len(text)]
-    a = max(b for b in breaks if b <= start)
-    z = min((b for b in breaks if b >= end), default=len(text))
-    return text[a:z].strip()
+    """The sentence of the law's text that contains the characters `start`..`end`, read inside the
+    part of the text that holds them (`corpus.parts`): a part boundary ends a sentence, a display
+    mark is never part of one, and a subsection's posted label ("1.") begins its sentence rather
+    than ending the one before. Characters in several parts give each part's sentence, in order,
+    one per line."""
+    out = []
+    for s, e, _kind, _citation in corpus.parts(text):
+        if not (start < e and s < end) and not (start == end and s <= start <= e):
+            continue
+        piece = text[s:e]
+        breaks = [0] + [m.end() for m in _SENTENCE_BREAK.finditer(piece) if not _LABEL_BEFORE.search(piece, 0, m.start())] + [len(piece)]
+        a = max(b for b in breaks if b <= max(start, s) - s)
+        z = min((b for b in breaks if b >= min(end, e) - s), default=len(piece))
+        out.append(piece[a:z].strip())
+    return "\n".join(out)
 
 
 def _occurrence(law: corpus.Law, ranges: list[tuple[int, int]]) -> dict:

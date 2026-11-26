@@ -166,6 +166,8 @@ structure Structure where
   obstructionKind : Option ObstructionKind := none
   entranceKind : Option EntranceKind := none
   railwayKind : Option RailwayKind := none
+  crossingKind : Option RailwayCrossingKind := none
+  markedBy : Option StopLineMarking := none
   isProtected : Option Bool := none         -- a hose with a cover or bridge laid over it
   privateWay : Option Bool := none          -- the way or property an entrance leads into is private
   deriving Repr, Inhabited
@@ -213,9 +215,13 @@ structure Device where
   /-- The parking spaces an `angle_parking` sign governs, as recorded: complete where `some`; `none`
       where the source does not record them. -/
   governsParkingSpace : Option (List RegionId) := none
+  /-- The crosswalks whose pedestrian crossing a pedestrian or traffic signal head directs, as
+      recorded: complete where `some`; `none` where the source does not record them. -/
+  governsCrossing : Option (List RegionId) := none
   onTrack : Option TrackId := none                  -- a device carried by a road user (school bus)
   indications : Option (List SignalIndication) := none
   uncovered : Option Bool := none
+  mounting : Option SignalMounting := none
   inoperative : Option Bool := none
   pedState : Option PedSignalState := none
   countdown : Option Bool := none
@@ -353,6 +359,7 @@ def references (s : Scene) : List Reference :=
   ++ (s.devices.flatMap fun d => d.governs.map fun r => { place := s!"device {d.id} governs", kind := .region, id := r })
   ++ (s.devices.flatMap fun d => (d.governsSidewalk.getD []).map fun r => { place := s!"device {d.id} governs_sidewalk", kind := .region, id := r })
   ++ (s.devices.flatMap fun d => (d.governsParkingSpace.getD []).map fun r => { place := s!"device {d.id} governs_parking_space", kind := .region, id := r })
+  ++ (s.devices.flatMap fun d => (d.governsCrossing.getD []).map fun r => { place := s!"device {d.id} governs_crossing", kind := .region, id := r })
   ++ (s.devices.flatMap fun d => d.onTrack.toList.map fun t => { place := s!"device {d.id} on_track", kind := .track, id := t })
   ++ (s.structures.flatMap Structure.references)
   ++ (s.users.flatMap fun u => (u.sightAlongWay.getD []).map fun (w, _) =>

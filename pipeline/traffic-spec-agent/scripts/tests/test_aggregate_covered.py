@@ -1,5 +1,5 @@
 """The `covered` mapping status: its schema on the proposal, its second check on the final admitted
-statuses (a covered class whose covering class is not finally included becomes unresolved), its
+statuses (a covered class whose covering class is finally neither included nor unresolved becomes unresolved), its
 persistence through the certificate, the reading and a resume, its digests, the definition-scoped
 and law-local paths alike, the rendering every role is shown, and, with the real Lean decoder and
 evaluator, that the reading's executable projection keeps Core's membership semantics. Sessions are
@@ -139,23 +139,27 @@ class Schema(unittest.TestCase):
     def test_a_three_status_record_is_still_accepted(self):
         self.assertEqual(self.defects(three_status()), [])
 
-    def test_covered_by_empty_self_unknown_or_not_included_is_rejected(self):
+    def test_covered_by_empty_self_unknown_or_excluded_is_rejected(self):
         self.assertRejected(mapping(covered_by=[]), "non-empty list")
         self.assertRejected(mapping(covered_by=None), "non-empty list")
         self.assertRejected(mapping(covered_by=[GENERIC]), "names the class itself")
         self.assertRejected(mapping(covered_by=["ru.lorry"]), "not a road-user class")
-        self.assertRejected(mapping(covered_by=["ru.bus"]), "does not include")          # excluded
-        self.assertRejected(set_status(mapping(), SPECIFIC, "unresolved"), "does not include")
+        self.assertRejected(mapping(covered_by=["ru.bus"]), "neither includes nor leaves unresolved (it is excluded)")
+
+    def test_an_unresolved_covering_class_is_accepted(self):
+        self.assertEqual(self.defects(set_status(mapping(), SPECIFIC, "unresolved")), [])
+        self.assertEqual(self.defects(mapping(covered_by=[OPEN], basis=[{"class": OPEN, "words": contract_words(OPEN)}])), [])
 
     def test_no_chain_and_no_cycle(self):
         chain = mapping(covered_by=["ru.bus"])
         bus = next(c for c in chain["classifications"] if c["class"] == "ru.bus")
         bus.update({"status": "covered", "covered_by": [SPECIFIC], "basis": [{"class": SPECIFIC, "words": contract_words(SPECIFIC)}], "reason": "r"})
         errs = self.defects(chain)
-        self.assertTrue(any(f"{GENERIC}: `covered_by` names `ru.bus`, which the mapping does not include (it is covered)" in e for e in errs), errs)
+        self.assertTrue(any(f"{GENERIC}: `covered_by` names `ru.bus`, which the mapping neither includes nor leaves unresolved (it is covered)" in e
+                            for e in errs), errs)
         bus["covered_by"] = [GENERIC]                                                 # a cycle
         errs = self.defects(chain)
-        self.assertEqual(sum("does not include (it is covered)" in e for e in errs), 2, errs)
+        self.assertEqual(sum("nor leaves unresolved (it is covered)" in e for e in errs), 2, errs)
 
     def test_basis_must_quote_the_contracts_verbatim(self):
         self.assertRejected(mapping(basis=None), "`basis` quotes the class contracts")
@@ -175,7 +179,8 @@ class Schema(unittest.TestCase):
         spec["basis"] = [{"class": SPECIFIC, "words": contract_words(SPECIFIC)}]
         self.assertEqual(self.defects(rec), [])
         spec["basis"] = [{"class": GENERIC, "words": contract_words(GENERIC)}]
-        self.assertTrue(any("quotes its own contract" in e for e in self.defects(rec)))
+        self.assertIn(f"`basis` quotes only that class's own contract: remove the entry that quotes `{GENERIC}`, "
+                      f"and where a `basis` is needed, quote the contract of `{SPECIFIC}` itself", " ".join(self.defects(rec)))
         spec["basis"] = [{"class": SPECIFIC, "words": "a vehicle that carries goods for hire"}]
         self.assertTrue(any("not verbatim in the contract" in e for e in self.defects(rec)))
         spec["basis"] = []
@@ -197,22 +202,21 @@ class Admission(Base):
         self.assertEqual(self.cert()["downgrades"], [])
         self.assertIn("covered 1", notes[0])
 
-    def test_a_covering_class_the_verifier_does_not_support_takes_the_covered_class_with_it(self):
+    def test_a_covering_class_downgraded_to_unresolved_keeps_the_cover(self):
         self.admit(mapping(), Verifier({"*": "supported", SPECIFIC: "underdetermined"}))
         e, cert = self.entry(), self.cert()
         self.assertEqual(e["included"], [])
-        self.assertEqual(e["unresolved"], sorted([SPECIFIC, GENERIC, OPEN]))
-        self.assertNotIn("covered", e)
-        self.assertEqual([(d["class"], d["why"]) for d in cert["downgrades"]],
-                         [(SPECIFIC, "underdetermined"), (GENERIC, "cover_target_not_admitted")])
+        self.assertEqual(e["unresolved"], sorted([SPECIFIC, OPEN]))
+        self.assertEqual([(c["class"], c["covered_by"]) for c in e["covered"]], [(GENERIC, [SPECIFIC])])
+        self.assertEqual([(d["class"], d["why"]) for d in cert["downgrades"]], [(SPECIFIC, "underdetermined")])
 
     def test_a_covering_class_still_contradicted_after_the_retry(self):
         v = Verifier({"*": "supported", SPECIFIC: "contradicted"}, {"*": "supported", SPECIFIC: "contradicted"})
         self.admit(mapping(), v, retry_record=mapping())
         self.assertIn("another decided status", self.cert()["retry"]["feedback"])
-        self.assertEqual([(d["class"], d["why"]) for d in self.cert()["downgrades"]],
-                         [(SPECIFIC, "gate_contradiction"), (GENERIC, "cover_target_not_admitted")])
-        self.assertIn(GENERIC, self.entry()["unresolved"])
+        self.assertEqual([(d["class"], d["why"]) for d in self.cert()["downgrades"]], [(SPECIFIC, "gate_contradiction")])
+        self.assertIn(SPECIFIC, self.entry()["unresolved"])
+        self.assertEqual([c["class"] for c in self.entry()["covered"]], [GENERIC])
 
     def test_an_unsupported_coverage_claim_becomes_unresolved(self):
         self.admit(mapping(), Verifier({"*": "supported", GENERIC: "underdetermined"}))
@@ -222,8 +226,8 @@ class Admission(Base):
 
     def test_the_final_check_holds_without_the_schema(self):
         """A record that bypassed the proposal check: the gate itself refuses a cover that is empty,
-        the class itself, a class that does not exist, or a covered class."""
-        for bad in ([], [GENERIC], ["ru.lorry"], [OPEN]):
+        the class itself, a class that does not exist, or an excluded class."""
+        for bad in ([], [GENERIC], ["ru.lorry"], ["ru.bus"]):
             validate_phase._session = Verifier({"*": "supported"})
             entry, cert = aggregate.gate(self.run, mapping(covered_by=bad), SOURCES, ONTO, self.run.dir, lambda *_a: None, {"d": "x"})
             self.assertIn(GENERIC, entry["unresolved"], bad)
@@ -365,9 +369,15 @@ class CoreProjection(Base):
         # specific class is unknown instead
         self.assertEqual(got[n:], ["U", "T", "U", "U", "U", "T", "U", "U"])
 
-    def test_a_downgraded_cover_gives_unknown_again(self):
+    def test_a_cover_on_an_unresolved_class_decides_only_the_road_users_without_it(self):
         self.admit(mapping(), Verifier({"*": "supported", SPECIFIC: "underdetermined"}))
-        self.assertEqual(lean_membership([self.entry()], [(AID, user([GENERIC]))]), ["U"])
+        got = lean_membership([self.entry()], [(AID, user([GENERIC])), (AID, user([GENERIC, SPECIFIC])), (AID, user([GENERIC], [SPECIFIC]))])
+        self.assertEqual(got, ["F", "U", "U"])
+
+    def test_a_downgraded_cover_gives_unknown_again(self):
+        validate_phase._session = Verifier({"*": "supported"})
+        entry, _ = aggregate.gate(self.run, mapping(covered_by=["ru.bus"]), SOURCES, ONTO, self.run.dir, lambda *_a: None, {"d": "x"})
+        self.assertEqual(lean_membership([entry], [(AID, user([GENERIC]))]), ["U"])
 
 
 if __name__ == "__main__":

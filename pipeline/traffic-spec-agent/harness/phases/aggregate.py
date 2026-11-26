@@ -1,6 +1,11 @@
 """Legal aggregates of a run: the planner's representation selection and class mappings, and their
 admission by one independent semantic gate, before any node may claim one.
 
+Both sessions are shown, beside the definitions an aggregate's resolution reaches, the posted
+definitions of the run's corpus that the road-user class contracts cite: a class carries a legal
+kind only under the definitions its contract cites, so the mapping and its verification read their
+words and may quote them.
+
 1. Select and derive (planner sessions, `prompts/plan_aggregates.md`): for every (posted
    definition, term) the resolution table resolves, a representation — `aggregate` (the definition
    denotes an extensional set of tracked road-user classes), `not_aggregate`, or `gap` — and, for each aggregate,
@@ -24,15 +29,17 @@ admission by one independent semantic gate, before any node may claim one.
    `unresolved`. A contradiction returns the whole mapping once to the planner with the gate's
    feedback; the new mapping is checked and verified again, and a class still contradicted becomes
    `unresolved` (`gate_contradiction`). A covered class is checked again on the final statuses:
-   every class it names in `covered_by` must still be `included`, otherwise it becomes `unresolved`
-   (`cover_target_not_admitted`), since its coverage rested on that class's admission. A verifier
+   every class it names in `covered_by` must still be `included` or `unresolved`, the two lists the
+   evaluator reads, otherwise it becomes `unresolved` (`cover_target_not_admitted`), since its
+   coverage rested on the road users carrying that class being decided by it. A verifier
    answer malformed after its re-ask, like a verifier session that cannot be launched, raises
    `SessionUnavailable`: nothing is admitted, and the resume verifies again under the session's
    retry budget. No admission is ever made from a transport or protocol failure.
 3. Persist: `aggregate_certificates.jsonl` keeps the proposal, any retry, the admitted record, the
    exact verifier requests and responses, the model and effort and every input digest; only the
    admitted record enters the run's reading, and `aggregate_input_manifest.json` records, per
-   admitted id, the digests of its inputs: the posted definitions its resolution reaches, its
+   admitted id, the digests of its inputs: the posted definitions its resolution reaches and those
+   the class contracts cite (`cited_definitions`), its
    explicit and nested-definition resolution graph, the precedence configuration, the road-user
    classes and their contracts, its
    selection row, the two prompts, and the planner's and verifier's models and efforts. All three are
@@ -56,6 +63,7 @@ claim closes the law.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from ..agents import render
@@ -110,12 +118,12 @@ def inputs_of(run: Run, rec_or_entry: dict, table: dict, defs_by_id: dict, onto:
     definition = rec_or_entry.get("definition") or ""
     if checks.law_local(aid):
         law_id = aid.split(":", 1)[0]
-        sources = {law_id: _ws(laws[law_id].text)} if laws and law_id in laws else {}
+        sources = ({law_id: _ws(laws[law_id].text)} if laws and law_id in laws else {}) | cited_sources(table, onto, defs_by_id)
         row = None
     else:
-        sources = _sources(table, defs_by_id, definition)
+        sources = _sources(table, defs_by_id, definition, onto)
         row = next((r for r in (load_selection(run) if selection is None else selection).values() if r.get("target") == aid), None)
-    return {"definitions": checks.digest(sources), "resolution": checks.digest(checks.resolution_of(table, definition)),
+    return {"definitions": evidence_digest(sources, table, onto, defs_by_id), "resolution": checks.digest(checks.resolution_of(table, definition)),
             "precedence": definitions_mod.precedence_hash(run), "ontology": checks.ontology_digest(onto), "selection": checks.digest(row),
             "prompts": checks.digest({"plan_aggregates": _prompt_digest("plan_aggregates.md"), "verify_aggregate": _prompt_digest("verify_aggregate.md")}),
             "models": checks.digest({"planner": run.opts.model, "plan_effort": run.opts.plan_effort,
@@ -314,7 +322,7 @@ def reaching_nodes(run: Run, aid: str) -> tuple[list[str], dict[str, str]]:
         for i, n in sorted(nodes.items()):
             if i in reached:
                 continue
-            hit = next((str(c.get("rule")) for c in n.dependencies() if str(c.get("rule")) in reached), None)
+            hit = next((str(c.get("rule")) for c in n.compositions_read() if str(c.get("rule")) in reached), None)
             if hit:
                 through[i], grew = hit, True
                 reached.add(i)
@@ -395,9 +403,85 @@ def _classes_block(onto: Ontology) -> str:
     return "### The classes of road users of the ontology\n\n" + "\n".join(f"- `{c}`: {onto.contract(c)}" for c in checks.road_user_classes(onto)) + "\n"
 
 
-def _sources(table: dict, defs_by_id: dict[str, dict], definition: str) -> dict[str, str]:
+def _cites(contract: str, source: str) -> bool:
+    return bool(source) and re.search(r"(?<![\w.])" + re.escape(source) + r"(?![\w])", contract) is not None
+
+
+def cited_definitions(onto: Ontology, defs_by_id: dict[str, dict]) -> dict[str, str]:
+    """The posted definitions the road-user class contracts cite, id → text: a definition of the
+    run's corpus whose source (its `source` field, as `<code> <section>`) a class contract names as a
+    whole citation."""
+    contracts = " ".join(onto.contract(c) for c in checks.road_user_classes(onto))
+    return {i: _ws(d.get("text")) for i, d in sorted(defs_by_id.items()) if _cites(contracts, _ws(d.get("source")))}
+
+
+def cited_uses(table: dict, onto: Ontology, defs_by_id: dict[str, dict]) -> list[dict]:
+    """The meanings of the defined terms the cited definitions use, followed through the meanings
+    reached: for each definition read (`from`), each term its words use as the table resolves it from
+    that definition's own place, with its precedence step, its status and the definitions it reaches
+    (`chain`). `via` is the path of definitions read from a cited one to `from`, and `classes` the
+    classes whose contracts cite the first of them. A use the precedence withholds is kept with the
+    status `withheld` and never followed; a definition is read once, so a cycle stops."""
+    contracts = {c: onto.contract(c) for c in checks.road_user_classes(onto)}
+    queue = [(x, [x]) for x in cited_definitions(onto, defs_by_id)]
+    read = {x for x, _ in queue}
+    out = []
+    while queue:
+        x, via = queue.pop(0)
+        classes = sorted(c for c, k in contracts.items() if _cites(k, _ws(defs_by_id[via[0]].get("source"))))
+        for r in definitions_mod.uses_of(table, x):
+            if r.get("status") not in ("resolved", "withheld") or not r.get("chain") or not all(d in defs_by_id for d in r["chain"]):
+                continue
+            out.append({"from": x, "term": r["term"], "status": r["status"], "step": r.get("step"), "chain": list(r["chain"]),
+                        "via": via, "classes": classes})
+            if r["status"] == "resolved":
+                for d in r["chain"]:
+                    if d not in read:
+                        read.add(d)
+                        queue.append((d, via + [d]))
+    return out
+
+
+def cited_sources(table: dict, onto: Ontology, defs_by_id: dict[str, dict]) -> dict[str, str]:
+    """The cited definitions, then the definitions their words' meanings reach (`cited_uses`)."""
+    return cited_definitions(onto, defs_by_id) | {d: _ws(defs_by_id[d].get("text")) for u in cited_uses(table, onto, defs_by_id)
+                                                  if u["status"] == "resolved" for d in u["chain"]}
+
+
+def _sources(table: dict, defs_by_id: dict[str, dict], definition: str, onto: Ontology) -> dict[str, str]:
+    """What an aggregate's mapping may quote: the posted definitions its resolution reaches, then those
+    the class contracts cite and the meanings of the words these use."""
     return {d: _ws(defs_by_id[d].get("text")) for d in definitions_mod.source_ids(table, definition)
-            if d in defs_by_id}
+            if d in defs_by_id} | cited_sources(table, onto, defs_by_id)
+
+
+def evidence_digest(sources: dict[str, str], table: dict, onto: Ontology, defs_by_id: dict[str, dict]) -> str:
+    """The digest of an aggregate's posted evidence: its texts, and which cited definition's word each
+    meaning reached through the cited definitions explains."""
+    return checks.digest({"sources": sources, "cited_uses": cited_uses(table, onto, defs_by_id)})
+
+
+def _meanings_block(uses: list[dict], defs_by_id: dict[str, dict], shown: set[str]) -> str:
+    """The meanings `cited_uses` reaches, each with the word and the definition it explains, and the
+    uses the precedence withholds; the text of a meaning not shown above it is given here."""
+    if not uses:
+        return ""
+    by_def: dict[str, list[str]] = {}
+    held = []
+    for u in uses:
+        whose = (f"cited by {', '.join(f'`{c}`' for c in u['classes'])}" if len(u["via"]) == 1
+                 else "itself the meaning of a word listed here")
+        if u["status"] == "withheld":
+            held.append(f"- \"{u['term']}\" in `{u['from']}` ({whose}): the precedence withholds "
+                        f"{', '.join(f'`{d}`' for d in u['chain'])} as its meaning, and no definition here explains it")
+            continue
+        for d in u["chain"]:
+            by_def.setdefault(d, []).append(f"\"{u['term']}\" in `{u['from']}` ({whose})")
+    lines = [f"- `{d}`, the meaning of {'; of '.join(fors)}" + ("" if d in shown else f": {_ws(defs_by_id[d].get('text'))}")
+             for d, fors in by_def.items()]
+    return ("\n### The meanings of the defined words the cited definitions use\n\n"
+            "Each definition here is the meaning of the word named, in the definition named, and of no other word: "
+            "listed here, it explains nothing in any other definition.\n\n" + "\n".join(lines + held) + "\n")
 
 
 def _uses_block(pairs: dict[tuple[str, str], list[str]]) -> str:
@@ -407,13 +491,17 @@ def _uses_block(pairs: dict[tuple[str, str], list[str]]) -> str:
     return "### The defined terms the laws use\n\n" + ("\n".join(out) or "(none)") + "\n"
 
 
-def _defs_block(pairs, table, defs_by_id) -> str:
+def _defs_block(pairs, table, defs_by_id, onto: Ontology) -> str:
     ids = []
     for (d, _t) in pairs:
         for x in definitions_mod.source_ids(table, d):
             if x not in ids:
                 ids.append(x)
-    return "### The posted definitions\n\n" + "\n".join(f"- `{i}`: {_ws(defs_by_id[i].get('text'))}" for i in ids if i in defs_by_id) + "\n"
+    cited = {i: v for i, v in cited_definitions(onto, defs_by_id).items() if i not in ids}
+    return ("### The posted definitions\n\n" + "\n".join(f"- `{i}`: {_ws(defs_by_id[i].get('text'))}" for i in ids if i in defs_by_id) + "\n"
+            + ("\n### The posted definitions the class contracts cite\n\n" + "\n".join(f"- `{i}`: {v}" for i, v in cited.items()) + "\n"
+               if cited else "")
+            + _meanings_block(cited_uses(table, onto, defs_by_id), defs_by_id, set(ids) | set(cited)))
 
 
 def _answer_defects(a: dict, pairs, table, defs_by_id, onto, want_pairs: set) -> list[str]:
@@ -438,7 +526,7 @@ def _answer_defects(a: dict, pairs, table, defs_by_id, onto, want_pairs: set) ->
             errs.append(f"aggregate `{aid}`: derived twice"); continue
         by_id[aid] = rec
         row = next(r for r in sel.values() if r["target"] == aid)
-        errs += checks.record_defects(rec, onto, _sources(table, defs_by_id, row["definition"]))
+        errs += checks.record_defects(rec, onto, _sources(table, defs_by_id, row["definition"], onto))
     errs += [f"aggregate `{t}`: selected but not derived" for t in sorted(targets - set(by_id))]
     return errs
 
@@ -501,7 +589,7 @@ def select_and_derive(run: Run, table: dict, defs: list[dict], onto: Ontology, w
         return {}, [], []
     existing = load_selection(run) if shown is None else shown
     prompt = render.render("plan_aggregates.md", {
-        "definitions": _defs_block(pairs, table, defs_by_id),
+        "definitions": _defs_block(pairs, table, defs_by_id, onto),
         "uses": _uses_block(pairs),
         "classes": _classes_block(onto),
         "selection": "### Rows already selected (read-only)\n\n" + ("\n".join(f"- `{r['definition']}` / \"{r['term']}\": {r['representation']}"
@@ -517,7 +605,7 @@ def select_and_derive(run: Run, table: dict, defs: list[dict], onto: Ontology, w
     recs = []
     for rec in answer.get("aggregates") or []:
         row = next((r for r in sel.values() if r.get("representation") == "aggregate" and r.get("target") == rec.get("aggregate_id")), None)
-        if row and not checks.record_defects(rec, onto, _sources(table, defs_by_id, row["definition"])):
+        if row and not checks.record_defects(rec, onto, _sources(table, defs_by_id, row["definition"], onto)):
             recs.append(rec)
     return sel, recs, errs
 
@@ -550,12 +638,14 @@ def verifier_of(opts) -> tuple[str | None, str | None]:
             opts.aggregate_verifier_effort or (opts.review_effort if not opts.aggregate_verifier_model else None))
 
 
-def verify(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: Path, label: str) -> tuple[dict | None, dict]:
+def verify(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: Path, label: str,
+           uses: list[dict] | None = None) -> tuple[dict | None, dict]:
     """The second-vendor verdicts on a mapping, by class, or None when the answer stayed malformed;
     with the exact request and response for the certificate. `SessionUnavailable` propagates."""
     classes = checks.road_user_classes(onto)
     prompt = render.render("verify_aggregate.md", {
-        "definition": "### The posted definition(s)\n\n" + "\n".join(f"- `{k}`: {v}" for k, v in sources.items()) + "\n",
+        "definition": "### The posted definition(s)\n\n" + "\n".join(f"- `{k}`: {v}" for k, v in sources.items()) + "\n"
+                      + _meanings_block(uses or [], {}, set(sources)),
         "classes": _classes_block(onto),
         "record": "### The proposed classification\n\n```json\n" + json.dumps(rec, ensure_ascii=False, indent=1) + "\n```\n"})
     model, effort = verifier_of(run.opts)
@@ -573,13 +663,14 @@ def _statuses(rec: dict) -> dict[str, str]:
 
 
 def gate(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: Path, retry,
-         digests: dict[str, str]) -> tuple[dict, dict]:
+         digests: dict[str, str], uses: list[dict] | None = None) -> tuple[dict, dict]:
     """Admit one mapping: (the reading entry, the certificate row). `retry(rec, feedback)` is the
-    planner's one re-proposal after a contradiction (None when it wrote no valid mapping)."""
+    planner's one re-proposal after a contradiction (None when it wrote no valid mapping); `uses`
+    names, for the verifier, which word of which cited definition each meaning in `sources` explains."""
     aid = rec["aggregate_id"]
     cert = {"aggregate_id": aid, "proposal": rec, "retry": None, "exchanges": [], "downgrades": [],
             "model": verifier_of(run.opts)[0], "effort": verifier_of(run.opts)[1], **digests}
-    verdicts, ex = verify(run, rec, sources, onto, out_dir, f"verify_{checks.slug(aid)}")
+    verdicts, ex = verify(run, rec, sources, onto, out_dir, f"verify_{checks.slug(aid)}", uses)
     cert["exchanges"].append(ex)
     current = rec
     if verdicts is None:
@@ -592,7 +683,7 @@ def gate(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: 
         cert["retry"] = {"feedback": feedback, "record": new, "model": run.opts.model, "effort": run.opts.plan_effort}
         if new is not None:
             current = new
-            verdicts, ex = verify(run, new, sources, onto, out_dir, f"verify_{checks.slug(aid)}_retry")
+            verdicts, ex = verify(run, new, sources, onto, out_dir, f"verify_{checks.slug(aid)}_retry", uses)
             cert["exchanges"].append(ex)
             if verdicts is None:
                 raise SessionUnavailable(f"the aggregate gate's answer for `{aid}` stayed malformed; nothing is admitted")
@@ -608,11 +699,11 @@ def gate(run: Run, rec: dict, sources: dict[str, str], onto: Ontology, out_dir: 
                                            "reason": _ws(verdicts.get(c, {}).get("reason"))})
     by_class = {x["class"]: x for x in current["classifications"]}
     for c in sorted(c for c, s in statuses.items() if s == "covered"):    # a downgrade here changes no included class
-        lost = [t for t in by_class[c].get("covered_by") or [None] if statuses.get(t) != "included"]
+        lost = [t for t in by_class[c].get("covered_by") or [None] if statuses.get(t) not in ("included", "unresolved")]
         if lost:
             statuses[c] = "unresolved"
             cert["downgrades"].append({"class": c, "why": "cover_target_not_admitted",
-                                       "reason": f"its covering class(es) {lost} are not admitted as included"})
+                                       "reason": f"its covering class(es) {lost} are admitted neither as included nor as unresolved"})
     return _finish(cert, current, statuses, digests)
 
 
@@ -641,12 +732,12 @@ def admit(run: Run, recs: list[dict], table: dict, defs: list[dict], onto: Ontol
             notes.append(f"law-local aggregate `{aid}`: the plan wrote another mapping under its id; gated again")
         if checks.law_local(aid):
             law_id = aid.split(":", 1)[0]
-            sources = {law_id: _ws(laws[law_id].text)} if laws and law_id in laws else {}
+            sources = ({law_id: _ws(laws[law_id].text)} if laws and law_id in laws else {}) | cited_sources(table, onto, defs_by_id)
             row = None
         else:
-            sources = _sources(table, defs_by_id, rec.get("definition") or "")
+            sources = _sources(table, defs_by_id, rec.get("definition") or "", onto)
             row = next((r for r in selection.values() if r.get("target") == aid), None)
-        digests = {"definition_digest": checks.digest(sources), "ontology_digest": checks.ontology_digest(onto),
+        digests = {"definition_digest": evidence_digest(sources, table, onto, defs_by_id), "ontology_digest": checks.ontology_digest(onto),
                    "selection_digest": checks.digest(row), "resolution_digest": checks.digest(checks.resolution_of(table, rec.get("definition") or "")),
                    "precedence_digest": precedence_digest}
 
@@ -656,7 +747,7 @@ def admit(run: Run, recs: list[dict], table: dict, defs: list[dict], onto: Ontol
             _sel, new_recs, _errs = select_and_derive(run, table, defs, onto, {(row["definition"], row["term"])}, out_dir,
                                                       feedback=feedback, label=f"plan_aggregates_retry_{checks.slug(aid)}")
             return next((r for r in new_recs if r.get("aggregate_id") == aid), None)
-        entry, cert = gate(run, rec, sources, onto, out_dir, retry, digests)
+        entry, cert = gate(run, rec, sources, onto, out_dir, retry, digests, uses=cited_uses(table, onto, defs_by_id))
         cert["laws_at_admission"] = sorted(set(checks.pairs_of(table).get((row["definition"], row["term"]), []))) if row \
             else [aid.split(":", 1)[0]]
         _record_admission(run, cert, inputs_of(run, rec, table, defs_by_id, onto, laws))

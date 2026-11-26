@@ -419,6 +419,33 @@ def withhold_table(edges, text="A power scooter shall halt.", defs=WITHHOLD_DEFS
     return D.resolve_table([law("STA-900B-100", text)], defs, {**CONFIG, "withhold_nested_edges": edges})
 
 
+class OneLevelUses(unittest.TestCase):
+    """`uses`: for every posted definition, the defined terms its own words use, resolved by the
+    declared precedence and read one level deep."""
+
+    def test_a_definition_records_the_terms_its_own_words_use_and_no_further(self):
+        cart = D.uses_of(withhold_table([]), "DEF-STA-900A-030")
+        self.assertEqual({r["term"]: r["definition"] for r in cart},
+                         {"wagon": "DEF-STA-900A-010", "power scooter": "DEF-STA-900A-020"})
+        self.assertTrue(all(r["from"] == "DEF-STA-900A-030" and r["status"] == "resolved" for r in cart))
+
+    def test_a_withheld_edge_is_withheld_in_uses_and_acts_on_its_from_alone(self):
+        table = withhold_table([EDGE])
+        self.assertEqual({r["term"]: r["status"] for r in D.uses_of(table, "DEF-STA-900A-020")}, {"wagon": "withheld"})
+        self.assertEqual({r["term"]: r["status"] for r in D.uses_of(table, "DEF-STA-900A-030")}["wagon"], "resolved")
+
+    def test_on_the_training_corpus_each_declared_edge_is_one_the_resolver_makes(self):
+        laws_file = Path(D.__file__).resolve().parents[2] / "laws" / "example" / "train" / "laws.jsonl"
+        laws, defs, config = corpus.load_laws(laws_file), corpus.load_definitions(laws_file), D.load_precedence()
+        table, declared = D.resolve_table(laws, defs, config), D.withheld_edges(config)
+        for frm, to in declared:
+            rows = [r for r in D.uses_of(table, frm) if r["definition"] == to]
+            self.assertTrue(rows, (frm, to))
+            self.assertTrue(all(r["status"] == "withheld" for r in rows), (frm, to))
+        self.assertFalse([r for rows in table["uses"].values() for r in rows
+                          if r["status"] == "withheld" and (r["from"], r["definition"]) not in declared])
+
+
 class WithheldNestedEdges(unittest.TestCase):
     """The operator's option `withhold_nested_edges`: exactly the declared (from, to) edges are
     withheld; every other edge, however it reads, is expanded."""
@@ -500,6 +527,45 @@ class WithheldNestedEdges(unittest.TestCase):
                     self.assertEqual((r["from"], r["definition"]), (frm, to))
                 self.assertIn(strip(r), before, root)   # a withheld edge only stops expansion below it
         self.assertTrue(any(r["status"] == "withheld" for rows in on["dependencies"].values() for r in rows))
+
+
+class DeclaredMeanings(unittest.TestCase):
+    """A word the corpus uses but defines nowhere takes the posted definition the operator declares
+    for it, wherever it is used; a word a posted definition defines, or an unposted definition, is
+    refused where the precedence is read."""
+
+    def config(self, rows):
+        return {**CONFIG, "declared_meanings": rows}
+
+    def test_a_declared_word_resolves_to_its_definition_everywhere(self):
+        cfg = self.config([{"term": "Carriage", "definition": "DEF-STA-900A-010"}])
+        for i in ("STA-900C-001", "MUNI-77-40-001"):
+            with self.subTest(law=i):
+                got = {r["term"]: r for r in D.resolve_table([law(i, "A carriage shall halt.")], DEFS, cfg)["laws"][i]}
+                self.assertEqual((got["carriage"]["status"], got["carriage"]["definition"], got["carriage"]["step"]),
+                                 ("resolved", "DEF-STA-900A-010", "declared_meaning"))
+
+    def test_without_the_declaration_the_word_has_no_definition(self):
+        self.assertNotIn("carriage", rows(law("STA-900C-001", "A carriage shall halt.")))
+
+    def test_a_defined_word_is_refused(self):
+        with self.assertRaisesRegex(D.PrecedenceError, "already defines"):
+            D.extract(DEFS, self.config([{"term": "wagon", "definition": "DEF-STA-900A-020"}]))
+
+    def test_a_corpus_that_does_not_post_the_definition_leaves_the_word_undefined(self):
+        cfg = self.config([{"term": "carriage", "definition": "DEF-STA-999-001"}])
+        self.assertFalse(any(c.declared for c in D.extract(DEFS, cfg)))
+        self.assertNotIn("carriage", {r["term"] for r in D.resolve_table([law("STA-900C-001", "A carriage shall halt.")], DEFS, cfg)["laws"]["STA-900C-001"]})
+
+    def test_the_option_is_checked_where_it_is_loaded(self):
+        import json, tempfile
+        for value in ("x", [{"term": "a"}], [{"term": "a", "definition": ""}], [{"term": "a", "definition": "b", "why": "c"}],
+                      [{"term": "a", "definition": "b"}, {"term": "A", "definition": "c"}]):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "precedence.json"
+                path.write_text(json.dumps(self.config(value)), encoding="utf-8")
+                with self.assertRaisesRegex(D.PrecedenceError, "declared_meanings"):
+                    D.load_precedence(path)
 
 
 if __name__ == "__main__":

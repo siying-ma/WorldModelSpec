@@ -189,7 +189,7 @@ def run (rules : List Rule) (sc : Scenario) (concepts : List Concept := []) : Ex
     | some r => pure r
     | none => throw s!"{sc.name}: rule {sc.rule} is not registered"
   let S ← match Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
-    | .ok S => pure { S with setRules := some (sc.setMembers.map (Concept.expandRule concepts)) }
+    | .ok S => pure (S.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) [])
     | .error ds => throw s!"{sc.name}: the trace is not admitted: {"; ".intercalate ds}"
   for (n, reg) in sc.regions do
     if !(sc.trace.any fun s => (s.structure? reg).isSome) then
@@ -247,7 +247,7 @@ def caseControls (rules : List Rule) (sc : Scenario) (concepts : List Concept) (
   | some r =>
     match r.cases[k]?, Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
     | some c, .ok S0 =>
-      let S := { S0 with setRules := some (sc.setMembers.map (Concept.expandRule concepts)) }
+      let S := S0.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) []
       let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
       let ctx := S.ctx g.binding
       let sit := Rule.engagedAll { r with applicability := .tt } ctx
@@ -310,7 +310,7 @@ def observe (rules : List Rule) (sc : Scenario) (concepts : List Concept) (k : O
   let rules := rules.map (Concept.expandRule concepts)
   match rules.find? (·.id == sc.rule), Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
   | some r, .ok S0 =>
-    let S := { S0 with setRules := some (sc.setMembers.map (Concept.expandRule concepts)) }
+    let S := S0.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) []
     let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
     let ep := Grounding.episode ((Grounding.evaluate S r g).verdicts.toList.map (·.2))
     let cs : List (Option Bool) := match k.bind (r.cases[·]?) with

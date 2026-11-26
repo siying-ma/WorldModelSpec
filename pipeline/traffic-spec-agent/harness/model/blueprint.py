@@ -44,6 +44,49 @@ def unless_case_checks(raw) -> list[dict]:
     return out
 
 
+#: Why a node a reference names provides nothing otherwise for this node's duty (`no_effect`):
+#: `disjoint`, its situation and this node's never hold together for the road users the entry maps;
+#: `cumulative`, its duty stands beside this node's and relieves it nowhere.
+NO_EFFECT_REASONS = {"disjoint", "cumulative"}
+#: The two witnesses each reason is held to, by suffix: the target applies to the mapped road users
+#: and this node does not (`target`), and the reverse (`node`); or the target applies and is complied
+#: with (`complied`), and violated (`broken`).
+NO_EFFECT_WITNESSES = {"disjoint": ("target", "node"), "cumulative": ("complied", "broken")}
+
+
+def no_effect_checks(raw) -> list[dict]:
+    """The witness pairs a record's `no_effect` entries owe, in record order: for the n-th entry (from
+    1) its witnesses `no_effect_<n>_<suffix>` for its reason, the node it names, the record's map
+    and the reason. An entry of another reason owes none here (the validator refuses it)."""
+    rec = raw.raw if hasattr(raw, "raw") else raw
+    out = []
+    for n, e in enumerate([e for e in rec.get("no_effect", []) or [] if isinstance(e, dict)], 1):
+        if e.get("reason") in NO_EFFECT_WITNESSES:
+            out.append({"n": n, "reason": e["reason"], "rule": str(e.get("rule")),
+                        "map": {str(k): str(v) for k, v in (e.get("map") or {}).items()} if isinstance(e.get("map"), dict) else {},
+                        "witnesses": [f"no_effect_{n}_{s}" for s in NO_EFFECT_WITNESSES[e["reason"]]]})
+    return out
+
+
+def no_effect_unmapped(entry_map: dict, target: dict | None) -> list[str]:
+    """The binders of the target record `target` a `no_effect` entry's map leaves out, in the
+    record's order; none where the record is unknown."""
+    if not isinstance(target, dict):
+        return []
+    return [str(b.get("name")) for b in target.get("binders") or [] if isinstance(b, dict) and b.get("name") not in (entry_map or {})]
+
+
+def no_effect_unmapped_words(names: list[str]) -> str:
+    """How the gate reads the binders `names` a `no_effect` entry leaves out, as the coder and the
+    repair session are told it; empty where there are none."""
+    if not names:
+        return ""
+    return (f"{', '.join(f'`{n}`' for n in names)} not mapped: read over the other road users of the scene (never one the map binds "
+            "or another unmapped binder binds); the rule applies where it applies for some such road user, is complied with where "
+            "no such road user violates it and none is unknown, and is violated where some such road user violates it, so a "
+            "`_complied` witness makes every such road user comply, not one alone")
+
+
 def purpose_witness_names(purpose: str) -> list[str]:
     """The paired witnesses a declared purpose is held to (Core's `Scenario.purposeNames`)."""
     return {"standing_or_parking": ["purpose_standing_or_parking_halt", "purpose_standing_or_parking_move"],
@@ -74,6 +117,10 @@ EXECUTION_KINDS = {"exception", "condition", "compliance", "unless"}
 #: with their own atoms; nothing of the source is executed, so it is no dependency.
 DEFINITION = "definition"
 AS_KINDS = EXECUTION_KINDS | {DEFINITION}
+#: What an `exception`, `condition` or `unless` composition reads of a rule that declares cases
+#: (`reads`): one of its cases, named in `case`, or the rule as a whole (its applicability).
+CASE_READING_KINDS = {"exception", "condition", "unless"}
+COMPOSITION_READS = {"case", "rule"}
 #: Words that name no rule but the rules of the library as a whole are a rule-set operator on their
 #: span (`rule_sets`), never a composition and never a dependency: `required_by` (Core's
 #: `Formula.requiredBy`: some rule requires the conduct of the road user here) or `lawful`
@@ -92,6 +139,10 @@ NARROWING_KINDS = {"reading", "observable_reading", "no_atom", "no_operator", AB
 PLANNED_NARROWING_KINDS = {"reading", "observable_reading", ABSTRACTION}
 CONCEPT_NARROWING_KINDS = {"reading", "no_atom", "no_operator"}
 GAP_KINDS = {"atom", "operator"}   # the two ways the frozen vocabulary can fail a span: no atom (or enumeration value) carries it; no operator expresses it
+#: The distinctions of the driving task a gap a record carries may change (`distinction`): the action
+#: the law requires or forbids, where it is required, its time or order, the road users it concerns,
+#: and whether a plan can be carried out. A word without an atom of its own is none of them.
+GAP_DISTINCTIONS = {"action", "place", "time_or_order", "road_users", "feasibility"}
 #: The kind of the gap the harness itself files, never a plan: a duty given only by laws outside the
 #: corpus, a question of the corpus's scope for the operator.
 SCOPE_GAP = "scope"
@@ -199,10 +250,21 @@ class Node:
         validation, rendering and digests read."""
         return self.raw.get("compositions", [])
 
-    def dependencies(self) -> list[dict]:
-        """The compositions that are execution dependencies (every kind but `definition`): what
-        ordering, scheduling, routing, integration, fencing and rule resolution follow."""
+    def compositions_read(self) -> list[dict]:
+        """The execution compositions (every kind but `definition`): what the rule reads of other
+        rules, which the gate's read check, the case citation check and the coder's calls follow."""
         return [c for c in self.compositions() if isinstance(c, dict) and c.get("as") != DEFINITION]
+
+    def no_effect(self) -> list[dict]:
+        """The `no_effect` entries: nodes a reference names that provide nothing otherwise for this
+        node's duty. The rule reads none of them; each is held to two witnesses beside the node."""
+        return [e for e in self.raw.get("no_effect", []) or [] if isinstance(e, dict)]
+
+    def dependencies(self) -> list[dict]:
+        """The execution compositions and the `no_effect` entries: every node this one rests on, which
+        ordering, scheduling, routing, pins, integration, fencing, rule resolution and the dependency
+        context follow. A `no_effect` entry has no `as`."""
+        return self.compositions_read() + self.no_effect()
 
     def definition_references(self) -> list[dict]:
         """The `definition` references: the spans that borrow words from a source text."""

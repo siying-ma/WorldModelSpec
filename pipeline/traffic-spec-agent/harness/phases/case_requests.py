@@ -5,8 +5,13 @@ returns the caller (`validate_a.MISSING_CASE`), and the target goes back to its 
 request. A request is counted per (caller, target, case) and per version of the target: at most
 `LIMIT` returns of one version, and the count starts again when the target's version changes. After
 the limit a gap is filed on the caller, naming the caller, the target, the case, the target's
-version and the returns made, and the caller is blocked on it. The target's return counts one of
-its plan attempts, so its versions are bounded by its budget and no request loops."""
+version and the returns made, and the caller is blocked on it. A request is its own budget: the
+return counts none of the target's plan attempts, nor the caller's when case requests are its only
+defects, and a request held while the caller or the target waits for the operator counts no return
+and holds such a caller with it. So no request loops: every version of a target that is not
+accepted is the one version `unaccepted`, and an accepted record is never replaced under its id by
+a plan, so a (caller, target, case) makes at most `LIMIT` returns before the target's accepted
+record changes, then the gap blocks the caller; a hold ends only by the operator's decision."""
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -17,6 +22,12 @@ LIMIT = 2
 
 def key(caller: str, target: str, case: str) -> str:
     return f"{caller}|{target}|{case}"
+
+
+def spent(state: dict, caller: str, target: str, case: str, version: str) -> bool:
+    """Whether the `LIMIT` returns of this target version were made for this (caller, case)."""
+    e = state.get(key(caller, target, case))
+    return e is not None and e.get("version") == version and e["returns"] >= LIMIT
 
 
 def decide(state: dict, caller: str, target: str, case: str, version: str) -> tuple[str, int]:

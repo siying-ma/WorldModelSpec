@@ -345,6 +345,7 @@ class RegionPlaces(unittest.TestCase):
         kinds = surface.region_argument_kinds(ONTO)
         self.assertEqual(kinds["dev_governs_sidewalk"][1], [[frozenset({"sidewalk"})]])
         self.assertEqual(kinds["dev_governs_parking_space"][1], [[frozenset({"parking_space"})]])
+        self.assertEqual(kinds["dev_governs_crossing"][1], [[frozenset({"crosswalk"})]])
         self.assertEqual(kinds["st_parking_space_angle_marking"][1], [[None]])
         self.assertEqual(kinds["st_parking_space_axis"][1], [[None]])
 
@@ -1044,16 +1045,19 @@ class RegionKindsInTheFormula(unittest.TestCase):
 
     def test_a_sign_record_reads_its_own_kind_only(self):
         from harness.checks import gate
-        admitted = {("dev_governs_sidewalk", 1): frozenset({"sidewalk"}), ("dev_governs_parking_space", 1): frozenset({"parking_space"})}
+        admitted = {("dev_governs_sidewalk", 1): frozenset({"sidewalk"}), ("dev_governs_parking_space", 1): frozenset({"parking_space"}),
+                    ("dev_governs_crossing", 1): frozenset({"crosswalk"})}
 
         def governs(name, kind):
             return {"exists_region": {"lit": kind}, "var": "r",
                     "body": {"atom": name, "args": [{"var": "d"}, {"var": "r"}], "params": []}}
         self.assertEqual(gate.region_kind_defects(governs("dev_governs_sidewalk", "sidewalk"), admitted), [])
         self.assertEqual(gate.region_kind_defects(governs("dev_governs_parking_space", "parking_space"), admitted), [])
+        self.assertEqual(gate.region_kind_defects(governs("dev_governs_crossing", "crosswalk"), admitted), [])
         for name, kind in (("dev_governs_sidewalk", "lane"), ("dev_governs_sidewalk", "crosswalk"),
                            ("dev_governs_sidewalk", "parking_space"), ("dev_governs_parking_space", "sidewalk"),
-                           ("dev_governs_parking_space", "curb_zone"), ("dev_governs_parking_space", "travel_region")):
+                           ("dev_governs_parking_space", "curb_zone"), ("dev_governs_parking_space", "travel_region"),
+                           ("dev_governs_crossing", "lane"), ("dev_governs_crossing", "sidewalk"), ("dev_governs_crossing", "intersection")):
             errs = gate.region_kind_defects(governs(name, kind), admitted)
             self.assertTrue(errs and f"quantified over `{kind}`" in errs[0] and f"`{name}`" in errs[0], (name, kind))
 

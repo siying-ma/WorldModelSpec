@@ -109,7 +109,7 @@ class Inputs(unittest.TestCase):
 
     def test_each_case_is_bound_by_content(self):
         c = self.first.fixed["cases"]["a"]
-        self.assertEqual((c["verdict"], c["judgment_call"]), ("compliant", False))
+        self.assertEqual(c["verdict"], "compliant")
         self.assertTrue(all(len(c[k]) == 64 for k in ("label", "trace", "manifest")))
         self.assertTrue(self.first.fixed["index"] and "limits" in self.first.fixed)
         self.again()                                                            # unchanged inputs resume
