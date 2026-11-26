@@ -486,6 +486,51 @@ RCTX = {"law_id": "T-2", "version": "v1", "closure": ["N5_o1", "N5_o2"],
                   {"rule": "N5_o2", "path": "obl.implies[1]"}]}
 
 
+S82G, S94G, S95G = (entry_id(*e) for e in ((8, 2), (9, 4), (9, 5)))
+#: Convention sources for term grounding: two section-9 entries (only the first approved), an approved section-8
+#: entry and an approved catalogue row.
+GTEXT = {S94G: "**Purpose.** The words drives and operates are read through the vehicle's controlled motion.",
+         S95G: "**Legal status.** A feature's legal status is read from the record of the feature.",
+         S82G: "**Two kinds of rule follow.** A standard is read through the measure the rule discloses.",
+         "row.limited": "| row.limited | a limitation signalled with each verdict the rule gives |"}
+GCTX = dict(CTX, sources=dict(CTX["sources"], **GTEXT), kinds=dict(CTX["kinds"], **{k: "convention" for k in GTEXT}),
+            approved=dict(CTX["approved"], **{k: GTEXT[k] for k in (S94G, S82G, "row.limited")}))
+
+
+class SectionNineGrounding(Base):
+    """A term grounded in an entry of ontology section 9 that the context shows approved for its ontology, with the
+    same text there as among the sources, is grounded; an entry of section 8, a catalogue row and a section-9 entry
+    not approved (or approved with other text) stay `ungrounded` holes; a grounding whose words are not in the
+    entry stays a problem."""
+
+    def run_g(self, source, grounding, ctx=GCTX):
+        t = dict(TERM, grounding=grounding, grounding_source=source)
+        a = answer([cond("c1", terms=[t]), conduct()])
+        p = K.answer_problems(a, ctx)
+        d = K.derive(a, ctx)
+        return p, d, K.disposition(p, d)
+
+    def test_an_approved_section_nine_entry_grounds_a_term(self):
+        self.assertTrue(K.approved_grounding(GCTX, S94G))
+        p, d, disp = self.run_g(S94G, "read through the vehicle's controlled motion")
+        self.assertEqual((p, d["holes"], disp), ([], [], "s_clear"))
+
+    def test_other_conventions_stay_holes(self):
+        changed = dict(GCTX, approved=dict(GCTX["approved"], **{S94G: GTEXT[S94G] + " Another sentence."}))
+        for source, words, ctx in ((S95G, "read from the record", GCTX), (S82G, "read through the measure", GCTX),
+                                   ("row.limited", "a limitation signalled", GCTX),
+                                   (S94G, "read through the vehicle's controlled motion", changed)):
+            p, d, disp = self.run_g(source, words, ctx)
+            self.assertFalse(K.approved_grounding(ctx, source), source)
+            self.assertEqual((p, [h["kind"] for h in d["holes"]], disp), ([], ["ungrounded"], "s_incomplete"), source)
+            self.assertIn(f"grounded in {source!r}, a source of kind 'convention'", d["holes"][0]["reason"])
+
+    def test_the_grounding_must_be_in_the_entry(self):
+        p, _d, disp = self.run_g(S94G, "read from the driver's licence")
+        self.assertEqual((p, disp), ([f"obligations[0].conditions[0].terms[0].grounding: quote not found in {S94G!r}"],
+                                     "s_failed"))
+
+
 class Rendered(unittest.TestCase):
     """A hand-built answer drawn from a context shaped as the production rendering gives it (ontology section ids,
     definition and atom-row sources, a closure of two nodes) passes the checks and is clear; the kind and section rules
