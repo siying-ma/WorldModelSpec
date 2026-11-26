@@ -324,9 +324,25 @@ def unlessControls (rules : List Rule) (sc : Scenario) (concepts : List Concept)
        else [s!"in {sc.name}, with the applicability of `{rid}` removed, the case does not hold where `{rid}` applied: the witness does not show that the suspension alone removes it"])
   | _, _ => [s!"not verified: {sc.name} is not evaluated (its rule, its case or its trace)"]
 
+/-- Rule `rid` read with map `m` (its binder ↦ a variable of the reader), each of its binders `free`
+    the map leaves out bound to a road user of the scene other than those the map binds and those
+    bound before it: with `applies`, that it applies for some such road user; else that it is
+    complied with (not engaged counts as complied with) for every such road user, false where one
+    violates it and unknown where none does and one is unknown. -/
+def noEffectRead (applies : Bool) (rid : String) (m : List (String × String)) (free : List String) : Formula :=
+  go 1 m free
+where
+  go (k : Nat) (done : List (String × String)) : List String → Formula
+    | [] => if applies then .ruleApplies rid done else .rule rid done
+    | b :: rest =>
+      let v := s!"#ne{k}"
+      let distinct : Formula := (done.map (·.2)).foldr (fun u acc => .and (.not (.same (.var v) (.var u))) acc) .tt
+      let inner := go (k + 1) (done ++ [(b, v)]) rest
+      if applies then .existsUser v (.and distinct inner) else .forallUser v (.implies distinct inner)
+
 /-- Per observation of witness `sc` within its window, for the rule `rid` read with map `m` on the
-    witness's grounding: whether it applies, whether it is complied with (not engaged counts as
-    complied with), and whether the witness's rule is engaged; with `rules`. -/
+    witness's grounding (its binders the map leaves out read by `noEffectRead`): whether it applies,
+    whether it is complied with, and whether the witness's rule is engaged; with `rules`. -/
 def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (rid : String) (m : List (String × String)) :
     Option (List (Tri × Tri × Tri)) :=
   let rules := rules.map (Concept.expandRule concepts)
@@ -336,8 +352,11 @@ def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (
     let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
     let ctx := S.ctx g.binding
     let ev := r.engagedAll ctx
-    let ta := Rule.evalRuleFormula ctx (.ruleApplies rid m)
-    let tc := Rule.evalRuleFormula ctx (.rule rid m)
+    let free := match rules.find? (·.id == rid) with
+      | some t => (t.binders.map (·.name)).filter fun b => !(m.any (·.1 == b))
+      | none => []
+    let ta := Rule.evalRuleFormula ctx (noEffectRead true rid m free)
+    let tc := Rule.evalRuleFormula ctx (noEffectRead false rid m free)
     let vs := (Grounding.evaluate S r g).verdicts
     some ((List.range vs.size).filterMap fun i =>
       match vs[i]?, ta[i]?, tc[i]?, ev[i]? with
@@ -348,12 +367,15 @@ def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (
   | _, _ => none
 
 /-- The controls of a `no_effect` entry naming rule `rid` with the record's map `m`, on its two
-    witnesses `a` and `b`. Disjoint (`cumulative` false): on `a` the rule applies at some observation
-    and the witness's rule is engaged at none; on `b` the witness's rule is engaged at some
-    observation and the rule applies at none. Cumulative: on `a` the rule applies at some observation
-    and is complied with at every one; on `b` it applies and is violated at some observation; the
-    witness's rule is engaged at some observation of `a` or `b`. Controls of the stated reason on two
-    witnesses, not a proof that the rule has no effect. -/
+    witnesses `a` and `b`. A binder of `rid` the map leaves out is any road user of the scene other
+    than those the map binds: the rule applies where it applies for some such road user, is complied
+    with where it is complied with for every one, and is violated where it is violated for one.
+    Disjoint (`cumulative` false): on `a` the rule applies at some observation and the witness's rule
+    is engaged at none; on `b` the witness's rule is engaged at some observation and the rule applies
+    at none. Cumulative: on `a` the rule applies at some observation and is complied with at every
+    one; on `b` it applies and is violated at some observation; the witness's rule is engaged at
+    some observation of `a` or `b`. Controls of the stated reason on two witnesses, not a proof that
+    the rule has no effect. -/
 def noEffectControls (rules : List Rule) (a b : Scenario) (concepts : List Concept) (cumulative : Bool)
     (rid : String) (m : List (String × String)) : List String :=
   match noEffectRows rules a concepts rid m, noEffectRows rules b concepts rid m with

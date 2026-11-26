@@ -555,6 +555,11 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    `unless_<case>` (`unless_<case>_<n>` for the n-th of several such compositions, in record order):
    a trace on which the composed rule applies to the road users the composition maps, where the case
    does not hold, and holds once that rule's applicability is removed from the same trace.
+   A `no_effect` entry maps a binder of the target onto a binder of this node where the words name
+   the same road user; a binder the words leave to any road user is not mapped and is read as a
+   composition reads a road user it quantifies over: the target applies where it applies to some
+   such road user, is complied with where it is complied with for every one, and is violated where
+   it is violated for one.
    A `no_effect` entry is held to two witnesses, `no_effect_<n>_…` (n its position among the
    record's entries): for `disjoint`, `_target`, a trace on which the target applies to the road
    users the entry maps and this node does not apply, and `_node`, a trace on which this node

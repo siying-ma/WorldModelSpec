@@ -1587,12 +1587,13 @@ def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, st
 def check_no_effect(node: Node, known: dict[str, Node]) -> list[str]:
     """Each `no_effect` entry, for its format and as a dependency: on a `reference` span; naming in
     `rule` a node the validator knows (else the unknown target, on which the loop holds the record) of
-    a law that span names, neither fenced nor superseded; mapping each binder of it, and nothing else,
-    onto a binder of this node (no formula reads the entry, so only a binder is bound where its
+    a law that span names, neither fenced nor superseded; mapping binders of it, and nothing else,
+    onto binders of this node (no formula reads the entry, so only a binder is bound where its
     witnesses evaluate it), the binder that applies only to the subject onto the subject
-    (`subject_map_defects`); with a `why` (its reason, one of `NO_EFFECT_REASONS`, is the schema's);
-    the only entry naming
-    that node on its span, where no composition names it; and with its two witnesses planned
+    (`subject_map_defects`); a binder of it the map leaves out is any road user other than those the
+    map binds, which the gate reads as a composition reads a road user it quantifies over; with a
+    `why` (its reason, one of `NO_EFFECT_REASONS`, is the schema's); the only entry naming that node
+    on its span, where no composition names it; and with its two witnesses planned
     (`no_effect_checks`)."""
     errs = []
     spans = node.spans()
@@ -1630,8 +1631,9 @@ def check_no_effect(node: Node, known: dict[str, Node]) -> list[str]:
             errs.append(f"{where} names `{target.id}`, which its law's current plan no longer lists (superseded): name a node of that plan")
         mapped = e.get("map") if isinstance(e.get("map"), dict) else {}
         names = {b["name"] for b in target.get("binders", [])}
-        if set(mapped) != names:
-            errs.append(f"{where}: its map of `{target.id}` maps {sorted(mapped)}, its binders are {sorted(names)}")
+        stray = sorted(str(k) for k in mapped if k not in names)
+        if stray:
+            errs.append(f"{where}: its map of `{target.id}` maps {stray}, no binder of it: its binders are {sorted(names)}")
         loose = sorted(str(v) for v in mapped.values() if v not in binders)
         if loose:
             errs.append(f"{where} maps onto {loose}, no binder of this node: no formula reads the entry, so its witnesses evaluate "
