@@ -172,9 +172,12 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
    composition. You never inline another rule's content. A `definition` composition is no call:
    it records words borrowed from a source text, shown whole below the node, and the elements
    naming its span in `source_spans` write their meaning with their own atoms; never write
-   `.rule` or `.ruleApplies` for it. A node's own `exception` span is written as `exception_kinds`
-   records it: `meets_duty` in the obligation, beside the duty (`.or <duty> <exception>`), so acting
-   that way complies; `lifts_duty` in the applicability, negated, so the rule does not apply there.
+   `.rule` or `.ruleApplies` for it. A `no_effect` entry makes no call of its own: its rule is called
+   only where an `exception`, `condition`, `compliance` or `unless` composition of the record names
+   it; its witnesses evaluate that rule beside the node. A node's own `exception` span is written as
+   `exception_kinds` records it: `meets_duty` in the obligation, beside the duty
+   (`.or <duty> <exception>`), so acting that way complies; `lifts_duty` in the applicability,
+   negated, so the rule does not apply there.
 6a. **Observable readings.** A span the node reads through conduct (`kind: "observable_reading"`
    in its narrowings) is written from its element's atoms as any span is. It is the plan's
    narrowing, already on record: you do not restate it, and you never declare one the node does not.

@@ -32,7 +32,10 @@ You are a one-shot session. Nothing waits for a reply.
   brackets or the node borrows words from, with the definitions that apply to it.
 - **The node** — the record as it was planned, without the parts that are not yours (its id, its
   law and the segmentation); then, read-only, the law's other nodes in the records your revision is
-  validated with, each with its state, and the nodes the records compose. You revise this node
+  validated with, each with its state, and the nodes the records compose or mark `no_effect`, each
+  with its applicability, obligation and declared cases (name, kind and situation), shown only to
+  understand the records and build witnesses. A revision reads a composed rule only through its
+  composition, never by inlining it; a `no_effect` entry adds no call. You revise this node
   only; a different cut of the text is a plan defect (rule 2). During a law-level label repair the law's
   other nodes are yours to revise as well.
 - **The verdict** — the gate's result and details; or, during a law-level label or review
@@ -124,9 +127,13 @@ You are a one-shot session. Nothing waits for a reply.
    to apply, hold or be complied with, is a `definition` reference: it names that source and quotes
    the borrowed words, composes no rule and waits on nothing, and each element whose words use them
    carries their meaning with its own atoms, every qualification the quoted words keep, naming the
-   reference span in `source_spans`. An exception that composes another rule excepts only the case
-   that rule permits or requires, and a road user mapped onto a binder of the composed rule is of
-   a class that binder admits. An earlier
+   reference span in `source_spans`. An exception that composes another rule excepts only a case
+   that rule permits or requires, or, where the target's whole applicability itself provides
+   otherwise for this node's duty, that applicability (`reads: "rule"`). A node named by an "except
+   as otherwise provided" reference that provides nothing otherwise for this node's duty is entered
+   as `no_effect`, never as a composition or residue; every node of the law the reference names is
+   disposed of on that span. A road user mapped onto a binder of a composed rule is of a class that
+   binder admits. An earlier
    record's error is corrected, not kept because a record held it.
 3b. **A narrowing the coder declared is decided by its span.** On a trigger, subject, condition
    or exception span it is never adopted: the span is re-mapped to what its words say, assumed,
@@ -463,13 +470,14 @@ subject{binder, class_elements},
 elements[{span, atoms, derived, justification, source_spans (only on an element whose words are borrowed: the `definition` reference spans they come from, each one's quote repeated in the justification)}], operationalizations[{span, standard, concepts,
 params, convention, surrogate}], assumptions[{span, id, meaning}], intentions[{span, id, meaning}],
 facts[{span, id, meaning, kind, subjects, true_when, false_when} (a reused id: span and id only)],
-compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability), reads (exception, condition, unless of a rule that declares cases: "case" | "rule")} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
+compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability), reads ("case" | "rule": always on an exception or unless composition on a `reference` span, and on an exception, condition or unless composition of a rule that declares cases)} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
+no_effect[{span (a `reference` span), rule (a node of a law that span names), map, reason: "disjoint" | "cumulative", why}],
 rule_sets[{span, op: "required_by" | "lawful", who, conduct (required_by), scope: "every" | "subject_class" | "as_class" | "purpose" | "as_class_purpose" (lawful), aggregate (subject_class, as_class, as_class_purpose), purpose (purpose, as_class_purpose), why}], cases[{span, name, kind: "requires" | "permits", conduct (requires), situation}], permission (a permission node only: true), purposes[{purpose, span, why}], residues[{span, why, scope}],
 narrowings[{span, why, kind ("reading", "observable_reading" with `category`: "intention" | "perception" | "status" | "purpose" | "agency", or "abstraction" with `abstraction`: an id of the ontology's catalogue of approved abstractions), gap (a rejected gap id of this law whose decision this reading follows, where the gap table shows one)}] (a `reading` on obligation or standard spans the record carries; an `observable_reading` also on a trigger, subject, condition or exception span; an `abstraction` on the span whose words it omits),
 exception_kinds[{span (each `exception` span), kind: "meets_duty" | "lifts_duty"}],
 binders[{name, class_elements}], applicability, obligation, params,
 param_proposals[{name, unit, value, convention, source}],
-scenarios[{name: "forbid" | "permit" | "idle" | "blind" | "branch_<n>" | "occasion_<span>" | "occasion_<span>_outside" | "history_boundary", expected, narrative, masked (blind only, a list), boundary (history_boundary only)}],
+scenarios[{name: "forbid" | "permit" | "idle" | "blind" | "branch_<n>" | "occasion_<span>" | "occasion_<span>_outside" | "history_boundary" | "no_effect_<n>_target" | "no_effect_<n>_node" | "no_effect_<n>_complied" | "no_effect_<n>_broken", expected, narrative, masked (blind only, a list), boundary (history_boundary only)}],
 occasion{act (a concept id, or a list of them for alternative acts), boundary: "window" | "event" (absent: "window"), window (boundary "window"), onset{words, atoms, derived, justification} (boundary "event"), recognition (boundary "event"), gap (boundary "event", only where the formula language cannot write it: the span of an `operator` gap), under_way{words, atoms, derived, justification}, spans{"<span id>": "at_recognition" | "some_moment" | "throughout"}} (rule 4e only),
 literals[{span, text, value, unit}], gaps[{span, kind: "atom" | "operator", proposal, distinction: "action" | "place" | "time_or_order" | "road_users" | "feasibility", changes, nearest[{id, why}]}],
 gap_resolutions[{gap, span, basis}]

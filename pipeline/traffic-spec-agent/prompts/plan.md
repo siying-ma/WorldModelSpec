@@ -460,7 +460,8 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    and the words only the other needs carry the role `sibling`. An exception or a condition that
    names another rule is a composition: `as: exception` — the duty does not apply in the case that
    rule permits or requires, and nowhere else: the exception reads that case, not every situation
-   in which the composed rule applies; `as: condition` — the duty applies where
+   in which the composed rule applies, unless that whole situation is the case (see **Exceptions
+   that read a case**); `as: condition` — the duty applies where
    that rule applies; `as: compliance` — the other rule's verdict is complied with ("lawfully",
    "in the manner prescribed by"); `as: unless` — on a `reference` span, it suspends one
    exception or condition span of this node where the other rule applies ("except as otherwise
@@ -474,9 +475,10 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    is not engaged, and neither that nor its acceptance shows that the act occurred; where they
    require the act or state itself, a suitable concept or the qualified fact in full carries it.
    That the node stating it is not yet coded is no reason to weaken it. A
-   reference to a law of this corpus is a composition, never a residue; a reference to a
-   law outside the corpus may be a residue. A reference that only borrows the words another text
-   of the corpus defines or sets forth, needing none of its rules to apply, hold or be complied
+   reference to a law of this corpus is a composition, or a `no_effect` entry for a node of it that
+   provides nothing otherwise for this node's duty (see **Exceptions that read a case**), never a
+   residue; a reference to a law outside the corpus may be a residue. A reference that only borrows
+   the words another text of the corpus defines or sets forth, needing none of its rules to apply, hold or be complied
    with, is a `definition` reference instead: it names that source and quotes the borrowed words,
    composes no rule and waits on nothing, and each element whose words use them carries their
    meaning with its own atoms, every qualification the quoted words keep, naming the reference
@@ -553,13 +555,33 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    `unless_<case>` (`unless_<case>_<n>` for the n-th of several such compositions, in record order):
    a trace on which the composed rule applies to the road users the composition maps, where the case
    does not hold, and holds once that rule's applicability is removed from the same trace.
-   **Exceptions that read a case.** "Except as otherwise provided in <law>" composes that law's
-   node `as: exception` (or `unless`) naming in `case` the case of it that provides otherwise,
-   never its whole applicability: a node that merely applies provides nothing otherwise. The
-   composition stays a dependency on that node. A case the target does not declare is returned to
-   the target's plan; it is never read as absent. An `exception`, `condition` or `unless`
-   composition of a rule that declares cases states in `reads` what its words cite: `case`, naming
-   that case in `case`, or `rule`, where they cite the rule as a whole.
+   A `no_effect` entry is held to two witnesses, `no_effect_<n>_…` (n its position among the
+   record's entries): for `disjoint`, `_target`, a trace on which the target applies to the road
+   users the entry maps and this node does not apply, and `_node`, a trace on which this node
+   applies and the target does not apply to them; for `cumulative`, `_complied` and `_broken`,
+   traces on which the target applies to those road users and is complied with, and violated, each
+   expecting the verdict this node's own words give, with this node applicable in at least one;
+   where the two verdicts differ, `why` names the words of this node that make the difference.
+   They check the stated reason on two traces; they prove no absence of effect.
+   **Exceptions that read a case.** "Except as otherwise provided in <law>" is decided node by
+   node: for each node of that law, what it provides otherwise for this node's duty. Where a case
+   of it provides otherwise, it is composed `as: exception` (or `unless`) naming that case in
+   `case`; a case that would provide otherwise and that the target does not declare is returned to
+   the target's plan, never read as absent, and a case the target's words do not provide is never
+   asked for. Only where the whole situation in which that node applies is itself the situation in
+   which it provides otherwise — there its duty and this node's cannot both be complied with, or it
+   gives the same right the other way — is it composed `as: exception` (or `unless`) with
+   `reads: "rule"`; a node that merely applies where this duty also applies provides nothing
+   otherwise. A node that provides nothing otherwise for this node's duty is a `no_effect` entry on
+   the reference span, never a composition and never a residue: `reason: "disjoint"` where its
+   situation and this node's never hold together for the road users the entry maps,
+   `reason: "cumulative"` where its duty stands beside this node's and relieves it nowhere; its
+   `why` names the words that decide it. Every node of a law the reference names is disposed of on
+   its span: by a composition, or by one `no_effect` entry, never by both, and none is left out. A
+   composition or a `no_effect` entry stays a dependency on that node. An `exception` or `unless`
+   composition on a `reference` span always states `reads`, and an `exception`, `condition` or
+   `unless` composition of a rule that declares cases states it too: `case`, naming that case in
+   `case`, or `rule`, where the words cite the rule as a whole.
    **Permissions.** A line that only permits ("may …") with no duty is a permission node
    (`permission: true`): its "may" span has role `permission`, it has no obligation span, and it
    declares the `permits` cases other nodes cite. It is never violated and never a prohibition of
@@ -657,11 +679,12 @@ node_id, law_refs, subject{binder, class_elements}, segmentation[{id, text, role
 elements[{span, atoms, derived, justification, source_spans (only on an element whose words are borrowed: the `definition` reference spans they come from, each one's quote repeated in the justification)}], operationalizations[{span, standard, concepts,
 params, convention, surrogate}], assumptions[{span, id, meaning}], intentions[{span, id, meaning}],
 facts[{span, id, meaning, kind: "duty" | "permit" | "assignment" | "membership" | "consent" | "emergency" | "map_record", subjects: "user" | "user_pair" | "user_region" | "region", true_when, false_when} (a reused id: span and id only)],
-compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability), reads (exception, condition, unless of a rule that declares cases: "case" | "rule")} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
+compositions[{span, rule, map, as: "exception" | "condition" | "compliance" | "unless", scopes (unless only: the exception or condition span suspended), case (exception, condition, unless: the target's case read instead of its applicability), reads ("case" | "rule": always on an exception or unless composition on a `reference` span, and on an exception, condition or unless composition of a rule that declares cases)} | {span (a `reference` span), as: "definition", source (the id of the law or posted definition the words are borrowed from), quote (the borrowed words, verbatim from it)}],
+no_effect[{span (a `reference` span), rule (a node of a law that span names), map, reason: "disjoint" | "cumulative", why}],
 rule_sets[{span, op: "required_by" | "lawful", who, conduct (required_by), scope: "every" | "subject_class" | "as_class" | "purpose" | "as_class_purpose" (lawful), aggregate (subject_class, as_class, as_class_purpose), purpose (purpose, as_class_purpose), why}], cases[{span, name, kind: "requires" | "permits", conduct (requires), situation}], permission (a permission node only: true), purposes[{purpose, span, why}], residues[{span, why, scope ("none" only, and only on a trigger/subject/condition/exception span that imposes no observable condition)}],
 exception_kinds[{span (each `exception` span), kind: "meets_duty" | "lifts_duty"}],
 binders[{name, class_elements}], applicability, obligation, params, narrowings[{span, why, kind ("reading", the default, "observable_reading" with `category`: "intention" | "perception" | "status" | "purpose" | "agency", or "abstraction" with `abstraction`: an id of the ontology's catalogue of approved abstractions), gap (a rejected gap id of this law whose decision this reading follows, where the gap table shows one)}],
-scenarios[{name: "forbid" | "permit" | "idle" | "blind" | "branch_<n>" | "occasion_<span>" | "occasion_<span>_outside" | "history_boundary", expected: "violated" | "compliant" | "not_applicable" | "unknown", narrative, masked: ["<atom id>", …] (blind only, a list), boundary (history_boundary only: the approach its trace lacks)}],
+scenarios[{name: "forbid" | "permit" | "idle" | "blind" | "branch_<n>" | "occasion_<span>" | "occasion_<span>_outside" | "history_boundary" | "no_effect_<n>_target" | "no_effect_<n>_node" | "no_effect_<n>_complied" | "no_effect_<n>_broken", expected: "violated" | "compliant" | "not_applicable" | "unknown", narrative, masked: ["<atom id>", …] (blind only, a list), boundary (history_boundary only: the approach its trace lacks)}],
 occasion{act (a concept id, or a list of them for alternative acts), boundary: "window" | "event" (absent: "window"), window (boundary "window"), onset{words, atoms, derived, justification} (boundary "event"), recognition (boundary "event"), gap (boundary "event", only where the formula language cannot write it: the span of an `operator` gap), under_way{words, atoms, derived, justification}, spans{"<span id>": "at_recognition" | "some_moment" | "throughout"}} (rule 4b only),
 literals[{span, text, value, unit}], param_proposals[{name, unit, value, convention, source}],
 gaps[{span, kind: "atom" | "operator", proposal, distinction: "action" | "place" | "time_or_order" | "road_users" | "feasibility", changes, nearest[{id, why}]}],
@@ -741,8 +764,9 @@ Run the validator on the finished file and fix what it names; then confirm by re
   while the act is under way;
 - every node id is the derivation of rule 6 from its law id, with the ordinal counted over the
   obligations the law's nodes carry, in text order;
-- every composition's `rule` is a node id, except a `definition` reference's, which has none and is
-  named in the `source_spans` of the elements that carry its words; every `masked` is a list;
+- every composition's and every `no_effect` entry's `rule` is a node id, except a `definition`
+  reference's, which has none and is named in the `source_spans` of the elements that carry its
+  words; every `masked` is a list;
 - every node has the four scenarios (a permission node: `permit`, `idle` and `blind`); the
   `blind` one masks a claimed atom;
 - a node of rule 4c states its trigger, place and history bound in full in `obligation`, and plans
