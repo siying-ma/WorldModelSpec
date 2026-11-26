@@ -666,7 +666,7 @@ def window_block(s: scoring.Scored) -> list[str]:
 # of a law on a candidate library, and the non-regression check of a repair transaction
 # ---------------------------------------------------------------------------------------------
 #: What a repair may set out to improve, each with its own measure of progress (`progress`).
-REPAIR_GOALS = ("labelled semantic", "sweep", "performance", "coverage")
+REPAIR_GOALS = ("labelled semantic", "performance", "coverage")
 #: The statuses that decide a plain label: agreement or disagreement.
 DECIDED = ("match", "mismatch")
 #: The versions a run's comparison set is bound to; a launch on other values is refused.
@@ -923,8 +923,7 @@ def progress(goal: str, p: dict[str, str], n: dict[str, str]) -> tuple[bool, str
     """Whether a repair met its goal, from the eligible statuses before (`p`) and after (`n`):
     - labelled semantic: a recording that was a mismatch is a match;
     - performance: a recording that passed a deadline or crashed now completes, every decided one unchanged;
-    - coverage: more recordings are decided, every decided one unchanged;
-    - sweep: measured by the sweep relations, which this check does not carry (never met here)."""
+    - coverage: more recordings are decided, every decided one unchanged."""
     if goal not in REPAIR_GOALS:
         raise ValueError(f"unknown repair goal {goal!r}")
     kept = all(n.get(r) == s for r, s in p.items() if s in DECIDED)
@@ -934,10 +933,8 @@ def progress(goal: str, p: dict[str, str], n: dict[str, str]) -> tuple[bool, str
     if goal == "performance":
         done = sorted(r for r, s in p.items() if s in scoring.FAILURES and n.get(r) not in scoring.FAILURES)
         return bool(done) and kept, f"{len(done)} recording(s) now complete" + ("" if kept else "; a decided recording changed")
-    if goal == "coverage":
-        before, after = sum(s in DECIDED for s in p.values()), sum(s in DECIDED for s in n.values())
-        return after > before and kept, f"decided {before} → {after}" + ("" if kept else "; a decided recording changed")
-    return False, "a sweep goal is measured on the sweep relations, which are not checked here"
+    before, after = sum(s in DECIDED for s in p.values()), sum(s in DECIDED for s in n.values())
+    return after > before and kept, f"decided {before} → {after}" + ("" if kept else "; a decided recording changed")
 
 
 def committed_checks(run_dir: Path, label_states: dict[str, dict]) -> dict[str, dict]:
