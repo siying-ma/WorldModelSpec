@@ -281,7 +281,7 @@ and a new delivery gives a new dataset folder and a new data version. A delivery
 directory with `recordings.csv` (`recording_id`, `case_id`, `cell_id`, `law_id` and the relative
 paths of each recording's `video`, `trace` and `metadata`), `inputs/shared/manifest.json`,
 `sets/demo-train/{manifest,scope,selection}.json`, and beside each `trace.json` its `manifest.json`
-and `metadata.json` (`expected_label`, `judgment_sweep`, `trace_sha256`, `manifest_sha256`, …).
+and `metadata.json` (`expected_label`, `trace_sha256`, `manifest_sha256`, …).
 Only the demo-train set is read: a recording whose path lies outside `work/demo-train/` or that the
 selection does not list as an accepted training member is refused before any of its files is read.
 Each trace and manifest must have the sha256 its metadata states. Recordings are grouped by their
@@ -292,13 +292,15 @@ and Explain read each recording's trace with its source's manifest. The folder h
 - `recordings/<recording_id>/trace.json` (projected: unchanged but for retired road-user classes)
   and `record.json` (its source, delivery paths, metadata sha256 and the trace's projection record);
 - `INDEX.csv`, one row per recording: `recording_id`, `case_id`, `law_id`, `source`, `verdict`
-  (normalized), `recorded_label` (as delivered), `judgment_call`, `scenes`, `trace_sha256`;
+  (normalized), `recorded_label` (as delivered), `scenes`, `trace_sha256`;
 - `DATASET.json`: the layout, the data version, the split, the label contract (v1), the delivery's
   path and identity, the sources, the exclusions with their reasons, and the counts.
 
 A label is read from the metadata: `violation`, `violated` and `non_compliant` mean violated,
 `compliant` compliant, `not applicable`/`not_applicable` not applicable; null, empty, `unknown`,
-`inconclusive` or `Unresolved…` mean no label; `judgment_sweep` is the judgment-call flag; any
+`inconclusive` or `Unresolved…` mean no label; so does `judgment call`/`judgment_call`: the
+recording awaits its label from the independent human study, outside the pipeline, and is
+unlabelled until then (the pipeline keeps no field, output or count of its own for it); any
 other label string, or a stated label contract other than v1, refuses the build. The data version is
 the sha256 over the delivery's identity (its shared files and every included recording's metadata),
 the split's atom ids, the label contract, the exclusions, each source's projected manifest sha256,

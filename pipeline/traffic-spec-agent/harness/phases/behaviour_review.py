@@ -1706,7 +1706,7 @@ def conflict_refusal(run, law: str, row: dict, cites: dict) -> str | None:
     if not st.get("check"):
         return "the law has no committed label check"
     rec = label_check.committed_checks(run.dir, {law: st})[law]
-    scored = {x.get("recording_id"): x for x in rec.get("scored", []) if x.get("label") is not None and not x.get("judgment_call")}
+    scored = {x.get("recording_id"): x for x in rec.get("scored", []) if x.get("label") is not None}
     r = scored.get(cites.get("recording"))
     if r is None or r.get("status") != "mismatch":
         return f"recording {cites.get('recording')!r} is not a mismatch of the law's committed label check"

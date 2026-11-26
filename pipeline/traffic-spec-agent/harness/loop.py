@@ -4049,9 +4049,9 @@ def route_entry(run: Run, ledger: Ledger, law: str, chk, nodes: list[str], st: d
 
 def label_route(run: Run, ledger: Ledger, training, to_user: list[str]) -> dict[str, str]:
     """Check every law `label_ready` names on a candidate library with no change, each law's whole plan
-    together, and route each by its outcome; the check, its evidence and its judgment-call table are
-    kept under the iteration (`label/`), the routed state in `run.label_states`. A law with a node not
-    usable for building (a fenced one among them) is not label-ready and is not checked:
+    together, and route each by its outcome; the check and its evidence are kept under the iteration
+    (`label/`), the routed state in `run.label_states`. A law with a node not usable for building (a
+    fenced one among them) is not label-ready and is not checked:
     - aligned, unverified: the law is accepted (the outcome and the coverage are kept);
     - incomplete: an expected rule did not run; the law waits, no attempt counted;
     - failed: a deadline, a crash, an incomplete or unscorable report and no mismatch — a question of

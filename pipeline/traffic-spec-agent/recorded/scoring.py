@@ -26,9 +26,7 @@ status of that failure and no verdict, whatever the others found: it is `partial
 finished, and keeps each finished rule's result beside the failed rules (`failed`, each with its
 failure); a violation a finished rule proved is reported apart (`found_violation`, with the
 completion and the status beside it), never a match and never a verdict of the law. Only `match`
-counts as agreement. The labelled set is fixed by the labels, never inferred from a status, and a
-judgment-call label (one whose verdict turns on a parameter the pipeline chooses) is counted apart
-from the others.
+counts as agreement. The labelled set is fixed by the labels, never inferred from a status.
 
 Coverage. A rule whose verdicts rest on an approved abstraction (the monitor names its ids on the
 rule's line: its own, or those of a rule it reads) is partial coverage: its verdict checks the
@@ -216,7 +214,6 @@ class Scored:
     rules: dict = field(default_factory=dict)
     note: str = ""
     failure: str | None = None          # deadline or crash, whether or not the recording is labelled
-    judgment_call: bool = False
     blockers: list = field(default_factory=list)   # why the verdict is unknown, one entry per rule and reason
     failed: list = field(default_factory=list)     # the expected rules that did not finish: [{node, failure}]
     partial: bool = False           # some expected rule failed and some finished: `rules` holds the finished ones, no verdict
@@ -297,8 +294,8 @@ def blockers_of(results: dict[str, RuleResult], rules: list[str], declared: dict
 
 
 def score(recording_id: str, law_id: str, label: str | None, results: dict[str, RuleResult] | None,
-          law_of: dict[str, str], failure: str | None = None, judgment_call: bool = False,
-          declared: dict[str, str] | None = None, failed: dict[str, str] | None = None) -> Scored:
+          law_of: dict[str, str], failure: str | None = None, declared: dict[str, str] | None = None,
+          failed: dict[str, str] | None = None) -> Scored:
     """The status of one recording. `results` are the monitor's results of the rules that finished
     (None when none did); `failed` maps each rule that did not to `deadline` or `crash`, and `failure`
     is the recording's own when no rule is named; `law_of` maps every rule the
@@ -308,7 +305,7 @@ def score(recording_id: str, law_id: str, label: str | None, results: dict[str, 
     rules' results are kept, and a violation one of them proved is reported apart."""
     def done(verdict, status, rules=None, note="", fail=None, blockers=()):
         s = Scored(recording_id, law_id, label, verdict, "unlabelled" if label is None else status,
-                   rules or {}, note, fail, judgment_call, list(blockers))
+                   rules or {}, note, fail, list(blockers))
         s.abstractions = list(dict.fromkeys(a for x in (rules or {}).values() for a in x.get("abstractions", [])))
         s.sampled_duration = any(x.get("sampled_duration") for x in (rules or {}).values())
         return s
@@ -351,7 +348,7 @@ def score(recording_id: str, law_id: str, label: str | None, results: dict[str, 
 def library_actionable(s: Scored) -> bool:
     """A plain-labelled unknown recording with a blocker whose evidence points at the library, or a
     blocker with an eligible window diagnosis."""
-    return (s.status == "unknown" and s.label is not None and not s.judgment_call
+    return (s.status == "unknown" and s.label is not None
             and any(b["handling"] == "library" or (b.get("window_diagnosis") or {}).get("eligible") for b in s.blockers))
 
 
@@ -419,7 +416,7 @@ def diagnose_windows(s: Scored, explained: list[dict], params: dict[str, tuple[s
     was located); it is partial unless every unknown observation's search was complete, every
     unknown grounding was explained and every piece and blocker is eligible. `params` are the
     reading's parameters, name → (Core unit tag, value in it)."""
-    if s.status != "unknown" or s.label is None or s.judgment_call:
+    if s.status != "unknown" or s.label is None:
         return
     trunc = [b for b in s.blockers if b["reason"].startswith("window_truncated:")]
     if not trunc:
@@ -471,8 +468,8 @@ SAMPLED_DURATION_NOTE = ("verdicts on a duration read from the trace's samples, 
 
 
 def summary(scored: Iterable[Scored], expected: Iterable[str] | None = None) -> dict:
-    """Counts per status, and agreement over the labelled recordings, judgment calls apart, and the
-    plain labels of partial coverage apart from the others, which are complete within the approved
+    """Counts per status, and agreement over the labelled recordings, the plain labels of partial
+    coverage apart from the others, which are complete within the approved
     task scope (scope readings are disclosed in the rule's reading); not a word-by-word verification
     of every qualifier of the statute. With `expected` (every recording key of the fixed set), a
     missing or unexpected key is refused."""
@@ -500,10 +497,9 @@ def summary(scored: Iterable[Scored], expected: Iterable[str] | None = None) -> 
             "unlabelled_failures": sum(x.label is None and x.failure is not None for x in s),
             "partial": sum(x.partial for x in s),
             "found_violation": sum(x.found_violation is not None for x in s),
-            **figures([x for x in labelled if not x.judgment_call and not x.partial_coverage]),
-            "partial_coverage": {**figures([x for x in labelled if not x.judgment_call and x.partial_coverage]),
+            **figures([x for x in labelled if not x.partial_coverage]),
+            "partial_coverage": {**figures([x for x in labelled if x.partial_coverage]),
                                  "abstractions": sorted({a for x in s for a in x.abstractions})},
-            "judgment_call": figures([x for x in labelled if x.judgment_call]),
             "sampled_duration": {"recordings": sum(x.sampled_duration for x in s),
-                                 **figures([x for x in labelled if not x.judgment_call and x.sampled_duration]),
+                                 **figures([x for x in labelled if x.sampled_duration]),
                                  "note": SAMPLED_DURATION_NOTE}}

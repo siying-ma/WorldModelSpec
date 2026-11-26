@@ -16,8 +16,8 @@ and no repair is spent on it.
   process step built from the pipeline's own modules, which it imports from
   `pipeline/traffic-spec-agent/` (none of their logic is copied):
   - `recorded/dataset.py`: the dataset folder and its labels;
-  - `harness/phases/label_check.py` (`comparison_set`): the recordings, plain labels and judgment
-    calls of each law, fixed exactly as the label stage fixes them (it also refuses a dataset whose
+  - `harness/phases/label_check.py` (`comparison_set`): the recordings and plain labels of each
+    law, fixed exactly as the label stage fixes them (it also refuses a dataset whose
     traces or manifests differ from its index);
   - `recorded/decidability.py`: each rule's support under each source manifest;
   - `recorded/scoring.py`: the class and handling of an absent atom, and of a missing assumption or
@@ -82,7 +82,7 @@ dataset whose files differ from its index).
 
 ## What it computes
 
-For each plain label (an explicit verdict that is not a judgment call), every **blocker** the data
+For each plain label (an explicit verdict), every **blocker** the data
 predicts, each with the rule it concerns, a class and a handling (who the evidence points at, as
 `recorded/scoring.py` names them):
 
@@ -124,12 +124,12 @@ the label stage will have to get past.
 ## Reading the table
 
 ```
-law                  ledger    rules  rec   plain v/c/na  jc  unl  dec risk  blk  verdict
-NRS-484B-253         planned       2    9      0 (0/0/0)   0    9    0    0    0  not aligned (data)
-NRS-484B-413-2       planned       1   15    15 (5/10/0)   0    0    0   15    0  enter label stage
+law                  ledger    rules  rec   plain v/c/na  unl  dec risk  blk  verdict
+NRS-484B-253         planned       2    9      0 (0/0/0)    9    0    0    0  not aligned (data)
+NRS-484B-413-2       planned       1   15    15 (5/10/0)    0    0   15    0  enter label stage
     - absent_atom:sig.hand_signal [source_unobserved, data]: 15 plain label(s); rules NRS_484B_413_2; e.g. 0f83f046d9dd: the source declares sig.hand_signal absent; ...
     - assumption_missing:asm.within_business_or_residence_district [declaration, data]: 15 plain label(s); rules NRS_484B_413_2; e.g. 0f83f046d9dd: supplied in 0 of 1570 scenes
-NRS-484B-450-1c      blocked       1    0      0 (0/0/0)   0    0    0    0    0  no rule
+NRS-484B-450-1c      blocked       1    0      0 (0/0/0)    0    0    0    0  no rule
     not registered in the monitor: NRS_484B_450_1c
 ```
 
@@ -137,7 +137,7 @@ NRS-484B-450-1c      blocked       1    0      0 (0/0/0)   0    0    0    0    0
   generation is complete; the precheck reports every law);
 - `rules`: the nodes of the final plan; `rec`: the law's recordings in the dataset;
 - `plain v/c/na`: plain labels, and how many are violated / compliant / not applicable;
-- `jc`: judgment-call labels (never compared in training); `unl`: unlabelled recordings;
+- `unl`: unlabelled recordings (a `judgment call` label among them: it names no verdict);
 - `dec`, `risk`, `blk`: plain labels decidable, at risk, blocked;
 - under each law, every reason: its class and handling, how many plain labels it reaches (and on how
   many it is certain), the rules it concerns, one recording and its evidence.
