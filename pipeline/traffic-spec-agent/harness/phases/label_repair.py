@@ -57,7 +57,7 @@ from ..store import jsonl, paths
 from . import candidate as candidate_phase
 from . import label_check, review
 
-REQUEST_TYPES = ("semantic", "sweep_relation", "performance", "coverage", "generation")
+REQUEST_TYPES = ("semantic", "performance", "coverage", "generation")
 #: Where a change request goes, by its object: the outer loop's request file, or the operator's queue.
 OUTER = ("core", "ontology", "prompt")
 OPERATOR = ("corpus", "adapter", "label", "parameter", "inherited")

@@ -152,7 +152,8 @@ class Compare(unittest.TestCase):
         cov = label_check.progress("coverage", {"a": "unknown", "b": "match"}, {"a": "mismatch", "b": "match"})
         self.assertTrue(cov[0])
         self.assertFalse(label_check.progress("coverage", {"a": "unknown", "b": "match"}, {"a": "match", "b": "mismatch"})[0])
-        self.assertFalse(label_check.progress("sweep", {}, {})[0])
+        with self.assertRaises(ValueError):
+            label_check.progress("sweep", {}, {})
 
 
 class Hook(Base):

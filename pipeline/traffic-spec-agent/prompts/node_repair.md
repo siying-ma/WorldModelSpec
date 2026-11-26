@@ -325,17 +325,14 @@ because its run enables label repair.
 - **The evidence.** It states the label contract (whose conduct a label judges, over what stretch
   of the recording, and what each label means) and the repair goal. Each case gives a recording's
   plain label, the law's verdict joined from its rules, the instants and unknown reasons that
-  decided it, and derivation trees with the exact values compared; a sweep case gives the fixed
-  relation between recordings that the rules fail. A label whose verdict depends on a parameter's
-  value is never shown here. You see no trace, video or mapping and need none: the derivation shows
-  what each rule read.
+  decided it, and derivation trees with the exact values compared. You see no trace, video or
+  mapping and need none: the derivation shows what each rule read.
 - **What is trusted.** The check trusts the verdict a fixed Core computes on a recording: a
   disagreement is answered in the library, in the trace, or in the label. A defect of Core is
   claimed only with evidence independent of the labels (a derivation that contradicts the
   documented contract of a Core term or primitive), as a change request.
 - **The repair goal.** The evidence states the repair goal. For labelled semantic repair, at least
-  one old mismatch must become a match. For sweep repair, fewer eligible fixed relations must fail;
-  missing or insufficient evidence is not a pass. For performance repair, an old deadline must
+  one old mismatch must become a match. For performance repair, an old deadline must
   finish within budget without changing previously completed verdicts, and the finished case still
   meets the labels and relations that apply to it. For coverage repair, more cases must become
   decidable without changing prior decided conclusions. Every repair preserves prior matches and
@@ -457,7 +454,7 @@ During a law-level label repair, write instead:
 - `lean.diff`, where Label feedback lets you write Lean: one unified diff over the files shown,
   against their text as shown.
 - `change_request.json`, when a cause lies where you may not change it: a list of
-  `{"type": "semantic" | "sweep_relation" | "performance" | "coverage" | "generation", "object": "core" |
+  `{"type": "semantic" | "performance" | "coverage" | "generation", "object": "core" |
   "ontology" | "prompt" | "corpus" | "adapter" | "label" | "parameter" | "inherited", "target": "<the term,
   primitive, convention, rule, clause, label or parameter>", "words": "<the kind of words of the corpus
   it concerns, never one law's>" | "not applicable", "evidence": "<the cases it answers, by the ids
