@@ -322,7 +322,7 @@ def reaching_nodes(run: Run, aid: str) -> tuple[list[str], dict[str, str]]:
         for i, n in sorted(nodes.items()):
             if i in reached:
                 continue
-            hit = next((str(c.get("rule")) for c in n.dependencies() if str(c.get("rule")) in reached), None)
+            hit = next((str(c.get("rule")) for c in n.compositions_read() if str(c.get("rule")) in reached), None)
             if hit:
                 through[i], grew = hit, True
                 reached.add(i)

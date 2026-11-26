@@ -390,12 +390,20 @@ def _latest_elsewhere(run: Run, rid: str) -> tuple[str, dict, str] | None:
     return None
 
 
+def _cases(raw: dict) -> list[str]:
+    """One line per case a record declares: its name, kind and situation."""
+    return [f"  - case `{k.get('name')}` ({k.get('kind')}" + (f", {k.get('conduct')}" if k.get("conduct") else "") + f"): {_ws(k.get('situation'))}"
+            for k in raw.get("cases") or [] if isinstance(k, dict)]
+
+
 def _composes(run: Run, raw: dict, entries: list[_Entry], laws: dict[str, corpus.Law], elsewhere: list[str]) -> list[str]:
-    """One line per composition of a record: the referring span's words and what the named node is
-    (its duty and state), or `missing`; a node of another law is added to `elsewhere`."""
+    """One line per composition and `no_effect` entry of a record: the referring span's words and what
+    the named node is (its duty and state, and the cases it declares), or `missing`; a node of another
+    law is added to `elsewhere`, where its cases are listed."""
     spans = {s.get("id"): s.get("text", "") for s in raw.get("segmentation") or [] if isinstance(s, dict)}
     out = []
-    for c in raw.get("compositions") or []:
+    marked = [{**e, "as": None} for e in raw.get("no_effect") or [] if isinstance(e, dict)]
+    for c in list(raw.get("compositions") or []) + marked:
         if not isinstance(c, dict):
             continue
         if c.get("as") == blueprint.DEFINITION:
@@ -405,9 +413,11 @@ def _composes(run: Run, raw: dict, entries: list[_Entry], laws: dict[str, corpus
         rid = str(c.get("rule"))
         same = [e for e in entries if e.id == rid]
         hit = None if same else _latest_elsewhere(run, rid)
+        cases: list[str] = []
         if len(same) == 1:
             what = (f"its duty at characters {_chars(same[0].duty)}; " if same[0].duty["ranges"]
                     else "its duty is not located in the law's text; ") + same[0].state()
+            cases = _cases(same[0].versions[-1][1]) if same[0].versions else []
         elif same:
             what = "ambiguous: records of different duties carry this id — " + " | ".join(_words(e.duty) for e in same)
         elif hit is None:
@@ -415,12 +425,21 @@ def _composes(run: Run, raw: dict, entries: list[_Entry], laws: dict[str, corpus
         elif _law_id(hit[1]) == _law_id(raw):
             law = laws.get(_law_id(raw))
             what = (f"{_words(_duty(hit[1], law))}; " if law else "") + f"{hit[2]}; a record {hit[0]}, not a node of the plan above"
+            cases = _cases(hit[1])
         else:
             what = "a node of another law, below"
             if rid not in elsewhere:
                 elsewhere.append(rid)
-        out.append(f"- span `{c.get('span')}` “{_ws(spans.get(c.get('span'), ''))}” composes `{rid}` as {c.get('as')}: {what}")
+        how = (f"composes `{rid}` as {c.get('as')}" if c.get("as") else
+               f"marks `{rid}` no_effect ({c.get('reason')}: {_ws(c.get('why'))}; no formula reads it)")
+        out.append(f"- span `{c.get('span')}` “{_ws(spans.get(c.get('span'), ''))}” {how}: {what}")
+        out += cases
     return out or ["- composes no rule"]
+
+
+#: What the cases listed under a composed or `no_effect` node are shown for.
+CASES_NOTE = ("Each composed or `no_effect` node is listed with every case it declares (name, kind, situation), shown to understand "
+              "the records and build witnesses only: a record never inlines a composed rule, it reads it through its composition.")
 
 
 def _elsewhere_block(run: Run, elsewhere: list[str], laws: dict[str, corpus.Law]) -> list[str]:
@@ -440,9 +459,9 @@ def _elsewhere_block(run: Run, elsewhere: list[str], laws: dict[str, corpus.Law]
         law = laws.get(_law_id(raw))
         out += [f"`{rid}` ({_law_id(raw)}) — " + (_words(_duty(raw, law)) if law else "its law is not in this corpus"), "",
                 f"- state: {state}; the record {src}", f"- applicability: {_ws(raw.get('applicability'))}",
-                f"- obligation: {_ws(raw.get('obligation'))}"]
+                f"- obligation: {_ws(raw.get('obligation'))}"] + _cases(raw)
         out += _composes(run, raw, [], laws, elsewhere) + [""]
-    return (["### Nodes of other laws these records compose", ""] + out) if out else []
+    return (["### Nodes of other laws these records compose or mark no_effect", "", CASES_NOTE, ""] + out) if out else []
 
 
 def _known_laws(run: Run, laws: list[corpus.Law]) -> dict[str, corpus.Law]:
@@ -509,7 +528,7 @@ def repair_context(run: Run, node, law: corpus.Law, siblings: list) -> str:
     _k, entries, _unread = law_history(run, law)
     elsewhere: list[str] = []
     out = ["## The law's other nodes and what the records compose (read-only)", "",
-           "Each other node of the law in the record your revision is validated with, with its state.", ""]
+           "Each other node of the law in the record your revision is validated with, with its state.", "", CASES_NOTE, ""]
     for s in [s for s in siblings if s.id != node.id]:
         e = next((x for x in entries if x.matches(s.raw, law)), None)
         src = next((label for label, raw in reversed(e.versions) if raw == s.raw), "") if e else ""

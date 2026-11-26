@@ -177,13 +177,13 @@ def _strip(x):
 
 #: The parts of a node record besides its spans' mapping whose change is a change of the rule's
 #: structure: the coder writes it again.
-STRUCTURE = ("subject", "binders", "compositions", "rule_sets", "cases", "permission", "purposes", "operationalizations", "occasion", "assumptions", "intentions", "facts")
+STRUCTURE = ("subject", "binders", "compositions", "no_effect", "rule_sets", "cases", "permission", "purposes", "operationalizations", "occasion", "assumptions", "intentions", "facts")
 
 
 def not_local(kind: str, old: dict, new: dict) -> list[str]:
     """Why a revised record's Lean is not the repair's to write: its segmentation, its mapping span
-    by span, its parameters, its structure (subject, binders, the rules it composes and how, its
-    operationalizations, its occasion, its declared facts), or (a concept) its interface changed.
+    by span, its parameters, its structure (subject, binders, the rules it composes and how, those it
+    marks `no_effect` and the witnesses they owe, its operationalizations, its occasion, its declared facts), or (a concept) its interface changed.
     Empty when the change is local."""
     out = []
     if kind == "node":

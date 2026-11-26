@@ -574,10 +574,13 @@ USABLE, OPERATOR, REPLANNING, FENCED, SUPERSEDED, UNPUBLISHED, MISSING, UNJUDGED
 #: A record composing another law's node, usable for building it, whose pin (`planned_on`) is not that
 #: node's published record.
 PIN_MISMATCH = "pin_mismatch"
+#: A law a normative reference of a record names whose node set changed since the record was planned
+#: (keyed by the law, not a node): a node added, withdrawn or renumbered.
+COVERAGE_CHANGED = "coverage_changed"
 #: Codes that end only by the operator (`OPERATOR`, a fenced node), by the planner (`SUPERSEDED`,
 #: `MISSING`), or by waiting for generation, a publication or a later admission check.
 WAITING_CODES = (UNPUBLISHED, REPLANNING, UNJUDGED)
-PLANNER_CODES = (SUPERSEDED, MISSING, PIN_MISMATCH)
+PLANNER_CODES = (SUPERSEDED, MISSING, PIN_MISMATCH, COVERAGE_CHANGED)
 
 
 def base_code(code: str) -> str:

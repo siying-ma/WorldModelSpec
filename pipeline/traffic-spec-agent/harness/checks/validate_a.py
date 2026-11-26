@@ -6,7 +6,7 @@ from ..model import acquisition, nodeid
 from ..model.blueprint import (Node, ConceptRecord, span_offsets, PLANNED_NARROWING_KINDS, ABSTRACTION, ROLES, SUBSTANTIVE, SCENARIOS, GAP_KINDS, GAP_DISTINCTIONS, SCOPE_GAP, AS_KINDS, DEFINITION, concepts_of,
                                CASE_READING_KINDS, COMPOSITION_READS,
                                RULE_SET_OPS, RULE_SCOPES, standard_scenarios, CASE_KINDS, CASE_SPAN_ROLES, EXCEPTION_KINDS,
-                               stop_witness_names, purpose_witness_names, unless_case_checks,
+                               stop_witness_names, purpose_witness_names, unless_case_checks, NO_EFFECT_REASONS, no_effect_checks,
                         normalize_verdict, CONCEPT_SCENARIOS, CONCEPT_KINDS, ARG_SORTS)
 from ..model.units import FACTORS, stated_figures, to_core, unsupported_figures
 from ..model import corpus
@@ -71,7 +71,7 @@ def check_accounting(node: Node, corpus_ids: set[str] | None = None) -> list[str
     errs = []
     spans = node.spans()
     carriers: dict[str, list[str]] = {sid: [] for sid in spans}
-    for key in ("elements", "operationalizations", "assumptions", "intentions", "facts", "compositions", "rule_sets", "residues"):
+    for key in ("elements", "operationalizations", "assumptions", "intentions", "facts", "compositions", "no_effect", "rule_sets", "residues"):
         for item in node.get(key, []):
             sid = item.get("span")
             if sid not in spans:
@@ -88,18 +88,19 @@ def check_accounting(node: Node, corpus_ids: set[str] | None = None) -> list[str
     for sid, s in spans.items():
         role, n = s.get("role"), len(carriers[sid])
         if role == "reference":
-            # a reference names one or several rules: one composition per rule named, or one residue; never
+            # a reference names one or several rules: compositions and `no_effect` entries, or one residue; never
             # the node's own atoms, which would restate the named rule instead of composing it
-            if n == 0 or (set(carriers[sid]) != {"compositions"} and carriers[sid] != ["residues"]):
-                errs.append(f"{node.id}: reference span {sid} is carried by compositions (one per rule it names) or by one residue, never by "
-                            f"{sorted(set(carriers[sid]) - {'compositions'}) or 'nothing'}: a reference to a rule composes that rule, "
-                            "a reference that only borrows words is a `definition` reference")
+            if n == 0 or (not set(carriers[sid]) <= {"compositions", "no_effect"} and carriers[sid] != ["residues"]):
+                errs.append(f"{node.id}: reference span {sid} is carried by compositions and `no_effect` entries (the nodes it names) or "
+                            f"by one residue, never by {sorted(set(carriers[sid]) - {'compositions', 'no_effect'}) or 'nothing'}: a "
+                            "reference to a rule composes that rule or marks it `no_effect`, a reference that only borrows words is a "
+                            "`definition` reference")
             if corpus_ids and "residues" in carriers[sid]:
                 named = [i for i in corpus.cited_law_ids(s.get("text", "")) if i in corpus_ids]
                 if named:
                     errs.append(f"{node.id}: reference span {sid} names {named}, law(s) of this corpus, and is carried by a residue; "
-                                "a reference to a law of the corpus is a composition (`as` exception, condition, compliance or unless), or a "
-                                "`definition` reference where it only borrows that law's words")
+                                "a reference to a law of the corpus is a composition (`as` exception, condition, compliance or unless) or a "
+                                "`no_effect` entry for each node of it, or a `definition` reference where it only borrows that law's words")
         elif role in SUBSTANTIVE and n != 1:
             errs.append(f"{node.id}: span {sid} ({role}) is carried by {n} entries, must be exactly one"
                         + (" — words that need two carriers need another cut of the text: a repair withdraws the record as a plan defect "
@@ -146,10 +147,11 @@ def normative_references(text: str, own: str) -> list[tuple[int, int, list[str]]
 
 
 def _carried_targets(node: Node, sids: list[str], known: dict[str, Node]) -> set[str]:
-    """The laws whose nodes `node`'s execution compositions on spans `sids` compose: a target the
-    validator knows counts unless it is fenced; a rule it does not know counts for the law its id
-    names, since that composition's own defect is the unknown target (`check_compositions`), which
-    the loop holds on that law when the law waits for the operator and returns otherwise."""
+    """The laws whose nodes `node`'s execution compositions and `no_effect` entries on spans `sids`
+    name: a target the validator knows counts unless it is fenced; a rule it does not know counts for
+    the law its id names, since that entry's own defect is the unknown target (`check_compositions`,
+    `check_no_effect`), which the loop holds on that law when the law waits for the operator and
+    returns otherwise."""
     out = set()
     for c in node.dependencies():
         r = c.get("rule")
@@ -162,16 +164,64 @@ def _carried_targets(node: Node, sids: list[str], known: dict[str, Node]) -> set
     return out
 
 
+def covered_nodes(lid: str, known: dict[str, Node]) -> list[str]:
+    """The nodes of law `lid` a reference to it covers: every node of it the run knows (accepted,
+    inherited, or in a current plan), neither fenced nor superseded."""
+    return sorted(i for i, m in known.items() if m.law == lid and not m.get("fenced") and not m.get("superseded"))
+
+
+def reference_dispositions(node: Node, law: Law) -> list[tuple[list[str], str, list[str]]]:
+    """For each unambiguous normative reference of the law's text whose words this record segments
+    into `reference` spans only (none `sibling`): those spans, and each law of the corpus or not it
+    names, with the nodes of that law the record's execution compositions and `no_effect` entries on
+    those spans name, each once, in order."""
+    offs, spans, out = span_offsets(node.get("segmentation", []), law.text), node.spans(), []
+    for a, z, named in normative_references(law.text, law.id):
+        mine = [sid for sid, (i, j) in offs.items() if i < z and a < j and spans.get(sid, {}).get("role") != "sibling"]
+        if not mine or any(spans.get(sid, {}).get("role") != "reference" for sid in mine):
+            continue
+        rules = [str(c.get("rule")) for c in node.dependencies() if c.get("span") in mine and isinstance(c.get("rule"), str) and c.get("rule")]
+        for lid in named:
+            out.append((mine, lid, list(dict.fromkeys(r for r in rules if nodeid.law_of(r)[0] == lid))))
+    return out
+
+
+def coverage_defects(node: Node, law: Law, law_ids: set[str], known: dict[str, Node]) -> list[str]:
+    """Each node a normative reference covers is disposed of on its spans (`reference_dispositions`):
+    for each law of the corpus it names, every node of that law the run knows (`covered_nodes`) is
+    named by one or more execution compositions or by one `no_effect` entry there. A law whose
+    nodes the run does not know yet is named by at least one entry: a node of it not yet planned is
+    that entry's own defect, the unknown target, on which the loop holds the record."""
+    out = []
+    for mine, lid, named in reference_dispositions(node, law):
+        if lid not in law_ids or not any(c.get("span") in mine for c in node.dependencies()):
+            continue                                       # none carried there: the carrier rules already refuse it
+        words = f"span {'/'.join(mine)}"
+        cover = covered_nodes(lid, known)
+        if not cover:
+            if not named:
+                out.append(f"{node.id}: the normative reference on {words} names {lid}, and no composition or `no_effect` entry there "
+                           f"names a node of {lid}: every node of a law the reference names is disposed of on its span")
+            continue
+        left = [i for i in cover if i not in named]
+        if left:
+            out.append(f"{node.id}: the normative reference on {words} names {lid}, whose nodes are {cover}; {left} "
+                       f"{'is' if len(left) == 1 else 'are'} disposed of by no composition and no `no_effect` entry there: every node of "
+                       "a law the reference names is disposed of on its span, by a composition or by one `no_effect` entry")
+    return out
+
+
 def check_reference_positions(node: Node, law: Law, law_ids: set[str] | None = None,
                               known: dict[str, Node] | None = None, law_nodes: list[Node] | None = None) -> list[str]:
     """Read from the law's text, not from the plan's roles: every span of the record that overlaps an
     unambiguous normative reference is a `reference` span (or a `sibling` span), and it is carried by
-    execution compositions or a residue, never by a `definition` reference. Each law the reference
-    names that is a law of the corpus (`law_ids`) is the target of at least one execution composition
-    of a usable node (known, not fenced): on this record's reference spans there, or, where this
-    record marks the whole position `sibling`, on the spans of the law's other nodes (`law_nodes`)
-    that overlap it. How the targets combine is the plan's; none is dropped. A law outside the corpus
-    follows the residue rule."""
+    execution compositions and `no_effect` entries, or a residue, never by a `definition` reference.
+    On this record's reference spans every node of each law of the corpus (`law_ids`) the reference
+    names is disposed of (`coverage_defects`); where this record marks the whole position `sibling`,
+    each such law is named by an execution composition or a `no_effect` entry of a usable node (known,
+    not fenced) on the spans of the law's other nodes (`law_nodes`) that overlap it, whose own
+    validation disposes of its nodes. How the targets combine is the plan's; none is dropped. A law
+    outside the corpus follows the residue rule."""
     errs = []
     known = known or {}
     offs = span_offsets(node.get("segmentation", []), law.text)
@@ -182,15 +232,7 @@ def check_reference_positions(node: Node, law: Law, law_ids: set[str] | None = N
         overlap = [sid for sid, (i, j) in offs.items() if i < z and a < j]
         mine = [sid for sid in overlap if spans.get(sid, {}).get("role") != "sibling"]
         in_corpus = [lid for lid in named if lid in (law_ids or set())]
-        if mine and all(spans.get(sid, {}).get("role") == "reference" for sid in mine) and node.dependencies():
-            targets = _carried_targets(node, mine, known)
-            composed = any(c.get("span") in mine for c in node.dependencies())
-            for lid in in_corpus if composed else []:      # none composed: the carrier rules already refuse it
-                if lid not in targets:
-                    errs.append(f"{node.id}: the normative reference “{words[:120]}” names {lid}, and no composition of a usable node on its "
-                                f"span {'/'.join(mine)} composes a node of {lid}: each law the reference names is composed (how they "
-                                "combine is stated by the compositions' kinds), even one not yet accepted")
-        elif overlap and not mine and in_corpus:
+        if overlap and not mine and in_corpus:
             carriers: dict[str, set[str]] = {}
             for m in law_nodes or []:
                 if m.id == node.id:
@@ -202,8 +244,8 @@ def check_reference_positions(node: Node, law: Law, law_ids: set[str] | None = N
             missing = [lid for lid in in_corpus if lid not in set().union(*carriers.values())] if carriers else []
             if missing:                                   # no carrier at all: `check_decomposition` refuses the sibling span
                 errs.append(f"{node.id}: marks the normative reference “{words[:120]}” `sibling`, but the nodes that segment it "
-                            f"({', '.join(sorted(carriers))}) compose no usable node of {missing}: a sibling carries a reference only "
-                            "by composing a usable node of each law it names")
+                            f"({', '.join(sorted(carriers))}) compose no usable node of {missing}, nor mark one `no_effect`: a sibling carries a "
+                            "reference only by composing a usable node of each law it names, or marking it `no_effect`")
         for sid in mine:
             role = spans.get(sid, {}).get("role")
             if role != "reference":
@@ -214,7 +256,7 @@ def check_reference_positions(node: Node, law: Law, law_ids: set[str] | None = N
                 errs.append(f"{node.id}: reference span {sid} “{words[:120]}” cannot be carried by a `definition` reference: its words "
                             f"require the rule of {named} to be complied with, to apply or not to apply, which an execution composition "
                             "states (`exception`, `condition`, `compliance` or `unless`)")
-    return errs
+    return errs + coverage_defects(node, law, law_ids or set(), known)
 
 
 def outside_duty_gaps(node: Node, law: Law, law_ids: set[str] | None = None) -> list[dict]:
@@ -1242,7 +1284,7 @@ def _cited_gap_errors(node: Node, sid, gap, rejected_gaps: dict[str, dict], offs
 
 _OCCURRENCE = re.compile(r"^(?P<law>.+)@[^@:]*:(?P<start>\d+)-(?P<end>\d+)$")
 #: What carries a span's words in a record (a residue does not: it names words the record leaves out).
-_CARRIERS = ("elements", "operationalizations", "assumptions", "intentions", "facts", "compositions", "rule_sets")
+_CARRIERS = ("elements", "operationalizations", "assumptions", "intentions", "facts", "compositions", "no_effect", "rule_sets")
 
 
 def check_gap_resolutions(node: Node, law_text: str, ledger_gaps: list[dict]) -> list[str]:
@@ -1341,7 +1383,7 @@ def check_decomposition(nodes: list[Node], law: Law) -> list[str]:
     seen: dict[tuple, str] = {}
     offs = {n.id: span_offsets(n.get("segmentation", []), law.text) for n in nodes}
     for n in nodes:
-        carried = {e.get("span") for key in ("elements", "operationalizations", "residues", "compositions", "rule_sets", "assumptions", "intentions", "facts") for e in n.get(key, [])}
+        carried = {e.get("span") for key in ("elements", "operationalizations", "residues", "compositions", "no_effect", "rule_sets", "assumptions", "intentions", "facts") for e in n.get(key, [])}
         for s in n.get("segmentation", []):
             if s.get("role") == "obligation" and s["id"] in carried and s["id"] in offs[n.id]:
                 key = offs[n.id][s["id"]]
@@ -1434,7 +1476,7 @@ def whole_rule_notes(node: Node, known: dict[str, Node]) -> list[str]:
     """Notes for the operator, never a return: each composition that reads as a whole
     (`reads: "rule"`) a rule declaring cases."""
     out = []
-    for c in node.dependencies():
+    for c in node.compositions_read():
         target = known.get(c.get("rule"))
         if c.get("reads") == "rule" and c.get("as") in CASE_READING_KINDS and target is not None and declared_cases(target):
             out.append(f"{node.id}: composition on span {c.get('span')} reads `{target.id}` as a whole (as {c.get('as')}), although it "
@@ -1479,7 +1521,8 @@ def subject_map_defects(node: Node, c: dict, target: Node) -> list[str]:
         if tb in theirs and isinstance(var, str) and var not in mine:
             what = "a binder of this node other than its subject" if var in {b.get("name") for b in node.get("binders", []) or []
                                                                              if isinstance(b, dict)} else "a road user this node quantifies over"
-            out.append(f"{node.id}: composition on span {c.get('span')} (as {c.get('as')}"
+            out.append(f"{node.id}: " + (f"composition on span {c.get('span')} (as {c.get('as')}" if c.get("as")
+                                         else f"`no_effect` entry on span {c.get('span')} ({c.get('reason')}")
                        + (f", case `{c.get('case')}`" if c.get("case") else "") + f") maps the binder `{tb}` of `{target.id}`, "
                        f"whose class requires `{SUBJECT_ELEMENT}`, onto `{var}`, {what}, while `{me}` is this node's subject: "
                        f"`{target.id}` applies only to the subject, so for every road user but the subject it is never engaged and the "
@@ -1529,11 +1572,76 @@ def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, st
         elif target.get("superseded"):
             errs.append(f"{node.id}: composes `{target.id}`, which its law's current plan no longer lists (superseded): compose a node of that plan")
         errs += case_citation_defects(node, c, target)
+        if c.get("as") in ("exception", "unless") and c.get("reads") is None and node.spans().get(c.get("span"), {}).get("role") == "reference":
+            errs.append(f"{node.id}: composition on span {c.get('span')} composes `{target.id}` as {c.get('as')} on a `reference` span and does "
+                        "not state what it reads: name in `case` the case of it that provides otherwise (`reads: \"case\"`), or state "
+                        "`reads: \"rule\"` where the whole situation in which it applies is that case")
         names = {b["name"] for b in target.get("binders", [])}
         mapped = set((c.get("map") or {}).keys())
         if mapped != names:
             errs.append(f"{node.id}: composition of `{target.id}` maps {sorted(mapped)}, its binders are {sorted(names)}")
         errs += subject_map_defects(node, c, target)
+    return errs
+
+
+def check_no_effect(node: Node, known: dict[str, Node]) -> list[str]:
+    """Each `no_effect` entry, for its format and as a dependency: on a `reference` span; naming in
+    `rule` a node the validator knows (else the unknown target, on which the loop holds the record) of
+    a law that span names, neither fenced nor superseded; mapping each binder of it, and nothing else,
+    onto a binder of this node (no formula reads the entry, so only a binder is bound where its
+    witnesses evaluate it), the binder that applies only to the subject onto the subject
+    (`subject_map_defects`); with a `why` (its reason, one of `NO_EFFECT_REASONS`, is the schema's);
+    the only entry naming
+    that node on its span, where no composition names it; and with its two witnesses planned
+    (`no_effect_checks`)."""
+    errs = []
+    spans = node.spans()
+    binders = {b.get("name") for b in node.get("binders", []) or [] if isinstance(b, dict)}
+    planned = {x.get("name") for x in node.get("scenarios", []) or [] if isinstance(x, dict)}
+    composed = {(c.get("span"), c.get("rule")) for c in node.compositions_read()}
+    seen: list[tuple] = []
+    for n, e in enumerate(node.no_effect(), 1):
+        where = f"{node.id}: `no_effect` entry {n} on span {e.get('span')}"
+        sid, rid = e.get("span"), e.get("rule")
+        if spans.get(sid, {}).get("role") != "reference":
+            errs.append(f"{where}: a `no_effect` entry sits on a `reference` span, the words that name the node")
+        if not _ws(e.get("why")):
+            errs.append(f"{where} states no `why`: the words that decide that the node provides nothing otherwise")
+        if (sid, rid) in composed:
+            errs.append(f"{where} names `{rid}`, which a composition on the same span names: a node is disposed of on a span by "
+                        "compositions or by one `no_effect` entry, never by both")
+        if (sid, rid) in seen:
+            errs.append(f"{where} names `{rid}` a second time on the span: one `no_effect` entry disposes of a node")
+        seen.append((sid, rid))
+        if not rid:
+            errs.append(f"{where} names no `rule`: it names the node of the law the span names that provides nothing otherwise")
+            continue
+        target = known.get(rid)
+        if target is None:
+            errs.append(unknown_target(node.id, rid))
+            continue
+        named = [i for i in corpus.cited_law_ids(spans.get(sid, {}).get("text", "")) if i != node.law]
+        if target.law not in named:
+            errs.append(f"{where} names `{target.id}` of law {target.law}, which the span does not name ({named or 'none'}): an entry "
+                        "names a node of a law its span names")
+        if target.get("fenced"):
+            errs.append(f"{where} names `{target.id}`, {fence_words(target.get('fenced'))}: its law is planned again, name its new node")
+        elif target.get("superseded"):
+            errs.append(f"{where} names `{target.id}`, which its law's current plan no longer lists (superseded): name a node of that plan")
+        mapped = e.get("map") if isinstance(e.get("map"), dict) else {}
+        names = {b["name"] for b in target.get("binders", [])}
+        if set(mapped) != names:
+            errs.append(f"{where}: its map of `{target.id}` maps {sorted(mapped)}, its binders are {sorted(names)}")
+        loose = sorted(str(v) for v in mapped.values() if v not in binders)
+        if loose:
+            errs.append(f"{where} maps onto {loose}, no binder of this node: no formula reads the entry, so its witnesses evaluate "
+                        "the node only on the road users this node's binders bind")
+        errs += subject_map_defects(node, e, target)
+    for u in no_effect_checks(node):
+        missing = [w for w in u["witnesses"] if w not in planned]
+        if missing:
+            errs.append(f"{node.id}: scenario(s) {missing} missing: `no_effect` entry {u['n']} ({u['reason']}) of `{u['rule']}` is held "
+                        f"to the witnesses {u['witnesses']}")
     return errs
 
 
@@ -1573,7 +1681,7 @@ def role_class_notes(node: Node, known: dict[str, Node], reading: Reading, onto:
     classes = set(road_user_classes(onto))
     mine = {b.get("name"): b.get("class_elements") or [] for b in node.get("binders", []) if isinstance(b, dict)}
     notes = []
-    for c in node.dependencies():
+    for c in node.compositions_read():
         target = known.get(c.get("rule"))
         if target is None or not isinstance(c.get("map"), dict):
             continue
@@ -1701,7 +1809,7 @@ def lifted_case_gaps(node: Node, known: dict[str, Node]) -> list[dict]:
             out.append({"span": c.get("span"), "kind": "operator", "nearest": [],
                         "proposal": f"case `{c.get('name')}` sits on exception span {c.get('span')}, recorded as `lifts_duty`, and permits an "
                                     f"act another rule may read: an unimplemented requirement for the operator. {OPTION_2}"})
-    for c in node.dependencies():
+    for c in node.compositions_read():
         target = known.get(c.get("rule"))
         if c.get("case") is None or target is None:
             continue
@@ -1947,6 +2055,7 @@ def validate(nodes: list[Node], laws: dict[str, Law], onto: Ontology, reading: R
         errs += [e for e in check_decomposition(by_law[law.id], law) if re.search(rf"(?<![\w]){re.escape(n.id)}(?![\w])", e)]   # law-wide, each error to the nodes it names
         errs += check_admitted_aggregates(n, (resolved_terms or {}).get(law.id), reading)
         errs += check_compositions(n, known, sources)
+        errs += check_no_effect(n, known)
         errs += check_rule_sets(n, conducts, purposes)
         errs += check_exception_kinds(n)
         lifted = lifted_case_gaps(n, known)
@@ -2055,6 +2164,7 @@ NODE_SCHEMA = {
     "facts?": [{"span": "id", "id": "id", "meaning?": "str", "kind?": "str", "subjects?": "str", "true_when?": "str", "false_when?": "str"}],
     "compositions?": [{"span": "id", "rule?": "id", "map?": {"*": "str"}, "as": "str", "scopes?": "id", "source?": "id", "quote?": "str", "why?": "str",
                        "case?": "id", "reads?": COMPOSITION_READS}],
+    "no_effect?": [{"span": "id", "rule": "id", "map": {"*": "str"}, "reason": NO_EFFECT_REASONS, "why": "str"}],
     "rule_sets?": [{"span": "id", "op": RULE_SET_OPS, "who": "id", "conduct?": "str", "scope?": RULE_SCOPES, "aggregate?": "id",
                     "purpose?": "str", "why?": "str"}],
     "purposes?": [{"purpose": "str", "span": "id", "why": "str"}],

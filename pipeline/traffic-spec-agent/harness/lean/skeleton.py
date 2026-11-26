@@ -9,7 +9,7 @@ gate run measures its own work rather than a spelling.
 from __future__ import annotations
 import re
 from ..model import nodeid
-from ..model.blueprint import Node, ConceptRecord, SCENARIOS, standard_scenarios, CONCEPT_SCENARIOS, concepts_of, normalize_verdict
+from ..model.blueprint import Node, ConceptRecord, SCENARIOS, standard_scenarios, CONCEPT_SCENARIOS, concepts_of, normalize_verdict, no_effect_checks
 from ..model.units import FACTORS, lean_unit
 
 VERDICT_LEAN = {"violated": ".violated", "compliant": ".compliant", "not_applicable": ".notApplicable", "unknown": "(.unknown [])"}
@@ -73,7 +73,8 @@ def rule_skeleton(node: Node) -> str:
     residues = node.get("residues", [])
     surrogate = any(o.get("surrogate") for o in ops)
     elements = node.get("elements", [])
-    comps = node.dependencies()
+    comps = node.compositions_read()
+    unread = node.no_effect()
     borrowed = node.definition_references()
 
     head = ["/-", f"  {node.id} — {', '.join(node.get('law_refs', []))}", "",
@@ -91,6 +92,10 @@ def rule_skeleton(node: Node) -> str:
         head += ["", "  Compositions (span → node, as, map):"]
         for c in comps:
             head.append(f"    {c.get('span')}: {c.get('rule')} as {c.get('as')} map {c.get('map')}" + (f" scopes {c.get('scopes')}" if c.get("scopes") else ""))
+    if unread:
+        head += ["", "  No effect (span → node, reason; no formula reads it, its witnesses evaluate it beside this rule):"]
+        for u in no_effect_checks(node):
+            head.append(f"    {unread[u['n'] - 1].get('span')}: {u['rule']} {u['reason']} map {u['map']} — witnesses {', '.join(u['witnesses'])}")
     if borrowed:
         head += ["", "  Borrowed words (span → source: the words; no rule is composed, the elements naming the span carry them):"]
         for c in borrowed:

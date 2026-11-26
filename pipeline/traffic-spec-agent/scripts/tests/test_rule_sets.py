@@ -118,7 +118,7 @@ class Records(unittest.TestCase):
     def test_an_exception_reading_a_case_the_target_does_not_declare(self):
         known = G.accepted()
         r = G.record("Except as otherwise provided in subsection 2 [STA-900A-200-2],",
-                     compositions=[{"span": "r1", "as": "exception", "rule": "STA_900A_200_2", "map": {"veh": "veh"}, "case": "crossing"}])
+                     compositions=[{"span": "r1", "as": "exception", "rule": "STA_900A_200_2", "map": {"veh": "veh"}, "case": "crossing", "reads": "case"}])
         out = G.validate(r, known=known)
         self.assertReturned(out, "composes case `crossing` of `STA_900A_200_2`, which declares no such case")
         self.assertTrue(any(validate_a.MISSING_CASE.match(x) for x in out.reasons))

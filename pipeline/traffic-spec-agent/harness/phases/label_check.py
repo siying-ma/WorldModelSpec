@@ -393,7 +393,7 @@ def law_parameters(nodes: dict[str, dict], rules: list[str], reading: Path) -> d
         n = Node(nodes[rid])
         for name in n.params():
             readers.setdefault(name, []).append(rid)
-        todo += [str(c.get("rule")) for c in n.dependencies() if c.get("rule")]
+        todo += [str(c.get("rule")) for c in n.compositions_read() if c.get("rule")]
     out = []
     for name in sorted(readers):
         e = have.get(name) or {}

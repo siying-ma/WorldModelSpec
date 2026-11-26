@@ -13,7 +13,7 @@ from pathlib import Path
 from ..store import paths
 from ..model import nodeid
 from ..lean import lean, index_sync, relations
-from ..model.blueprint import Node, SCENARIOS, EXCEPTION_KINDS, standard_scenarios, unless_case_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
+from ..model.blueprint import Node, SCENARIOS, EXCEPTION_KINDS, standard_scenarios, unless_case_checks, no_effect_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
 from ..model.reading import Reading
 
 VERDICTS = ["SCOPE_VIOLATION", "BUILD_FAIL", "UNSOUND", "CHECK_FAIL", "UNANCHORED_VARIABLE", "DECLARATION_MISMATCH",
@@ -324,6 +324,58 @@ def unlessControls (rules : List Rule) (sc : Scenario) (concepts : List Concept)
        else [s!"in {sc.name}, with the applicability of `{rid}` removed, the case does not hold where `{rid}` applied: the witness does not show that the suspension alone removes it"])
   | _, _ => [s!"not verified: {sc.name} is not evaluated (its rule, its case or its trace)"]
 
+/-- Per observation of witness `sc` within its window, for the rule `rid` read with map `m` on the
+    witness's grounding: whether it applies, whether it is complied with (not engaged counts as
+    complied with), and whether the witness's rule is engaged; with `rules`. -/
+def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (rid : String) (m : List (String × String)) :
+    Option (List (Tri × Tri × Tri)) :=
+  let rules := rules.map (Concept.expandRule concepts)
+  match rules.find? (·.id == sc.rule), Grounding.Setup.admit rules (maskTrace sc.manifest sc.trace) sc.reading sc.manifest.reidGap with
+  | some r, .ok S0 =>
+    let S := S0.withSets (some (sc.setMembers.map (Concept.expandRule concepts))) []
+    let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
+    let ctx := S.ctx g.binding
+    let ev := r.engagedAll ctx
+    let ta := Rule.evalRuleFormula ctx (.ruleApplies rid m)
+    let tc := Rule.evalRuleFormula ctx (.rule rid m)
+    let vs := (Grounding.evaluate S r g).verdicts
+    some ((List.range vs.size).filterMap fun i =>
+      match vs[i]?, ta[i]?, tc[i]?, ev[i]? with
+      | some (t, _), some a, some c, some e =>
+        let inWin := match sc.window with | some (lo, hi) => lo ≤ t && t ≤ hi | none => true
+        if inWin then some (a.v, c.v, e.v) else none
+      | _, _, _, _ => none)
+  | _, _ => none
+
+/-- The controls of a `no_effect` entry naming rule `rid` with the record's map `m`, on its two
+    witnesses `a` and `b`. Disjoint (`cumulative` false): on `a` the rule applies at some observation
+    and the witness's rule is engaged at none; on `b` the witness's rule is engaged at some
+    observation and the rule applies at none. Cumulative: on `a` the rule applies at some observation
+    and is complied with at every one; on `b` it applies and is violated at some observation; the
+    witness's rule is engaged at some observation of `a` or `b`. Controls of the stated reason on two
+    witnesses, not a proof that the rule has no effect. -/
+def noEffectControls (rules : List Rule) (a b : Scenario) (concepts : List Concept) (cumulative : Bool)
+    (rid : String) (m : List (String × String)) : List String :=
+  match noEffectRows rules a concepts rid m, noEffectRows rules b concepts rid m with
+  | some ra, some rb =>
+    if cumulative then
+      (if ra.any (fun (x, _, _) => x == .t) && ra.all (fun (_, c, _) => c == .t) then []
+       else [s!"in {a.name} `{rid}` does not apply to the road users the entry maps, or is not complied with (or is unknown) at some observation"]) ++
+      (if rb.any (fun (x, c, _) => x == .t && c == .f) then []
+       else [s!"in {b.name} `{rid}` is violated at no observation at which it applies to the road users the entry maps"]) ++
+      (if (ra ++ rb).any (fun (_, _, e) => e == .t) then []
+       else [s!"this rule applies at no observation of {a.name} or {b.name}: its situation never meets that of `{rid}` there, which is the disjoint reason"])
+    else
+      (if ra.any (fun (x, _, _) => x == .t) then []
+       else [s!"in {a.name} `{rid}` applies at no observation to the road users the entry maps"]) ++
+      (if ra.all (fun (_, _, e) => e == .f) then []
+       else [s!"in {a.name} this rule applies, or is unknown, at some observation: the witness does not show the situation of `{rid}` without this rule's"]) ++
+      (if rb.any (fun (_, _, e) => e == .t) then []
+       else [s!"in {b.name} this rule applies at no observation"]) ++
+      (if rb.all (fun (x, _, _) => x == .f) then []
+       else [s!"in {b.name} `{rid}` applies, or is unknown, at some observation to the road users the entry maps: the witness does not show this rule's situation without its"])
+  | _, _ => [s!"not verified: {a.name} or {b.name} is not evaluated (its rule or its trace)"]
+
 /-- Witness `sc` run with its rule-set operators ranging over `lib` instead of its own members: the
     decided tag Core's `Scenario.run` confirms there, else `unknown` with the error of the run that
     expected the witness's own tag. -/
@@ -382,7 +434,15 @@ def _unless_lean(checks: list[dict]) -> str:
                            + (f"some {q(u['rule_case'])}" if u.get("rule_case") else "none") + ")" for u in checks) + "]"
 
 
-def _harness_source(node_id: str, reading_json_path: Path, registry: tuple[str, str], unless: list[dict] | None = None) -> str:
+def _no_effect_lean(checks: list[dict]) -> str:
+    """The witness pairs of the `no_effect` entries (`no_effect_checks`) as a Lean list literal."""
+    q = lambda x: json.dumps(str(x), ensure_ascii=True)
+    return "[" + ", ".join(f"({q(u['n'])}, {q(u['witnesses'][0])}, {q(u['witnesses'][1])}, {'true' if u['reason'] == 'cumulative' else 'false'}, "
+                           f"{q(u['rule'])}, [{', '.join(f'({q(k)}, {q(v)})' for k, v in u['map'].items())}])" for u in checks) + "]"
+
+
+def _harness_source(node_id: str, reading_json_path: Path, registry: tuple[str, str], unless: list[dict] | None = None,
+                    no_effect: list[dict] | None = None) -> str:
     """The node's gate harness; `registry` is its own registry (`index_sync.registry_source`), so the
     evaluation reads no generated file another gate may be rewriting."""
     rns, wns = nodeid.rule_namespace(node_id), nodeid.witness_namespace(node_id)
@@ -529,6 +589,13 @@ def main (args : List String) : IO Unit := do
       match byName w with
       | some sc => for e in unlessControls rules sc allConcepts k rid m rc do IO.println s!"PAIRDEFECT\\tunless {{cn}}\\t{{e}}"
       | none => IO.println s!"PAIRDEFECT\\tunless {{cn}}\\tnot verified: the witness {{w}}, on which `{{rid}}` applies, is not written"
+  let noEffectChecks : List (String × String × String × Bool × String × List (String × String)) := {_no_effect_lean(no_effect or [])}
+  for (n, wa, wb, cum, rid, m) in noEffectChecks do
+    match byName wa, byName wb with
+    | some a, some b =>
+      for e in noEffectControls rules a b allConcepts cum rid m do IO.println s!"PAIRDEFECT\\tno_effect {{n}}\\t{{e}}"
+      IO.println s!"NOEFFECT\\t{{n}}\\t{{rid}}\\t{{wa}}\\t{{wb}}"
+    | _, _ => IO.println s!"PAIRDEFECT\\tno_effect {{n}}\\tthe witnesses {{wa}} and {{wb}} are not both written"
   IO.println s!"TIME\\twitnesses\\t{{(← IO.monoMsNow) - tWit}}"
   out.flush
   IO.println "DONE_WITNESSES"
@@ -748,7 +815,8 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     harness = work / "gate_harness.lean"
     reading_json = work / "reading.json"
     reading_json.write_text(reading.lean_json(), encoding="utf-8")
-    harness.write_text(_harness_source(node.id, reading_json, index_sync.registry_source(**reg), unless_case_checks(node)), encoding="utf-8")
+    harness.write_text(_harness_source(node.id, reading_json, index_sync.registry_source(**reg), unless_case_checks(node),
+                                         no_effect_checks(node)), encoding="utf-8")
     toolchain = functools.partial(_toolchain, work, ["TrafficSpec.Index", nodeid.rule_module(node.id), nodeid.witness_module(node.id)],
                                   {rule_rel, wit_rel}, (nodeid.rule_namespace(node.id) + ".", nodeid.witness_namespace(node.id) + "."), harness)
     if not judged and node.get("rule_sets"):
@@ -948,6 +1016,7 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     # 9. the report against the run's library, once every judged check passed: it changes no verdict
     real_set = real_set_phase(work, toolchain, node, scen, library_version(lib)) if node.get("rule_sets") else []
     return Verdict("OK", [f"{len(scen)} witnesses, {len(used)} names, composes {col('COMPOSES')[0][0] or 'nothing'}"]
+                   + [f"no_effect {r[0]} of `{r[1]}` checked on {r[2]} and {r[3]}" for r in col("NOEFFECT") if len(r) > 3]
                    + ([f"narrowings declared by the coder: {len(narrowings)}"] if narrowings else []) + real_set_details(real_set),
                    extras={"rule_json": json.loads(col("RULEJSON")[0][0]),
                            **({"narrowings_added": narrowings} if narrowings else {}),
@@ -1450,11 +1519,14 @@ def composition_read_defects(node: Node, rule_json: dict) -> list[str]:
     re-binds it, so what the outer one states of it does not reach the read). Which road users that
     quantifier admits is the rule's own writing, which the record does not state. Every composition
     is read at least once, and each case the rule declares on a span an `unless` composition scopes
-    reads that composition in its `when`. A case the rule does not declare is the declaration
-    check's; an unbound variable, or a map key that is no binder of the composed rule, is Core's
-    check's."""
-    comps = [c for c in node.dependencies() if c.get("rule")]
-    if not comps:
+    reads that composition in its `when`. A node the record names only in `no_effect` entries is
+    read nowhere (`.rule`, `.ruleApplies` or `.ruleCase`): it provides nothing otherwise for the duty,
+    and only its witnesses evaluate it. A case the rule does not declare is the declaration check's;
+    an unbound variable, or a map key that is no binder of the composed rule, is Core's check's."""
+    comps = [c for c in node.compositions_read() if c.get("rule")]
+    composed = {str(c["rule"]) for c in comps}
+    unread = {str(e.get("rule")) for e in node.no_effect() if e.get("rule")} - composed
+    if not comps and not unread:
         return []
     binders = {b.get("name") for b in rule_json.get("binders", []) if isinstance(b, dict)}
     cases = [c for c in rule_json.get("cases", []) if isinstance(c, dict)]
@@ -1464,12 +1536,16 @@ def composition_read_defects(node: Node, rule_json: dict) -> list[str]:
                 + [(f"case `{c.get('name')}` {k}", c.get(k), sign, case_span.get(c.get("name")) if k == "when" else None)
                    for c in cases for k, sign in (("when", 1), ("shown", -1))])
     want = lambda c, on_span=None: _unless_sign(node, c, on_span) if c.get("as") == "unless" else _COMPOSED_SIGN.get(c.get("as"))
-    composed = {str(c["rule"]) for c in comps}
     placed = lambda r: r.anchor and any(c.get("as") == "compliance" and str(c["rule"]) == r.rule
                                          and _composed_form(c, None)[2] == r.map for c in comps)
     out, read = [], set()
     for where, f, sign, on_span in formulas:
         for r in _rule_reads(f, sign, anchors=_compliance_anchors(f)):
+            if r.rule in unread:
+                out.append(f"{where} reads {r.show()}; the record names `{r.rule}` only in `no_effect` entries: it provides nothing "
+                           "otherwise for this duty, so no formula of the rule reads it (no `.rule`, `.ruleApplies` or `.ruleCase`); "
+                           "its witnesses evaluate it beside the rule")
+                continue
             if r.rule not in composed:
                 continue
             fits = [i for i, c in enumerate(comps) if _fits(c, r, want(c, on_span))]

@@ -13,7 +13,7 @@ from pathlib import Path
 from ..model import blueprint, corpus, ontology
 from ..agents import render, session
 from ..checks import validate_a
-from ..model.blueprint import Node, ConceptRecord
+from ..model.blueprint import Node, ConceptRecord, no_effect_checks
 from ..model.mapping import MappingIndex
 from ..model.reading import Reading, declared_items
 from ..store.state import Run
@@ -305,8 +305,8 @@ def glosses_of(names, onto: ontology.Ontology, run: Run | None = None) -> dict[s
 
 def glosses_for(node: Node, onto: ontology.Ontology, run: Run, providers: dict[str, dict] | None = None) -> dict[str, str]:
     """Contracts of every id the node claims, what its claimed concepts and primitives read, and
-    its compositions, each glossed from the composed rule's record in `providers` (the view the
-    node is coded in; by default the run's published nodes)."""
+    the nodes its compositions and `no_effect` entries name, each glossed from that rule's record in
+    `providers` (the view the node is coded in; by default the run's published nodes)."""
     ids = set(claimed_closure(node, onto))
     for cid, rec in run.all_concepts().items():
         if cid in node.claimed_atoms():
@@ -316,10 +316,13 @@ def glosses_for(node: Node, onto: ontology.Ontology, run: Run, providers: dict[s
     out = glosses_of(sorted(ids), onto, run)
     providers = run.all_nodes() if providers is None else providers
     by_rule: dict[str, list[dict]] = {}
-    for c in node.dependencies():
+    for c in node.compositions_read():
         by_rule.setdefault(str(c.get("rule", "")), []).append(c)
-    for rid, comps in by_rule.items():
-        out[rid] = composition_gloss(comps, providers.get(rid))
+    unread: dict[str, list[dict]] = {}
+    for u in no_effect_checks(node):
+        unread.setdefault(u["rule"], []).append(u)
+    for rid in dict.fromkeys(list(by_rule) + list(unread)):
+        out[rid] = composition_gloss(by_rule.get(rid, []), providers.get(rid), unread.get(rid, []))
     return out
 
 
@@ -327,14 +330,22 @@ def glosses_for(node: Node, onto: ontology.Ontology, run: Run, providers: dict[s
 COMPOSITION_UNKNOWN = "another rule of the library; its verdict, or whether it applies, is read here"
 
 
-def composition_gloss(comps: list[dict], provider: dict | None) -> str:
+#: The gloss of a rule named only by `no_effect` entries whose record is not in the view.
+NO_EFFECT_UNKNOWN = ("another rule of the library, marked `no_effect`: no formula of this rule reads it (no `.rule`, `.ruleApplies` or "
+                     "`.ruleCase`); its witnesses evaluate it beside this rule")
+
+
+def composition_gloss(comps: list[dict], provider: dict | None, unread: list[dict] = ()) -> str:
     """What a coder is told of a composed rule, from its record: how each composition reads it (a
     case's name, kind and situation; its applicability; its verdict), its binders with their classes
     and the variables each map binds them to, its applicability, and its obligation where its verdict
-    is read. Given only to build witnesses, never to be written into the composing rule. A rule with
-    no record in the view, or a case its record does not declare, keeps the generic gloss."""
+    is read. Each `no_effect` entry naming it (`unread`, `no_effect_checks` rows) is said to make no
+    call, with the reason and the witnesses it is held to, which need its obligation too where the
+    reason is cumulative. Given only to build witnesses, never to be written into the composing rule.
+    A rule with no record in the view, or a case its record does not declare, keeps the generic
+    gloss."""
     if not isinstance(provider, dict):
-        return COMPOSITION_UNKNOWN
+        return COMPOSITION_UNKNOWN if comps else NO_EFFECT_UNKNOWN
     def ws(x) -> str:
         return " ".join(str(x or "").split()).rstrip(". ").replace("|", "\\|")
     cases = {str(k.get("name")): k for k in provider.get("cases") or [] if isinstance(k, dict)}
@@ -356,10 +367,18 @@ def composition_gloss(comps: list[dict], provider: dict | None) -> str:
             reads.append(f"its verdict (complied with where it is not engaged or its obligation holds), binding {bound}")
         else:
             reads.append(f"whether it applies (its binders' classes and applicability hold), binding {bound}")
+    marks = []
+    for u in unread:
+        bound = ", ".join(f"its `{k}` to this rule's `{v}`" for k, v in u["map"].items()) or "none of its binders"
+        verdict = verdict or u["reason"] == "cumulative"
+        marks.append(f"`no_effect` entry {u['n']} ({u['reason']}), binding {bound}: no call of it (never `.rule`, `.ruleApplies` or "
+                     f"`.ruleCase`); the witnesses {' and '.join(u['witnesses'])} evaluate it beside this rule")
     binders = "; ".join(f"`{b.get('name')}` ({', '.join(b.get('class_elements') or []) or 'no class stated'})"
                         for b in provider.get("binders") or [] if isinstance(b, dict))
-    out = [f"another rule of the library, read here through {' and '.join(dict.fromkeys(reads))}. From its record, to build witnesses "
-           "only (never inline it: this rule reads it through the composition). Binders: " + (binders or "(none)"),
+    head = (f"another rule of the library, read here through {' and '.join(dict.fromkeys(reads))}" if reads else
+            "another rule of the library, read nowhere here") + "".join(f"; {m}" for m in marks)
+    out = [head + ". From its record, to build witnesses only (never inline it" + (": this rule reads it through the composition"
+           if reads else "") + "). Binders: " + (binders or "(none)"),
            f"Applicability: {ws(provider.get('applicability'))}"]
     if verdict:
         out.append(f"Obligation: {ws(provider.get('obligation'))}")

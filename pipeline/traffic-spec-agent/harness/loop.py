@@ -27,7 +27,7 @@ from .store.budget import BudgetPaused, RunPaused, RunStopped
 from .store import shared_failures
 from .store.shared_failures import DefectPaused, SharedFailures
 from .model.reading import Reading, declaration_entry, declared_items, reviewed_form
-from .store.state import (Availability, FENCED, MISSING, OPERATOR, PLANNER_CODES, SUPERSEDED, UNPUBLISHED, USABLE, base_code)
+from .store.state import (Availability, COVERAGE_CHANGED, FENCED, MISSING, OPERATOR, PLANNER_CODES, SUPERSEDED, UNPUBLISHED, USABLE, base_code)
 from .store.state import (Options, Run, RUN_VERSION, acceptance_policy, acceptance_policy_refusal, chain_version_refusal, commit_state,
                           policy_defects, saved_version_refusal, snapshot_defects, stage_policy_refusal)
 from .model.mapping import MappingIndex
@@ -799,13 +799,15 @@ def pin_revisions(run: Run, who: str, ids, pinned: dict | None) -> list[str]:
 
 
 def route_unusable(run: Run, ledger: Ledger, law: str, codes: dict[str, str], who: str, notes: list[str], to_user: list[str],
-                   run_id: str, gap_tokens: dict[str, list[str]] | None = None, pinned: dict | None = None) -> str:
+                   run_id: str, gap_tokens: dict[str, list[str]] | None = None, pinned: dict | None = None,
+                   record: Node | None = None) -> str:
     """Route a record of `law` whose dependencies `codes` (id ↦ code) are not all usable, uncharged:
     one waiting for the operator holds the law on its roots' tokens (`hold_on_unavailable`, a planned
     root's gaps filed in this iteration given by `gap_tokens`); one the planner ends returns the law to
     the planner, a provider revised since the record was planned (`pin_mismatch`) with the versions
-    (`pin_revisions`, from the record's pins `pinned`); otherwise the record waits. Returns the route
-    taken."""
+    (`pin_revisions`, from the record's pins `pinned`), a cited law whose nodes changed since
+    (`coverage_changed`) with the nodes it has and those the record disposes of (`coverage_changes`
+    of `record`); otherwise the record waits. Returns the route taken."""
     routes = {d: code_route(d, c) for d, c in codes.items()}
     operator = {d: c for d, c in codes.items() if routes[d] == "operator"}
     if operator:
@@ -817,8 +819,12 @@ def route_unusable(run: Run, ledger: Ledger, law: str, codes: dict[str, str], wh
     planner = {d: c for d, c in codes.items() if routes[d] == "planner"}
     if planner:
         from .store.state import PIN_MISMATCH
-        rest = {d: c for d, c in planner.items() if c != PIN_MISMATCH}
+        rest = {d: c for d, c in planner.items() if c not in (PIN_MISMATCH, COVERAGE_CHANGED)}
         why = pin_revisions(run, who, [d for d, c in planner.items() if c == PIN_MISMATCH], pinned)
+        if any(c == COVERAGE_CHANGED for c in planner.values()):
+            cover = coverage_changes(Availability(run, entries=ledger.entries), record) if record is not None else {}
+            why += [cover.get(d) or f"`{who}` cites `{d}`, whose nodes changed since it was planned; plan the law again; no attempt counted"
+                    for d, c in sorted(planner.items()) if c == COVERAGE_CHANGED]
         if rest:
             why.append(f"`{who}` {describe_codes(rest)}: a superseded or missing record, or a fenced concept, is replaced by a re-plan "
                        "(map the words to a usable record or a successor); no attempt counted")
@@ -937,7 +943,9 @@ def pin_codes(av: Availability, n: Node) -> dict[str, str]:
     be built on now: one not usable yet (not published, its law planned again, under repair, not yet
     judged) may be revised again before it is, so the record waits on it by the availability rule,
     uncharged, which also routes it when the provider's wait ends with the operator or the planner.
-    Empty when every pin of a usable provider holds."""
+    Empty when every pin of a usable provider holds. A law a normative reference of the record names
+    whose nodes changed since it was planned (`coverage_changes`) is `coverage_changed`, keyed by the
+    law."""
     from .store.state import PIN_MISMATCH
     pins, out = n.raw.get("planned_on"), {}
     for d in cross_law_targets(n):
@@ -945,6 +953,49 @@ def pin_codes(av: Availability, n: Node) -> dict[str, str]:
             continue
         if not isinstance(pins, dict) or pins.get(d) != pin_digest(av.nodes[d]):
             out[d] = PIN_MISMATCH
+    out.update({lid: COVERAGE_CHANGED for lid in coverage_changes(av, n)})
+    return out
+
+
+_POSTED: dict = {}
+
+
+def posted_laws(run: Run) -> dict:
+    """The posted laws of the run's effective view (`effective_laws`), read once per corpus file version."""
+    f = Path(run.opts.laws)
+    key = (run.opts.run_id, str(f), f.stat().st_mtime_ns if f.exists() else None)
+    if key not in _POSTED:
+        _POSTED.clear()
+        _POSTED[key] = effective_laws(run, {l.id: l for l in corpus.load_laws(f)} if f.exists() else {})
+    return _POSTED[key]
+
+
+def coverage_changes(av: Availability, n: Node) -> dict[str, str]:
+    """The laws a normative reference of the record names whose node set changed since it was
+    planned, each with the record's reason to go back to its plan: on the reference's spans the record
+    disposes of the nodes it was validated with (`validate_a.reference_dispositions`); now the law's
+    current plan (its ledger entry; an inherited law's published nodes) lists a usable node the record
+    does not name, or no longer lists one it names. Read, as a pin, only once each node it names that
+    the plan still lists is usable for building it; until then the record waits by the availability
+    rule. A node of the law not yet usable is read once it is: the validator of the record's next plan
+    knows it then."""
+    law = posted_laws(av.run).get(n.law)
+    out: dict[str, str] = {}
+    if law is None:
+        return out
+    for mine, lid, named in validate_a.reference_dispositions(n, law):
+        e = av.entries.get(lid)
+        if not named or lid in out or (e is not None and e.state not in ("planned", "accepted")):
+            continue
+        current = sorted(e.nodes) if e is not None else sorted(i for i, r in av.nodes.items() if Node(r).law == lid)
+        if any(av.code(i, n.law) != USABLE for i in named if i in current):
+            continue
+        usable = [i for i in current if av.code(i, n.law) == USABLE]
+        if set(usable) - set(named) or set(named) - set(current):
+            out[lid] = (f"`{n.id}` cites `{lid}` on span {'/'.join(mine)}: the law `{lid}` it cites now has the nodes {current}, of which "
+                        f"the record disposes of {[i for i in named if i in current]}" + (f" (and names {[i for i in named if i not in current]}, "
+                        "which it no longer lists)" if set(named) - set(current) else "")
+                        + "; plan the law again, disposing of every node of it on that span; no attempt counted")
     return out
 
 
@@ -2838,7 +2889,8 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                     failed_ids.add(n.id); prog["nodes"][n.id] = "PIN"; continue
                 pins = pin_codes(av, n)
                 if pins:                                     # its plan rests on another version of a usable record it composes
-                    route_unusable(run, ledger, n.law, pins, n.id, notes, to_user, opts.run_id, gap_tokens, pinned=n.raw.get("planned_on"))
+                    route_unusable(run, ledger, n.law, pins, n.id, notes, to_user, opts.run_id, gap_tokens, pinned=n.raw.get("planned_on"),
+                                   record=n)
                     failed_ids.add(n.id); prog["nodes"][n.id] = "PIN"; continue
                 codes = {d: av.code(d, n.law) for d in sorted(deps)}
                 codes.update({cd: av.concept_code(cd) for cd in sorted(concept_deps(n))})
@@ -3132,7 +3184,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             notes.append(f"held at integration: {i}: {why}")
             codes = integration_codes(run, nodes_now[i], accepted_now, concepts_now) if i in nodes_now and i in result.get("unavailable", {}) else {}
             if codes and route_unusable(run, ledger, nodes_now[i].law, codes, i, notes, to_user, opts.run_id,
-                                        pinned=nodes_now[i].raw.get("planned_on")) != "wait":
+                                        pinned=nodes_now[i].raw.get("planned_on"), record=nodes_now[i]) != "wait":
                 pass                                       # held for the operator, or returned to the planner, uncharged
             elif i in nodes_now:
                 run.deferred_nodes = [d for d in run.deferred_nodes if d.get("node_id") != i] + [nodes_now[i].raw]
@@ -3160,9 +3212,12 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             if isinstance(x, dict) and x.get("kind") == "observable_reading":
                 words = n.spans().get(x.get("span"), {}).get("text", "")
                 to_user.append(f"`{n.law}` ({n.id}) reads \"{words}\" ({x.get('category')}) through conduct: {str(x.get('why', ''))[:240]}")
-        for c in n.dependencies():
+        for c in n.compositions_read():
             line = f"`{n.law}` span {c.get('span')} composes accepted `{c.get('rule')}` (as: {c.get('as')})"
             notes.append(line); to_user.append(line + composition_effect(n, c))
+        for c in n.no_effect():                        # read nowhere: the planner's reading, for the operator to see
+            line = f"`{n.law}` span {c.get('span')} marks accepted `{c.get('rule')}` no_effect ({c.get('reason')})"
+            notes.append(line); to_user.append(line + f" — this rule does not read it: {' '.join(str(c.get('why', '')).split())[:240]}")
         for c in n.definition_references():            # borrowed words: the node's own elements carry them, for the operator to see
             line = f"`{n.law}` span {c.get('span')} borrows from `{c.get('source')}` the words “{' '.join(str(c.get('quote', '')).split())}”"
             notes.append(line); to_user.append(line + " — its elements carry them; the source's duties are not this rule's")

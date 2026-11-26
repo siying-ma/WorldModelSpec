@@ -1182,6 +1182,24 @@ node repair) a node may not gain a dependency on a node not usable for building
 declared composition: the cycle and fence checks see declared compositions only. The source,
 fetched whole from the corpus with the definitions that apply to it, is shown to the planner, the
 repair, the coder, the reviewer and both judges, and joins the node's dependency context.
+
+**No effect.** A node a normative reference names that provides nothing otherwise for the referring
+node's duty is a `no_effect` entry on the reference span (`{span, rule, map, reason, why}`, reason
+`disjoint` or `cumulative`), not a composition and not a residue. On each such span every node of
+each named law of the corpus the run knows (accepted, inherited or in a current plan; not fenced or
+superseded) is disposed of by one or more compositions or by exactly one `no_effect` entry, never by
+both (`validate_a.coverage_defects`, `check_no_effect`); an `exception` or `unless` composition on a
+`reference` span states `reads`. An entry generates no formula: the gate refuses a rule that reads a
+node named only by `no_effect` entries (`.rule`, `.ruleApplies`, `.ruleCase`), and evaluates the
+entry's two witnesses with Core for the node and the target under the map (`no_effect_<n>_target` and
+`_node` for `disjoint`: the target applies and the node is engaged nowhere, and the reverse;
+`no_effect_<n>_complied` and `_broken` for `cumulative`: the target applies and is complied with
+throughout, and is violated somewhere, the node applying in one of them). These are controls of the
+stated reason, not a proof of no effect. An entry is a dependency like a composition
+(`Node.dependencies`: ordering, holds, pins, fences, the dependency context and so the admission
+recheck), while what the rule reads is `Node.compositions_read`. A named law whose node set changed
+after the record was planned (a node added, withdrawn or renumbered) returns the record to its plan,
+uncharged, where its pins are read (`coverage_changes`).
 Every other composition is an execution dependency. A node is coded only after every node it composes is usable for building it (`Run.provider_code`): its own law's siblings once their gate passed in the iteration, another law's nodes once published, whatever that law's formal acceptance; a law is checked on its labels, and accepted, only once its own nodes and those of every law they reach are usable (`label_ready`); a node whose
 composed node is not accepted yet is held in the run's state and coded in a
 later iteration without re-planning and without an attempt counted, its law staying `planned`
