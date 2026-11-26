@@ -384,7 +384,7 @@ def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (
 def noEffectControls (rules : List Rule) (a b : Scenario) (concepts : List Concept) (cumulative : Bool)
     (rid : String) (m : List (String × String)) : List String :=
   let free := noEffectFree rules rid m
-  let names := ", ".intercalate (free.map fun x => s!"`{x}`")
+  let names := ", ".intercalate (free.map fun x => s!"`{x}`") ++ s!" of `{rid}`"
   let andSome := if free.isEmpty then "" else s!" and some other road user as {names}"
   let forSome := if free.isEmpty then "" else s!" for some other road user as {names}"
   let forEvery := if free.isEmpty then "" else s!" for every other road user as {names}"

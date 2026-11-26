@@ -450,14 +450,14 @@ class GateUnmappedBinder(unittest.TestCase):
                                            self.BROKEN), "cumulative")
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
         self.assertTrue(any(f"in no_effect_1_complied `{OTHER}` does not apply to the road users the entry maps and some other road user as "
-                            "`o`, or is not complied with for every other road user as `o` (or is unknown)" in d for d in entry_lines(v)), v.details)
+                            f"`o` of `{OTHER}`, or is not complied with for every other road user as `o` of `{OTHER}` (or is unknown)" in d for d in entry_lines(v)), v.details)
 
     def test_complied_fails_where_no_road_user_breaks_the_target_and_one_is_unknown(self):
         v = self.gate(IN_JUNCTION, pair_of("cumulative", '(scene [car 110 Q.zero, other 3 105 Q.zero, unseen 4 115]) .compliant',
                                            self.BROKEN), "cumulative")
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
         self.assertTrue(any(f"in no_effect_1_complied `{OTHER}` does not apply to the road users the entry maps and some other road user as "
-                            "`o`, or is not complied with for every other road user as `o` (or is unknown)" in d for d in entry_lines(v)), v.details)
+                            f"`o` of `{OTHER}`, or is not complied with for every other road user as `o` of `{OTHER}` (or is unknown)" in d for d in entry_lines(v)), v.details)
 
     def test_a_disjoint_pair_is_accepted_and_the_mapped_road_user_is_not_the_other(self):
         v = self.gate(WITHOUT_PED, pair_of("disjoint", '(scene [car 110 (m 5), walker, other 3 105 (m 5)]) .notApplicable',
@@ -471,7 +471,7 @@ class GateUnmappedBinder(unittest.TestCase):
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
         lines = entry_lines(v)
         self.assertTrue(any(f"in no_effect_1_node `{OTHER}` applies, or is unknown, at some observation to the road users the entry maps "
-                            "and some other road user as `o`" in d for d in lines), v.details)
+                            f"and some other road user as `o` of `{OTHER}`" in d for d in lines), v.details)
         self.assertFalse(any("in no_effect_1_target" in d for d in lines), v.details)
 
     def test_target_fails_where_only_the_mapped_road_user_could_fill_the_unmapped_binder(self):
@@ -501,13 +501,13 @@ class GateUnmappedBinder(unittest.TestCase):
                       ne_map={})
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
         self.assertTrue(any(f"in no_effect_1_complied `{OTHER}` does not apply to the road users the entry maps and some other road user as "
-                            "`o`, `v`, or is not complied with for every other road user as `o`, `v`" in d for d in entry_lines(v)), v.details)
+                            f"`o`, `v` of `{OTHER}`, or is not complied with for every other road user as `o`, `v` of `{OTHER}`" in d for d in entry_lines(v)), v.details)
 
     def test_broken_names_some_other_road_user(self):
         v = self.gate(IN_JUNCTION, pair_of("cumulative", '(scene [car 110 Q.zero, other 3 105 Q.zero]) .compliant',
                                            '(scene [car 110 (m 5), other 3 105 Q.zero]) .violated'), "cumulative")
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
-        self.assertTrue(any(f"in no_effect_1_broken `{OTHER}` is violated for some other road user as `o` at no observation" in d
+        self.assertTrue(any(f"in no_effect_1_broken `{OTHER}` is violated for some other road user as `o` of `{OTHER}` at no observation" in d
                             for d in entry_lines(v)), v.details)
 
 
