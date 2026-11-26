@@ -571,7 +571,8 @@ class Run:
 # ---------------------------------------------------------------------------------------------
 USABLE, OPERATOR, REPLANNING, FENCED, SUPERSEDED, UNPUBLISHED, MISSING, UNJUDGED = (
     "usable", "operator", "replanning", "fenced", "superseded", "unpublished", "missing", "unjudged")
-#: A record composing another law's node whose pin (`planned_on`) is not that node's current record.
+#: A record composing another law's node, usable for building it, whose pin (`planned_on`) is not that
+#: node's published record.
 PIN_MISMATCH = "pin_mismatch"
 #: Codes that end only by the operator (`OPERATOR`, a fenced node), by the planner (`SUPERSEDED`,
 #: `MISSING`), or by waiting for generation, a publication or a later admission check.

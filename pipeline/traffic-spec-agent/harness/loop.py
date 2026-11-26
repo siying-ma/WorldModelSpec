@@ -784,12 +784,28 @@ def operator_roots(run: Run, ledger: Ledger, ident: str, code: str, who: str, to
     return set(unavailable_roots(ledger, {}, gap_laws).get(owner, {owner}))
 
 
+def pin_revisions(run: Run, who: str, ids, pinned: dict | None) -> list[str]:
+    """The reason a record `who` goes back to the planner for each provider of `ids` whose pin does
+    not hold (`pin_codes`): the version it was planned on (`pinned`, its `planned_on`), or none, and the
+    version its published record is now."""
+    out = []
+    for d in sorted(ids):
+        now = pin_digest(run.all_nodes().get(d) or {})[:12]
+        was = pinned.get(d) if isinstance(pinned, dict) else None
+        then = f"the record of `{d}` it was planned on (version {was[:12]}) was revised" if was else f"no version of `{d}` was pinned when it was planned"
+        out.append(f"`{who}` was planned on another version of `{d}`: {then}; its record now is version {now}; plan the law again "
+                   "with the record as it is now; no attempt counted")
+    return out
+
+
 def route_unusable(run: Run, ledger: Ledger, law: str, codes: dict[str, str], who: str, notes: list[str], to_user: list[str],
-                   run_id: str, gap_tokens: dict[str, list[str]] | None = None) -> str:
+                   run_id: str, gap_tokens: dict[str, list[str]] | None = None, pinned: dict | None = None) -> str:
     """Route a record of `law` whose dependencies `codes` (id ↦ code) are not all usable, uncharged:
     one waiting for the operator holds the law on its roots' tokens (`hold_on_unavailable`, a planned
     root's gaps filed in this iteration given by `gap_tokens`); one the planner ends returns the law to
-    the planner; otherwise the record waits. Returns the route taken."""
+    the planner, a provider revised since the record was planned (`pin_mismatch`) with the versions
+    (`pin_revisions`, from the record's pins `pinned`); otherwise the record waits. Returns the route
+    taken."""
     routes = {d: code_route(d, c) for d, c in codes.items()}
     operator = {d: c for d, c in codes.items() if routes[d] == "operator"}
     if operator:
@@ -800,9 +816,13 @@ def route_unusable(run: Run, ledger: Ledger, law: str, codes: dict[str, str], wh
         return "operator"
     planner = {d: c for d, c in codes.items() if routes[d] == "planner"}
     if planner:
-        why = [f"`{who}` {describe_codes(planner)}: a superseded or missing record, or a fenced concept, is replaced by a re-plan "
-               "(map the words to a usable record or a successor); no attempt counted"]
-        notes.append(f"`{who}`: not coded — " + why[0])
+        from .store.state import PIN_MISMATCH
+        rest = {d: c for d, c in planner.items() if c != PIN_MISMATCH}
+        why = pin_revisions(run, who, [d for d, c in planner.items() if c == PIN_MISMATCH], pinned)
+        if rest:
+            why.append(f"`{who}` {describe_codes(rest)}: a superseded or missing record, or a fenced concept, is replaced by a re-plan "
+                       "(map the words to a usable record or a successor); no attempt counted")
+        notes.append(f"`{who}`: not coded — " + "; ".join(why))
         ledger.return_uncharged(law, why)
         return "planner"
     return "wait"
@@ -823,8 +843,7 @@ def integration_codes(run: Run, n: Node, accepted_now: list[Node], concepts_now)
     av = Availability(run, siblings={m.id: m.raw for m in accepted_now}, gated=set(concepts_now))
     codes = {str(c.get("rule")): av.code(str(c.get("rule")), n.law) for c in n.dependencies() if c.get("rule")}
     codes.update({cd: av.concept_code(cd) for cd in concept_deps(n)})
-    entries = run.law_entries if run.law_entries is not None else {}
-    codes.update(pin_codes(run, entries, n, {}) if "planned_on" in n.raw else {})   # its first publication: the pin against the published record
+    codes.update(pin_codes(av, n) if "planned_on" in n.raw else {})   # its first publication: the pin against the published record
     return {d: c for d, c in codes.items() if c != USABLE}
 
 
@@ -858,28 +877,6 @@ def active_plan_records(run: Run, node_ledger: NodeLedger | None = None, extra: 
                 pass
     out.update({n.id: n.raw for n in extra})
     return out
-
-
-def provider_record(run: Run, entries: dict, d: str, plan: dict[str, dict],
-                    gap_held: dict[str, list[str]] | None = None) -> tuple[str, dict | None]:
-    """The current authoritative record of a node another law's record composes, for its pin: the
-    published record, else (its law planned or accepted) the active plan record; `replanning` while its
-    law is open or returned (a pin is checked once the new plan is set); `operator` while its law is
-    blocked or failed, or while it waits on a pending gap (`gap_held`, node ↦ gap ids; no pin is read:
-    the availability rule holds the dependent for the operator); `missing` otherwise."""
-    rec = run.all_nodes().get(d)
-    if rec is not None:
-        return "published", rec
-    e = entries.get(nodeid.law_of(d)[0])
-    if e is not None and e.state in ("blocked", "failed"):
-        return "operator", None                         # its law waits for the operator: the availability rule routes it
-    if e is not None and e.state == "planned" and (gap_held or {}).get(d):
-        return "operator", None
-    if e is not None and e.state in ("open", "returned"):
-        return "replanning", None
-    if d in plan and e is not None and e.state in ("planned", "accepted"):
-        return "planned", plan[d]
-    return "missing", None
 
 
 def pin_digest(rec: dict) -> str:
@@ -933,25 +930,20 @@ def write_pins(run: Run, entries: dict, nodes: list[Node], plan: dict[str, dict]
     return out
 
 
-def pin_codes(run: Run, entries: dict, n: Node, plan: dict[str, dict], gap_held: dict[str, list[str]] | None = None) -> dict[str, str]:
-    """The other laws' nodes a record composes whose pin does not hold now, with their codes: no pin
-    for it (`pin_mismatch`, a defect, never read as unchanged), its law planned again (`replanning`:
-    the pin is checked once the new plan is set), not found (`missing`), or a current record other than
-    the one pinned (`pin_mismatch`). A node waiting for the operator (`provider_record`, `gap_held`
-    included) is left to the availability rule. Empty when every pin holds."""
-    from .store.state import MISSING, PIN_MISMATCH, REPLANNING
+def pin_codes(av: Availability, n: Node) -> dict[str, str]:
+    """The other laws' nodes a record composes that are usable for building it in the view `av` and
+    whose pin does not hold, each `pin_mismatch`: a published record other than the one pinned, or no
+    pin for it (a defect, never read as unchanged). A pin is read only on a provider the record could
+    be built on now: one not usable yet (not published, its law planned again, under repair, not yet
+    judged) may be revised again before it is, so the record waits on it by the availability rule,
+    uncharged, which also routes it when the provider's wait ends with the operator or the planner.
+    Empty when every pin of a usable provider holds."""
+    from .store.state import PIN_MISMATCH
     pins, out = n.raw.get("planned_on"), {}
     for d in cross_law_targets(n):
-        status, rec = provider_record(run, entries, d, plan, gap_held)
-        if status == "operator":
+        if av.code(d, n.law) != USABLE:
             continue
-        if status == "replanning":
-            out[d] = REPLANNING
-        elif not isinstance(pins, dict) or d not in pins:
-            out[d] = PIN_MISMATCH
-        elif rec is None:
-            out[d] = MISSING
-        elif pin_digest(rec) != pins[d]:
+        if not isinstance(pins, dict) or pins.get(d) != pin_digest(av.nodes[d]):
             out[d] = PIN_MISMATCH
     return out
 
@@ -2836,20 +2828,18 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
                         notes.append(f"`{n.id}`: held — uses {unmet_concepts}, pending (under repair or waiting); no attempt counted")
                         hold(n, f"uses {unmet_concepts}, pending"); ledger.hold(n.law, run.iteration)
                     failed_ids.add(n.id); prog["nodes"][n.id] = "HELD"; continue
-                changed = interface_pin_changes(n, run.all_concepts())
+                # a concept's interface pin, like a node's, is read once the concept is usable for building it; until then it waits
+                changed = interface_pin_changes(n, {cd: av.concepts[cd] for cd in concept_deps(n) if cd in av.concepts and av.concept_code(cd) == USABLE})
                 if changed:                                  # a concept it calls changed its interface after its plan: planned again with it
                     why = [f"`{n.id}` was planned on another interface of concept `{cd}`: {change}; plan the law again with the concept "
                            "as it is now; no attempt counted" for cd, change in sorted(changed.items())]
                     notes.append(f"`{n.id}`: not coded — " + "; ".join(why))
                     ledger.return_uncharged(n.law, why)
                     failed_ids.add(n.id); prog["nodes"][n.id] = "PIN"; continue
-                pins = pin_codes(run, ledger.entries, n, active_plan_records(run, node_ledger, to_code), gap_waits_now)
-                if pins:                                     # its plan rests on another version of a record it composes
-                    kind = route_unusable(run, ledger, n.law, pins, n.id, notes, to_user, opts.run_id, gap_tokens)
-                    failed_ids.add(n.id)
-                    if kind == "planner":
-                        prog["nodes"][n.id] = "PIN"; continue
-                    hold(n, describe_codes(pins)); ledger.hold(n.law, run.iteration); prog["nodes"][n.id] = "HELD"; continue
+                pins = pin_codes(av, n)
+                if pins:                                     # its plan rests on another version of a usable record it composes
+                    route_unusable(run, ledger, n.law, pins, n.id, notes, to_user, opts.run_id, gap_tokens, pinned=n.raw.get("planned_on"))
+                    failed_ids.add(n.id); prog["nodes"][n.id] = "PIN"; continue
                 codes = {d: av.code(d, n.law) for d in sorted(deps)}
                 codes.update({cd: av.concept_code(cd) for cd in sorted(concept_deps(n))})
                 bad = {d: c for d, c in codes.items() if c != USABLE}
@@ -3141,7 +3131,8 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         for i, why in result["waiting"].items():
             notes.append(f"held at integration: {i}: {why}")
             codes = integration_codes(run, nodes_now[i], accepted_now, concepts_now) if i in nodes_now and i in result.get("unavailable", {}) else {}
-            if codes and route_unusable(run, ledger, nodes_now[i].law, codes, i, notes, to_user, opts.run_id) != "wait":
+            if codes and route_unusable(run, ledger, nodes_now[i].law, codes, i, notes, to_user, opts.run_id,
+                                        pinned=nodes_now[i].raw.get("planned_on")) != "wait":
                 pass                                       # held for the operator, or returned to the planner, uncharged
             elif i in nodes_now:
                 run.deferred_nodes = [d for d in run.deferred_nodes if d.get("node_id") != i] + [nodes_now[i].raw]
@@ -3814,12 +3805,12 @@ def runnable_work(run: Run, opts: Options, ledger: Ledger, concept_ledger: Conce
 def held_runnable(n: Node, ledger: Ledger, av: Availability) -> bool:
     """Whether a held node of a planned law is work now: every node it composes and every concept it
     calls is usable for building it (`Availability`, the published view), or at least one needs the
-    planner (superseded, missing, a fenced concept), which the iteration routes once, uncharged. A
-    dependency waiting for a publication, a re-plan, an admission check or the operator makes it no work."""
+    planner (superseded, missing, a fenced concept, a usable node revised since it was planned), which
+    the iteration routes once, uncharged. A dependency waiting for a publication, a re-plan, an
+    admission check or the operator makes it no work, however often it is revised meanwhile."""
     if n.law not in ledger.entries or ledger.entries[n.law].state != "planned":
         return False
-    pins = pin_codes(av.run, ledger.entries, n, active_plan_records(av.run))
-    if any(code_route(d, c) == "planner" for d, c in pins.items()):
+    if pin_codes(av, n):
         return True                                     # its pin no longer holds: one re-plan, uncharged
     codes = {str(c.get("rule")): av.code(str(c.get("rule")), n.law) for c in n.dependencies() if c.get("rule")}
     codes.update({cd: av.concept_code(cd) for cd in concept_deps(n) if cd in av.concepts})   # a pending concept is its own work

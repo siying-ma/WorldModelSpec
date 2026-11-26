@@ -2,10 +2,12 @@
 
 A record validated beside another law's node it composes names that node's version (its pin),
 taken once at the validated stage from the published record or the plan record the validator knew;
-before it is coded (and when it is held, and at its first publication) the pin is checked against the
-provider's current record: the same, the record goes on; another version, a missing provider, or no
-pin at all, it goes back to the planner, uncharged; while the provider's law is planned again, it
-waits. A same-law sibling gated in the iteration and not yet published is in the coder's task
+the pin is read once the provider is usable for building the record (before it is coded, when it is
+held, and at its first publication): the same, the record goes on; another version, or no pin at all,
+it goes back to the planner, uncharged, naming both versions. Until then (the provider unpublished,
+its law planned again, under repair) the record waits however often the provider is revised, and a
+provider that ends with the operator or the planner routes it as any unusable dependency (a missing
+provider back to the planner). A same-law sibling gated in the iteration and not yet published is in the coder's task
 context, so its record and files are part of the key a saved verdict is reused on. The real loop,
 ledgers and code phase run on the scripted world of `test_recovery`."""
 import json
@@ -51,8 +53,8 @@ class Pins(unittest.TestCase):
 
     def test_a_provider_rewritten_before_its_publication_returns_the_dependent_uncharged(self):
         """T13 (different), T4 (b): A1's gate returns it and a node repair rewrites its record before it
-        is published; B1, pinned on the old record, goes back to the planner uncharged, and its new
-        plan, pinned on the published record, is coded."""
+        is published; B1, pinned on the old record, waits until A1 is published, then goes back to the
+        planner uncharged, and its new plan, pinned on the published record, is coded."""
         w = pair()
         w.gate[(A1, 1)] = "CHECK_FAIL"
         changed = dict(node(A1, "shall a.", "L-A"), obligation="o, rewritten")
@@ -62,7 +64,7 @@ class Pins(unittest.TestCase):
             st = f.state()
         led = {e["law"]: e for e in st["ledger"]}
         self.assertEqual((led["L-B"]["state"], led["L-B"]["attempts"]), ("planned", 0))
-        self.assertEqual(sorted({it for (k, l, it) in w.calls if k == "plan" and "L-B" in l.split(",")}), [1, 3])   # planned again, uncharged
+        self.assertEqual(sorted({it for (k, l, it) in w.calls if k == "plan" and "L-B" in l.split(",")}), [1, 4])   # planned again, uncharged
         self.assertEqual(st["accepted_nodes"][B1]["planned_on"][A1], loop.pin_digest(st["accepted_nodes"][A1]))
         self.assertEqual(st["accepted_nodes"][A1]["obligation"], "o, rewritten")
 
@@ -70,7 +72,7 @@ class Pins(unittest.TestCase):
         """T13 (returned): A1 is returned by the validator in the plan B1 is validated in: B1 waits
         (its provider's law is planned again), uncharged; A's new plan re-emits A1 unchanged, the pin
         holds, and B1 is coded once A1 is published, B never re-planned. A new plan that changes A1
-        instead returns B1 to the planner, uncharged."""
+        instead returns B1 to the planner, uncharged, once A1 is published."""
         for second in ("same", "changed"):
             with self.subTest(second=second):
                 w = pair()
@@ -83,7 +85,7 @@ class Pins(unittest.TestCase):
                 led = {e["law"]: e for e in st["ledger"]}
                 b_plans = sorted(it for (k, l, it) in w.calls if k == "plan" and "L-B" in l.split(","))
                 self.assertEqual(led["L-B"]["attempts"], 0)
-                self.assertEqual(b_plans, [1] if second == "same" else [1, 3])
+                self.assertEqual(b_plans, [1] if second == "same" else [1, 4])
                 self.assertIn(B1, st["accepted_nodes"])
 
     def test_a_held_record_without_a_pin_is_a_defect_returned_uncharged(self):
@@ -104,6 +106,70 @@ class Pins(unittest.TestCase):
         self.assertEqual([c for c in calls(w, "code") if c[0] == B1], [(B1, 3)])
 
 
+class RevisedBeforeUsable(unittest.TestCase):
+    """A1 is returned by the validator, planned again as another record, gated out and repaired before
+    it is ever published: B1, pinned on A1's first record, waits through every revision, uncharged and
+    never planned again for it, and its pin is read once A1 is published."""
+
+    def world(self, last: str) -> World:
+        w = pair()
+        w.validate[(A1, 1)] = ("return", ["scripted plan defect"])
+        w.plans[("L-A", 2)] = [dict(node(A1, "shall a.", "L-A"), obligation="o, second")]
+        w.gate[(A1, 2)] = "CHECK_FAIL"
+        w.node_repair[(A1, 3)] = node(A1, "shall a.", "L-A") if last == "first" else dict(node(A1, "shall a.", "L-A"), obligation="o, third")
+        if last == "failed":
+            w.gate[(A1, 3)] = "CHECK_FAIL"
+        return w
+
+    def run_world(self, last: str):
+        from harness.store.ledger import Ledger
+        w, returned, real = self.world(last), [], Ledger.return_uncharged
+
+        def return_uncharged(self, law, reasons):
+            returned.append((law, list(reasons)))
+            return real(self, law, reasons)
+        with Fixture(w, **SPLIT) as f, mock.patch.object(Ledger, "return_uncharged", return_uncharged):
+            f.drive(1, label_deferred=True, max_iterations=4)
+            mid = ledger_of(f)
+            out = f.drive(1, label_deferred=True, max_iterations=9)
+            st, led = f.state(), ledger_of(f)
+        b_plans = sorted({it for (k, l, it) in w.calls if k == "plan" and "L-B" in l.split(",")})
+        return w, out, mid, st, led, [r for r in returned if r[0] == "L-B"], b_plans
+
+    def test_published_as_the_record_it_was_planned_on_the_dependent_is_coded(self):
+        w, out, mid, st, led, returned, b_plans = self.run_world("first")
+        self.assertEqual(out, ["awaiting_labels"])
+        self.assertEqual((returned, b_plans), ([], [1]))
+        self.assertEqual([c for c in calls(w, "code") if c[0] == B1], [(B1, 4)])
+        self.assertEqual(led["L-B"]["attempts"], 0)
+
+    def test_published_as_another_record_the_dependent_goes_back_once_naming_both_versions(self):
+        w, out, mid, st, led, returned, b_plans = self.run_world("third")
+        self.assertEqual(out, ["awaiting_labels"])
+        self.assertEqual((mid["L-B"]["state"], mid["L-B"]["attempts"]), ("returned", 0))
+        self.assertEqual(b_plans, [1, 5])                                 # waited through iterations 2 and 3
+        self.assertEqual(len(returned), 1)
+        now = loop.pin_digest(st["accepted_nodes"][A1])
+        self.assertEqual(st["accepted_nodes"][A1]["obligation"], "o, third")
+        why = returned[0][1]
+        self.assertEqual(len(why), 1)
+        self.assertRegex(why[0], rf"^`{B1}` was planned on another version of `{A1}`: the record of `{A1}` it was planned on "
+                                 rf"\(version [0-9a-f]{{12}}\) was revised; its record now is version {now[:12]}; "
+                                 "plan the law again with the record as it is now; no attempt counted$")
+        self.assertNotIn(now[:12], why[0].split("was revised")[0])
+        self.assertEqual([c for c in calls(w, "code") if c[0] == B1], [(B1, 5)])
+        self.assertEqual(st["accepted_nodes"][B1]["planned_on"], {A1: now})
+        self.assertEqual(led["L-B"]["attempts"], 0)
+
+    def test_a_provider_closed_for_the_operator_holds_the_waiting_dependent(self):
+        w, out, mid, st, led, returned, b_plans = self.run_world("failed")
+        self.assertEqual(out, ["awaiting_operator"])
+        self.assertEqual(led["L-A"]["state"], "failed")
+        self.assertEqual((led["L-B"]["state"], led["L-B"]["attempts"], led["L-B"]["waits_on"]), ("blocked", 0, ["L-A"]))
+        self.assertEqual((returned, b_plans), ([], [1]))
+        self.assertEqual([c for c in calls(w, "code") if c[0] == B1], [])
+
+
 C1, N1 = "drv.motion.slow", "L_C"
 
 
@@ -121,8 +187,9 @@ def caller(**repair) -> World:
 
 class InterfacePins(unittest.TestCase):
     """A record names the call interface of each concept it calls, as validated beside it
-    (`planned_on_concepts`); before it is coded, a concept whose interface is now another returns its
-    law to the planner, uncharged, and a change of the concept's body or wording alone does not."""
+    (`planned_on_concepts`); before it is coded, once the concept is usable for building it, a concept
+    whose interface is now another returns its law to the planner, uncharged, and a change of the
+    concept's body or wording alone does not."""
 
     def plans_of(self, w) -> list[int]:
         return sorted({it for (k, l, it) in w.calls if k == "plan" and "L-C" in l.split(",")})
@@ -155,6 +222,32 @@ class InterfacePins(unittest.TestCase):
         self.assertEqual(led["L-C"]["attempts"], 0)
         self.assertEqual([a["name"] for a in st["accepted_concepts"][C1]["args"]], ["v", "lane"])
         self.assertEqual(st["accepted_nodes"][N1]["planned_on_concepts"][C1], loop.call_interface(st["accepted_concepts"][C1]))
+
+    def test_a_changed_interface_is_read_once_the_concept_is_usable(self):
+        """The repaired concept, its formals changed, is accepted in iteration 2 but not usable for
+        building in that iteration's node stage (scripted `unjudged`): the caller waits there,
+        uncharged, and goes back to the planner once the concept is usable, never coded on the stale record."""
+        from harness.store.ledger import Ledger
+        from harness.store.state import UNJUDGED, Availability
+        w = caller(args=[{"name": "v", "sort": "track"}, {"name": "lane", "sort": "region"}])
+        w.plans[("L-C", 4)] = w.plans[("L-C", 3)]
+        returned, real_return, real_code = [], Ledger.return_uncharged, Availability.concept_code
+
+        def return_uncharged(self, law, reasons):
+            returned.append((law, list(reasons)))
+            return real_return(self, law, reasons)
+
+        def concept_code(self, cid, seen=frozenset()):
+            return UNJUDGED if cid == C1 and self.run.iteration == 2 and cid in self.gated else real_code(self, cid, seen)
+        with Fixture(w, **SPLIT) as f, mock.patch.object(Ledger, "return_uncharged", return_uncharged), \
+                mock.patch.object(Availability, "concept_code", concept_code):
+            self.assertEqual(f.drive(1, label_deferred=True, max_iterations=6), ["awaiting_labels"])
+            led = ledger_of(f)
+        self.assertEqual([(law, [r.split(":")[0] for r in why]) for law, why in returned],
+                         [("L-C", [f"`{N1}` was planned on another interface of concept `{C1}`"])])
+        self.assertEqual(self.plans_of(w), [1, 4])                       # not in iteration 2, where the concept was not usable
+        self.assertEqual([c for c in calls(w, "code") if c[0] == N1], [(N1, 4)])
+        self.assertEqual(led["L-C"]["attempts"], 0)
 
     def test_a_repair_of_the_body_or_wording_alone_codes_the_held_caller(self):
         w = caller(contract=f"{C1} holds, reworded", elements=[{"atoms": ["kin.speed", "kin.accel"], "concepts": []}])
