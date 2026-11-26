@@ -69,7 +69,13 @@ NRS-484B-600-1e      VIOLATED        Basic rule (1)(e)
 
 A law's verdict joins the verdicts of its rules. A rule's verdict joins the verdicts of its
 groundings, one grounding per assignment of road users to the rule's roles (for example
-`veh=track 31`). The first verdict of this list that occurs wins:
+`veh=track 31`). Only the trace's subject (the ego, the scenes' `subject`) is judged by default: a rule's first role,
+its subject, is bound to the ego alone, and the other road users enter only where the rule ranges
+over them (for instance "every vehicle approaching from the opposite direction"). A trace whose
+scenes name no subject is refused. `--all-road-users` (Python: `all_road_users=True`) binds the
+subject role to every road user the rule admits, and takes about that many times longer.
+
+The first verdict of this list that occurs wins:
 
 | verdict | meaning |
 |---|---|
@@ -158,6 +164,7 @@ Options:
 |---|---|
 | `--manifest M` | read every recording under this manifest instead of its own (e.g. one the data producer provides again) |
 | `--intake PROFILE` | take each recording in by this parser's profile first (section 1.3) |
+| `--all-road-users` | judge every road user a rule can bind, not only the subject the labels judge |
 | `--case GLOB` | select case directories by name |
 | `--law ID`, `--rule ID` | restrict the laws or rules checked |
 | `--explain none\|violations\|all` | what to explain; the default is `violations` |

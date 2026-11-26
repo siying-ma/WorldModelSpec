@@ -7,6 +7,10 @@ joins its groundings' episode verdicts; a law's verdict joins its rules' verdict
 order is: violated, undecided (the deadline passed or the monitor failed), unknown, compliant,
 not applicable — the first present wins. A rule the manifest leaves unsupported is unknown.
 
+By default only the trace's subject (the ego) is judged: the monitor evaluates, for each rule, the
+groundings that bind its subject binder to the subject, and the other road users enter only where a
+rule ranges over them. `all_road_users=True` judges every road user the rule can bind.
+
 An intake (`intake.py`, off by default) takes the data in by its parser's profile first: the
 classes and kinds the source declares it cannot produce are read as not present, so the rules that
 ask about them can decide; the report's `intake` names what was converted.
@@ -75,9 +79,9 @@ def _rule_report(rule: str, lines: list[dict]) -> dict:
             "abstractions": abstractions, "partial_coverage": bool(abstractions), "groundings": groundings}
 
 
-def _run_rule(rule: str, trace: Path, manifest: Path, timeout: float) -> tuple[dict, dict | None]:
-    cmd = [str(MONITOR), "--rules", rule, "--json", "--manifest", str(manifest),
-           "--reading", str(DATA / "reading.json"), str(trace)]
+def _run_rule(rule: str, trace: Path, manifest: Path, timeout: float, all_road_users: bool) -> tuple[dict, dict | None]:
+    cmd = [str(MONITOR), "--rules", rule, *([] if all_road_users else ["--subject-only"]), "--json",
+           "--manifest", str(manifest), "--reading", str(DATA / "reading.json"), str(trace)]
     t0 = time.monotonic()
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -137,7 +141,8 @@ def _scan(rep: dict, trace: Path, manifest: Path, timeout: float) -> None:
 
 
 def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 600, jobs: int = 2,
-           normalize_input: bool = True, explain=True, intake: str | None = None, workdir=None) -> dict:
+           normalize_input: bool = True, explain=True, intake: str | None = None, all_road_users: bool = False,
+           workdir=None) -> dict:
     """Verify one trace. Returns {"violated_laws": [...], "laws": {law: {...}}, "source": ..., "notes": [...]}.
 
     trace, manifest   paths; without a manifest every atom is taken as observed (`exact`)
@@ -147,6 +152,7 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
     normalize_input   align the manifest and trace with the packaged ontology first (default on)
     intake            a parser profile (`intake.PROFILES`, e.g. "carla") to take the data in by, or None
                       (default): the data as delivered, every absent atom blanked
+    all_road_users    False (default): judge only the trace's subject (the ego); True: every road user
     explain           True: for each violated grounding, say why the rule fails at its first violated
                       observation; "all": also, for every grounding whatever its verdict, explain the
                       observations the explain program chooses (`scan`); False: explain nothing
@@ -164,7 +170,7 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
     tmp = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="traffic_verifier_"))
     tmp.mkdir(parents=True, exist_ok=True)
     try:
-        notes: list[str] = []
+        notes: list[str] = [] if all_road_users else ["only the trace's subject (the ego) is judged"]
         trace, manifest = Path(trace), (Path(manifest) if manifest else None)
         if manifest is None:
             manifest = tmp / "default_manifest.json"
@@ -176,7 +182,7 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
                                                              DATA / "kinds.json")
             notes += more
         with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-            done = list(pool.map(lambda r: _run_rule(r, trace, manifest, timeout), chosen))
+            done = list(pool.map(lambda r: _run_rule(r, trace, manifest, timeout, all_road_users), chosen))
             if explain and EXPLAIN.exists():
                 list(pool.map(lambda d: _explain(d[0], trace, manifest, timeout), [d for d in done if d[0]["verdict"] == "violated"]))
             if explain == "all" and EXPLAIN.exists():

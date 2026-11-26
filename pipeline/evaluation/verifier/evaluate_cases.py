@@ -80,6 +80,8 @@ def main(argv=None) -> int:
     ap.add_argument("cases", type=Path, help="a directory of case directories (trace.json, manifest.json, label.json)")
     ap.add_argument("--manifest", type=Path,
                     help="read every recording under this manifest instead of its own (e.g. one the data producer provides again)")
+    ap.add_argument("--all-road-users", action="store_true",
+                    help="judge every road user a rule can bind, not only the subject (the ego) the labels judge")
     ap.add_argument("--intake", help="take each recording in by this parser's profile first (e.g. carla)")
     ap.add_argument("--case", default="*", help="only case directories whose name matches this glob")
     ap.add_argument("--law", action="append", dest="law_ids", help="check only this law id (repeatable)")
@@ -114,7 +116,7 @@ def main(argv=None) -> int:
             try:
                 rep = verify(case / "trace.json", manifest if manifest.exists() else None, rules=a.rules,
                              law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs, explain=explain,
-                             intake=a.intake)
+                             intake=a.intake, all_road_users=a.all_road_users)
                 st, verdict = status(law, expected, rep["laws"])
             except (VerifierError, ValueError, OSError) as e:
                 rep, st, verdict = {"error": str(e)}, "undecided", None

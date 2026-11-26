@@ -29,6 +29,7 @@ then fetches the Lean version pinned in `lean/lean-toolchain`. Finally it builds
 |---|---|
 | `--manifest M` | the source's capability manifest; without it every atom is taken as observed |
 | `--intake PROFILE` | optional: take the data in by its parser's profile first (see Intake below); default: the data as delivered |
+| `--all-road-users` | judge every road user a rule can bind, not only the trace's subject (the ego); see Output |
 | `--law ID` / `--rule ID` | check only these laws or rules (repeatable) |
 | `--timeout S` | seconds per rule (default 600); a rule past it is `undecided` |
 | `--jobs N` | rules monitored at once (default 2) |
@@ -111,7 +112,13 @@ reached on the data as delivered.
 ## Output
 
 Per law, one verdict, joined from its rules (a law may be formalized as several rules), and per rule
-from its groundings (one per assignment of road users to the rule's roles, e.g. `veh=track 35`):
+from its groundings (one per assignment of road users to the rule's roles, e.g. `veh=track 35`).
+
+Only the trace's subject (the ego, the scenes' `subject`) is judged by default: a rule's first role,
+its subject, is bound to the ego alone, and the other road users enter only where the rule ranges
+over them (for instance "every vehicle approaching from the opposite direction"). A trace whose
+scenes name no subject is refused. `--all-road-users` (Python: `all_road_users=True`) binds the
+subject role to every road user the rule admits, and takes about that many times longer.
 
 | verdict | meaning |
 |---|---|

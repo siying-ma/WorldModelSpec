@@ -246,5 +246,29 @@ class Verifier(unittest.TestCase):
         self.assertIn("kin_speed", p.stdout)
 
 
+class SubjectOnly(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not MONITOR.exists():
+            raise unittest.SkipTest(f"build the package first: {PKG / 'install.sh'}")
+
+    def test_subject_only_reports_the_subjects_lines_unchanged(self):
+        c = case(ABOVE)
+        def lines(*flag):
+            p = run(MONITOR, "--manifest", c / "manifest.json", "--reading", READING, "--rules", RULE, *flag,
+                    "--json", "--segments", c / "trace.json")
+            self.assertEqual(p.returncode, 0, p.stderr)
+            return [x for x in p.stdout.splitlines() if x.strip()]
+        full, sub = lines(), lines("--subject-only")
+        subject = json.loads(full[-1])
+        binder = subject["binders"][RULE]
+        def rows(ls):
+            return [x for x in ls if json.loads(x).get("kind") in ("grounding", "segments")]
+        ego = [x for x in rows(full) if json.loads(x)["grounding"].get(binder) in subject["ego"]]
+        self.assertTrue(ego)
+        self.assertEqual(rows(sub), ego)                     # the subject's lines, byte for byte, and no other
+        self.assertEqual(sub[-1], full[-1])
+
+
 if __name__ == "__main__":
     unittest.main()
