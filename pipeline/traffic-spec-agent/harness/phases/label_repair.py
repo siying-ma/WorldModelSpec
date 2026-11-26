@@ -16,7 +16,9 @@ inside a repair keeps its count), and the run at most `label_repair_budget` over
 - writes any of: `record.jsonl` (node records with `node_id`, concept records, withdrawals with
   `node_id`), `lean.diff` (a unified diff over the files shown), `change_request.json`; an output
   with none of them is refused, a malformed one asked again once.
-Its output is applied to the candidate only. A Lean change is applied where the change is local (the
+Its output is applied to the candidate only; in a training run, a node record's parameter proposal may
+change the value of any parameter under its name, unit and convention (`Candidate.tunes`), and every law
+whose rules read the parameter is checked again with the rest. A Lean change is applied where the change is local (the
 record keeps its segmentation, each span its atoms and concepts, its parameters, and a concept its
 interface); a record whose mapping changed, or whose Lean does not pass the gate, is coded by a coding
 session in the same candidate. A withdrawal of kind `plan` plans the law again inside the same
@@ -63,7 +65,7 @@ from ..store import jsonl, paths
 from . import candidate as candidate_phase
 from . import label_check, review
 
-REQUEST_TYPES = ("semantic", "sweep_relation", "performance", "coverage", "generation")
+REQUEST_TYPES = ("semantic", "performance", "coverage", "generation")
 #: Where a change request goes, by its object: the outer loop's request file, or the operator's queue.
 OUTER = ("core", "ontology", "prompt")
 OPERATOR = ("corpus", "adapter", "label", "parameter", "inherited")
@@ -730,7 +732,7 @@ def source_block(run, st: dict) -> str:
     shows no adapter wrong, asks no rule to change, and no status, comparison or coverage reads it."""
     chk = jsonl.read_json(run.dir / st["check"], None) if st.get("check") else None
     rep = (chk or {}).get("source_check") or {}
-    rows = [s for s in (chk or {}).get("scored", []) if s.get("label") is not None and not s.get("judgment_call")
+    rows = [s for s in (chk or {}).get("scored", []) if s.get("label") is not None
             and s.get("status") in ("unknown", "mismatch")]
     if not rep or not rows:
         return ""
@@ -1038,7 +1040,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
         return review_repair.keep(line, record, cmp)
     out, gaps, notes, result = Output(), [], [], ""
     with SCHEDULING.pause(timeout=600):
-        txn = Candidate.open(run, hooks=hooks)
+        txn = Candidate.open(run, hooks=hooks, tunable=True)      # in training its proposals may change any parameter value
         try:
             try:
                 training.bind(txn)

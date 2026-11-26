@@ -15,7 +15,7 @@ was accepted: a node that was not accepted, or is fenced, is not run, and every 
 reports the rule set incomplete, with each such node's state.
 
 The eligible set of a law is fixed by the labels, never by a status: its recordings with a plain
-label (an explicit verdict that is not a judgment call). A law's outcome over that set:
+label (an explicit verdict). A law's outcome over that set:
 - `incomplete`: some expected rule is not available (the law's plan was not completed);
 - `aligned`: the set is not empty and every recording in it is a match;
 - `mismatch`: some recording is a mismatch: the law goes to repair with the evidence;
@@ -31,8 +31,6 @@ label (an explicit verdict that is not a judgment call). A law's outcome over th
 - `unverified`: none of the above with some recording not a match (unknown, whatever its blockers,
   no_rule), or an empty set. The matches it has are kept and reported with the coverage; a gate
   that passed keeps its product, but the law is not reported aligned.
-Judgment-call labels (a verdict that turns on a parameter the pipeline chooses) never decide the
-outcome and never enter the evidence; they are listed apart for the operator's parameter review.
 A law whose rules rest on an approved abstraction (`scoring`, Coverage) is checked and routed like any
 other, but its scope is `partial_coverage`, with the abstractions named: its agreement is never
 reported as full statutory alignment. Any other law's scope is `full`: complete within the approved
@@ -113,6 +111,7 @@ class LawCheck:
     notes: list[str] = field(default_factory=list)
     versions: dict = field(default_factory=dict)   # what the check is bound to, when it ran on a candidate library
     source_check: dict = field(default_factory=dict)   # the source report of its recordings (`recorded.source_check`): reported, never scored
+    parameters: dict = field(default_factory=dict)     # the reading's parameters its rules read (`law_parameters`)
 
     @property
     def summary(self) -> dict:
@@ -120,7 +119,7 @@ class LawCheck:
 
     @property
     def coverage(self) -> dict:
-        eligible = [s for s in self.scored if s.label is not None and not s.judgment_call]
+        eligible = [s for s in self.scored if s.label is not None]
         return {"eligible": len(eligible), "matched": sum(s.status == "match" for s in eligible)}
 
     @property
@@ -146,7 +145,8 @@ class LawCheck:
                 "coverage": self.coverage, "summary": self.summary, "notes": self.notes,
                 "scored": [s.to_dict() for s in self.scored], "evidence": [_evidence_dict(e) for e in self.evidence],
                 **({"versions": self.versions} if self.versions else {}),
-                **({"source_check": self.source_check} if self.source_check else {})}
+                **({"source_check": self.source_check} if self.source_check else {}),
+                **({"parameters": self.parameters} if self.parameters else {})}
 
 
 def _evidence_dict(e: Evidence) -> dict:
@@ -370,6 +370,52 @@ def reading_params(reading: Path) -> dict:
     return out
 
 
+def law_parameters(nodes: dict[str, dict], rules: list[str], reading: Path) -> dict:
+    """The reading's parameters a law's rules read: every `p.*` its rules name, and the rules they
+    compose name, transitively (a concept names none: its parameters are formals its callers fill),
+    each with its value, unit and convention as the reading holds it, whether it is reviewed or
+    proposed, and the rules that read it; and whether the reading is delivered (`frozen`)."""
+    from ..model.blueprint import Node
+    try:
+        data = json.loads(reading.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    have = {p.get("name"): p for p in data.get("params", []) if isinstance(p, dict)} if isinstance(data, dict) else {}
+    readers: dict[str, list[str]] = {}
+    todo, seen = list(rules), set()
+    while todo:
+        rid = todo.pop(0)
+        if rid in seen or rid not in nodes:
+            continue
+        seen.add(rid)
+        n = Node(nodes[rid])
+        for name in n.params():
+            readers.setdefault(name, []).append(rid)
+        todo += [str(c.get("rule")) for c in n.dependencies() if c.get("rule")]
+    out = []
+    for name in sorted(readers):
+        e = have.get(name) or {}
+        out.append({"name": name, "value": e.get("value"), "unit": e.get("unit"), "convention": e.get("convention"),
+                    "state": "absent" if not e else "proposed" if e.get("proposed") else "reviewed", "read_by": sorted(readers[name])})
+    return {"frozen": bool(isinstance(data, dict) and data.get("frozen")), "params": out}
+
+
+def parameters_block(ps: dict) -> list[str]:
+    """The evidence's lines on the parameters the law's rules read (`law_parameters`)."""
+    if not ps.get("params"):
+        return []
+    out = ["", "### Parameters the rules read", ""]
+    if ps.get("frozen"):
+        out.append("The reading is delivered: these values are frozen and no repair changes them.")
+    else:
+        out.append("Each value is one possible cause of a mismatch. In a label repair any of them may be proposed again with "
+                   "another value under the same name, unit and convention (`param_proposals`); every law whose rules read it "
+                   "is checked again, and the change is kept only when none of them regresses.")
+    for p in ps["params"]:
+        out.append(f"- `{p['name']}` = {p['value']} {p['unit']} ({p['state']}; read by {', '.join(p['read_by'])}): {p['convention']}")
+    return out
+
+
 def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict, reading: Path, lim: Limits,
                 artifacts: Path | None = None) -> Evidence:
     """Explain's report of one grounding at the observations `--scan` chooses on the whole trace; the
@@ -407,7 +453,7 @@ def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict,
 
 
 def outcome_of(scored: list[scoring.Scored], complete: bool = True) -> str:
-    eligible = [s for s in scored if s.label is not None and not s.judgment_call]
+    eligible = [s for s in scored if s.label is not None]
     if not complete:
         return "incomplete"
     if any(s.status == "mismatch" for s in eligible):
@@ -454,13 +500,11 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
                 per_rule[r] = lines
         results = scoring.rule_results(merge_reports(per_rule)) if per_rule else {}
         declared = json.loads(Path(files["manifest"]).read_text(encoding="utf-8")).get("atoms", {})
-        s = scoring.score(rid, law_id, lab.verdict, results, law_of, judgment_call=lab.judgment_call,
-                          declared=declared, failed=failures)
+        s = scoring.score(rid, law_id, lab.verdict, results, law_of, declared=declared, failed=failures)
         if failures:
             s.note = "; ".join(f"{r}: {f}" for r, f in sorted(failures.items()))
         ev: list[Evidence] = []
-        if explain is not None and lab.verdict is not None and not lab.judgment_call and s.status != "match" \
-                and s.failure is None and results:
+        if explain is not None and lab.verdict is not None and s.status != "match" and s.failure is None and results:
             for r in expected:
                 x = results.get(r)
                 if not x or x.support == "unsupported":
@@ -496,9 +540,9 @@ def goal_for(outcome: str) -> str:
 
 def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
     """The `## Label mismatches` block for the planner: the contract, the goal, the fixed comparison
-    set, and each eligible recording that does not match with its derivations. No trace, video or
-    mapping, and no judgment-call recording."""
-    eligible = [s for s in chk.scored if s.label is not None and not s.judgment_call]
+    set, the parameters the law's rules read with their values, and each eligible recording that does
+    not match with its derivations. No trace, video or mapping."""
+    eligible = [s for s in chk.scored if s.label is not None]
     repair_goal = repair_goal or goal_for(chk.outcome)
     c = labels.CONTRACT
     out = ["## Label mismatches", "",
@@ -515,6 +559,7 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
            f"{chk.coverage['matched']} match. Every match must stay a match and no decided recording may become undecided.", ""]
     counts = {k: sum(s.status == k for s in eligible) for k in scoring.STATUSES if any(s.status == k for s in eligible)}
     out.append("Statuses: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+    out += parameters_block(chk.parameters)
     for s in eligible:
         if s.status == "match":
             continue
@@ -616,20 +661,12 @@ def window_block(s: scoring.Scored) -> list[str]:
     return out
 
 
-def judgment_table(chk: LawCheck) -> list[dict]:
-    """The judgment-call recordings of the law, beside the verdict the current reading gives: a
-    status table for the operator. It is no label: a judgment-call label is confirmed by a
-    scenario standard independent of the rules, never from this table."""
-    return [{"recording_id": s.recording_id, "law_id": s.law_id, "recorded_label": s.label, "verdict": s.verdict,
-             "status": s.status} for s in chk.scored if s.judgment_call]
-
-
 # ---------------------------------------------------------------------------------------------
 # Training inside the loop (`label_repair`): the comparison set fixed at the run's start, the check
 # of a law on a candidate library, and the non-regression check of a repair transaction
 # ---------------------------------------------------------------------------------------------
 #: What a repair may set out to improve, each with its own measure of progress (`progress`).
-REPAIR_GOALS = ("labelled semantic", "sweep", "performance", "coverage")
+REPAIR_GOALS = ("labelled semantic", "performance", "coverage")
 #: The statuses that decide a plain label: agreement or disagreement.
 DECIDED = ("match", "mismatch")
 #: The versions a run's comparison set is bound to; a launch on other values is refused.
@@ -669,11 +706,11 @@ def bound_limits(lim: Limits) -> dict:
 
 def comparison_set(ds: dataset_mod.Dataset, law_ids: set[str], lim: Limits | None = None) -> dict:
     """What a run's label checks are fixed on, read from the files themselves: every recording of the
-    dataset for each of `law_ids`, and among them the eligible ones (a plain label: an explicit verdict
-    that is no judgment call) and the judgment calls; per recording its expected verdict, whether it is
-    a judgment call, the digest of its label fields in the index, of its trace and of its source's
-    manifest; the digest of the index, the dataset's split and the library's active split; the data
-    version, the label contract, the scoring version and the execution limits. A trace or manifest
+    dataset for each of `law_ids`, and among them the eligible ones (a plain label: an explicit
+    verdict); per recording its expected verdict, the digest of its label fields in the index, of its
+    trace and of its source's manifest; the digest of the index, the dataset's split and the
+    library's active split; the data version, the label contract, the scoring version and the
+    execution limits. A trace or manifest
     whose digest differs from the one the dataset states is refused (`ValueError`)."""
     from ..store import paths
     laws: dict[str, dict] = {}
@@ -684,12 +721,11 @@ def comparison_set(ds: dataset_mod.Dataset, law_ids: set[str], lim: Limits | Non
             continue
         rid, files = row["recording_id"], ds.files(row["recording_id"])
         lab = ds.label(rid)
-        e = laws.setdefault(row["law_id"], {"recordings": [], "eligible": [], "judgment_calls": []})
+        e = laws.setdefault(row["law_id"], {"recordings": [], "eligible": []})
         e["recordings"].append(rid)
         if lab.verdict is not None:
-            e["judgment_calls" if lab.judgment_call else "eligible"].append(rid)
-        c = {"law": row["law_id"], "verdict": lab.verdict, "judgment_call": lab.judgment_call,
-             "label": _digest([lab.recorded_label, lab.verdict, lab.judgment_call]),
+            e["eligible"].append(rid)
+        c = {"law": row["law_id"], "verdict": lab.verdict, "label": _digest([lab.recorded_label, lab.verdict]),
              "trace": _file_sha(files["trace"]), "manifest": _file_sha(files["manifest"])}
         for k, want in ds.expected_sha256(rid).items():
             if want != c[k]:
@@ -832,32 +868,31 @@ def check_in_candidate(txn, ctx: Training, laws: dict[str, list[str]], unavailab
                             {i for i, rec in txn.view.all_nodes().items() if rec.get("permission")})
             fixed = ctx.fixed["laws"].get(law, {"recordings": [], "eligible": []})
             scoring.summary(chk.scored, expected=fixed["recordings"])            # the scored set is the fixed set, or nothing is scored
-            got = sorted(s.recording_id for s in chk.scored if s.label is not None and not s.judgment_call)
+            got = sorted(s.recording_id for s in chk.scored if s.label is not None)
             if got != sorted(fixed["eligible"]):
                 raise ValueError(f"{law}: the eligible recordings differ from the run's fixed set")
             chk.versions = versions
             chk.source_check = ctx.source_summary(law)
+            chk.parameters = law_parameters(txn.view.all_nodes(), sorted(rules), txn.view.reading_file)
             checks[law] = chk
             write_check(chk, out)
     return checks
 
 
 def write_check(chk: LawCheck, out: Path) -> dict[str, str]:
-    """A check's record, its evidence block and its judgment-call table under `out`; returns their paths."""
-    paths_ = {"check": out / "laws" / f"{chk.law_id}.json", "evidence": out / "evidence" / f"{chk.law_id}.md",
-              "judgment_calls": out / "judgment_calls" / f"{chk.law_id}.json"}
+    """A check's record and its evidence block under `out`; returns their paths."""
+    paths_ = {"check": out / "laws" / f"{chk.law_id}.json", "evidence": out / "evidence" / f"{chk.law_id}.md"}
     for p in paths_.values():
         p.parent.mkdir(parents=True, exist_ok=True)
     paths_["check"].write_text(json.dumps(chk.to_dict(), indent=1) + "\n", encoding="utf-8")
     paths_["evidence"].write_text(render_evidence(chk), encoding="utf-8")
-    paths_["judgment_calls"].write_text(json.dumps(judgment_table(chk), indent=1) + "\n", encoding="utf-8")
     return {k: str(v) for k, v in paths_.items()}
 
 
 def eligible_statuses(chk) -> dict[str, str]:
     """Recording id → status over the plain labels of a check (a `LawCheck` or its record)."""
     rows = chk.to_dict()["scored"] if isinstance(chk, LawCheck) else chk.get("scored", [])
-    return {s["recording_id"]: s["status"] for s in rows if s.get("label") is not None and not s.get("judgment_call")}
+    return {s["recording_id"]: s["status"] for s in rows if s.get("label") is not None}
 
 
 def compare(prev, new, goal: str | None = None) -> dict:
@@ -888,8 +923,7 @@ def progress(goal: str, p: dict[str, str], n: dict[str, str]) -> tuple[bool, str
     """Whether a repair met its goal, from the eligible statuses before (`p`) and after (`n`):
     - labelled semantic: a recording that was a mismatch is a match;
     - performance: a recording that passed a deadline or crashed now completes, every decided one unchanged;
-    - coverage: more recordings are decided, every decided one unchanged;
-    - sweep: measured by the sweep relations, which this check does not carry (never met here)."""
+    - coverage: more recordings are decided, every decided one unchanged."""
     if goal not in REPAIR_GOALS:
         raise ValueError(f"unknown repair goal {goal!r}")
     kept = all(n.get(r) == s for r, s in p.items() if s in DECIDED)
@@ -899,10 +933,8 @@ def progress(goal: str, p: dict[str, str], n: dict[str, str]) -> tuple[bool, str
     if goal == "performance":
         done = sorted(r for r, s in p.items() if s in scoring.FAILURES and n.get(r) not in scoring.FAILURES)
         return bool(done) and kept, f"{len(done)} recording(s) now complete" + ("" if kept else "; a decided recording changed")
-    if goal == "coverage":
-        before, after = sum(s in DECIDED for s in p.values()), sum(s in DECIDED for s in n.values())
-        return after > before and kept, f"decided {before} → {after}" + ("" if kept else "; a decided recording changed")
-    return False, "a sweep goal is measured on the sweep relations, which are not checked here"
+    before, after = sum(s in DECIDED for s in p.values()), sum(s in DECIDED for s in n.values())
+    return after > before and kept, f"decided {before} → {after}" + ("" if kept else "; a decided recording changed")
 
 
 def committed_checks(run_dir: Path, label_states: dict[str, dict]) -> dict[str, dict]:

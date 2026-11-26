@@ -221,14 +221,16 @@ class Proposals(unittest.TestCase):
 
 class LabelRepairCandidate(unittest.TestCase):
     """A label repair's change set is validated in its candidate by the plan validator: a node record
-    proposing the profile's parameter, or another value for it, fails validation and cannot commit."""
+    proposing the profile's parameter, or another value for it, fails validation and cannot commit,
+    also where the candidate may tune values; a candidate that may not tune refuses the value change
+    before it is applied."""
 
     def setUp(self):
         from harness.phases import candidate as cand
         cand._OPEN.clear()
         self.addCleanup(cand._OPEN.clear)
 
-    def attempt(self, proposal: dict, reading: dict):
+    def attempt(self, proposal: dict, reading: dict, tunable: bool = True):
         from harness.phases import candidate as cand
         from scripts.tests import test_candidate as C
         concepts, nodes = C.standard()
@@ -240,6 +242,7 @@ class LabelRepairCandidate(unittest.TestCase):
             new_n = C.node_rec(C.NN, [C.CB], params=[STEP], param_proposals=[proposal], applicability="a", obligation="o",
                                scenarios=[{"name": "forbid", "expected": "violated"}, {"name": "permit", "expected": "compliant"}])
             with C.Txn(run, validator=cand.validate_records) as txn:
+                txn.tunable = tunable
                 txn.apply([cand.Change("node", C.NN, new_n, C.files("node", C.NN, "v2"))])
                 results = txn.verify()
                 with self.assertRaises(cand.CommitRefused):
@@ -256,6 +259,10 @@ class LabelRepairCandidate(unittest.TestCase):
         r = self.attempt({"name": STEP, "value": 0.5, "unit": "s", "convention": REVIEWED["convention"], "source": "s"}, {"params": [REVIEWED], "aggregates": []})
         self.assertEqual(r.status, "fail")
         self.assertTrue(any(f"`{STEP}` is the `heading_since` step parameter" in d for d in r.details), r.details)
+        from harness.phases import candidate as cand
+        with self.assertRaisesRegex(cand.ChangeRefused, "reviewed by the operator"):
+            self.attempt({"name": STEP, "value": 0.5, "unit": "s", "convention": REVIEWED["convention"], "source": "s"},
+                         {"params": [REVIEWED], "aggregates": []}, tunable=False)
 
 
 class LoopStart(unittest.TestCase):

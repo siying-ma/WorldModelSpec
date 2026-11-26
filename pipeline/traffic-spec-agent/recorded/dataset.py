@@ -14,7 +14,7 @@ new dataset folder and a new data version. A delivery is a restored directory ho
 - `sets/demo-train/`: `manifest.json`, `scope.json` (the set id and split) and `selection.json`
   (every member with its split and status);
 - per recording, beside its `trace.json`: `manifest.json` and `metadata.json` (`recording_id`,
-  `case_id`, `law_id`, `expected_label`, `judgment_sweep`, `trace_sha256`, `manifest_sha256`, ...).
+  `case_id`, `law_id`, `expected_label`, `trace_sha256`, `manifest_sha256`, ...).
 
 The build reads only the demo-train set: a recording whose path lies outside `work/demo-train/`, or
 that the selection does not list as an accepted training member, is refused before any of its files
@@ -31,7 +31,7 @@ Layout of `<out>/`:
   classes) and `record.json` (its source, its delivery paths, the sha256 of its metadata, and the
   trace's projection record);
 - `INDEX.csv`: one row per recording (id, case, law, source, normalized verdict, recorded label,
-  judgment call, scenes, sha256 of the projected trace);
+  scenes, sha256 of the projected trace);
 - `DATASET.json`: the layout, the data version, the split, the label contract (`recorded.labels`: a
   label judges the whole recording), the delivery's path and identity, the sources, every excluded
   recording with its reason, and the counts.
@@ -58,11 +58,10 @@ from pathlib import Path
 
 from . import labels, projection
 
-LAYOUT = "one-delivery-v1"
+LAYOUT = "one-delivery-v2"
 SET = "demo-train"
 SET_SPLIT = "training"
-INDEX_FIELDS = ["recording_id", "case_id", "law_id", "source", "verdict", "recorded_label", "judgment_call",
-                "scenes", "trace_sha256"]
+INDEX_FIELDS = ["recording_id", "case_id", "law_id", "source", "verdict", "recorded_label", "scenes", "trace_sha256"]
 CSV_FIELDS = ["recording_id", "case_id", "cell_id", "law_id", "video", "trace", "metadata"]
 SHARED_FILES = ["recordings.csv", "inputs/shared/manifest.json", f"sets/{SET}/manifest.json",
                 f"sets/{SET}/scope.json", f"sets/{SET}/selection.json"]
@@ -150,8 +149,8 @@ def data_version(identity: str, split: str, active: list[str], exclude: dict[str
     parts = [["delivery", identity], ["split", split, sorted(active)], ["label_contract", labels.CONTRACT],
              ["excluded", sorted(exclude.items())]]
     parts += [["source", s, sources[s]["manifest_sha256"]] for s in sorted(sources)]
-    parts += [["recording", r["recording_id"], r["source"], r["trace_sha256"], r["recorded_label"], r["verdict"],
-               r["judgment_call"]] for r in sorted(rows, key=lambda r: r["recording_id"])]
+    parts += [["recording", r["recording_id"], r["source"], r["trace_sha256"], r["recorded_label"], r["verdict"]]
+              for r in sorted(rows, key=lambda r: r["recording_id"])]
     h = hashlib.sha256()
     for p in parts:
         h.update(json.dumps(p, sort_keys=True).encode("utf-8") + b"\0")
@@ -241,7 +240,7 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
             (tmp / "recordings" / rid / "record.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
             rows.append({"recording_id": rid, "case_id": r["case_id"], "law_id": r["law_id"], "source": s,
                          "verdict": lab.verdict or "", "recorded_label": lab.recorded_label,
-                         "judgment_call": lab.judgment_call, "scenes": prj["scenes"], "trace_sha256": prj["output_sha256"]})
+                         "scenes": prj["scenes"], "trace_sha256": prj["output_sha256"]})
         buf = io.StringIO()
         w = csv.DictWriter(buf, INDEX_FIELDS)
         w.writeheader()
@@ -263,8 +262,6 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
                 "held_out": f"only the {SET} set is read; a recording outside it is refused before any of its files is read",
                 "counts": {"recordings": len(rows), "sources": len(sources),
                            "labelled": sum(bool(r["verdict"]) for r in rows),
-                           "labelled_plain": sum(bool(r["verdict"]) and not r["judgment_call"] for r in rows),
-                           "labelled_judgment_call": sum(bool(r["verdict"]) and r["judgment_call"] for r in rows),
                            "unlabelled": sum(not r["verdict"] for r in rows),
                            "scenes": sum(r["scenes"] for r in rows)}}
         (tmp / "DATASET.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
@@ -326,19 +323,16 @@ class Dataset:
 
     def label(self, recording_id: str) -> labels.Label:
         """The recording's label from the index, read again under the label contract; an index row whose
-        verdict or judgment call is not what its recorded label gives is refused."""
+        verdict is not what its recorded label gives is refused."""
         r = self.row(recording_id)
         where = f"{self.path}/INDEX.csv {recording_id}"
-        if r["judgment_call"] not in ("True", "False"):
-            raise DatasetError(f"{where}: judgment_call {r['judgment_call']!r} is not True or False")
         try:
             verdict = labels.verdict_of(r["recorded_label"])
         except ValueError as e:
             raise DatasetError(f"{where}: {e}") from None
         if (verdict or "") != r["verdict"]:
             raise DatasetError(f"{where}: verdict {r['verdict']!r} is not the {verdict!r} its recorded label gives")
-        return labels.Label(law_id=r["law_id"], verdict=verdict, recorded_label=r["recorded_label"],
-                            judgment_call=r["judgment_call"] == "True")
+        return labels.Label(law_id=r["law_id"], verdict=verdict, recorded_label=r["recorded_label"])
 
 
 def main(argv: list[str]) -> int:

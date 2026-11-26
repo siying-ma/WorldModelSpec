@@ -26,7 +26,7 @@ from .store.paths import run_is_new
 from .store.budget import BudgetPaused, RunPaused, RunStopped
 from .store import shared_failures
 from .store.shared_failures import DefectPaused, SharedFailures
-from .model.reading import Reading, declaration_entry, declared_items
+from .model.reading import Reading, declaration_entry, declared_items, reviewed_form
 from .store.state import (Availability, FENCED, MISSING, OPERATOR, PLANNER_CODES, SUPERSEDED, UNPUBLISHED, USABLE, base_code)
 from .store.state import (Options, Run, RUN_VERSION, acceptance_policy, acceptance_policy_refusal, chain_version_refusal, commit_state,
                           policy_defects, saved_version_refusal, snapshot_defects, stage_policy_refusal)
@@ -1375,26 +1375,33 @@ def _loop_written() -> list[str]:
     return [f.resolve().relative_to(root).as_posix() for f in (gaps.proposals_file, gaps.counter) if f.resolve().is_relative_to(root)]
 
 
-def enter_proposed(run: Run, opts: Options, n: Node) -> None:
+def enter_proposed(run: Run, opts: Options, n: Node, tune: bool = False, carried: list[dict] | tuple = ()) -> list[str]:
     """A node's vetted parameter proposals and its declarations, entered into both readings as the
-    proposed tier, marked with the run, the iteration and the node (idempotent). Both readings are
-    first entered on scratch copies: an item either one refuses (a name or an id under another
-    meaning) raises with neither reading written, so the two never disagree by half an entry."""
+    proposed tier, marked with the run, the iteration and the node (idempotent); with `tune` (a label
+    repair in training) a proposal may change any value under its unit and convention. A proposal
+    equal to one of `carried` (what the record's previous version proposed) is no new proposal and is
+    not entered. Both readings are first entered on scratch copies: an item either one refuses (a name
+    or an id under another meaning) raises with neither reading written, so the two never disagree by
+    half an entry. Returns why each proposal not entered was refused (`Reading.proposal_refusals`)."""
     import tempfile
-    vetted = [pr for pr in n.get("param_proposals", []) if isinstance(pr, dict)]
+    key = lambda pr: (pr.get("name"), pr.get("value"), pr.get("unit"))
+    old = {key(pr) for pr in carried if isinstance(pr, dict)}
+    vetted = [pr for pr in n.get("param_proposals", []) if isinstance(pr, dict) and key(pr) not in old]
     origin = f"{opts.run_id}/iter-{run.iteration:03d} {n.id}"
     decls = list({d["id"]: declaration_entry(d) for d in declared_items(n) if d.get("id")}.values())
     targets = (Path(run.reading_file), Path(opts.reading))
+    refused = list(dict.fromkeys(why for target in targets for why in Reading.proposal_refusals(target, vetted, origin, tune)))
     with tempfile.TemporaryDirectory() as t:
         for k, target in enumerate(targets):
             trial = Path(t) / f"{k}.json"
             if target.exists():
                 shutil.copyfile(target, trial)
-            Reading.add_proposals(trial, vetted, origin)
+            Reading.add_proposals(trial, vetted, origin, tune)
             Reading.add_declarations(trial, decls, origin)
     for target in targets:
-        Reading.add_proposals(target, vetted, origin)
+        Reading.add_proposals(target, vetted, origin, tune)
         Reading.add_declarations(target, decls, origin)
+    return refused
 
 
 def unannounced(run: Run, origin, node_id: str) -> bool:
@@ -1421,20 +1428,23 @@ def _files_of(kind: str, ident: str) -> list[str]:
 
 def reviewed_reading(reading: Path) -> str:
     """The digest of a reading's operator-reviewed content, the semantic input a run fixes: the reading
-    without the parameters and declarations still marked `proposed`, which are a run's own state."""
+    without the parameters and declarations still marked `proposed`, which are a run's own state, a
+    parameter whose reviewed value a run changed read as that reviewed value (`reviewed_form`)."""
     import hashlib
     data = jsonl.read_json(reading, {}) or {}
-    kept = {**data, "params": [p for p in data.get("params", []) if isinstance(p, dict) and not p.get("proposed")],
+    kept = {**data, "params": [r for p in data.get("params", []) if (r := reviewed_form(p)) is not None],
             "declarations": [d for d in data.get("declarations", []) if isinstance(d, dict) and not d.get("proposed")]}
     return hashlib.sha256(json.dumps(kept, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
 
 
 def reviewed_values(reading: Path) -> dict:
     """A reading's operator-reviewed values alone: its parameters and declarations not marked
-    `proposed`. The aggregates a run admits into its own reading, and the proposals it enters, are
-    the run's state, not these values."""
+    `proposed`, a parameter whose reviewed value a run changed read as that reviewed value
+    (`reviewed_form`). The aggregates a run admits into its own reading, and the proposals and
+    changes it enters, are the run's state, not these values."""
     data = jsonl.read_json(reading, {}) or {}
-    return {k: [x for x in data.get(k, []) if isinstance(x, dict) and not x.get("proposed")] for k in ("params", "declarations")}
+    return {"params": [r for p in data.get("params", []) if (r := reviewed_form(p)) is not None],
+            "declarations": [x for x in data.get("declarations", []) if isinstance(x, dict) and not x.get("proposed")]}
 
 
 def generated_prompts() -> dict[str, str]:
@@ -2890,7 +2900,12 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
     # every node it may code enter both readings (in the stage's order; idempotent, so a resume repeats
     # it), and every task reads that one reading, which no other task's start changes
     for n in remaining_nodes:
-        enter_proposed(run, opts, n)
+        for why in enter_proposed(run, opts, n):           # a value its plan was validated against has changed since
+            line = f"`{n.id}`: not entered: {why}"
+            if line not in notes:
+                notes.append(line)
+            if line not in to_user:
+                to_user.append(line)
     reading = Reading(run.reading_file)
 
     def start_node(n: Node):
@@ -4026,9 +4041,9 @@ def route_entry(run: Run, ledger: Ledger, law: str, chk, nodes: list[str], st: d
 
 def label_route(run: Run, ledger: Ledger, training, to_user: list[str]) -> dict[str, str]:
     """Check every law `label_ready` names on a candidate library with no change, each law's whole plan
-    together, and route each by its outcome; the check, its evidence and its judgment-call table are
-    kept under the iteration (`label/`), the routed state in `run.label_states`. A law with a node not
-    usable for building (a fenced one among them) is not label-ready and is not checked:
+    together, and route each by its outcome; the check and its evidence are kept under the iteration
+    (`label/`), the routed state in `run.label_states`. A law with a node not usable for building (a
+    fenced one among them) is not label-ready and is not checked:
     - aligned, unverified: the law is accepted (the outcome and the coverage are kept);
     - incomplete: an expected rule did not run; the law waits, no attempt counted;
     - failed: a deadline, a crash, an incomplete or unscorable report and no mismatch — a question of

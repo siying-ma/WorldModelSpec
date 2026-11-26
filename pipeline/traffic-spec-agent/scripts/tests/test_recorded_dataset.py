@@ -1,8 +1,9 @@
 """The training dataset folder, built from one synthetic delivery: recordings grouped into sources by
 their manifest, each source's manifest projected once, the labels normalized into the index, a trace
 or manifest whose sha256 is not the one its metadata states refused, a held-out recording refused
-before its files are read, a dataset of the old layout refused when read, and a data version that
-changes with any input."""
+before its files are read, a dataset of an old layout (an archive-and-revision folder, or an index
+with a `judgment_call` column) refused when read, a `judgment call` label read as no label, and a
+data version that changes with any input."""
 import contextlib
 import csv
 import hashlib
@@ -34,8 +35,9 @@ def scenes_doc(times=(0, 50)) -> bytes:
 
 
 def make_delivery(root: Path, recs: list[dict], shared: dict = M1, split_of: dict | None = None) -> Path:
-    """A restored delivery. Each rec: `rid`, `law`, `label` (str or None), `jc`, and optionally
-    `manifest` (dict, default `shared`), `trace` (bytes), `meta` (fields overriding the metadata)."""
+    """A restored delivery. Each rec: `rid`, `law`, `label` (str or None), and optionally `jc` (the
+    delivery's `judgment_sweep` field, which is not read), `manifest` (dict, default `shared`), `trace`
+    (bytes), `meta` (fields overriding the metadata)."""
     rows = []
     members = []
     for r in recs:
@@ -47,7 +49,7 @@ def make_delivery(root: Path, recs: list[dict], shared: dict = M1, split_of: dic
         (d / "trace.json").write_bytes(trace)
         (d / "manifest.json").write_bytes(man)
         meta = {"recording_id": rid, "case_id": f"case-{rid}", "law_id": law, "expected_label": r["label"],
-                "judgment_sweep": r["jc"], "manifest_sha256": hashlib.sha256(man).hexdigest(),
+                "judgment_sweep": r.get("jc", False), "manifest_sha256": hashlib.sha256(man).hexdigest(),
                 "trace_sha256": hashlib.sha256(trace).hexdigest(), "status": "accepted", "schema": "final-review-recording-v1",
                 **r.get("meta", {})}
         (d / "metadata.json").write_text(json.dumps(meta, indent=2))
@@ -71,9 +73,9 @@ def make_delivery(root: Path, recs: list[dict], shared: dict = M1, split_of: dic
     return root
 
 
-RECS = [{"rid": "aaa111", "law": "NRS-1", "label": "violation", "jc": True},
+RECS = [{"rid": "aaa111", "law": "NRS-1", "label": "violation", "jc": True},             # a sweep member: plain
         {"rid": "bbb222", "law": "NRS-1", "label": "compliant", "jc": False},
-        {"rid": "ccc333", "law": "NRS-2", "label": None, "jc": True, "manifest": M2},
+        {"rid": "ccc333", "law": "NRS-2", "label": "judgment call", "jc": True, "manifest": M2},
         {"rid": "ddd444", "law": "NRS-2", "label": "non_compliant", "jc": False, "manifest": M2}]
 
 
@@ -119,8 +121,7 @@ class Build(_Fixture):
         rec = json.loads(ds.files("aaa111")["record"].read_text())
         self.assertEqual((rec["source"], rec["trace_projection"]["scenes"]), (s1, 2))
         self.assertEqual(rec["trace_projection"]["output_sha256"], ds.row("aaa111")["trace_sha256"])
-        self.assertEqual(meta["counts"], {"recordings": 4, "sources": 2, "labelled": 3, "labelled_plain": 2,
-                                          "labelled_judgment_call": 1, "unlabelled": 1, "scenes": 8})
+        self.assertEqual(meta["counts"], {"recordings": 4, "sources": 2, "labelled": 3, "unlabelled": 1, "scenes": 8})
         self.assertEqual(meta["layout"], dataset.LAYOUT)
         self.assertEqual(meta["label_contract"], labels.CONTRACT)
         self.assertEqual(meta["delivery"]["path"], str((self.root / "dl").resolve()))
@@ -129,11 +130,12 @@ class Build(_Fixture):
     def test_labels_are_normalized_into_the_index(self):
         self.build(self.delivery())
         ds = dataset.Dataset(self.root / "ds")
-        got = {r["recording_id"]: (r["verdict"], r["recorded_label"], r["judgment_call"]) for r in ds.rows}
-        self.assertEqual(got, {"aaa111": ("violated", "violation", "True"), "bbb222": ("compliant", "compliant", "False"),
-                               "ccc333": ("", "", "True"), "ddd444": ("violated", "non_compliant", "False")})
-        self.assertEqual((ds.label("aaa111").verdict, ds.label("aaa111").judgment_call), ("violated", True))
-        self.assertIsNone(ds.label("ccc333").verdict)
+        self.assertEqual(list(ds.rows[0]), dataset.INDEX_FIELDS)
+        got = {r["recording_id"]: (r["verdict"], r["recorded_label"]) for r in ds.rows}
+        self.assertEqual(got, {"aaa111": ("violated", "violation"), "bbb222": ("compliant", "compliant"),
+                               "ccc333": ("", "judgment call"), "ddd444": ("violated", "non_compliant")})
+        self.assertEqual(ds.label("aaa111").verdict, "violated")
+        self.assertEqual((ds.label("ccc333").verdict, ds.label("ccc333").recorded_label), (None, "judgment call"))
 
     def test_an_unknown_label_string_is_refused(self):
         dl = self.delivery([{**RECS[0], "label": "probably fine"}])
@@ -142,12 +144,13 @@ class Build(_Fixture):
         self.assertFalse((self.root / "ds").exists())
         self.assertFalse((self.root / "ds.partial").exists())
 
-    def test_a_label_without_a_judgment_flag_or_under_another_contract_is_refused(self):
-        for meta, why in (({"judgment_sweep": None}, "judgment_sweep"), ({"label_contract": "v2"}, "label contract 'v2' is refused")):
-            with self.subTest(why=why):
-                shutil.rmtree(self.root / "dl", ignore_errors=True)
-                with self.assertRaisesRegex(dataset.DatasetError, why):
-                    self.build(self.delivery([{**RECS[1], "meta": meta}]))
+    def test_a_label_under_another_contract_is_refused_and_the_sweep_flag_is_not_read(self):
+        with self.assertRaisesRegex(dataset.DatasetError, "label contract 'v2' is refused"):
+            self.build(self.delivery([{**RECS[1], "meta": {"label_contract": "v2"}}]))
+        shutil.rmtree(self.root / "dl", ignore_errors=True)
+        self.build(self.delivery([{**RECS[1], "meta": {"judgment_sweep": None}}]))
+        ds = dataset.Dataset(self.root / "ds")
+        self.assertEqual(ds.label("bbb222").verdict, "compliant")
 
     def test_a_trace_or_manifest_sha_mismatch_is_refused(self):
         for which in ("trace", "manifest"):
@@ -225,11 +228,11 @@ class DataVersion(_Fixture):
     def test_the_same_inputs_give_the_same_version(self):
         self.assertEqual(self.version(RECS, "a"), self.version(RECS, "b"))
 
-    def test_a_changed_label_or_judgment_flag_changes_the_version(self):
+    def test_a_changed_label_changes_the_version(self):
         base = self.version(RECS, "a")
         self.assertNotEqual(base, self.version([{**RECS[0], "label": "compliant"}] + RECS[1:], "b"))
-        self.assertNotEqual(base, self.version([{**RECS[0], "jc": False}] + RECS[1:], "c"))
         self.assertNotEqual(base, self.version([{**RECS[0], "label": "violated"}] + RECS[1:], "d"))   # the raw label too
+        self.assertNotEqual(base, self.version([{**RECS[0], "label": "judgment call"}] + RECS[1:], "e"))
 
     def test_a_changed_manifest_or_trace_changes_the_version(self):
         base = self.version(RECS, "a")
@@ -260,6 +263,28 @@ class Reader(_Fixture):
         with self.assertRaisesRegex(dataset.DatasetError, "rebuild the dataset from one delivery"):
             dataset.Dataset(old)
 
+    def test_an_index_with_a_judgment_call_column_is_refused_as_the_old_layout(self):
+        self.build(self.delivery())
+        idx, meta_f = self.root / "ds/INDEX.csv", self.root / "ds/DATASET.json"
+        rows = list(csv.DictReader(idx.open()))
+        old_fields = dataset.INDEX_FIELDS[:6] + ["judgment_call"] + dataset.INDEX_FIELDS[6:]
+        with idx.open("w", newline="") as fh:
+            w = csv.DictWriter(fh, old_fields)
+            w.writeheader()
+            w.writerows([{**r, "judgment_call": str(r["recorded_label"] == "judgment call")} for r in rows])
+        meta = json.loads(meta_f.read_text())
+        for layout in (dataset.LAYOUT, "one-delivery-v1"):
+            meta_f.write_text(json.dumps({**meta, "layout": layout}))
+            with self.subTest(layout=layout), self.assertRaisesRegex(dataset.DatasetError, "not a dataset of the current layout"):
+                dataset.Dataset(self.root / "ds")
+        with idx.open("w", newline="") as fh:
+            w = csv.DictWriter(fh, dataset.INDEX_FIELDS)
+            w.writeheader()
+            w.writerows(rows)
+        meta_f.write_text(json.dumps({**meta, "layout": "one-delivery-v1"}))
+        with self.assertRaisesRegex(dataset.DatasetError, "not a dataset of the current layout"):
+            dataset.Dataset(self.root / "ds")
+
     def test_an_index_row_whose_verdict_its_label_does_not_give_is_refused(self):
         self.build(self.delivery())
         idx = self.root / "ds/INDEX.csv"
@@ -286,7 +311,7 @@ class Labels(unittest.TestCase):
         table = {"violation": "violated", "violated": "violated", "non_compliant": "violated", "Non_Compliant ": "violated",
                  "compliant": "compliant", "not applicable": "not_applicable", "not_applicable": "not_applicable",
                  None: None, "": None, "unknown": None, "inconclusive": None, "Unresolved (no label assigned)": None,
-                 "Unresolved (judgment call)": None}
+                 "Unresolved (judgment call)": None, "judgment call": None, "Judgment_Call": None}
         for raw, want in table.items():
             with self.subTest(raw=raw):
                 self.assertEqual(labels.verdict_of(raw), want)
@@ -294,11 +319,17 @@ class Labels(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaisesRegex(labels.LabelError, "unrecognized label"):
                 labels.verdict_of(bad)
 
-    def test_a_judgment_call_keeps_its_verdict(self):
+    def test_a_judgment_call_label_names_no_verdict_and_the_sweep_flag_is_not_read(self):
         lab = labels.from_metadata({"law_id": "NRS-1", "expected_label": "violation", "judgment_sweep": True})
-        self.assertEqual((lab.verdict, lab.judgment_call, lab.recorded_label), ("violated", True, "violation"))
+        self.assertEqual((lab.verdict, lab.recorded_label), ("violated", "violation"))
         lab = labels.from_metadata({"law_id": "NRS-1", "expected_label": None, "judgment_sweep": True})
-        self.assertEqual((lab.verdict, lab.judgment_call, lab.recorded_label), (None, True, ""))
+        self.assertEqual((lab.verdict, lab.recorded_label), (None, ""))
+        for label in ("judgment call", "Judgment_Call"):
+            for flag in (True, False, None):
+                lab = labels.from_metadata({"law_id": "NRS-1", "expected_label": label, "judgment_sweep": flag})
+                self.assertEqual((lab.verdict, lab.recorded_label), (None, label))
+        self.assertEqual(sorted(labels.Label.__dataclass_fields__),
+                         ["law_id", "provisional", "recorded_label", "scope", "subject", "verdict"])
 
     def test_a_label_stating_another_contract_is_refused(self):
         base = {"law_id": "L", "expected_label": "compliant", "judgment_sweep": False}

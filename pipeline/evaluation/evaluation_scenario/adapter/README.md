@@ -747,6 +747,19 @@ signal that governs them controls that intersection.
 - `estimate:<class>` means the source supplies it with a known error type (the class is a short
   name you choose, such as `junction_bounding_box`).
 - `absent` means the source cannot supply it.
+- **What `absent` becomes is decided per parser, after delivery.** The adapter declares `absent`
+  whatever its source cannot supply, and changes nothing else for it. What a parser's `absent`
+  means for the pipeline is decided by the operator once per parser and applied by our own
+  post-processing of the training deliveries (`pipeline/evaluation/overlays/intake.py`, one profile
+  per parser), never asked of the data producer. For CARLA it follows each recording's own
+  manifest: a road-user class, structure kind or device kind that manifest declares `absent` is
+  read as a thing CARLA does not produce (declared `exact` and dropped from every
+  `unobserved_classes` and `unobserved_kinds` of that recording), even where a later CARLA could
+  produce it; a value attribute (a gear, an engine state, a time of day, an occupant count, a mass,
+  a posture, a curvature, a grade, a sight distance), a boolean state read from an optional field
+  (a horn, a siren, a door, a warning lamp, a compression brake, a disabled vehicle, a sign's
+  sidewalk or parking-space record) and the abstract `st.travel_region` stay `absent`. A
+  real-world parser gets its own profile; until it has one, its `absent` atoms read unknown.
 - `subject` means the source supplies it for the ego (the scene's `subject`) alone: the ego's
   controls (`kin.steer_angle`, `kin.parking_brake`, `kin.gear`, `kin.throttle`,
   `kin.service_brake`) and its line of sight (`rel.visible`). The monitor keeps such an atom on

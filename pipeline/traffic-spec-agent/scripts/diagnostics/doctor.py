@@ -603,6 +603,27 @@ class Doctor:
         return Result("reading proposals", OK, f"{n} parameter(s) and {len(decls)} declaration(s), none proposed and unreviewed",
                       tuple(decls) + src)
 
+    def delivered_readings_unchanged(self) -> Result:
+        """A reading delivered with the library (`harness deliver`) keeps every parameter value, unit
+        and convention its delivery recorded: no value changes after delivery."""
+        from harness.model.reading import frozen_changes
+        src = ("library/TrafficSpec/Readings/*.json → frozen.params, params[]",)
+        rows, n = [], 0
+        for path in sorted((self.lib / "TrafficSpec" / "Readings").glob("*.json")):
+            try:
+                data = json.loads(_read(path))
+            except json.JSONDecodeError as e:
+                return Result("delivered readings", FAIL, f"{path.name}: {e}", src)
+            if not isinstance(data, dict) or not data.get("frozen"):
+                continue
+            n += 1
+            rows += [f"{path.name}: {c}" for c in frozen_changes(data)]
+        if rows:
+            return Result("delivered readings", FAIL, f"{len(rows)} delivered parameter value(s) changed after delivery: "
+                          + "; ".join(rows[:3]), tuple(rows) + src)
+        return Result("delivered readings", OK, f"{n} delivered reading(s), every delivered value unchanged" if n
+                      else "no reading is delivered", src)
+
     def catalogue_covers(self) -> Result:
         """The catalogue of atoms and primitives (`surface.case_catalogue`, which the region-kind check
         reads) is generated and covers what Core evaluates: every Boolean atom of the dispatch tables
@@ -877,8 +898,8 @@ class Doctor:
                                    self.frozen_artifacts_are_law_free, self.ontology_is_neutral,
                                    self.rule_files_carry_only_posted_law_ids, self.code_cites_no_document,
                                    self.captures_stay_out_of_the_rule_tree, self.repo_paths_resolve,
-                                   self.reading_figures_reviewed, self.reading_proposals_reviewed, self.deferred_gap_declarations,
-                                   self.operator_readings_record]
+                                   self.reading_figures_reviewed, self.reading_proposals_reviewed, self.delivered_readings_unchanged,
+                                   self.deferred_gap_declarations, self.operator_readings_record]
 
     def run(self, verbose: bool = False) -> int:
         results: list[Result] = []

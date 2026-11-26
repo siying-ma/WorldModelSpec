@@ -1,7 +1,7 @@
 """An unknown the library could decide reaches a repair: a law whose plain-labelled recording is
 unknown with a blocker that points at the library is `undecided` and awaits a coverage repair; an
 unknown that only data, the time contract or the harness can remove leaves the law unverified; a
-judgment call never makes a law undecided; a failure keeps the law `failed` and still counts the
+recording labelled `judgment call` (no verdict) never makes a law undecided; a failure keeps the law `failed` and still counts the
 recording the library could decide; a coverage repair that turns the unknown into a mismatch has met
 its goal, and the law then awaits a semantic repair, never aligned by it.
 
@@ -66,7 +66,7 @@ class Outcome(Base):
         self.assertEqual(st["outcome"], "undecided")
         self.assertIn("history, time_contract", evidence)
 
-    def test_a_judgment_call_never_makes_a_law_undecided(self):
+    def test_a_judgment_call_label_never_makes_a_law_undecided(self):
         st, _ = self.route(with_r5a("unknown", LIBRARY_REASON, jc=True, label="violation"))
         self.assertNotEqual(st["outcome"], "undecided")
 

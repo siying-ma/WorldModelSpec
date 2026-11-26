@@ -156,8 +156,9 @@ feature is not better for being there, and one whose use cannot be stated is rem
   controlling definition words, and marks a class unresolved where those words do not decide it.
   Only a planning session proposes that mapping.
   In training mode the repair session answers label mismatches with the whole run library in reach:
-  it may revise the record of any node or concept and edit the Lean of any rule, concept or witness
-  of the run, and propose reading values, wherever the mismatch's cause lies. It may not change
+  it may revise the record of any node or concept, edit the Lean of any rule, concept or witness
+  of the run, and change the value of any parameter of the reading under its name, unit and
+  convention, wherever the mismatch's cause lies. It may not change
   Core, the ontology, the prompts or the corpus: those stay frozen, and a cause that lies there is
   filed for the operator.
 - **The coder** (a node or a concept coding session) writes the Lean the record states. Where the
@@ -170,7 +171,8 @@ feature is not better for being there, and one whose use cannot be stated is rem
   on the training recordings of its law, joins the rule's verdicts per recording, and compares
   them with the labels. It trusts Lean's verdict on the trace and never second-guesses it. It
   sends every mismatch to the planner as evidence: the recording's label, the rule's verdict and
-  the instants and unknown reasons that decided it, never the trace, the video or a mapping. A label
+  the instants and unknown reasons that decided it, and the parameters the law's rules read with
+  their values (a value is one possible cause of a mismatch), never the trace, the video or a mapping. A label
   judges the ego (the trace's subject), so only the groundings that bind a rule's subject binder to
   the ego are joined. A label covers the whole recording (label contract v1, the only one); a
   dataset or label stating any other contract is refused. A rule whose look-back does not fit a
@@ -180,17 +182,16 @@ feature is not better for being there, and one whose use cannot be stated is rem
   as a match or a mismatch. An unknown recording keeps every reason that made it unknown, each
   classified by what its evidence shows: a reason the rule can remove sends the law to a coverage
   repair (more recordings decided, none undone); a repair is kept only when its goal progressed (a
-  mismatch now matches, or more recordings are decided) and no law it reaches regressed; a reason
+  mismatch now matches, or more recordings are decided) and no law it reaches regressed (a changed
+  parameter value reaches every law whose rules read it); a reason
   only the data, the time contract or the
   harness can remove, or one whose cause the tag does not show, is reported and repairs nothing. A
   report-only check of each recording's source declarations against its trace is computed once with
   the fixed set; it changes no status, and a label repair sees it only as diagnostics, which prove
   no adapter defect and oblige no rule change. A judgment-call label (one whose verdict turns on a
-  parameter the pipeline chooses) drives a repair only when the dataset explicitly records a decided
-  verdict from a frozen scenario standard independent of the rules, under the run's declared model,
-  frozen parameters and measurement error bounds. A result within the applicable error band, or
-  otherwise undetermined, never drives a repair. The parameters stay frozen during the repair. Every
-  other judgment-call label is reported apart and never drives a repair. A disputed label is the operator's to decide.
+  parameter the pipeline chooses) names no verdict and is not compared: such a recording is labelled
+  by an independent human study, outside the simulation and formalization pipelines, and its label
+  then counts as a plain label. A disputed label is the operator's to decide.
 - **The rule reviewer (S).** After generation, one call of a second vendor's model decomposes a
   law from its words, definitions and conventions, compares the rendered rules with each condition,
   checks their combination, and lists what the rules add. The model sees the rules; this is not a
@@ -255,7 +256,8 @@ feature is not better for being there, and one whose use cannot be stated is rem
   verification of every decided classification. It decides no membership itself: a classification
   the gate cannot verify is downgraded to `unresolved`, never changed to included or excluded. An
   unrepresentable member is filed as a gap for the operator.
-- **The operator** decides gaps, the values of parameters, and the corpus's definition precedence
+- **The operator** decides gaps, reviews every parameter value a run proposed or changed, freezes
+  the values when the library is delivered (`harness deliver`), and decides the corpus's definition precedence
   (which posted definition governs a law: its own section's or chapter's, then its code's general
   chapter, then a fallback code), declared once in `pipeline/traffic-spec-agent/config/` and never
   by the harness or the planner. An aggregate mapping that cannot
@@ -281,7 +283,12 @@ feature is not better for being there, and one whose use cannot be stated is rem
   source) and the harness enters it in the reading marked `proposed`, where it stays until the
   operator reviews it; the doctor lists every unreviewed proposal, and `init --fresh` archives
   the unreviewed ones with the run's library, so a new run is never guided by the last run's
-  guesses. The reading also holds `declarations`, the one catalogue of declared-fact ids
+  guesses. In training the parameter values are tunable: a label repair may change the value of
+  any parameter under its name, unit and convention; the entry records each change (old value, new
+  value, origin) and is marked `proposed` again until the operator reviews it, and a reviewed value
+  it replaced is kept beside it. When the library is delivered the operator freezes the parameter
+  values in the reading (`harness deliver`): no value changes after that, every proposal that would
+  change one is refused, and the doctor fails if a delivered value changed. The reading also holds `declarations`, the one catalogue of declared-fact ids
   (assumptions `asm.*`, declared intentions `int.*` and declared facts `fact.*`) with their meanings: a plan proposes an id
   with its meaning, the harness enters it marked `proposed` when the node is coded, and the doctor
   lists it and `init --fresh` archives it like a parameter until the operator reviews it. A figure the statute states is

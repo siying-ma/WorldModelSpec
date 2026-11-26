@@ -302,7 +302,7 @@ def two_laws() -> World:
 TWO_RECS = [("r1a", "L-1", "compliant", False, v("L_1", "compliant")),
             ("r5a", "L-5", "compliant", False, v("L_5", "violated")),        # the mismatch
             ("r5b", "L-5", "violation", False, v("L_5", "violated")),        # a match
-            ("r5j", "L-5", "compliant", True, v("L_5", "violated"))]         # a judgment call the rule disagrees with
+            ("r5j", "L-5", "compliant", True, v("L_5", "violated"))]         # labelled `judgment call`: no verdict
 
 
 def shared_concept() -> World:
@@ -324,20 +324,20 @@ BREAK6_IN_C = verdict_lines(CPATH, "L_5 r5a compliant", "L_6 r6a violated")
 class LabelCheck(unittest.TestCase):
     """1. The label check on the synthetic dataset, inside the loop."""
 
-    def test_a_plain_label_mismatch_is_a_mismatch_its_evidence_carries_no_trace_and_judgment_calls_stay_out(self):
+    def test_a_plain_label_mismatch_is_a_mismatch_its_evidence_carries_no_trace_and_a_judgment_call_is_unlabelled(self):
         with LabelFixture(two_laws(), TWO_RECS) as f:
             self.assertEqual(f.drive(1, label_repair_attempts=1), ["complete"])
             check = json.loads((f.rd / "iter-001/label/laws/L-5.json").read_text())
             self.assertEqual(check["outcome"], "mismatch")
-            scored = {s["recording_id"]: (s["status"], s["judgment_call"]) for s in check["scored"]}
-            self.assertEqual(scored["r5a"], ("mismatch", False))
-            self.assertEqual(scored["r5b"], ("match", False))
-            self.assertTrue(scored["r5j"][1])
+            scored = {s["recording_id"]: (s["status"], s["label"]) for s in check["scored"]}
+            self.assertEqual(scored["r5a"], ("mismatch", "compliant"))
+            self.assertEqual(scored["r5b"], ("match", "violated"))
+            self.assertEqual(scored["r5j"], ("unlabelled", None))
             evidence = (f.rd / "iter-001/label/evidence/L-5.md").read_text()
             self.assertIn("## Label mismatches", evidence)
             self.assertIn("### Recording r5a: label compliant, the law's verdict violated, status mismatch", evidence)
             self.assertIn("Fixed comparison set: 2 labelled recording(s)", evidence)
-            self.assertNotIn("r5j", evidence)                                    # the judgment call is not evidence
+            self.assertNotIn("r5j", evidence)                                    # an unlabelled recording is not evidence
             self.assertNotIn("r5b", evidence.split("Statuses:")[1])              # nor a match
             for word in ("scenes", "recordings/", ".json", ".mp4", "video", "mapping", str(f.ds.path)):
                 self.assertNotIn(word, evidence)
@@ -348,8 +348,7 @@ class LabelCheck(unittest.TestCase):
             self.assertNotIn("scenes", "".join(x for x in f.prompts[0].values() if isinstance(x, str)))
             self.assertEqual(f.labels()["L-1"]["outcome"], "aligned")
             self.assertEqual(f.ledger()["L-1"]["state"], "accepted")
-            jc = json.loads((f.rd / "iter-001/label/judgment_calls/L-5.json").read_text())
-            self.assertEqual([r.get("recording_id") for r in jc], ["r5j"])
+            self.assertFalse(any("judgment" in p.name for p in (f.rd / "iter-001/label").rglob("*")))   # no output of its own
 
 
 class Repair(unittest.TestCase):

@@ -234,10 +234,13 @@ You are a one-shot session. Nothing waits for a reply.
    which it holds only before the act began (`some_moment`) or throughout the act but not before it
    (`throughout`). An occasion the formula language cannot state is an `operator` gap.
 5. **Parameters come from the catalogue or are proposed** (`param_proposals`: name, unit, a
-   provisional value, convention, source); never a value in the record or the prose. A value the
-   catalogue marks proposed by a node of this law, not yet reviewed, may be proposed again with
-   another value, never to change a verdict on a labelled recording; any other catalogued value is
-   named as it is.
+   provisional value, convention, source); never a value in the record or the prose. Outside a
+   label repair in training, a value the catalogue marks proposed by a node of this law, not yet
+   reviewed, may be proposed again with another value, never to change a verdict on a labelled
+   recording; any other catalogued value is named as it is. During a label repair in training,
+   before delivery, any catalogued value may be proposed again with another value, under the same
+   name, unit and convention, where the label evidence shows the value is a cause of a mismatch;
+   the change is kept only when no law whose rules read the parameter regresses.
 6. **The four scenarios stay** (`forbid`, `permit`, `idle`, `blind` with `masked`; a permission
    node has no `forbid`); scenarios named `branch_<n>` with `expected` `compliant` or `violated`
    may be added for a side of the duty or the exception the four do not visit, or with
@@ -315,17 +318,14 @@ because its run enables label repair.
 - **The evidence.** It states the label contract (whose conduct a label judges, over what stretch
   of the recording, and what each label means) and the repair goal. Each case gives a recording's
   plain label, the law's verdict joined from its rules, the instants and unknown reasons that
-  decided it, and derivation trees with the exact values compared; a sweep case gives the fixed
-  relation between recordings that the rules fail. A label whose verdict depends on a parameter's
-  value is never shown here. You see no trace, video or mapping and need none: the derivation shows
-  what each rule read.
+  decided it, and derivation trees with the exact values compared. You see no trace, video or
+  mapping and need none: the derivation shows what each rule read.
 - **What is trusted.** The check trusts the verdict a fixed Core computes on a recording: a
   disagreement is answered in the library, in the trace, or in the label. A defect of Core is
   claimed only with evidence independent of the labels (a derivation that contradicts the
   documented contract of a Core term or primitive), as a change request.
 - **The repair goal.** The evidence states the repair goal. For labelled semantic repair, at least
-  one old mismatch must become a match. For sweep repair, fewer eligible fixed relations must fail;
-  missing or insufficient evidence is not a pass. For performance repair, an old deadline must
+  one old mismatch must become a match. For performance repair, an old deadline must
   finish within budget without changing previously completed verdicts, and the finished case still
   meets the labels and relations that apply to it. For coverage repair, more cases must become
   decidable without changing prior decided conclusions. Every repair preserves prior matches and
@@ -333,9 +333,10 @@ because its run enables label repair.
   undecided. The harness checks progress and commits it.
 - **Fix the cause where it lies.** Where a rule or a concept reads the law's words otherwise than
   the label takes them on such a scene (a mapping, a reading, an occasion, a composition, a
-  contract, a body), revise that record. Where the cause lies in what you may not change (Core, the
+  contract, a body), revise that record; where it lies in a parameter's value, propose another
+  value (rule 5). Where the cause lies in what you may not change (Core, the
   ontology, the prompts, the corpus, the labels, a source's declarations or a trace that misreports
-  the scene, a parameter's value, a record the run inherits), change no record to compensate:
+  the scene, a record the run inherits), change no record to compensate:
   write a change request (Output).
 - **A fix holds for every recording of its kind.** Agreement is never bought by a condition that
   singles out a recording, a scene, a source or a law, and no rule reads which road user a label
@@ -474,7 +475,7 @@ During a law-level label repair, write instead:
 - `lean.diff`, where Label feedback lets you write Lean: one unified diff over the files shown,
   against their text as shown.
 - `change_request.json`, when a cause lies where you may not change it: a list of
-  `{"type": "semantic" | "sweep_relation" | "performance" | "coverage" | "generation", "object": "core" |
+  `{"type": "semantic" | "performance" | "coverage" | "generation", "object": "core" |
   "ontology" | "prompt" | "corpus" | "adapter" | "label" | "parameter" | "inherited", "target": "<the term,
   primitive, convention, rule, clause, label or parameter>", "words": "<the kind of words of the corpus
   it concerns, never one law's>" | "not applicable", "evidence": "<the cases it answers, by the ids
