@@ -15,7 +15,7 @@ was accepted: a node that was not accepted, or is fenced, is not run, and every 
 reports the rule set incomplete, with each such node's state.
 
 The eligible set of a law is fixed by the labels, never by a status: its recordings with a plain
-label (an explicit verdict that is not a judgment call). A law's outcome over that set:
+label (an explicit verdict). A law's outcome over that set:
 - `incomplete`: some expected rule is not available (the law's plan was not completed);
 - `aligned`: the set is not empty and every recording in it is a match;
 - `mismatch`: some recording is a mismatch: the law goes to repair with the evidence;
@@ -31,8 +31,6 @@ label (an explicit verdict that is not a judgment call). A law's outcome over th
 - `unverified`: none of the above with some recording not a match (unknown, whatever its blockers,
   no_rule), or an empty set. The matches it has are kept and reported with the coverage; a gate
   that passed keeps its product, but the law is not reported aligned.
-Judgment-call labels (a verdict that turns on a parameter the pipeline chooses) never decide the
-outcome and never enter the evidence; they are listed apart for the operator's parameter review.
 A law whose rules rest on an approved abstraction (`scoring`, Coverage) is checked and routed like any
 other, but its scope is `partial_coverage`, with the abstractions named: its agreement is never
 reported as full statutory alignment. Any other law's scope is `full`: complete within the approved
@@ -121,7 +119,7 @@ class LawCheck:
 
     @property
     def coverage(self) -> dict:
-        eligible = [s for s in self.scored if s.label is not None and not s.judgment_call]
+        eligible = [s for s in self.scored if s.label is not None]
         return {"eligible": len(eligible), "matched": sum(s.status == "match" for s in eligible)}
 
     @property
@@ -455,7 +453,7 @@ def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict,
 
 
 def outcome_of(scored: list[scoring.Scored], complete: bool = True) -> str:
-    eligible = [s for s in scored if s.label is not None and not s.judgment_call]
+    eligible = [s for s in scored if s.label is not None]
     if not complete:
         return "incomplete"
     if any(s.status == "mismatch" for s in eligible):
@@ -502,13 +500,11 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
                 per_rule[r] = lines
         results = scoring.rule_results(merge_reports(per_rule)) if per_rule else {}
         declared = json.loads(Path(files["manifest"]).read_text(encoding="utf-8")).get("atoms", {})
-        s = scoring.score(rid, law_id, lab.verdict, results, law_of, judgment_call=lab.judgment_call,
-                          declared=declared, failed=failures)
+        s = scoring.score(rid, law_id, lab.verdict, results, law_of, declared=declared, failed=failures)
         if failures:
             s.note = "; ".join(f"{r}: {f}" for r, f in sorted(failures.items()))
         ev: list[Evidence] = []
-        if explain is not None and lab.verdict is not None and not lab.judgment_call and s.status != "match" \
-                and s.failure is None and results:
+        if explain is not None and lab.verdict is not None and s.status != "match" and s.failure is None and results:
             for r in expected:
                 x = results.get(r)
                 if not x or x.support == "unsupported":
@@ -545,8 +541,8 @@ def goal_for(outcome: str) -> str:
 def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
     """The `## Label mismatches` block for the planner: the contract, the goal, the fixed comparison
     set, the parameters the law's rules read with their values, and each eligible recording that does
-    not match with its derivations. No trace, video or mapping, and no judgment-call recording."""
-    eligible = [s for s in chk.scored if s.label is not None and not s.judgment_call]
+    not match with its derivations. No trace, video or mapping."""
+    eligible = [s for s in chk.scored if s.label is not None]
     repair_goal = repair_goal or goal_for(chk.outcome)
     c = labels.CONTRACT
     out = ["## Label mismatches", "",
@@ -665,14 +661,6 @@ def window_block(s: scoring.Scored) -> list[str]:
     return out
 
 
-def judgment_table(chk: LawCheck) -> list[dict]:
-    """The judgment-call recordings of the law, beside the verdict the current reading gives: a
-    status table for the operator. It is no label: a judgment-call label is confirmed by a
-    scenario standard independent of the rules, never from this table."""
-    return [{"recording_id": s.recording_id, "law_id": s.law_id, "recorded_label": s.label, "verdict": s.verdict,
-             "status": s.status} for s in chk.scored if s.judgment_call]
-
-
 # ---------------------------------------------------------------------------------------------
 # Training inside the loop (`label_repair`): the comparison set fixed at the run's start, the check
 # of a law on a candidate library, and the non-regression check of a repair transaction
@@ -718,11 +706,11 @@ def bound_limits(lim: Limits) -> dict:
 
 def comparison_set(ds: dataset_mod.Dataset, law_ids: set[str], lim: Limits | None = None) -> dict:
     """What a run's label checks are fixed on, read from the files themselves: every recording of the
-    dataset for each of `law_ids`, and among them the eligible ones (a plain label: an explicit verdict
-    that is no judgment call) and the judgment calls; per recording its expected verdict, whether it is
-    a judgment call, the digest of its label fields in the index, of its trace and of its source's
-    manifest; the digest of the index, the dataset's split and the library's active split; the data
-    version, the label contract, the scoring version and the execution limits. A trace or manifest
+    dataset for each of `law_ids`, and among them the eligible ones (a plain label: an explicit
+    verdict); per recording its expected verdict, the digest of its label fields in the index, of its
+    trace and of its source's manifest; the digest of the index, the dataset's split and the
+    library's active split; the data version, the label contract, the scoring version and the
+    execution limits. A trace or manifest
     whose digest differs from the one the dataset states is refused (`ValueError`)."""
     from ..store import paths
     laws: dict[str, dict] = {}
@@ -733,12 +721,11 @@ def comparison_set(ds: dataset_mod.Dataset, law_ids: set[str], lim: Limits | Non
             continue
         rid, files = row["recording_id"], ds.files(row["recording_id"])
         lab = ds.label(rid)
-        e = laws.setdefault(row["law_id"], {"recordings": [], "eligible": [], "judgment_calls": []})
+        e = laws.setdefault(row["law_id"], {"recordings": [], "eligible": []})
         e["recordings"].append(rid)
         if lab.verdict is not None:
-            e["judgment_calls" if lab.judgment_call else "eligible"].append(rid)
-        c = {"law": row["law_id"], "verdict": lab.verdict, "judgment_call": lab.judgment_call,
-             "label": _digest([lab.recorded_label, lab.verdict, lab.judgment_call]),
+            e["eligible"].append(rid)
+        c = {"law": row["law_id"], "verdict": lab.verdict, "label": _digest([lab.recorded_label, lab.verdict]),
              "trace": _file_sha(files["trace"]), "manifest": _file_sha(files["manifest"])}
         for k, want in ds.expected_sha256(rid).items():
             if want != c[k]:
@@ -881,7 +868,7 @@ def check_in_candidate(txn, ctx: Training, laws: dict[str, list[str]], unavailab
                             {i for i, rec in txn.view.all_nodes().items() if rec.get("permission")})
             fixed = ctx.fixed["laws"].get(law, {"recordings": [], "eligible": []})
             scoring.summary(chk.scored, expected=fixed["recordings"])            # the scored set is the fixed set, or nothing is scored
-            got = sorted(s.recording_id for s in chk.scored if s.label is not None and not s.judgment_call)
+            got = sorted(s.recording_id for s in chk.scored if s.label is not None)
             if got != sorted(fixed["eligible"]):
                 raise ValueError(f"{law}: the eligible recordings differ from the run's fixed set")
             chk.versions = versions
@@ -893,21 +880,19 @@ def check_in_candidate(txn, ctx: Training, laws: dict[str, list[str]], unavailab
 
 
 def write_check(chk: LawCheck, out: Path) -> dict[str, str]:
-    """A check's record, its evidence block and its judgment-call table under `out`; returns their paths."""
-    paths_ = {"check": out / "laws" / f"{chk.law_id}.json", "evidence": out / "evidence" / f"{chk.law_id}.md",
-              "judgment_calls": out / "judgment_calls" / f"{chk.law_id}.json"}
+    """A check's record and its evidence block under `out`; returns their paths."""
+    paths_ = {"check": out / "laws" / f"{chk.law_id}.json", "evidence": out / "evidence" / f"{chk.law_id}.md"}
     for p in paths_.values():
         p.parent.mkdir(parents=True, exist_ok=True)
     paths_["check"].write_text(json.dumps(chk.to_dict(), indent=1) + "\n", encoding="utf-8")
     paths_["evidence"].write_text(render_evidence(chk), encoding="utf-8")
-    paths_["judgment_calls"].write_text(json.dumps(judgment_table(chk), indent=1) + "\n", encoding="utf-8")
     return {k: str(v) for k, v in paths_.items()}
 
 
 def eligible_statuses(chk) -> dict[str, str]:
     """Recording id → status over the plain labels of a check (a `LawCheck` or its record)."""
     rows = chk.to_dict()["scored"] if isinstance(chk, LawCheck) else chk.get("scored", [])
-    return {s["recording_id"]: s["status"] for s in rows if s.get("label") is not None and not s.get("judgment_call")}
+    return {s["recording_id"]: s["status"] for s in rows if s.get("label") is not None}
 
 
 def compare(prev, new, goal: str | None = None) -> dict:

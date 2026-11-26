@@ -380,9 +380,8 @@ class Cli:
         each law's outcome (aligned, mismatch, failed, unverified) and the evidence for every eligible
         recording that does not match. Run once the loop has stopped; nothing it finds reaches a plan,
         a repair or the run's notes. Writes `results/<run>/label_check/`: `summary.json` (the versions
-        it is bound to and every law's outcome and coverage), `laws/<law>.json`, `evidence/<law>.md`,
-        `judgment_calls.json`, and the whole Explain reports under `explain/`. Each law's record and its
-        summary line also carry the source report of its recordings (`recorded/source_check.py`, kept
+        it is bound to and every law's outcome and coverage), `laws/<law>.json`, `evidence/<law>.md`
+        and the whole Explain reports under `explain/`. Each law's record and its summary line also carry the source report of its recordings (`recorded/source_check.py`, kept
         once per recording in the run's `source_check.json`), which changes no outcome."""
         import hashlib
         from .phases import label_check as lc
@@ -410,7 +409,7 @@ class Cli:
         sha = lambda f: hashlib.sha256(Path(f).read_bytes()).hexdigest()
         out_dir = paths.run_dir(run_id) / "label_check"
         lim = lc.Limits(deadline_s=float(deadline_s), memory_gb=float(memory_gb), explain_s=float(explain_s), jobs=int(jobs))
-        results, judgment = {}, []
+        results = {}
         rows = [r for r in ds.rows if r["law_id"] in set(wanted)]
         sources = source_check.ensure(run.dir / "source_check.json", ds, [r["recording_id"] for r in rows],
                                       {r["recording_id"]: ds.expected_sha256(r["recording_id"]) for r in rows},
@@ -432,7 +431,6 @@ class Cli:
             (out_dir / "evidence").mkdir(parents=True, exist_ok=True)
             (out_dir / "laws" / f"{law}.json").write_text(json.dumps(chk.to_dict(), indent=1) + "\n", encoding="utf-8")
             (out_dir / "evidence" / f"{law}.md").write_text(lc.render_evidence(chk), encoding="utf-8")
-            judgment += lc.judgment_table(chk)
             results[law] = {"outcome": chk.outcome, "scope": chk.scope, "abstractions": chk.abstractions,
                             "sampled_duration": {k: chk.summary["sampled_duration"][k] for k in ("recordings", "labelled", "matched")},
                             "rules": rules, "not_run": unavailable, **chk.coverage,
@@ -449,7 +447,6 @@ class Cli:
                    "reading_sha256": sha(run.reading_file), "limits": lim.__dict__,
                    "outcomes": {k: sum(v["outcome"] == k for v in results.values()) for k in lc.OUTCOMES}, "laws": results}
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
-        (out_dir / "judgment_calls.json").write_text(json.dumps(judgment, indent=1) + "\n", encoding="utf-8")
         print(json.dumps(summary["outcomes"]))
         return 0
 

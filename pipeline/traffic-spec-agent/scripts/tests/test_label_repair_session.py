@@ -1,8 +1,8 @@
 """The label repair of a law (`--label_repair`): the session's five output shapes, a Lean change
 applied only where the change is local (else the coder's, in the same candidate), the one same-id
 rule by a concept's state, a law planned again inside the candidate keeping its repair count, a
-repair that fixes one of two mismatches kept while the law stays in disagreement, judgment calls
-that never open a session, and the review path's evidence block unchanged.
+repair that fixes one of two mismatches kept while the law stays in disagreement, a `judgment call`
+label (no verdict) that never opens a session, and the review path's evidence block unchanged.
 
 Every session is a stand-in that writes the files a session would; the monitor and Explain are the
 label check's stand-in programs over a synthetic dataset; the gate's toolchain step, the
@@ -723,7 +723,7 @@ class Evidence(Base):
             block = plan.evidence_block(run, [by_id[L[5]], by_id[L[1]]], label_repair=True)
             self.assertTrue(block.startswith("## Label mismatches"))
             self.assertIn("r5a", block)
-            self.assertNotIn("r1j", block)                              # a judgment call never enters it
+            self.assertNotIn("r1j", block)                              # a `judgment call` label (no verdict) never enters it
             with cand.SCHEDULING.pause():
                 txn = cand.Candidate.open(run, hooks=())
                 try:

@@ -666,7 +666,7 @@ def source_block(run, st: dict) -> str:
     shows no adapter wrong, asks no rule to change, and no status, comparison or coverage reads it."""
     chk = jsonl.read_json(run.dir / st["check"], None) if st.get("check") else None
     rep = (chk or {}).get("source_check") or {}
-    rows = [s for s in (chk or {}).get("scored", []) if s.get("label") is not None and not s.get("judgment_call")
+    rows = [s for s in (chk or {}).get("scored", []) if s.get("label") is not None
             and s.get("status") in ("unknown", "mismatch")]
     if not rep or not rows:
         return ""

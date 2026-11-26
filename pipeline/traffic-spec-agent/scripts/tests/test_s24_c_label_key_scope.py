@@ -35,11 +35,11 @@ RECORDINGS = {A: ["r-a1", "r-a2"], B: ["r-b1"], C: ["r-c1"]}
 
 
 def comparison_set() -> dict:
-    cases = {r: {"law": law, "verdict": "violated", "judgment_call": False, "label": f"label-{r}", "trace": f"trace-{r}",
+    cases = {r: {"law": law, "verdict": "violated", "label": f"label-{r}", "trace": f"trace-{r}",
                  "manifest": f"manifest-{r}"} for law, rs in RECORDINGS.items() for r in rs}
     return {"data_version": "dv", "dataset": "/elsewhere", "label_contract": "lc", "scoring": "sc", "index": "ix", "split": None,
             "library_split": None, "limits": {"deadline_s": 60, "memory_gb": 2},
-            "laws": {law: {"recordings": rs, "eligible": rs, "judgment_calls": []} for law, rs in RECORDINGS.items()}, "cases": cases}
+            "laws": {law: {"recordings": rs, "eligible": rs} for law, rs in RECORDINGS.items()}, "cases": cases}
 
 
 def open_row(scope="all", stage_id="L0") -> dict:

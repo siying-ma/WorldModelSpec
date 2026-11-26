@@ -178,14 +178,6 @@ class ScoringTests(unittest.TestCase):
         both = scoring.score("c", "L1", "violated", {}, self.LAW_OF, failed={"R1": "crash", "R2": "deadline"})
         self.assertEqual((both.status, both.partial, both.found_violation, both.rules), ("deadline", False, None, {}))
 
-    def test_judgment_calls_are_counted_apart(self):
-        res = scoring.rule_results(monitor_lines({"R1": ("supported", [], ["compliant"]), "R2": ("supported", [], [])}))
-        a = scoring.score("a", "L1", "compliant", res, self.LAW_OF)
-        j = scoring.score("j", "L1", "violated", res, self.LAW_OF, judgment_call=True)
-        s = scoring.summary([a, j])
-        self.assertEqual((s["labelled"], s["agreement"]), (1, 1.0))
-        self.assertEqual(s["judgment_call"], {"labelled": 1, "matched": 0, "agreement": 0.0})
-
     def test_the_scored_set_must_be_the_fixed_set(self):
         res = scoring.rule_results(monitor_lines({"R1": ("supported", [], ["compliant"]), "R2": ("supported", [], [])}))
         a = scoring.score("a", "L1", "compliant", res, self.LAW_OF)
@@ -253,11 +245,10 @@ class BlockerTests(unittest.TestCase):
                 "dev.traffic_signal": "exact", "dev.governs": "exact"}
     TL = [{"from": 0, "to": 950, "verdict": "unknown"}, {"from": 1000, "to": 5000, "verdict": "not_applicable"}]
 
-    def scored(self, reasons, label="violated", sup="partial", jc=False, eps=None):
+    def scored(self, reasons, label="violated", sup="partial", eps=None):
         lines = grounding_lines("R1", sup, ["st.highway"], eps if eps is not None else
                                 [("unknown", reasons, {t: 3 for t in reasons}, self.TL)])
-        return scoring.score("a", "L1", label, scoring.rule_results(lines), self.LAW_OF, judgment_call=jc,
-                             declared=self.DECLARED)
+        return scoring.score("a", "L1", label, scoring.rule_results(lines), self.LAW_OF, declared=self.DECLARED)
 
     def kinds(self, s):
         return sorted((b["class"], b["handling"]) for b in s.blockers)
@@ -337,9 +328,6 @@ class BlockerTests(unittest.TestCase):
         s = self.scored([], sup="unsupported", eps=[])
         self.assertEqual(self.kinds(s), [("unsupported", "data")])
         self.assertIn("st.highway", s.blockers[0]["evidence"])
-
-    def test_a_judgment_call_is_never_library_actionable(self):
-        self.assertFalse(scoring.library_actionable(self.scored(["division_by_zero:div"], jc=True)))
 
     def test_a_decided_recording_has_no_blockers_and_unlabelled_ones_keep_theirs(self):
         lines = grounding_lines("R1", "partial", ["st.highway"], [("violated", ["absent_atom:st_highway"], {}, self.TL)])

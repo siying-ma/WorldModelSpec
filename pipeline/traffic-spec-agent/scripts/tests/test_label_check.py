@@ -1,5 +1,6 @@
 """The label check on a synthetic dataset, with stand-in monitor and explain programs: a law's
-outcome, the ego filter, judgment calls kept out of the outcome and the evidence, failures never
+outcome, the ego filter, a `judgment call` label read as no label (never compared, no output of its
+own), failures never
 read as a semantic disagreement, and an evidence block that carries no trace; a label judges the
 whole recording, scored on the reason-carrying segments of the whole trace, and a dataset or a label
 that states another label contract is refused."""
@@ -96,8 +97,8 @@ TIMES = list(range(0, 10000, 1000))
 
 def make_dataset(root: Path, recs: list[tuple[str, str, str, bool, dict]], trace: dict | None = None,
                  manifest: dict | None = None) -> dataset.Dataset:
-    """recs: (recording_id, law, recorded_label, judgment_call, fake monitor spec; a judgment call is written with the
-    label `judgment call`, which names no verdict), every trace observed
+    """recs: (recording_id, law, recorded_label, jc, fake monitor spec; with `jc` the recorded label is
+    `judgment call`, which names no verdict), every trace observed
     at TIMES unless `trace` is given. The dataset is built from a synthetic delivery of one source
     (`manifest`, by default `{"atoms": {}}`, under a library whose split has exactly its atoms), so
     every recording reads the same source manifest."""
@@ -117,7 +118,7 @@ def make_dataset(root: Path, recs: list[tuple[str, str, str, bool, dict]], trace
     return dataset.Dataset(root)
 
 
-def set_label(ds: dataset.Dataset, rid: str, recorded_label: str, judgment_call: bool | None = None) -> None:
+def set_label(ds: dataset.Dataset, rid: str, recorded_label: str) -> None:
     """Rewrite one recording's label in the dataset's index (its verdict normalized from it)."""
     import csv
     from recorded import labels
@@ -126,8 +127,6 @@ def set_label(ds: dataset.Dataset, rid: str, recorded_label: str, judgment_call:
     for r in rows:
         if r["recording_id"] == rid:
             r["recorded_label"], r["verdict"] = recorded_label, labels.verdict_of(recorded_label) or ""
-            if judgment_call is not None:
-                r["judgment_call"] = judgment_call
     with f.open("w", newline="") as fh:
         w = csv.DictWriter(fh, dataset.INDEX_FIELDS)
         w.writeheader()
@@ -223,13 +222,27 @@ class LabelCheckTests(_Fixture):
         c = self.check([("a", "L", "compliant", False, other_violates)])
         self.assertEqual(c.outcome, "aligned")
 
-    def test_judgment_calls_never_decide_and_never_enter_the_evidence(self):
+    def test_a_judgment_call_label_is_unlabelled_never_compared_and_has_no_output_of_its_own(self):
         c = self.check([("a", "L", "compliant", False, OK), ("j", "L", "compliant", True, BAD)])
-        self.assertEqual(c.outcome, "aligned")
-        self.assertEqual(c.evidence, [])
+        ds = dataset.Dataset(self.root / "ds")
+        self.assertEqual((ds.row("j")["recorded_label"], ds.row("j")["verdict"]), ("judgment call", ""))
+        self.assertNotIn("judgment_call", ds.rows[0])
+        self.assertEqual(ds.label("j").verdict, None)
+        j = next(s for s in c.scored if s.recording_id == "j")
+        self.assertEqual((j.label, j.verdict, j.status), (None, "violated", "unlabelled"))
+        self.assertEqual((c.outcome, c.coverage, c.evidence), ("aligned", {"eligible": 1, "matched": 1}, []))
+        self.assertEqual((c.summary["labelled"], c.summary["counts"]["unlabelled"]), (1, 1))
         self.assertNotIn("j", label_check.render_evidence(c).split("Statuses")[1])
-        self.assertEqual(label_check.judgment_table(c), [{"recording_id": "j", "law_id": "L", "recorded_label": None,
-                                                          "verdict": "violated", "status": "unlabelled"}])
+        fixed = label_check.comparison_set(ds, {"L"})
+        self.assertEqual(fixed["laws"]["L"], {"recordings": ["a", "j"], "eligible": ["a"]})
+        self.assertEqual(sorted(fixed["cases"]["j"]), ["label", "law", "manifest", "trace", "verdict"])
+        out = self.root / "out"
+        written = label_check.write_check(c, out)
+        self.assertEqual(sorted(written), ["check", "evidence"])
+        self.assertEqual(sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()),
+                         ["evidence/L.md", "laws/L.json"])
+        rec = json.loads((out / "laws/L.json").read_text())
+        self.assertNotIn("judgment", json.dumps(rec))
 
     def test_failures_are_failed_not_mismatches(self):
         for spec, status in (({**OK, "fail": "crash"}, "crash"), ({**OK, "fail": "sleep"}, "deadline"),

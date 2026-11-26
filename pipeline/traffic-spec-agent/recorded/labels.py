@@ -13,13 +13,8 @@ arose for the subject. A dataset (`DATASET.json`) or a recording's delivery meta
 A recorded label is read by `verdict_of`: `violation`, `violated` and `non_compliant` mean violated,
 `compliant` compliant, `not applicable` and `not_applicable` not applicable; an empty or null label,
 `unknown`, `inconclusive` and any label beginning with `unresolved` name no verdict (the recording is
-unlabelled); so do `judgment call` and `judgment_call`, which also mark the recording a judgment call.
-Any other label is an error, never dropped silently.
-
-A judgment call is a label whose verdict turns on a parameter value the pipeline chooses: it is
-kept and reported, but scored apart from the other labels. A recording is a judgment call exactly when
-its label names a judgment call; a label naming a verdict (violated, compliant, not applicable) is a
-plain label. The delivery's `judgment_sweep` flag is not read.
+unlabelled); so do `judgment call` and `judgment_call`: such a recording awaits its label from the
+independent human study. Any other label is an error, never dropped silently.
 """
 from __future__ import annotations
 
@@ -29,9 +24,7 @@ VERDICTS = {"violation": "violated", "violated": "violated", "non_compliant": "v
             "compliant": "compliant",
             "not applicable": "not_applicable", "not_applicable": "not_applicable"}
 #: Recorded labels that name no verdict (besides the empty label and any label beginning with `unresolved`).
-NO_VERDICT = {"unknown", "inconclusive"}
-#: Recorded labels that name a judgment call (and no verdict).
-JUDGMENT_CALL = {"judgment call", "judgment_call"}
+NO_VERDICT = {"unknown", "inconclusive", "judgment call", "judgment_call"}
 
 #: The label contract, confirmed by the operator.
 CONTRACT = {"subject": "ego", "scope": "whole recording", "provisional": False}
@@ -46,7 +39,6 @@ class Label:
     law_id: str
     verdict: str | None          # violated, compliant, not_applicable; None: no explicit label
     recorded_label: str
-    judgment_call: bool
     subject: str = CONTRACT["subject"]
     scope: str = CONTRACT["scope"]
     provisional: bool = CONTRACT["provisional"]
@@ -69,14 +61,13 @@ def verdict_of(recorded_label: str | None) -> str | None:
     key = str(recorded_label or "").strip().lower()
     if key in VERDICTS:
         return VERDICTS[key]
-    if not key or key in NO_VERDICT or key in JUDGMENT_CALL or key.startswith("unresolved"):
+    if not key or key in NO_VERDICT or key.startswith("unresolved"):
         return None
     raise LabelError(f"unrecognized label {recorded_label!r}: it is neither a verdict nor a label naming none")
 
 
 def from_metadata(meta: dict, where: str = "metadata") -> Label:
-    """A recording's label from its delivery metadata: `expected_label` (a string or null). The
-    recording is a judgment call when its label names one; any other recognized label is plain. A
+    """A recording's label from its delivery metadata: `expected_label` (a string or null). A
     contract other than v1 or an unrecognized label is refused (`LabelError`)."""
     require_v1(meta, where)
     raw = meta.get("expected_label")
@@ -86,5 +77,4 @@ def from_metadata(meta: dict, where: str = "metadata") -> Label:
         verdict = verdict_of(raw)
     except LabelError as e:
         raise LabelError(f"{where}: {e}") from None
-    jc = str(raw or "").strip().lower() in JUDGMENT_CALL
-    return Label(law_id=str(meta.get("law_id", "")), verdict=verdict, recorded_label=raw or "", judgment_call=jc)
+    return Label(law_id=str(meta.get("law_id", "")), verdict=verdict, recorded_label=raw or "")

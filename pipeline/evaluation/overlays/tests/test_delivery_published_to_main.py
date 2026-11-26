@@ -231,10 +231,10 @@ class Comparison39(_Tmp):
         self.assertEqual(rec["trace_changes"]["structure grade dropped"], 6)
         # the dataset builder accepts the result
         meta = dataset.build(out, self.root / "ds", LIBRARY, jobs=1)
-        self.assertEqual((meta["counts"]["recordings"], meta["counts"]["labelled_plain"], meta["counts"]["unlabelled"]),
+        self.assertEqual((meta["counts"]["recordings"], meta["counts"]["labelled"], meta["counts"]["unlabelled"]),
                          (3, 2, 1))
         idx = {r["recording_id"]: r for r in dataset.Dataset(self.root / "ds").rows}
-        self.assertEqual((idx["a" * 64]["verdict"], idx["a" * 64]["judgment_call"]), ("", "True"))
+        self.assertEqual((idx["a" * 64]["verdict"], idx["a" * 64]["recorded_label"]), ("", "judgment call"))
 
     def test_wrong_recording_manifest_refused(self):
         self.refused(make_pub(self.root / "dl", REC39, sup=False), "none of the pinned", manifests={"0" * 64: ("src-a", opub.PRIOR)})
