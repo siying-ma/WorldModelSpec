@@ -458,10 +458,10 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
 5. **One node per obligation span, and nothing below it.** Two obligations in one line are two
    nodes, `…_o1` and `…_o2`, each segmenting the whole line; in each, the other's obligation span
    and the words only the other needs carry the role `sibling`. An exception or a condition that
-   names another rule is a composition: `as: exception` — the duty does not apply in the case that
-   rule permits or requires, and nowhere else: the exception reads that case, not every situation
-   in which the composed rule applies, unless that whole situation is the case (see **Exceptions
-   that read a case**); `as: condition` — the duty applies where
+   names another rule is a composition: `as: exception` — the duty does not apply in a named case
+   that rule permits or requires (`reads: "case"`), or throughout that rule's applicability
+   (`reads: "rule"`) only where its whole applicability itself provides otherwise for this node's
+   duty (see **Exceptions that read a case**); `as: condition` — the duty applies where
    that rule applies; `as: compliance` — the other rule's verdict is complied with ("lawfully",
    "in the manner prescribed by"); `as: unless` — on a `reference` span, it suspends one
    exception or condition span of this node where the other rule applies ("except as otherwise
