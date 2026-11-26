@@ -340,8 +340,8 @@ def composition_gloss(comps: list[dict], provider: dict | None, unread: list[dic
     case's name, kind and situation; its applicability; its verdict), its binders with their classes
     and the variables each map binds them to, its applicability, and its obligation where its verdict
     is read. Each `no_effect` entry naming it (`unread`, `no_effect_checks` rows) is said to make no
-    call, with the reason and the witnesses it is held to, which need its obligation too where the
-    reason is cumulative. Given only to build witnesses, never to be written into the composing rule.
+    call, with the reason, how the binders its map leaves out are read (`no_effect_unmapped_words`)
+    and the witnesses it is held to, which need its obligation too where the reason is cumulative. Given only to build witnesses, never to be written into the composing rule.
     A rule with no record in the view, or a case its record does not declare, keeps the generic
     gloss."""
     if not isinstance(provider, dict):
@@ -370,9 +370,11 @@ def composition_gloss(comps: list[dict], provider: dict | None, unread: list[dic
     marks = []
     for u in unread:
         bound = ", ".join(f"its `{k}` to this rule's `{v}`" for k, v in u["map"].items()) or "none of its binders"
+        free = blueprint.no_effect_unmapped_words(blueprint.no_effect_unmapped(u["map"], provider))
         verdict = verdict or u["reason"] == "cumulative"
-        marks.append(f"`no_effect` entry {u['n']} ({u['reason']}), binding {bound}: no call of it (never `.rule`, `.ruleApplies` or "
-                     f"`.ruleCase`); the witnesses {' and '.join(u['witnesses'])} evaluate it beside this rule")
+        marks.append(f"`no_effect` entry {u['n']} ({u['reason']}), binding {bound}" + (f", its {free}" if free else "")
+                     + f": no call of it (never `.rule`, `.ruleApplies` or `.ruleCase`); the witnesses {' and '.join(u['witnesses'])} "
+                     "evaluate it beside this rule")
     binders = "; ".join(f"`{b.get('name')}` ({', '.join(b.get('class_elements') or []) or 'no class stated'})"
                         for b in provider.get("binders") or [] if isinstance(b, dict))
     head = (f"another rule of the library, read here through {' and '.join(dict.fromkeys(reads))}" if reads else

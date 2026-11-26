@@ -1500,24 +1500,39 @@ def subject_binders(node: Node, with_subject_entry: bool = False) -> set[str]:
     return out - {None}
 
 
-def subject_map_defects(node: Node, c: dict, target: Node) -> list[str]:
-    """An execution composition that maps a binder of `target` whose class lists `SUBJECT_ELEMENT` onto
-    a variable of `node` that no subject binder of `node` is. A binder's class holds at every instant
-    the rule is engaged, and a road user is bound to each binder, distinct from the others; so where
-    `node` has a subject binder, `node` is engaged only with it bound to the ego, and any other binder
-    of `node` is never the ego, and a variable the coder quantifies over is the ego only where it
-    denotes the same road user as that binder. The composed rule is then never engaged for any road
-    user but the ego, and its read on them is constant: a compliance reads it complied with, an
-    exception, a condition or an unless (a case of it too) reads it as not applying. A node with no
-    subject binder may be engaged with the ego on any binder, so its maps are not decided here."""
+def subject_map_defects(node: Node, c: dict, target: Node, no_effect: bool = False) -> list[str]:
+    """An execution composition or a `no_effect` entry (`no_effect`) that maps a binder of `target`
+    whose class lists `SUBJECT_ELEMENT` onto a variable of `node` that no subject binder of `node`
+    is. A binder's class holds at every instant the rule is engaged, and a road user is bound to
+    each binder, distinct from the others; so where `node` has a subject binder, `node` is engaged
+    only with it bound to the ego, and any other binder of `node` is never the ego, and a variable
+    the coder quantifies over is the ego only where it denotes the same road user as that binder.
+    The composed rule is then never engaged for any road user but the ego, and its read on them is
+    constant: a compliance reads it complied with, an exception, a condition or an unless (a case of
+    it too) reads it as not applying. A node with no subject binder may be engaged with the ego on
+    any binder, so the maps of its compositions are not decided here. A `no_effect` entry maps such
+    a binder explicitly onto the subject binder of `node`: it never leaves it to range over the other
+    road users of a witness, and a node with no subject binder has nothing to map it onto, so such
+    an entry is refused there."""
     mine = subject_binders(node, with_subject_entry=True)
     theirs = subject_binders(target)
-    if not mine or not theirs or not isinstance(c.get("map"), dict):
+    if not theirs:
         return []
+    m = c.get("map") if isinstance(c.get("map"), dict) else {}
+    out = []
+    if no_effect:
+        where = f"{node.id}: `no_effect` entry on span {c.get('span')} ({c.get('reason')})"
+        for tb in sorted(theirs):
+            if tb not in m or not mine:
+                out.append(f"{where} " + (f"leaves the binder `{tb}` of `{target.id}` unmapped" if tb not in m else f"maps the binder `{tb}` of `{target.id}`")
+                           + f", whose class requires `{SUBJECT_ELEMENT}`" + (", and this node has no subject binder to map it onto" if not mine else "")
+                           + ": a binder that admits only the subject is mapped explicitly onto this node's subject, never left to range over "
+                           "the other road users of a witness")
+    if not mine:
+        return out
     subj = (node.get("subject") or {}).get("binder") if isinstance(node.get("subject"), dict) else None
     me = subj if subj in mine else sorted(mine)[0]
-    out = []
-    for tb, var in c["map"].items():
+    for tb, var in m.items():
         if tb in theirs and isinstance(var, str) and var not in mine:
             what = "a binder of this node other than its subject" if var in {b.get("name") for b in node.get("binders", []) or []
                                                                              if isinstance(b, dict)} else "a road user this node quantifies over"
@@ -1587,12 +1602,15 @@ def check_compositions(node: Node, known: dict[str, Node], sources: dict[str, st
 def check_no_effect(node: Node, known: dict[str, Node]) -> list[str]:
     """Each `no_effect` entry, for its format and as a dependency: on a `reference` span; naming in
     `rule` a node the validator knows (else the unknown target, on which the loop holds the record) of
-    a law that span names, neither fenced nor superseded; mapping each binder of it, and nothing else,
-    onto a binder of this node (no formula reads the entry, so only a binder is bound where its
+    a law that span names, neither fenced nor superseded; mapping binders of it, and nothing else,
+    onto binders of this node (no formula reads the entry, so only a binder is bound where its
     witnesses evaluate it), the binder that applies only to the subject onto the subject
-    (`subject_map_defects`); with a `why` (its reason, one of `NO_EFFECT_REASONS`, is the schema's);
-    the only entry naming
-    that node on its span, where no composition names it; and with its two witnesses planned
+    (`subject_map_defects`, which also refuses leaving that binder unmapped, and an entry whose node
+    has no subject binder to map it onto); a binder of it the map leaves out (the map may be empty)
+    is any road user other than those the map binds and those its other unmapped binders bind, which
+    the gate reads as a composition reads a road user it quantifies over; with a
+    `why` (its reason, one of `NO_EFFECT_REASONS`, is the schema's); the only entry naming that node
+    on its span, where no composition names it; and with its two witnesses planned
     (`no_effect_checks`)."""
     errs = []
     spans = node.spans()
@@ -1630,13 +1648,14 @@ def check_no_effect(node: Node, known: dict[str, Node]) -> list[str]:
             errs.append(f"{where} names `{target.id}`, which its law's current plan no longer lists (superseded): name a node of that plan")
         mapped = e.get("map") if isinstance(e.get("map"), dict) else {}
         names = {b["name"] for b in target.get("binders", [])}
-        if set(mapped) != names:
-            errs.append(f"{where}: its map of `{target.id}` maps {sorted(mapped)}, its binders are {sorted(names)}")
+        stray = sorted(str(k) for k in mapped if k not in names)
+        if stray:
+            errs.append(f"{where}: its map of `{target.id}` maps {stray}, no binder of it: its binders are {sorted(names)}")
         loose = sorted(str(v) for v in mapped.values() if v not in binders)
         if loose:
             errs.append(f"{where} maps onto {loose}, no binder of this node: no formula reads the entry, so its witnesses evaluate "
                         "the node only on the road users this node's binders bind")
-        errs += subject_map_defects(node, e, target)
+        errs += subject_map_defects(node, e, target, no_effect=True)
     for u in no_effect_checks(node):
         missing = [w for w in u["witnesses"] if w not in planned]
         if missing:

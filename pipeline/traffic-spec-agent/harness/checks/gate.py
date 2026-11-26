@@ -324,9 +324,31 @@ def unlessControls (rules : List Rule) (sc : Scenario) (concepts : List Concept)
        else [s!"in {sc.name}, with the applicability of `{rid}` removed, the case does not hold where `{rid}` applied: the witness does not show that the suspension alone removes it"])
   | _, _ => [s!"not verified: {sc.name} is not evaluated (its rule, its case or its trace)"]
 
+/-- The binders of rule `rid` in `rules` that map `m` leaves out, in the rule's order. -/
+def noEffectFree (rules : List Rule) (rid : String) (m : List (String × String)) : List String :=
+  match rules.find? (·.id == rid) with
+  | some t => (t.binders.map (·.name)).filter fun b => !(m.any (·.1 == b))
+  | none => []
+
+/-- Rule `rid` read with map `m` (its binder ↦ a variable of the reader), each of its binders `free`
+    the map leaves out bound to a road user of the scene other than those the map binds and those
+    bound before it: with `applies`, that it applies for some such road user; else that it is
+    complied with (not engaged counts as complied with) for every such road user, false where one
+    violates it and unknown where none does and one is unknown. -/
+def noEffectRead (applies : Bool) (rid : String) (m : List (String × String)) (free : List String) : Formula :=
+  go 1 m free
+where
+  go (k : Nat) (done : List (String × String)) : List String → Formula
+    | [] => if applies then .ruleApplies rid done else .rule rid done
+    | b :: rest =>
+      let v := s!"#ne{k}"
+      let distinct : Formula := (done.map (·.2)).foldr (fun u acc => .and (.not (.same (.var v) (.var u))) acc) .tt
+      let inner := go (k + 1) (done ++ [(b, v)]) rest
+      if applies then .existsUser v (.and distinct inner) else .forallUser v (.implies distinct inner)
+
 /-- Per observation of witness `sc` within its window, for the rule `rid` read with map `m` on the
-    witness's grounding: whether it applies, whether it is complied with (not engaged counts as
-    complied with), and whether the witness's rule is engaged; with `rules`. -/
+    witness's grounding (its binders the map leaves out read by `noEffectRead`): whether it applies,
+    whether it is complied with, and whether the witness's rule is engaged; with `rules`. -/
 def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (rid : String) (m : List (String × String)) :
     Option (List (Tri × Tri × Tri)) :=
   let rules := rules.map (Concept.expandRule concepts)
@@ -336,8 +358,9 @@ def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (
     let g : Grounding.Grounding := ⟨sc.grounding.map (fun (n, t) => (n, Grounding.canon S.cm t)), sc.regions⟩
     let ctx := S.ctx g.binding
     let ev := r.engagedAll ctx
-    let ta := Rule.evalRuleFormula ctx (.ruleApplies rid m)
-    let tc := Rule.evalRuleFormula ctx (.rule rid m)
+    let free := noEffectFree rules rid m
+    let ta := Rule.evalRuleFormula ctx (noEffectRead true rid m free)
+    let tc := Rule.evalRuleFormula ctx (noEffectRead false rid m free)
     let vs := (Grounding.evaluate S r g).verdicts
     some ((List.range vs.size).filterMap fun i =>
       match vs[i]?, ta[i]?, tc[i]?, ev[i]? with
@@ -348,32 +371,41 @@ def noEffectRows (rules : List Rule) (sc : Scenario) (concepts : List Concept) (
   | _, _ => none
 
 /-- The controls of a `no_effect` entry naming rule `rid` with the record's map `m`, on its two
-    witnesses `a` and `b`. Disjoint (`cumulative` false): on `a` the rule applies at some observation
-    and the witness's rule is engaged at none; on `b` the witness's rule is engaged at some
-    observation and the rule applies at none. Cumulative: on `a` the rule applies at some observation
-    and is complied with at every one; on `b` it applies and is violated at some observation; the
-    witness's rule is engaged at some observation of `a` or `b`. Controls of the stated reason on two
-    witnesses, not a proof that the rule has no effect. -/
+    witnesses `a` and `b`. A binder of `rid` the map leaves out is any road user of the scene other
+    than those the map binds and those its other unmapped binders bind: the rule applies where it
+    applies for some such road user, is complied with where it is complied with for every one, and
+    is violated where it is violated for one; a failed control names those binders so.
+    Disjoint (`cumulative` false): on `a` the rule applies at some observation and the witness's rule
+    is engaged at none; on `b` the witness's rule is engaged at some observation and the rule applies
+    at none. Cumulative: on `a` the rule applies at some observation and is complied with at every
+    one; on `b` it applies and is violated at some observation; the witness's rule is engaged at
+    some observation of `a` or `b`. Controls of the stated reason on two witnesses, not a proof that
+    the rule has no effect. -/
 def noEffectControls (rules : List Rule) (a b : Scenario) (concepts : List Concept) (cumulative : Bool)
     (rid : String) (m : List (String × String)) : List String :=
+  let free := noEffectFree rules rid m
+  let names := ", ".intercalate (free.map fun x => s!"`{x}`") ++ s!" of `{rid}`"
+  let andSome := if free.isEmpty then "" else s!" and some other road user as {names}"
+  let forSome := if free.isEmpty then "" else s!" for some other road user as {names}"
+  let forEvery := if free.isEmpty then "" else s!" for every other road user as {names}"
   match noEffectRows rules a concepts rid m, noEffectRows rules b concepts rid m with
   | some ra, some rb =>
     if cumulative then
       (if ra.any (fun (x, _, _) => x == .t) && ra.all (fun (_, c, _) => c == .t) then []
-       else [s!"in {a.name} `{rid}` does not apply to the road users the entry maps, or is not complied with (or is unknown) at some observation"]) ++
+       else [s!"in {a.name} `{rid}` does not apply to the road users the entry maps{andSome}, or is not complied with{forEvery} (or is unknown) at some observation"]) ++
       (if rb.any (fun (x, c, _) => x == .t && c == .f) then []
-       else [s!"in {b.name} `{rid}` is violated at no observation at which it applies to the road users the entry maps"]) ++
+       else [s!"in {b.name} `{rid}` is violated{forSome} at no observation at which it applies to the road users the entry maps"]) ++
       (if (ra ++ rb).any (fun (_, _, e) => e == .t) then []
        else [s!"this rule applies at no observation of {a.name} or {b.name}: its situation never meets that of `{rid}` there, which is the disjoint reason"])
     else
       (if ra.any (fun (x, _, _) => x == .t) then []
-       else [s!"in {a.name} `{rid}` applies at no observation to the road users the entry maps"]) ++
+       else [s!"in {a.name} `{rid}` applies at no observation to the road users the entry maps{andSome}"]) ++
       (if ra.all (fun (_, _, e) => e == .f) then []
        else [s!"in {a.name} this rule applies, or is unknown, at some observation: the witness does not show the situation of `{rid}` without this rule's"]) ++
       (if rb.any (fun (_, _, e) => e == .t) then []
        else [s!"in {b.name} this rule applies at no observation"]) ++
       (if rb.all (fun (x, _, _) => x == .f) then []
-       else [s!"in {b.name} `{rid}` applies, or is unknown, at some observation to the road users the entry maps: the witness does not show this rule's situation without its"])
+       else [s!"in {b.name} `{rid}` applies, or is unknown, at some observation to the road users the entry maps{andSome}: the witness does not show this rule's situation without its"])
   | _, _ => [s!"not verified: {a.name} or {b.name} is not evaluated (its rule or its trace)"]
 
 /-- Witness `sc` run with its rule-set operators ranging over `lib` instead of its own members: the

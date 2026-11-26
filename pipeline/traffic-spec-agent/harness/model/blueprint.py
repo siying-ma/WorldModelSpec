@@ -68,6 +68,25 @@ def no_effect_checks(raw) -> list[dict]:
     return out
 
 
+def no_effect_unmapped(entry_map: dict, target: dict | None) -> list[str]:
+    """The binders of the target record `target` a `no_effect` entry's map leaves out, in the
+    record's order; none where the record is unknown."""
+    if not isinstance(target, dict):
+        return []
+    return [str(b.get("name")) for b in target.get("binders") or [] if isinstance(b, dict) and b.get("name") not in (entry_map or {})]
+
+
+def no_effect_unmapped_words(names: list[str]) -> str:
+    """How the gate reads the binders `names` a `no_effect` entry leaves out, as the coder and the
+    repair session are told it; empty where there are none."""
+    if not names:
+        return ""
+    return (f"{', '.join(f'`{n}`' for n in names)} not mapped: read over the other road users of the scene (never one the map binds "
+            "or another unmapped binder binds); the rule applies where it applies for some such road user, is complied with where "
+            "no such road user violates it and none is unknown, and is violated where some such road user violates it, so a "
+            "`_complied` witness makes every such road user comply, not one alone")
+
+
 def purpose_witness_names(purpose: str) -> list[str]:
     """The paired witnesses a declared purpose is held to (Core's `Scenario.purposeNames`)."""
     return {"standing_or_parking": ["purpose_standing_or_parking_halt", "purpose_standing_or_parking_move"],

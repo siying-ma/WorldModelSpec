@@ -132,7 +132,13 @@ You are a one-shot session. Nothing waits for a reply.
    otherwise for this node's duty, that applicability (`reads: "rule"`). A node named by an "except
    as otherwise provided" reference that provides nothing otherwise for this node's duty is entered
    as `no_effect`, never as a composition or residue; every node of the law the reference names is
-   disposed of on that span. A road user mapped onto a binder of a composed rule is of a class that
+   disposed of on that span.
+   A `no_effect` entry maps a binder of the target onto a binder of this node where the words name
+   the same road user; a binder the words leave to any road user is not mapped and is read as a
+   composition reads a road user it quantifies over: the target applies where it applies to some
+   such road user, is complied with where it is complied with for every one, and is violated where
+   it is violated for one.
+   A road user mapped onto a binder of a composed rule is of a class that
    binder admits. An earlier
    record's error is corrected, not kept because a record held it.
 3b. **A narrowing the coder declared is decided by its span.** On a trigger, subject, condition
