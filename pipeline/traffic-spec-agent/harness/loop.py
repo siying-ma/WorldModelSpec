@@ -1151,12 +1151,17 @@ def doctor_ok() -> None:
 STAGES = ["start", "repaired", "planned", "validated", "concepts", "nodes", "integrated", "done", "abandoned"]
 
 
-def new_progress(run: Run) -> dict:
+def new_progress(run: Run, before: dict | None = None) -> dict:
     """An iteration's progress: its stage, the outcome of each item it decided, and the records it
-    carries from the iteration before (held nodes and concepts), taken once when it starts."""
+    carries from the iteration before (held nodes and concepts, the session that wrote each held node,
+    and the gate failures `shared_failures.carried` keeps), taken once when it starts."""
+    before = before or {}
+    held = {str(d.get("node_id")) for d in run.deferred_nodes}
     return {"stage": "start", "repairs": {}, "node_repairs": {}, "plan_dir": None, "batch_laws": [], "aggregates_merged": False,
             "concepts": {}, "nodes": {}, "carried": list(run.deferred_nodes), "carried_concepts": list(run.deferred_concepts),
-            "notes": [], "to_user": [], "gaps_filed": [], "coder_narrowings": {}, "held_why": {}}
+            "notes": [], "to_user": [], "gaps_filed": [], "coder_narrowings": {}, "held_why": {},
+            "origins": {i: s for i, s in before.get("origins", {}).items() if i in held},
+            shared_failures.PROGRESS: shared_failures.carried(run.dir, before.get(shared_failures.PROGRESS, {}))}
 
 
 def resumable_iteration(snap: dict | None) -> int | None:
@@ -1970,7 +1975,7 @@ def _run_loop(opts: Options) -> dict:
                 print("[loop] nothing plannable, nothing to repair, nothing held: every law is accepted, blocked or failed")
                 status, stop_reason = settle("nothing plannable, to repair or held, yet a law is open" + waits_clause(run, ledger)); break
             run.next_iteration()
-            prog = new_progress(run)
+            prog = new_progress(run, prog)
             persist()
         ledger.attempt = run.iteration
         try:
@@ -2766,8 +2771,20 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         elif v is not None:
             failed_ids.add(n.id)
     remaining_nodes = [n for n in topological(to_code) if n.id not in prog["nodes"]]
-    shared = SharedFailures(run.dir, prog.setdefault("shared_failures", {}))
-    defect_hits: list[str] = shared.due()                 # signatures that reached the bound in this iteration
+    # the session that wrote each node's record: its node repair this iteration, else the iteration's plan
+    # session of its law, else (held) the one it was carried with; kept in the progress for the iterations it is held into
+    origins: dict[str, str] = prog.setdefault("origins", {})
+    repaired_ids = {str(d.get("node_id")) for d in prog.get("repair_results", {}).get("nodes", [])}
+    held_ids, planned_by = {c.id for c in carried}, plan_phase.plan_sessions(plan_dir)
+    for n in to_code:
+        if n.id in repaired_ids and n.id in prog["node_repairs"]:
+            origins[n.id] = shared_failures.name(run.dir, prog["node_repairs"][n.id])
+        elif n.id not in held_ids:
+            origins[n.id] = shared_failures.name(run.dir, planned_by.get(n.law, plan_dir))
+        else:                                             # held since before sessions were kept: counted as its own session
+            origins.setdefault(n.id, f"unrecorded:{n.id}")
+    shared = SharedFailures(run.dir, prog.setdefault(shared_failures.PROGRESS, {}))
+    defect_hits: list[str] = shared.due()                 # signatures that reached the bounds (in this iteration or carried into it)
 
     def node_ready(running: set[str]) -> list[Node]:
         """The nodes left to code that can be coded now, after deciding those that cannot be coded
@@ -2981,7 +2998,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
             persist(); return
         if v.verdict != "OK":
             failed_ids.add(n.id); prog["nodes"][n.id] = v.verdict
-            shared.record(n.law, n.id, v.verdict, v.details); defect_hits[:] = shared.due()
+            shared.record(n.law, n.id, v.verdict, v.details, origins[n.id], ndir); defect_hits[:] = shared.due()
             reasons_g = [f"gate {v.verdict}"] + v.details[:6]
             unexpressed = v.extras.get("unexpressed", []) if v.verdict == "UNEXPRESSED" else []
             # the two-confirmation rule for an unstatable span, keyed by the occurrence of its words in the law
@@ -3037,7 +3054,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         persist(); raise budget_paused
     if defect_hits:                                       # resumable as a budget pause is; the signatures never pause it again
         persist()
-        raise DefectPaused(shared.pause(defect_hits, run.iteration, lambda nid: code_phase.node_dir(run, nid)))
+        raise DefectPaused(shared.pause(defect_hits, run.iteration))
     run.deferred_nodes = deferred_now
     if not stage_at_least("nodes"):
         prog["stage"] = "nodes"
