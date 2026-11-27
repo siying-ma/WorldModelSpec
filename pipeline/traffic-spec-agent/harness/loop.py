@@ -3429,11 +3429,11 @@ def label_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger
 
 
 def review_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, concept_ledger: ConceptLedger) -> tuple[str, str]:
-    """An iteration of a review launch (`review_stage`): each law to review has its properties drawn
-    and checked, each permission-only law its exemption, and the laws only the operator can move are
+    """An iteration of a review launch (`review_stage`): each law to review is reviewed by the run's
+    reviewer, each permission-only law gets its exemption, and the laws only the operator can move are
     held (`behaviour_review.review_iteration`); no plan, code, label check or repair. Taken up again on
-    resume: a law whose row is committed is not checked again, and a committed property set is never
-    asked for again."""
+    resume: a law whose row is committed is not checked again, and an operation with a stored answer is
+    never sent again."""
     from .phases import behaviour_review
     notes, to_user, gaps_filed = prog["notes"], prog["to_user"], prog["gaps_filed"]
     persist()

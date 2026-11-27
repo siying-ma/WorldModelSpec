@@ -138,7 +138,7 @@ class Options:
     behaviour_reviewer: Optional[str] = None       # a review or labels launch may name the reviewer its run's first review entry fixed (none: that one); never a launch that generates
     review_coverage: str = "strict"                # a review with holes: `strict` (waits for the operator) or `bounded` (review_unverified, carried, never counted reviewed); fixed at the run's start
     review_repair_attempts: int = 2                # review repairs rolled back per law, kept across restarts and stages
-    review_property_attempts: int = 2              # property sets asked per law (a failed one counted)
+    review_property_attempts: int = 2              # failed reviews per law (`property_failures`) before the law stops
     review_infra_attempts: int = 3                 # per law: a call refused before it was sent, or a check that did not run
     behaviour_review_budget_usd: Optional[float] = None   # the run-wide limit on the reviewer's model calls (required with a review launch that calls a model)
     dependency: str = "build_usable_v1"            # the cross-law dependency policy (`DEPENDENCY_POLICY`), declared by the code: fixed for the run's life
@@ -243,7 +243,7 @@ class Run:
     rechecked: dict[str, str] = field(default_factory=dict)   # an inherited record's id → the context it was last found sound on
     pending_notices: list[str] = field(default_factory=list)  # operator notices from a loop start, delivered by the next iteration
     label_states: dict[str, dict] = field(default_factory=dict)   # with `label_repair`: each checked law's routed outcome and the check it rests on
-    review_states: dict[str, dict] = field(default_factory=dict)  # with `review: required`: each law's property sets, active set, certificate and review counts
+    review_states: dict[str, dict] = field(default_factory=dict)  # with `review: required`: each law's last row, certificate, pending call, failure counts and the operator's decisions
     law_entries: Optional[dict] = None   # the live law ledger's entries (law ↦ entry), bound by the loop; else read from the ledger file
 
     @classmethod

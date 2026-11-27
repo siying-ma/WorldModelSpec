@@ -104,7 +104,6 @@ from ..store import jsonl
 SCHEMA = "s_review/1"
 SOURCE = "behaviour_property"
 EVIDENCE_FILE = "review_evidence.jsonl"
-REVIEW_DIR = "review"
 #: The operations log, one per iteration directory (`iter-NNN/review_operations.jsonl`), read in
 #: iteration order as one log; with the calls' directories (`iter-NNN/review_calls/`) it lies where no
 #: candidate's rollback and no check of the production tree reaches.
@@ -422,33 +421,6 @@ def infra_failures(run, law: str) -> int:
     return int(st.get("infra_failures", 0)) + len(infra_events(run, law))
 
 
-# -- property sets -----------------------------------------------------------------------------------
-
-def set_id(pset: dict) -> str:
-    """The `property_set_id` of an answer actually adopted (not of what it was asked on): every field
-    of the stored set (its generation, calls, adopted records, every candidate's adoption decision
-    and ratings, clauses, the screen's assessments, uncovered obligations and situations, holes and
-    the zero-adoption classification), so no field of it can change while its id still holds."""
-    return _sha({k: v for k, v in pset.items() if k != "set_id"})[:32]
-
-
-def set_path(run, law: str, sid: str) -> Path:
-    return run.dir / REVIEW_DIR / law / "sets" / f"{sid}.json"
-
-
-def load_set(run, law: str, sid: str | None) -> dict | None:
-    """A stored set whose content still gives its id, else None (missing, damaged or forged)."""
-    if not sid:
-        return None
-    try:
-        d = jsonl.read_json(set_path(run, law, sid), None)
-    except (OSError, jsonl.DataIntegrityError, ValueError):
-        return None
-    if not isinstance(d, dict) or d.get("set_id") != sid or set_id(d) != sid:
-        return None
-    return d
-
-
 def roots_of(view, ledger, law: str) -> list[str]:
     """A law's roots: the nodes of its plan that are not permissions."""
     nodes = view.all_nodes()
@@ -512,7 +484,7 @@ def _row(law: str, kind: str, where: dict, stage_id, cred: str = "production", *
 
 def exempt_row(view, reading, ledger, law: str, base: dict, where: dict, stage_id, impl: dict) -> dict:
     """The exemption of a permission-only law: every node of its plan a permission, generated, and
-    every segment's text in the law's text; keyed on its closure, with no property set."""
+    every segment's text in the law's text; keyed on its closure, with no reviewer call."""
     from ..model import corpus
     plan = list(ledger.entries[law].nodes)
     nodes = view.all_nodes()
@@ -1355,14 +1327,10 @@ def kept_files(d: Path) -> dict[str, str]:
 
 
 def integrity_defects(run) -> list[str]:
-    """What of the review's kept evidence is lost or changed: a property set a law's state names whose
-    file does not give its id; a file an unusable call left, or a response a stop names, missing or
-    not the one recorded."""
+    """What of the review's kept evidence is lost or changed: a file an unusable call left, an answered
+    operation's stored answer, or a response a stop names, missing or not the one recorded."""
     out = []
     for law, st in sorted((getattr(run, "review_states", None) or {}).items()):
-        sids = {(st.get("active_set") or {}).get("set_id")} | set((st.get("sets") or {}).values())
-        out += [f"`{law}`: property set {sid} is missing or does not give its id" for sid in sorted(x for x in sids if x)
-                if load_set(run, law, sid) is None]
         for c in st.get("unusable_calls", []):
             now = kept_files(run.dir / c.get("workdir", ""))
             out += [f"`{law}`: {c.get('workdir')}/{name} of an unusable call is {'missing' if name not in now else 'changed'}"
