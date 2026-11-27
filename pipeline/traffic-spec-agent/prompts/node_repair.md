@@ -439,16 +439,19 @@ For this joint repair, this section replaces the repair-goal paragraph in Review
 The harness supplies the law's label evidence and its review findings together; one attempt
 addresses both kinds of evidence that are present.
 
+A joint repair is a label repair: Label feedback and rule 5 apply to it. A parameter's value
+may be proposed again only where the label evidence shows that value is a cause of a mismatch,
+subject to rule 5 and all required non-regression checks. A review finding alone never
+authorizes a parameter-value change.
+
 A candidate may be kept before both checks are clean, but only when neither check regresses
 and at least one improves. No new review finding or coverage hole may replace an old one.
 The conditions behind the old findings must remain assessed; their disappearance from a
-new decomposition is not an improvement. Previously matched repair-driving labels must
+new decomposition is not an improvement. Previously matched plain labels must
 remain decided matches.
 
 The law is accepted only when its complete review has no finding and satisfies the run's
-coverage policy, and every repair-driving label is a decided match. Repair-driving labels
-include ordinary labels and judgment-call labels explicitly decided by the frozen standard.
-Other judgment-call labels remain report-only.
+coverage policy, and every plain label is a decided match.
 
 Do not trade one kind of evidence for the other. Every candidate must preserve the
 established review and label results of every affected law before commit.
