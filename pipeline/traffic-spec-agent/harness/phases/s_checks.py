@@ -89,8 +89,8 @@ candidates (`candidates`).
 - every grounded term's `grounding` is found in its `grounding_source`, which must be a key of
   `sources`: a claimed source or quote that does not exist invalidates the answer; a declaration's
   grounding is thus found in its shown meaning. The kind of that source is not checked here: a
-  grounding in a source that is not of kind definition, atom or declaration is a hole (`derive`),
-  never a problem. A grounding is evidence and carries no occurrence, so a repeated
+  grounding in a source that is not of kind definition, atom or declaration, nor an approved entry
+  of ontology section 9, is a hole (`derive`), never a problem. A grounding is evidence and carries no occurrence, so a repeated
   one is no problem; an ungrounded or gap term's grounding is not checked;
 - every main location other than "missing" (of a condition, its occasion and order ratings, a
   combination and an extra condition), once resolved, is an entry of `index`;
@@ -173,9 +173,14 @@ finding would have had.
 Every term of a condition that is ungrounded or a gap is a hole of its own, whatever the rating: a
 full or credited minor match over such a term is never clear, and a finding or note on the same
 condition is kept beside the hole. A term marked grounded whose `grounding_source` is not of kind
-definition, atom or declaration (the law's own words, a convention, or a source without a kind) is
-treated as ungrounded: a hole of kind `ungrounded` located at its condition, whose reason names that
-source. A declaration grounds a term only as what a source declares, never as an approved reading. A
+definition, atom or declaration, nor an approved entry of ontology section 9 (`approved_grounding`),
+is treated as ungrounded: a hole of kind `ungrounded` located at its condition, whose reason names that
+source. That covers the law's own words, a source without a kind, and every convention but those
+entries: an entry of section 8, a catalogue row, and an entry of section 9 the context does not show
+approved for its ontology. An approved section-9 entry grounds a term as the project's reading of the
+kind of words it names; the check proves only that the entry is approved for the frozen ontology and
+that the grounding's words are in it, not that the term is a word of that kind. A declaration grounds
+a term only as what a source declares, never as an approved reading. A
 note is an assessed doubt S could not support with a behaviour difference; a hole is necessary
 evidence that is missing or cannot be assessed; a note never replaces a hole. Each conditional row
 adds one hole of kind `conditional_difference`, with the row's item, obligation, condition, law
@@ -302,6 +307,9 @@ COMPLETED = "completed"
 QUOTE_KINDS = ("law", "definition")
 #: The kinds of source a grounded term may be grounded in.
 GROUNDING_KINDS = ("definition", "atom", "declaration")
+#: The id prefix of an entry of ontology section 9 (`§9.<k>`, k from 1 for a titled entry): the only
+#: convention entries that ground a term, and only where the context shows them approved.
+GROUNDING_SECTION = "§9."
 #: The kinds of source a corpus question may name.
 CORPUS_KINDS = ("definition", "atom")
 QUOTE_MARKS = str.maketrans({"“": '"', "”": '"', "„": '"', "‟": '"', "″": '"',
@@ -834,6 +842,17 @@ def _finding_identity(f, law):
             "location": _loc_id(f.get("location"))}
 
 
+def approved_grounding(ctx, src) -> bool:
+    """True when the source `src` may ground a term as an approved reading: an entry of ontology section 9
+    (`GROUNDING_SECTION`) of kind convention that the context shows approved for its ontology (a key of
+    `approved`), with the same text there as among `sources`, where the grounding's words were found."""
+    approved = ctx.get("approved") if isinstance(ctx.get("approved"), dict) else {}
+    kinds = ctx.get("kinds") if isinstance(ctx.get("kinds"), dict) else {}
+    sources = ctx.get("sources") if isinstance(ctx.get("sources"), dict) else {}
+    return (isinstance(src, str) and src.startswith(GROUNDING_SECTION) and kinds.get(src) == "convention"
+            and src in approved and approved[src] == sources.get(src))
+
+
 def _hole_identity(h, law, condition_kind):
     term = h.get("term")
     return {"law": law, "hole": h["kind"], "item": h["item"], "condition_kind": condition_kind, "at": h.get("at"),
@@ -939,10 +958,11 @@ def derive(answer, ctx):
                 if t.get("status") != "grounded":
                     d["holes"].append(dict(hole, kind=t.get("status"),
                                            reason=f"the term {t.get('term')!r} is {t.get('status')}"))
-                elif kinds.get(src) not in GROUNDING_KINDS:
+                elif kinds.get(src) not in GROUNDING_KINDS and not approved_grounding(ctx, src):
                     d["holes"].append(dict(hole, kind="ungrounded",
                                            reason=f"the term {t.get('term')!r} is grounded in {src!r}, a source of kind "
-                                                  f"{kinds.get(src)!r}, not a definition or an atom contract"))
+                                                  f"{kinds.get(src)!r}, not a definition, an atom contract, a declaration "
+                                                  f"or an approved entry of ontology section 9"))
             if c.get("kind") == "required_conduct":
                 subs = (("occasion", c.get("occasion_rating"), (c.get("occasion") or {}).get("event_quote")),
                         ("order", c.get("order_rating"), (c.get("order") or {}).get("anchor_quote")))

@@ -39,9 +39,11 @@ do not authorize acceptance or repair.
    conduct is ordered against; where the words state no order, give none and quote nothing. Take
    these quotes from the source of the conduct's own quote.
 2. Ground every term: give the atom of the rules that carries it, where there is one, and the
-   exact words of the shown definition, atom contract or declaration that ground it, with that
-   source's id. A declaration grounds a term only as what a source declares: it is no approval of a
-   reading and no evidence that the declared fact holds.
+   exact words of the shown definition, atom contract or declaration, or of an entry of section 9
+   shown as approved, that ground it, with that source's id. A declaration grounds a term only as
+   what a source declares: it is no approval of a reading and no evidence that the declared fact
+   holds. An approved entry grounds a term only as the project's reading of the kind of words it
+   names, within that entry's words.
    Mark a term ungrounded when you cannot ground it, or gap when its meaning is clear but the
    shown atoms cannot express it. Do not conceal either under a full match.
    A word the rules express only by their logical form (a connective, a quantifier, a negation,
@@ -77,20 +79,28 @@ do not authorize acceptance or repair.
    verdicts under the premises you state. If either verdict needs an open premise, report that
    dependency explicitly; the difference remains conditional. If you cannot establish both
    verdicts even under the stated premises, give no behaviour_difference.
-   Decide what the difference concerns by what would have to change for the rules to give the
-   words' verdict in your situation. It concerns parameter_value only when all of these hold: the
-   rules compute the quantity the words' condition turns on, between the same road users, places
-   and times, in the right unit; the parameter bounds that quantity on the side the words do; and
-   another setting of the relevant calibration value or values, with the computation, bindings,
-   units, scope and comparison directions otherwise unchanged, would give the words' verdict in
-   your situation. Say in the reason that you checked each. The difference concerns the
-   rule where the rules compute another quantity than the words name (a forecast in place of an
-   effect, a distance between centres in place of a gap between bodies, one road user's motion in
-   place of another's), where a bound the words state is missing or on the wrong side, where the
-   parameter is read for the wrong objects, unit or scope, or where no setting of those calibration
-   values would give the words' verdict in your situation. A value that would hide such a defect in
-   one situation does not make it a parameter_value difference, and that a parameter appears in
-   your situation, or at the location you cite, decides nothing about what the difference concerns.
+   Decide what the difference concerns in two steps, in this order. First, check the rules'
+   structure against the words in your situation: the rules compute the quantity the words'
+   condition turns on, under an operationalization the rules disclose and the words admit; for the
+   same road users, objects, places and times; in the right unit; bounded on the side the words
+   bound it, with each comparison in the right direction; and over the scope in which the words
+   impose the duty. Where any of these fails, the difference concerns the rule: the rules compute
+   another quantity than the words name (a forecast in place of an effect, a distance between
+   centres in place of a gap between bodies, one road user's motion in place of another's), a bound
+   the words state is missing or on the wrong side, a parameter is read for the wrong objects, unit
+   or scope, or a road user or object the words concern is left out. Second, only where every item
+   of the first step holds, ask whether a calibration value alone decides the difference: it
+   concerns parameter_value where another setting of the relevant calibration value or values, with
+   the computation, bindings, units, scope and comparison directions unchanged, would give the
+   words' verdict in your situation; otherwise it concerns the rule. Say in the reason how you
+   checked each item of the first step, then the second. Two arguments decide nothing by
+   themselves: that the words state no such number does not make a calibrated value a defect of the
+   rules' structure; and that another value would give the words' verdict in one situation does not
+   show the structure is right, least of all where that value would do so only by leaving the duty
+   unjudged where the words impose it or by leaving out a road user or object the words concern. A
+   value that would hide a defect of the first step in one situation does not make it a
+   parameter_value difference, and that a parameter appears in your situation, or at the location
+   you cite, decides nothing about what the difference concerns.
    State the difference for one grounding of the rules and one conduct or event of it: give in
    conduct the road users bound, the conduct or event, and the observations it spans, with the
    earlier and later observations the rules' time operators need. Judge each side over that span

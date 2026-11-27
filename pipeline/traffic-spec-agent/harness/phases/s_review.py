@@ -47,10 +47,11 @@ MAX_OUTPUT_TOKENS = 64000
 ANSWER_BYTES = 262144
 SAMPLES = 1
 #: The rendered prompt's bound in UTF-8 bytes, the one bound `s_render` applies: a larger prompt is not
-#: sent (`s_incomplete`, `input_too_large`). The operator's rule fixes it at one and a half times the
-#: largest prompt measured over the target laws of the recorded runs it was measured on, rounded up and
-#: never above 512,000; the largest measured prompt was 264,889 bytes.
-INPUT_BYTES: int | None = 397_334
+#: sent (`s_incomplete`, `input_too_large`). The operator's rule fixes it well above every prompt measured,
+#: as the largest prompt the model is sure to accept without counting tokens: counting one token per byte
+#: of the request (the prompt plus its JSON body, allowed 5.5% above the prompt) and the framing tokens
+#: of the budget, the request stays under the model's 922,000 input tokens.
+INPUT_BYTES: int | None = 850_000
 #: The model names an answer may report, compared exactly (no date suffix inferred): any other name,
 #: or none, stops the run's sends (`wrong_model`). The operator's approved list; a run refuses to enter
 #: its review stage while it is empty.
