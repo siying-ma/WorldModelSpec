@@ -212,7 +212,7 @@ feature is not better for being there, and one whose use cannot be stated is rem
   A law with training data has its review findings and label mismatches addressed in one repair
   session with one attempt counter. A candidate may be kept when neither check regresses and
   at least one improves; the law is accepted only when both are clean. A clean label check
-  requires every repair-driving label to be a decided match.
+  requires every plain label to be a decided match.
 
   A law without training data has no label check of its own. Its review findings are repaired
   under the review-only goal. Once that goal and the other acceptance requirements are met,
@@ -229,7 +229,7 @@ feature is not better for being there, and one whose use cannot be stated is rem
   documentation must name the actual registered implementation and available commands: a
   prototype, a planned interface or a pending review is never described as production acceptance.
   **Status:** the harness registers the rule reviewer S as `s` (with the test stand-in `s-test`,
-  whose credential no production run accepts); its input bound is provisional until measured. A
+  whose credential no production run accepts); its input bound is 850,000 bytes. A
   run's reviewer is fixed at its first review entry, the one transition that may bring the
   reviewer's files onto a run generated on code without them: only while nothing of the review
   exists and the gate, scoring and generated-prompt digests, Core and the ontology are unchanged,
