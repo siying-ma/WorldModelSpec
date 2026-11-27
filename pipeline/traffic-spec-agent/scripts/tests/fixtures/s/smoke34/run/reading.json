@@ -1,0 +1,444 @@
+{
+ "aggregates": [
+  {
+   "admitted": "smoke34-1120-1915/iter-001",
+   "certificate": {
+    "note": "trimmed in the fixture"
+   },
+   "covered": [
+    {
+     "class": "ru.commercial_motor_vehicle",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.fire_apparatus",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.limousine",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.motor_vehicle",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.motorcycle",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.official_vehicle",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.school_bus",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.taxicab",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.tour_or_shuttle_bus",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.tow_car",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.transit_bus",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.trimobile",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    },
+    {
+     "class": "ru.truck",
+     "covered_by": [
+      "ru.emergency_vehicle"
+     ]
+    }
+   ],
+   "definition": "DEF-NRS-484A-020",
+   "id": "DEF-NRS-484A-020::authorized_emergency_vehicle",
+   "included": [
+    "ru.emergency_vehicle"
+   ],
+   "term": "authorized emergency vehicle",
+   "unresolved": [
+    "ru.bus",
+    "ru.moped",
+    "ru.trailer",
+    "ru.vehicle_combination"
+   ]
+  },
+  {
+   "admitted": "smoke34-1120-1915/iter-001",
+   "certificate": {
+    "note": "trimmed in the fixture"
+   },
+   "covered": [
+    {
+     "class": "ru.limousine",
+     "covered_by": [
+      "ru.bus"
+     ]
+    },
+    {
+     "class": "ru.official_vehicle",
+     "covered_by": [
+      "ru.bus"
+     ]
+    },
+    {
+     "class": "ru.school_bus",
+     "covered_by": [
+      "ru.bus"
+     ]
+    },
+    {
+     "class": "ru.tour_or_shuttle_bus",
+     "covered_by": [
+      "ru.bus"
+     ]
+    },
+    {
+     "class": "ru.transit_bus",
+     "covered_by": [
+      "ru.bus"
+     ]
+    }
+   ],
+   "definition": "DEF-NRS-484A-030",
+   "id": "DEF-NRS-484A-030::bus",
+   "included": [
+    "ru.bus"
+   ],
+   "term": "bus",
+   "unresolved": [
+    "ru.commercial_motor_vehicle",
+    "ru.emergency_vehicle",
+    "ru.fire_apparatus",
+    "ru.moped",
+    "ru.motor_vehicle",
+    "ru.motorcycle",
+    "ru.tow_car",
+    "ru.trailer",
+    "ru.trimobile",
+    "ru.truck",
+    "ru.vehicle_combination"
+   ]
+  },
+  {
+   "admitted": "smoke34-1120-1915/iter-001",
+   "certificate": {
+    "note": "trimmed in the fixture"
+   },
+   "covered": [
+    {
+     "class": "ru.child",
+     "covered_by": [
+      "ru.pedestrian"
+     ]
+    },
+    {
+     "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+     "covered_by": [
+      "ru.pedestrian"
+     ]
+    }
+   ],
+   "definition": "DEF-NRS-484A-165",
+   "id": "DEF-NRS-484A-165::pedestrian",
+   "included": [
+    "ru.pedestrian"
+   ],
+   "term": "pedestrian",
+   "unresolved": []
+  },
+  {
+   "admitted": "smoke34-1120-1915/iter-001",
+   "certificate": {
+    "note": "trimmed in the fixture"
+   },
+   "definition": "DEF-NRS-484A-320",
+   "id": "DEF-NRS-484A-320::vehicle",
+   "included": [
+    "ru.bus",
+    "ru.commercial_motor_vehicle",
+    "ru.emergency_vehicle",
+    "ru.fire_apparatus",
+    "ru.limousine",
+    "ru.moped",
+    "ru.motor_vehicle",
+    "ru.motorcycle",
+    "ru.official_vehicle",
+    "ru.school_bus",
+    "ru.taxicab",
+    "ru.tour_or_shuttle_bus",
+    "ru.tow_car",
+    "ru.transit_bus",
+    "ru.trimobile",
+    "ru.truck"
+   ],
+   "term": "vehicle",
+   "unresolved": [
+    "ru.trailer",
+    "ru.vehicle_combination"
+   ]
+  },
+  {
+   "admitted": "smoke34-1120-1915/iter-001",
+   "certificate": {
+    "note": "trimmed in the fixture"
+   },
+   "definition": "DEF-NRS-484A-280",
+   "id": "DEF-NRS-484A-280::tow_car",
+   "included": [],
+   "term": "tow car",
+   "unresolved": [
+    "ru.bus",
+    "ru.commercial_motor_vehicle",
+    "ru.emergency_vehicle",
+    "ru.fire_apparatus",
+    "ru.limousine",
+    "ru.moped",
+    "ru.motor_vehicle",
+    "ru.motorcycle",
+    "ru.official_vehicle",
+    "ru.school_bus",
+    "ru.taxicab",
+    "ru.tour_or_shuttle_bus",
+    "ru.tow_car",
+    "ru.transit_bus",
+    "ru.trimobile",
+    "ru.truck",
+    "ru.vehicle_combination"
+   ]
+  },
+  {
+   "admitted": "smoke34-1120-1915/iter-001",
+   "certificate": {
+    "note": "trimmed in the fixture"
+   },
+   "covered": [
+    {
+     "class": "ru.child",
+     "covered_by": [
+      "ru.pedestrian"
+     ]
+    },
+    {
+     "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+     "covered_by": [
+      "ru.pedestrian"
+     ]
+    }
+   ],
+   "definition": "DEF-NRS-484A-285",
+   "id": "DEF-NRS-484A-285::traffic",
+   "included": [
+    "ru.bicycle",
+    "ru.bus",
+    "ru.commercial_motor_vehicle",
+    "ru.electric_bicycle",
+    "ru.electric_scooter",
+    "ru.emergency_vehicle",
+    "ru.fire_apparatus",
+    "ru.limousine",
+    "ru.moped",
+    "ru.motor_vehicle",
+    "ru.motorcycle",
+    "ru.official_vehicle",
+    "ru.pedestrian",
+    "ru.rail_vehicle",
+    "ru.school_bus",
+    "ru.taxicab",
+    "ru.tour_or_shuttle_bus",
+    "ru.tow_car",
+    "ru.trailer",
+    "ru.transit_bus",
+    "ru.trimobile",
+    "ru.truck",
+    "ru.vehicle_combination"
+   ],
+   "term": "traffic",
+   "unresolved": []
+  }
+ ],
+ "declarations": [
+  {
+   "false_when": "The source holds a record that no emergency affected the road user or the persons it carries at the time.",
+   "id": "fact.conduct_required_by_emergency",
+   "kind": "emergency",
+   "meaning": "An emergency affecting the road user or the persons it carries (a breakdown, a medical emergency, a hazard on its path, an emergency call it answers) requires the conduct it shows at the time.",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_27_2a",
+   "subjects": "user",
+   "true_when": "The source holds a record (an incident report, a dispatch record or the scenario author's declaration) of an emergency affecting the road user at the time that requires it to leave its course or its lane."
+  },
+  {
+   "false_when": "The source holds a record that the road user holds no such permit, or that its permit is revoked or expired, at the time.",
+   "id": "fact.emergency_vehicle_permit",
+   "kind": "permit",
+   "meaning": "The road user holds a permit, issued by the competent authority, to operate as an authorized emergency vehicle.",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_27_2a",
+   "subjects": "user",
+   "true_when": "The source holds a permit record (a registry entry or a permit document) issued to the road user to operate as an authorized emergency vehicle, valid at the time."
+  },
+  {
+   "false_when": "The source holds a map record listing the region as a place where parking is prohibited, or where parking is permitted only at an angle to the curb or edge.",
+   "id": "fact.parallel_parking_permitted",
+   "kind": "map_record",
+   "meaning": "The source's map records list the region as a place where a vehicle may be parked parallel to the curb or edge of the way.",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_11_A4",
+   "subjects": "region",
+   "true_when": "The source holds a map record listing parallel parking as permitted on the region."
+  }
+ ],
+ "params": [
+  {
+   "convention": "Speed resolution: the largest speed reading indistinguishable from zero given the acquisition source's velocity quantisation and noise.",
+   "name": "p.at_rest_speed_tolerance",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_10_B_o1",
+   "source": "CARLA actor velocity noise floor; event-data-recorder speed resolution practice (NHTSA 49 CFR Part 563)",
+   "unit": "m/s",
+   "value": 0.1
+  },
+  {
+   "convention": "Constant-velocity extrapolation horizon used to recognize one road user closing on another (time-to-collision screening).",
+   "name": "p.approach_horizon",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_10_B_o1",
+   "source": "Hayward 1972, Near-miss determination through use of a scale of danger; Hydén 1987, Swedish Traffic Conflict Technique",
+   "unit": "s",
+   "value": 5
+  },
+  {
+   "convention": "Clearance a motor vehicle keeps when passing a vulnerable road user.",
+   "name": "p.precaution_clearance",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_10_B_o2",
+   "source": "State safe-passing statutes (3 ft to 5 ft); FHWA pedestrian and bicycle safety guidance",
+   "unit": "m",
+   "value": 1.5
+  },
+  {
+   "convention": "Time-to-collision horizon within which a predicted closest approach counts as a traffic conflict.",
+   "name": "p.conflict_horizon",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_11_A11",
+   "source": "Hayward 1972; Hyden 1987, Swedish Traffic Conflict Technique",
+   "unit": "s",
+   "value": 3
+  },
+  {
+   "convention": "Centre distance at the predicted closest approach below which two road users' paths conflict (about a car's half-length plus a pedestrian's reach).",
+   "name": "p.conflict_centre_distance",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_11_A11",
+   "source": "Traffic conflict technique practice (Hyden 1987); surrogate safety measures (FHWA SSAM, 2008)",
+   "unit": "m",
+   "value": 3
+  },
+  {
+   "convention": "Heading opposition: a heading within about forty-five degrees of exactly opposed to a carrier's direction, or to another road user's heading, runs against it.",
+   "name": "p.opposed_heading_cosine",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
+   "source": "heading classification practice in trajectory analysis",
+   "unit": "ratio",
+   "value": 0.7
+  },
+  {
+   "convention": "Heading alignment: two road users whose headings are within about twenty-five degrees of each other travel the same way.",
+   "name": "p.same_direction_cosine",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
+   "source": "heading classification practice in trajectory analysis",
+   "unit": "ratio",
+   "value": 0.9
+  },
+  {
+   "convention": "Overtaking recognition: a slower road user ahead of a faster one travelling the same way, within this gap, is being overtaken rather than followed (about two seconds of headway at passing speeds).",
+   "name": "p.overtaking_reach",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
+   "source": "car-following headway conventions",
+   "unit": "m",
+   "value": 30
+  },
+  {
+   "convention": "Passing manoeuvre model: the gap the passing vehicle leaves ahead of the overtaken vehicle when it returns to its own lane.",
+   "name": "p.passing_reentry_gap",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
+   "source": "AASHTO Green Book passing sight distance model",
+   "unit": "m",
+   "value": 10
+  },
+  {
+   "convention": "Passing sight distance model: clearance between the passing vehicle and an opposing vehicle at the end of the manoeuvre (lower end of the model's range).",
+   "name": "p.passing_clearance",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
+   "source": "AASHTO Green Book passing sight distance model",
+   "unit": "m",
+   "value": 30
+  },
+  {
+   "convention": "Passing and stopping sight distance models: an opposing vehicle is assumed to travel at the subject vehicle's speed.",
+   "name": "p.opposing_speed_ratio",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
+   "source": "AASHTO Green Book passing sight distance model",
+   "unit": "ratio",
+   "value": 1
+  },
+  {
+   "convention": "Lateral clearance kept between a passing vehicle and the vehicle it overtakes.",
+   "name": "p.overtaking_lateral_clearance",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_20_1",
+   "source": "lateral clearance guidance for overtaking",
+   "unit": "m",
+   "value": 1
+  },
+  {
+   "convention": "Pedestrian path classification: a heading within about thirty degrees of perpendicular to a lane's direction crosses it; a heading farther off runs along it, against it or diagonally to it.",
+   "name": "p.crossing_heading_cosine",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_22_1a",
+   "source": "Pedestrian trajectory classification practice",
+   "unit": "ratio",
+   "value": 0.5
+  },
+  {
+   "convention": "Facing a device: a device head lying within about forty-five degrees of a road user's heading, seen from its position, is one the road user faces.",
+   "name": "p.device_facing_cosine",
+   "proposed": "smoke34-1120-1915/iter-001 LAW_21_1a",
+   "source": "MUTCD Section 4I.08: pedestrian signal heads placed in the line of the pedestrian's vision at the far end of the crosswalk",
+   "unit": "ratio",
+   "value": 0.7
+  },
+  {
+   "convention": "The sampling period of the carla_scene_graph acquisition standard, 20 Hz (one scene every 50 ms): the step bound of headingSince, the largest gap between two consecutive scenes it integrates across; not a look-back window and not an action window.",
+   "name": "p.heading_since_step_carla_scene_graph",
+   "unit": "ms",
+   "value": 50
+  }
+ ]
+}

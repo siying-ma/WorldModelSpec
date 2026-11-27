@@ -26,8 +26,8 @@ PRICES = {"gpt-x": {"input_usd_per_million": 1, "cached_input_usd_per_million": 
 CAP = 1000                                          # output tokens: a request's worst case is about $1
 
 
-def worst(prompt_chars: int) -> float:
-    return (prompt_chars / budget.CHARS_PER_TOKEN * 1 + CAP * 1000) / 1e6
+def worst(prompt_bytes: int) -> float:
+    return ((prompt_bytes + budget.FRAMING_TOKENS) * 1 + CAP * 1000) / 1e6
 
 
 class Spend(unittest.TestCase):

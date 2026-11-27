@@ -15,7 +15,8 @@
   status        the run's ledger counts
   reopen        put a run's failed or decision-blocked laws back to open
   gap           list the gaps, or record the operator's decision on one
-  review_decide the operator's decisions on a run's behaviour review (acknowledge a stop of its sends, reconcile a call)
+  review_decide the operator's decisions on a run's behaviour review (acknowledge a stop of its sends, reconcile a call,
+                ask a law's review again with a fresh call)
   split         activate the train or full variant of Core
   doctor        the artifact cross-checks
   score-split   score a test run against the split's test-only atoms
@@ -183,7 +184,7 @@ class Cli:
         is scored by `label_check` after the run) with `label_dataset` (those recordings, by default the training
         package); `definition_precedence`; `acquisition_profile` (the operator's profile of the
         recordings in `config/acquisition_profiles.json`: its reviewed parameter is every `heading_since` step bound; without
-        one no rule may read `heading_since`); `review_stage` (a review launch: properties drawn and checked, no
+        one no rule may read `heading_since`); `review_stage` (a review launch: each law's rules reviewed, no
         plan, code or label check), with the review configuration a new run fixes: `review_coverage` (`strict` or
         `bounded`), `review_repair_attempts`, `review_property_attempts`, `review_infra_attempts`,
         `behaviour_review_budget_usd`; `behaviour_reviewer` (a review or labels launch only, never kept for the next
@@ -622,21 +623,39 @@ class Cli:
         active among them (a defect pause, a limit, an unknown call, another stop), and the exit status
         is non-zero while any fails or another stop stays active.
 
-        `review_decide <run> <law> reconcile --record <file>` settles the law's one call whose outcome is
-        unknown (`behaviour_review.reconcile`): the record (`run_id`, `law`, `decision: reconcile`,
-        `call`: the pending call's directory, `executed`: true or false, `reason`, and with `executed`
-        optionally `answer`: a JSON file holding the call's raw answer) must name this run, law and
-        call. `executed: false` is refused while the call left an answer or a credential; `executed:
-        true` adopts the answer through the adoption gate, or without one ends the logical call failed.
-        It settles that call only: no stop is cleared. It takes the library, so never beside a live run.
+        `review_decide <run> <law> reconcile --record <file>` settles one review call of the law whose
+        outcome is unknown (`behaviour_review.reconcile`), named by its operation slot: the record
+        (`run_id`, `law`, `decision: reconcile`, `op`: the operation's id, `executed`: true or false,
+        `reason`, and with `executed` its `cost_usd`) must name this run, a slot of this law with no
+        known outcome. With `executed: true` it may say how the cost is known: `cost_source`
+        (`reservation`, `provider_usage` or `channel`), `basis` (`operator_conservative` or
+        `evidence`) and `actual_charge` (a non-negative number, or `unknown`); an executed call with no
+        verified cost is recorded with `cost_source: reservation`, `basis: operator_conservative` and
+        `actual_charge: unknown`, and the budget settles it at its request's reservation (a `cost_usd`
+        given must be that amount), which keeps occupying the budget; a call with no unresolved request
+        has no reservation, and that source is refused for it. Any other value, or one of these fields on
+        a call not executed, is refused. The record is passed to the budget's settlement as it is. `executed: false` is
+        refused while the call left an answer, a stream or a credential; `executed: true` settles the
+        call's requests at its cost and keeps its stored answer for the next review of its initiator, or
+        without one ends the slot failed; an executed call is never sent again. It settles that slot
+        only: no stop is cleared. It takes the library, so never beside a live run.
+
+        `review_decide <run> <law> rereview --record <file>` asks that the law's next review, in the
+        review stage or in a candidate's check, send a fresh call instead of carrying its last judgment
+        (`behaviour_review.rereview`): the record (`run_id`, `law`, `decision: rereview`, `by`: who asks,
+        `reason`) is kept with its digest in the law's state, and the same record again changes nothing.
+        It is an operator's action, not a stop: no stop, limit, count or credential changes. It takes
+        the library, so never beside a live run.
         `finding`, `redraft` and `limits` are not implemented in this harness and are refused."""
         from .store.budget import AcknowledgeRefused
         from .store.state import Run
         from .phases import behaviour_review
         if decision == "reconcile":
             return self._review_reconcile(run_id, law, record)
+        if decision == "rereview":
+            return self._review_rereview(run_id, law, record)
         if decision != "acknowledge":
-            print(f"review_decide: unknown or unimplemented decision {decision!r} (acknowledge, reconcile)"); return 1
+            print(f"review_decide: unknown or unimplemented decision {decision!r} (acknowledge, reconcile, rereview)"); return 1
         if law not in ("-", "", None) or not stop or not record:
             print("review_decide acknowledge names a run-wide stop: review_decide <run> - acknowledge --stop <id> --record <file>"); return 1
         _refuse_stored_run(run_id, "acknowledged")
@@ -665,26 +684,56 @@ class Cli:
         _refuse_stored_run(run_id, "reconciled")
         owner.acquire_for_command("review_decide reconcile")
         run = Run.load(run_id)
-        pending = (run.review_states.get(law) or {}).get("pending_call") or {}
-        wrong = [f"`{k}` is {rec.get(k)!r}, not {v!r}" for k, v in (("run_id", run_id), ("law", law), ("decision", "reconcile"),
-                                                                     ("call", pending.get("workdir"))) if rec.get(k) != v]
+        slot = behaviour_review.read_ops(run).get(str(rec.get("op") or "")) or {}
+        wrong = [f"`{k}` is {rec.get(k)!r}, not {v!r}" for k, v in (("run_id", run_id), ("law", law), ("decision", "reconcile"))
+                 if rec.get(k) != v]
+        if not slot:
+            wrong.append(f"`op` {rec.get('op')!r} names no operation of the run")
+        elif slot.get("law") != law:
+            wrong.append(f"the operation {rec.get('op')!r} reviews `{slot.get('law')}`, not `{law}`")
         if not isinstance(rec.get("executed"), bool):
             wrong.append("`executed` is not true or false")
         if not str(rec.get("reason") or "").strip():
             wrong.append("`reason` is empty")
-        if rec.get("answer") is not None and rec.get("executed") is not True:
-            wrong.append("an `answer` is given for a call not recorded as executed")
+        if rec.get("cost_usd") is not None and rec.get("executed") is not True:
+            wrong.append("a `cost_usd` is given for a call not recorded as executed")
+        wrong += behaviour_review.reconcile_field_defects(rec)
         if wrong:
             print("review_decide reconcile refused, nothing written: " + "; ".join(wrong)); return 1
+        try:                                                   # the reviewer reads back a stored answer; a call not executed needs none
+            reviewer = behaviour_review.reviewer_for(run) if rec["executed"] else None
+        except behaviour_review.ReviewerUnavailable as e:
+            print(f"review_decide reconcile refused, nothing written: {e}"); return 1
         try:
-            answer = json.loads(_p(rec["answer"]).read_text(encoding="utf-8")) if rec.get("answer") is not None else None
-            out = behaviour_review.reconcile(run, law, rec["executed"], answer)
+            out = behaviour_review.reconcile(run, rec["op"], rec["executed"], rec.get("cost_usd"), reviewer, record=rec)
         except (OSError, ValueError) as e:
             print(f"review_decide reconcile refused, nothing written: {e}"); return 1
         ledger = Ledger(run.ledger_file, [], run.opts.plan_attempts)
         commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, run.opts.concept_attempts),
                      NodeLedger(run.node_ledger_file, run.opts.node_attempts))
-        print(f"`{law}`: its call `{rec['call']}` reconciled: {out}")
+        print(f"`{law}`: its call `{rec['op']}` reconciled: {out}")
+        return 0
+
+    def _review_rereview(self, run_id: str, law: str, record: str) -> int:
+        from .store import owner
+        from .store.ledger import Ledger, ConceptLedger, NodeLedger
+        from .store.state import Run, commit_state
+        from .phases import behaviour_review
+        if law in ("-", "", None) or not record:
+            print("review_decide rereview names a law and a record: review_decide <run> <law> rereview --record <file>"); return 1
+        _refuse_stored_run(run_id, "asked for a fresh review")
+        owner.acquire_for_command("review_decide rereview")
+        run = Run.load(run_id)
+        try:
+            out = behaviour_review.rereview(run, law, _p(record))
+        except (OSError, ValueError) as e:
+            print(f"review_decide rereview refused, nothing written: {e}"); return 1
+        if not out["again"]:
+            ledger = Ledger(run.ledger_file, [], run.opts.plan_attempts)
+            commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, run.opts.concept_attempts),
+                         NodeLedger(run.node_ledger_file, run.opts.node_attempts))
+        print(f"`{law}`: " + ("this request was already recorded" if out["again"] else "its next review sends a fresh call")
+              + f" (record {out['request']['record_sha'][:16]}, by {out['request']['by']})")
         return 0
 
     def status(self, run_id: str) -> int:

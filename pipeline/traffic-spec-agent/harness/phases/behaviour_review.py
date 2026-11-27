@@ -1,105 +1,95 @@
-"""The behaviour-property review of a run whose acceptance policy says `review: required`: every
-law's rules are checked against properties drawn from the law alone, before the law is
-label-checked, and a law is accepted only when its review and its label route both allow it.
+"""The rule review of a run whose acceptance policy says `review: required`: every law's rules are
+reviewed by the registered reviewer, after generation and before the law is label-checked, and a law
+is accepted only when its review and its label route both allow it.
 
-Reason: the label check judges a rule only on the recordings the data has; the review checks the
-rule against what the law's words decide on every scene inside a declared bound, so a rule that fits
-its recordings and misreads its law is not accepted.
+Reason: the label check judges a rule only on the recordings the data has; the review compares the
+rules with the law's own words, so a rule that fits its recordings and misreads its law is not
+accepted.
 
-Identities. Four, each a digest:
-- `property_spec_key`: what a property set is asked on (the law, its definitions, the vocabulary, the
-  reviewer's prompts, models and limits, and the adoption gate's digest, `review_schema.gate_digest`:
-  its schemas, limits, templates, property language and source; never a rule, a reading, a label or a
-  ruling). Two asks are one logical request only when it is equal; it is never the input of a
-  certificate.
-- `property_set_id`: an answer actually adopted: its spec key, every call's request and response
-  digests, every field of the stored set (adopted records, each candidate's adoption, clauses, the
-  screen's assessments, uncovered obligations and situations, holes). A set is the adoption gate's
-  output (`review_schema.adopt_answer`) on the reviewer's raw answers; it is stored once,
-  content-addressed, under `review/<law>/sets/<set_id>.json`, and read only while its content still
-  gives its id. One input key may have several sets; none is chosen by being the last.
-- `active_property_set_id`: the set a law's check uses (`review_states[law]["active_set"]`: the set,
-  the set it supersedes, its version, and the operator's withdrawals in order, each naming the
-  withdrawn property's identity and the digest of the decision). A new set or a withdrawal gives a
-  new id; withdrawals carry over to a new set and remove only properties of the same identity.
-- `check_key`: the active set's id, the law's roots, the dependency context of every node of its plan
-  closure (the label key's contexts: records, files, concepts, reading values), the library of a
-  rule-set operator, and the check's implementation digest.
+The reviewer (production v1: S, `s_review`). One call of a second vendor's model is shown the law,
+its definitions, the conventions, the atom table and the law's rules as Lean evaluates them, and
+answers with a decomposition and ratings; the harness judges the answer by fixed rules
+(`reviewer.judge`): invalid as a whole (`s_failed`), or its findings and holes and a disposition:
+`s_clear` (no finding, no hole), `s_conditional` (no finding; holes only, each located and
+explained, under the coverage policy `bounded`), `s_finding`, `s_incomplete` (holes under `strict`,
+or a request not sent: a render defect, an input beyond the reviewer's bound), `s_failed`. A
+permission-only law is not reviewed: its exemption is `not_applicable_permission`. Certified:
+`s_clear`, `s_conditional`, `not_applicable_permission` (`CERTIFIED`); `s_conditional` is counted
+apart and carried, as a condition, to every law that reaches it.
 
-The check. The roots of a law are the nodes of its plan that are not permissions; the closure (every
-node they reach, permissions included) is loaded and keyed, never joined. A scene's law verdict joins
-the roots' verdicts only (`law_verdict`), in the label check's order: violated, unknown, compliant,
-not_applicable, no root verdict being unknown. A property's cell is judged (`judge`): `pass` when its
-antecedent was shown nonempty and no scene inside the bound gives a law verdict other than the
-property's expectation or an unknown one; `finding` for a Core-confirmed scene whose verdict
-contradicts it; `undetermined` for an unknown verdict, a scene the replay did not confirm, an
-antecedent never shown satisfiable, a search that did not finish or a synthesis that failed;
-`premises_empty` for an unsatisfiable antecedent; `hole` for a property the check cannot encode
-(`outside_fragment`, `multi_binder_not_supported`); `failed` for a check the infrastructure did not run.
-None of `undetermined`, `premises_empty`, `hole` or `failed` is a pass.
+A finding is a behaviour difference S describes: a situation the words and the rules decide
+differently, its quotes, locations, parameters and approved readings valid against what S was shown;
+it is never a confirmed counterexample, and the review is a model assessment. The disposition, the
+credentials, acceptance and repair stand on the findings and holes alone. The row keeps beside them
+what the judgment gives apart (`JUDGED_LISTS`): notes, approved minor differences and warnings
+(recorded only); parameter disputes (listed for the operator's parameter review); corpus questions
+(listed once for the run by their source and question, `corpus_questions`); clusters (the findings
+are kept in cluster order, every finding present); the candidate findings of an answer that
+failed validation, which are never findings; and the conditional differences, which hold only on a
+reading the shown material leaves open (`reading_dependent`): listed for the operator, grouped by the
+pending readings entry or the open question they depend on (`conditional_groups`), never repaired.
+That S gives under the open premise's other meaning a verdict other than the words' is a necessary
+check only: it does not show that the other meaning is one the words reasonably bear. Each
+conditional difference also adds a hole (`s_checks.CONDITIONAL_HOLE`) that keeps the row from clear,
+and so does an open premise whose other meaning gives the words' own verdict, a contradiction inside
+the answer (`s_checks.INCONSISTENT_HOLE`, listed with the other holes and never bounded); a repair is
+never shown either hole nor measured on it (`repair_holes`, `repair_disposition`).
 
-Coverage. A clause is covered when an adopted `must_detect` property and an adopted `must_not_flag`
-property of it both pass, a category being excused where the drafter gave the clause a reason for
-having none and the screen did not list that clause and category as uncovered. The screen's uncovered
-obligations with no clause are clauses of their own, uncovered. The holes: every uncovered clause,
-every adopted property outside the fragment, and every candidate the adoption gate refused, marked a
-gap or refused at a bound (`GATE_HOLES`).
+Keys. `check_key`: what the review of a law depends on, cheap to compute: the law's roots and plan,
+the dependency context of every node of its plan closure (records, files, concepts, reading values),
+the library of a rule-set operator, the reviewer's implementation digest and, when any applies, the
+digest of the operator's readings entries on the laws of its plan closure (`readings_digest`). `s_input_key`: what one
+call is asked on: the rendered request's digest, the model, the effort, the output bound, the
+implementation digest (the prompt, the schema, the renderer and the checks among it), Core and the
+ontology. A stale row (its `check_key` changed) is rendered again; when its `s_input_key` is the last
+row's, a `carried` row reuses that row's judgment (`s_clear`, `s_conditional`, `s_finding` or
+`s_incomplete`), with no call: it names the row it carries and the original call's kept evidence (its
+call directory, response, rules and context), and it is a reuse of that one answer, never a new
+sample. An operator's `rereview` of a law (`rereview`, recorded with who and why in the law's state)
+makes its next review, in the review stage or in a candidate's check, send a fresh call instead.
 
-Disposition, the first that holds: `failed` (the set failed, or a cell failed); for a set that adopted
-no property, `no_properties` (asked again while asks remain) and on the last ask the cause the
-screen's reason codes give (`zero_adopted`: the exemption `not_applicable_no_checkable_behaviour`,
-a `dispute`, or `operator`); `finding`; `operator` (an undetermined or premises-empty cell);
-`reviewed` (no hole, and at least one unit passed); `review_unverified`
-(holes only, at least one adopted property, and the run's coverage policy fixed at its start is
-`bounded`); else `operator`. A permission-only law is not checked: its exemption (`exempt_law`) is
-`not_applicable_permission`, keyed on its closure, and waits for no reader. A law without checkable
-behaviour has two layers (`no_behaviour_row`): a `basis` row classifying the answers, keyed on the
-words, the definitions, the vocabulary, the property spec, the answers and the classifier, reused
-while that key holds; and a current `exempt` credential naming it, keyed on the rules like a check
-and made again, at no cost and with no unit passed, whenever they change. It is never given for a
-review's own limit or failure (`exemption_refusal`).
+Rows. `review_evidence.jsonl` in the run's directory holds rows of `schema` `s_review/1` and `source`
+`behaviour_property`, of the kinds `review` (one call's judgment, or a request not sent), `carried`
+(an unchanged input: it names the `review` row it carries) and `exempt` (a permission-only law); no
+other row is read. A law's committed snapshot points at its last row (`review_states[law]["last"]`)
+and, when that row certifies, at it as its certificate. A row counts only through those pointers and
+only while its key equals the key computed now. A candidate stages its rows and pointers in its own
+copies, published with its commit in one journal, or never.
 
-Certificates. `review_evidence.jsonl` in the run's directory holds rows of `schema` `bp_review/2`
-and `source` `behaviour_property`, of the kinds `property_set`, `check`, `basis` and `exempt`; no other row is
-read, and nothing else reads the file (the concept review's `rulings.jsonl` is never review evidence).
-A law's committed snapshot points at its last row (`review_states[law]["last"]`) and, when that row's
-disposition is `reviewed`, `review_unverified` or `not_applicable_permission`, at it as its certificate
-(`review_states[law]["certificate"]`: row digest, check key, disposition, holes, where). A row counts
-only through those pointers, and only while its key equals the key computed now: a row appended and
-never committed, or copied out of a candidate that was rolled back, is nothing. A candidate stages its
-rows and pointers in its own copies, published with its commit in one journal, or never.
+Operations. Every call is an operation of the run's operations log (`review_operations.jsonl` of
+each iteration directory, read as one), append only, never rolled back with a candidate, its call's
+files beside it (`review_calls/`): its id names its initiator (`stage:<stage>:<law>:<n>`, or a
+repair's `repair:<target>:review:<n>` or `repair:<target>:label:<n>`), the law reviewed and the sample;
+it is bound to its request digest and input key before anything is sent. A slot with a stored answer
+is adopted, never sent again; a slot whose outcome is not known waits for the operator's reconcile; a
+slot asked again on another input is failed and counted, never resent under its id.
 
-Status. `own_status` is a law's own certificate; `status` adds every law its nodes reach: each needs a
-current certificate of its own (an exemption counts), a reached `review_unverified` is carried as a
-condition (`inherited_from`), never counted strictly reviewed, and a reached exemption carries no
-condition and is listed (`exemption_dependencies`).
+The candidate's review check (`review_hook`). For every law a change reaches that holds a
+credential, an exemption or a finding result: an unchanged `check_key` passes; otherwise the law is
+rendered on the candidate, an unchanged input carried, a changed input reviewed again inside the candidate, and the
+row must not regress (`non_regression`: `s_clear` stays `s_clear`, `s_conditional` gains no hole key,
+an exemption stays). A failed, unknown or unsent review keeps the candidate from committing. A law
+with no prior result is not reviewed there: it becomes stale with the commit and returns to the review
+stage's work.
 
-Limits (persistent in `review_states`, across restarts, stage transitions and new findings):
-`repairs` (review repairs rolled back, `repair_attempts`), `property_failures` (property sets that
-failed, `property_attempts` asks in all), `infra_failures` (a call refused before it was sent, or a
-check that did not run, `infra_attempts`). A property call is committed `pending_call` before it is
-made; a call whose outcome is unknown is never sent again: the law waits for the operator and no
-transition is made while it stands. A budget pause is raised at the reservation, before anything is
-sent, and pauses the run. An answer from another model or channel stops every send of the run (a stop
-row of the usage file, `budget`) until the operator acknowledges that stop (`acknowledge`); the call
-stays settled and unusable.
+Limits (persistent): `property_failures` (answers judged `s_failed`, or an answered operation failed
+on a changed input: `property_attempts`), in `review_states`; the infrastructure count (a call not
+executed or of unknown outcome, a stored answer lost, a request the export or the renderer's
+infrastructure could not build: `infra_attempts` beyond the first), `review_states`' `infra_failures`
+plus the law's rows of the run's append-only infrastructure log (`review_infra.jsonl`), which no
+resume, candidate or rollback resets (`infra_failures`). A render defect or an input beyond the bound
+is no infrastructure failure: it is the row `s_incomplete`. An answer from another model, and a
+request the API rejected as such (400, 404, 422, not executed: `api_rejected`), stop every send of
+the run (one stop row of the usage file), never a law's failure, until the operator acknowledges the
+stop; the rejected slot is settled at what its evidence shows and never resent under its id, and the
+law's next review sends from a new slot, its law unchanged. A rejection whose execution is not known
+is an unknown outcome: the operator reconciles it.
 
 The reviewer is an implementation registered by name (`register`), fixed when the run first enters a
-review stage and kept for the run's life. The first stage's policy (`review_config`) fixes the
-coverage policy and the limits and no reviewer, so a run generates before any reviewer is registered;
-the transition into the first review stage names a registered implementation and writes its name and
-implementation digest into that stage's policy (`fix_reviewer`). A generation launch that names a
-reviewer is refused, and so is a later review entry, a launch or a check whose reviewer or registered
-implementation differs from the one fixed. The implementation digest's `properties`
-part binds the adoption gate's digest beside the reviewer's own (`impl_of`), so a change to the
-schemas, the limits, the templates, the property language or the gate makes every row stale and
-the run's reviewer another implementation than it fixed.
-
-Prototype defaults the operator has not decided yet, each named where it is used: the coverage
-policy's default (`strict`), the clause-coverage rule above, the limits' defaults (2, 2, 3), an
-unknown verdict under `must_detect` judged undetermined, every cell requiring a Core-confirmed
-antecedent, the permission law accepted in the review stage, and the review repair run in the labels
-stage with the label hook."""
+review stage and kept for the run's life (`fix_reviewer`, `entry_refusal`); the first stage's policy
+fixes the coverage policy and the limits and no reviewer. A finding is repaired in the labels stage
+(`review_repair`) on the law's one repair counter; `repair_attempts` is the limit of a law without
+training data."""
 from __future__ import annotations
 
 import hashlib
@@ -111,32 +101,42 @@ from typing import Callable
 
 from ..store import jsonl
 
-SCHEMA = "bp_review/2"
+SCHEMA = "s_review/1"
 SOURCE = "behaviour_property"
 EVIDENCE_FILE = "review_evidence.jsonl"
 REVIEW_DIR = "review"
-NO_BEHAVIOUR = "not_applicable_no_checkable_behaviour"
-CERTIFIED = ("reviewed", "review_unverified", "not_applicable_permission", NO_BEHAVIOUR)
-DISPOSITIONS = ("failed", "no_properties", "finding", "operator", "dispute", "reviewed", "review_unverified",
-                "not_applicable_permission", NO_BEHAVIOUR)
-#: PROVISIONAL (operator 2026-11-18): why a final property set adopted nothing, as the screen's
-#: reason codes give it: a reviewer-side problem waits for the operator; no checkable behaviour,
-#: explicitly confirmed by the screen, is an exemption counted apart and never strictly reviewed; a
-#: disagreement between drafter and screen on the meaning is a dispute for the operator.
-ZERO_REASONS = ("reviewer_problem", "no_checkable_behaviour", "meaning_disagreement")
+#: The operations log, one per iteration directory (`iter-NNN/review_operations.jsonl`), read in
+#: iteration order as one log; with the calls' directories (`iter-NNN/review_calls/`) it lies where no
+#: candidate's rollback and no check of the production tree reaches.
+OPERATIONS_FILE = "review_operations.jsonl"
+CALLS_DIR = "review_calls"
+#: Beside each call's files: the rules block of the request as S was shown it, and the context its
+#: answer is judged on (`Rendered.rules`, `Rendered.context`), kept for the repair that answers it.
+RULES_FILE = "rules.md"
+CONTEXT_FILE = "s_context.json"
+#: The run's append-only log of the review's infrastructure failures that no call records.
+INFRA_FILE = "review_infra.jsonl"
+#: The stop reason of a request the API rejected as such.
+REJECTED_STOP = "api_rejected"
+CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
+DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
+#: The dispositions a later row may carry when its input did not change: a judgment of the words
+#: against the same request; a failed or unsent review is never carried.
+CARRIED = ("s_clear", "s_conditional", "s_finding", "s_incomplete")
+#: The outcomes of an operation whose execution is not known: its law waits for the operator's reconcile.
+UNRESOLVED = ("pending", "unknown")
+#: The ended states of a slot that never ran: never resent under its id, never failed or counted as an answer.
+UNSENT = ("not_executed", "rejected")
 COVERAGE_POLICIES = ("strict", "bounded")
 #: PROVISIONAL (R2b open): the coverage policy a new run fixes when its options give none.
 DEFAULT_COVERAGE = "strict"
 #: PROVISIONAL (R6 open): the limits' defaults (repairs, property asks, infrastructure failures).
 DEFAULT_LIMITS = {"repair_attempts": 2, "property_attempts": 2, "infra_attempts": 3}
-#: The order a law's verdict joins its roots' verdicts in (the label check's): the first that occurs wins.
-JOIN = ("violated", "unknown", "compliant", "not_applicable")
-CATEGORIES = {"must_detect": ("violated",), "must_not_flag": ("compliant", "not_applicable")}
-HOLE_STATUSES = ("outside_fragment", "multi_binder_not_supported")
 #: A run's review configuration in a stage's policy, with the test of a legal value: the first stage fixes the
 #: coverage and the limits with no reviewer (None), the first review entry the reviewer, its digest and `test_only`.
 CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool(v)),
-                 "implementation": lambda v: v is None or (isinstance(v, dict) and set(v) == {"properties", "check"}),
+                 "implementation": lambda v: v is None or (isinstance(v, dict) and set(v) == {"s"} and isinstance(v["s"], str)
+                                                           and bool(v["s"])),
                  "coverage": lambda v: v in COVERAGE_POLICIES,
                  "test_only": lambda v: isinstance(v, bool),
                  "repair_attempts": lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 0,
@@ -144,11 +144,33 @@ CONFIG_FIELDS = {"reviewer": lambda v: v is None or (isinstance(v, str) and bool
                  "infra_attempts": lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 1}
 
 #: The reviewer implementations this harness knows, by name: a factory giving an object with
-#: `digest() -> {"properties", "check"}`, `spec_key(run, law) -> str`, `properties(run, law, workdir)
-#: -> dict` (`state` ok|failed, `records`, `clauses`, `uncovered`, `calls`, `reasons`) and
-#: `check(view, reading, law, roots, closure, records) -> list[dict]` (one cell per record). The
-#: harness registers none itself.
+#: `test_only`, `model`, `effort`, `max_output_tokens`, `input_bytes`, `digest() -> str`, `refusal() ->
+#: str | None`, `prepare(view, reading, ledger, law, base) -> rendered` (`prompt`, `context`,
+#: `request_sha`, `bytes`, `defects`; or `RenderRefused`), `send(run, rendered, call_dir, label, stop_fields) ->
+#: outcome` (`state` answered|not_executed|unknown|wrong_model, `text`, `served_model`, `cost_usd`,
+#: `response_path`, `response_sha`, `usage_request`, `invalid`, `rejected`, `detail`), `recover(call_dir, opts) ->
+#: outcome | None` and
+#: `judge(text, rendered, policy, status) -> {problems, findings, holes, disposition}` and, optionally, the
+#: lists of `JUDGED_LISTS`. S registers `s` and its stand-in `s-test` (`s_review.register`).
 IMPLEMENTATIONS: dict[str, Callable[[], object]] = {}
+
+#: The lists a judgment may give beside its findings and holes, each kept in the review row as given and
+#: none of them read by a disposition, a credential, an acceptance, a repair or the correspondence of old
+#: findings: `notes` (differences S assessed without establishing a behaviour difference),
+#: `approved_minor` (differences a shown approved entry permits), `parameter_disputes` (behaviour
+#: differences only a parameter's value decides: the operator's parameter review), `corpus_questions`
+#: (behaviour differences that lie in a posted definition or the atom table: reported once for the run,
+#: `corpus_questions`), `warnings` (parts of the answer dropped or not credited), `clusters` (lists of
+#: finding keys, which only order the findings), `candidate_findings` (the findings of an answer that
+#: failed validation: the review is incomplete, they are candidates only) and `reading_dependent`
+#: (behaviour differences that hold only on a reading the shown material leaves open: an open premise,
+#: with its quote, question, other meaning and the words' verdict under it, and, when registered, its
+#: pending entry). The last is listed for the operator (`conditional_groups`) and never shown to a repair.
+JUDGED_LISTS = ("notes", "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings",
+                "reading_dependent")
+#: What every operator line of a reading-dependent difference states about the check that made it one.
+LIMITATION = ("that S gives under the open premise's other meaning a verdict other than the words' is a necessary check "
+              "only: it does not show that the other meaning is one the words reasonably bear")
 
 
 class ReviewerUnavailable(RuntimeError):
@@ -172,15 +194,20 @@ class WrongChannel(ReviewerUnavailable):
         self.stop = stop
 
 
-class Dispute(RuntimeError):
-    """A review repair's answer that the finding misreads the law (`property`), rests on a parameter
-    (`parameter`), or contradicts a label (`label_conflict`: `cites` names the finding's property and the
-    label check's recording whose required verdicts are opposite): the operator decides it."""
+class RenderRefused(RuntimeError):
+    """A law's request was not rendered (`code`: why). The renderer's own refusal is taken as well."""
 
-    def __init__(self, msg: str, kind: str = "property", cites: dict | None = None):
-        super().__init__(msg)
-        self.kind = kind
-        self.cites = cites or {}
+    def __init__(self, code: str, msg: str = ""):
+        super().__init__(msg or code)
+        self.code = code
+
+
+def _refused_types() -> tuple:
+    try:
+        from .s_render import RenderRefused as theirs
+    except ImportError:
+        return (RenderRefused,)
+    return (RenderRefused, theirs)
 
 
 def register(name: str, factory: Callable[[], object]) -> None:
@@ -197,26 +224,19 @@ def _now() -> str:
 
 # -- the run's policy --------------------------------------------------------------------------------
 
-def impl_of(reviewer) -> dict:
-    """A reviewer's implementation digest as the harness keys it: the `properties` part binds the
-    reviewer's own and the adoption gate's (`review_schema.gate_digest`), which decides what of its
-    answers is adopted; the `check` part is the reviewer's."""
-    from .review_schema import gate_digest
-    d = reviewer.digest()
-    return {"properties": _sha([str(d["properties"]), gate_digest()])[:32], "check": str(d["check"])}
-
-
-def spec_of(reviewer, run, law: str) -> str:
-    """A law's `property_spec_key`: the reviewer's spec key with the adoption gate's digest."""
-    from .review_schema import gate_digest
-    return _sha([reviewer.spec_key(run, law), gate_digest()])[:32]
-
-
 def implementation_digest(name: str | None) -> dict | None:
-    """The registered implementation's digest (`impl_of`), or None when `name` is not registered."""
+    """The registered implementation's digest as a stage's policy fixes it (`{"s": digest}`), or None
+    when `name` is not registered."""
     if not name or name not in IMPLEMENTATIONS:
         return None
-    return impl_of(IMPLEMENTATIONS[name]())
+    return {"s": str(IMPLEMENTATIONS[name]().digest())}
+
+
+def own_refusal(name: str, ontology=None) -> str | None:
+    """Why the registered implementation `name` says it may not be used (its `refusal`, given the
+    run's `ontology` when known), or None."""
+    why = getattr(IMPLEMENTATIONS[name](), "refusal", None)
+    return (why(ontology) if ontology is not None else why()) if callable(why) else None
 
 
 def config_of(opts) -> dict:
@@ -233,7 +253,7 @@ def fix_reviewer(cfg: dict, name: str) -> dict:
     return {**cfg, "reviewer": name, "implementation": implementation_digest(name), "test_only": is_test_only(name)}
 
 
-def entry_refusal(cfg: dict, name: str | None) -> str | None:
+def entry_refusal(cfg: dict, name: str | None, ontology=None) -> str | None:
     """Why a review stage may not be entered, naming the reviewer `name` (None: none named), under the
     review configuration `cfg` of the stage it leaves, or None. While the run's reviewer is not fixed,
     the entry fixes it and must name a registered implementation; once fixed, a name given must be it,
@@ -245,10 +265,10 @@ def entry_refusal(cfg: dict, name: str | None) -> str | None:
                     "--behaviour_reviewer <a registered implementation>")
         if name not in IMPLEMENTATIONS:
             return f"the reviewer `{name}` is not registered in this harness"
-        return None
+        return own_refusal(name, ontology)
     if name and name != fixed:
         return f"a run keeps its reviewer once its review stage fixed it (`{fixed}`, named `{name}`); start a new run id"
-    return reviewer_refusal_of(cfg)
+    return reviewer_refusal_of(cfg, ontology)
 
 
 def is_test_only(name: str | None) -> bool:
@@ -331,7 +351,7 @@ def config(run) -> dict:
     return cfg
 
 
-def reviewer_refusal_of(cfg: dict) -> str | None:
+def reviewer_refusal_of(cfg: dict, ontology=None) -> str | None:
     """Why the reviewer a review configuration fixed cannot be used now: none named, not registered,
     or another implementation than the one fixed."""
     name = cfg.get("reviewer")
@@ -343,11 +363,11 @@ def reviewer_refusal_of(cfg: dict) -> str | None:
         return f"the registered reviewer `{name}` is another implementation than the run fixed: a run keeps its reviewer for its life"
     if is_test_only(name) != bool(cfg.get("test_only")):
         return f"the reviewer `{name}` is {'a test stand-in' if is_test_only(name) else 'a production reviewer'}, and the run fixed the other"
-    return None
+    return own_refusal(name, ontology)
 
 
 def reviewer_refusal(run) -> str | None:
-    return reviewer_refusal_of(config(run))
+    return reviewer_refusal_of(config(run), getattr(getattr(run, "opts", None), "ontology", None))
 
 
 def reviewer_for(run):
@@ -369,9 +389,37 @@ def run_stops(run_or_dir) -> list[dict]:
 
 
 def stop_run(run, law: str, why: str, reason: str = "wrong_model", **fields) -> dict:
-    """Stop every real send of the run (a stop row in its usage file); returns the row."""
+    """Stop every real send of the run (a stop row in its usage file, under the run's usage lock,
+    `budget.write_stop`); returns the row. `reason` is one of the budget's stop reasons."""
     from ..store import budget
     return budget.write_stop(usage_file(run), reason, why, law=law, **fields)
+
+
+def infra_file(run_or_dir) -> Path:
+    return Path(run_or_dir if isinstance(run_or_dir, (str, Path)) else run_or_dir.dir) / INFRA_FILE
+
+
+def infra_events(run_or_dir, law: str) -> list[dict]:
+    """The law's rows of the run's infrastructure log."""
+    return [r for r in jsonl.read_strict(infra_file(run_or_dir)) if r.get("law") == law]
+
+
+def note_infra(run, law: str, cause: str, detail: str, where: dict) -> int:
+    """Record one infrastructure failure of the law's review that no call records (`cause`: the
+    renderer's code, or the state of a candidate's call that did not run), in the run's append-only
+    log, written at once and never rolled back; returns the law's count now (`infra_failures`)."""
+    f = infra_file(run)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    jsonl.append_atomic(f, {"law": law, "cause": cause, "detail": str(detail)[:300], "where": where,
+                            "iteration": getattr(run, "iteration", None), "at": _now()})
+    return infra_failures(run, law)
+
+
+def infra_failures(run, law: str) -> int:
+    """The law's infrastructure count: `review_states`' `infra_failures` (calls of the review stage
+    not executed or of unknown outcome, stored answers lost) plus its rows of the infrastructure log."""
+    st = (getattr(run, "review_states", None) or {}).get(law) or {}
+    return int(st.get("infra_failures", 0)) + len(infra_events(run, law))
 
 
 # -- property sets -----------------------------------------------------------------------------------
@@ -388,14 +436,6 @@ def set_path(run, law: str, sid: str) -> Path:
     return run.dir / REVIEW_DIR / law / "sets" / f"{sid}.json"
 
 
-def save_set(run, law: str, pset: dict) -> str:
-    sid = set_id(pset)
-    f = set_path(run, law, sid)
-    if not f.exists():
-        jsonl.write_atomic(f, json.dumps({**pset, "set_id": sid}, ensure_ascii=False, indent=1))
-    return sid
-
-
 def load_set(run, law: str, sid: str | None) -> dict | None:
     """A stored set whose content still gives its id, else None (missing, damaged or forged)."""
     if not sid:
@@ -407,238 +447,6 @@ def load_set(run, law: str, sid: str | None) -> dict | None:
     if not isinstance(d, dict) or d.get("set_id") != sid or set_id(d) != sid:
         return None
     return d
-
-
-def active_id(active: dict | None) -> str | None:
-    """The `active_property_set_id` of a law's active set: its set, its version and its withdrawals in order."""
-    if not active or not active.get("set_id"):
-        return None
-    return _sha({"set": active["set_id"], "version": int(active.get("version", 1)),
-                 "withdrawals": [[w.get("identity"), w.get("decision_sha"), w.get("date")] for w in active.get("withdrawals", [])]})[:32]
-
-
-def new_active(set_id_: str, prev: dict | None) -> dict:
-    """The active set a newly adopted or re-activated set gives: the operator's withdrawals carry over
-    (they name property identities, never display ids, so they remove only properties of the same
-    identity from the new set), and the version counts up."""
-    prev = prev or {}
-    return {"set_id": set_id_, "supersedes": prev.get("set_id"), "version": int(prev.get("version", 0)) + 1,
-            "withdrawals": list(prev.get("withdrawals", []))}
-
-
-def withdrawn_identities(active: dict | None) -> frozenset:
-    return frozenset(w.get("identity") for w in (active or {}).get("withdrawals", []) if w.get("identity"))
-
-
-def active_records(pset: dict, active: dict) -> list[dict]:
-    """The set's adopted records less every one whose identity the operator withdrew. The identity is
-    recomputed from the record's content (binders with class and subject, antecedent, category,
-    expected), never read from a stored field or the display id: a withdrawn must_detect property
-    never takes away a must_not_flag property with the same antecedent, nor one with another binder
-    class."""
-    from .review_schema import identity
-    gone = withdrawn_identities(active)
-    return [r for r in pset.get("records", []) if identity(r) not in gone]
-
-
-def withdraw(run, law: str, prop: str, decision) -> str:
-    """The operator withdraws one property of a law's active set (`decision`: the ruling's record,
-    whose digest the withdrawal binds): the property is named by its display id in the active set and
-    withdrawn by its identity, so every record of that identity leaves the set and no other does.
-    The active set gets a new id, so the certificate keyed on the old one stops counting, and the next
-    check computes the disposition from the properties left. A property whose identity is already
-    withdrawn (the same decision submitted again, or another display id of the same identity)
-    changes nothing. Returns the new active id."""
-    from .review_schema import antecedent_sha, identity, sha
-    st = run.review_states.setdefault(law, {})
-    act = st.get("active_set")
-    if not act:
-        raise ValueError(f"`{law}` has no active property set")
-    pset = load_set(run, law, act.get("set_id"))
-    if pset is None:
-        raise ValueError(f"`{law}`: its active property set is missing or damaged")
-    named = [r for r in pset.get("records", []) if r.get("id") == prop]
-    if not named:
-        raise ValueError(f"`{law}`: its active property set has no property `{prop}`")
-    ident, dsha = identity(named[0]), sha(decision)
-    if any(w.get("identity") == ident for w in act.get("withdrawals", [])):
-        return active_id(act)
-    act["withdrawals"] = list(act.get("withdrawals", [])) + [{"identity": ident, "antecedent_sha": antecedent_sha(named[0]),
-                                                              "property": prop, "decision_sha": dsha, "date": _now()}]
-    return active_id(act)
-
-
-# -- the check and its judgment ------------------------------------------------------------------------
-
-def law_verdict(verdicts: dict, roots: list[str]) -> str:
-    """A scene's law verdict: the join of its roots' verdicts only; no root verdict is unknown."""
-    seen = {verdicts[r] for r in roots if r in verdicts}
-    return next((v for v in JOIN if v in seen), "unknown")
-
-
-def judge(rec: dict, cell: dict | None, roots: list[str]) -> tuple[str, str]:
-    """One property on its cell: (`pass` | `finding` | `undetermined` | `premises_empty` | `hole` |
-    `failed`, why). PROVISIONAL (R19, R20 open): an unknown verdict is undetermined under either
-    category, and every cell needs a Core-confirmed antecedent."""
-    if cell is None:
-        return "undetermined", "the check returned no cell for it"
-    s = cell.get("status")
-    if s in HOLE_STATUSES:
-        return "hole", s
-    if s == "failed":
-        return "failed", cell.get("detail", "the check did not run")
-    if s != "searched":
-        return "undetermined", f"the search did not decide it ({s})"
-    if cell.get("antecedent") == "empty":
-        return "premises_empty", "its antecedent is unsatisfiable under the premises: nothing was checked"
-    if cell.get("antecedent") != "nonempty":
-        return "undetermined", "its antecedent was not shown satisfiable by a Core-confirmed scene"
-    if cell.get("unknown_possible"):
-        return "undetermined", "a scene of its antecedent leaves the law's verdict unknown: unknown is not a pass"
-    want = CATEGORIES.get(rec.get("category"))
-    if want is None:
-        return "undetermined", f"its category {rec.get('category')!r} is not one the check judges"
-    found, open_ = [], []
-    for w in cell.get("witnesses", []):
-        v = law_verdict(w.get("verdicts") or {}, roots)
-        if v == "unknown":
-            open_.append(f"scene {w.get('scene')}: the law's verdict is unknown")
-        elif v not in want:
-            if w.get("replay") == "confirmed":
-                found.append(f"scene {w.get('scene')}: the law gives {v}, the property expects {'/'.join(want)}")
-            else:
-                open_.append(f"scene {w.get('scene')}: a disagreement Core did not confirm ({w.get('replay')})")
-        elif w.get("replay") not in (None, "confirmed"):
-            open_.append(f"scene {w.get('scene')}: replay {w.get('replay')}")
-    if found:
-        return "finding", "; ".join(found[:3])
-    if open_:
-        return "undetermined", "; ".join(open_[:3])
-    return "pass", "no counterexample within the declared bound"
-
-
-def clause_list(pset: dict) -> list[dict]:
-    """The clauses a set covers: the drafter's, then each uncovered obligation the screen found with
-    no clause, as a clause of its own."""
-    out = [c if isinstance(c, dict) else {"id": c} for c in pset.get("clauses", [])]
-    ids = {c["id"] for c in out}
-    for i, u in enumerate(pset.get("uncovered", [])):
-        if not u.get("clause") or u.get("clause") not in ids:
-            out.append({"id": u.get("clause") or f"U{i + 1}", "quote": u.get("quote", ""), "from_screen": True})
-    return out
-
-
-#: The holes the adoption gate records (a set's `holes`) that the clause coverage below does not
-#: derive itself: a candidate refused, a gap of the words, a count or size bound. The gate's other
-#: kinds (an unconfirmed reason, a missed obligation, an uncovered situation) are the clauses the
-#: coverage finds uncovered.
-GATE_HOLES = ("rejected", "expression_gap", "count_or_size_refused")
-
-
-def coverage(pset: dict, records: list[dict], judged: dict) -> dict:
-    """Which clauses are covered, and the holes (PROVISIONAL, R2a: a clause needs a passing property
-    of each category; a category is excused only where the drafter gave a reason and the screen
-    confirmed it explicitly for that clause and category, never by not objecting). The holes the
-    adoption gate recorded of the kinds `GATE_HOLES` are holes of the check as well, so they reach
-    the row and its certificate, not the set file alone."""
-    confirmed = {(x.get("clause"), x.get("category")) for x in pset.get("screen_assessments", [])
-                 if x.get("agrees_no_property") is True and x.get("basis")}
-    holes, covered = [], {}
-    for c in clause_list(pset):
-        need = []
-        for cat in CATEGORIES:
-            excused = any(n.get("category") == cat for n in c.get("no_property", [])) and (c["id"], cat) in confirmed \
-                and not c.get("from_screen")
-            if excused:
-                continue
-            ok = [r["id"] for r in records if r.get("clause") == c["id"] and r.get("category") == cat and judged[r["id"]][0] == "pass"]
-            covered.setdefault(c["id"], {})[cat] = ok
-            if not ok:
-                need.append(cat)
-        if need:
-            holes.append({"kind": "uncovered_clause", "clause": c["id"], "categories": need})
-    holes += [{"kind": judged[r["id"]][1], "property": r["id"]} for r in records if judged[r["id"]][0] == "hole"]
-    holes += [h for h in pset.get("holes") or [] if isinstance(h, dict) and h.get("kind") in GATE_HOLES]
-    return {"clauses": [c["id"] for c in clause_list(pset)], "covered": covered, "holes": holes, "adopted": len(records),
-            "executed": sum(1 for r in records if judged[r["id"]][0] != "hole"),
-            "passed": sum(1 for r in records if judged[r["id"]][0] == "pass")}
-
-
-def zero_adopted(pset: dict, final: bool) -> tuple[str, str]:
-    """The disposition of a set with no adopted property: asked again while asks remain
-    (`no_properties`); on the last ask, by the screen's reason codes (`ZERO_REASONS`): one code
-    `no_checkable_behaviour` with the screen's explicit confirmation and basis is the exemption
-    `not_applicable_no_checkable_behaviour`; one code `meaning_disagreement` is a `dispute`; anything
-    else (a reviewer-side problem, mixed or missing codes) waits for the operator."""
-    z = pset.get("zero_adopted") or {}
-    codes = sorted({c for c in z.get("codes", []) if c in ZERO_REASONS}) if isinstance(z.get("codes"), list) else []
-    unknown = [c for c in (z.get("codes") or []) if c not in ZERO_REASONS]
-    if not final:
-        return "no_properties", f"no adopted property; asked again (reasons {codes or 'none given'})"
-    if codes == ["no_checkable_behaviour"] and not unknown and z.get("screen_confirms") is True and z.get("basis"):
-        why = exemption_refusal(pset)
-        if why:
-            return "operator", f"no adopted property, and no exemption: {why}"
-        return NO_BEHAVIOUR, f"no checkable behaviour, confirmed by the screen: {str(z['basis'])[:200]}"
-    if codes == ["meaning_disagreement"] and not unknown:
-        return "dispute", f"drafter and screen disagree on the law's meaning: {str(z.get('basis', ''))[:200]}"
-    return "operator", f"no adopted property ({'reasons ' + ', '.join(codes + unknown) if codes or unknown else 'no reason given'})"
-
-
-#: What a set that adopted nothing may show and still not be a law without checkable behaviour: the
-#: reviewer could not say it (time it cannot express, an atom missing, words it cannot express), its
-#: answer was not valid, or it could not decide. Each is a limit or a failure of the review, never
-#: the law's.
-NOT_THE_LAWS = ("unsupported_time", "missing_atom", "not_expressible", "invalid_answer", "undecidable", "cannot_tell")
-
-
-def exemption_refusal(pset: dict) -> str | None:
-    """Why a set that adopted nothing gives no exemption for a law without checkable behaviour (None
-    when it may): an answer that was not valid, an adopted or a written candidate, a cause of
-    `NOT_THE_LAWS`, or classification signals other than the no-behaviour one alone."""
-    z = pset.get("zero_adopted") or {}
-    if pset.get("state") != "ok":
-        return "the answer was not valid"
-    if pset.get("records") or pset.get("candidates") or pset.get("rejected"):
-        return "candidates were written: the drafter did not find the law without checkable behaviour"
-    named = sorted({c for c in list(z.get("codes") or []) + list(z.get("causes") or []) if c in NOT_THE_LAWS})
-    named += sorted(k for k in NOT_THE_LAWS if z.get(k))
-    if named:
-        return f"the review could not say it ({', '.join(named)}): a limit of the review, not of the law"
-    sig = z.get("signals")
-    if isinstance(sig, dict) and (not sig.get("N") or any(sig.get(k) for k in ("E", "M", "U"))):
-        return f"the classification signals are not no-behaviour alone ({sorted(k for k, v in sig.items() if v)})"
-    return None
-
-
-def classify(pset: dict, records: list[dict], cells: list[dict], roots: list[str], policy: str, final: bool = True) -> dict:
-    """A law's disposition on its active records and the check's cells (see the module's description);
-    `final` when no further property ask remains."""
-    empty = {"judged": {}, "coverage": {}, "holes": [], "findings": [], "undetermined": []}
-    if pset.get("state") != "ok":
-        return {**empty, "disposition": "failed", "why": "; ".join(pset.get("reasons", [])[:3]) or "the property set failed"}
-    if not records:
-        disp, why = zero_adopted(pset, final)
-        return {**empty, "disposition": disp, "why": why}
-    by = {c.get("property"): c for c in cells}
-    judged = {r["id"]: judge(r, by.get(r["id"]), roots) for r in records}
-    cov = coverage(pset, records, judged)
-    findings = [{"property": p, "detail": d, "category": next(r.get("category") for r in records if r["id"] == p)}
-                for p, (k, d) in judged.items() if k == "finding"]
-    open_ = [{"property": p, "class": k, "detail": d} for p, (k, d) in judged.items() if k in ("undetermined", "premises_empty")]
-    out = {"judged": {p: list(v) for p, v in judged.items()}, "coverage": cov, "holes": cov["holes"], "findings": findings,
-           "undetermined": open_, "why": ""}
-    if any(k == "failed" for k, _ in judged.values()):
-        return {**out, "disposition": "failed", "why": "a cell of the check did not run"}
-    if findings:
-        return {**out, "disposition": "finding"}
-    if open_:
-        return {**out, "disposition": "operator", "why": "; ".join(f"{u['property']}: {u['detail']}" for u in open_[:3])}
-    if not cov["holes"] and cov["passed"]:
-        return {**out, "disposition": "reviewed"}
-    if policy == "bounded":
-        return {**out, "disposition": "review_unverified"}
-    return {**out, "disposition": "operator", "why": f"holes under the strict coverage policy: {cov['holes'][:4]}"}
 
 
 def roots_of(view, ledger, law: str) -> list[str]:
@@ -661,8 +469,22 @@ def check_key(view, reading, law: str, plan: list[str], roots: list[str], act_id
         except (KeyError, ValueError, OSError):
             return None
     sets = library_digest(view, set(plan)) if any((nodes.get(i) or {}).get("rule_sets") for i in closure) else None
-    return _sha({"kind": kind, "active": act_id, "roots": sorted(roots), "plan": sorted(plan), "contexts": {i: ctx(i) for i in closure},
-                 "rule_sets": sets, "check": impl_check})[:32]
+    out = {"kind": kind, "active": act_id, "roots": sorted(roots), "plan": sorted(plan), "contexts": {i: ctx(i) for i in closure},
+           "rule_sets": sets, "check": impl_check}
+    readings = readings_digest(view, law, closure) if kind == "check" else None
+    if readings is not None:                    # a law no entry applies to keeps the key it had without the record
+        out["operator_readings"] = readings
+    return _sha(out)[:32]
+
+
+def readings_digest(view, law: str, closure) -> str | None:
+    """The digest of the operator's effective readings entries on the laws a review of `law` may show:
+    the law and every law a node of its plan closure states (`law_refs`); None when none applies."""
+    from ..model import operator_readings as orr
+    nodes = view.all_nodes()
+    laws = {law} | {str(l) for i in closure for l in ((nodes.get(i) or {}).get("law_refs") or [])}
+    entries = orr.for_laws(orr.current(), laws)
+    return orr.digest(orr.Record(None, tuple(entries), True)) if entries else None
 
 
 def row_sha(row: dict) -> str:
@@ -670,7 +492,7 @@ def row_sha(row: dict) -> str:
 
 
 def read_rows(f: Path) -> dict[str, dict]:
-    """The review rows of an evidence file, by digest: only `schema` bp_review/2 and `source`
+    """The review rows of an evidence file, by digest: only `schema` s_review/1 and `source`
     behaviour_property; any other row is not review evidence."""
     try:
         rows = jsonl.read_strict(f)
@@ -688,29 +510,6 @@ def _row(law: str, kind: str, where: dict, stage_id, cred: str = "production", *
             **fields, "at": _now()}
 
 
-def run_check(reviewer, view, reading, ledger, law: str, pset: dict, active: dict, base: dict, where: dict, stage_id, policy: str,
-              final: bool = True, states: dict | None = None) -> dict:
-    """Run the check of one law on `view` (the run, or a candidate's view with its library in force)
-    and build its row; `ReviewerUnavailable` when the check did not run. `states` are the review
-    states the row will be published to (the view's by default)."""
-    from ..loop import plan_closure
-    plan = list(ledger.entries[law].nodes)
-    roots = roots_of(view, ledger, law)
-    closure = plan_closure(view, plan)
-    records = active_records(pset, active)
-    cells = reviewer.check(view, reading, law, roots, closure, records) if records and pset.get("state") == "ok" else []
-    c = classify(pset, records, cells, roots, policy, final)
-    impl = impl_of(reviewer)
-    aid = active_id(active)
-    if c["disposition"] == NO_BEHAVIOUR:
-        return no_behaviour_row(reviewer, view, reading, ledger, law, pset, base, where, stage_id, c["why"],
-                                view.review_states if states is None else states)
-    return _row(law, "check", where, stage_id, credential(config(view)), roots=roots, plan=sorted(plan), closure=closure, property_spec_key=pset.get("spec_key"),
-                property_set_id=active["set_id"], active_property_set_id=aid,
-                check_key=check_key(view, reading, law, plan, roots, aid, impl["check"], base),
-                impl={"properties": impl["properties"], "check": impl["check"]}, policy=policy, **c)
-
-
 def exempt_row(view, reading, ledger, law: str, base: dict, where: dict, stage_id, impl: dict) -> dict:
     """The exemption of a permission-only law: every node of its plan a permission, generated, and
     every segment's text in the law's text; keyed on its closure, with no property set."""
@@ -723,92 +522,17 @@ def exempt_row(view, reading, ledger, law: str, base: dict, where: dict, stage_i
     bad += [i for i in plan if not (nodes.get(i) or {}).get("permission")]
     bad += [f"{i}: segment `{s.get('id')}` not in the law's text" for i in plan for s in (nodes.get(i) or {}).get("segmentation", [])
             if s.get("text") and " ".join(str(s["text"]).split()) not in flat]
-    disp = "not_applicable_permission" if not bad else "operator"
-    return _row(law, "exempt", where, stage_id, credential(config(view)), roots=[], plan=sorted(plan), check_key=check_key(view, reading, law, plan, [], None,
-                                                                                               impl["check"], base, kind="exempt"),
-                impl=impl, disposition=disp, holes=[], findings=[], undetermined=[], why="; ".join(bad[:3]))
+    disp = "not_applicable_permission" if not bad else "s_incomplete"
+    return _row(law, "exempt", where, stage_id, credential(config(view)), roots=[], plan=sorted(plan),
+                check_key=check_key(view, reading, law, plan, [], None, impl["s"], base, kind="exempt"),
+                impl=impl, disposition=disp, holes=[], findings=[], problems=[], why="; ".join(bad[:3]))
 
 
 # -- the exemption of a law without checkable behaviour: a basis on the words, a credential on the rules --
 
-#: The version of the zero-adoption classification a basis is made with.
-NO_BEHAVIOUR_CLASSIFIER = "zero-adoption/1"
-
-
 def law_text(view, law: str) -> str:
     from ..model import corpus
     return next((l.text for l in corpus.load_laws(view.opts.laws) if l.id == law), "") if Path(view.opts.laws).exists() else ""
-
-
-def words_digest(view, law: str, base: dict) -> str:
-    """What a property set is asked on besides the reviewer's own spec: the law's words, the posted
-    definitions, and the vocabulary and conventions (Core, the ontology)."""
-    defs = Path(view.opts.laws).with_name("definitions.jsonl")
-    return _sha({"law": law, "text": hashlib.sha256(law_text(view, law).encode()).hexdigest(),
-                 "definitions": hashlib.sha256(defs.read_bytes()).hexdigest() if defs.is_file() else None,
-                 "core": base.get("core"), "ontology": base.get("ontology")})[:32]
-
-
-def basis_key(view, law: str, sid: str, spec: str, impl_properties: str, base: dict) -> str:
-    """The key of a no-behaviour classification: the words (`words_digest`), the property spec, the
-    set whose actual answers were classified, the reviewer's property implementation and the
-    classifier's version; never a rule, a reading or a plan."""
-    return _sha({"words": words_digest(view, law, base), "spec": spec, "set": sid, "properties": impl_properties,
-                 "classifier": NO_BEHAVIOUR_CLASSIFIER})[:32]
-
-
-def no_behaviour_row(reviewer, view, reading, ledger, law: str, pset: dict, base: dict, where: dict, stage_id, why: str,
-                     states: dict) -> dict:
-    """The current credential of a law without checkable behaviour, and its basis. The basis (a row of
-    kind `basis`) is the classification of the set's actual answers, keyed on `basis_key`: the law's
-    pointer to it (`basis`) is reused while its key holds, so a change to the rules alone asks no new
-    property call and keeps the classification. The credential (kind `exempt`, disposition
-    `not_applicable_no_checkable_behaviour`) names the basis and is keyed like a check on the current
-    plan, roots and closure, their readings and the check's implementation (`check_key`): any change
-    there makes it stale, and a fresh one is made at no cost on the library in force, with no unit
-    passed (adopted, executed and passed all zero). It is refused (`operator`) when the set was asked
-    on other words than the law's now, when the classification does not give the exemption
-    (`exemption_refusal`), or when the law's plan is not wholly generated. The basis row, when new, is
-    returned under `_basis` for `emit` to write first."""
-    from ..loop import plan_closure
-    st = states.setdefault(law, {})
-    plan = list(ledger.entries[law].nodes)
-    roots = roots_of(view, ledger, law)
-    impl = impl_of(reviewer)
-    sid = pset.get("set_id") or set_id(pset)
-    words = words_digest(view, law, base)
-    bad = []
-    if (st.get("asked_on") or {}).get(sid) != words:
-        bad.append("its property set was asked on other words of the law, definitions or vocabulary than now: ask again")
-    why_not = exemption_refusal(pset)
-    if why_not:
-        bad.append(why_not)
-    nodes = view.all_nodes()
-    missing = [i for i in plan if i not in nodes]
-    if not plan or missing:
-        bad.append("its plan is empty" if not plan else f"its plan is not generated ({', '.join(missing[:4])})")
-    key = basis_key(view, law, sid, pset.get("spec_key"), impl["properties"], base)
-    common = dict(roots=roots, plan=sorted(plan), closure=plan_closure(view, plan), property_spec_key=pset.get("spec_key"),
-                  property_set_id=sid, impl={"properties": impl["properties"], "check": impl["check"]}, holes=[], findings=[],
-                  undetermined=[], coverage={"adopted": 0, "executed": 0, "passed": 0})
-    cred = credential(config(view))
-    if bad:
-        return _row(law, "check", where, stage_id, cred, active_property_set_id=active_id(st.get("active_set")),
-                    check_key=check_key(view, reading, law, plan, roots, active_id(st.get("active_set")), impl["check"], base),
-                    disposition="operator", why="; ".join(bad), **common)
-    ptr = st.get("basis") or {}
-    new = None
-    if ptr.get("basis_key") != key:
-        new = _row(law, "basis", where, stage_id, cred, property_spec_key=pset.get("spec_key"), property_set_id=sid, basis_key=key,
-                   words=words, classifier=NO_BEHAVIOUR_CLASSIFIER, impl_properties=impl["properties"],
-                   zero_adopted=pset.get("zero_adopted"), disposition=NO_BEHAVIOUR, why=why)
-        ptr = {"row": row_sha(new), "basis_key": key}
-    row = _row(law, "exempt", where, stage_id, cred, basis=dict(ptr), basis_key=key,
-               check_key=check_key(view, reading, law, plan, roots, key, impl["check"], base, kind=NO_BEHAVIOUR),
-               disposition=NO_BEHAVIOUR, why=why, **common)
-    if new is not None:
-        row["_basis"] = new
-    return row
 
 
 def emit(f: Path, states: dict, law: str, row: dict) -> None:
@@ -819,29 +543,6 @@ def emit(f: Path, states: dict, law: str, row: dict) -> None:
         states.setdefault(law, {})["basis"] = {"row": row_sha(basis), "basis_key": basis["basis_key"]}
     jsonl.append_atomic(f, row)
     publish(states, law, row)
-
-
-def basis_refusal(run, law: str, st: dict, row: dict, rows: dict, base: dict) -> str | None:
-    """Why a no-behaviour credential's basis no longer holds (None while it does): the law's basis
-    pointer names another row, the row is gone, its set is lost or changed, or its key (the words, the
-    property spec, the answers, the classifier) is not the one computed now."""
-    ptr = st.get("basis") or {}
-    if ptr.get("row") != (row.get("basis") or {}).get("row"):
-        return "its credential names another classification basis than the law's"
-    b = rows.get(ptr.get("row"))
-    if b is None or b.get("kind") != "basis":
-        return "its classification basis names no basis row"
-    pset = load_set(run, law, b.get("property_set_id"))
-    if pset is None:
-        return "the property set its basis classified does not give its id"
-    try:
-        spec = spec_of(IMPLEMENTATIONS[config(run)["reviewer"]](), run, law)
-    except ReviewerUnavailable as e:
-        return f"the property spec cannot be computed ({e})"
-    now = basis_key(run, law, b["property_set_id"], spec, (row.get("impl") or {}).get("properties"), base)
-    if now != b.get("basis_key"):
-        return "its classification basis no longer holds (the law's words, the definitions, the vocabulary, the property spec or the classifier changed)"
-    return None
 
 
 def publish(states: dict, law: str, row: dict) -> None:
@@ -862,8 +563,9 @@ def publish(states: dict, law: str, row: dict) -> None:
 def own_status(run, ledger, law: str, base: dict | None = None, reading=None, rows: dict | None = None) -> dict:
     """A law's own review on `run` (the run, or a candidate's view with its library in force): `class`
     is its last row's disposition, or `not_run` (no committed pointer, or one naming no row), `stale`
-    (its key, plan or active set differ from now), `damaged` (its set file does not give its id) or
-    `unavailable` (the reviewer cannot be loaded); `ok` when that row is its certificate."""
+    (its plan or its key differ from now, or its implementation is not the run's), `damaged` (a
+    carried row whose origin row is gone) or `unavailable` (the reviewer cannot be used); `ok` when
+    that row is its certificate."""
     from ..model.reading import Reading
     from ..loop import context_base, semantic_inputs
     st = (getattr(run, "review_states", None) or {}).get(law) or {}
@@ -873,36 +575,27 @@ def own_status(run, ledger, law: str, base: dict | None = None, reading=None, ro
         return out("not_run", "no committed review")
     rows = rows if rows is not None else read_rows(evidence_file(run))
     row = rows.get(ptr.get("row"))
-    if row is None:
+    if row is None or row.get("kind") not in ("review", "carried", "exempt"):
         return out("not_run", "its committed pointer names no review row")
     if row.get("credential") != credential(config(run)):
         return out("not_run", f"its row carries the {row.get('credential')!r} credential, which this run does not accept")
     e = ledger.entries.get(law)
     if e is None or sorted(e.nodes) != row.get("plan"):
         return out("stale", "the law's plan is not the one reviewed", row=row)
-    if row["kind"] == "check":
-        act = st.get("active_set")
-        if active_id(act) != row.get("active_property_set_id"):
-            return out("stale", "its active property set changed (a new set, or a property withdrawn)", row=row)
-        if load_set(run, law, act.get("set_id")) is None:
-            return out("damaged", "its property set file does not give its id", row=row)
+    if row["kind"] == "carried" and (rows.get(row.get("carries")) or {}).get("kind") != "review":
+        return out("damaged", "the review row it carries is not in the evidence", row=row)
     why = reviewer_refusal(run)
     if why:
         return out("unavailable", why, row=row)
     impl = implementation_digest(config(run).get("reviewer"))
     if row.get("impl") != impl:
-        return out("stale", "the check's implementation is not the one the row was made with", row=row)
+        return out("stale", "the reviewer's implementation is not the one the row was made with", row=row)
     base = base or context_base(run.opts, semantic_inputs(run.opts))
     reading = reading or Reading(run.reading_file)
-    nb = row["kind"] == "exempt" and row.get("disposition") == NO_BEHAVIOUR
-    if nb:
-        why = basis_refusal(run, law, st, row, rows, base)
-        if why:
-            return out("stale", why, row=row)
-    key = check_key(run, reading, law, list(e.nodes), row["roots"], row.get("basis_key") if nb else row.get("active_property_set_id"),
-                    impl["check"], base, kind=NO_BEHAVIOUR if nb else row["kind"])
+    key = check_key(run, reading, law, list(e.nodes), row.get("roots") or [], None, impl["s"], base,
+                    kind="exempt" if row["kind"] == "exempt" else "check")
     if key != row.get("check_key"):
-        return out("stale", "what the check depends on changed since (a rule, a concept, a reading, a composed node)", row=row)
+        return out("stale", "what the review depends on changed since (a rule, a concept, a reading, a composed node)", row=row)
     cert = (st.get("certificate") or {}).get("row") == ptr["row"] and row["disposition"] in CERTIFIED
     return {"ok": cert, "class": row["disposition"], "why": row.get("why", ""), "row": row}
 
@@ -915,17 +608,17 @@ def readers(run, ledger, law: str) -> list[str]:
                   and mine & set(plan_closure(run, list(e.nodes))))
 
 
-#: The credentials that say a law has nothing to check, never that something was checked.
-EXEMPTIONS = ("not_applicable_permission", NO_BEHAVIOUR)
+#: The credentials that say a law has nothing to review, never that something was reviewed.
+EXEMPTIONS = ("not_applicable_permission",)
 
 
 def status(run, ledger, law: str, base: dict | None = None, reading=None) -> dict:
     """Whether the review allows `law` to be accepted: `ok` when it and every law its nodes reach hold
     a current credential (a reached law whose credential is stale, an exemption's included, holds it);
-    `strict` when its own is `reviewed` and no reached law is `review_unverified`; `inherited_from`,
-    the reached laws whose credential is `review_unverified` (a condition carried to this law). A
-    reached exemption (`EXEMPTIONS`) carries no condition: the law's own check loads the exempt law's
-    rules in its closure and keys on them. It is listed in `exemption_dependencies` (its type, its
+    `strict` when its own is `s_clear` and no reached law is `s_conditional`; `inherited_from`, the
+    reached laws whose credential is `s_conditional` (a condition carried to this law). A reached
+    exemption (`EXEMPTIONS`) carries no condition: the law's own review renders the exempt law's rules
+    in its closure and keys on them. It is listed in `exemption_dependencies` (its type, its
     law, its current credential), and is never counted as strictly reviewed: `strict` speaks of this
     law's own check only."""
     from ..loop import reached_laws
@@ -943,11 +636,11 @@ def status(run, ledger, law: str, base: dict | None = None, reading=None) -> dic
         if not s["ok"]:
             return {"ok": False, "class": "dependency_unreviewed", "strict": False, "inherited_from": [], "exemption_dependencies": [],
                     "waits": dep, "why": f"`{dep}`, which it reaches, holds no current review credential ({s['class']}: {s.get('why', '')[:160]})"}
-        if s["class"] == "review_unverified":
+        if s["class"] == "s_conditional":
             inherited.append(dep)
         elif s["class"] in EXEMPTIONS:
             exempt.append({"type": s["class"], "law": dep, "credential": row_sha(s["row"]), "check_key": s["row"].get("check_key")})
-    return {"ok": True, "class": own["class"], "strict": own["class"] == "reviewed" and not inherited, "inherited_from": inherited,
+    return {"ok": True, "class": own["class"], "strict": own["class"] == "s_clear" and not inherited, "inherited_from": inherited,
             "exemption_dependencies": exempt}
 
 
@@ -995,7 +688,7 @@ def gate_route(view, routed, said: list[str]) -> list[str]:
 
 
 def propagate(run, ledger) -> dict[str, list[str]]:
-    """The review condition of every accepted law that reaches a `review_unverified` law
+    """The review condition of every accepted law that reaches an `s_conditional` law
     (`review_states[law]["review_condition"]`), recomputed so it holds exactly while it does. (On a
     merge with the parameter condition this is its second kind, in the same propagation.)"""
     out = {}
@@ -1034,46 +727,39 @@ def candidates(run, ledger, permissions: bool = False) -> list[str]:
                   and permission_only(run, e.law, ledger) == permissions and _generated(run, ledger, e.law, av))
 
 
-def hold_reason(run, law: str, s: dict) -> str | None:
-    """Why a law's review waits for the operator, or None while the review can still move it."""
+def hold_reason(run, law: str, s: dict, run_wide: bool = True) -> str | None:
+    """Why a law's review waits for the operator, or None while the review can still move it. With
+    `run_wide` False the run's open stops are left out: they pause every send of the run and are
+    cleared by the operator's acknowledgement, never held law by law."""
     st = (run.review_states or {}).get(law) or {}
     cfg = config(run)
-    stops = run_stops(run)
+    stops = run_stops(run) if run_wide else []
     if stops:
         return ("the reviewer's calls are stopped for the whole run until the operator acknowledges each open stop: "
                 + "; ".join(f"`{x['stop']}` ({x.get('reason')}: {str(x.get('why', ''))[:200]})" for x in stops))
-    if st.get("pending_call"):
-        return f"a property call has no known outcome (spec {st['pending_call'].get('spec_key')}): reconcile it; it is never sent again"
-    if st.get("dispute"):
-        d = st["dispute"]
-        if d.get("kind") == "label_conflict":
-            return (f"its finding and its labels require opposite verdicts (property {d.get('property')}, recording "
-                    f"{d.get('recording')}): {d.get('reason', '')[:200]}")
-        return f"its review repair disputes the finding ({d.get('kind')}): {d.get('reason', '')[:200]}"
-    if int(st.get("infra_failures", 0)) > cfg.get("infra_attempts", 1):
-        return (f"the reviewer or its check did not run {st.get('infra_failures')} time(s): its retries are spent "
+    open_ = [op for op, o in read_ops(run).items() if o.get("law") == law and o.get("state") in UNRESOLVED]
+    if open_ or st.get("pending_call"):
+        return (f"a review call has no known outcome ({', '.join(open_) or st['pending_call'].get('workdir')}): reconcile it; "
+                "it is never sent again")
+    n = infra_failures(run, law)
+    if n > cfg.get("infra_attempts", 1):
+        return (f"the reviewer did not run {n} time(s): its retries are spent "
                 f"(limit {cfg.get('infra_attempts')} beyond the first)")
     cls = s["class"]
-    if cls == "dispute":
-        return f"its property sets end in a dispute on the law's meaning: {s.get('why', '')[:240]}"
-    if cls in ("failed", "no_properties") and int(st.get("property_asks", 0)) >= cfg.get("property_attempts", 1):
-        return f"its property set was asked {st.get('property_asks')} time(s) and failed (limit {cfg.get('property_attempts')})"
-    if cls == "finding" and not st.get("active_repair") and int(st.get("repairs", 0)) >= cfg.get("repair_attempts", 0):
-        findings = [f"{x.get('property')}: {str(x.get('detail', ''))[:120]}" for x in (s.get("row") or {}).get("findings", [])[:3]]
-        failed = [f"{x.get('check')} {x.get('subject')}: {x.get('status')}" for x in (st.get("last_repair") or {}).get("failed", [])[:4]]
-        lab = (getattr(run, "label_states", None) or {}).get(law) or {}
-        return (f"its review repairs are spent ({st.get('repairs', 0)}) and a finding stands — the finding {findings}; the last "
-                f"repair {(st.get('last_repair') or {}).get('outcome')} {failed}; its labels {lab.get('outcome') or 'not checked'}"
-                " (a repair failing on both sides is not a proven conflict)")
-    if cls in ("operator", "damaged", "unavailable"):
-        return f"its review needs your decision ({cls}): {s.get('why', '')[:240]}"
+    if cls == "s_failed" and int(st.get("property_failures", 0)) >= cfg.get("property_attempts", 1):
+        return (f"its review failed {st.get('property_failures')} time(s) (limit {cfg.get('property_attempts')}): "
+                f"{str(s.get('why', ''))[:200]}")
+    if cls in ("s_incomplete", "damaged", "unavailable"):
+        return f"its review needs your decision ({cls}): {str(s.get('why', ''))[:240]}"
     return None
 
 
 def work(run, ledger) -> dict[str, list[str]]:
-    """The review work: `review` (a law of the review stage with no current row, or a failed set
-    with asks left), `exempt` (a permission-only law with no current exemption) and `repair` (a
-    finding with repairs left: the labels stage's work, PROVISIONAL R15)."""
+    """The review work: `review` (a law of the review stage with no current row, a failed review
+    with attempts left, or a law the operator asked to be reviewed again, `rereview`), `exempt` (a permission-only law with no current exemption) and `repair` (a
+    finding the labels stage has a repair to make for now, `label_repair.awaiting`: the labels stage's
+    work, listed for the report)."""
+    from . import label_repair
     out = {"review": [], "exempt": [], "repair": []}
     if not required(run):
         return out
@@ -1081,23 +767,23 @@ def work(run, ledger) -> dict[str, list[str]]:
         s = own_status(run, ledger, law)
         if hold_reason(run, law, s):
             continue
-        if s["class"] in ("not_run", "stale", "failed", "no_properties"):
+        if s["class"] in ("not_run", "stale", "s_failed") or ((run.review_states or {}).get(law) or {}).get("rereview"):
             out["review"].append(law)
-        elif s["class"] == "finding":
-            out["repair"].append(law)
+    out["repair"] = [law for law in label_repair.awaiting(run, ledger) if own_status(run, ledger, law)["class"] == "s_finding"]
     out["exempt"] = [law for law in candidates(run, ledger, permissions=True)
                      if own_status(run, ledger, law)["class"] in ("not_run", "stale")]
     return out
 
 
 def route_holds(run, ledger, to_user: list[str]) -> list[str]:
-    """Each law whose review waits for the operator (`hold_reason`) is blocked on its decision token.
+    """Each law whose review waits for the operator on its own account (`hold_reason` without the
+    run's stops, which pause the whole run until acknowledged) is blocked on its decision token.
     Returns the laws blocked."""
     if not required(run):
         return []
     out = []
     for law in candidates(run, ledger) + candidates(run, ledger, permissions=True):
-        why = hold_reason(run, law, own_status(run, ledger, law))
+        why = hold_reason(run, law, own_status(run, ledger, law), run_wide=False)
         if why:
             ledger.block(law, [f"decision:{law}"], [f"review: {why}"])
             run.review_states.setdefault(law, {})["held"] = why
@@ -1122,179 +808,543 @@ def _on(run, txn):
     return txn.view, txn.reading, txn.inside()
 
 
-def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_user: list[str], txn=None) -> str:
-    """Review one law: its property set (asked only when its input key has no adopted set and the
-    asks allow; the call committed `pending_call` before it is made), then the check (on the read-only
-    candidate `txn` when given), its row appended and its pointers committed. Returns the
-    disposition, or `unreconciled` / `unavailable` / `held` when nothing was judged."""
-    from ..loop import context_base, semantic_inputs
+# -- operations: one persistent identity per call ------------------------------------------------------
+
+def operations_files(run_or_dir) -> list[Path]:
+    """The run's operations logs, in iteration order."""
+    d = Path(run_or_dir if isinstance(run_or_dir, (str, Path)) else run_or_dir.dir)
+    return sorted(d.glob(f"iter-*/{OPERATIONS_FILE}"))
+
+
+def operations_file(run) -> Path:
+    """The operations log a new event of `run` is appended to: its current iteration's."""
+    return Path(run.iter) / OPERATIONS_FILE
+
+
+def op_id(initiator: str, law: str, sample: int = 0) -> str:
+    """An operation's id: what initiated it, the law it reviews and the sample."""
+    return f"{initiator}|{law}|s{sample}"
+
+
+def read_ops(run_or_dir) -> dict[str, dict]:
+    """The operations of the run by id: the fields bound when it was opened, and its last outcome
+    (`state`: `pending` until one is recorded). A missing file holds none."""
+    rows = [r for f in operations_files(run_or_dir) for r in jsonl.read_strict(f)]
+    out: dict[str, dict] = {}
+    for r in rows:
+        op = r.get("op")
+        if not op:
+            continue
+        if r.get("event") == "open":
+            out.setdefault(op, {**{k: v for k, v in r.items() if k != "event"}, "state": "pending"})
+        elif op in out:
+            out[op].update({k: v for k, v in r.items() if k not in ("event", "op", "law", "request_sha", "s_input_key", "call_dir")})
+    return out
+
+
+def _op_event(run, op: str, event: str, **fields) -> None:
+    f = operations_file(run)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    jsonl.append_atomic(f, {"op": op, "event": event, **fields, "at": _now()})
+
+
+def _call_dir(run, law: str, op: str) -> Path:
+    return Path(run.iter) / CALLS_DIR / re.sub(r"[^A-Za-z0-9._-]", "_", op)
+
+
+def _keep_request(d: Path, rendered) -> None:
+    """The rendered request's rules block and context, kept in the call's directory before it is sent."""
+    d.mkdir(parents=True, exist_ok=True)
+    jsonl.write_atomic(d / CONTEXT_FILE, json.dumps(getattr(rendered, "context", None) or {}, ensure_ascii=False, sort_keys=True))
+    rules = getattr(rendered, "rules", "") or ""
+    if rules:
+        jsonl.write_atomic(d / RULES_FILE, rules)
+
+
+#: The fields of a judged row that point at its call's kept evidence; a carried row keeps them.
+EVIDENCE_FIELDS = ("call_dir", "response_path", "rendered_rules", "s_context")
+
+
+def call_files(run, op: str) -> dict:
+    """The kept evidence of the operation `op`, as paths relative to the run: its call directory and
+    response (`call_dir`, `response_path`), and its rules block and context (the row's `rendered_rules`
+    and `s_context`), each only when its file exists."""
+    o = read_ops(run).get(op) or {}
+    rel = o.get("call_dir")
+    if not rel:
+        return {}
+    out = {"call_dir": rel}
+    if o.get("response_path") and (Path(run.dir) / o["response_path"]).is_file():
+        out["response_path"] = o["response_path"]
+    for k, name in (("rendered_rules", RULES_FILE), ("s_context", CONTEXT_FILE)):
+        if (Path(run.dir) / rel / name).is_file():
+            out[k] = str(Path(rel) / name)
+    return out
+
+
+def s_input_key(rendered, reviewer, impl: str, base: dict) -> str:
+    """What one call is asked on: the digest of the request's whole text (the rendered prompt sent as
+    it is), the model, the effort, the output bound, the implementation digest (`s_review.digest`: the
+    prompt, the schema, the renderer, the checks and the reviewer's constants), Core and the ontology."""
+    return _sha({"request": rendered.request_sha, "model": getattr(reviewer, "model", None), "effort": getattr(reviewer, "effort", None),
+                 "max_output_tokens": getattr(reviewer, "max_output_tokens", None), "impl": impl, "core": base.get("core"),
+                 "ontology": base.get("ontology")})[:32]
+
+
+#: What an outcome says of its cost beside `cost_usd`, recorded with the operation's outcome when given: where
+#: the settled cost comes from (`cost_source`: `provider_usage`, or `reservation` when the charge could not be
+#: priced), the price tier of a cost priced from usage (`tier`), and the input tokens the call was reserved at
+#: (`input_tokens_counted`).
+COST_FIELDS = ("cost_source", "tier", "input_tokens_counted")
+
+
+def call(run, reviewer, law: str, rendered, key: str, op: str, send: bool = True) -> tuple[str, object | None]:
+    """The outcome of the operation `op` asked on `rendered` (input key `key`): `answered` with its
+    outcome (a stored answer is adopted, never asked again), `held` (an earlier outcome not known:
+    the operator reconciles it), `failed` (an answered slot was bound to another input: recorded
+    failed, never resent), `lost` (its stored answer is gone or changed), or the state the slot already
+    ended in (`not_executed` or `rejected`, whatever its input: it never ran; `wrong_model`, `failed`).
+    `rejected` is a request the API rejected as such with nothing executed; a rejection whose
+    execution is not known stays `unknown`. A slot not opened yet is opened and sent (with `send`):
+    bound before anything is sent, its outcome recorded after, with its cost fields (`COST_FIELDS`). An
+    answer settled at its reservation because its charge could not be priced is `answered` like any
+    other (its validity does not rest on its cost) and is judged and adopted; the `unpriced` stop its
+    settlement wrote refuses every later send of the run until the operator acknowledges it. A call the
+    transport refused before sending, a failed token count included (`session.CallRefused`), is
+    `not_executed`: an infrastructure failure, never a finding or a hole. A budget pause (`RunPaused`)
+    is raised after the slot is recorded not executed."""
     from ..store.budget import RunPaused
+    have = read_ops(run).get(op)
+    if have is not None:
+        if have["state"] in UNRESOLVED:
+            return "held", None
+        if have["state"] in UNSENT:                     # it never ran: nothing to adopt or fail; a new slot is the caller's
+            return have["state"], None
+        if have.get("request_sha") != rendered.request_sha or have.get("s_input_key") != key:
+            if have["state"] != "failed":
+                _op_event(run, op, "outcome", state="failed", why="asked again on another input: never resent under its id",
+                          was=have["state"])
+                return "failed", None
+            return "failed", None
+        if have["state"] != "answered":
+            return have["state"], None
+        got = reviewer.recover(Path(run.dir) / have["call_dir"], run.opts)
+        if got is None or getattr(got, "state", None) != "answered" or getattr(got, "response_sha", None) != have.get("response_sha"):
+            return "lost", None
+        return "answered", got
+    if not send:
+        return "none", None
+    d = _call_dir(run, law, op)
+    from ..store import budget
+    label = f"{run.opts.run_id}{getattr(reviewer, 'label_role', budget.ROLE_BEHAVIOUR_REVIEW)}{law}:{op}"
+    _keep_request(d, rendered)
+    _op_event(run, op, "open", law=law, request_sha=rendered.request_sha, s_input_key=key, call_dir=str(d.relative_to(run.dir)),
+              label=label)
+    from ..agents import session
+    refused = getattr(session, "CallRefused", None)
+    try:
+        got = reviewer.send(run, rendered, d, label, stop_fields={"law": law, "op": op})
+    except RunPaused as e:
+        _op_event(run, op, "outcome", state="not_executed", why=f"refused before sending: {str(e)[:300]}")
+        raise
+    except ReviewerUnavailable as e:
+        state = "not_executed" if e.executed is False else "unknown"
+        _op_event(run, op, "outcome", state=state, why=str(e)[:300])
+        return state, None
+    except Exception as e:
+        if refused is None or not isinstance(e, refused):
+            raise
+        _op_event(run, op, "outcome", state="not_executed", why=f"refused before sending: {str(e)[:300]}")
+        return "not_executed", None
+    state = getattr(got, "state", None)
+    if state not in ("answered", "not_executed", "unknown", "wrong_model"):
+        state = "unknown"
+    if getattr(got, "rejected", False) and state == "not_executed":   # the API rejected the request as such, nothing executed
+        state = "rejected"
+    resp = getattr(got, "response_path", None)
+    _op_event(run, op, "outcome", state=state, served_model=getattr(got, "served_model", None), cost_usd=getattr(got, "cost_usd", None),
+              response_path=str(Path(resp).resolve().relative_to(Path(run.dir).resolve())) if resp and Path(resp).resolve().is_relative_to(
+                  Path(run.dir).resolve()) else resp,
+              response_sha=getattr(got, "response_sha", None), usage_request=getattr(got, "usage_request", None),
+              invalid=bool(getattr(got, "invalid", False)), detail=str(getattr(got, "detail", "") or "")[:300],
+              **{k: getattr(got, k) for k in COST_FIELDS if getattr(got, k, None) is not None})
+    return state, got
+
+
+def _s_row(view, law: str, where: dict, stage_id, plan, roots, closure, ck: str, impl: dict, policy: str, **fields) -> dict:
+    return _row(law, "review", where, stage_id, credential(config(view)), roots=roots, plan=sorted(plan), closure=closure, check_key=ck,
+                impl=impl, policy=policy, **{"problems": [], "findings": [], "holes": [], "why": "", **fields})
+
+
+def judge_answer(reviewer, got, rendered, policy: str) -> dict:
+    """The reviewer's judgment of an answered call; an answer the call itself marks invalid (its status
+    not completed, or cut off) is `s_failed`, billed and never adopted. The kept response's status is
+    judged again by the reviewer's checks (a stand-in's outcome carries none: `completed`)."""
+    if getattr(got, "invalid", None):
+        return {"problems": [f"the call's answer is invalid: {got.invalid}"], "findings": [], "holes": [], "disposition": "s_failed"}
+    return reviewer.judge(got.text, rendered, policy, status=getattr(got, "status", "completed"))
+
+
+def stop_for(run, law: str, op: str, got) -> dict:
+    """The stop of the run's sends an answer from another model gives: the one its call wrote (naming
+    the operation), else one written here."""
+    mine = [x for x in run_stops(run) if op in (x.get("op"), x.get("call"))]
+    return mine[0] if mine else stop_run(run, law, f"the answer to {op} reports the model {getattr(got, 'served_model', None)!r}",
+                                         "wrong_model", call=op, op=op)
+
+
+def rejection_stop(run, law: str, op: str, got) -> dict:
+    """The run-wide stop of a request the API rejected as such (`api_rejected`): one stop for the run,
+    the one already open for this operation when there is one; cleared only by the operator's
+    acknowledgement once the configuration is fixed."""
+    mine = [x for x in run_stops(run) if op in (x.get("op"), x.get("call"))]
+    return mine[0] if mine else stop_run(run, law, f"the API rejected the request of {op} as such (nothing executed): "
+                                                    f"{str(getattr(got, 'detail', '') or 'rejected')[:200]}", REJECTED_STOP, call=op, op=op)
+
+
+def in_cluster_order(findings: list, clusters: list) -> list:
+    """The findings in cluster order: each in its place, except that the first finding of a cluster
+    brings the cluster's other findings right after it, in their own order. A permutation: every
+    finding is kept once, whatever the clusters name."""
+    keys = [f.get("key") if isinstance(f, dict) and isinstance(f.get("key"), str) else None for f in findings]
+    group: dict = {}
+    for c in clusters or []:
+        members = [k for k in (c if isinstance(c, list) else []) if isinstance(k, str) and k in keys and k not in group]
+        for k in members:
+            group[k] = members
+    out, done = [], set()
+    for i in range(len(findings)):
+        for j in [i] + sorted(keys.index(k) for k in group.get(keys[i], [])):
+            if j not in done:
+                done.add(j)
+                out.append(findings[j])
+    return out
+
+
+def judged_lists(judged: dict) -> dict:
+    """The lists of `JUDGED_LISTS` a judgment gives, each a list (missing: empty)."""
+    return {k: list(judged.get(k) or []) for k in JUDGED_LISTS}
+
+
+def _judged_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, rendered, key, op, got, judged,
+                files: dict | None = None) -> dict:
+    """The row of one answer's judgment: its findings (in cluster order; a finding marked a candidate,
+    or any finding of an answer with problems, is kept among the candidates, never among the findings),
+    its holes and disposition, and the judgment's other lists (`JUDGED_LISTS`) as given."""
+    problems = list(judged.get("problems") or [])
+    lists = judged_lists(judged)
+    found = [f for f in (judged.get("findings") or []) if not problems and not (isinstance(f, dict) and f.get("candidate"))]
+    lists["candidate_findings"] += [{**f, "candidate": True} if isinstance(f, dict) else f for f in (judged.get("findings") or [])
+                                    if problems or (isinstance(f, dict) and f.get("candidate"))]
+    return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, operation=op, **(files or {}),
+                  request_sha=rendered.request_sha, answer_sha=getattr(got, "response_sha", None),
+                  served_model=getattr(got, "served_model", None), problems=problems,
+                  findings=in_cluster_order(found, lists["clusters"]), holes=list(judged.get("holes") or []), **lists,
+                  disposition=judged["disposition"], why="; ".join(str(x) for x in problems[:3]))
+
+
+def _carried_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, key, prev: dict, prev_sha: str) -> dict:
+    """A row reusing the judgment of the review row `prev` carries (or `prev` itself): it names that row
+    (`carries`), its operation and the original call's kept evidence (`EVIDENCE_FIELDS`), and is marked a
+    reuse (`reuse`: no call, no new sample), with the judgment's findings, holes and other lists."""
+    origin = prev.get("carries") or prev_sha
+    return _s_row(view, law, where, stage_id, plan, roots, closure, ck, impl, policy, s_input_key=key, carries=origin,
+                  operation=prev.get("operation"), request_sha=prev.get("request_sha"), answer_sha=prev.get("answer_sha"),
+                  served_model=prev.get("served_model"), findings=prev.get("findings", []), holes=prev.get("holes", []),
+                  **{k: prev[k] for k in JUDGED_LISTS if k in prev},
+                  **{k: prev[k] for k in EVIDENCE_FIELDS if prev.get(k)}, reuse=True, disposition=prev["disposition"],
+                  why=f"its input is unchanged: it carries row {origin[:16]}") | {"kind": "carried"}
+
+
+def rereview_pending(states: dict, law: str) -> dict | None:
+    """The operator's open request that the law's next review send a fresh call (`rereview`), or None."""
+    return ((states or {}).get(law) or {}).get("rereview")
+
+
+def consume_rereview(states: dict, law: str, row: dict) -> None:
+    """A fresh review answered the operator's request: it moves to the law's history with that row."""
+    st = states.setdefault(law, {})
+    req = st.pop("rereview", None)
+    if req is not None:
+        st.setdefault("rereviews", []).append({**req, "row": row_sha(row), "operation": row.get("operation"), "done_at": _now()})
+
+
+#: The renderer's refusals that are no judgment of the law: the export program did not run
+#: (`export_failed`), or a permission-only law reached the renderer, whose exemption is `exempt_row`'s
+#: alone (`permission_exempt`). Infrastructure: no call, no row, no attempt counted.
+INFRA_RENDER = ("export_failed", "permission_exempt")
+
+
+def render_for(view, reading, ledger, law: str, reviewer, base: dict) -> tuple[object | None, str | None]:
+    """The law's rendered request on the library in force, or None with the code of why it is not
+    sent (`s_incomplete`): a render defect, an input beyond the bound, any other refusal of the
+    renderer; `ReviewerUnavailable` for a refusal of `INFRA_RENDER`."""
+    try:
+        rendered = reviewer.prepare(view, reading, ledger, law, base)
+    except _refused_types() as e:
+        code = getattr(e, "code", None) or "render_refused"
+        if code in INFRA_RENDER:
+            raise ReviewerUnavailable(f"the law's rules could not be rendered ({code}: {getattr(e, 'detail', '') or e})",
+                                      executed=False) from e
+        return None, f"{code}: {getattr(e, 'detail', '') or e}"
+    if list(getattr(rendered, "defects", None) or []):
+        return None, "render_defect: " + "; ".join(str(x) for x in list(rendered.defects)[:4])
+    from .s_review import size_of
+    bound = getattr(reviewer, "input_bytes", None)
+    if bound is None or size_of(rendered) > bound:
+        return None, f"input_too_large: {size_of(rendered)} bytes, bound {bound}"
+    return rendered, None
+
+
+def _prev_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | None]:
+    """The law's last row when its judgment may be carried, and its digest."""
+    sha = ((states.get(law) or {}).get("last") or {}).get("row")
+    row = rows.get(sha) if sha else None
+    if row is None or row.get("kind") not in ("review", "carried") or row.get("disposition") not in CARRIED or not row.get("s_input_key"):
+        return None, None
+    return row, sha
+
+
+def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_user: list[str], txn=None) -> str:
+    """Review one law on the library in force (the read-only candidate `txn` when given): rendered;
+    an input unchanged since its last row carried, with no call, unless the operator asked for a fresh
+    review (`rereview`); else the stage's operation of the law sent once (its attempt counted and
+    committed before the call), or its stored answer adopted; the row appended and its pointers
+    committed. A request the export could not build counts in the persistent infrastructure count
+    (`note_infra`); a request the API rejected stops every send of the run (`api_rejected`). Returns the
+    disposition, or `stopped`, `unreconciled`, `unavailable` or `held` when nothing was judged."""
+    from ..loop import context_base, plan_closure, semantic_inputs
     st = run.review_states.setdefault(law, {})
     cfg = config(run)
     if run_stops(run):
         return "stopped"
-    if st.get("pending_call"):
+    if any(o.get("law") == law and o.get("state") in UNRESOLVED for o in read_ops(run).values()) or st.get("pending_call"):
         return "unreconciled"
-    try:
-        spec = spec_of(reviewer, run, law)
-    except ReviewerUnavailable as e:
-        st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
-        persist()
-        to_user.append(f"`{law}`: its reviewer did not run ({e}); nothing judged")
-        return "unavailable"
     base = context_base(run.opts, semantic_inputs(run.opts))
-    words = words_digest(run, law, base)
-    sid = (st.get("sets") or {}).get(spec)
-    pset = load_set(run, law, sid)
-    if pset is not None and (st.get("last") or {}).get("disposition") in ("failed", "no_properties") \
-            and (pset.get("state") != "ok" or not pset.get("records")) and (st.get("active_set") or {}).get("set_id") == sid:
-        pset = None                                   # a failed or empty set already judged: a new logical call while asks remain
-    if pset is not None and (st.get("asked_on") or {}).get(sid) != words:
-        pset = None                                   # asked on other words of the law: not evidence for these
     where, stage_id = _where(run, txn)
-    if pset is None:
-        if int(st.get("property_asks", 0)) >= cfg["property_attempts"]:
-            return "held"
-        ask = int(st.get("property_asks", 0)) + 1
-        st["property_asks"] = ask                     # counted before it is made, so a stop never gives a free ask
-        st["calls_made"] = n = int(st.get("calls_made", 0)) + 1    # one directory per logical call, never reused
-        st["pending_call"] = {"spec_key": spec, "at": _now(), "ask": ask, "workdir": f"{REVIEW_DIR}/{law}/calls/call-{n:02d}"}
-        persist()                                     # committed before the call: a stop leaves it unreconciled, never resent
-        try:
-            got = reviewer.properties(run, law, run.dir / st["pending_call"]["workdir"])
-        except RunPaused:                             # refused before anything was sent (a limit or a stop): the run pauses
-            st.pop("pending_call", None)
-            st["property_asks"] = ask - 1
-            persist()
-            raise
-        except WrongChannel as e:                     # executed, by another model or channel: every send of the run stops
-            pending = st["pending_call"]
-            stop = e.stop or stop_run(run, law, str(e), e.reason, call=pending["workdir"])
-            st.pop("pending_call")                    # settled and unusable: never adopted, never sent again
-            st["property_asks"] = ask - 1             # not a failure of the law's property set
-            st.setdefault("unusable_calls", []).append({**pending, "outcome": e.reason, "why": str(e)[:300], "stop": stop["stop"],
-                                                        "kept": kept_files(run.dir / pending["workdir"])})
-            persist()
-            to_user.append(f"`{law}`: its property call was answered by another model or channel ({e}); every send of the run is "
-                           f"stopped until you acknowledge stop `{stop['stop']}` (review_decide acknowledge)")
-            return "stopped"
-        except ReviewerUnavailable as e:
-            if e.executed is False:                   # nothing was sent: the ask is given back, the retry counts as infrastructure
-                st.pop("pending_call", None)
-                st["property_asks"] = ask - 1
-            st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
-            persist()
-            to_user.append(f"`{law}`: its property call did not run ({e})"
-                           + ("" if e.executed is False else "; its outcome is unknown: reconcile it, it is never sent again"))
-            return "unavailable"
-        sid = adopt(run, law, st, spec, got, where, stage_id)
-        st.setdefault("asked_on", {})[sid] = words    # what it was asked on, besides its spec
-        persist()
-        pset = load_set(run, law, sid)
-    elif (st.get("active_set") or {}).get("set_id") != sid:
-        st["active_set"] = new_active(sid, st.get("active_set"))
+    impl = {"s": str(reviewer.digest())}
+    plan = list(ledger.entries[law].nodes)
     view, reading, ctx = _on(run, txn)
     try:
         with ctx:
-            row = run_check(reviewer, view, reading, ledger, law, pset, st["active_set"], base, where, stage_id, cfg["coverage"],
-                            final=int(st.get("property_asks", 0)) >= cfg["property_attempts"], states=run.review_states)
-    except ReviewerUnavailable as e:
-        st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
+            roots = roots_of(view, ledger, law)
+            closure = plan_closure(view, plan)
+            ck = check_key(view, reading, law, plan, roots, None, impl["s"], base)
+            rendered, why = render_for(view, reading, ledger, law, reviewer, base)
+    except (ReviewerUnavailable, OSError, KeyError, ValueError) as e:
+        n = note_infra(run, law, getattr(e.__cause__, "code", None) or getattr(e, "code", None) or type(e).__name__, str(e), where)
         persist()
-        to_user.append(f"`{law}`: its check did not run ({e}); nothing judged")
+        to_user.append(f"`{law}`: its review request could not be rendered ({str(e)[:240]}); nothing judged, an infrastructure "
+                       f"failure ({n} of {cfg['infra_attempts']} retries beyond the first)")
         return "unavailable"
-    if row["disposition"] == "failed" and pset.get("state") == "ok":
-        st["infra_failures"] = int(st.get("infra_failures", 0)) + 1      # a cell the check did not run: the set is kept
+    row = None
+    common = (view, law, where, stage_id, plan, roots, closure, ck, impl, cfg["coverage"])
+    if rendered is None:
+        row = _s_row(*common, disposition="s_incomplete", why=why)
+    else:
+        key = s_input_key(rendered, reviewer, impl["s"], base)
+        rows = read_rows(evidence_file(run))
+        prev, prev_sha = _prev_row(run.review_states, law, rows)
+        if prev is not None and prev["s_input_key"] == key and not rereview_pending(run.review_states, law):
+            row = _carried_row(*common, key, prev, prev_sha)
+        else:
+            got, op = None, st.get("s_op")
+            if op and op != (rows.get((st.get("last") or {}).get("row")) or {}).get("operation"):
+                state, got = call(run, reviewer, law, rendered, key, op, send=False)      # the open attempt: its answer, never a resend
+                if state == "held":
+                    return "unreconciled"
+                if state == "lost":                   # a stored answer gone or changed: a recovery, never a new call
+                    st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
+                    persist()
+                    to_user.append(f"`{law}`: the stored answer of {op} is missing or changed; nothing judged")
+                    return "unavailable"
+                if state == "failed" and not (st.get("failed_ops") or {}).get(op):
+                    st.setdefault("failed_ops", {})[op] = state
+                    st["property_failures"] = int(st.get("property_failures", 0)) + 1
+                    persist()
+                if state != "answered":
+                    got = None
+            if got is None:
+                if int(st.get("property_failures", 0)) >= cfg["property_attempts"]:
+                    return "held"
+                n = int(st.get("s_calls", 0)) + 1
+                op = op_id(f"stage:{stage_id}:{law}:{n}", law)
+                st.update(s_calls=n, s_op=op)
+                persist()                             # the attempt is counted before the call: a stop never gives a free one
+                state, got = call(run, reviewer, law, rendered, key, op)
+                if state == "wrong_model":
+                    stop = stop_for(run, law, op, got)
+                    to_user.append(f"`{law}`: its review call was answered by another model; every send of the run is stopped until "
+                                   f"you acknowledge stop `{stop['stop']}` (review_decide acknowledge)")
+                    persist()
+                    return "stopped"
+                if state == "rejected":
+                    stop = rejection_stop(run, law, op, got)
+                    to_user.append(f"`{law}`: the API rejected its review request {op} as such (nothing executed): every send of the "
+                                   f"run is stopped until you fix the configuration and acknowledge stop `{stop['stop']}` "
+                                   "(review_decide acknowledge); the law is not changed and is sent again from a new slot")
+                    persist()
+                    return "stopped"
+                if state != "answered":
+                    st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
+                    persist()
+                    to_user.append(f"`{law}`: its review call {op} " + ("was not sent" if state == "not_executed" else
+                                   "has no known outcome: reconcile it, it is never sent again"))
+                    return "unavailable"
+            judged = judge_answer(reviewer, got, rendered, cfg["coverage"])
+            row = _judged_row(*common, rendered, key, op, got, judged, call_files(run, op))
+            if row["disposition"] == "s_failed":
+                st["property_failures"] = int(st.get("property_failures", 0)) + 1
     emit(evidence_file(run), run.review_states, law, row)     # nothing until the pointers below are committed
+    if row["kind"] != "carried":
+        consume_rereview(run.review_states, law, row)
     persist()
-    to_user.append(f"`{law}`: review {row['disposition']}" + (f" — {row['why']}" if row["why"] else "")
-                   + (f"; findings {[f['property'] for f in row['findings']]}" if row["findings"] else ""))
+    from .s_checks import INCONSISTENT_HOLE
+    inconsistent = sum(1 for h in row.get("holes") or [] if isinstance(h, dict) and h.get("kind") == INCONSISTENT_HOLE)
+    to_user.append(f"`{law}`: review {row['disposition']}" + (f" — {row['why']}" if row.get("why") else "")
+                   + (f"; {len(row['findings'])} finding(s), each a behaviour difference S describes, not a confirmed counterexample"
+                      if row.get("findings") else "")
+                   + (f"; {len(row['candidate_findings'])} candidate finding(s) of an answer that failed validation (the review is "
+                      "incomplete)" if row.get("candidate_findings") else "")
+                   + (f"; {len(row.get('reading_dependent') or [])} reading-dependent difference(s), listed for you by the "
+                      "reading they depend on, never repaired" if row.get("reading_dependent") else "")
+                   + (f"; {inconsistent} hole(s) where an open premise's other meaning gives the words' own verdict, a "
+                      "contradiction inside the answer that no repair is asked to remove" if inconsistent else ""))
+    if row["kind"] != "carried":
+        to_user += dispute_lines(law, row)
     return row["disposition"]
 
 
-def admit(run, law: str, st: dict, spec: str, got: dict) -> dict:
-    """The property set an answer gives. A reviewer returns its answers raw (`rounds`, each the
-    author's draft and the screen, with its `calls`), and the adoption gate of `review_schema`
-    decides every candidate on the law's context and the operator's withdrawn identities: an answer
-    invalid as a whole gives a `failed` set (nothing published, no exemption; per-candidate checks
-    kept as diagnostics). A set the reviewer adopted itself is taken only from a test stand-in
-    (whose credential no production run accepts); from any other reviewer it is refused."""
-    from . import review_schema
-    pending = st.get("pending_call") or {}
-    gen = review_schema.sha({"spec_key": spec, "ask": pending.get("ask"), "workdir": pending.get("workdir")})
-    if "rounds" in got:
-        calls = list(got.get("calls", []))
-        if got.get("state", "ok") != "ok":
-            return {"state": "failed", "records": [], "clauses": [], "calls": calls, "generation_id": gen,
-                    "reasons": list(got.get("reasons") or ["the reviewer reports the generation failed"])}
-        try:
-            ctx = review_schema.context_for(run, law)
-        except (KeyError, OSError, ValueError) as e:
-            return {"state": "failed", "records": [], "clauses": [], "calls": calls, "generation_id": gen,
-                    "reasons": [f"the law's context could not be built: {e}"]}
-        out = review_schema.adopt_answer(list(got["rounds"]), ctx, withdrawn_identities(st.get("active_set")))
-        return {**out, "calls": calls, "generation_id": gen, "answers": review_schema.sha(got["rounds"])}
-    if is_test_only(config(run).get("reviewer")) or got.get("state") != "ok":
-        return got
-    return {"state": "failed", "records": [], "clauses": [], "calls": list(got.get("calls", [])), "generation_id": gen,
-            "reasons": ["the reviewer returned an adopted set, not its answers: only the harness's adoption gate adopts"]}
+def _where_in_rules(loc) -> str:
+    return f"{loc.get('rule')} {loc.get('path')}" if isinstance(loc, dict) else str(loc)
 
 
-def adopt(run, law: str, st: dict, spec: str, got: dict, where: dict, stage_id) -> str:
-    """Store an answer as a property set (decided by `admit`), make it the law's active set and write
-    its row; the pending call is settled. Returns its id."""
-    got = {**admit(run, law, st, spec, got), "spec_key": spec}
-    new = save_set(run, law, got)
-    supersedes = (st.get("active_set") or {}).get("set_id")
-    st.setdefault("sets", {})[spec] = new
-    st["active_set"] = new_active(new, st.get("active_set"))
-    jsonl.append_atomic(evidence_file(run), _row(law, "property_set", where, stage_id, credential(config(run)), property_spec_key=spec,
-                                                 property_set_id=new, active_property_set_id=active_id(st["active_set"]),
-                                                 supersedes=supersedes, state=got.get("state")))
-    st.pop("pending_call", None)
-    return new
+def _parameters(x: dict) -> list[str]:
+    bd = x.get("behaviour_difference") if isinstance(x.get("behaviour_difference"), dict) else {}
+    return [f"`{p.get('name')}` = {p.get('value')}" for p in bd.get("parameters") or [] if isinstance(p, dict)]
 
 
-def execution_evidence(run, law: str, pending: dict) -> list[str]:
-    """The files that show a pending call was executed: an answer or a provider credential the
-    reviewer left in the call's directory."""
-    d = run.dir / str(pending.get("workdir") or "")
-    return sorted(p.name for p in d.glob("*") if p.is_file() and p.name.split(".")[0] in ("response", "answer", "credential")) \
-        if pending.get("workdir") and d.is_dir() else []
+def dispute_lines(law: str, row: dict) -> list[str]:
+    """The operator's lines for a judged row's parameter disputes: a behaviour difference S describes
+    that only the value of a shown parameter decides, for the operator's parameter review; it drives no
+    repair."""
+    return [f"parameter dispute for your parameter review: `{law}`, {x.get('item') or x.get('kind')} at {_where_in_rules(x.get('location'))} — "
+            f"S describes a behaviour difference that only a parameter's value decides ({', '.join(_parameters(x)) or 'no parameter named'}): "
+            f"{str(x.get('reason') or '')[:200]}; it drives no repair"
+            for x in row.get("parameter_disputes") or [] if isinstance(x, dict)]
 
 
-def reconcile(run, law: str, executed: bool, answer: dict | None = None) -> str:
-    """The operator's settlement of a law's pending call (PROVISIONAL, R17 open: the `review_decide
-    reconcile` command's core). `not executed` is refused while an answer or a credential of the call
-    exists (a damaged answer is not proof that nothing ran); it gives the ask back. `executed` with the
-    saved answer adopts it; executed with none ends the logical call failed. A run-wide stop is never
-    cleared here. Returns what was recorded."""
-    st = run.review_states.get(law) or {}
-    pending = st.get("pending_call")
-    if not pending:
-        raise ValueError(f"`{law}` has no pending call")
+#: The names of the files a call leaves that show it was sent: an answer, a stream, a credential.
+EXECUTION_FILES = ("response", "answer", "stream", "credential")
+
+
+def op_evidence(run, o: dict) -> list[str]:
+    """The files in an operation's call directory that show it was sent."""
+    d = Path(run.dir) / str(o.get("call_dir") or "")
+    return sorted(p.name for p in d.glob("*") if p.is_file() and p.name.split(".")[0] in EXECUTION_FILES) \
+        if o.get("call_dir") and d.is_dir() else []
+
+
+#: The optional fields of a reconcile record that say how an executed call's cost is known, with the
+#: test of a legal value: where the amount comes from (`cost_source`, one of the budget's
+#: `COST_SOURCES`), on what ground (`basis`, one of its `BASES`), and the provider's charge when known
+#: (`actual_charge`, else `unknown`).
+RECONCILE_FIELDS = {
+    "cost_source": lambda v: v in _budget().COST_SOURCES,
+    "basis": lambda v: v in _budget().BASES,
+    "actual_charge": lambda v: v == "unknown" or (isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < float("inf")),
+}
+
+
+def _budget():
+    from ..store import budget
+    return budget
+
+
+def reconcile_field_defects(rec: dict) -> list[str]:
+    """What is wrong with a reconcile record's optional cost fields (`RECONCILE_FIELDS`): a value not
+    legal, or one given for a call not recorded as executed (it cost nothing)."""
+    out = [f"`{k}` is {rec[k]!r}, not a legal value" for k, legal in RECONCILE_FIELDS.items() if k in rec and not legal(rec[k])]
+    out += [f"`{k}` is given for a call not recorded as executed" for k in RECONCILE_FIELDS if k in rec and rec.get("executed") is not True]
+    return out
+
+
+def reconcile(run, op: str, executed: bool, cost_usd: float | None = None, reviewer=None, record: dict | None = None) -> str:
+    """The operator's settlement of an operation whose outcome is not known (`review_decide
+    reconcile`), naming its slot. `record` is the operator's record (None: one saying only `op` and
+    `executed`); it is passed to every settlement as it is (`budget.Budget.settle`, `reconciled`), and
+    its optional cost fields (`RECONCILE_FIELDS`: `cost_source`, `basis`, `actual_charge`) must be legal
+    (`reconcile_field_defects`). `not executed` is refused while the call left an answer, a stream or
+    a credential; its requests are settled at zero and the law's infrastructure count rises.
+    `executed` needs the call's cost (`cost_usd`), except that under `cost_source: reservation` the
+    amount is the budget's: its one unresolved request is settled at its reservation (a conservative
+    amount, which keeps occupying the budget), and a call with no unresolved request has no
+    reservation, so that record is refused. Its request still unresolved is settled through the
+    budget's reconciled settlement, which checks the record and the amount and writes them; a call
+    with none recorded is billed at `cost_usd` by a settled row of its own carrying the record
+    (`budget.reconciled_row`). Its stored answer, when it is whole and no stop
+    names the slot, is recorded as the slot's answer, adopted by the next review of its initiator and
+    never sent again; without one the slot ends failed and counts against the law's attempts. An
+    executed call is never sent again under any outcome. No stop is cleared here. Returns what was
+    recorded: `not_executed`, `answered`, `wrong_model` or `failed`."""
+    from ..store import budget
+    o = read_ops(run).get(op)
+    if o is None:
+        raise ValueError(f"no operation `{op}` in the run's operations log ({OPERATIONS_FILE})")
+    if o["state"] not in UNRESOLVED:
+        raise ValueError(f"operation `{op}` has a known outcome ({o['state']}): there is nothing to reconcile")
+    rec = dict(record) if record is not None else {"op": op, "executed": executed}
+    if rec.get("executed") is not executed:
+        raise ValueError(f"operation `{op}`: the record says `executed` {rec.get('executed')!r}, not {executed!r}")
+    bad = reconcile_field_defects(rec)
+    if bad:
+        raise ValueError(f"operation `{op}`: " + "; ".join(bad))
+    law = o.get("law")
+    st = run.review_states.setdefault(law, {})
+    rows = jsonl.read_strict(usage_file(run))
+    unresolved = budget.fold(rows)[1]
+    open_reqs = sorted(q for q in unresolved if any(r.get("request") == q and r.get("label") == o.get("label") for r in rows))
+    b = budget.Budget(usage_file(run), None, {})
     if not executed:
-        shown = execution_evidence(run, law, pending)
+        shown = op_evidence(run, o)
         if shown:
-            raise ValueError(f"`{law}`: its call left {shown}: it cannot be recorded as not executed")
-        st.pop("pending_call")
-        st["property_asks"] = max(0, int(st.get("property_asks", 0)) - 1)
+            raise ValueError(f"operation `{op}` left {shown}: it cannot be recorded as not executed")
+        for q in open_reqs:
+            b.settle(q, {**budget.usage_row(o.get("label") or "", "openai", getattr(reviewer, "model", None), None, {}, 0.0),
+                         "not_executed": "reconciled by the operator"}, reconciled=rec)
+        _op_event(run, op, "outcome", state="not_executed", why="reconciled: not executed")
         st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
         return "not_executed"
-    from ..loop import context_base, semantic_inputs
-    from ..store import budget
-    words = words_digest(run, law, context_base(run.opts, semantic_inputs(run.opts)))
-    if answer is not None:
-        named = [k for k, x in budget.gate_rows(jsonl.read_strict(usage_file(run)))[0].items() if x.get("call") == pending.get("workdir")]
-        if named:
-            raise ValueError(f"`{law}`: its call is named by stop {named}: an answer from another model or channel is never adopted")
-        sid = adopt(run, law, st, pending["spec_key"], answer, {"decision": "reconcile"}, (_stage(run) or {}).get("stage_id"))
-        st.setdefault("asked_on", {})[sid] = words
-        return "adopted"
-    sid = adopt(run, law, st, pending["spec_key"], {"state": "failed", "records": [], "clauses": [], "calls": [],
-                                                    "reasons": ["executed, no valid answer was kept: the logical call ends failed"]},
-                {"decision": "reconcile"}, (_stage(run) or {}).get("stage_id"))
-    st.setdefault("asked_on", {})[sid] = words
+    if len(open_reqs) > 1:
+        raise ValueError(f"operation `{op}` names {len(open_reqs)} unresolved requests ({', '.join(open_reqs)}): settle them one by one")
+    conservative = rec.get("cost_source") == "reservation"
+    if conservative and not open_reqs:
+        raise ValueError(f"operation `{op}` holds no unresolved request: there is no reservation to settle at; give `cost_usd` "
+                         "with another `cost_source`")
+    if not (conservative and cost_usd is None) and (isinstance(cost_usd, bool) or not isinstance(cost_usd, (int, float)) or cost_usd < 0):
+        raise ValueError(f"operation `{op}`: an executed call is settled at its cost: give `cost_usd` (a non-negative number), "
+                         "or `cost_source: reservation` to settle it at its reservation")
+    row = budget.usage_row(o.get("label") or "", "openai", getattr(reviewer, "model", None), None, {},
+                           None if cost_usd is None else float(cost_usd))
+    if open_reqs:
+        b.settle(open_reqs[0], row, reconciled=rec)
+        cost_usd = next((r.get("cost_usd") for r in jsonl.read_strict(usage_file(run))
+                         if r.get("request") == open_reqs[0] and r.get("state") == "settled"), cost_usd)
+    elif not any(r.get("label") == o.get("label") and r.get("state") == "settled" for r in rows):
+        b.settle(None, budget.reconciled_row(row, rec))
+    cost = {"cost_usd": None if cost_usd is None else float(cost_usd), **{k: rec[k] for k in RECONCILE_FIELDS if k in rec}}
+    named = [k for k, x in budget.gate_rows(rows)[0].items() if op in (x.get("call"), x.get("op"))]
+    got = reviewer.recover(Path(run.dir) / o["call_dir"], run.opts) if reviewer is not None and o.get("call_dir") else None
+    if named:
+        _op_event(run, op, "outcome", state="wrong_model", why=f"reconciled: named by stop {named}; never adopted")
+        return "wrong_model"
+    if got is not None and getattr(got, "state", None) == "answered":
+        _op_event(run, op, "outcome", state="answered", why="reconciled: executed, its stored answer kept",
+                  served_model=getattr(got, "served_model", None), response_sha=getattr(got, "response_sha", None), **cost)
+        return "answered"
+    _op_event(run, op, "outcome", state="failed", why="reconciled: executed, no stored answer", **cost)
+    st.setdefault("failed_ops", {})[op] = "failed"
+    st["property_failures"] = int(st.get("property_failures", 0)) + 1
     return "failed"
 
 
@@ -1317,6 +1367,12 @@ def integrity_defects(run) -> list[str]:
             now = kept_files(run.dir / c.get("workdir", ""))
             out += [f"`{law}`: {c.get('workdir')}/{name} of an unusable call is {'missing' if name not in now else 'changed'}"
                     for name, sha in sorted((c.get("kept") or {}).items()) if now.get(name) != sha]
+    for op, o in sorted(read_ops(run).items()):
+        if o.get("state") == "answered" and o.get("response_path") and o.get("response_sha"):
+            f = Path(run.dir) / o["response_path"]
+            sha = hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
+            if sha != o["response_sha"]:
+                out.append(f"operation `{op}`: its stored answer {o['response_path']} is {'missing' if sha is None else 'changed'}")
     from ..store import budget
     for k, row in budget.gate_rows(jsonl.read_strict(usage_file(run)))[0].items():
         if row.get("response"):
@@ -1327,15 +1383,16 @@ def integrity_defects(run) -> list[str]:
     return out
 
 
-def unknown_calls(review_states: dict, rows: list[dict], named: str | None = None) -> list[dict]:
-    """The review's calls whose execution is not known, each `{law, call, text}` or `{request, label,
-    text}`: a property call committed and not settled (cleared by `reconcile` of its law), a reviewer
-    request of the usage file pending or unknown (cleared by a settlement of that request), and the
-    request `named` (a stop's) when it is."""
+def unknown_calls(review_states: dict, rows: list[dict], named: str | None = None, ops: dict | None = None) -> list[dict]:
+    """The review's calls whose execution is not known, each `{law, op, text}` or `{request, label,
+    text}`: an operation with no recorded outcome or an unknown one (`ops`, cleared by `reconcile` of
+    that slot), a reviewer request of the usage file pending or unknown (cleared by a settlement of
+    that request), and the request `named` (a stop's) when it is."""
     from ..store import budget
-    out = [{"law": law, "call": st["pending_call"].get("workdir"),
-            "text": f"`{law}`: property call {st['pending_call'].get('workdir')} has no known outcome"}
-           for law, st in sorted((review_states or {}).items()) if st.get("pending_call")]
+    out = [{"law": o.get("law"), "op": op, "text": f"`{o.get('law')}`: review call {op} has no known outcome"}
+           for op, o in sorted((ops or {}).items()) if o.get("state") in UNRESOLVED]
+    out += [{"law": law, "op": None, "text": f"`{law}`: property call {st['pending_call'].get('workdir')} has no known outcome"}
+            for law, st in sorted((review_states or {}).items()) if st.get("pending_call")]
     _spent, unresolved, _settled, _v = budget.fold(rows)
     labels = {r.get("request"): r.get("label") or "" for r in rows if r.get("request")}
     out += [{"request": q, "label": labels.get(q), "text": f"request {q} ({labels.get(q)}) has no known outcome"} for q in sorted(unresolved)
@@ -1345,7 +1402,7 @@ def unknown_calls(review_states: dict, rows: list[dict], named: str | None = Non
 
 def unresolved_calls(run, rows: list[dict], stop: dict | None = None) -> list[str]:
     """The review's calls whose execution is not known (`unknown_calls`), the request a stop names included."""
-    return [x["text"] for x in unknown_calls(getattr(run, "review_states", None) or {}, rows, (stop or {}).get("request"))]
+    return [x["text"] for x in unknown_calls(getattr(run, "review_states", None) or {}, rows, (stop or {}).get("request"), read_ops(run))]
 
 
 def read_record(record_file) -> tuple[dict, str]:
@@ -1358,6 +1415,39 @@ def read_record(record_file) -> tuple[dict, str]:
     if not isinstance(rec, dict):
         raise ValueError(f"the record {record_file} is not a JSON object")
     return rec, hashlib.sha256(raw).hexdigest()
+
+
+def rereview(run, law: str, record_file) -> dict:
+    """The operator asks that the law's next review send a fresh call instead of carrying its last
+    judgment (`review_decide <run> <law> rereview`). The record binds the run (`run_id`), the law
+    (`law`) and the decision (`decision: rereview`), and says who asks (`by`) and why (`reason`); it is
+    kept, with its digest, as the law's open request (`review_states[law]["rereview"]`), which makes
+    the law review work (`work`) and is answered, and moved to the law's history, by the first review
+    row judged from a fresh call or a fresh render (`consume_rereview`). The same record again changes
+    nothing. It is an operator's action, not a stop: no stop, limit, count, credential or row changes.
+    Refused, with nothing written, under a policy other than `review: required` or for a law with no
+    review row (its next review is a fresh one already). Returns {request, again}."""
+    rec, sha = read_record(record_file)
+    bad = [f"`{k}` is {rec.get(k)!r}, not {v!r}" for k, v in (("run_id", run.opts.run_id), ("law", law), ("decision", "rereview"))
+           if rec.get(k) != v]
+    bad += [f"`{k}` is missing: the record says {what}" for k, what in (("by", "who asks"), ("reason", "why"))
+            if not isinstance(rec.get(k), str) or not rec[k].strip()]
+    if bad:
+        raise ValueError("the record does not bind this request: " + "; ".join(bad))
+    if not required(run):
+        raise ValueError("the run's policy is not `review: required`: it has no review to ask again")
+    st = (run.review_states or {}).get(law) or {}
+    if not st.get("last"):
+        raise ValueError(f"`{law}` has no review row: its next review sends a fresh call already")
+    have = st.get("rereview")
+    if have is not None:
+        if have.get("record_sha") == sha:
+            return {"request": have, "again": True}
+        raise ValueError(f"`{law}` already has an open request for a fresh review (record {str(have.get('record_sha'))[:16]})")
+    req = {"record_sha": sha, "by": rec["by"].strip(), "reason": rec["reason"].strip(), "at": _now(),
+           "last_row": (st.get("last") or {}).get("row")}
+    run.review_states.setdefault(law, {})["rereview"] = req
+    return {"request": req, "again": False}
 
 
 def acknowledge(run, stop_id: str, record_file) -> dict:
@@ -1434,7 +1524,7 @@ def exempt_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
     base = context_base(run.opts, semantic_inputs(run.opts))
     view, reading, ctx = _on(run, txn)
     with ctx:
-        row = exempt_row(view, reading, ledger, law, base, where, stage_id, impl_of(reviewer))
+        row = exempt_row(view, reading, ledger, law, base, where, stage_id, {"s": str(reviewer.digest())})
     jsonl.append_atomic(evidence_file(run), row)
     publish(run.review_states, law, row)
     if row["disposition"] == "not_applicable_permission":
@@ -1469,6 +1559,7 @@ def review_iteration(run, ledger, persist: Callable[[], None], to_user: list[str
             finally:
                 txn.close("the review checks of the stage")
     done["held"] = route_holds(run, ledger, to_user)
+    to_user += conditional_lines(operator_lists(run, ledger))
     persist()
     return done
 
@@ -1484,86 +1575,131 @@ def prior(run, ledger) -> dict[str, dict]:
             if st.get("last") and law in ledger.entries}
 
 
-def _holes(row_or_status) -> list:
-    return [json.dumps(h, sort_keys=True) for h in ((row_or_status or {}).get("holes") or [])]
+def hole_keys(row: dict | None) -> set[str]:
+    """A row's holes by their stable keys (a hole without one by its content)."""
+    return {str(h.get("key")) if isinstance(h, dict) and h.get("key") else json.dumps(h, sort_keys=True)
+            for h in ((row or {}).get("holes") or [])}
 
 
-def _units(row: dict | None) -> dict[str, str]:
-    return {p: v[0] for p, v in ((row or {}).get("judged") or {}).items()}
+def repair_holes(row: dict | None) -> list:
+    """The holes of a row a repair is shown and measured on: every hole but those a conditional
+    difference adds (`s_checks.CONDITIONAL_HOLE`) and those an open premise contradicting its own
+    difference adds (`s_checks.INCONSISTENT_HOLE`). A conditional difference rests on a reading the
+    shown material leaves open, which is the operator's to decide; a contradiction inside the answer
+    is the reviewer's, which no change to the rules removes. So no repair is shown either or asked to
+    remove it, and each still keeps the row from clear."""
+    from .s_checks import CONDITIONAL_HOLE, INCONSISTENT_HOLE
+    return [h for h in ((row or {}).get("holes") or [])
+            if not (isinstance(h, dict) and h.get("kind") in (CONDITIONAL_HOLE, INCONSISTENT_HOLE))]
 
 
-def _same_set(was: dict, row: dict) -> bool:
-    return (was.get("row") or {}).get("active_property_set_id") == row.get("active_property_set_id")
+def repair_hole_keys(row: dict | None) -> set[str]:
+    """`hole_keys` of the holes a repair is measured on (`repair_holes`)."""
+    return hole_keys({"holes": repair_holes(row)})
 
 
-def kept_units(was: dict, row: dict) -> list[str]:
-    """What a new row loses of the law's last row on the same active set: a unit that passed and no
-    longer passes, a unit of a finding that left the check (gone, unknown, empty or outside it) rather
-    than passing or still finding. Empty when there is no earlier row on that set."""
-    if not was.get("row") or not _same_set(was, row):
-        return []
-    before, now = _units(was["row"]), _units(row)
-    lost = [f"{p}: passed before, now {now.get(p, 'not checked')}" for p, k in before.items() if k == "pass" and now.get(p) != "pass"]
-    lost += [f"{p}: a finding before, now {now.get(p, 'not checked')}" for p, k in before.items()
-             if k == "finding" and now.get(p) not in ("pass", "finding")]
-    return lost
+def repair_disposition(row: dict) -> str:
+    """The disposition a repair is measured on: the row's own, except that a row with no problem and
+    no finding whose holes are all ones a repair is not shown (`repair_holes`) counts as `s_clear`.
+    The row keeps its own disposition (`s_incomplete` or `s_conditional`): those holes still block
+    clear and wait for the operator."""
+    now = row.get("disposition")
+    holes = list(row.get("holes") or [])
+    if now in ("s_incomplete", "s_conditional") and holes and not repair_holes(row) \
+            and not row.get("problems") and not row.get("findings"):
+        return "s_clear"
+    return now
 
 
-def non_regression(was: dict, row: dict) -> tuple[bool, str]:
-    """Whether a new row keeps what the law had: its certificate (a `reviewed` stays `reviewed`, a
-    `review_unverified` gains no hole, an exemption stays), and in every case each unit of its last row
-    on the same active set (`kept_units`). A law with no earlier row has nothing to keep, and is said so."""
+def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tuple[bool, str]:
+    """Whether a new row keeps what the law had: an `s_clear` stays `s_clear`, an `s_conditional`
+    becomes `s_clear` or stays `s_conditional` with no hole key it did not have, an exemption stays.
+    A law standing on findings, read against the new answer and its context (`assessment`; None for a
+    row carried without a new answer) through `s_checks.finding_changes`: it introduces no new
+    finding, opens no new hole a repair is measured on (`repair_hole_keys`), and every old target is covered; a target that is pending or
+    uncovered is not confirmed as still assessed, so the row does not keep what the law had. No
+    other uncredentialed law has a prior result to keep here."""
     now = row["disposition"]
-    lost = kept_units(was, row)
-    if lost:
-        return False, f"units lost: {lost[:4]}"
+    if was.get("class") == "s_finding":
+        from . import s_checks
+        if now not in CARRIED:
+            return False, f"its review was s_finding and is now {now}"
+        ch = s_checks.finding_changes(was.get("row"), row, *(assessment or (None, None)))
+        holes = sorted(repair_hole_keys(row) - repair_hole_keys(was.get("row")))
+        why = "; ".join(x for x in (
+            f"new findings {list(ch.new[:4])}" if ch.new else "", f"new holes {holes[:4]}" if holes else "",
+            f"old finding targets not confirmed as still assessed: pending {list(ch.pending[:4])}, uncovered {list(ch.uncovered[:4])}"
+            if ch.pending or ch.uncovered else "") if x)
+        return not ch.new and not holes and not ch.pending and not ch.uncovered, why
     if not was.get("ok"):
-        return True, (f"no review certificate before ({was.get('class')}); its earlier units are kept; now {now}" if was.get("row")
-                      else f"no earlier review row: no unit to keep; now {now} (no certificate is claimed by this check)")
-    if was["class"] == "reviewed":
-        return now == "reviewed", f"its review was reviewed and is now {now}"
-    if was["class"] == "review_unverified":
-        if now == "reviewed":
+        return True, f"no review credential before ({was.get('class')}); now {now}"
+    if was["class"] == "s_clear":
+        return now == "s_clear", f"its review was s_clear and is now {now}"
+    if was["class"] == "s_conditional":
+        if now == "s_clear":
             return True, ""
-        if now == "review_unverified":
-            new = sorted(set(_holes(row)) - set(_holes(was.get("row"))))
-            return not new, f"new holes {new}"
-        return False, f"its review was review_unverified and is now {now}"
-    if was["class"] in ("not_applicable_permission", NO_BEHAVIOUR):
-        return now == was["class"], f"its exemption ({was['class']}) is lost ({now})"
+        if now == "s_conditional":
+            new = sorted(hole_keys(row) - hole_keys(was.get("row")))
+            return not new, f"new holes {new}" if new else ""
+        return False, f"its review was s_conditional and is now {now}"
+    if was["class"] in EXEMPTIONS:
+        return now == was["class"], f"its exemption ({was['class']}) is now {now}"
     return True, ""
 
 
 def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
-    """The target of a review repair: a new certificate the run's policy allows, no hole beyond the
-    finding row's, every unit that passed there still passing, and every property the finding named
-    passing (a finding gone into anything else is not a pass)."""
-    if row["disposition"] not in CERTIFIED:
-        return False, f"the finding is not cleared: the review is now {row['disposition']}"
-    prev = was.get("row") or {}
-    new = sorted(set(_holes(row)) - set(_holes(prev)))
-    if new:
-        return False, f"the repair opened new holes {new}"
-    named = [f["property"] for f in prev.get("findings", [])]
-    not_passed = [p for p in named if _units(row).get(p) != "pass"]
-    if not_passed:
-        return False, f"the properties of the finding did not pass: {not_passed}"
-    lost = [p for p, k in _units(prev).items() if k == "pass" and _units(row).get(p) != "pass"]
-    if lost:
-        return False, f"units that passed before no longer pass: {lost}"
-    return True, f"the finding is cleared: {row['disposition']}"
+    """The target of a review repair: a fresh review of the whole law with no finding, `s_clear`
+    under `strict`, or under `bounded` an `s_conditional` with no hole key the finding's row did not
+    have; both read as a repair is measured (`repair_disposition`, `repair_hole_keys`): a conditional
+    difference, or an open premise contradicting its own difference, is neither asked of the repair
+    nor counted against it, and the row it stands in stays the operator's."""
+    now = repair_disposition(row)
+    if now == "s_clear":
+        return True, ("the finding is cleared: s_clear" if now == row["disposition"] else
+                      f"the finding is cleared; the review is {row['disposition']} only on holes no repair is shown, "
+                      "left to the operator")
+    if now == "s_conditional" and row.get("policy") == "bounded":
+        new = sorted(repair_hole_keys(row) - repair_hole_keys(was.get("row")))
+        return (not new), (f"the repair opened new holes {new}" if new else "the finding is cleared: s_conditional")
+    return False, f"the finding is not cleared: the review is now {now}"
+
+
+def fresh_slot(run, op: str) -> str:
+    """The slot an initiator's next call of a law takes: `op` itself, unless it ended without running
+    (`UNSENT`: not executed, or rejected by the API), when the first of its numbered successors
+    (`op|r1`, `op|r2`, ...) that did not; a slot is never resent under its id."""
+    ops, out, k = read_ops(run), op, 0
+    while (ops.get(out) or {}).get("state") in UNSENT:
+        k += 1
+        out = f"{op}|r{k}"
+    return out
+
+
+def _initiator(txn) -> str:
+    """The initiator of a candidate's operations when its caller names none: the candidate itself (a
+    repair names its attempt's, `review_repair.initiator`)."""
+    return f"candidate:{txn.id}"
 
 
 def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, list[str]], target: str | None = None,
-                goal: str | None = None):
-    """The review check of a candidate (`review_non_regression`, a `candidate.Hook`): for every law
-    the change reaches (and `target`) with an active property set or an exemption, the check or the
-    exemption runs again on the candidate; its row and pointers are staged in the candidate's copies,
-    published only with the commit. A law with a certificate must keep it (`non_regression`); a law
-    with none passes without one (its staged row certifies it only if it certifies); with `goal`
-    `finding` the target must meet `repair_goal`. A check that did not run is `unavailable`."""
+                goal: str | None = None, initiator: str | None = None):
+    """The review check of a candidate (`review_non_regression`, a `candidate.Hook`), run with the
+    candidate's library in force: for every law the change reaches (and `target`) that holds a
+    credential, an exemption or an s_finding result, an unchanged `check_key` passes; otherwise the law
+    is rendered on the candidate, an unchanged input carried, a changed one reviewed again under the operation
+    `initiator` (its stored answer adopted on a resume, a changed input failed, never resent), and the
+    row staged in the candidate's copies, published only with the commit; it must not regress
+    (`non_regression`). With `goal` `finding` the target is reviewed whole and must meet
+    `repair_goal`. Other laws without a prior result are not reviewed: they become stale with the commit. A
+    review that did not run (not sent, unknown, another model, rejected by the API) is `unavailable`, a
+    failed one `fail`: neither commits. A request the export could not build, and a call not sent, count
+    in the law's persistent infrastructure count (`note_infra`), never as a repair attempt; once its
+    retries are spent the law's review is not attempted again here and the review stage holds it
+    (`hold_reason`). A request the API rejected stops every send of the run (`rejection_stop`); the
+    next attempt after the operator's acknowledgement sends from a new slot (`fresh_slot`). An
+    operator's `rereview` is answered here when the law is reviewed: no carried row."""
     from .candidate import CheckResult
-    from ..loop import context_base, permission_only, semantic_inputs
+    from ..loop import context_base, permission_only, plan_closure, semantic_inputs
 
     def hook(txn, aff) -> list:
         view, out = txn.view, []
@@ -1574,271 +1710,116 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
         except ReviewerUnavailable as e:
             return [CheckResult("review_non_regression", law, "unavailable", [str(e)]) for law in laws]
         cfg = config(run)
+        impl = {"s": str(reviewer.digest())}
+        init = initiator or _initiator(txn)
         where, stage_id = {"candidate": txn.id}, (_stage(run) or {}).get("stage_id")
+        res = lambda law, status, *why: out.append(CheckResult("review_non_regression", law, status, [str(w)[:300] for w in why if w]))
         for law in laws:
             if law not in plans or law not in txn.ledger.entries:
-                out.append(CheckResult("review_non_regression", law, "pass", ["not in the ledger: nothing reviewed"]))
+                res(law, "pass", "not in the ledger: nothing reviewed")
                 continue
             was = prior_status.get(law) or {"ok": False, "class": "not_run"}
-            st = view.review_states.get(law) or {}
-            try:
-                if permission_only(view, law, txn.ledger):
-                    row = exempt_row(view, txn.reading, txn.ledger, law, base, where, stage_id, impl_of(reviewer))
-                else:
-                    pset = load_set(run, law, (st.get("active_set") or {}).get("set_id"))
-                    if pset is None:
-                        ok = not (law == target and goal == "finding")
-                        out.append(CheckResult("review_non_regression", law, "pass" if ok else "fail",
-                                               ["no property set: no review certificate before, none issued; the law stays awaiting "
-                                                "its review"]))
-                        continue
-                    row = run_check(reviewer, view, txn.reading, txn.ledger, law, pset, st["active_set"], base, where, stage_id,
-                                    cfg["coverage"])
-            except ReviewerUnavailable as e:
-                out.append(CheckResult("review_non_regression", law, "unavailable", [str(e)[:300]]))
+            whole = law == target and goal == "finding"
+            if not whole and not was.get("ok") and was.get("class") != "s_finding":
+                res(law, "pass", f"no review credential before ({was.get('class')}): not reviewed here; it returns to the review "
+                                 "stage's work once its rules change")
                 continue
+            plan = list(txn.ledger.entries[law].nodes)
+            if run_stops(run):
+                res(law, "unavailable", "the run's sends are stopped")
+                continue
+            assessment = None
+            if permission_only(view, law, txn.ledger):
+                row = exempt_row(view, txn.reading, txn.ledger, law, base, where, stage_id, impl)
+            elif was.get("class") in EXEMPTIONS:            # an exemption lost: a regression, decided with no call
+                res(law, "fail", f"its exemption ({was['class']}) is lost: the law is no longer permission-only")
+                continue
+            else:
+                roots = roots_of(view, txn.ledger, law)
+                closure = plan_closure(view, plan)
+                ck = check_key(view, txn.reading, law, plan, roots, None, impl["s"], base)
+                if not whole and (was.get("row") or {}).get("check_key") == ck:
+                    res(law, "pass", "what its review depends on is unchanged")
+                    continue
+                common = (view, law, where, stage_id, plan, roots, closure, ck, impl, cfg["coverage"])
+                spent = infra_failures(run, law)
+                if spent > cfg.get("infra_attempts", 1):
+                    res(law, "unavailable", f"its review did not run {spent} time(s): its infrastructure retries are spent "
+                                            f"(limit {cfg.get('infra_attempts')} beyond the first); held for the operator")
+                    continue
+                try:
+                    rendered, why = render_for(view, txn.reading, txn.ledger, law, reviewer, base)
+                except ReviewerUnavailable as e:
+                    n = note_infra(run, law, getattr(e.__cause__, "code", None) or "render_infrastructure", str(e), where)
+                    res(law, "unavailable", f"{e} (an infrastructure failure, {n} of {cfg.get('infra_attempts')} retries beyond "
+                                            "the first; never a repair attempt)")
+                    continue
+                if rendered is None:
+                    row = _s_row(*common, disposition="s_incomplete", why=why)
+                else:
+                    key = s_input_key(rendered, reviewer, impl["s"], base)
+                    prev = was.get("row") if (was.get("row") or {}).get("kind") in ("review", "carried") else None
+                    if prev is not None and prev.get("s_input_key") == key and prev.get("disposition") in CARRIED \
+                            and not rereview_pending(view.review_states, law):
+                        row = _carried_row(*common, key, prev, row_sha(prev))
+                    else:
+                        op = fresh_slot(run, op_id(init, law))
+                        state, got = call(run, reviewer, law, rendered, key, op)
+                        if state == "wrong_model":
+                            stop = stop_for(run, law, op, got)
+                            res(law, "unavailable", f"answered by another model: stop `{stop['stop']}`")
+                            continue
+                        if state == "rejected":
+                            stop = rejection_stop(run, law, op, got)
+                            res(law, "unavailable", f"the API rejected its review request {op} as such: every send of the run is "
+                                                    f"stopped (stop `{stop['stop']}`) until the operator acknowledges it")
+                            continue
+                        if state == "failed":
+                            res(law, "fail", f"its operation {op} was bound to another input: failed, never resent")
+                            continue
+                        if state == "not_executed":
+                            n = note_infra(run, law, "not_executed", f"its review call {op} was not sent", where)
+                            res(law, "unavailable", f"its review call {op} was not sent: nothing judged (an infrastructure failure, "
+                                                    f"{n} of {cfg.get('infra_attempts')} retries beyond the first)")
+                            continue
+                        if state != "answered":
+                            res(law, "unavailable", f"its review call {op} {state}: nothing judged")
+                            continue
+                        row = _judged_row(*common, rendered, key, op, got, judge_answer(reviewer, got, rendered, cfg["coverage"]),
+                                          call_files(run, op))
+                        if row["disposition"] != "s_failed":
+                            assessment = (json.loads(got.text), rendered.context)
             emit(view.review_evidence_file, view.review_states, law, row)
+            if row["kind"] != "carried":
+                consume_rereview(view.review_states, law, row)
             txn.review_touched.add(law)
-            ok, why = repair_goal(was, row) if law == target and goal == "finding" else non_regression(was, row)
-            out.append(CheckResult("review_non_regression", law, "pass" if ok else "fail",
-                                   [why] + [f["detail"] for f in row["findings"][:2]] + [u["detail"] for u in row["undetermined"][:2]]))
+            if row["disposition"] == "s_failed":
+                res(law, "fail", f"its review failed: {row.get('why')}")
+                continue
+            ok, why = repair_goal(was, row) if whole else non_regression(was, row, assessment)
+            res(law, "pass" if ok else "fail", why, *[f"{f.get('kind')}: {f.get('reason') or f.get('detail') or ''}" for f in row.get("findings", [])[:2]])
         return out
     return hook
 
 
-# -- the review repair of a finding (PROVISIONAL, R15 open: in the labels stage, with the label hook) ---------
-
-def no_session(run, txn, law: str, evidence: dict) -> list:
-    """The review repair session's stand-in while no session is wired to its prompt (`repair_prompt`):
-    it never runs."""
-    raise ReviewerUnavailable("the review repair session is not wired in this harness", executed=False)
-
-
-#: The session a review repair asks: `(run, txn, law, evidence) -> list[candidate.Change]`; raises
-#: `Dispute` to dispute the finding, `ReviewerUnavailable` or `session.SessionUnavailable` when it did not run.
-REPAIR_SESSION: Callable = no_session
-
-
-def render_findings(row: dict, labels: dict | None = None) -> dict:
-    """What a review repair is shown of a finding: the properties, their clauses and the finding's
-    details, the holes; with `labels`, the label check's results the law already has, as context the
-    repair must not regress (`label_context`), never as its goal; never a trace file, another law's
-    rule or a diagnosis."""
-    return {"findings": row.get("findings", []), "holes": row.get("holes", []), "policy": row.get("policy"),
-            **({"label_context": labels} if labels else {})}
-
-
-def label_context(run, law: str) -> dict | None:
-    """The label results a review repair of `law` is given beside its finding, all already computed:
-    its committed label check (outcome, coverage, the recordings that mismatch, the files of the check
-    and its evidence, relative to the run) and the label checks that refused an earlier candidate of
-    its repairs. None when it has neither. No label is judged again for it, and improving the labels
-    is not the review repair's goal."""
-    from . import label_check
-    st = (getattr(run, "label_states", None) or {}).get(law) or {}
-    refused = [x for x in ((run.review_states.get(law) or {}).get("last_repair") or {}).get("failed", [])
-               if x.get("check") == "label_non_regression"] + [x for x in (st.get("last_repair") or {}).get("failed", [])
-                                                               if x.get("check") == "label_non_regression"]
-    out = {}
-    if st.get("check"):
-        rec = label_check.committed_checks(run.dir, {law: st})[law]
-        out.update(outcome=st.get("outcome"), coverage=st.get("coverage"), check=st["check"], evidence=st.get("evidence"),
-                   mismatches=sorted(r for r, x in label_check.eligible_statuses(rec).items() if x == "mismatch"))
-    if refused:
-        out["refused_candidates"] = refused
-    return out or None
-
-
-def findings_block(evidence: dict, run_dir: Path) -> str:
-    """The evidence part of a review repair's prompt (`render_findings`): the findings, the recorded
-    coverage holes and the run's coverage policy; then, when the law has them, its label results
-    (`label_context`) as non-regression context: the committed label check as its label repair is
-    shown it, and the checks that refused an earlier candidate of the law's repairs."""
-    out = ["## Review findings", "", f"Coverage policy: {evidence.get('policy')}.", "", "Findings:", "```json",
-           json.dumps(evidence.get("findings", []), ensure_ascii=False, indent=1), "```", "",
-           "Recorded coverage holes (they must not increase):", "```json",
-           json.dumps(evidence.get("holes", []), ensure_ascii=False, indent=1), "```"]
-    labels = evidence.get("label_context")
-    if labels:
-        out += ["", "### Existing label-check results (non-regression context)", "",
-                "They must not regress; improving them is not this repair's goal."]
-        if labels.get("check"):
-            cov = labels.get("coverage") or {}
-            out.append(f"Label check: {labels.get('outcome')} ({cov.get('matched')} of {cov.get('eligible')} plain label(s) match).")
-            f = run_dir / str(labels.get("evidence") or "")
-            if labels.get("evidence") and f.is_file():
-                out += ["The law's committed label check, as its label repair is shown it (the repair goal it names is that "
-                        "repair's, not this one's):", "", re.sub(r"(?m)^(#+) ", r"##\1 ", f.read_text(encoding="utf-8"))]
-        if labels.get("refused_candidates"):
-            out.append("Label checks that refused an earlier candidate of this law's repairs (diagnostics of rolled-back "
-                       "candidates, not rulings on the accepted library):")
-            out += [f"- {r.get('check')} `{r.get('subject')}`: {r.get('status')}" + "".join(f"; {x}" for x in r.get("details", []))
-                    for r in labels["refused_candidates"]]
-    return "\n".join(out) + "\n"
-
-
-def repair_prompt(run, txn, law, evidence: dict, onto) -> str:
-    """The `node_repair.md` prompt of a review repair of `law` (a corpus law) on the candidate `txn`:
-    the law's own parts as a label repair has them, the review state as its verdict, the finding
-    evidence (`findings_block`), and the prompt's `review_findings` section shown."""
-    from ..agents import render
-    from .label_repair import law_parts
-    st = run.review_states.get(law.id) or {}
-    attempt = (st.get("active_repair") or {}).get("attempt") or int(st.get("repairs", 0)) + 1
-    named = sorted({f.get("property") for f in evidence.get("findings", [])})
-    parts = {**law_parts(run, txn, law, [], onto),
-             "verdict": (f"## The law's state\n\nReview: finding (properties {', '.join(named) or 'none named'}). Repair goal: the "
-                         f"review repair goal under Review findings. Review repair {attempt} of {config(run).get('repair_attempts')} for this law.\n"),
-             "evidence": findings_block(evidence, run.dir)}
-    return render.render("node_repair.md", parts, sections={"review_findings": True})
-
-
-def conflict_refusal(run, law: str, row: dict, cites: dict) -> str | None:
-    """Why a repair's claim that a finding and a label require opposite verdicts is not shown by the
-    evidence (None when it is): the property is one of the finding's, the recording one of the law's
-    committed label mismatches, and the verdict the property requires (violated for `must_detect`,
-    not violated for `must_not_flag`) is the opposite of the recording's label."""
-    from . import label_check
-    prop = next((f for f in row.get("findings", []) if f.get("property") == cites.get("property")), None)
-    if prop is None:
-        return f"property {cites.get('property')!r} is not one of the finding's"
-    st = (getattr(run, "label_states", None) or {}).get(law) or {}
-    if not st.get("check"):
-        return "the law has no committed label check"
-    rec = label_check.committed_checks(run.dir, {law: st})[law]
-    scored = {x.get("recording_id"): x for x in rec.get("scored", []) if x.get("label") is not None}
-    r = scored.get(cites.get("recording"))
-    if r is None or r.get("status") != "mismatch":
-        return f"recording {cites.get('recording')!r} is not a mismatch of the law's committed label check"
-    wants = prop.get("category") == "must_detect"
-    if (r.get("label") in ("violated", "violation")) == wants:
-        return "the property and the label require the same kind of verdict: no conflict is shown"
-    return None
-
-
-def repair_finding(run, ledger, law: str, training, persist: Callable[[], None], to_user: list[str],
-                   prog: dict | None = None) -> str:
-    """One review repair of `law`'s finding in a candidate whose hooks are the concept review, the
-    label hook (every law it reaches keeps its matches) and the review hook (goal `finding`):
-    committed, with the route decided on label and review together, or rolled back and counted. A
-    dispute goes to the operator; a session or a check that did not run counts against the
-    infrastructure limit, never the repairs. `prog` is the loop's progress of the iteration (`to_user`
-    its own list): a kept repair commits it, with the lines the commit says, in the same snapshot as
-    its state, so a stop past the commit point resumes with them said. Every outcome's line is said
-    before `persist`. Returns `committed`, `rolled_back`, `dispute`, `unavailable` or `held`."""
-    from . import label_check
-    from .candidate import SCHEDULING, Candidate, ChangeRefused, CommitRefused, concept_review
-    from ..agents import session
-    from ..loop import context_base, label_key, label_state, semantic_inputs, staged
-    st = run.review_states.setdefault(law, {})
-    cfg = config(run)
-    s = own_status(run, ledger, law)
-    resumed = bool(st.get("active_repair"))
-    if s["class"] != "finding" or (not resumed and int(st.get("repairs", 0)) >= cfg["repair_attempts"]) or run_stops(run):
-        return "held"
-    if not resumed:                                   # a new attempt is counted before it starts; its resume is not counted again
-        st["repairs"] = int(st.get("repairs", 0)) + 1
-        st["active_repair"] = {"attempt": st["repairs"], "at": _now(), "finding_row": (st.get("last") or {}).get("row")}
-        persist()
-    attempt = st["active_repair"]["attempt"]
-    run.law_entries = ledger.entries
-    plans = {e.law: list(e.nodes) for e in ledger.entries.values()}
-    hooks = [concept_review]
-    if training is not None:                          # the labels must not regress; improving them is not this repair's goal
-        hooks.append(label_check.label_hook(training, label_check.committed_checks(run.dir, run.label_states), plans))
-    hooks.append(review_hook(run, ledger, prior(run, ledger), plans, target=law, goal="finding"))
-    result = ""
-    with SCHEDULING.pause(timeout=600):
-        txn = Candidate.open(run, hooks=tuple(hooks))
-        try:
-            if training is not None:
-                training.bind(txn)
-            changes = REPAIR_SESSION(run, txn, law, render_findings(s["row"], label_context(run, law)))
-            txn.apply(changes)
-            results = txn.verify()
-            if any(r.status == "unavailable" for r in results):
-                raise ReviewerUnavailable("; ".join(f"{r.check} {r.subject}: {(r.details or [''])[0]}" for r in results
-                                                    if r.status == "unavailable")[:300])
-            if not all(r.status == "pass" for r in results):
-                bad = [{"check": r.check, "subject": r.subject, "status": r.status, "details": [str(x)[:300] for x in r.details[:3]]}
-                       for r in results if r.status != "pass"]
-                txn.rollback("; ".join(f"{b['check']} {b['subject']}: {b['status']}" for b in bad[:4]))
-                st["last_repair"] = {"attempt": attempt, "candidate": txn.id, "outcome": "rolled_back", "failed": bad[:12]}
-                result = "rolled_back"
-            else:
-                vst = txn.view.review_states.setdefault(law, {})
-                vst.update(repairs=attempt, last_repair={"attempt": attempt, "candidate": txn.id, "outcome": "committed"})
-                vst.pop("active_repair", None)
-                txn.review_touched.add(law)
-                for o in [o for o in txn.label_checks if o not in run.label_states]:
-                    txn.label_checks.pop(o)            # compared only: a law never label-checked is routed by its own label check
-                routed = txn.route(None, [])
-                base = context_base(run.opts, semantic_inputs(run.opts)) if staged(run) else None
-
-                def keyed(o, ns):                      # each label state keyed on the candidate it was checked on
-                    if base is None:
-                        return None
-                    with txn.inside():
-                        return label_key(run, o, list(ns), base=base, view=txn.view, reading=txn.reading)
-                updates = {o: {k: v for k, v in label_state(run, o, c, run.label_states[o]["nodes"], txn.area / "label", txn.id,
-                                                            key=keyed(o, run.label_states[o]["nodes"])).items() if k != "repairs"}
-                           for o, c in txn.label_checks.items() if o in ledger.entries}
-                said = list(routed.said) + [f"`{law}`: review repair committed"]
-                from ..store import paths
-                from ..store.state import prog_paths
-                txn.commit(routed=routed, label_updates=updates,
-                           extra_state=None if prog is None else {"prog": prog_paths({**prog, "to_user": to_user + said}, paths.stored)})
-                for l in routed.entries:
-                    if l in ledger.entries and l in txn.published["ledger"]:
-                        ledger.entries[l].__dict__.update({k: getattr(txn.published["ledger"][l], k) for k in ("state", "nodes", "gaps",
-                                                                                                            "own_gaps", "waits_on", "reasons")})
-                to_user.extend(said)
-                result = "committed"
-        except Dispute as e:
-            why = conflict_refusal(run, law, s["row"], e.cites) if e.kind == "label_conflict" else None
-            if why:                                    # an unshown conflict is an attempt that changed nothing
-                st["last_repair"] = {"attempt": attempt, "outcome": f"refused: a label conflict not shown ({why})"}
-                result = "rolled_back"
-            else:
-                st["dispute"] = {"kind": e.kind, "reason": str(e), "findings": [f["property"] for f in s["row"]["findings"]],
-                                 **({"property": e.cites.get("property"), "recording": e.cites.get("recording"),
-                                     "label": label_context(run, law)} if e.kind == "label_conflict" else {})}
-                st["last_repair"] = {"attempt": attempt, "outcome": "dispute"}
-                result = "dispute"
-        except (ReviewerUnavailable, session.SessionUnavailable) as e:
-            if getattr(e, "executed", False) is False:    # nothing ran: the attempt is given back, the retry counts as infrastructure
-                st["repairs"] = attempt - 1
-            st["infra_failures"] = int(st.get("infra_failures", 0)) + 1
-            to_user.append(f"`{law}`: its review repair did not run ({str(e)[:240]}); counted against the infrastructure limit")
-            result = "unavailable"
-        except (ChangeRefused, CommitRefused, ValueError) as e:
-            st["last_repair"] = {"attempt": attempt, "candidate": txn.id, "outcome": f"refused: {str(e)[:300]}"}
-            result = "rolled_back"
-        finally:
-            if txn.status == "open":
-                (txn.rollback if txn.changed else txn.close)(f"the review repair ended: {result or 'stopped'}")
-    if result != "committed":
-        st.pop("active_repair", None)
-        to_user.append(f"`{law}`: review repair {result}")
-    persist()
-    return result
-
-
 def counts(run, ledger) -> dict[str, list[str]]:
-    """The laws by their review standing, for the report: accepted strictly reviewed, accepted under a
-    review condition (its own `review_unverified` or one inherited), permission laws generated and not
-    reviewed (with `via_readers`, a derived label only, where a reader with a `reviewed` certificate
-    reaches it), laws without checkable behaviour, awaiting review, a finding to repair, held for the
-    operator; and, for each accepted law, the exemptions it reaches (`exemption_dependencies`: `<law>
-    <- <exempt law> (<type>, credential <row>)`), never counted among the strictly reviewed."""
-    keys = ("reviewed_strict", "review_unverified", "generated_not_reviewed", "via_readers", "awaiting_review", "review_repair",
-            "review_held", "test_credentials", "no_checkable_behaviour", "exemption_dependencies")
+    """The laws by their review standing, for the report: accepted `s_clear` (strict: no
+    `s_conditional` reached), accepted under a review condition (its own `s_conditional` or one
+    inherited), permission laws generated and not reviewed (with `via_readers`, a derived label only,
+    where a reader with an `s_clear` credential reaches it), awaiting review, a finding to repair,
+    held for the operator, reviews incomplete or failed; and, for each accepted law, the exemptions it
+    reaches (`exemption_dependencies`), never counted among the reviewed. A test stand-in's
+    acceptances are counted apart (`test_credentials`) and as nothing else. Under `review: required`
+    it adds the operator's lists of the current rows (`operator_lists`): `parameter_disputes`,
+    `corpus_questions` and `reading_dependent`."""
+    keys = ("s_clear", "s_conditional", "generated_not_reviewed", "via_readers", "awaiting_review", "review_repair",
+            "review_held", "s_incomplete", "s_failed", "test_credentials", "exemption_dependencies")
     out = {k: [] for k in keys}
     if not required(run):
         return out
-    if config(run).get("test_only"):                  # a test stand-in's certificates are never counted as reviews
+    if config(run).get("test_only"):                  # a test stand-in's credentials are never counted as reviews
         out["test_credentials"] = sorted(l for l, e in ledger.entries.items() if e.state == "accepted")
-        return out
+        return {**out, **operator_lists(run, ledger)}
     w = work(run, ledger)
     for law, e in ledger.entries.items():
         if e.state == "accepted":
@@ -1849,28 +1830,136 @@ def counts(run, ledger) -> dict[str, list[str]]:
                                               for d in s.get("exemption_dependencies", [])]
             if s["class"] == "not_applicable_permission":
                 out["generated_not_reviewed"].append(law)
-                if any(own_status(run, ledger, r)["class"] == "reviewed" for r in readers(run, ledger, law)):
+                if any(own_status(run, ledger, r)["class"] == "s_clear" for r in readers(run, ledger, law)):
                     out["via_readers"].append(law)
-            elif s["class"] == NO_BEHAVIOUR:
-                out["no_checkable_behaviour"].append(law)
             elif s.get("strict"):
-                out["reviewed_strict"].append(law)
+                out["s_clear"].append(law)
             else:
-                out["review_unverified"].append(law)
-        elif (run.review_states.get(law) or {}).get("held") and e.state == "blocked":
-            out["review_held"].append(law)
+                out["s_conditional"].append(law)
+        else:
+            cls = own_status(run, ledger, law)["class"] if (run.review_states.get(law) or {}).get("last") else None
+            if cls in ("s_incomplete", "s_failed"):
+                out[cls].append(law)
+            if (run.review_states.get(law) or {}).get("held") and e.state == "blocked":
+                out["review_held"].append(law)
     out["awaiting_review"] = sorted(set(w["review"]) | set(w["exempt"]))
     out["review_repair"] = list(w["repair"])
-    return {k: sorted(v) for k, v in out.items()}
+    return {**{k: sorted(v) for k, v in out.items()}, **operator_lists(run, ledger)}
+
+
+def _corpus_source(x: dict):
+    bd = x.get("behaviour_difference") if isinstance(x.get("behaviour_difference"), dict) else {}
+    return x.get("corpus_source") or bd.get("corpus_source")
+
+
+def question_key(x: dict) -> str:
+    """A corpus question's text key: its reason (else its situation), case and spacing ignored."""
+    bd = x.get("behaviour_difference") if isinstance(x.get("behaviour_difference"), dict) else {}
+    return " ".join(str(x.get("reason") or bd.get("situation") or "").split()).casefold()
+
+
+def corpus_questions(rows: dict[str, dict]) -> list[dict]:
+    """The corpus questions of the laws' rows (`rows`: law → row), each listed once by its source and
+    its text key (`question_key`), with the laws it touches and how often it was raised."""
+    out: dict[tuple, dict] = {}
+    for law, row in sorted(rows.items()):
+        for x in row.get("corpus_questions") or []:
+            if not isinstance(x, dict):
+                continue
+            k = (str(_corpus_source(x)), question_key(x))
+            q = out.setdefault(k, {"corpus_source": _corpus_source(x), "question": " ".join(str(x.get("reason") or "").split()),
+                                   "laws": [], "occurrences": 0})
+            q["occurrences"] += 1
+            if law not in q["laws"]:
+                q["laws"].append(law)
+    return [out[k] for k in sorted(out)]
+
+
+def _flat_key(text) -> str:
+    return " ".join(str(text or "").split()).casefold()
+
+
+def _conditional_row(law: str, x: dict) -> dict:
+    return {"law": law, "item": x.get("item") or x.get("kind"), "location": x.get("location"), "reason": x.get("reason")}
+
+
+def _behaviour(x: dict) -> dict:
+    return x.get("behaviour_difference") if isinstance(x.get("behaviour_difference"), dict) else {}
+
+
+def conditional_groups(rows: dict[str, dict]) -> dict[str, list[dict]]:
+    """The conditional differences of the laws' rows (`rows`: law → row), grouped for the operator:
+    `reading_dependent` by each open premise's pending entry (`entry`), or by its question's text (case
+    and spacing ignored) when it names no entry. A difference is listed under every group it depends
+    on. Each group: its key fields, the question as first given, the laws, the differences (`rows`)
+    and how often it was raised."""
+    reading: dict[tuple, dict] = {}
+
+    def add(groups, k, head, law, x):
+        g = groups.setdefault(k, {**head, "laws": [], "rows": [], "occurrences": 0})
+        g["occurrences"] += 1
+        if law not in g["laws"]:
+            g["laws"].append(law)
+        g["rows"].append(_conditional_row(law, x))
+    for law, row in sorted(rows.items()):
+        for x in row.get("reading_dependent") or []:
+            if not isinstance(x, dict):
+                continue
+            opens = [p for p in _behaviour(x).get("words_premises") or [] if isinstance(p, dict) and p.get("basis") == "open"]
+            for p in opens or [{}]:
+                entry = p.get("entry") if isinstance(p.get("entry"), str) and p.get("entry") else None
+                k = ("entry", entry) if entry else ("question", _flat_key(p.get("question")))
+                add(reading, k, {"entry": entry, "question": " ".join(str(p.get("question") or "").split())
+                                 or "(the difference names no open premise)"}, law, x)
+    order = lambda k: (k[0] != "entry", k[0], k[1] or "")
+    return {"reading_dependent": [reading[k] for k in sorted(reading, key=order)]}
+
+
+def conditional_lines(lists: dict) -> list[str]:
+    """The operator's lines for the conditional groups (`conditional_groups`), one per group, each
+    stating the limitation of the check that made it conditional."""
+    def where(g):
+        return ", ".join(f"`{r['law']}` {r['item']} at {_where_in_rules(r['location'])}" for r in g["rows"][:6]) + (
+            f" and {len(g['rows']) - 6} more" if len(g["rows"]) > 6 else "")
+    out = []
+    for g in lists.get("reading_dependent") or []:
+        head = (f"open reading entry `{g['entry']}`" if g["entry"] else "open reading question (no pending entry)")
+        out.append(f"{head} for your decision: \u201c{g['question'][:300]}\u201d — S describes {len(g['rows'])} behaviour difference(s) "
+                   f"that hold only on a reading of it: {where(g)}; they are not findings and drive no repair; "
+                   f"{LIMITATION}")
+    return out
+
+
+def operator_lists(run, ledger) -> dict[str, list[dict]]:
+    """What the current review rows leave to the operator apart from the findings, for the run's report:
+    `parameter_disputes` (each with its law, for the parameter review), `corpus_questions` (each once
+    for the run, `corpus_questions`), and `reading_dependent` (grouped by what they depend on,
+    `conditional_groups`). None drives a repair or changes a disposition."""
+    rows = {}
+    for law in sorted(ledger.entries):
+        if not ((run.review_states or {}).get(law) or {}).get("last"):
+            continue
+        s = own_status(run, ledger, law)
+        if s["class"] in CARRIED and s.get("row"):
+            rows[law] = s["row"]
+    disputes = [{"law": law, "item": x.get("item") or x.get("kind"), "location": x.get("location"), "parameters": _parameters(x),
+                 "reason": x.get("reason")}
+                for law, row in rows.items() for x in row.get("parameter_disputes") or [] if isinstance(x, dict)]
+    return {"parameter_disputes": disputes, "corpus_questions": corpus_questions(rows), **conditional_groups(rows)}
 
 
 def transition_refusals(snap: dict, run_dir: Path | None = None) -> list[str]:
-    """Why no stage transition may be made on a run's committed snapshot: a property call whose
-    outcome is unknown, a review repair begun and not ended, a stop of the run's sends not acknowledged."""
+    """Why no stage transition may be made on a run's committed snapshot: a review call whose outcome
+    is unknown, a stop of the run's sends not acknowledged."""
     out = [f"`{law}`: a property call with no known outcome (reconcile it first)"
            for law, st in sorted((snap.get("review_states") or {}).items()) if st.get("pending_call")]
-    out += [f"`{law}`: a review repair active" for law, st in sorted((snap.get("review_states") or {}).items()) if st.get("active_repair")]
     if run_dir is not None:
+        out += [f"`{o.get('law')}`: review call {op} has no known outcome (reconcile it first)"
+                for op, o in sorted(read_ops(Path(run_dir)).items()) if o.get("state") in UNRESOLVED]
         out += [f"the run's sends are stopped run-wide: stop `{x['stop']}` ({x.get('reason')}: {str(x.get('why', ''))[:200]}) "
                 "is not acknowledged" for x in run_stops(Path(run_dir))]
     return out
+
+
+from . import s_review as _s_review       # noqa: E402  (the production reviewer and its stand-in register themselves)
+_s_review.register()

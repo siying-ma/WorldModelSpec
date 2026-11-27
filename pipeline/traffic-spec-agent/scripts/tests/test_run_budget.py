@@ -322,6 +322,101 @@ class SessionRoles(unittest.TestCase):
         self.assertEqual(round(budget.for_run(self.opts, self.d / "t").by_vendor["anthropic"], 6), 4.8)   # settled at its actual cost
 
 
+class OpenAICalls(unittest.TestCase):
+    """`session.run` and `session.run_tools` reserve an OpenAI request at the bound of the bytes it
+    sends, and an answer whose usage cannot be priced stays at its reservation, never at zero."""
+
+    def setUp(self):
+        from harness.agents import openai_runner
+        self.or_ = openai_runner
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.saved = (paths.RESULTS, openai_runner.run_openai, openai_runner.request, dict(budget._BUDGETS), owner._RECORD)
+        paths.RESULTS = self.d
+        (self.d / "t").mkdir()
+        prices = self.d / "prices.json"
+        prices.write_text(json.dumps(PRICES))
+        self.opts = Options(run_id="t", laws=self.d / "l", ontology=ONTO, reading=self.d / "r", model="gpt-x", session_retries=0,
+                            retry_wait=0, model_prices=prices, reviewer_max_output_tokens=100, openai_budget_usd=5.0)
+        budget._BUDGETS.clear()
+        owner.STOP.clear()
+        owner._RECORD = {"nonce": "gen-1"}
+
+    def tearDown(self):
+        paths.RESULTS, self.or_.run_openai, self.or_.request, b, owner._RECORD = self.saved
+        budget._BUDGETS.clear(); budget._BUDGETS.update(b)
+        self.tmp.cleanup()
+
+    def rows(self):
+        return jsonl.read_strict(self.d / "t" / "usage.jsonl")
+
+    def answer(self, usage):
+        def fake(prompt, *, model, stream_path, **kw):
+            stream_path.write_text("")
+            return 0, {"type": "result", "result": "{}", "usage": usage, "model": "gpt-x", "status": "completed"}, False
+        self.or_.run_openai = fake
+
+    def test_a_tool_less_call_is_reserved_at_the_bound_of_its_bytes(self):
+        self.answer({"input_tokens": 10, "output_tokens": 1})
+        prompt = "Straße — 车道" * 40
+        session.run(prompt, self.d, self.d, self.opts, max_turns=1, effort=None)
+        b = budget.for_run(self.opts, self.d / "t")
+        self.assertAlmostEqual(self.rows()[0]["reserved_usd"], b.bound("gpt-x", len(prompt.encode("utf-8")), 100))
+        self.assertAlmostEqual(self.rows()[1]["cost_usd"], (10 + 1000) / 1e6)
+
+    def test_an_answer_whose_usage_cannot_be_priced_stays_at_its_reservation(self):
+        for usage in ({"input_tokens": 10}, {"input_tokens": 10, "output_tokens": "1"},
+                      {"input_tokens": 10, "output_tokens": 1, "input_tokens_details": {"cached_tokens": 20}}):
+            with self.subTest(usage=usage):
+                (self.d / "t" / "usage.jsonl").unlink(missing_ok=True)
+                budget._BUDGETS.clear()
+                task = self.d / f"task{len(list(self.d.glob('task*')))}"; task.mkdir()
+                self.answer(usage)
+                session.run("p", task, task, self.opts, max_turns=1, effort=None)
+                b = budget.for_run(self.opts, self.d / "t")
+                self.assertEqual([r["state"] for r in self.rows()], ["pending", "unknown"])
+                self.assertAlmostEqual(b.spent, b.bound("gpt-x", 1, 100))
+                self.assertAlmostEqual(Budget(self.d / "t" / "usage.jsonl", 5.0, PRICES).spent, b.bound("gpt-x", 1, 100))
+
+    def test_a_tool_less_answer_is_priced_whole_in_the_tier_its_input_falls_in(self):
+        tiered = {"gpt-x": {**PRICES["gpt-x"], "long_context": {"threshold_input_tokens": 272000, "input_usd_per_million": 2,
+                                                               "cached_input_usd_per_million": 2, "output_usd_per_million": 1500}}}
+        (self.d / "prices.json").write_text(json.dumps(tiered))
+        for i, (inp, cost) in enumerate(((272000, (272000 * 1 + 10 * 1000) / 1e6), (272001, (272001 * 2 + 10 * 1500) / 1e6))):
+            with self.subTest(inp=inp):
+                (self.d / "t" / "usage.jsonl").unlink(missing_ok=True)
+                budget._BUDGETS.clear()
+                task = self.d / f"tier{i}"; task.mkdir()
+                self.answer({"input_tokens": inp, "output_tokens": 10})
+                session.run("p", task, task, self.opts, max_turns=1, effort=None)
+                self.assertAlmostEqual(self.rows()[1]["cost_usd"], cost)
+
+    def test_a_tool_request_is_reserved_at_the_bound_of_its_input_and_tools(self):
+        specs = [{"type": "function", "name": "submit_review", "description": "Submit — the answer.", "parameters": {"type": "object"}}]
+        sent = []
+
+        class Tools:
+            def __init__(self):
+                self.specs, self.done, self.max_requests = specs, False, 3
+            def reset(self):
+                self.done = False
+            def choice(self):
+                return "required"
+            def call(self, name, args):
+                self.done = True
+                return "{}"
+
+        def fake(items, **kw):
+            sent.append(json.dumps({"input": items, "tools": kw["tools"]}, ensure_ascii=False).encode("utf-8"))
+            return 0, {"output": [{"type": "function_call", "name": "submit_review", "call_id": "c1", "arguments": "{}"}],
+                       "usage": {"input_tokens": 5, "output_tokens": 2}, "status": "completed", "model": "gpt-x"}, False
+        self.or_.request = fake
+        session.run_tools("Prüfe", self.d / "rt", self.opts, Tools(), label="review_concept", effort=None)
+        b = budget.for_run(self.opts, self.d / "t")
+        self.assertEqual(len(sent), 1)
+        self.assertAlmostEqual(self.rows()[0]["reserved_usd"], b.bound("gpt-x", len(sent[0]), 100))
+
+
 class ResumedReview(unittest.TestCase):
     """A review resumed after a pause asks no judgment it already has."""
 

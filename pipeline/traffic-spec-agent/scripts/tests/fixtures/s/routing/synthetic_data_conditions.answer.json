@@ -1,0 +1,122 @@
+{
+ "obligations": [
+  {
+   "id": "o1",
+   "quote": "A driver shall stop before entering the crosswalk",
+   "quote_source": "T-1",
+   "occurrence": 1,
+   "conditions": [
+    {
+     "rating": "major_deviation",
+     "location": {
+      "rule": "N1",
+      "path": "bind[0]"
+     },
+     "reason": "why",
+     "reading_adopted": "",
+     "distinction_changed": "action",
+     "behaviour_difference": {
+      "situation": "the driver enters the crosswalk on red without stopping",
+      "words_verdict": "breaks",
+      "rule_verdict": "complies",
+      "rule_basis": [
+       {
+        "rule": "N1",
+        "path": "obl"
+       }
+      ],
+      "parameters": [],
+      "readings": [],
+      "concerns": "rule",
+      "conduct": {
+       "road_users": "the driver",
+       "event": "entering the crosswalk on red",
+       "observations": "the approach and the entry"
+      },
+      "words_premises": [],
+      "data_conditions": [
+       {
+        "property": "region_drawn",
+        "condition": "the crosswalk is drawn as one region"
+       }
+      ]
+     },
+     "id": "c1",
+     "kind": "subject",
+     "quote": "A driver",
+     "quote_source": "T-1",
+     "terms": [
+      {
+       "term": "driver",
+       "atom": null,
+       "grounding": "every person who drives",
+       "grounding_source": "def:driver",
+       "status": "grounded"
+      }
+     ],
+     "occurrence": 1
+    },
+    {
+     "rating": "full_match",
+     "location": {
+      "rule": "N1",
+      "path": "obl.implies[1]"
+     },
+     "reason": "why",
+     "reading_adopted": "",
+     "id": "c2",
+     "kind": "required_conduct",
+     "quote": "shall stop",
+     "quote_source": "T-1",
+     "terms": [
+      {
+       "term": "stop",
+       "atom": "ev.stopped",
+       "grounding": "the road user u is stationary",
+       "grounding_source": "atom:ev.stopped",
+       "status": "grounded"
+      }
+     ],
+     "occurrence": 1,
+     "occasion": {
+      "event_quote": "entering the crosswalk",
+      "each": "each",
+      "quote": "each time"
+     },
+     "order": {
+      "relation": "before",
+      "anchor_quote": "entering the crosswalk"
+     },
+     "occasion_rating": {
+      "rating": "full_match",
+      "location": {
+       "rule": "N1",
+       "path": "obl.implies[1].within.length"
+      },
+      "reason": "why",
+      "reading_adopted": ""
+     },
+     "order_rating": {
+      "rating": "full_match",
+      "location": {
+       "rule": "N1",
+       "path": "obl.implies[1].within.length"
+      },
+      "reason": "why",
+      "reading_adopted": ""
+     }
+    }
+   ],
+   "combination": {
+    "rating": "full_match",
+    "location": {
+     "rule": "N1",
+     "path": "obl"
+    },
+    "reason": "why",
+    "reading_adopted": ""
+   }
+  }
+ ],
+ "rule_extra_conditions": []
+}

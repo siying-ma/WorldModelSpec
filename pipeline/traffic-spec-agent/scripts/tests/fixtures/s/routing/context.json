@@ -1,0 +1,91 @@
+{
+ "law_id": "T-1",
+ "version": "v0",
+ "sources": {
+  "T-1": "A driver shall stop before entering the crosswalk each time the signal is red.\nA driver shall stop before entering the crosswalk unless an officer directs otherwise.",
+  "def:driver": "“Driver” means every person who drives or is in actual physical control of a vehicle.",
+  "def:crosswalk": "crosswalk means any marked crosswalk.",
+  "atom:ev.stopped": "ev.stopped(u): the road user u is stationary.",
+  "abs.observable": "**Observable reading.** A word with no observable counterpart is read through the conduct it refers to.",
+  "abs.scope": "Scope reading. A signal is read from the device state the trace shows.",
+  "conv.other": "Lane markings are read from the map the trace carries.",
+  "asm.district": "The place the subject travels is declared to lie within a district."
+ },
+ "kinds": {
+  "T-1": "law",
+  "def:driver": "definition",
+  "def:crosswalk": "definition",
+  "atom:ev.stopped": "atom",
+  "abs.observable": "convention",
+  "abs.scope": "convention",
+  "conv.other": "convention",
+  "asm.district": "declaration"
+ },
+ "approved": {
+  "abs.observable": "**Observable reading.** A word with no observable counterpart is read through the conduct it refers to.",
+  "abs.scope": "Scope reading. A signal is read from the device state the trace shows."
+ },
+ "index": [
+  {
+   "rule": "N1",
+   "path": "bind[0]"
+  },
+  {
+   "rule": "N1",
+   "path": "app"
+  },
+  {
+   "rule": "N1",
+   "path": "obl"
+  },
+  {
+   "rule": "N1",
+   "path": "obl.implies[0]"
+  },
+  {
+   "rule": "N1",
+   "path": "obl.implies[1]"
+  },
+  {
+   "rule": "N1",
+   "path": "obl.implies[1].within.body"
+  },
+  {
+   "rule": "N1",
+   "path": "obl.implies[1].within.length"
+  },
+  {
+   "rule": "N2",
+   "path": "obl"
+  }
+ ],
+ "closure": [
+  "N1",
+  "N2"
+ ],
+ "aliases": [],
+ "params": [
+  {
+   "name": "stop_speed",
+   "shown": "0.1 m/s"
+  },
+  {
+   "name": "look_back",
+   "shown": "30 m"
+  }
+ ],
+ "operator_entries": {
+  "OR-0001": {
+   "status": "approved",
+   "text": "A steady signal governs every lane it faces.",
+   "law": "T-1",
+   "quote": "the signal is red"
+  },
+  "OR-0002": {
+   "status": "pending",
+   "text": "Whether the crosswalk is the near or the far one of the junction.",
+   "law": "T-1",
+   "quote": "the crosswalk"
+  }
+ }
+}
