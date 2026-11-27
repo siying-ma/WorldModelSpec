@@ -307,9 +307,9 @@ COMPLETED = "completed"
 QUOTE_KINDS = ("law", "definition")
 #: The kinds of source a grounded term may be grounded in.
 GROUNDING_KINDS = ("definition", "atom", "declaration")
-#: The id prefix of an entry of ontology section 9 (`§9.<k>`, k from 1 for a titled entry): the only
+#: The ontology section whose entries (ids `§<section>.<k>`, k from 1 for a titled entry) are the only
 #: convention entries that ground a term, and only where the context shows them approved.
-GROUNDING_SECTION = "§9."
+GROUNDING_SECTION = 9
 #: The kinds of source a corpus question may name.
 CORPUS_KINDS = ("definition", "atom")
 QUOTE_MARKS = str.maketrans({"“": '"', "”": '"', "„": '"', "‟": '"', "″": '"',
@@ -849,7 +849,7 @@ def approved_grounding(ctx, src) -> bool:
     approved = ctx.get("approved") if isinstance(ctx.get("approved"), dict) else {}
     kinds = ctx.get("kinds") if isinstance(ctx.get("kinds"), dict) else {}
     sources = ctx.get("sources") if isinstance(ctx.get("sources"), dict) else {}
-    return (isinstance(src, str) and src.startswith(GROUNDING_SECTION) and kinds.get(src) == "convention"
+    return (isinstance(src, str) and src.startswith(f"§{GROUNDING_SECTION}.") and kinds.get(src) == "convention"
             and src in approved and approved[src] == sources.get(src))
 
 
