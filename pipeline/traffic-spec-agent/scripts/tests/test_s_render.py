@@ -735,30 +735,33 @@ class Approved(Base):
 
     def test_current_ontology_list(self):
         """The tree's training ontology: the smoke34 titles, the distance read along a carrier, the marks of a blind
-        pedestrian and adjacent intersections along a way, each heading exactly one entry; the opening, concepts,
-        dataset fields and the catalogue's opening not approved."""
+        pedestrian, adjacent intersections along a way and why a device shows what it shows, each heading exactly one
+        entry; the opening, concepts, dataset fields and the catalogue's opening not approved."""
         f = paths.REPO / "ontology" / "ATOMS_train.md"
         onto = s_render.ontology(f)
-        self.assertEqual(onto["sha256"], "aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72")
+        self.assertEqual(onto["sha256"], "c29d29bb6d8ce6e2bcb443eb13126966247bbc15ad910e2071d7a1fece925dc2")
         self.assertIsNone(s_render.ontology_refusal(f))
         titles = s_render.approved_titles(onto)
+        added = ("A distance read along a carrier", "Marks of a blind pedestrian", "Adjacent intersections along a way",
+                 "Why a device shows what it shows")
         self.assertEqual(titles, s_render.APPROVED_TITLES_BY_ONTOLOGY["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"]
-                         + ("A distance read along a carrier", "Marks of a blind pedestrian", "Adjacent intersections along a way"))
+                         + added)
         by_title = {t: i for _n, i, t, _x in s_render.convention_entries(onto)}
         approved = s_render.approved_entries(onto)
-        for t in ("A distance read along a carrier", "Marks of a blind pedestrian", "Adjacent intersections along a way"):
+        for t in added:
             self.assertIn(by_title[t], approved, t)
         for t in ("opening of section 8", "Concepts", "Dataset fields", "Approved abstractions with partial coverage"):
             self.assertNotIn(by_title[t], approved, t)
 
     def test_section9_titles_bound_to_one_ontology(self):
-        """The blind pedestrian's marks and adjacent intersections are approved for the merged training ontology's
-        digest only: smoke34's list and the earlier ontology's list keep their titles, smoke34's ontology approves
+        """The blind pedestrian's marks and adjacent intersections are approved for the digests of the training ontologies
+        that hold both entries only: smoke34's list and the earlier ontology's list keep their titles, smoke34's ontology approves
         neither, and the same text under another digest has no list. S reads each entry's own text."""
         two = ("Marks of a blind pedestrian", "Adjacent intersections along a way")
         lists = s_render.APPROVED_TITLES_BY_ONTOLOGY
         self.assertEqual([k for k, v in lists.items() if set(two) <= set(v)],
-                         ["aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72"])
+                         ["aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72",
+                          "c29d29bb6d8ce6e2bcb443eb13126966247bbc15ad910e2071d7a1fece925dc2"])
         self.assertEqual(lists["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"], s_render._APPROVED_SMOKE34)
         self.assertEqual(lists["e6fd31d684700a6cd9c54fce7d800056408e8bd0de8b00e9b0e7fcd8f4ff5bdc"],
                          s_render._APPROVED_SMOKE34 + ("A distance read along a carrier",))

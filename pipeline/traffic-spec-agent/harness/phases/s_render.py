@@ -745,6 +745,10 @@ APPROVED_TITLES_BY_ONTOLOGY = {
                                                                                             "Adjacent intersections along a way"),
     "6358b2bdef7d4cbdc26c7717e2eb44ce9a77ee0bcf530fe3f3d17d0c9c505bca": _APPROVED_SMOKE34 + ("A distance read along a carrier",
                                                                                             "Marks of a blind pedestrian"),
+    "c29d29bb6d8ce6e2bcb443eb13126966247bbc15ad910e2071d7a1fece925dc2": _APPROVED_SMOKE34 + ("A distance read along a carrier",
+                                                                                            "Marks of a blind pedestrian",
+                                                                                            "Adjacent intersections along a way",
+                                                                                            "Why a device shows what it shows"),
 }
 
 
