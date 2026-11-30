@@ -136,7 +136,7 @@ class Options:
     label_repair_budget: int = 10                  # label repairs over the whole run, all laws together (a count, not an amount: the run's spending limits still bound every session)
     review_stage: bool = False                     # a review launch: properties drawn and checked, permission laws exempted; it plans, codes and label-checks nothing
     behaviour_reviewer: Optional[str] = None       # a review or labels launch may name the reviewer its run's first review entry fixed (none: that one); never a launch that generates
-    review_coverage: str = "strict"                # a review with holes: `strict` (waits for the operator) or `bounded` (review_unverified, carried, never counted reviewed); fixed at the run's start
+    review_coverage: str = "bounded"               # fixed at the run's start: `bounded` (no finding and only holes the review may leave open: `s_conditional`, counted apart and carried); `strict` is retired, refused for a new run and kept by a run that fixed it
     review_repair_attempts: int = 2                # review repairs rolled back per law, kept across restarts and stages
     review_property_attempts: int = 2              # failed reviews per law (`property_failures`) before the law stops
     review_infra_attempts: int = 3                 # per law: a call refused before it was sent, or a check that did not run

@@ -217,8 +217,6 @@ class Cli:
                                                                           "review_stage", "behaviour_reviewer")}
         kw.update(given)
         kw.setdefault("laws", DEFAULT_LAWS); kw.setdefault("ontology", DEFAULT_ONTOLOGY); kw.setdefault("reading", DEFAULT_READING)
-        from .phases.behaviour_review import DEFAULT_COVERAGE
-        kw.setdefault("review_coverage", DEFAULT_COVERAGE)     # a new run's; a resume keeps its saved one
         if kw.get("label_deferred"):                           # no dataset on a machine that defers its label checks
             if kw.get("label_dataset"):
                 raise SystemExit("--label_deferred reads no training recording: do not give --label_dataset")

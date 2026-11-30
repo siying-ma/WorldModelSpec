@@ -48,6 +48,7 @@ class NewRun(unittest.TestCase):
         self.assertEqual(br.DEFAULT_COVERAGE, "bounded")
         self.assertEqual(br.config_of({})["coverage"], "bounded")
         self.assertIsNone(br.new_run_coverage_refusal({}))
+        self.assertEqual(Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r")).review_coverage, "bounded")
         w = split_world()
         with Fixture(w, staged=True, **SPLIT) as f:
             f.drive(1, label_deferred=True)
@@ -88,6 +89,8 @@ class Migration(unittest.TestCase):
         rows = stages.read_stages(w.rd)
         rows[0]["acceptance_policy"] = pol
         (w.rd / stages.STAGES_FILE).write_text(json.dumps(rows[0]) + "\n")
+        saved = json.loads((w.rd / "options.json").read_text())                   # the options the run was saved with
+        (w.rd / "options.json").write_text(json.dumps({**saved, "review_coverage": pol["review_config"]["coverage"]}))
         a2.fake_export("r")
 
     def refused(self, w, why, **kw):
