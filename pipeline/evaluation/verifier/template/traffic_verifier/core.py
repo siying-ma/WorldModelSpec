@@ -11,6 +11,10 @@ By default only the trace's subject (the ego) is judged: the monitor evaluates, 
 groundings that bind its subject binder to the subject, and the other road users enter only where a
 rule ranges over them. `all_road_users=True` judges every road user the rule can bind.
 
+By default the trace is focused on the subject first (`focus.py`): of its intersections and
+carriers, only those that concern the subject are kept, where its occupancy is known; `focus=False`
+keeps the trace whole. The report's `focus` says what was kept, or why the trace was left whole.
+
 An intake (`intake.py`, off by default) takes the data in by its parser's profile first: the
 classes and kinds the source declares it cannot produce are read as not present, so the rules that
 ask about them can decide; the report's `intake` names what was converted.
@@ -31,7 +35,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import normalize
+from . import focus as focusing, normalize
 
 PKG = Path(__file__).resolve().parents[1]
 DATA = PKG / "data"
@@ -142,7 +146,7 @@ def _scan(rep: dict, trace: Path, manifest: Path, timeout: float) -> None:
 
 def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 600, jobs: int = 2,
            normalize_input: bool = True, explain=True, intake: str | None = None, all_road_users: bool = False,
-           workdir=None) -> dict:
+           focus: bool = True, workdir=None) -> dict:
     """Verify one trace. Returns {"violated_laws": [...], "laws": {law: {...}}, "source": ..., "notes": [...]}.
 
     trace, manifest   paths; without a manifest every atom is taken as observed (`exact`)
@@ -153,6 +157,8 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
     intake            a parser profile (`intake.PROFILES`, e.g. "carla") to take the data in by, or None
                       (default): the data as delivered, every absent atom blanked
     all_road_users    False (default): judge only the trace's subject (the ego); True: every road user
+    focus             True (default): keep only the intersections and carriers that concern the subject,
+                      where its occupancy is known; False: the whole trace
     explain           True: for each violated grounding, say why the rule fails at its first violated
                       observation; "all": also, for every grounding whatever its verdict, explain the
                       observations the explain program chooses (`scan`); False: explain nothing
@@ -181,6 +187,12 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
             trace, manifest, more, taken = normalize.prepare(trace, manifest, tmp, DATA / "atom_ids.json", intake,
                                                              DATA / "kinds.json")
             notes += more
+        focused = None
+        if focus:
+            trace, focused = focusing.apply(trace, tmp / "focused.json")
+            notes.append(f"focus: kept {focused['intersections']['kept']} of {focused['intersections']['of']} intersection(s) and "
+                         f"{focused['carriers']['kept']} of {focused['carriers']['of']} carrier(s)" if focused["applied"]
+                         else f"focus not applied: {focused['reason']}")
         with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
             done = list(pool.map(lambda r: _run_rule(r, trace, manifest, timeout, all_road_users), chosen))
             if explain and EXPLAIN.exists():
@@ -197,7 +209,7 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
             law["verdict"] = _join(r["verdict"] for r in law["rules"])
             law["abstractions"] = sorted({a for r in law["rules"] for a in r.get("abstractions", [])})
             law["partial_coverage"] = bool(law["abstractions"])
-        return {"trace": str(trace), "source": source, "notes": notes, "intake": taken,
+        return {"trace": str(trace), "source": source, "notes": notes, "intake": taken, "focus": focused,
                 "violated_laws": sorted(l for l, v in by_law.items() if v["verdict"] == "violated"),
                 "undecided_laws": sorted(l for l, v in by_law.items() if v["verdict"] == "undecided"),
                 "partial_coverage_laws": sorted(l for l, v in by_law.items() if v["partial_coverage"]),

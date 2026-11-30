@@ -1,4 +1,4 @@
-"""verify TRACE [--manifest M] [--intake PROFILE] [--all-road-users] [--law ID ...] [--rule ID ...] [--timeout S] [--jobs N] [--json]
+"""verify TRACE [--manifest M] [--intake PROFILE] [--all-road-users] [--no-focus] [--law ID ...] [--rule ID ...] [--timeout S] [--jobs N] [--json]
        [--explain-all]
 
 Exit status: 0 when no law is violated, 1 when at least one is, 2 on an error."""
@@ -23,6 +23,8 @@ def main(argv=None) -> int:
     ap.add_argument("--intake", choices=sorted(PROFILES),
                     help="take the data in by this parser's profile first: the classes and kinds its manifest declares "
                          "absent are read as not present (default: the data as delivered)")
+    ap.add_argument("--no-focus", action="store_true",
+                    help="keep every intersection and carrier, not only those that concern the subject")
     ap.add_argument("--all-road-users", action="store_true",
                     help="judge every road user a rule can bind, not only the trace's subject (the ego)")
     ap.add_argument("--law", action="append", dest="law_ids", help="check only this law id (repeatable)")
@@ -47,7 +49,7 @@ def main(argv=None) -> int:
     try:
         rep = verify(a.trace, a.manifest, rules=a.rules, law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs,
                      normalize_input=not a.no_normalize, intake=a.intake,
-                     all_road_users=a.all_road_users,
+                     all_road_users=a.all_road_users, focus=not a.no_focus,
                      explain=False if a.no_explain else ("all" if a.explain_all else True))
     except (VerifierError, ValueError, OSError) as e:
         print(f"verify: {e}", file=sys.stderr)

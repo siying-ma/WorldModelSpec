@@ -30,6 +30,7 @@ then fetches the Lean version pinned in `lean/lean-toolchain`. Finally it builds
 | `--manifest M` | the source's capability manifest; without it every atom is taken as observed |
 | `--intake PROFILE` | optional: take the data in by its parser's profile first (see Intake below); default: the data as delivered |
 | `--all-road-users` | judge every road user a rule can bind, not only the trace's subject (the ego); see Output |
+| `--no-focus` | keep every intersection and carrier, not only those that concern the subject; see Focus |
 | `--law ID` / `--rule ID` | check only these laws or rules (repeatable) |
 | `--timeout S` | seconds per rule (default 600); a rule past it is `undecided` |
 | `--jobs N` | rules monitored at once (default 2) |
@@ -67,6 +68,29 @@ report["laws"]["NRS-484B-600-1e"]  # verdict, and per rule: groundings, violated
 
 By default the input is normalized first: atom ids the manifest does not list are declared absent,
 and retired road-user classes are dropped from `unobserved_classes`.
+
+## Focus on the subject (default)
+
+Rules about intersections and turns range over every intersection, every road user and every pair of
+lanes, at every observation, so a trace with hundreds of lane pieces can take far longer than the
+deadline. By default the trace is first reduced to the intersections and carriers (lanes and
+roadways) that concern its subject:
+
+- the intersections the subject occupies, or enters by a lane it occupies;
+- every carrier some road user occupies; every lane entering a kept intersection, and every carrier
+  such a lane leads to (the paths through the intersection, turns included); and the left and right
+  neighbours of every carrier kept.
+
+Every other structure, every road user and every device is kept, and a lane's place among its lanes
+is its own. The focus decides from occupancy, so it is applied only where every scene names the
+subject and the occupancy of every road user present is observed (`occupancy_observed`); otherwise
+the trace is left whole. A dropped region that listed an unobserved kind (such as a possible
+crosswalk on any surface) is no longer a possible region of that kind. An intersection the subject is
+never seen in is dropped, so a rule that reads the past at the trace's first observations no longer
+supposes the subject might have just left such an intersection before the trace began: such an
+edge-of-trace `unknown` becomes the verdict the rest of the trace gives. The report's `focus` says
+what was kept, or why the trace was left whole; `--no-focus` (Python: `focus=False`) keeps the
+whole trace.
 
 ## Intake (optional)
 

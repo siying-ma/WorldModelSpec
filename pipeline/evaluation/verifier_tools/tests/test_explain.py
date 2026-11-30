@@ -81,7 +81,7 @@ class SingleSource(unittest.TestCase):
     def test_the_template_matches_the_delivered_package(self):
         template = TOOLS.parent / "verifier" / "template"
         for f in ("README.md", "install.sh", "verify", "traffic_verifier/core.py", "traffic_verifier/cli.py",
-                  "traffic_verifier/normalize.py", "traffic_verifier/intake.py", "traffic_verifier/__init__.py", "traffic_verifier/__main__.py"):
+                  "traffic_verifier/normalize.py", "traffic_verifier/intake.py", "traffic_verifier/focus.py", "traffic_verifier/__init__.py", "traffic_verifier/__main__.py"):
             self.assertEqual((template / f).read_bytes(), (DELIVERED / f).read_bytes(), f)
 
 

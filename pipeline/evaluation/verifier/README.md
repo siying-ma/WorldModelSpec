@@ -85,6 +85,13 @@ The first verdict of this list that occurs wins:
 | `compliant` | the rule applied and its obligation held throughout |
 | `not_applicable` | the rule never applied |
 
+### 1.2a Focus on the subject (default)
+
+Before monitoring, the verifier keeps of a trace's intersections and lanes only those that concern
+its subject (the ones it occupies or enters, the lanes into and through them, the lanes anyone
+occupies and their neighbours), where occupancy is observed; elsewhere the trace is left whole. The
+package README (Focus) states the rule; `--no-focus` turns it off.
+
 ### 1.3 Data from a limited parser: the intake (optional)
 
 The full specification needs every atom of the vocabulary, and the verifier reads data as delivered
@@ -165,6 +172,7 @@ Options:
 | `--manifest M` | read every recording under this manifest instead of its own (e.g. one the data producer provides again) |
 | `--intake PROFILE` | take each recording in by this parser's profile first (section 1.3) |
 | `--all-road-users` | judge every road user a rule can bind, not only the subject the labels judge |
+| `--no-focus` | keep every intersection and carrier, not only those that concern the subject (the package README, Focus) |
 | `--case GLOB` | select case directories by name |
 | `--law ID`, `--rule ID` | restrict the laws or rules checked |
 | `--explain none\|violations\|all` | what to explain; the default is `violations` |
