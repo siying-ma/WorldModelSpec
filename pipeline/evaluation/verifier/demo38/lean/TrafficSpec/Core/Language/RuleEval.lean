@@ -559,6 +559,24 @@ def setMask (incomplete : List String) (id : String) (v : Array R) : Array R :=
   if incomplete.contains id then v.map fun x => if x.v == undecidable then R.u (.compositionUnknown s!"{id}: the run declares this set incomplete") else x
   else v
 
+/-- The binding a composition gives the composed rule: each mapped binder takes the value its
+    caller variable has in `β`; a binder whose caller variable is unbound is left out. -/
+def composedBinding (map : List (String × String)) (β : Binding) : Binding :=
+  ⟨map.filterMap fun (inner, outer) => (β.lookup outer).map fun v => (inner, v)⟩
+
+/-- The values a composition's caller variables have in `β`, in the map's order. -/
+def callerValues (map : List (String × String)) (β : Binding) : List (Option Val) :=
+  map.map fun p => β.lookup p.2
+
+theorem composedBinding_congr {β₁ β₂ : Binding} : ∀ (map : List (String × String)),
+    callerValues map β₁ = callerValues map β₂ → composedBinding map β₁ = composedBinding map β₂
+  | [], _ => rfl
+  | (i, o) :: ps, h => by
+    simp only [callerValues, List.map_cons, List.cons.injEq] at h
+    have ih := composedBinding_congr ps h.2
+    simp only [composedBinding, Binding.mk.injEq] at ih ⊢
+    simp only [List.filterMap_cons, h.1, ih]
+
 /-- Rule composition over a library, with fuel bounding the nesting depth. The composed rule's
     binders are bound through `map` (inner binder ↦ caller variable); an unmapped binder is an
     unbound variable, an unknown id is `compositionUnknown`. `engaged` selects the composed
@@ -569,7 +587,7 @@ def composeWith (rules : List Rule) (sets : Option (List Rule)) (incomplete : Li
     Nat → String → List (String × String) → Binding → Bool → Array R
   | 0, id, _, _, _ => Array.replicate d.n (R.u (.compositionUnknown id))
   | fuel + 1, id, map, β, engaged =>
-    let β' : Binding := ⟨map.filterMap fun (inner, outer) => (β.lookup outer).map fun v => (inner, v)⟩
+    let β' := composedBinding map β
     if id.startsWith "#unknown:" then Array.replicate d.n (R.u (.compositionUnknown (id.drop 9).toString)) else
     match RuleSet.ofCaseId id with
     | some (rid, n) =>
@@ -648,6 +666,118 @@ def lawfulFix (rules : List Rule) (sets : Option (List Rule)) (incomplete : List
       if moved then go b lv' else lv'
   if hasReaders then go (rounds.getD (2 * keys.length * d.n + 1)) lv0 else lv0
 
+/-- A composition depends on the caller's binding only through its caller variables' values. -/
+theorem composeWith_congr (rules : List Rule) (sets : Option (List Rule)) (incomplete : List String)
+    (lv : Thunk LawfulValues) (d : Primitives.Ctx) : ∀ (fuel : Nat) (id : String) (map : List (String × String))
+    (β₁ β₂ : Binding) (e : Bool), callerValues map β₁ = callerValues map β₂ →
+    composeWith rules sets incomplete lv d fuel id map β₁ e = composeWith rules sets incomplete lv d fuel id map β₂ e
+  | 0, _, _, _, _, _, _ => rfl
+  | _ + 1, _, map, _, _, _, h => by
+    simp only [composeWith, composedBinding_congr map h]
+
+/-- The binding the memo table gives a composition for caller values `vals`: each caller variable
+    with a value bound to it. -/
+def callerBinding (map : List (String × String)) (vals : List (Option Val)) : Binding :=
+  ⟨(map.zip vals).filterMap fun (p, v) => v.map (p.2, ·)⟩
+
+theorem Binding.lookup_mk (l : List (String × Val)) (o : String) :
+    (Binding.mk l).lookup o = (l.find? (·.1 == o)).map (·.2) := rfl
+
+theorem callerBinding_lookup (β : Binding) (o : String) : ∀ (map : List (String × String)),
+    (callerBinding map (callerValues map β)).lookup o = if o ∈ map.map Prod.snd then β.lookup o else none
+  | [] => by simp [callerBinding, callerValues, Binding.lookup_mk]
+  | (i, o') :: ps => by
+    have ih := callerBinding_lookup β o ps
+    simp only [callerBinding, callerValues, Binding.lookup_mk] at ih ⊢
+    simp only [List.map_cons, List.zip_cons_cons, List.filterMap_cons, List.mem_cons]
+    cases hv : β.lookup o' with
+    | none =>
+      simp only [Option.map_none]
+      rw [ih]
+      by_cases ho : o = o'
+      · subst ho; simp [hv]
+      · by_cases hm : o ∈ List.map Prod.snd ps
+        · rw [if_pos hm, if_pos (Or.inr hm)]
+        · rw [if_neg hm, if_neg (by rintro (h | h) <;> contradiction)]
+    | some v =>
+      simp only [Option.map_some, List.find?_cons]
+      by_cases ho : o' = o
+      · subst ho; simp [hv]
+      · have h1 : (o' == o) = false := by simpa using ho
+        have h2 : o ≠ o' := Ne.symm ho
+        simp only [h1]
+        rw [ih]
+        by_cases hm : o ∈ List.map Prod.snd ps
+        · rw [if_pos hm, if_pos (Or.inr hm)]
+        · rw [if_neg hm, if_neg (by rintro (h | h) <;> contradiction)]
+
+theorem callerValues_callerBinding (β : Binding) (map : List (String × String)) :
+    callerValues map (callerBinding map (callerValues map β)) = callerValues map β := by
+  show List.map _ map = List.map _ map
+  apply List.map_congr_left
+  intro p hp
+  rw [callerBinding_lookup β p.2 map, if_pos (List.mem_map_of_mem hp)]
+
+/-- The memo table of `base` over `rules` and a trace: for every composition `(id, map)` the formulas
+    of `rules` make, both `engaged` values, and every assignment of the trace's road users (or none)
+    to the map's caller variables, the value of `base` under `callerBinding`, computed when first
+    read. -/
+@[noinline] def composeTable (rules : List Rule) (d : Primitives.Ctx)
+    (base : String → List (String × String) → Binding → Bool → Array R) :
+    List ((String × Bool × List (String × String)) × List (List (Option Val) × Thunk (Array R))) :=
+  let users : List (Option Val) := none :: (d.scenes.toList.flatMap (·.tracks)).eraseDups.map (some ∘ Val.track)
+  let assignments (map : List (String × String)) : List (List (Option Val)) :=
+    map.foldr (fun _ acc => users.flatMap fun u => acc.map (u :: ·)) [[]]
+  ((rules.flatMap fun r => r.formulas.flatMap Formula.compositions).eraseDups).flatMap fun (id, map) =>
+    [false, true].map fun e =>
+      ((id, e, map), (assignments map).map fun vals => (vals, Thunk.mk fun _ => base id map (callerBinding map vals) e))
+
+/-- `base` read through a table: a call whose composition and caller values the table holds takes
+    the table's value; any other call is `base` itself. -/
+def composeMemo (table : List ((String × Bool × List (String × String)) × List (List (Option Val) × Thunk (Array R))))
+    (base : String → List (String × String) → Binding → Bool → Array R) :
+    String → List (String × String) → Binding → Bool → Array R :=
+  fun id map β e =>
+    match table.find? (·.1 == (id, e, map)) with
+    | some (_, vs) =>
+      match vs.find? (·.1 == callerValues map β) with
+      | some (_, th) => th.get
+      | none => base id map β e
+    | none => base id map β e
+
+/-- Reading `base` through its table changes no value, where `base` depends on a caller's binding
+    only through its caller variables' values. -/
+theorem composeMemo_composeTable (rules : List Rule) (d : Primitives.Ctx)
+    (base : String → List (String × String) → Binding → Bool → Array R)
+    (hb : ∀ id map β₁ β₂ e, callerValues map β₁ = callerValues map β₂ → base id map β₁ e = base id map β₂ e) :
+    composeMemo (composeTable rules d base) base = base := by
+  funext id map β e
+  unfold composeMemo
+  split
+  · rename_i key vs hk
+    split
+    · rename_i vals th hv
+      have hkey := List.find?_some hk
+      have hval := List.find?_some hv
+      simp only [beq_iff_eq] at hkey hval
+      obtain ⟨⟨id', e', map'⟩, vs'⟩ := (⟨key, vs⟩ : _ × _)
+      have hmem := List.mem_of_find?_eq_some hk
+      simp only [composeTable, List.mem_flatMap, List.mem_map] at hmem
+      obtain ⟨⟨cid, cmap⟩, _, e₀, _, hentry⟩ := hmem
+      simp only [Prod.mk.injEq] at hentry hkey
+      obtain ⟨⟨rfl, rfl, rfl⟩, rfl⟩ := hentry
+      obtain ⟨rfl, rfl, rfl⟩ := hkey
+      have hvm := List.mem_of_find?_eq_some hv
+      simp only [List.mem_map] at hvm
+      obtain ⟨vals', _, hvals⟩ := hvm
+      simp only [Prod.mk.injEq] at hvals
+      obtain ⟨rfl, rfl⟩ := hvals
+      show base _ _ (callerBinding _ _) _ = _
+      apply hb
+      rw [hval, callerValues_callerBinding]
+    · rfl
+  · rfl
+
 /-- The evaluation context for a rule set over an indexed trace: composition resolves against
     `rules`, nested at most `contextFuel` deep; the rule-set operators range over `sets` where a
     witness names them, else over `rules`; a `lawful` leaf takes its value from `lv`, computed
@@ -655,7 +785,16 @@ def lawfulFix (rules : List Rule) (sets : Option (List Rule)) (incomplete : List
 def Rule.context (rules : List Rule) (d : Primitives.Ctx) (β : Binding) (sets : Option (List Rule) := none)
     (incomplete : List String := []) (lv : Option (Thunk LawfulValues) := none) : Semantics.SemCtx :=
   let lv := lv.getD (Thunk.mk fun _ => lawfulFix rules sets incomplete d)
-  { d := d, β := β, compose := composeWith rules sets incomplete lv d (contextFuel rules sets) }
+  let base := composeWith rules sets incomplete lv d (contextFuel rules sets)
+  { d := d, β := β, compose := composeMemo (composeTable rules d base) base }
+
+/-- The context composes exactly as `composeWith` does: the memo table changes no value. -/
+theorem Rule.context_compose (rules : List Rule) (d : Primitives.Ctx) (β : Binding) (sets : Option (List Rule))
+    (incomplete : List String) (lv : Option (Thunk LawfulValues)) :
+    (Rule.context rules d β sets incomplete lv).compose =
+      composeWith rules sets incomplete (lv.getD (Thunk.mk fun _ => lawfulFix rules sets incomplete d)) d
+        (contextFuel rules sets) :=
+  composeMemo_composeTable rules d _ fun id map _ _ e h => composeWith_congr rules sets incomplete _ d _ id map _ _ e h
 
 namespace Concept
 open Semantics
