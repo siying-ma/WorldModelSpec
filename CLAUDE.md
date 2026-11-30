@@ -200,10 +200,14 @@ feature is not better for being there, and one whose use cannot be stated is rem
   turns ratings into findings or identified holes by fixed rules. A deviation is a finding only when the answer describes a situation that the words and the rules decide differently, with its quotes, rule locations, parameters and approved readings valid against what was shown; the review reports it as a behaviour difference S describes, never as a confirmed counterexample. A difference that a shown approved entry specifically permits, within that permission, is an approved minor deviation and no finding, even where it changes a situation's verdict; a claim the rules declare permits nothing. A suspicion S assessed without establishing a behaviour difference is recorded as a note, which neither drives repair nor blocks acceptance; necessary evidence that is missing or cannot be assessed remains a coverage hole as before. A difference that only a parameter's value decides is a parameter dispute for the operator's parameter review; a question about a posted definition or the atom table is reported once for the run. An answer that fails validation leaves the review incomplete; its findings are candidates only. Unknown or ungrounded
   meaning cannot silently become a match. Quotes, sources and indexed rule locations are checked.
   This review is a model assessment, not an execution certificate. An s_clear credential means
-  that the configured review found no finding or hole. Under bounded, identified holes may produce
-  an s_conditional credential, counted apart and inherited by readers; failed or empty assessments
-  cannot. An accepted law needs current credentials for itself and its dependencies and an
-  accepted label check; permission-only laws use their separate exemption in R.
+  that the configured review found no finding or hole. An s_conditional credential requires at
+  least one substantive assessment, no findings, and only holes the review may leave open: located
+  and explained cannot_rate or ungrounded holes, or explained conditional_difference holes bound
+  to the reviewed words or an obligation. It is counted apart from s_clear and inherited by
+  readers. A gap hole, an open_premise_inconsistent hole, any other non-bounded hole, or a failed
+  or empty assessment prevents an s_conditional credential. An accepted law needs current
+  credentials for itself and its dependencies and an accepted label check; permission-only laws
+  use their separate exemption in R.
 
   Whether a law has training data is fixed once from the run's fixed recording and label set,
   using the operator-approved eligibility definition. The table and its basis are recorded

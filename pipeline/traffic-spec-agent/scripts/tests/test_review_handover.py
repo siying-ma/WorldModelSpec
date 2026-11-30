@@ -232,7 +232,8 @@ class ReviewerFixedAtReview(unittest.TestCase):
     def test_g0_fixes_no_reviewer_and_no_launch_that_generates_names_one(self):
         g0 = {"stage_id": "G0", "acceptance_policy": unfixed_policy()}
         self.assertEqual(br.config_defects(g0["acceptance_policy"]["review_config"]), [])
-        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, label_deferred=True)
+        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, label_deferred=True,
+                       review_coverage="bounded")
         self.assertIsNone(stage_policy_refusal(g0, opts))                            # the launch in G0 runs
         self.assertIsNone(loop.launch_refusal(replace(opts, dry_run=True)))
         named = replace(opts, behaviour_reviewer="fake")
@@ -271,7 +272,8 @@ class ReviewerFixedAtReview(unittest.TestCase):
 
     def test_the_review_launch_names_the_fixed_reviewer_or_none(self):
         row = {"stage_id": "R1", "acceptance_policy": {**required_policy()}}
-        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True)
+        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True,
+                       review_coverage="bounded")
         self.assertIsNone(stage_policy_refusal(row, opts))
         self.assertIsNone(stage_policy_refusal(row, replace(opts, behaviour_reviewer="fake")))
         self.assertRegex(stage_policy_refusal(row, replace(opts, behaviour_reviewer="other")) or "", "keeps its reviewer")
@@ -332,10 +334,10 @@ class Limits(unittest.TestCase):
         fake_reviewer.install()
         row = {"stage_id": "R1", "acceptance_policy": brs.policy()}
         opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True,
-                       behaviour_reviewer="fake")
+                       behaviour_reviewer="fake", review_coverage="bounded")
         self.assertIsNone(stage_policy_refusal(row, replace(opts, review_repair_attempts=5, review_infra_attempts=4)))
         self.assertRegex(stage_policy_refusal(row, replace(opts, review_property_attempts=1)) or "", "never lowered")
-        self.assertRegex(stage_policy_refusal(row, replace(opts, review_coverage="bounded")) or "", "fixed for its life")
+        self.assertRegex(stage_policy_refusal(row, replace(opts, review_coverage="strict")) or "", "fixed for its life")
         with tempfile.TemporaryDirectory() as t, mock.patch.object(br, "_stage", lambda r: row):
             run = SimpleNamespace(dir=Path(t), state_file=Path(t) / "state.json")
             self.assertEqual(br.config(run)["repair_attempts"], 2)

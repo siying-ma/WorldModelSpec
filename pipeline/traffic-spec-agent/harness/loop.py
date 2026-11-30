@@ -196,7 +196,7 @@ def check_options(opts: Options) -> str | None:
     if getattr(opts, "review_stage", False) and opts.label_dataset:
         return "--review_stage reads no training recording: do not give --label_dataset"
     from .phases import behaviour_review
-    if getattr(opts, "review_coverage", "strict") not in behaviour_review.COVERAGE_POLICIES:
+    if getattr(opts, "review_coverage", behaviour_review.DEFAULT_COVERAGE) not in behaviour_review.COVERAGE_POLICIES:
         return f"--review_coverage must be one of {', '.join(behaviour_review.COVERAGE_POLICIES)} (given {opts.review_coverage!r})"
     if (opts.label_deferred or opts.label_stage) and not opts.label_repair:
         return "--label_deferred and --label_stage are stages of a run with --label_repair"
@@ -1751,7 +1751,7 @@ def first_stage(run: Run, opts: Options, semantic: dict) -> dict:
     none), the run's semantic inputs and acceptance policy, all of its laws, and the digests of the
     gate, the scoring and the generated prompt text it is run under. A training run requires the
     behaviour review (`review: required`, with the coverage policy and limits its options name and no
-    reviewer: its first review entry fixes the reviewer); a test run is never reviewed (`review: none`)."""
+    reviewer: its first review entry fixes the reviewer; a retired coverage policy was refused before); a test run is never reviewed (`review: none`)."""
     from .tools import handoff
     from .phases import label_check
     from .phases import behaviour_review
@@ -1939,6 +1939,9 @@ def _run_loop(opts: Options) -> dict:
             refusal = (f"a new run starts in the generation stage G0, which allows the launch kinds "
                        f"{list(stages.LAUNCH_KINDS['generation'])}, and this is a `{launch_kind(opts)}` launch: start it with "
                        "--label_deferred")
+        if refusal is None:                              # its first stage fixes the coverage policy for its life
+            from .phases import behaviour_review
+            refusal = behaviour_review.new_run_coverage_refusal(opts)
         if refusal:
             raise SystemExit(f"[loop] run `{opts.run_id}` cannot be started: {refusal} — nothing of this run was rewritten")
     semantic = semantic_inputs(opts)

@@ -704,14 +704,29 @@ doctor's `rule reviewer schema`), and its quotes, sources and rule locations are
 then turns its ratings into findings and holes by fixed rules (`s_checks.py`) and records one row of
 `review_evidence.jsonl` with its disposition:
 - `s_clear`: no finding and no hole;
-- `s_conditional`: only under the coverage policy `bounded`, chosen at the run's start (the default
-  is `strict`): no finding, and every hole located and explained; it is counted apart and carried,
-  as a condition, to every law that reaches it;
+- `s_conditional`: under the coverage policy `bounded`: no finding, at least one assessment rated
+  other than `cannot_rate`, and only holes the review may leave open (`s_checks.bounded_hole`): a
+  `cannot_rate` or `ungrounded` hole located and explained, or a `conditional_difference` hole
+  explained and bound to the law's words or to an obligation; it is counted apart from `s_clear`
+  and carried, as a condition, to every law that reaches it. A gap hole, an
+  `open_premise_inconsistent` hole, any other hole, or a failed or empty answer never gives it;
 - `s_finding`: a finding; it waits for its repair in the local stage;
-- `s_incomplete`: holes under `strict`, or a request not sent (a render defect, a request over the
-  input bound); it waits for the operator;
+- `s_incomplete`: a hole that is not bounded (under the retired `strict` policy, any hole), or a
+  request not sent (a render defect, a request over the input bound); it waits for the operator;
 - `s_failed`: an answer invalid as a whole; the law is reviewed again while its attempts last
   (`REVIEW_PROPERTY_ATTEMPTS`), then waits for the operator.
+The coverage policy is fixed in the run's first stage and copied by every transition. `bounded` is
+the only policy a new run takes: `review_coverage` defaults to it, and a new run that asks for
+`strict` is refused. `strict` is historical: a run that fixed it keeps it, read and replayed as it
+was, once anything of its review exists (a reviewer fixed, a review row, operation or state), and
+its rows are never rewritten. Such a run whose review does not exist yet makes its first review
+entry only with the operator's authorization, `stage enter --kind review ... --coverage-authorization
+"<basis>"` (`COVERAGE_AUTHORIZATION` for the launcher's `stage-enter`): the new stage's review
+configuration takes `coverage: bounded` and records `coverage_migration` (`from`: `strict`, `to`:
+`bounded`, `authorization`: the basis), as does the transition record; the closing stage's record is
+unchanged, and the run's saved options, which still name `strict`, are read as its options from
+before the migration. Without the authorization that entry is refused with the option to use; the
+authorization is refused on any later entry, and on a run under `bounded`, which needs none.
 A law whose every node is a permission is not reviewed: it gets the exemption
 `not_applicable_permission`, never counted as reviewed. `s_clear`, `s_conditional` and
 `not_applicable_permission` are credentials. Unknown or ungrounded meaning never counts as a match.
@@ -747,13 +762,13 @@ repair:
   them (`review.reading_dependent`, grouped by pending entry id, or by the question's text when no
   entry is named), and `TO_USER.md` has one line per group. That the two verdicts differ is a
   necessary check only: it does not show that the other meaning is one the words reasonably bear.
-  Each also adds a hole of kind `conditional_difference`, which keeps the review from `s_clear`
-  (`s_incomplete` under `strict`; under `bounded`, `s_conditional` when the difference is bound to
-  the law's words or to an obligation, `s_incomplete` otherwise).
+  Each also adds a hole of kind `conditional_difference`, which keeps the review from `s_clear`:
+  `s_conditional` when the difference is bound to the law's words or to an obligation,
+  `s_incomplete` otherwise (and always under the retired `strict`).
 An open premise whose other meaning gives the words' own verdict contradicts the difference it is
 stated for: that difference is a note (`open_premise_inconsistent`), whatever it concerns, and adds a
 hole of kind `open_premise_inconsistent`, listed with the other holes. That hole is never bounded,
-so the review is `s_incomplete` under either policy while it stands; a finding elsewhere in the same
+so the review is `s_incomplete` while it stands, under either policy; a finding elsewhere in the same
 answer is kept and makes it `s_finding`.
 A repair is shown the findings and holes only, never a conditional difference nor either of these
 two holes: a repair is neither asked to remove such a hole nor charged for one, and a repair that
@@ -904,8 +919,9 @@ persisted progress, so a restart resumes where the run stopped. A `new` run pass
 launcher knows, set or defaulted: every role's effort (`PLAN_EFFORT`, `CODE_EFFORT`, `REVIEW_EFFORT`,
 `JUDGE_EFFORT`, `VERIFIER_EFFORT`) and cap (`SESSION_CAP`, `REPAIR_CAP`, `JUDGE_CAP`, `VERIFIER_CAP`),
 the models, the budgets and `WORKERS` (4 by default; match the machine's processors and memory),
-and the review configuration the run fixes in its first stage: `REVIEW_COVERAGE` (`strict` by default,
-or `bounded`) and the per-law review limits `REVIEW_REPAIR_ATTEMPTS`, `REVIEW_PROPERTY_ATTEMPTS` and
+and the review configuration the run fixes in its first stage: `REVIEW_COVERAGE` (`bounded`, the
+only policy a new run takes; `strict` is retired and a new run asking for it is refused) and the
+per-law review limits `REVIEW_REPAIR_ATTEMPTS`, `REVIEW_PROPERTY_ATTEMPTS` and
 `REVIEW_INFRA_ATTEMPTS` (2, 2, 3). `BEHAVIOUR_REVIEWER` (a registered reviewer) is passed to no loop
 launch: only to `stage handover --to review` and `stage enter --kind review`, whose first entry fixes
 it for the run's life; a launch that generates and names `--behaviour_reviewer` is refused.

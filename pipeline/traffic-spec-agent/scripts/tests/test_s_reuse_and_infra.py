@@ -141,8 +141,10 @@ class Reuse(Base):
         self.assertEqual(len(fake.sends), 1)
 
     def test_a_carried_row_points_at_the_original_evidence_and_is_no_new_sample(self):
-        for judged, disposition in ((answer(finding()), "s_finding"), (answer(holes=[hole()]), "s_incomplete")):
-            with self.subTest(disposition), rworld(kind="review") as (run, ledger, fake, persist):
+        for judged, disposition, coverage in ((answer(finding()), "s_finding", "bounded"),
+                                              (answer(holes=[hole()]), "s_conditional", "bounded"),
+                                              (answer(holes=[hole()]), "s_incomplete", "strict")):    # a run under the retired strict
+            with self.subTest(disposition), rworld(kind="review", coverage=coverage) as (run, ledger, fake, persist):
                 script(fake, L[1], judged)
                 self.assertEqual(review(run, ledger, L[1], persist), disposition)
                 orig = br.own_status(run, ledger, L[1])["row"]

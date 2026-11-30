@@ -185,8 +185,9 @@ class Cli:
         package); `definition_precedence`; `acquisition_profile` (the operator's profile of the
         recordings in `config/acquisition_profiles.json`: its reviewed parameter is every `heading_since` step bound; without
         one no rule may read `heading_since`); `review_stage` (a review launch: each law's rules reviewed, no
-        plan, code or label check), with the review configuration a new run fixes: `review_coverage` (`strict` or
-        `bounded`), `review_repair_attempts`, `review_property_attempts`, `review_infra_attempts`,
+        plan, code or label check), with the review configuration a new run fixes: `review_coverage` (`bounded`,
+        the default and the only policy a new run takes; `strict` is read only on a run that fixed it before it was
+        retired), `review_repair_attempts`, `review_property_attempts`, `review_infra_attempts`,
         `behaviour_review_budget_usd`; `behaviour_reviewer` (a review or labels launch only, never kept for the next
         launch: the reviewer the run's first review entry fixed, which `stage enter --kind review` names); `restart` (discard an interrupted iteration);
         `dry_run`; `force_takeover`. Returns 0 only when the run ends `complete`."""
@@ -216,6 +217,8 @@ class Cli:
                                                                           "review_stage", "behaviour_reviewer")}
         kw.update(given)
         kw.setdefault("laws", DEFAULT_LAWS); kw.setdefault("ontology", DEFAULT_ONTOLOGY); kw.setdefault("reading", DEFAULT_READING)
+        from .phases.behaviour_review import DEFAULT_COVERAGE
+        kw.setdefault("review_coverage", DEFAULT_COVERAGE)     # a new run's; a resume keeps its saved one
         if kw.get("label_deferred"):                           # no dataset on a machine that defers its label checks
             if kw.get("label_dataset"):
                 raise SystemExit("--label_deferred reads no training recording: do not give --label_dataset")

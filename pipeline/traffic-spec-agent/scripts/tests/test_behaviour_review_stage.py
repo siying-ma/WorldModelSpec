@@ -143,11 +143,11 @@ class Policy(Base):
     def test_a_new_run_requires_the_review_and_a_test_run_does_not(self):
         fake_reviewer.install()
         with world({}, {N[1]: node_rec(N[1])}) as (run, _lib), mock.patch("harness.tools.handoff.code_digest", lambda: CODE["code"]):
-            opts = replace(run.opts, label_repair=True, label_deferred=True)
+            opts = replace(run.opts, label_repair=True, label_deferred=True, review_coverage="bounded")
             g0 = loop.first_stage(run, opts, {})
             cfg = g0["acceptance_policy"]["review_config"]                           # G0 fixes no reviewer
             self.assertEqual((g0["acceptance_policy"]["review"], cfg["reviewer"], cfg["implementation"], cfg["coverage"],
-                              cfg["test_only"]), ("required", None, None, "strict", False))
+                              cfg["test_only"]), ("required", None, None, "bounded", False))
             self.assertEqual(br.config_defects(cfg), [])
             fixed = br.fix_reviewer(cfg, "fake")                                     # what the first review entry writes
             self.assertEqual((fixed["reviewer"], fixed["implementation"], fixed["test_only"]),
@@ -176,7 +176,7 @@ class Policy(Base):
         total budgets; under `review: none` it does not need them."""
         fake_reviewer.install()
         labels = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, label_stage=True,
-                         label_dataset="d")
+                         label_dataset="d", review_coverage="bounded")
         row = {"stage_id": "L1", "launch_kinds": ["labels"], "acceptance_policy": policy()}
         self.assertRegex(loop.stage_launch_refusal(row, labels) or "", "labels launch with --label_repair")
         self.assertRegex(loop.stage_launch_refusal(row, replace(labels, behaviour_review_budget_usd=1.0)) or "", "total_budget_usd")
@@ -187,7 +187,7 @@ class Policy(Base):
     def test_a_repairing_labels_launch_needs_the_fixed_reviewer(self):
         fake_reviewer.install()
         opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, label_stage=True,
-                       label_dataset="d", behaviour_review_budget_usd=1.0, total_budget_usd=9.0)
+                       label_dataset="d", behaviour_review_budget_usd=1.0, total_budget_usd=9.0, review_coverage="bounded")
         row = {"stage_id": "L1", "launch_kinds": ["labels"], "acceptance_policy": policy()}
         self.assertIsNone(loop.stage_launch_refusal(row, opts))
         fake_reviewer.install("fake-v2")                                             # the same name, another implementation
@@ -198,9 +198,9 @@ class Policy(Base):
         fake_reviewer.install()
         row = {"stage_id": "R1", "acceptance_policy": policy()}
         opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True,
-                       behaviour_reviewer="fake")
+                       behaviour_reviewer="fake", review_coverage="bounded")
         self.assertIsNone(stage_policy_refusal(row, opts))
-        self.assertRegex(stage_policy_refusal(row, replace(opts, review_coverage="bounded")) or "", "fixed for its life")
+        self.assertRegex(stage_policy_refusal(row, replace(opts, review_coverage="strict")) or "", "fixed for its life")
         self.assertRegex(stage_policy_refusal(row, replace(opts, behaviour_reviewer="other")) or "", "keeps its reviewer")
         self.assertRegex(stage_policy_refusal(row, replace(opts, review_repair_attempts=1)) or "", "never lowered")
         bad = copy.deepcopy(policy()); bad["review_config"]["coverage"] = "loose"
@@ -314,7 +314,7 @@ class Evidence(Base):
             script(fake, L[1], CLEAR)
             review(run, ledger, L[1], persist)
             row = br.own_status(run, ledger, L[1])["row"]
-            self.assertEqual((row["schema"], row["kind"], row["disposition"], row["policy"]), ("s_review/1", "review", "s_clear", "strict"))
+            self.assertEqual((row["schema"], row["kind"], row["disposition"], row["policy"]), ("s_review/1", "review", "s_clear", "bounded"))
             for k in ("check_key", "s_input_key", "operation", "request_sha", "answer_sha", "served_model", "problems", "findings", "holes"):
                 self.assertIn(k, row)
             o = br.read_ops(run)[row["operation"]]
@@ -387,11 +387,11 @@ class Acceptance(Base):
 
 
 class Coverage(Base):
-    """Holes: `strict` (the default) waits for the operator; `bounded`, fixed at the start, certifies
-    `s_conditional`, never clear, carried to every law that reaches it."""
+    """Holes: `bounded` (every new run's policy) certifies `s_conditional`, never clear, carried to every
+    law that reaches it; the retired `strict`, kept by the runs that fixed it, waits for the operator."""
 
     def test_strict_holds_a_review_with_holes(self):
-        with rworld(kind="review") as (run, ledger, fake, persist):
+        with rworld(kind="review", coverage="strict") as (run, ledger, fake, persist):
             script(fake, L[1], answer(holes=[hole()]))
             self.assertEqual(review(run, ledger, L[1], persist), "s_incomplete")
             self.assertFalse(br.status(run, ledger, L[1])["ok"])

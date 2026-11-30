@@ -30,6 +30,14 @@ belongs to an allowed class:
 - scoring: the scoring files while the comparison set is not fixed yet;
 - tool: the launcher, the stage commands and record, the handoff and the doctor.
 
+The coverage policy `strict` is retired. A run whose stages fixed it enters review only as follows:
+once anything of its review exists (a reviewer fixed, a review row, operation or state) it keeps
+`strict` for its life; at its first review entry (`first_entry_refusals` empty) it enters only with
+the operator's authorization (`--coverage-authorization`), which moves the new stage's policy to
+`bounded` and records the move (`coverage_migration`: the policy left, the policy entered, the
+authorization) in the new stage's review configuration and in the transition record; the closing
+stage's record is not changed. A run under `bounded` takes no authorization.
+
 What a file does decides its class before where it lies: a gate or tool module counts as generated
 text while the generated prompt text changed, and a scoring file is forbidden while the comparison set
 is fixed. Any other changed file is refused, and so is a change of any semantic input but the prompts
@@ -163,15 +171,10 @@ def _in(path: str, files, dirs) -> bool:
     return path in files or any(path.startswith(d) for d in dirs)
 
 
-def first_entry_refusals(rd: Path, active: dict, kind: str, was_eff: dict, now_eff: dict, was_sem: dict, now_sem: dict) -> list[str]:
-    """Why the transition is not a run's first review entry, the one change class that may change the
-    reviewer's files (`FIRST_REVIEW_FILES`), or nothing when it is: it enters a review stage; the
-    closing stage fixed no reviewer; the run holds no review row, no review operation and no review
-    state; and the gate digest, the scoring digest, the generated prompt digest, Core and the ontology
-    are those of the closing stage."""
+def review_held(rd: Path, active: dict) -> list[str]:
+    """What of the run's review exists: a reviewer the closing stage `active` fixed, review rows,
+    review operations, review states in the run's snapshot; [] when nothing does."""
     out = []
-    if kind != "review":
-        out.append("it does not enter a review stage")
     if _review_config(active).get("reviewer") is not None:
         out.append(f"the closing stage fixed the reviewer `{_review_config(active).get('reviewer')}` already")
     from ..phases import behaviour_review
@@ -183,6 +186,52 @@ def first_entry_refusals(rd: Path, active: dict, kind: str, was_eff: dict, now_e
     held = sorted(law for law, st in (snap.get("review_states") or {}).items() if st)
     if held:
         out.append(f"the run's snapshot holds review states ({', '.join(held[:6])})")
+    return out
+
+
+def coverage_entry(policy: dict, kind: str, held: list[str], first: list[str], authorization: str | None) -> tuple[dict, dict | None, list[str]]:
+    """The new stage's policy under the coverage rule of a transition into a stage of `kind`, from
+    the closing stage's `policy`: `held`, what of the run's review exists (`review_held`); `first`, why
+    the transition is not the run's first review entry (`first_entry_refusals`); `authorization`, the
+    operator's basis for moving a retired coverage policy. Returns the policy, the migration it records
+    (None when none) and the refusals: a retired policy keeps its run once its review exists, and an
+    authorization is then refused; before that, its first review entry needs the authorization and
+    moves it (`behaviour_review.migrate_coverage`); an authorization is refused for any other entry."""
+    from ..phases import behaviour_review
+    cfg = (policy or {}).get("review_config") or {}
+    cov = cfg.get("coverage")
+    retired = kind == "review" and cov in behaviour_review.RETIRED_COVERAGE
+    if not retired:
+        if authorization:
+            return policy, None, [f"--coverage-authorization moves a run under a retired coverage policy at its first review entry; "
+                                  f"this run's coverage is {cov!r}" + ("" if kind == "review" else " and this is no review entry")]
+        return policy, None, []
+    if held:
+        if authorization:
+            return policy, None, [f"the run's coverage `{cov}` is moved only at its first review entry, and its review exists: "
+                                  + "; ".join(held) + " — it keeps its coverage for its life"]
+        return policy, None, []
+    if not authorization or not authorization.strip():
+        return policy, None, [f"the run's coverage policy `{cov}` is retired: its first review entry moves it to "
+                              f"`{behaviour_review.DEFAULT_COVERAGE}` only with the operator's authorization — give "
+                              "--coverage-authorization \"<basis>\""]
+    if first:
+        return policy, None, [f"the run's coverage `{cov}` is moved only at its first review entry, and this transition is not one: "
+                              + "; ".join(first)]
+    new = behaviour_review.migrate_coverage(cfg, authorization)
+    return {**policy, "review_config": new}, new["coverage_migration"], []
+
+
+def first_entry_refusals(rd: Path, active: dict, kind: str, was_eff: dict, now_eff: dict, was_sem: dict, now_sem: dict) -> list[str]:
+    """Why the transition is not a run's first review entry, the one change class that may change the
+    reviewer's files (`FIRST_REVIEW_FILES`), or nothing when it is: it enters a review stage; the
+    closing stage fixed no reviewer; the run holds no review row, no review operation and no review
+    state; and the gate digest, the scoring digest, the generated prompt digest, Core and the ontology
+    are those of the closing stage."""
+    out = []
+    if kind != "review":
+        out.append("it does not enter a review stage")
+    out += review_held(rd, active)
     for k, name in (("gate", "the gate digest"), ("scoring", "the scoring digest"), ("generated_prompts", "the generated prompt digest")):
         if (was_eff or {}).get(k) != (now_eff or {}).get(k):
             out.append(f"{name} changed")
@@ -542,10 +591,13 @@ def _ontology(run_id: str):
 
 
 def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | None = None,
-          prompts_approved: str | None = None, source_commit: str | None = None, reviewer: str | None = None) -> dict:
+          prompts_approved: str | None = None, source_commit: str | None = None, reviewer: str | None = None,
+          coverage_authorization: str | None = None) -> dict:
     """Close the active stage `from_id` and open a stage of `kind` on this checkout's code (see the
     module's description). A review entry may name the reviewer (`reviewer`): the run's first must,
-    and fixes it in the new stage's policy; a later one names it or none. Returns the transition record."""
+    and fixes it in the new stage's policy; a later one names it or none. The first review entry of a
+    run under a retired coverage policy gives `coverage_authorization` (`coverage_entry`). Returns the
+    transition record."""
     if kind not in stages.KINDS:
         raise _refuse("stage enter", f"unknown stage kind {kind!r}")
     if not transition:
@@ -575,6 +627,8 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
     owner.acquire_for_transition(run_id, transition)
     _finish_journal(rd)
     named = {"reviewer": reviewer} if kind == "review" else {}
+    if coverage_authorization:
+        named["coverage_authorization"] = coverage_authorization
     record = _begun(rd, transition, "enter", **{"from": from_id, "to_kind": kind, **named})
     if record is not None:
         return _report(_continue(run_id, rd, record))
@@ -629,11 +683,14 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
     code = handoff.code_digest()
     now_eff = effects_at(paths.REPO, sem)
     was_eff = active.get("effects")
+    migration = None
     if not was_eff:
         bad.append(f"the stage `{from_id}` records no effects to compare with")
         changed = []
     else:
         first = first_entry_refusals(rd, active, kind, was_eff, now_eff, active.get("semantic") or {}, sem)
+        policy, migration, why = coverage_entry(policy, kind, review_held(rd, active), first, coverage_authorization)
+        bad += why
         changed = classify(active["code_baseline"]["code"]["files"], code["files"], was_eff, now_eff,
                            (rd / "comparison_set.json").exists(), first_entry=not first)
         bad += change_refusals(changed, active.get("semantic") or {}, sem, prompts_approved)
@@ -666,7 +723,7 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
               "semantic": sem, "acceptance_policy": policy, "scope": scope_v, "changed_files": changed,
               "effects": now_eff, "prompts_approved": prompts_approved, "opened_at": _now()}
     record = {"transition_id": transition, "action": "enter", "run_id": run_id, "from": from_id, "to": to, "to_kind": kind,
-              **named, "rows": [close, opened]}
+              **named, **({"coverage_migration": migration} if migration else {}), "rows": [close, opened]}
     record = _set_status(rd, record, "prepared")
     _commit(rd, record)
     return _report(_export(run_id, rd, stages.transition_state(rd)))
@@ -703,6 +760,10 @@ def _ready(run_id: str, rd: Path, active: dict, to_kind: str, dataset: str | Non
         why = behaviour_review.entry_refusal(_review_config(active), reviewer, _ontology(run_id))
         if why:
             out.append(f"no reviewer here: {why}")
+        cov = _review_config(active).get("coverage")
+        if cov in behaviour_review.RETIRED_COVERAGE and not review_held(rd, active):
+            out.append(f"the run's coverage policy `{cov}` is retired: its first review entry is the operator's stage-enter, "
+                       "with --coverage-authorization")
         o = handoff._options(run_id)
         out += [f"the run has no `{k}`: a review launch needs it (set it explicitly on a review resume)"
                 for k in ("behaviour_review_budget_usd", "total_budget_usd") if o.get(k) is None]
@@ -1040,6 +1101,7 @@ def main(argv: list[str]) -> int:
     e.add_argument("--prompts-approved", "--prompts_approved", dest="prompts_approved")
     e.add_argument("--source-commit", "--source_commit", dest="source_commit")
     e.add_argument("--behaviour-reviewer", "--behaviour_reviewer", dest="reviewer")
+    e.add_argument("--coverage-authorization", "--coverage_authorization", dest="coverage_authorization")
     a = sub.add_parser("adopt"); a.add_argument("run")
     a.add_argument("--old-checkout", "--old_checkout", dest="old_checkout", required=True); a.add_argument("--transition", required=True)
     c = sub.add_parser("confirm"); c.add_argument("run")
@@ -1059,7 +1121,8 @@ def main(argv: list[str]) -> int:
             print(f"- {x}")
         return {"enter": 0, "wait": 1, "operator": 4}[verdict]
     if o.action == "enter":
-        enter(o.run, o.kind, o.from_id, o.transition, o.scope, o.prompts_approved, o.source_commit, o.reviewer); return 0
+        enter(o.run, o.kind, o.from_id, o.transition, o.scope, o.prompts_approved, o.source_commit, o.reviewer,
+              o.coverage_authorization); return 0
     if o.action == "adopt":
         adopt(o.run, o.old_checkout, o.transition); return 0
     if o.action == "confirm":

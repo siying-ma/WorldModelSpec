@@ -237,10 +237,11 @@ class Staged(unittest.TestCase):
         self.assertEqual(len(self.loops()), 1)
 
     def test_kind_review_is_the_harness_to_judge_and_its_stage_launches_the_review(self):
-        out = self.enter(KIND="review")
+        out = self.enter(KIND="review", COVERAGE_AUTHORIZATION="the operator's basis")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         argv = self.stage_calls()[0]["argv"]
         self.assertEqual(argv[argv.index("--kind") + 1], "review")                   # the harness decides whether it may be entered
+        self.assertEqual(argv[argv.index("--coverage_authorization") + 1], "the operator's basis")
         out = self.launch("resume", [{"status": "complete"}], STAGE="review")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("--review_stage", self.loops()[-1]["argv"])
@@ -268,7 +269,8 @@ class Staged(unittest.TestCase):
         the run branch's checkpoint, which holds the old code and the run."""
         from unittest import mock
         from harness.tools import stage
-        out = self.enter(PROMPTS_APPROVED="abc123", BEHAVIOUR_REVIEWER="fake")         # a reviewer reaches a review entry only
+        out = self.enter(PROMPTS_APPROVED="abc123", BEHAVIOUR_REVIEWER="fake",       # a reviewer reaches a review entry only,
+                         COVERAGE_AUTHORIZATION="basis")                            # and so does a coverage authorization
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         c = self.assert_entered()
         got = []
@@ -276,7 +278,7 @@ class Staged(unittest.TestCase):
                 mock.patch.object(stage, "confirm", lambda *a: got.append(("confirm", *a))):
             for call in self.stage_calls():
                 self.assertEqual(stage.main(call["argv"][1:]), 0, call["argv"])
-        self.assertEqual(got, [("enter", "t1", "generation", "G0", "t-g1", None, "abc123", self.new_base, None),   # the new code's own commit
+        self.assertEqual(got, [("enter", "t1", "generation", "G0", "t-g1", None, "abc123", self.new_base, None, None),   # the new code's own commit
                                ("confirm", "t1", "t-g1", c, "origin", "runs/t1")])
 
     def test_a_refusal_of_the_harness_puts_the_code_back(self):
