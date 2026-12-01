@@ -21,8 +21,12 @@
   (`Tests/EvalFast.lean` and the monitor's differential runs), not proved.
 
   A cache lives for one call of `evalFastAll`: one trace, one reading, one rule set and composition
-  depth, one set of aggregate overrides. It holds at most `cells` per-observation values; a value
-  that would pass the bound empties it first, and an emptied entry is computed again.
+  depth, one set of aggregate overrides. A stored key shares the token list of an equal key stored
+  before, and a stored formula value equal to one already shared, or the same at every observation,
+  is stored as one shared array. The cache charges a shared array one cell and any other array its
+  per-observation values, and holds at most `cells` charged cells; a value that would pass the bound
+  empties the stored values first (the shared token lists and arrays are kept), and an emptied entry
+  is computed again.
 -/
 import TrafficSpec.Core.Language.Semantics
 import Std.Data.HashMap
@@ -933,11 +937,14 @@ theorem Key.ofT_sound (d : Primitives.Ctx) (k : String → List (String × Strin
   · simp only [Key.mk.injEq, true_and, and_true] at h
     exact evalTAll_congr d k t₁ β₁ β₂ (by simpa using ‹¬t₁.composes = true›) (agree_of_map h)
 
-/-- Stored values of formulas and terms, with the number of per-observation values held, the
-    bound on it, and counts of reads, misses and emptyings. -/
+/-- Stored values of formulas and terms, the token lists keys share (`encs`, each list stored under
+    itself), the arrays values share (`consts`), the cells charged, the bound on them, and counts of
+    reads, misses and emptyings. -/
 structure Cache where
   f : Std.HashMap Key (Array R) := {}
   t : Std.HashMap Key (Array QR) := {}
+  encs : Std.HashMap (List Tok) (List Tok) := {}
+  consts : List (Array R) := []
   cells : Nat := 0
   cap : Nat
   hits : Nat := 0
@@ -950,7 +957,8 @@ namespace Cache
     with that key, over one trace and reading (`d`) and one composition (`k`). -/
 def Valid (d : Primitives.Ctx) (k : String → List (String × String) → Binding → Bool → Array R) (c : Cache) : Prop :=
   (∀ key v, c.f[key]? = some v → ∃ φ β, Key.ofF φ β = key ∧ v = evalAll (ctxWith d k β) φ) ∧
-  (∀ key v, c.t[key]? = some v → ∃ t β, Key.ofT t β = key ∧ v = evalTAll (ctxWith d k β) t)
+  (∀ key v, c.t[key]? = some v → ∃ t β, Key.ofT t β = key ∧ v = evalTAll (ctxWith d k β) t) ∧
+  (∀ (e e' : List Tok), c.encs[e]? = some e' → e' = e)
 
 /-- A read from a valid cache is the value `evalAll` gives the formula under the binding read with. -/
 theorem hit {d k} {c : Cache} (hv : Valid d k c) {φ : Formula} {β : Binding} {v : Array R}
@@ -961,27 +969,97 @@ theorem hit {d k} {c : Cache} (hv : Valid d k c) {φ : Formula} {β : Binding} {
 /-- A read from a valid cache is the value `evalTAll` gives the term under the binding read with. -/
 theorem hitT {d k} {c : Cache} (hv : Valid d k c) {t : Term} {β : Binding} {v : Array QR}
     (h : c.t[Key.ofT t β]? = some v) : v = evalTAll (ctxWith d k β) t := by
-  obtain ⟨t', β', hk, rfl⟩ := hv.2 _ _ h
+  obtain ⟨t', β', hk, rfl⟩ := hv.2.1 _ _ h
   exact Key.ofT_sound d k hk
 
-/-- Store a formula's value, emptying the cache first when it would pass its bound. -/
+/-- Record a key's token list for sharing, where no equal list is recorded. -/
+def noteKey (c : Cache) (key : Key) : Cache :=
+  if c.encs.contains key.expr then c else { c with encs := c.encs.insert key.expr key.expr }
+
+/-- A key with the token list recorded for it, where one is. -/
+def canonKey (c : Cache) (key : Key) : Key :=
+  match c.encs[key.expr]? with
+  | some e => { key with expr := e }
+  | none => key
+
+/-- Whether a formula value is the same at every observation. -/
+def constant (v : Array R) : Bool := if h : 0 < v.size then v.all (· == v[0]) else false
+
+/-- Record a formula value for sharing, where it is the same at every observation and no equal
+    array is recorded. -/
+def noteVal (c : Cache) (v : Array R) : Cache :=
+  if c.consts.any (· == v) then c else if constant v then { c with consts := v :: c.consts } else c
+
+/-- A formula value as the recorded array equal to it, where one is. -/
+def canonVal (c : Cache) (v : Array R) : Array R :=
+  match c.consts.find? (· == v) with
+  | some a => a
+  | none => v
+
+/-- The cells a stored formula value is charged: one for a recorded array, else its size. -/
+def charge (c : Cache) (v : Array R) : Nat := if c.consts.any (· == v) then 1 else v.size
+
+theorem canonKey_eq {c : Cache} (h : ∀ (e e' : List Tok), c.encs[e]? = some e' → e' = e) (key : Key) : c.canonKey key = key := by
+  unfold canonKey
+  split
+  · rename_i e he; rw [h _ _ he]
+  · rfl
+
+theorem canonVal_eq (c : Cache) (v : Array R) : c.canonVal v = v := by
+  unfold canonVal
+  split
+  · rename_i a ha
+    have h := List.find?_some ha
+    exact eq_of_beq h
+  · rfl
+
+theorem noteKey_encs {c : Cache} (h : ∀ (e e' : List Tok), c.encs[e]? = some e' → e' = e) (key : Key) :
+    ∀ (e e' : List Tok), (c.noteKey key).encs[e]? = some e' → e' = e := by
+  unfold noteKey
+  split
+  · exact h
+  · intro e e' he
+    rw [Std.HashMap.getElem?_insert] at he
+    split at he
+    · rename_i hb; cases he; exact eq_of_beq hb
+    · exact h e e' he
+
+/-- Store a formula's value under its shared key and as its shared array where it has one,
+    emptying the stored values first when the charge would pass the bound. -/
 def putF (c : Cache) (key : Key) (v : Array R) : Cache :=
-  if c.cells + v.size ≤ c.cap then { c with f := c.f.insert key v, cells := c.cells + v.size }
-  else { c with f := ({} : Std.HashMap Key (Array R)).insert key v, t := {}, cells := v.size, evictions := c.evictions + 1 }
-/-- Store a term's value, emptying the cache first when it would pass its bound. -/
+  let c := (c.noteKey key).noteVal v
+  let w := c.charge v
+  if c.cells + w ≤ c.cap then { c with f := c.f.insert (c.canonKey key) (c.canonVal v), cells := c.cells + w }
+  else { c with f := ({} : Std.HashMap Key (Array R)).insert (c.canonKey key) (c.canonVal v), t := {}, cells := w,
+                evictions := c.evictions + 1 }
+/-- Store a term's value under its shared key, emptying the stored values first when it would pass
+    the bound. -/
 def putT (c : Cache) (key : Key) (v : Array QR) : Cache :=
-  if c.cells + v.size ≤ c.cap then { c with t := c.t.insert key v, cells := c.cells + v.size }
-  else { c with f := {}, t := ({} : Std.HashMap Key (Array QR)).insert key v, cells := v.size, evictions := c.evictions + 1 }
+  let c := c.noteKey key
+  if c.cells + v.size ≤ c.cap then { c with t := c.t.insert (c.canonKey key) v, cells := c.cells + v.size }
+  else { c with f := {}, t := ({} : Std.HashMap Key (Array QR)).insert (c.canonKey key) v, cells := v.size,
+                evictions := c.evictions + 1 }
 
 /-- Storing the value `evalAll` gives a formula keeps the cache valid, whether or not it empties it. -/
 theorem putF_valid {d k} {c : Cache} (hv : Valid d k c) (φ : Formula) (β : Binding) :
     Valid d k (c.putF (Key.ofF φ β) (evalAll (ctxWith d k β) φ)) := by
-  unfold putF; split
-  · refine ⟨fun key v h => ?_, hv.2⟩
+  have he := noteKey_encs hv.2.2 (Key.ofF φ β)
+  have he' : ∀ (e e' : List Tok), ((c.noteKey (Key.ofF φ β)).noteVal (evalAll (ctxWith d k β) φ)).encs[e]? = some e' → e' = e := by
+    unfold noteVal; split
+    · exact he
+    · split <;> exact he
+  have hf : ((c.noteKey (Key.ofF φ β)).noteVal (evalAll (ctxWith d k β) φ)).f = c.f := by
+    unfold noteVal noteKey; split <;> split <;> (try split) <;> rfl
+  have ht : ((c.noteKey (Key.ofF φ β)).noteVal (evalAll (ctxWith d k β) φ)).t = c.t := by
+    unfold noteVal noteKey; split <;> split <;> (try split) <;> rfl
+  unfold putF
+  simp only [canonKey_eq he', canonVal_eq]
+  split
+  · refine ⟨fun key v h => ?_, by rw [ht]; exact hv.2.1, he'⟩
     rw [Std.HashMap.getElem?_insert] at h; split at h
     · rename_i e; cases h; exact ⟨φ, β, by simpa using e, rfl⟩
-    · exact hv.1 key v h
-  · refine ⟨fun key v h => ?_, fun key v h => by simp at h⟩
+    · rw [hf] at h; exact hv.1 key v h
+  · refine ⟨fun key v h => ?_, fun key v h => by simp at h, he'⟩
     rw [Std.HashMap.getElem?_insert] at h; split at h
     · rename_i e; cases h; exact ⟨φ, β, by simpa using e, rfl⟩
     · simp at h
@@ -989,18 +1067,23 @@ theorem putF_valid {d k} {c : Cache} (hv : Valid d k c) (φ : Formula) (β : Bin
 /-- Storing the value `evalTAll` gives a term keeps the cache valid, whether or not it empties it. -/
 theorem putT_valid {d k} {c : Cache} (hv : Valid d k c) (t : Term) (β : Binding) :
     Valid d k (c.putT (Key.ofT t β) (evalTAll (ctxWith d k β) t)) := by
-  unfold putT; split
-  · refine ⟨hv.1, fun key v h => ?_⟩
+  have he := noteKey_encs hv.2.2 (Key.ofT t β)
+  have hf : (c.noteKey (Key.ofT t β)).f = c.f := by unfold noteKey; split <;> rfl
+  have ht : (c.noteKey (Key.ofT t β)).t = c.t := by unfold noteKey; split <;> rfl
+  unfold putT
+  simp only [canonKey_eq he]
+  split
+  · refine ⟨by rw [hf]; exact hv.1, fun key v h => ?_, he⟩
     rw [Std.HashMap.getElem?_insert] at h; split at h
     · rename_i e; cases h; exact ⟨t, β, by simpa using e, rfl⟩
-    · exact hv.2 key v h
-  · refine ⟨fun key v h => by simp at h, fun key v h => ?_⟩
+    · rw [ht] at h; exact hv.2.1 key v h
+  · refine ⟨fun key v h => by simp at h, fun key v h => ?_, he⟩
     rw [Std.HashMap.getElem?_insert] at h; split at h
     · rename_i e; cases h; exact ⟨t, β, by simpa using e, rfl⟩
     · simp at h
 
 theorem empty_valid (d k) (cap : Nat) : Valid d k { cap := cap } :=
-  ⟨fun _ _ h => by simp at h, fun _ _ h => by simp at h⟩
+  ⟨fun _ _ h => by simp at h, fun _ _ h => by simp at h, fun _ _ h => by simp at h⟩
 
 end Cache
 
@@ -1017,7 +1100,7 @@ open Temporal
 -- ---------------------------------------------------------------------------------------------
 
 /-- The default bound on the per-observation values a cache holds. -/
-def defaultCells : Nat := 4000000
+def defaultCells : Nat := 20000000
 
 abbrev FastM := StateM Cache
 

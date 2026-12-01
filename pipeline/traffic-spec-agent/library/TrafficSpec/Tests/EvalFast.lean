@@ -101,11 +101,24 @@ example (c : SemCtx) (kd : StructureKind) (v : String) (φ : Formula) :
 -- counting a miss before storing gives the cache that storing before counting gives
 theorem putF_misses (c : Cache) (key : Key) (v : Array R) :
     { c.putF key v with misses := c.misses + 1 } = Cache.putF { c with misses := c.misses + 1 } key v := by
+  have h1 : ({ c with misses := c.misses + 1 } : Cache).noteKey key = { c.noteKey key with misses := c.misses + 1 } := by
+    unfold Cache.noteKey; split <;> rfl
+  have h2 : ∀ c' : Cache, ({ c' with misses := c.misses + 1 } : Cache).noteVal v = { c'.noteVal v with misses := c.misses + 1 } := by
+    intro c'; unfold Cache.noteVal; split
+    · rfl
+    · split <;> rfl
   unfold Cache.putF
-  split <;> rfl
+  rw [h1, h2]
+  simp only [Cache.charge, Cache.canonKey, Cache.canonVal]
+  repeat' split
+  all_goals rfl
 theorem putT_misses (c : Cache) (key : Key) (v : Array QR) :
     { c.putT key v with misses := c.misses + 1 } = Cache.putT { c with misses := c.misses + 1 } key v := by
+  have h1 : ({ c with misses := c.misses + 1 } : Cache).noteKey key = { c.noteKey key with misses := c.misses + 1 } := by
+    unfold Cache.noteKey; split <;> rfl
   unfold Cache.putT
+  rw [h1]
+  simp only [Cache.canonKey]
   split <;> rfl
 
 end TrafficSpec.Tests.EvalFast

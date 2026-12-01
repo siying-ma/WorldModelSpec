@@ -55,7 +55,7 @@ end UnknownReason
 structure R where
   v : Tri
   why : List UnknownReason := []
-  deriving Repr, Inhabited
+  deriving Repr, Inhabited, DecidableEq
 
 namespace R
 def t : R := ⟨.t, []⟩
