@@ -1,5 +1,5 @@
-"""The stage transitions of a run: the only way a run's code baseline changes, and the commands that
-read and restore a closed stage.
+"""The stage transitions of a run and the amendment of its active stage: the only ways a run's code
+baseline changes, and the commands that read and restore a closed stage.
 
 `enter` closes the active stage and opens the next one on the code of this checkout. It refuses,
 before it writes anything, unless the transition is allowed (`stages.ALLOWED_TRANSITIONS`; a review
@@ -11,8 +11,8 @@ handoff manifest's stage are the stage named as `--from`, the files on disk are 
 export (`handoff.verify` for a transition), no label repair is active, no concept review deferred and
 no review call of unknown outcome stands, no other transition is in progress or has left the same
 stage, generation is complete for the laws the new stage covers when
-a generation stage closes, and every code file that changed since the closing stage's baseline
-belongs to an allowed class:
+a generation stage closes, and every code file that changed since the closing stage's baseline (its
+latest amendment's, if it was amended) belongs to an allowed class:
 
 - forbidden: Core, the ontology, the definition precedence and its resolver, the Lean toolchain and
   build files, the region-kind exporter, the split tools, the ontology generator, and the concept
@@ -59,6 +59,28 @@ reports success only after the stage record, the manifest and (once confirmed) t
 checking the old checkout independently: its own code's `handoff verify`, every code file of the old
 manifest hashed again under it, and its git history from the run's source commit. The G0 manifest is
 the old one with the stage's id, the stage record's digest and the record among its artifacts.
+
+`amend` replaces the active stage's code baseline in place with the code of this checkout, at any
+point of the run (inside an iteration too: no checkpoint is required, no stage is closed and nothing
+is snapshotted), as an explicit operator step. It refuses, before it writes anything, unless no
+transition of any run is in progress, this process owns the library (no other process of the run
+alive), the semantic inputs of the run's saved options on this code are the stage's, `run_version`
+included, the saved options' policy is the stage's, the code here is the commit it names
+(`baseline_refusal`), and every code file that changed since the stage's code baseline (its latest
+amendment's, classified as a transition classifies them) is of a class an amendment takes:
+
+- tool: taken as it is;
+- gate and unclassified (any other harness module: loop routing, evidence rendering, integration):
+  taken only with `--approved` equal to the amendment digest (`amendment_digest`: the sha256 of the
+  sorted `[path, old sha256, new sha256]` of these files), which the refusal prints with the files; a
+  gate change re-gates the records it affects through their admission keys, as after a transition;
+- forbidden, scoring and generated text: never; they need a new run id, or (the prompts) a `stage
+  enter` at a checkpoint.
+
+The `amend` row (`stages.read_stages`) is appended by one atomic replacement of `stages.jsonl`; from
+then on every reader of the active stage (`stages.active_stage`) holds the run to the amended code.
+Running the same amendment id again with the same stage, source commit and approval, on its code,
+reports the row already written; the same id with anything else is refused.
 
 `handover` says whether the launcher may itself enter the next stage on the same code (generation
 to review, review to labels, labels to review) at the run's last checkpoint, or why the run waits
@@ -641,7 +663,7 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
         raise _refuse("stage enter", f"the transition `{transition}` was completed earlier and another followed it")
     if not rows:
         raise _refuse("stage enter", f"`{run_id}` has no stage record: register it with `stage adopt` first")
-    active = rows and next(r for r in reversed(rows) if r.get("event") == "open")
+    active = stages.active_of(rows)
     left = [r for r in rows if r.get("event") == "close" and r.get("stage_id") == from_id]
     if left:
         raise _refuse("stage enter", f"the stage `{from_id}` was already left by the transition `{left[0].get('transition_id')}`")
@@ -816,7 +838,7 @@ def handover(run_id: str, to_kind: str, dataset: str | None = None, reviewer: st
         rows = stages.read_stages(rd)
     except jsonl.DataIntegrityError as e:
         return "wait", [f"the stage record cannot be read ({e})"]
-    active = next((r for r in reversed(rows) if r.get("event") == "open"), None)
+    active = stages.active_of(rows)
     if active is None:
         return "wait", ["the run has no stage record: its stages are handed over by hand"]
     if (active["stage_kind"], to_kind) not in AUTO_TRANSITIONS:
@@ -1065,6 +1087,115 @@ def adopt(run_id: str, old_checkout: str, transition: str) -> dict:
     return _report(_continue(run_id, rd, stages.transition_state(rd)))
 
 
+# -- amend -------------------------------------------------------------------------------------------
+
+#: The classes of a changed file an amendment takes only with the operator's approval of its digest;
+#: `tool` it takes as it is, and every other class it refuses.
+AMEND_APPROVED = ("gate", "unclassified")
+
+
+def amendment_digest(changed: list[dict], was_files: dict, now_files: dict) -> str:
+    """The digest an operator approves for an amendment: the sha256 of the JSON of `[path, old sha256,
+    new sha256]` (None for a file absent on that side) of every changed file of a class in
+    `AMEND_APPROVED`, sorted by path."""
+    rows = sorted([c["path"], was_files.get(c["path"]), now_files.get(c["path"])] for c in changed if c["class"] in AMEND_APPROVED)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+def amend_refusals(changed: list[dict], was_files: dict, now_files: dict, approved: str | None) -> list[str]:
+    """Why a classified change may not amend a stage: a file of a class no amendment takes, or a file
+    that needs approval without `approved` equal to the amendment digest (an approval given where none is
+    needed must be that digest too). A refusal for approval names the digest and every file it covers."""
+    bad = []
+    hard = [c for c in changed if c["class"] not in ("tool", *AMEND_APPROVED)]
+    if hard:
+        bad.append(f"{len(hard)} changed file(s) an amendment may not change: "
+                   + ", ".join(f"{c['path']} ({c['class']})" for c in hard)
+                   + " — they change what the run's specs are built or scored against: start a new run id, or for the prompts "
+                     "enter a new stage at a checkpoint (stage enter)")
+    need = [c for c in changed if c["class"] in AMEND_APPROVED]
+    want = amendment_digest(changed, was_files, now_files)
+    if (need or approved) and approved != want:
+        files = ", ".join(f"{c['path']} ({c['class']}, {(was_files.get(c['path']) or 'absent')[:12]} → "
+                          f"{(now_files.get(c['path']) or 'absent')[:12]})" for c in need) or "no file"
+        bad.append((f"--approved {approved} is not the digest of this amendment" if approved else
+                    "the change needs the operator's approval") + f": review the change of {files}, then give --approved {want}")
+    return bad
+
+
+def amend(run_id: str, amendment_id: str, source_commit: str | None, approved: str | None = None) -> dict:
+    """Replace the active stage's code baseline in place with this checkout's code, the commit
+    `source_commit` (see the module's description). Returns the `amend` row, written now or, for the
+    same amendment run again, earlier."""
+    if not amendment_id:
+        raise _refuse("stage amend", "give --amendment")
+    rd = paths.run_dir(run_id)
+    if not (rd / "options.json").exists():
+        raise _refuse("stage amend", f"no run `{run_id}` under {paths.RESULTS}")
+    owner.acquire_for_command(f"stage amend {run_id} {amendment_id}")   # refused while any run's transition is unfinished
+    why = stages.transition_refusal(rd)
+    if why:
+        raise _refuse("stage amend", why)
+    try:
+        rows = stages.read_stages(rd)
+    except jsonl.DataIntegrityError as e:
+        raise _refuse("stage amend", f"the stage record cannot be read ({e})")
+    active, why = handoff.active_stage(rd)
+    if why:
+        raise _refuse("stage amend", f"the run {why}")
+    if active is None:
+        raise _refuse("stage amend", f"`{run_id}` has no stage record: its code changes only with a new run id")
+    sid = active["stage_id"]
+    code = handoff.code_digest()
+    same = next((r for r in rows if r.get("event") == "amend" and r.get("amendment_id") == amendment_id), None)
+    if same is not None:
+        args = (same.get("stage_id"), same["code_baseline"].get("source_commit"), same.get("approved"))
+        if args != (sid, source_commit, approved):
+            raise _refuse("stage amend", f"the amendment `{amendment_id}` was recorded with other arguments (stage, source commit, "
+                                         f"approval: {args})")
+        if same["code_baseline"]["code"]["digest"] != code["digest"]:
+            raise _refuse("stage amend", f"the amendment `{amendment_id}` is recorded, and the code here is not its code: check out "
+                                         f"{source_commit}'s code files")
+        print(f"stage {sid}: the amendment {amendment_id} (baseline {source_commit}) is recorded already")
+        return same
+    opts = _options(run_id)
+    from ..loop import semantic_inputs
+    from ..store.state import stage_policy_refusal
+    sem = semantic_inputs(opts)
+    bad = []
+    was_sem = active.get("semantic") or {}
+    moved = sorted(k for k in set(was_sem) | set(sem) if was_sem.get(k) != sem.get(k))
+    if moved:
+        bad.append(f"the semantic inputs differ from the stage's ({', '.join(moved)}): an amendment changes no input of the run's "
+                   "specs — start a new run id, or enter a new stage at a checkpoint (stage enter)")
+    why = stage_policy_refusal(active, handoff._options(run_id))
+    if why:
+        bad.append(why)
+    was_files = active["code_baseline"]["code"]["files"]
+    now_eff = effects_at(paths.REPO, sem)
+    changed = []
+    if not active.get("effects"):
+        bad.append(f"the stage `{sid}` records no effects to compare with")
+    else:
+        changed = classify(was_files, code["files"], active["effects"], now_eff, (rd / "comparison_set.json").exists())
+        if not changed:
+            bad.append(f"the code here is the code baseline of the stage `{sid}`: nothing to amend")
+        bad += amend_refusals(changed, was_files, code["files"], approved)
+    why = baseline_refusal(paths.REPO, source_commit, code["files"])
+    if why:
+        bad.append(why)
+    if bad:
+        raise _refuse("stage amend", bad)
+    row = {"event": "amend", "stage_id": sid, "amendment_id": amendment_id,
+           "code_baseline": {"source_commit": source_commit, "code": code}, "effects": now_eff, "changed_files": changed,
+           "approved": approved, "amended_at": _now()}
+    f = rd / stages.STAGES_FILE
+    was = f.read_text(encoding="utf-8")
+    jsonl.write_atomic(f, (was if not was or was.endswith("\n") else was + "\n") + _rows_text([row]))
+    print(f"stage {sid} amended ({amendment_id}): baseline {source_commit}, {len(changed)} changed file(s)")
+    return row
+
+
 # -- show, verify, restore ---------------------------------------------------------------------------
 
 def show(run_id: str) -> int:
@@ -1080,6 +1211,9 @@ def show(run_id: str) -> int:
                   f"baseline {(r.get('code_baseline') or {}).get('source_commit') or '-'}  "
                   f"scope {sc}  "
                   f"changed {len(r.get('changed_files') or [])} file(s)  ({r.get('transition_id')}, {r.get('opened_at')})")
+        elif r["event"] == "amend":
+            print(f"amend  {r['stage_id']:4s} {r['amendment_id']}  baseline {r['code_baseline'].get('source_commit') or '-'}  "
+                  f"changed {len(r.get('changed_files') or [])} file(s)  approved {r.get('approved') or '-'}  ({r.get('amended_at')})")
         else:
             print(f"close  {r['stage_id']:4s} ({r.get('transition_id')}, {r.get('closed_at')})")
     active = stages.active_stage(rd)
@@ -1110,6 +1244,8 @@ def main(argv: list[str]) -> int:
     v = sub.add_parser("verify"); v.add_argument("run"); v.add_argument("stage_id", nargs="?")
     r = sub.add_parser("restore"); r.add_argument("run"); r.add_argument("stage_id"); r.add_argument("--into", required=True)
     s = sub.add_parser("show"); s.add_argument("run")
+    am = sub.add_parser("amend"); am.add_argument("run"); am.add_argument("--amendment", required=True)
+    am.add_argument("--source-commit", "--source_commit", dest="source_commit", required=True); am.add_argument("--approved")
     h = sub.add_parser("handover"); h.add_argument("run")
     h.add_argument("--to", required=True, choices=("review", "labels")); h.add_argument("--dataset")
     h.add_argument("--behaviour-reviewer", "--behaviour_reviewer", dest="reviewer")
@@ -1125,6 +1261,8 @@ def main(argv: list[str]) -> int:
               o.coverage_authorization); return 0
     if o.action == "adopt":
         adopt(o.run, o.old_checkout, o.transition); return 0
+    if o.action == "amend":
+        amend(o.run, o.amendment, o.source_commit, o.approved); return 0
     if o.action == "confirm":
         confirm(o.run, o.transition, o.commit, o.remote, o.branch); return 0
     if o.action == "verify":

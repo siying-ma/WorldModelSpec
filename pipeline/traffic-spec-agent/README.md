@@ -973,6 +973,34 @@ iteration up. That is no proof that each such file was written by this run: it h
 serves one run only. A change to any other tracked file is refused, and `new` needs a clean checkout. Continue an interrupted remote stage with `RUN_ID=<run id> scripts/run-generation.sh resume`
 in the same checkout.
 
+**Continuing a run on code that does not change its specs.** A run is held to its active stage's code
+baseline; a new stage (`stage-enter`) needs a pushed checkpoint at an iteration's end. To continue a
+run on fixed code at any other point, a stop inside an iteration included, the operator amends the
+active stage in place, with no process of the run alive:
+
+```bash
+RUN_ID=<run id> NEW_BASE=<commit> AMENDMENT=<id> scripts/run-generation.sh amend
+RUN_ID=<run id> NEW_BASE=<commit> AMENDMENT=<id> CODE_CHANGE_APPROVED=<digest> scripts/run-generation.sh amend
+RUN_ID=<run id> scripts/run-generation.sh resume
+```
+
+`amend` replaces the code files by NEW_BASE's and runs `python -m harness stage amend <run>
+--amendment <id> --source_commit <NEW_BASE> [--approved <digest>]`. It refuses any change of the run's
+semantic inputs (Core, the ontology, the corpus, the definition precedence and its resolver, the
+prompts and their generated text, the reading, the acquisition profile, the deferred gaps, the run
+version) and any forbidden or scoring file: those need a new run id, or for the prompts a
+`stage-enter` at a checkpoint. A changed launcher, stage command, handoff or doctor file is taken as
+it is; a changed gate module or other harness module (loop routing, evidence rendering, integration)
+only with `CODE_CHANGE_APPROVED` equal to the amendment digest, which the first, refused run prints
+with each file and its old and new sha256 for the operator to review (`git diff`). Accepted, it adds
+an `amend` row to `results/<run>/stages.jsonl` (`python -m harness stage show <run>` lists it),
+commits only the code paths and that record as `stage <id> amended: baseline <NEW_BASE>` with a
+`Code-Amendment: <id>` line, and pushes it, creating the run branch on the remote when it is not
+there; the iteration's other uncommitted files stay for the resume. A refusal puts back the code the
+checkout held before. A checkout whose launcher predates `amend` gets it once by hand: `git fetch`,
+then `git checkout <NEW_BASE> -- pipeline/traffic-spec-agent/scripts/run-generation.sh`; `amend`
+accepts code files that already are NEW_BASE's.
+
 ### The local label check
 
 On the machine with the training recordings, in a checkout of its own (never the production tree):

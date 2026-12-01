@@ -2,10 +2,14 @@
 
 A stage has an id (`G0`, `L0`, ...), a kind (`generation`, `review`, `labels`), the launch kinds it
 allows, its code baseline, its semantic input digests, its acceptance policy and its scope. Its
-record is `stages.jsonl` in the run's directory, appended by a transition only: one `open` row when a
-stage is entered and one `close` row when it is left, the two rows of a transition written by one
-atomic replacement of the file. The active stage is the last `open` row without a matching `close`.
-A run without the file has no stage record and keeps the checks it had before stages existed.
+record is `stages.jsonl` in the run's directory, appended by a transition or an amendment only: one
+`open` row when a stage is entered and one `close` row when it is left, the two rows of a transition
+written by one atomic replacement of the file; and one `amend` row each time the operator replaces the
+open stage's code baseline in place with code that changes none of the stage's semantic inputs
+(`stage amend`, at any point of the run, an iteration's middle included). The active stage is the last
+`open` row without a matching `close`, read with its latest amendment's code baseline and effects
+(`active_stage`). A run without the file has no stage record and keeps the checks it had before stages
+existed.
 
 An `open` row holds: `event` ("open"), `run_id`, `stage_id`, `stage_kind`, `launch_kinds`,
 `previous_stage_id` (None for the first stage), `transition_id`, `input_checkpoint`
@@ -18,7 +22,11 @@ gate and scoring digests of its files and the generated and written prompt diges
 (the prompt digest the operator approved for it, or None) and `opened_at`; a stage adopted from a run
 made before stages also holds `adopted_from` (`{export_id, manifest_sha256, head}` of the old export).
 A `close` row holds: `event` ("close"), `stage_id`, `transition_id`, `output_checkpoint` and
-`closed_at`.
+`closed_at`. An `amend` row holds: `event` ("amend"), `stage_id` (the stage open when it was written),
+`amendment_id` (unique in the record), `code_baseline` (`{source_commit, code: {files, digest}}`, the
+code the stage is held to from then on), `effects` (as an `open` row's, of that code), `changed_files`
+(`[{path, class}]` against the code baseline it replaced), `approved` (the amendment digest the
+operator approved, or None) and `amended_at`.
 
 The stage machinery's own files in the run's directory (`MACHINERY_FILES`, and everything under
 `STAGES_DIR`) are never part of a stage snapshot's file set: they are the snapshot store, the stage
@@ -26,6 +34,7 @@ record and the state of a transition in progress."""
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 from . import jsonl
@@ -75,14 +84,16 @@ def is_machinery(rel: str | Path) -> bool:
 
 
 def read_stages(run_dir: Path) -> list[dict]:
-    """The rows of the run's stage record, checked whole: every row is an `open` or a `close`; a
-    `close` names the stage open before it, with the same transition id as the `open` that follows
-    it; an `open` names as its previous stage the stage closed just before it (None for the first);
-    stage ids are unique; at most one stage is open. A record that breaks any of these is a
-    `DataIntegrityError`, never read in part. An absent file gives []."""
+    """The rows of the run's stage record, checked whole: every row is an `open`, a `close` or an
+    `amend`; a `close` names the stage open before it, with the same transition id as the `open` that
+    follows it; an `open` names as its previous stage the stage closed just before it (None for the
+    first); an `amend` names the stage open at that point, has an amendment id no other row has, and a
+    code baseline with its files and digest, effects and changed files; stage ids are unique; at most
+    one stage is open. A record that breaks any of these is a `DataIntegrityError`, never read in part.
+    An absent file gives []."""
     f = Path(run_dir) / STAGES_FILE
     rows = jsonl.read_strict(f)
-    open_id, closed_last, seen = None, None, set()
+    open_id, closed_last, seen, amendments = None, None, set(), set()
     pending_close = None
     for i, r in enumerate(rows, 1):
         ev = r.get("event")
@@ -106,6 +117,18 @@ def read_stages(run_dir: Path) -> list[dict]:
             if r.get("stage_id") != open_id or open_id is None:
                 raise jsonl.DataIntegrityError(f, i, f"`close` of `{r.get('stage_id')}`, which is not the open stage")
             closed_last, open_id, pending_close = open_id, None, r.get("transition_id")
+        elif ev == "amend":
+            aid = r.get("amendment_id")
+            if r.get("stage_id") != open_id or open_id is None:
+                raise jsonl.DataIntegrityError(f, i, f"amendment of `{r.get('stage_id')}`, which is not the open stage")
+            if not isinstance(aid, str) or not aid or aid in amendments:
+                raise jsonl.DataIntegrityError(f, i, f"amendment id {aid!r} missing or repeated")
+            code = (r.get("code_baseline") or {}).get("code") if isinstance(r.get("code_baseline"), dict) else None
+            if not isinstance(code, dict) or not isinstance(code.get("files"), dict) or not isinstance(code.get("digest"), str):
+                raise jsonl.DataIntegrityError(f, i, f"amendment `{aid}` records no whole code baseline")
+            if not isinstance(r.get("effects"), dict) or not isinstance(r.get("changed_files"), list):
+                raise jsonl.DataIntegrityError(f, i, f"amendment `{aid}` records no effects or changed files")
+            amendments.add(aid)
         else:
             raise jsonl.DataIntegrityError(f, i, f"a row of event {ev!r}")
     if open_id is None and rows:
@@ -113,10 +136,44 @@ def read_stages(run_dir: Path) -> list[dict]:
     return rows
 
 
+def active_of(rows: list[dict]) -> dict | None:
+    """The active stage of a record read whole (`read_stages`): the last `open` row, with the code
+    baseline and effects of its latest amendment in place of its own and, when it was amended, its
+    `amend` rows in order as `amendments`; None for an empty record. Every reader of the stage's code
+    (the handoff's export, pins and launch check, a transition's classification of the files it
+    changes, the handover and the launcher's checks) reads it here, so an amended stage is held to its
+    amended code with no change of its own."""
+    i = next((k for k in range(len(rows) - 1, -1, -1) if rows[k].get("event") == "open"), None)
+    if i is None:
+        return None
+    sid = rows[i].get("stage_id")
+    amends = [r for r in rows[i + 1:] if r.get("event") == "amend" and r.get("stage_id") == sid]
+    if not amends:
+        return rows[i]
+    return {**rows[i], "code_baseline": amends[-1]["code_baseline"], "effects": amends[-1]["effects"], "amendments": amends}
+
+
 def active_stage(run_dir: Path) -> dict | None:
-    """The `open` row of the run's active stage, or None for a run without a stage record."""
-    rows = read_stages(run_dir)
-    return next((r for r in reversed(rows) if r.get("event") == "open"), None)
+    """The run's active stage as `active_of` reads it, or None for a run without a stage record."""
+    return active_of(read_stages(run_dir))
+
+
+def amended_since(run_dir: Path, sha256: str | None) -> bool:
+    """Whether the run's stage record on disk is the record whose digest is `sha256` followed by one or
+    more `amend` rows of the stage open at its end and nothing else: a checkpoint exported with that
+    record is then a checkpoint of the record on disk, its stage's code replaced in place since."""
+    f = Path(run_dir) / STAGES_FILE
+    if not sha256 or not f.is_file():
+        return False
+    read_stages(run_dir)                                  # the record on disk is whole, or this is a DataIntegrityError
+    lines = f.read_bytes().splitlines(keepends=True)
+    for k in range(len(lines) - 1, 0, -1):
+        if hashlib.sha256(b"".join(lines[:k])).hexdigest() == sha256:
+            head = active_of([json.loads(x) for x in lines[:k] if x.strip()])
+            tail = [json.loads(x) for x in lines[k:] if x.strip()]
+            return head is not None and bool(tail) and all(r.get("event") == "amend" and r.get("stage_id") == head.get("stage_id")
+                                                           for r in tail)
+    return False
 
 
 def stages_sha256(run_dir: Path) -> str | None:
