@@ -12,6 +12,7 @@
 The toolchain is stubbed; no Lean runs."""
 import contextlib
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -84,7 +85,7 @@ class Stale(Fixture):
         x = Node(N("X_1", "L-1"))
         self.gated(run, x, [])
         out = self.stale(run, [x])
-        self.assertEqual((out["owners"], out["nodes"], out["concepts"]), ({}, [], []))
+        self.assertEqual((out["owners"], out["registries"]), ({}, {}))
 
     def test_a_candidate_without_a_passing_verdict_is_stale(self):
         run = self.make_run()
@@ -103,7 +104,8 @@ class Stale(Fixture):
         out = self.stale(run, [s, b, u])
         self.assertEqual(out["owners"], {"S_1": "its files are not those its gate passed",
                                          "B_1": "its dependency key is not the one its gate passed under"})
-        self.assertEqual(out["nodes"], ["B_1", "S_1"])               # their closures, not the unrelated sibling
+        self.assertEqual(out["registries"], {"S_1": {"nodes": ["S_1"], "concepts": []},           # each its own closure
+                                             "B_1": {"nodes": ["B_1", "S_1"], "concepts": []}})
 
     def test_changed_files_are_stale(self):
         run = self.make_run()
@@ -135,13 +137,13 @@ class Stale(Fixture):
         run.admission_file.write_text(json.dumps(cache))
         out = self.stale(run, [])
         self.assertEqual(out["owners"], {"R_1": "no passing admission entry under its current key"})
-        self.assertEqual(out["nodes"], ["R_1"])                     # its closure, not the library its operators range over
+        self.assertEqual(out["registries"], {"R_1": {"nodes": ["R_1"], "concepts": []}})   # not the library its operators range over
 
     def test_a_registered_file_no_record_owns_runs_against_the_whole_registry(self):
         run = self.make_run()
         self.write("O_1")
         out = self.stale(run, [])
-        self.assertEqual((list(out["owners"]), out["nodes"], out["concepts"]), (["O_1"], None, None))
+        self.assertEqual((list(out["owners"]), out["registries"]), (["O_1"], {"O_1": None}))
 
 
 class Verification(Fixture):
@@ -185,15 +187,44 @@ class Verification(Fixture):
         self.assertNotIn(nodeid.witness_module("A_1"), programs[0])
         self.assertIn(nodeid.witness_module("A_1"), paths.WITNESS_ROOT_FILE.read_text())
 
+    def test_two_stale_owners_each_run_against_their_own_closure(self):
+        run = self.make_run({"A_1": N("A_1", "L-2")})
+        integrate.record_admitted(run, [("node", "A_1")], self.reading, BASE, 1)
+        x, y, z = Node(N("X_1", "L-1", composes=["A_1"])), Node(N("Y_1", "L-1")), Node(N("Z_1", "L-1"))
+        for n in (x, y, z):
+            self.gated(run, n, [])
+        self.write("X_1", "edited"); self.write("Y_1", "edited")    # Z_1 is as its gate passed it
+        programs = self.toolchain([])
+        res = integrate.run_integrate(run, [x, y, z], self.reading, {})
+        self.assertEqual(res["status"], "verified")
+        self.assertEqual(len(programs), 1)
+        p = programs[0]
+        rules = dict(re.findall(r"^def (rules\d+) : List Rule := (.*)$", p, re.M))
+        by_owner = dict(re.findall(r'\("([^"]+)", (rules\d+), concepts\d+, ', p))
+        self.assertEqual(set(by_owner), {"X_1", "Y_1"})           # each with its own rules
+        x_rules, y_rules = rules[by_owner["X_1"]], rules[by_owner["Y_1"]]
+        self.assertIn(nodeid.rule_namespace("X_1") + ".rule", x_rules)
+        self.assertIn(nodeid.rule_namespace("A_1") + ".rule", x_rules)
+        self.assertNotIn(nodeid.rule_namespace("Y_1") + ".rule", x_rules)
+        self.assertIn(nodeid.rule_namespace("Y_1") + ".rule", y_rules)
+        self.assertNotIn(nodeid.rule_namespace("X_1") + ".rule", y_rules)
+        self.assertNotIn(nodeid.rule_namespace("A_1") + ".rule", y_rules)
+        self.assertNotIn(nodeid.witness_module("Z_1"), p)
+        self.assertNotIn(nodeid.witness_module("A_1"), p)
+
     def test_a_set_member_composing_an_unregistered_rule_reruns_against_the_whole_registry(self):
         run = self.make_run({"A_1": N("A_1", "L-2")})
         integrate.record_admitted(run, [("node", "A_1")], self.reading, BASE, 1)
         x = Node(N("X_1", "L-1"))
         self.write("X_1")
-        programs = self.toolchain(["SETREF\tX_1\tA_1\nDONE", "DONE"])
-        res = integrate.run_integrate(run, [x], self.reading, {})
-        self.assertEqual(res["status"], "verified")
+        y = Node(N("Y_1", "L-1"))
+        self.write("Y_1")
+        programs = self.toolchain(["SETREF\tX_1\tA_1\nFAIL\tX_1\tw: composition_unknown A_1\nDONE", "DONE"])
+        res = integrate.run_integrate(run, [x, y], self.reading, {})
+        self.assertEqual(res["status"], "verified")                # the rerun decides for X_1
         self.assertEqual(len(programs), 2)
+        self.assertIn(nodeid.witness_module("Y_1"), programs[0])
+        self.assertNotIn(nodeid.witness_module("Y_1"), programs[1])  # only the owner that needed it runs again
         self.assertNotIn(nodeid.rule_module("A_1"), programs[0])
         self.assertIn(f"import {nodeid.rule_module('A_1')}\n", programs[1])
         self.assertNotIn(nodeid.witness_module("A_1"), programs[1])   # still only the stale record's witnesses

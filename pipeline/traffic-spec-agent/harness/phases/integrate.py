@@ -44,42 +44,56 @@ def main : IO Unit := do
 '''
 
 
-def _scoped_witness_harness(reading_json: Path, only_nodes: list[str] | None, only_concepts: list[str] | None,
-                            owners: set[str]) -> str:
-    """A witness program over its own registry (`index_sync.registry_source` of `only_*`, read from the
-    modules the library build compiled, so no generated file is rewritten): the witnesses of `owners`
-    alone, each held as the generated witness root holds it (`witnessRun` against the registered rules
-    and the registered concepts' instances), a failure printed as `FAIL\\t<owner>\\t<why>`. For each
-    witness, every rule its own set members compose that is neither one of them nor registered is
-    printed as `SETREF\\t<owner>\\t<id>`: the rule-set operators resolve such a rule against the
-    registry, so the witness's verdict there depends on what is registered."""
-    imports, defs = index_sync.registry_source(only_nodes, only_concepts)
-    ids, cids = index_sync.registered(only_nodes, only_concepts)
-    wids = [i for i in ids if i in owners and (paths.LIBRARY / nodeid.witness_path(i)).exists()]
-    cwids = [c for c in cids if (paths.LIBRARY / nodeid.concept_witness_path(c)).exists()]
-    joined = lambda xs: " ++\n  ".join(xs) or "[]"
-    tagged = ([f"({json.dumps(i)}, {nodeid.witness_namespace(i)}.scenarios)" for i in wids]
-              + [f"({json.dumps(c)}, {nodeid.concept_witness_namespace(c)}.scenarios)" for c in cwids if c in owners])
+def _scoped_witness_harness(reading_json: Path, registries: dict[str, dict]) -> str:
+    """A witness program that holds each owner's witnesses against that owner's own registry
+    (`registries`: owner id -> {"nodes", "concepts"}, ids the library registers), so its cost is the
+    sum over owners of their scenarios times their registry, never every scenario times the library.
+    It imports what the union of the registries registers (`index_sync.registry_source`, from the
+    modules the library build compiled; no generated file is rewritten). Each witness is held as the
+    generated witness root holds it, `witnessRun` against the owner's rules and the instances of its
+    concepts that have witnesses, with its concepts; a failure is printed as `FAIL\\t<owner>\\t<why>`.
+    Every rule a witness's own set members compose that is neither one of them nor in its owner's
+    rules is printed as `SETREF\\t<owner>\\t<id>`: the rule-set operators resolve such a rule against
+    the rules the witness runs with, so its verdict there depends on what they hold."""
+    union = lambda k: sorted({i for r in registries.values() for i in r[k]})
+    imports, defs = index_sync.registry_source(union("nodes"), union("concepts"))
+    cwit = {c for c in union("concepts") if (paths.LIBRARY / nodeid.concept_witness_path(c)).exists()}
+    lean_list = lambda xs, sep=", ": "[" + sep.join(xs) + "]"
+    body, rows, wmods = [], [], set()
+    for k, (owner, reg) in enumerate(sorted(registries.items())):
+        if nodeid.is_concept_id(owner):
+            if owner not in cwit:
+                continue
+            scenarios = f"{nodeid.concept_witness_namespace(owner)}.scenarios"
+        else:
+            if not (paths.LIBRARY / nodeid.witness_path(owner)).exists():
+                continue
+            scenarios = f"{nodeid.witness_namespace(owner)}.scenarios"
+            wmods.add(nodeid.witness_module(owner))
+        instances = " ++ ".join(f"{nodeid.concept_witness_namespace(c)}.instances" for c in reg["concepts"] if c in cwit) or "[]"
+        body.append(f"def concepts{k} : List Concept := {lean_list([f'{nodeid.concept_namespace(c)}.concept' for c in reg['concepts']])}\n"
+                    f"def rules{k} : List Rule := {lean_list([f'{nodeid.rule_namespace(i)}.rule' for i in reg['nodes']])} ++\n"
+                    f"  (({instances}) : List Concept.Instance).filterMap (Concept.asRule concepts{k})\n")
+        rows.append(f"({json.dumps(owner)}, rules{k}, concepts{k}, {scenarios})")
     return (imports + "import TrafficSpec.Core.Evidence.Builders\nimport TrafficSpec.Core.Runtime.Decode\n"
-            + "".join(f"import {nodeid.witness_module(i)}\n" for i in wids)
-            + "".join(f"import {nodeid.concept_witness_module(c)}\n" for c in cwids) + defs + "open TrafficSpec\n"
-            + index_sync.WITNESS_RUN_DEFS
-            + f"def allInstances : List Concept.Instance := {joined([f'{nodeid.concept_witness_namespace(c)}.instances' for c in cwids])}\n"
-            + "def witnessRules : List Rule := allRules ++ allInstances.filterMap (Concept.asRule allConcepts)\n"
-            + "def taggedScenarios : List (String × List Scenario) := [" + ",\n  ".join(tagged) + "]\n"
+            + "".join(f"import {m}\n" for m in sorted(wmods))
+            + "".join(f"import {nodeid.concept_witness_module(c)}\n" for c in sorted(cwit)) + defs + "open TrafficSpec\n"
+            + index_sync.WITNESS_RUN_DEFS + "".join(body)
+            + "def ownedScenarios : List (String × List Rule × List Concept × List Scenario) :=\n  "
+            + lean_list(rows, ",\n  ") + "\n"
             + f'''def main : IO Unit := do
   let text ← IO.FS.readFile {json.dumps(str(reading_json))}
   match Decode.parse Decode.reading text with
   | .error e => IO.println s!"READING_DECODE\\t{{e}}"
   | .ok ρ => do
-    for (owner, scs) in taggedScenarios do
+    for (owner, rules, cs, scs) in ownedScenarios do
       for sc in scs do
-        if let .error e := witnessRun witnessRules ({{ sc with reading := ρ }} : Scenario) allConcepts then
+        if let .error e := witnessRun rules ({{ sc with reading := ρ }} : Scenario) cs then
           IO.println s!"FAIL\\t{{owner}}\\t{{e}}"
         let mine := sc.setMembers.map (·.id)
         for x in (sc.setMembers.flatMap Rule.composes).eraseDups do
-          if !mine.contains x && !(witnessRules.any (·.id == x)) then IO.println s!"SETREF\\t{{owner}}\\t{{x}}"
-    IO.println s!"RULES\\t{{allRules.length}}\\tSCENARIOS\\t{{(taggedScenarios.flatMap (·.2)).length}}"
+          if !mine.contains x && !(rules.any (·.id == x)) then IO.println s!"SETREF\\t{{owner}}\\t{{x}}"
+    IO.println s!"OWNERS\\t{{ownedScenarios.length}}\\tSCENARIOS\\t{{(ownedScenarios.flatMap (·.2.2.2)).length}}"
     IO.println "DONE"
 ''')
 
@@ -108,12 +122,14 @@ def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = 
 
     The build always covers the whole registry. Without `witnesses`, every registered witness runs.
     `witnesses`, called once the build passed, gives the witnesses to run (`stale_witnesses`:
-    `owners`, each with why its verdict could have changed) and the registry to run them against
-    (`nodes`, `concepts`; None for the whole registry), appended to `witness_scope.jsonl`; with no
-    owner, no witness runs and the library is verified. Where a witness's own set members compose a
-    rule that only the whole registry registers (`SETREF`), the owners' witnesses run again against
-    the whole registry, and only that run decides. The generated registries stay those of the whole
-    registry: the witness program carries its own."""
+    `owners`, each with why its verdict could have changed) and, per owner, the registry to run them
+    against (`registries`: {"nodes", "concepts"}, or None for the whole registry), appended to
+    `witness_scope.jsonl`; an owner the registry does not carry (fenced, or without files) runs
+    nothing, as before; with no owner, no witness runs and the library is verified. Each owner's
+    witnesses run against its own registry (`_scoped_witness_harness`). An owner one of whose
+    witnesses has set members composing a rule that only the whole registry registers (`SETREF`)
+    runs again against the whole registry, and for it only that run decides. The generated
+    registries stay those of the whole registry: the witness program carries its own."""
     work.mkdir(parents=True, exist_ok=True)
     with gate._timed(work, "lock", lean.library_lock(paths.LIBRARY)):
         index_sync.write_index(only_nodes=only_nodes, only_concepts=only_concepts)
@@ -137,21 +153,34 @@ def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = 
         else:
             scope = witnesses()
             whole = index_sync.registered(only_nodes, only_concepts)
-            sel = {k: (whole[j] if scope[k] is None else [i for i in whole[j] if i in set(scope[k])]) for j, k in enumerate(("nodes", "concepts"))}
+
+            def within(reg: dict | None) -> dict:
+                keep = None if reg is None else {k: set(reg[k]) for k in ("nodes", "concepts")}
+                return {k: [i for i in ids if keep is None or i in keep[k]] for k, ids in zip(("nodes", "concepts"), whole)}
+
+            def held(registries: dict) -> tuple[bool, str]:
+                h.write_text(_scoped_witness_harness(rj, registries), encoding="utf-8")
+                t0 = time.monotonic()
+                code, text = lean.lean_run(paths.LIBRARY, h)
+                gate._record(work, "witnesses", code, text, time.monotonic() - t0)
+                return code == 0 and "DONE" in text, text
+
+            regs = {o: within(scope["registries"][o]) for o in scope["owners"] if o in set(whole[0]) | set(whole[1])}
             with open(work / "witness_scope.jsonl", "a", encoding="utf-8") as f:
-                f.write(json.dumps({"owners": scope["owners"], "nodes": len(sel["nodes"]), "concepts": len(sel["concepts"]),
-                                    "whole": scope["nodes"] is None}, ensure_ascii=False) + "\n")
-            if not scope["owners"]:
+                f.write(json.dumps({"owners": {o: [why] + ([len(regs[o]["nodes"]), len(regs[o]["concepts"])] if o in regs else ["not registered"])
+                                               for o, why in scope["owners"].items()}},
+                                   ensure_ascii=False) + "\n")
+            if not regs:
                 (work / "witness_harness.out").write_text("no witness whose verdict could have changed\nDONE\n", encoding="utf-8")
                 return "verified", [], set()
-            for registry in (sel, {"nodes": whole[0], "concepts": whole[1]}):
-                h.write_text(_scoped_witness_harness(rj, registry["nodes"], registry["concepts"], set(scope["owners"])), encoding="utf-8")
-                t0 = time.monotonic()
-                code, hout = lean.lean_run(paths.LIBRARY, h); ok = code == 0
-                gate._record(work, "witnesses", code, hout, time.monotonic() - t0)
-                refs = {l.split("\t")[-1] for l in hout.splitlines() if l.startswith("SETREF\t")}
-                if not ok or not refs & (set(whole[0]) - set(registry["nodes"])):
-                    break
+            ok, hout = held(regs)
+            outside = set(whole[0])
+            rerun = {r[1] for r in (l.split("\t") for l in hout.splitlines() if l.startswith("SETREF\t"))
+                     if r[1] in regs and r[-1] in outside - set(regs[r[1]]["nodes"])}
+            if ok and rerun:
+                hout = "\n".join(l for l in hout.splitlines() if not (l.startswith(("FAIL\t", "SETREF\t")) and l.split("\t")[1] in rerun))
+                ok, again = held({o: within(None) for o in sorted(rerun)})
+                hout += "\n" + again
     (work / "witness_harness.out").write_text(hout, encoding="utf-8")
     decode = [l for l in hout.splitlines() if l.startswith("READING_DECODE\t")]
     if decode:
@@ -663,7 +692,8 @@ def record_closure(nodes: dict[str, dict], concepts: dict[str, dict], kind: str,
 
 def stale_witnesses(run: Run, reading: Reading, present: dict[str, str], candidates: dict[str, Node]) -> dict:
     """The registered records whose witnesses an integration runs, each with why its verdict could
-    have changed, and the registry they run against: {"owners": {id: why}, "nodes", "concepts"}.
+    have changed, and the registry each runs against: {"owners": {id: why}, "registries": {id: {"nodes",
+    "concepts"} or None}}.
     A witness's verdict rests on its scenario, its own rule, the rules it composes and the concepts it
     calls, the reading values it reads and its own set members; the key of a record digests them, so a
     record whose key and files are those its gate passed under gives the same verdicts again. Stale:
@@ -678,9 +708,8 @@ def stale_witnesses(run: Run, reading: Reading, present: dict[str, str], candida
       never over the library (a rule a set member composes outside them is resolved against the
       registry: `verify_library` runs such a witness against the whole registry);
     - a registered record no candidate or record owns: no key can be computed for it.
-    The registry is the union of the stale records' closures (`record_closure`), of the published
-    records and the candidates of `present`; None (the whole registry) when a stale record has no
-    record to close over."""
+    A stale record's registry is its closure (`record_closure`) in the published records and the
+    candidates of `present`; None (the whole registry) for one that has no record to close over."""
     from ..loop import semantic_inputs
     from . import code as code_phase
     reg_nodes, reg_concepts = (set(x) for x in index_sync.registered())
@@ -729,15 +758,13 @@ def stale_witnesses(run: Run, reading: Reading, present: dict[str, str], candida
             ok = False
         if not ok:
             owners[ident] = "no passing admission entry under its current key"
-    orphans = {i: "registered, but no record of the run and no candidate owns it"
-               for i in (reg_nodes - set(view)) | (reg_concepts - set(concept_records))}
-    if orphans:
-        return {"owners": {**owners, **orphans}, "nodes": None, "concepts": None}
-    nodes, concepts = set(), set()
+    registries: dict[str, dict | None] = {}
     for ident in owners:
         own, called, _missing = record_closure(view, concept_records, kinds[ident], ident)
-        nodes |= own; concepts |= called
-    return {"owners": owners, "nodes": sorted(nodes), "concepts": sorted(concepts)}
+        registries[ident] = {"nodes": sorted(own), "concepts": sorted(called)}
+    for i in (reg_nodes - set(view)) | (reg_concepts - set(concept_records)):
+        owners[i], registries[i] = "registered, but no record of the run and no candidate owns it", None
+    return {"owners": owners, "registries": registries}
 
 
 def record_admitted(run: Run, records: list[tuple[str, str]], reading: Reading, base: dict, iteration: int) -> None:
