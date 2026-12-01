@@ -381,7 +381,7 @@ class Fixture:
         s.enter_context(mock.patch.object(plan_phase, "run_node_repair", run_node_repair))
         s.enter_context(mock.patch.object(plan_phase, "run_repair", run_repair))
 
-        def verify_library(work, reading, only_nodes=None, only_concepts=None):
+        def verify_library(work, reading, only_nodes=None, only_concepts=None, **_k):
             it = _iteration_of(Path(work))
             w.verify_calls[w.launch] += 1
             if w.integration_infra > 0:
