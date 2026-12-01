@@ -44,8 +44,20 @@ do not authorize acceptance or repair.
    what a source declares: it is no approval of a reading and no evidence that the declared fact
    holds. An approved entry grounds a term only as the project's reading of the kind of words it
    names, within that entry's words.
-   Mark a term ungrounded when you cannot ground it, or gap when its meaning is clear but the
-   shown atoms cannot express it. Do not conceal either under a full match.
+   Mark a term ungrounded when no shown source allowed by this step grounds it. Mark it gap only
+   when its words make a distinction of the driving task—the action required or forbidden, where it
+   is required, its time or order, the road users it concerns, or whether a plan can be carried
+   out—that cannot be carried by the shown atoms and computations together, by an
+   operationalization disclosed for a judgement standard under the shown conventions, by a shown
+   reading permitted by those conventions, or by a shown approved abstraction within its approved
+   scope. State the missing distinction and the limiting shown contracts in the condition's reason.
+   The absence of a dedicated atom does not establish a gap. A judgement standard, a word of
+   lawfulness or legal status, a reference to duties stated elsewhere, or an open-ended list of
+   factors is not a gap merely for being of that kind. Assess grounding separately from the
+   condition's rating: missing or incorrect treatment in the rules remains subject to step 3, and
+   an ungrounded term does not erase a deviation or its behaviour difference. A disclosed
+   operationalization or proposed reading is not thereby approved and does not by itself justify
+   full_match or minor_deviation. Do not conceal an ungrounded term or a gap under a full match.
    A word the rules express only by their logical form (a connective, a quantifier, a negation,
    or a comparison between bound road users) needs no grounding and is not listed as a term. The
    condition or combination it belongs to is still rated, including whatever the word states about
