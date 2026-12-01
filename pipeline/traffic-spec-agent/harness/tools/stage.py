@@ -66,16 +66,19 @@ is snapshotted), as an explicit operator step. It refuses, before it writes anyt
 transition of any run is in progress, this process owns the library (no other process of the run
 alive), the semantic inputs of the run's saved options on this code are the stage's, `run_version`
 included, the saved options' policy is the stage's, the code here is the commit it names
-(`baseline_refusal`), and every code file that changed since the stage's code baseline (its latest
-amendment's, classified as a transition classifies them) is of a class an amendment takes:
+(`baseline_refusal`), every code file that changed since the stage's code baseline (its latest
+amendment's, classified as a transition classifies them) is of a class an amendment takes, and the
+operator approved the change as a whole:
 
-- tool: taken as it is;
-- gate and unclassified (any other harness module: loop routing, evidence rendering, integration):
-  taken only with `--approved` equal to the amendment digest (`amendment_digest`: the sha256 of the
-  sorted `[path, old sha256, new sha256]` of these files), which the refusal prints with the files; a
-  gate change re-gates the records it affects through their admission keys, as after a transition;
-- forbidden, scoring and generated text: never; they need a new run id, or (the prompts) a `stage
-  enter` at a checkpoint.
+- forbidden, scoring and generated text: never taken; they need a new run id, or (the prompts) a
+  `stage enter` at a checkpoint;
+- tool, gate and unclassified (any other harness module: loop routing, evidence rendering,
+  integration): taken only with `--approved` equal to the amendment digest (`amendment_digest`: the
+  sha256 of the sorted `[path, old sha256, new sha256]` of every changed code file), which the refusal
+  prints with every file and its class. A tool file is approved like any other, since the amendment's
+  own check runs on the code it takes, and a changed stage command or handoff could weaken that check
+  or the run's pins; a gate change re-gates the records it affects through their admission keys, as
+  after a transition.
 
 The `amend` row (`stages.read_stages`) is appended by one atomic replacement of `stages.jsonl`; from
 then on every reader of the active stage (`stages.active_stage`) holds the run to the amended code.
@@ -1089,35 +1092,33 @@ def adopt(run_id: str, old_checkout: str, transition: str) -> dict:
 
 # -- amend -------------------------------------------------------------------------------------------
 
-#: The classes of a changed file an amendment takes only with the operator's approval of its digest;
-#: `tool` it takes as it is, and every other class it refuses.
-AMEND_APPROVED = ("gate", "unclassified")
+#: The classes of a changed file no amendment takes; every other changed file it takes only with the
+#: operator's approval of the amendment digest.
+AMEND_REFUSED = ("forbidden", "scoring", "generated_text")
 
 
 def amendment_digest(changed: list[dict], was_files: dict, now_files: dict) -> str:
     """The digest an operator approves for an amendment: the sha256 of the JSON of `[path, old sha256,
-    new sha256]` (None for a file absent on that side) of every changed file of a class in
-    `AMEND_APPROVED`, sorted by path."""
-    rows = sorted([c["path"], was_files.get(c["path"]), now_files.get(c["path"])] for c in changed if c["class"] in AMEND_APPROVED)
+    new sha256]` (None for a file absent on that side) of every changed code file, sorted by path."""
+    rows = sorted([c["path"], was_files.get(c["path"]), now_files.get(c["path"])] for c in changed)
     return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
 
 
 def amend_refusals(changed: list[dict], was_files: dict, now_files: dict, approved: str | None) -> list[str]:
-    """Why a classified change may not amend a stage: a file of a class no amendment takes, or a file
-    that needs approval without `approved` equal to the amendment digest (an approval given where none is
-    needed must be that digest too). A refusal for approval names the digest and every file it covers."""
+    """Why a classified change may not amend a stage: a file of a class no amendment takes
+    (`AMEND_REFUSED`), or `approved` not equal to the amendment digest. A refusal for approval names
+    the digest and every changed file with its class and its old and new sha256."""
     bad = []
-    hard = [c for c in changed if c["class"] not in ("tool", *AMEND_APPROVED)]
+    hard = [c for c in changed if c["class"] in AMEND_REFUSED]
     if hard:
         bad.append(f"{len(hard)} changed file(s) an amendment may not change: "
                    + ", ".join(f"{c['path']} ({c['class']})" for c in hard)
                    + " — they change what the run's specs are built or scored against: start a new run id, or for the prompts "
                      "enter a new stage at a checkpoint (stage enter)")
-    need = [c for c in changed if c["class"] in AMEND_APPROVED]
     want = amendment_digest(changed, was_files, now_files)
-    if (need or approved) and approved != want:
+    if approved != want:
         files = ", ".join(f"{c['path']} ({c['class']}, {(was_files.get(c['path']) or 'absent')[:12]} → "
-                          f"{(now_files.get(c['path']) or 'absent')[:12]})" for c in need) or "no file"
+                          f"{(now_files.get(c['path']) or 'absent')[:12]})" for c in changed) or "no file"
         bad.append((f"--approved {approved} is not the digest of this amendment" if approved else
                     "the change needs the operator's approval") + f": review the change of {files}, then give --approved {want}")
     return bad

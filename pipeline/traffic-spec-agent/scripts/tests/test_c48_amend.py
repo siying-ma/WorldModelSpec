@@ -4,8 +4,8 @@ code that changes none of the run's semantic inputs.
 - The stage record: `amend` rows only for the open stage, ids unique; the active stage read with its
   latest amendment's code baseline and effects and the list of amendments; a record extended by
   amendments only recognised as such.
-- `stage amend` on a synthetic repository: a tool file taken as it is, mid-iteration; a gate or
-  unclassified harness file only with the amendment digest approved; forbidden, scoring and prompt
+- `stage amend` on a synthetic repository: a tool, gate or unclassified file taken only with the
+  amendment digest over every changed code file approved, mid-iteration included; forbidden, scoring and prompt
   files, a semantic input or the run version changed, uncommitted code, no change, a transition in
   progress and a library owned elsewhere refused with nothing written; the same amendment run again
   reports its row, the same id with other arguments is refused; a later `stage enter` classifies
@@ -118,13 +118,23 @@ class Amend(unittest.TestCase):
     def head(self, w):
         return git(w.root, "rev-parse", "HEAD")
 
-    def test_a_tool_file_is_taken_inside_an_iteration_and_the_same_amendment_reports_its_row(self):
+    def digest(self, w):
+        """The amendment digest of every code file that differs between the active stage's baseline and the tree."""
+        was, now = stages.active_stage(w.rd)["code_baseline"]["code"]["files"], handoff.code_digest()["files"]
+        rows = sorted([p, was.get(p), now.get(p)] for p in set(was) | set(now) if was.get(p) != now.get(p))
+        import hashlib
+        want = hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+        self.assertEqual(stage.amendment_digest([{"path": r[0], "class": "any"} for r in rows], was, now), want)
+        return want
+
+    def test_a_tool_file_is_taken_approved_inside_an_iteration_and_the_same_amendment_reports_its_row(self):
         with world() as w:
             self.mid_iteration(w)
             w.change("scripts/run-generation.sh")
-            head = self.head(w)
-            row = stage.amend("r", "a1", head)
-            self.assertEqual((row["stage_id"], row["approved"]), ("G0", None))
+            head, want = self.head(w), self.digest(w)
+            self.refused(w, ["needs the operator's approval", f"--approved {want}", "scripts/run-generation.sh (tool"], "a1", head)
+            row = stage.amend("r", "a1", head, approved=want)
+            self.assertEqual((row["stage_id"], row["approved"]), ("G0", want))
             self.assertEqual(row["changed_files"], [{"path": "scripts/run-generation.sh", "class": "tool"}])
             self.assertEqual(row["code_baseline"], {"source_commit": head, "code": handoff.code_digest()})
             self.assertEqual(row["effects"], stage.effects_at(paths.REPO, loop.semantic_inputs(stage._options("r"))))
@@ -132,13 +142,14 @@ class Amend(unittest.TestCase):
             self.assertEqual((st["code_baseline"], st["amendments"]), (row["code_baseline"], [row]))
             self.assertEqual([r["event"] for r in stages.read_stages(w.rd)], ["open", "amend"])
             before = tree_bytes(w.root)
-            self.assertEqual(stage.amend("r", "a1", head), row)                    # run again: reported, nothing written
+            self.assertEqual(stage.amend("r", "a1", head, approved=want), row)     # run again: reported, nothing written
             self.assertEqual(tree_bytes(w.root), before)
-            self.refused(w, "recorded with other arguments", "a1", head, approved="x")
+            self.refused(w, "recorded with other arguments", "a1", head)
             w.change("scripts/run-generation.sh", "# again\n")
-            self.refused(w, "recorded with other arguments", "a1", self.head(w))
-            self.refused(w, "is not its code", "a1", head)                          # the same arguments on other code
-            self.assertEqual(stage.amend("r", "a2", self.head(w))["code_baseline"]["source_commit"], self.head(w))
+            self.refused(w, "recorded with other arguments", "a1", self.head(w), approved=want)
+            self.refused(w, "is not its code", "a1", head, approved=want)           # the same arguments on other code
+            self.assertEqual(stage.amend("r", "a2", self.head(w), approved=self.digest(w))["code_baseline"]["source_commit"],
+                             self.head(w))
             self.assertEqual([a["amendment_id"] for a in stages.active_stage(w.rd)["amendments"]], ["a1", "a2"])
 
     def test_a_gate_or_unclassified_file_needs_the_amendment_digest(self):
@@ -156,10 +167,19 @@ class Amend(unittest.TestCase):
                 row = stage.amend("r", "a1", self.head(w), approved=want)
                 self.assertEqual((row["approved"], row["changed_files"]), (want, [{"path": rel, "class": cls}]))
 
-    def test_an_approval_where_none_is_needed_must_be_the_digest(self):
+    def test_the_digest_covers_every_changed_file(self):
         with world() as w:
             w.change("scripts/run-generation.sh")
-            self.refused(w, "is not the digest of this amendment", "a1", self.head(w), approved="abc")
+            w.change("harness/loop.py")
+            want = self.digest(w)
+            msg = self.refused(w, "is not the digest of this amendment", "a1", self.head(w), approved="abc")
+            self.assertIn("scripts/run-generation.sh (tool", msg); self.assertIn("harness/loop.py (unclassified", msg)
+            only_loop = stage.amendment_digest([{"path": "harness/loop.py", "class": "unclassified"}],
+                                               stages.active_stage(w.rd)["code_baseline"]["code"]["files"], handoff.code_digest()["files"])
+            self.refused(w, "is not the digest of this amendment", "a1", self.head(w), approved=only_loop)   # the tool file is approved too
+            row = stage.amend("r", "a1", self.head(w), approved=want)
+            self.assertEqual(row["changed_files"], [{"path": "harness/loop.py", "class": "unclassified"},
+                                                    {"path": "scripts/run-generation.sh", "class": "tool"}])
 
     def test_files_no_amendment_takes_are_refused_even_approved(self):
         for rel, cls in (("harness/phases/review.py", "forbidden"), ("recorded/scoring.py", "scoring"),
@@ -208,9 +228,7 @@ class Amend(unittest.TestCase):
     def test_a_later_transition_classifies_against_the_amended_code(self):
         with world() as w:
             w.change("harness/loop.py")
-            digest = stage.amendment_digest([{"path": "harness/loop.py", "class": "unclassified"}],
-                                            stages.active_stage(w.rd)["code_baseline"]["code"]["files"], handoff.code_digest()["files"])
-            stage.amend("r", "a1", self.head(w), approved=digest)
+            stage.amend("r", "a1", self.head(w), approved=self.digest(w))
             w.change("scripts/run-generation.sh")
             with self.assertRaisesRegex(SystemExit, "export the run first"):        # its last export holds the record before the amendment
                 stage.enter("r", "generation", "G0", "t1", source_commit=self.head(w))
@@ -225,11 +243,12 @@ class Amend(unittest.TestCase):
     def test_show_lists_amendments(self):
         with world() as w:
             w.change("scripts/run-generation.sh")
-            stage.amend("r", "a1", self.head(w))
+            want = self.digest(w)
+            stage.amend("r", "a1", self.head(w), approved=want)
             with mock.patch("builtins.print") as p:
                 stage.show("r")
             out = "\n".join(str(c.args[0]) for c in p.call_args_list)
-            self.assertIn(f"amend  G0   a1  baseline {self.head(w)}  changed 1 file(s)  approved -", out)
+            self.assertIn(f"amend  G0   a1  baseline {self.head(w)}  changed 1 file(s)  approved {want}", out)
 
     def test_the_command_line(self):
         got = []

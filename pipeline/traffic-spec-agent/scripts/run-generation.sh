@@ -61,9 +61,10 @@
 # `resume` allows them) and in code files whose working content already is NEW_BASE's (the operator who checked
 # this launcher out of NEW_BASE by hand, once, to get this action). It replaces exactly the code files by
 # NEW_BASE's (as `stage-enter` does) and runs `python -m harness stage amend`, which refuses any change of the
-# run's semantic inputs (the run version included) and any file of a class no amendment takes, and takes a gate
-# or unclassified harness file only with CODE_CHANGE_APPROVED equal to the amendment digest its refusal prints
-# with the files. A refusal puts back the code this checkout held before. Accepted, it commits only the code
+# run's semantic inputs (the run version included) and any file of a class no amendment takes, and takes every
+# other change (tool files included: the check runs on the code it takes) only with CODE_CHANGE_APPROVED equal
+# to the amendment digest over all changed code files, which its refusal prints with each file and its class.
+# A refusal puts back the code this checkout held before. Accepted, it commits only the code
 # paths and the stage record (never the iteration's other uncommitted run files) as one non-merge commit
 # `stage <id> amended: baseline <NEW_BASE>` with a `Code-Amendment: <id>` line, and pushes it, creating the run
 # branch on the remote when it is not there. Run again after a stop anywhere, it continues. A staged `resume`

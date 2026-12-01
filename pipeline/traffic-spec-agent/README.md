@@ -989,10 +989,12 @@ RUN_ID=<run id> scripts/run-generation.sh resume
 semantic inputs (Core, the ontology, the corpus, the definition precedence and its resolver, the
 prompts and their generated text, the reading, the acquisition profile, the deferred gaps, the run
 version) and any forbidden or scoring file: those need a new run id, or for the prompts a
-`stage-enter` at a checkpoint. A changed launcher, stage command, handoff or doctor file is taken as
-it is; a changed gate module or other harness module (loop routing, evidence rendering, integration)
-only with `CODE_CHANGE_APPROVED` equal to the amendment digest, which the first, refused run prints
-with each file and its old and new sha256 for the operator to review (`git diff`). Accepted, it adds
+`stage-enter` at a checkpoint. Any other change (a launcher, stage command, handoff or doctor file, a
+gate module, or another harness module: loop routing, evidence rendering, integration) is taken only
+with `CODE_CHANGE_APPROVED` equal to the amendment digest, the sha256 over every changed code file's
+path, old and new sha256, which the first, refused run prints with each file and its class for the
+operator to review (`git diff`). The stage commands and the handoff are approved like the rest: the
+amendment's own check runs on the code it takes. Accepted, it adds
 an `amend` row to `results/<run>/stages.jsonl` (`python -m harness stage show <run>` lists it),
 commits only the code paths and that record as `stage <id> amended: baseline <NEW_BASE>` with a
 `Code-Amendment: <id>` line, and pushes it, creating the run branch on the remote when it is not
