@@ -16,9 +16,11 @@ inside a repair keeps its count), and the run at most `label_repair_budget` over
 - writes any of: `record.jsonl` (node records with `node_id`, concept records, withdrawals with
   `node_id`), `lean.diff` (a unified diff over the files shown), `change_request.json`; an output
   with none of them is refused, a malformed one asked again once.
-Its output is applied to the candidate only; in a training run, a node record's parameter proposal may
-change the value of any parameter under its name, unit and convention (`Candidate.tunes`), and every law
-whose rules read the parameter is checked again with the rest. A Lean change is applied where the change is local (the
+Its output is applied to the candidate only; in a training run, on the label and joint lines (below), a
+node record's parameter proposal may change the value of any parameter under its name, unit and
+convention (`Candidate.tunes`), and every law whose rules read the parameter is checked again with the
+rest; the review line's candidate is not tunable, so a proposal there that changes a value the operator
+reviewed or another law proposed is refused with its reason (`ChangeRefused`). A Lean change is applied where the change is local (the
 record keeps its segmentation, each span its atoms and concepts, its parameters, and a concept its
 interface); a record whose mapping changed, or whose Lean does not pass the gate, is coded by a coding
 session in the same candidate. A withdrawal of kind `plan` plans the law again inside the same
@@ -36,6 +38,14 @@ failed shown to the law's next repair.
 A repair that has not ended (a part that did not run, a report not decided) stays the law's active
 repair, in its own directory whatever the iteration: taken up again without a new session while
 what it was asked on is unchanged, asked again in a new directory once a commit changed it.
+Under `review: required` the same session is the repair of the law's review findings as well, on
+the line `review_repair.line_of` gives: a law with findings and label evidence to repair is shown
+both in one session with one attempt counter, kept only when neither side regresses and one
+improves; a law with label evidence and no finding has the ordinary label repair, shown no finding;
+a law with findings and no label evidence is shown its findings alone. A dispute of a finding holds
+the law for the operator. On every line the candidate is reviewed again (`review_repair.review_check`)
+for the target and every law it reaches that holds a review credential or a finding result, and a
+regression there keeps it from being committed.
 """
 from __future__ import annotations
 
@@ -71,12 +81,14 @@ OUTER_FILE, OPERATOR_FILE = "outer_requests.jsonl", "operator_queue.jsonl"
 class Output:
     """What a label repair session wrote: revised `records` (nodes and concepts), `withdrawals`
     (each `{"node_id", "withdraw": {...}}`), the Lean `diff`, the change `requests`, and the `errors`
-    that make it unreadable (an empty output is one)."""
+    that make it unreadable (an empty output is one); in a repair shown review findings, the `dispute`
+it wrote (`review_repair.Dispute`), which ends the repair and is its whole output."""
     records: list = field(default_factory=list)
     withdrawals: list[dict] = field(default_factory=list)
     diff: str = ""
     requests: list[dict] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    dispute: object = None
 
 
 def request_errors(reqs) -> list[str]:
@@ -97,13 +109,16 @@ def request_errors(reqs) -> list[str]:
     return out
 
 
-def read_output(d: Path, nodes: dict[str, dict], onto=None, concept_ids: set[str] | frozenset = frozenset()) -> Output:
+def read_output(d: Path, nodes: dict[str, dict], onto=None, concept_ids: set[str] | frozenset = frozenset(),
+                finding_keys=None) -> Output:
     """The one reader of a label repair's output. A node record keeps the `law_refs` and the
     segmentation of the run's record of its id (`nodes`, the candidate's); a node id the run does not
     hold is a new cut, the planner's (a withdrawal of kind `plan`). With `onto`, a withdrawal that
     files a gap (kind `atom` or `operator`) is held to the gap's reasons
     (`validate_a.withdraw_reason_defects`, the nearest ids among the ontology's, `concept_ids` and the
-    formula language's), each defect an error of the output."""
+    formula language's), each defect an error of the output. With `finding_keys` (a repair shown
+    review findings, their keys), a dispute (`review_dispute.json`) is read too: written alone, it is
+    the output; beside any other output file it is an error."""
     out = Output()
     constructors = validate_a.formula_constructors() if onto is not None else set()
     f = d / "record.jsonl"
@@ -145,6 +160,14 @@ def read_output(d: Path, nodes: dict[str, dict], onto=None, concept_ids: set[str
             out.errors.append(f"change_request.json is not JSON: {e}")
     if any(w["withdraw"].get("kind") == "concept" for w in out.withdrawals) and not (d / "dependency_defect.json").is_file():
         out.errors.append("a `concept` withdrawal comes with its `dependency_defect.json`")
+    if finding_keys is not None:
+        from . import review_repair
+        out.dispute, errs = review_repair.read_dispute(d, finding_keys)
+        out.errors += errs
+        if (out.dispute is not None or errs) and any((d / n).exists() for n in OUTPUT_FILES if n != review_repair.DISPUTE_FILE):
+            out.errors.append(f"a dispute ends the repair: {review_repair.DISPUTE_FILE} is written alone")
+        if out.dispute is not None and not out.errors:
+            return out
     if not out.errors and not (out.records or out.withdrawals or out.diff.strip() or out.requests):
         out.errors.append("the output holds no revised record, no Lean change, no change request and no withdrawal: it is refused")
     return out
@@ -298,10 +321,12 @@ def prompt_for(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int) 
 INPUTS = ("law", "node", "verdict", "final_files")
 
 
-def input_digest(run, parts: dict, st: dict) -> str:
-    """What a repair session was asked on: the law's own parts of its prompt and its label evidence.
-    The reports on a concept are left out: a report judged again is the same repair's, not a new input."""
-    return candidate_phase._sha([parts[k] for k in INPUTS] + [(run.dir / st["evidence"]).read_text(encoding="utf-8")])
+def input_digest(run, parts: dict, st: dict, findings: str = "") -> str:
+    """What a repair session was asked on: the law's own parts of its prompt, its label evidence (none
+    on the review line) and the review findings it was shown (`findings`). The reports on a concept are
+    left out: a report judged again is the same repair's, not a new input."""
+    label = (run.dir / st["evidence"]).read_text(encoding="utf-8") if st.get("evidence") else ""
+    return candidate_phase._sha([parts[k] for k in INPUTS] + [label] + ([findings] if findings else []))
 
 
 def previous_block(st: dict) -> str:
@@ -316,16 +341,43 @@ def previous_block(st: dict) -> str:
     if last.get("failed"):
         out.append("What its candidate did not pass (the diagnostics of that rolled-back candidate, not rulings on the accepted library):")
         out += [f"- {r['check']} `{r['subject']}`: {r['status']}" + "".join(f"; {x}" for x in r.get("details", [])) for r in last["failed"]]
+    cov = last.get("coverage")
+    if cov:
+        out.append("Old finding targets its candidate's review could not confirm as still assessed, by the harness's "
+                   "correspondence of the old findings with the new answer (pending: no single item of the new answer could "
+                   "be chosen; uncovered: none was found assessed). The candidate was not kept:")
+        out += [f"- {t.get('state')} (findings {', '.join(t.get('findings') or [])}; target {json.dumps(t.get('target'), ensure_ascii=False)}): "
+                f"{t.get('reason')}" for t in cov.get("targets", [])]
     return "\n".join(out) + "\n"
 
 
-def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int) -> dict[str, str]:
+def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int, line: str = "label", row: dict | None = None,
+                 findings: str = "") -> dict[str, str]:
+    """The `node_repair.md` parts of a law-level repair on its `line` (`label`, `joint` or `review`, `review_repair.line_of`): the
+    law's own parts; its state (the label check's sentence where it was label-checked, the repair goal
+    only where its labels disagree, the review's sentence with `row`, a review row standing on
+    findings); and its evidence (the label evidence where it was label-checked, then `findings`, the
+    review findings block)."""
+    from . import review_repair
     st = run.label_states[law.id]
+    limit = review_repair.attempt_limit(run, law.id) if line != "label" else run.opts.label_repair_attempts
+    state = ""
+    if line != "review":
+        goal = (f" Repair goal: {label_check.goal_for(st['outcome'])}." if line == "label" or st["outcome"] in ("mismatch", "undecided")
+                else "")
+        if line == "joint":
+            goal = (f" Label-side progress: {label_check.goal_for(st['outcome'])}."
+                    if st["outcome"] in ("mismatch", "undecided") else "")
+            goal += " Repair goal: Label evidence and review findings together."
+        state = (f"Label check: {st['outcome']} ({st['coverage']['matched']} of {st['coverage']['eligible']} plain label(s) match)."
+                 f"{goal} Label repair {repairs + 1} of {limit} for this law.\n")
+    if row is not None:
+        state += review_repair.review_verdict(row, repairs + 1, limit, own_count=line == "review")
+    reports = reports_block(st.get("reports", []))
+    label = ((run.dir / st["evidence"]).read_text(encoding="utf-8") + reports + source_block(run, st)) if line != "review" else reports
     return {**law_parts(run, txn, law, defs, onto),
-            "verdict": (f"## The law's state\n\nLabel check: {st['outcome']} ({st['coverage']['matched']} of {st['coverage']['eligible']} "
-                        f"plain label(s) match). Repair goal: {label_check.goal_for(st['outcome'])}. Label repair {repairs + 1} of {run.opts.label_repair_attempts} "
-                        "for this law.\n" + previous_block(st)),
-            "evidence": (run.dir / st["evidence"]).read_text(encoding="utf-8") + reports_block(st.get("reports", [])) + source_block(run, st)}
+            "verdict": "## The law's state\n\n" + state + previous_block(st),
+            "evidence": label + findings}
 
 
 def law_parts(run, txn, law: corpus.Law, defs: list[dict], onto) -> dict[str, str]:
@@ -357,16 +409,18 @@ def law_parts(run, txn, law: corpus.Law, defs: list[dict], onto) -> dict[str, st
         "anchors": ontology.anchors_text(onto), "aggregate_atom": ontology.AGGREGATE}
 
 
-def where_to_write(d: Path, txn) -> str:
+def where_to_write(d: Path, txn, review_findings: bool = False) -> str:
     return (f"\n\n## Where to write\n\nWorking directory: `{d.resolve()}`. Write there, with the Write tool, what the Output asks "
             "during a law-level label repair: `record.jsonl`, `lean.diff` (its paths as the files are headed above), `change_request.json`, "
-            "and `dependency_defect.json` with a `concept` withdrawal. You may read, and not write, the candidate's rules, concepts "
+            "and `dependency_defect.json` with a `concept` withdrawal"
+            + ("; and, during a repair shown review findings, `review_dispute.json`, written alone" if review_findings else "")
+            + ". You may read, and not write, the candidate's rules, concepts "
             f"and witnesses under `{txn.library.resolve()}` (`TrafficSpec/Rules`, `TrafficSpec/Concepts`, `TrafficSpecWitness`) "
             f"and every record of the run you may change, with its law or its callers, under `{(txn.area / 'records').resolve()}`. "
             "A record the run inherits is not among them: it is read-only. The shell runs nothing.\n")
 
 
-OUTPUT_FILES = ("record.jsonl", "lean.diff", "change_request.json", "dependency_defect.json")
+OUTPUT_FILES = ("record.jsonl", "lean.diff", "change_request.json", "dependency_defect.json", "review_dispute.json")
 
 
 def repair_dir(run, law: str) -> Path:
@@ -396,14 +450,23 @@ def _reask_clean(d: Path, ask: str) -> str:
 
 
 def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
-                to_user: list[str] | None = None) -> tuple[Path, Output]:
+                to_user: list[str] | None = None, line: str = "label", row: dict | None = None) -> tuple[Path, Output]:
     """The session for a law, with one re-ask on an unreadable output; returns its directory and output.
     The law's active repair is taken up while what it was asked on (`input_digest`) is unchanged;
-    asked on what a commit has since changed, its answer is set aside, uncharged, and a new session asked."""
+    asked on what a commit has since changed, its answer is set aside, uncharged, and a new session asked.
+    The prompt's sections follow the `line` (`review_repair.line_of`) exactly: on the joint and review
+    lines the session is shown `row`, the review row standing on findings (`review_repair.evidence_of`),
+    and the `review_findings` section, and may answer with a dispute of one of them; on the joint line
+    the `joint_repair` section, on the review line the `review_repair_goal` section with the label
+    results the law already has as non-regression context (`review_repair.label_context`); on the
+    label line none of them."""
     from .plan import _repair_attempts
+    from . import review_repair
     st = run.label_states[law.id]
-    parts = prompt_parts(run, txn, law, defs, onto, repairs)
-    key = input_digest(run, parts, st)
+    shown = line in ("joint", "review")
+    findings = review_repair.evidence_of(run, row, review_repair.label_context(run, law.id) if line == "review" else None) if shown else ""
+    parts = prompt_parts(run, txn, law, defs, onto, repairs, line, row, findings)
+    key = input_digest(run, parts, st, findings)
     if st.get("active") and st["active"].get("input") != key:
         old = st.pop("active")["dir"]
         st["sessions"] = int(st.get("sessions", 0)) + 1
@@ -414,7 +477,11 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
     st.setdefault("active", {"dir": str(d.relative_to(run.dir)), "input": key, "stage": "session", "iteration": run.iteration})
     d.mkdir(parents=True, exist_ok=True)
     write_records(txn, {l.id: l for l in corpus.load_laws(run.opts.laws)})
-    prompt = render.render("node_repair.md", parts) + where_to_write(d, txn)
+    prompt = render.render("node_repair.md", parts, sections={
+        "review_findings": shown,
+        "review_repair_goal": line == "review",
+        "joint_repair": line == "joint",
+    }) + where_to_write(d, txn, review_findings=shown)
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     ask, attempts = _repair_attempts(d, prompt)
     out = Output(errors=["no session ran"])
@@ -424,7 +491,8 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
                         label="session" + attempt, allow=allow(d, txn), deny=session.deny_rules("plan", run.opts.run_id),
                         tools=session.REPAIR_TOOLS, env=session.harness_env(),
                         relaunch=lambda: [(d / n).unlink(missing_ok=True) for n in OUTPUT_FILES])
-        out = read_output(d, txn.view.all_nodes(), onto, set(txn.view.all_concepts()))
+        out = read_output(d, txn.view.all_nodes(), onto, set(txn.view.all_concepts()),
+                          finding_keys=None if row is None else [str(f.get("key")) for f in review_repair.findings_of(row)])
         (d / "validation.txt").write_text("\n".join(out.errors) or "accept", encoding="utf-8")
         if not out.errors or attempt:
             return d, out
@@ -743,18 +811,15 @@ def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str]) -> t
 # One repair, and the repairs of an iteration
 # ---------------------------------------------------------------------------------------------
 def awaiting(run, ledger) -> list[str]:
-    """The planned laws awaiting their label repair, in ledger order; a law whose active repair waits
-    on a law not yet accepted (`waits_on`) is not one until that law is, and a law outside the active
-    stage's scope is not one in that stage. Under `review: required` a label repair starts only once
-    the review allows the law (`behaviour_review.ready`): a finding is repaired first, by its own
-    repair; a label repair already begun is taken up again."""
+    """The planned laws with a repair to make now (`review_repair.repairable`: a law with a repair line,
+    `review_repair.line_of`), in ledger order; a law whose active repair waits on a law not yet accepted (`waits_on`)
+    is not one until that law is, and a law outside the active stage's scope is not one in that stage."""
     from ..loop import in_scope, label_scope
-    from . import behaviour_review
+    from . import review_repair
     scope = label_scope(run)
     return [e.law for e in ledger.entries.values()
-            if e.state == "planned" and run.label_states.get(e.law, {}).get("state") == "awaiting_label_repair"
-            and in_scope(scope, e.law) and not waits_on(run, ledger, e.law)
-            and (run.label_states[e.law].get("active") or behaviour_review.ready(run, ledger, e.law))]
+            if e.state == "planned" and in_scope(scope, e.law) and not waits_on(run, ledger, e.law)
+            and review_repair.repairable(run, ledger, e.law)]
 
 
 def used(run) -> int:
@@ -929,31 +994,64 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     `committed` (the law routed again, and every other law the repair checked again), `rolled_back`,
     `requested`, `gap`, `dependency_report` (a report on a concept, judged; when its ruling, or that
     of a coder's report, is not finished, the repair stays active and is taken up again without a new
-    session), `refused` (an unreadable output), `unavailable` (a part did not run; nothing charged) or
-    `waiting` (a change composes a node of a law not yet accepted; nothing charged, `Waiting`).
+    session), `refused` (an unreadable output), `unavailable` (a part did not run; nothing charged),
+    `waiting` (a change composes a node of a law not yet accepted; nothing charged, `Waiting`), and,
+    on the joint and review lines (`review_repair.line_of`), `dispute` (the session disputed a review
+    finding: the law is held for the operator). A law with no repair line is refused (`ValueError`)
+    before anything opens. A candidate whose review leaves an old finding's target
+    pending or uncovered is `rolled_back` like any other: one attempt counted, and the targets not
+    confirmed, with why, kept in its `last_repair` (`coverage`) and shown to the next session.
+    Under `review: required` the review side re-reviews, on every line, the target and every law it
+    reaches that holds a review credential or a finding result (`review_repair.review_check`), and a
+    regression there fails the candidate. On the label line the label hook judges the target's goal
+    and the candidate is kept on it; on the joint line the label hook keeps every law's label results
+    with no goal of its own and a candidate that passes both is kept only by `review_repair.keep`; on
+    the review line the target's labels, where it has training data, and every reached law's are kept
+    with no goal, and the candidate is kept only by `review_repair.keep`.
     Every way out closes or rolls back its candidate."""
     from .candidate import SCHEDULING, Candidate, ChangeRefused, CommitRefused, concept_review
+    from . import review_repair
     st = run.label_states[law.id]
     (st.get("active") or {}).pop("waits", None)
     run.law_entries = ledger.entries                    # the transaction copies the caller's live ledger
     repairs = int(st.get("repairs", 0))
+    from . import behaviour_review, training_data
+    line = review_repair.line_of(run, ledger, law.id)
+    if line is None:
+        raise ValueError(f"`{law.id}` has no repair line: its review stands on no finding and its labels on no evidence to repair")
     prior = label_check.committed_checks(run.dir, run.label_states)
     plans = {e.law: list(e.nodes) for e in ledger.entries.values()}      # every law's authoritative final plan
-    hook = label_check.label_hook(training, prior, plans, target=law.id, goal=label_check.goal_for(st["outcome"]))
+    lgoal = label_check.goal_for(st["outcome"]) if line == "label" or st.get("outcome") in ("mismatch", "undecided") else None
+    if line == "label":
+        hook = label_check.label_hook(training, prior, plans, target=law.id, goal=lgoal)
+    elif line == "joint":                               # the label side's progress is judged with the review's (`keep`)
+        hook = label_check.label_hook(training, prior, plans, target=law.id, goal=None)
+    else:                                               # no label goal; the target, with training data, and every law it reaches keep their labels
+        hook = label_check.label_hook(training, prior, plans, target=law.id if training_data.has_training_data(run.dir, law.id) else None,
+                                      goal=None)
     hooks = (concept_review, hook)
-    from . import behaviour_review                     # under `review: required` every law it reaches keeps its review
-    if behaviour_review.required(run):
-        hooks += (behaviour_review.review_hook(run, ledger, behaviour_review.prior(run, ledger), plans),)
+    row, record = None, {}
+    if line != "label":
+        row = review_repair.review_of(run, ledger, law.id).get("row")
+    if behaviour_review.required(run):                  # every line keeps the review results of the target and of each law it reaches
+        hooks += (review_repair.review_check(run, ledger, plans, law.id, row, review_repair.initiator(law.id, line, repairs + 1), record),)
+
+    def keeps(txn) -> tuple[bool, str]:
+        cmp = (label_check.compare(prior.get(law.id), txn.label_checks[law.id], lgoal)
+               if line == "joint" and lgoal and law.id in txn.label_checks else None)
+        return review_repair.keep(line, record, cmp)
     out, gaps, notes, result = Output(), [], [], ""
     with SCHEDULING.pause(timeout=600):
-        txn = Candidate.open(run, hooks=hooks, tunable=True)      # in training its proposals may change any parameter value
+        # a label or joint repair in training may change any parameter value (`Candidate.tunes`); a review repair never does
+        txn = Candidate.open(run, hooks=hooks, tunable=line in ("label", "joint"))
         try:
             try:
                 training.bind(txn)
             except ValueError as e:                       # the harness's own versions, not the repair: nothing to charge
                 raise Unavailable(f"its candidate could not be bound to the run's label versions: {e}") from e
             with production_watch(txn, law.id):
-                result = _repair(run, ledger, txn, law, defs, onto, repairs, plans, out, gaps, notes, to_user, prog)
+                result = _repair(run, ledger, txn, law, defs, onto, repairs, plans, out, gaps, notes, to_user, prog,
+                                 line=line, row=row, keeps=None if line == "label" else keeps)
         except Waiting as e:
             result = "waiting"
             run.label_states[law.id]["active"]["waits"] = e.nodes
@@ -992,12 +1090,20 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
             # the repair session itself went out of scope: its answer is kept on disk, never read again; a new one is asked
             st["sessions"] = int(st.get("sessions", 0)) + 1
             st.pop("active", None)
+    coverage = review_repair.coverage_evidence(record.get("progress")) if result == "rolled_back" else None
+    if result == "dispute":
+        st["dispute"] = {**out.dispute.to_dict(), "iteration": run.iteration, "label": review_repair.label_context(run, law.id)}
+        st["last_outcome"] = f"dispute of finding {out.dispute.finding} ({out.dispute.kind})"
+        ledger.block(law.id, [f"decision:{law.id}"], [f"its repair disputes review finding {out.dispute.finding} ({out.dispute.kind}): "
+                                                      f"{out.dispute.why[:200]}"])
+        to_user.append(f"`{law.id}`: its repair disputes review finding {out.dispute.finding} ({out.dispute.kind}); held for you")
     if result not in ("unavailable", "pending", "waiting", "committed", "scope", "stale"):   # decided: its session is spent, the next one is new (a commit counted it)
         st["sessions"] = int(st.get("sessions", 0)) + 1
         st.pop("active", None)
-    if result in ("rolled_back", "refused", "requested", "gap", "dependency_report"):
+    if result in ("rolled_back", "refused", "requested", "gap", "dependency_report", "dispute"):
         st.update(repairs=repairs + 1, last_repair={"iteration": run.iteration, "candidate": txn.id,
-                                                    "outcome": st.pop("last_outcome", result), "failed": st.pop("last_failed", [])})
+                                                    "outcome": st.pop("last_outcome", result), "failed": st.pop("last_failed", []),
+                                                    **({"coverage": coverage} if coverage else {})})
     file_requests(run, law.id, out.requests, to_user)
     if result == "requested":
         ledger.block(law.id, [f"decision:{law.id}"], [f"label repair filed change request(s): {[r['object'] for r in out.requests]}"])
@@ -1012,15 +1118,18 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
 
 
 def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps: list, notes: list, to_user: list[str],
-            prog: dict | None = None) -> str:
+            prog: dict | None = None, line: str = "label", row: dict | None = None, keeps=None) -> str:
     from ..loop import label_state, route_entry
+    from . import review_repair
     st = run.label_states[law.id]
-    d, read = run_session(run, txn, law, defs, onto, repairs, to_user)
+    d, read = run_session(run, txn, law, defs, onto, repairs, to_user, line=line, row=row)
     out.__dict__.update(read.__dict__)
     if out.errors:
         st["last_outcome"] = "refused: " + "; ".join(out.errors[:3])
         to_user.append(f"`{law.id}`: its label repair output was refused ({'; '.join(out.errors[:2])})")
         return "refused"
+    if out.dispute is not None:                       # a dispute is the whole output: nothing is applied
+        return "dispute"
     kinds = {w["withdraw"].get("kind") for w in out.withdrawals}
     changes, coder = [], []
     if "concept" in kinds:
@@ -1084,9 +1193,19 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
                              for r in results if r.status != "pass"][:12]
         to_user.append(f"`{law.id}`: label repair rolled back ({'; '.join(bad[:2])}); the law awaits its next repair")
         return "rolled_back"
-    chk = txn.label_checks[law.id]
+    if keeps is not None:                            # joint and review lines: kept only when one side improved
+        ok, why = keeps(txn)
+        if not ok:
+            txn.rollback(why[:400])
+            st["last_outcome"] = f"rolled back: {why[:300]}"
+            st["last_failed"] = [{"check": "repair_progress", "subject": law.id, "status": "fail", "details": [why[:400]]}]
+            to_user.append(f"`{law.id}`: repair rolled back ({why[:240]}); the law awaits its next repair")
+            return "rolled_back"
+        notes.append(f"kept: {why[:300]}")
+    review_repair.drop_without_data(txn)             # a law without training data is never routed by a label check
+    chk = txn.label_checks.get(law.id)
     nodes = sorted(plans[law.id])
-    routed = txn.route(law.id, nodes)                # every route the commit carries, derived from the verified results alone
+    routed = txn.route(law.id if chk is not None else None, nodes if chk is not None else [])   # every route the commit carries
     # the label states, merged at the commit onto their values then: the check's own fields; the target's counts
     # take this commit's one increment, and its session ends; another law keeps its counts and its session
     now = run.label_states.get(law.id, {})
@@ -1100,9 +1219,8 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
             return None
         with txn.inside():
             return label_key(run, l, list(ns), base=base, view=txn.view, reading=txn.reading)
-    updates = {law.id: {**label_state(run, law.id, chk, nodes, txn.area / "label", txn.id, key=keyed(law.id, nodes)),
-                        "repairs": int(now.get("repairs", 0)) + 1,
-                        "sessions": int(now.get("sessions", 0)) + 1, "active": None}}
+    own = label_state(run, law.id, chk, nodes, txn.area / "label", txn.id, key=keyed(law.id, nodes)) if chk is not None else {}
+    updates = {law.id: {**own, "repairs": int(now.get("repairs", 0)) + 1, "sessions": int(now.get("sessions", 0)) + 1, "active": None}}
     for other, c in txn.label_checks.items():
         if other != law.id and other in run.label_states and other in ledger.entries:
             old = run.label_states[other]
@@ -1111,7 +1229,9 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     # what the commit says, from what it publishes: a law's outcome is its update's, its state the route's
     said = list(routed.said) + [f"`{other}`: checked again by the repair of `{law.id}`: {updates[other]['outcome']}; "
                                 f"its law is {(routed.entries.get(other) or ledger.entries[other]).state}" for other in updates if other != law.id]
-    said.append(f"`{law.id}`: label repair kept (goal met); the law is {chk.outcome}" + "".join(f"; {n}" for n in notes))
+    said.append(f"`{law.id}`: label repair kept (goal met); the law is {chk.outcome}" + "".join(f"; {n}" for n in notes) if line == "label"
+                else f"`{law.id}`: repair kept" + (f"; its labels are {chk.outcome}" if chk is not None else "; no training data")
+                + "".join(f"; {n}" for n in notes))
     # the iteration's progress, with these lines, in the commit's snapshot: a stop past its commit point resumes with them said
     from ..store.state import prog_paths
     txn.commit(routed=routed, label_updates=updates,
@@ -1176,41 +1296,32 @@ def file_requests(run, law: str, requests: list[dict], to_user: list[str]) -> No
 
 
 def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_ledger, gaps_filed: list, to_user: list[str],
-                prog: dict | None = None, persist=None) -> dict[str, list[str]]:
-    """Every law awaiting its label repair, repaired while it awaits one and its budget and the run's
-    allow: a law that spent its sessions is held for the operator; the run's budget spent, the laws
-    left wait; a production tree a session left changed (`code.scope_unrestored`) starts none. Under
-    `review: required`, with `persist` (the loop's commit of its state), a law whose review stands on a
-    finding with repairs left first has its review repair (`behaviour_review.repair_finding`: its own
-    goal and count, the label hook keeping every law's matches), and its label repair starts in the
-    same pass only once the review allows the law; a caller that passes no `persist` runs no review
-    repair. `prog`, the loop's progress, is committed with each kept repair of either kind. Returns
-    law → the result of each repair, a review repair's prefixed `review:`."""
-    from . import behaviour_review, code as code_phase
+                prog: dict | None = None) -> dict[str, list[str]]:
+    """Every law with a repair to make (`awaiting`), repaired while it has one and its attempts and the
+    run's budget allow: each law has one attempt counter (`review_repair.attempt_limit`), and a law that
+    spent it is held for the operator; the run's budget spent, the laws left wait; a production tree a
+    session left changed (`code.scope_unrestored`) starts none. Under `review: required` the laws without
+    training data are routed first and again after each kept repair (`review_repair.route_without_data`:
+    accepted on a clean review, or sent to their review repair). `prog`, the loop's progress, is
+    committed with each kept repair. Returns
+    law → the result of each repair."""
+    from . import code as code_phase, review_repair
     out: dict[str, list[str]] = {}
     if code_phase.scope_unrestored(run):
         return out
-    findings = set(behaviour_review.work(run, ledger)["repair"]) if persist is not None else set()
-    first = awaiting(run, ledger)
-    labels = set(first)
-    for law in ([law for law in ledger.entries if law in findings | labels] if findings else first):   # in ledger order
-        if law in findings and law in behaviour_review.work(run, ledger)["repair"]:    # an earlier commit may have settled it
-            r = behaviour_review.repair_finding(run, ledger, law, training, persist, to_user, prog)
-            out.setdefault(law, []).append(f"review:{r}")
-            if r == "committed":                            # its candidate is closed: the records it changed are the run's now
-                from .aggregate import write_current_view
-                write_current_view(run, closure=True)
-            if code_phase.scope_unrestored(run):
-                return out
-            if law not in labels and law in awaiting(run, ledger):    # the review allows it now: its label repair may start
-                labels.add(law)
-        if law not in labels:
-            continue
-        while run.label_states.get(law, {}).get("state") == "awaiting_label_repair" and ledger.entries[law].state == "planned":
-            if int(run.label_states[law].get("repairs", 0)) >= run.opts.label_repair_attempts:
-                ledger.block(law, [f"decision:{law}"], [f"its own label repair attempts are spent (--label_repair_attempts, {run.opts.label_repair_attempts}); "
-                                                         "the law still disagrees with its labels"])
-                to_user.append(f"`{law}`: its label repairs are spent and it still disagrees with its labels; held for you")
+    review_repair.route_without_data(run, ledger, to_user)
+    for law in awaiting(run, ledger):                       # in ledger order
+        while ledger.entries[law].state == "planned" and review_repair.repairable(run, ledger, law):
+            limit = review_repair.attempt_limit(run, law)
+            if int(run.label_states[law].get("repairs", 0)) >= limit:
+                if review_repair.line_of(run, ledger, law) == "label":
+                    ledger.block(law, [f"decision:{law}"], [f"its own label repair attempts are spent (--label_repair_attempts, {limit}); "
+                                                             "the law still disagrees with its labels"])
+                    to_user.append(f"`{law}`: its label repairs are spent and it still disagrees with its labels; held for you")
+                else:
+                    ledger.block(law, [f"decision:{law}"], [f"its repair attempts are spent ({limit}); its labels or its review still "
+                                                             "disagree with its rules"])
+                    to_user.append(f"`{law}`: its repairs are spent and its labels or its review still disagree with its rules; held for you")
                 break
             if used(run) >= run.opts.label_repair_budget:
                 to_user.append(f"`{law}`: the run's label repair budget ({run.opts.label_repair_budget}) is spent; the law waits")
@@ -1220,6 +1331,7 @@ def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_
             if r == "committed":                            # its candidate is closed: the records it changed are the run's now
                 from .aggregate import write_current_view
                 write_current_view(run, closure=True)
+                review_repair.route_without_data(run, ledger, to_user, laws=[law])
             if code_phase.scope_unrestored(run):            # a production tree left dirty stops every law
                 return out
             if r in ("scope", "scope_budget"):              # this pass ends here

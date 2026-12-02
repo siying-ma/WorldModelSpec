@@ -46,7 +46,7 @@ class NewRun(unittest.TestCase):
             self.assertEqual(g0["code_baseline"], {"source_commit": "c0ffee", "code": handoff.code_digest()})
             self.assertEqual(g0["semantic"], opts["semantic"])
             self.assertEqual(g0["acceptance_policy"], {"label_repair": True, "dependency": DEPENDENCY_POLICY, "review": "required",
-                                                       "review_config": {"reviewer": None, "implementation": None, "coverage": "strict",
+                                                       "review_config": {"reviewer": None, "implementation": None, "coverage": "bounded",
                                                                          "test_only": False, "repair_attempts": 2,
                                                                          "property_attempts": 2, "infra_attempts": 3}})
             self.assertEqual(g0["effects"], {"gate": integrate.gate_digest(), "scoring": label_check.scoring_version(),

@@ -49,7 +49,7 @@ LAUNCH_KINDS = {"generation": ("generation",), "review": ("review",), "labels": 
 #: is never handed over, and is no training evidence: no run builds on it as its base run.
 TEST_REFUSAL = "a test run's results are no training evidence: no run takes a test run as its base run"
 #: The transitions: generation → review → labels in that order, labels → review when a law needs a
-#: property set again, review or labels → generation (the operator's, after a gap decision), and any
+#: review again, review or labels → generation (the operator's, after a gap decision), and any
 #: stage's code replaced within its kind. Generation → labels is refused: no law is label-checked
 #: before its review. Entering review needs the policy `review: required` and a reviewer: the run's first
 #: review entry names a registered implementation and fixes it, with its digest, in the new stage's policy;

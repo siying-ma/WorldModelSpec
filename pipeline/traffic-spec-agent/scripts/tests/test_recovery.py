@@ -174,7 +174,7 @@ class Fixture:
     def options(self, **over) -> Options:
         kw = dict(run_id="r", laws=self.root / "corpus" / "laws.jsonl", ontology=self.root / "ontology.md", reading=self.root / "reading.json",
                   model="claude-test", reviewer_model="gpt-test", aggregate_verifier_model="gpt-test", max_iterations=3, workers=1, plan_batch=8,
-                  definition_precedence=self.root / "precedence.json")
+                  definition_precedence=self.root / "precedence.json", review_coverage="bounded")
         kw.update(self.opt)
         kw.update(over)
         return Options(**kw)

@@ -94,7 +94,7 @@ removed, not kept.
 **Where not to spend (operator, 2026-11-02).** Three things are not done to raise acceptance:
 - the old node behaviour review is not brought back: it was removed on 2026-11-09, with its
   Stage A and Stage B judges and the `feedback` option, and runs it could have touched (run
-  version 2 and earlier) are refused by this harness. Its successor, the behaviour-property review,
+  version 2 and earlier) are refused by this harness. Its successor, the rule review (S),
   runs in a run's review stage, after generation and before the label check. The concept review
   (reviewer, adjudicator, replay) and the aggregate verifier stay;
 - no judge layer is added: a doubtful ruling is fixed at its cause (a convention, a prompt rule,
@@ -192,47 +192,53 @@ feature is not better for being there, and one whose use cannot be stated is rem
   parameter the pipeline chooses) names no verdict and is not compared: such a recording is labelled
   by an independent human study, outside the simulation and formalization pipelines, and its label
   then counts as a plain label. A disputed label is the operator's to decide.
-- **The behaviour-property reviewer** checks, after generation and before the label check, that a
-  law's rules decide as its words do. One author, shown the law, its definitions, the conventions
-  and the atom table but no rule, plan, reading, label or ruling, splits the law into obligation
-  clauses and writes behaviour properties: situations the words decide, with the verdict they
-  require. A second vendor, equally blind to the rules, rates each property against the words and
-  assesses each clause, and a fixed rule adopts or rejects it. The harness checks every adopted
-  property against the law's own rules by a bounded search confirmed by Core, with no model. A
-  check passes only where Core confirms that the property's situations exist and no situation of
-  it, within the stated bounds, receives another verdict or an unknown one; a check outside the
-  encoding never passes. A confirmed divergence (a finding) goes to the repair session as
-  evidence, in the label stage; a finding the session disputes, and a property the operator
-  withdraws, are the operator's to decide, and no judge rules on them. A law is accepted only with
-  a valid review credential on its current rules and adopted properties and an accepted label
-  check; neither stands in for the other. The credential is a strict review certificate when every
-  clause is covered by passed checks, or exempt for a category only by the second vendor's explicit
-  confirmation. Under the coverage policy `bounded`, chosen when the run starts (the default is
-  `strict`), it may instead be a bounded conditional credential: no check failed or was undecided,
-  every hole is listed with the counts of adopted, executed and passed properties (executed may be
-  zero), it is counted apart, never as reviewed, and it is inherited by the laws that compose it.
-  When a law still has no adopted property after its allowed property sets, the harness classifies
-  the cause from the second vendor's stated reasons: a law whose words both authors explicitly
-  state decide no checkable conduct holds a no-checkable-behaviour exemption, counted apart, never
-  as reviewed, and still needs its label check; a cause on the reviewer's side (what the prompts,
-  the models, the property language or the atoms cannot express), a disagreement of the two
-  authors on the law's meaning, and a mixed or unclear cause are the operator's.
-  The classification is evidence about the law's words and may be reused when only its rules
-  change. Its current exemption credential still binds the current plan and dependency context;
-  rule changes require a fresh validation and the applicable label check, not a new blind draft.
-  Readers list this exemption among their dependencies and check its effects in their own rules;
-  it is not a bounded coverage condition and is never counted as a passed property check.
-  When both kinds of problem are known, review repair precedes label repair. Each has its own
-  goal and attempt counter and must preserve the other check's established results.
-  A law whose every node is a permission is
-  accepted in the review stage on a permission exemption, without a label check, and never counted
-  as reviewed. The reviewer's implementation, models, prompts, schemas, premises and bounds are
-  fixed when the run first enters its review stage, then kept for the run's life. Production v1 is
-  to use only the single-scorer reviewer S. The author, second-vendor and bounded-check design
-  described above is retained as a deferred fallback, outside production v1. **Status:** the harness
-  registers no production reviewer yet, and a run that requires the review generates and then waits
-  before its review stage until one is registered. Of the operator's `review_decide` decisions only
-  `acknowledge` and a prototype `reconcile` exist (see `README.md`).
+- **The rule reviewer (S).** After generation, one call of a second vendor's model decomposes a
+  law from its words, definitions and conventions, compares the rendered rules with each condition,
+  checks their combination, and lists what the rules add. The model sees the rules; this is not a
+  blind decomposition. It sees the rules' operative semantics and disclosed contracts and statuses,
+  but not planner or coder rationales, labels or rulings. The harness validates the answer and
+  turns ratings into findings or identified holes by fixed rules. A deviation is a finding only when the answer describes a situation that the words and the rules decide differently, with its quotes, rule locations, parameters and approved readings valid against what was shown; the review reports it as a behaviour difference S describes, never as a confirmed counterexample. A difference that a shown approved entry specifically permits, within that permission, is an approved minor deviation and no finding, even where it changes a situation's verdict; a claim the rules declare permits nothing. A suspicion S assessed without establishing a behaviour difference is recorded as a note, which neither drives repair nor blocks acceptance; necessary evidence that is missing or cannot be assessed remains a coverage hole as before. A difference that only a parameter's value decides is a parameter dispute for the operator's parameter review; a question about a posted definition or the atom table is reported once for the run. An answer that fails validation leaves the review incomplete; its findings are candidates only. Unknown or ungrounded
+  meaning cannot silently become a match. Quotes, sources and indexed rule locations are checked.
+  This review is a model assessment, not an execution certificate. An s_clear credential means
+  that the configured review found no finding or hole. An s_conditional credential requires at
+  least one substantive assessment, no findings, and only holes the review may leave open: located
+  and explained cannot_rate or ungrounded holes, or explained conditional_difference holes bound
+  to the reviewed words or an obligation. It is counted apart from s_clear and inherited by
+  readers. A gap hole, an open_premise_inconsistent hole, any other non-bounded hole, or a failed
+  or empty assessment prevents an s_conditional credential. An accepted law needs current
+  credentials for itself and its dependencies and an accepted label check; permission-only laws
+  use their separate exemption in R.
+
+  Whether a law has training data is fixed once from the run's fixed recording and label set,
+  using the operator-approved eligibility definition. The table and its basis are recorded
+  and remain fixed for the run.
+
+  A law with training data has its review findings and label mismatches addressed in one repair
+  session with one attempt counter. A candidate may be kept when neither check regresses and
+  at least one improves; the law is accepted only when both are clean. A clean label check
+  requires every plain label to be a decided match.
+
+  A law without training data has no label check of its own. Its review findings are repaired
+  under the review-only goal. Once that goal and the other acceptance requirements are met,
+  it is accepted as accepted_without_training_data, counted apart from unverified and never
+  as aligned. Its review coverage status remains explicit.
+
+  Every candidate must preserve the established review and label results of every affected
+  law before commit.
+
+  Review inputs that have not changed reuse their valid evidence; changed inputs are reviewed
+  within the candidate. A dispute goes to the operator, with no added judge. Review implementation,
+  model, prompts, schemas, sampling and bounds are fixed at the first R entry. The production
+  default is one sample; the pilot's two independent samples do not change that default. Status
+  documentation must name the actual registered implementation and available commands: a
+  prototype, a planned interface or a pending review is never described as production acceptance.
+  **Status:** the harness registers the rule reviewer S as `s` (with the test stand-in `s-test`,
+  whose credential no production run accepts); its input bound is 850,000 bytes. A
+  run's reviewer is fixed at its first review entry, the one transition that may bring the
+  reviewer's files onto a run generated on code without them: only while nothing of the review
+  exists and the gate, scoring and generated-prompt digests, Core and the ontology are unchanged,
+  and a changed prompt needs `--prompts-approved`. Of the operator's `review_decide` decisions
+  `acknowledge`, `reconcile` and `rereview` exist (see `README.md`).
 - **The concept reviewer.** The concept reviewer stays, with the concept adjudicator and the replay of
   upheld items (operator, 2026-11-03), because the labels reach a shared concept only through the
   laws that use it. It checks that a concept's code meets its contract, never that the contract
@@ -369,7 +375,7 @@ whole training split and then on the held-out and test splits. A development run
 count is a diagnostic, not a result. In training mode a node is accepted when the gate passes, its
 law holds a valid review credential on its current rules, and its verdicts agree with the labels of
 its law's training recordings; a law with no usable labelled recording is accepted on the gate and
-its review credential alone and reported as not aligned; a law whose every node is a permission is
+its review credential alone and reported as not aligned (`accepted_without_training_data` when the run's table gives it no training data); a law whose every node is a permission is
 accepted on its permission exemption. The figures a run reports are
 agreement with the training labels (training fit) and, once, agreement on the test recordings.
 demo14 is a fresh run (`init --fresh`): no record built by an earlier pipeline enters it.

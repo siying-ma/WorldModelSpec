@@ -60,7 +60,8 @@ class Handover(unittest.TestCase):
         no loop launch, no labels handover or entry; unset, no command names a reviewer."""
         ds = self.t / "ds"; ds.mkdir()
         out = self.launch("resume", [{"status": "awaiting_review"}, {"status": "awaiting_labels"}, {"status": "complete"}],
-                          FAKE_HANDOVER=json.dumps({"review": 0, "labels": 0}), LABEL_DATASET=str(ds), BEHAVIOUR_REVIEWER="fake")
+                          FAKE_HANDOVER=json.dumps({"review": 0, "labels": 0}), LABEL_DATASET=str(ds), BEHAVIOUR_REVIEWER="fake",
+                          COVERAGE_AUTHORIZATION="basis")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         argvs = [x["argv"] for x in self.loops()[1:]]
         self.assertEqual(len(argvs), 3)
@@ -69,6 +70,7 @@ class Handover(unittest.TestCase):
         self.assertEqual([(a[a.index("--to") + 1], named(a)) for a in self.handovers()], [("review", "fake"), ("labels", None)])
         enters = [c["argv"] for c in self.stage_calls() if c["argv"][1] == "enter"]
         self.assertEqual([(a[a.index("--kind") + 1], named(a)) for a in enters], [("review", "fake"), ("labels", None)])
+        self.assertTrue(all("--coverage_authorization" not in a for a in argvs + enters), enters)   # the handover never gives it
 
     def test_unset_no_command_names_a_reviewer(self):
         out = self.launch("resume", [{"status": "awaiting_review"}, {"status": "complete"}], FAKE_HANDOVER=json.dumps({"review": 0}))

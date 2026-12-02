@@ -28,7 +28,11 @@
 #   RUN_ID=<id> scripts/run-generation.sh new      # a new run on a new branch runs/<id>, from the code baseline's tip
 #   RUN_ID=<id> scripts/run-generation.sh resume   # continue the run on its branch, from its persisted progress
 #   RUN_ID=<id> NEW_BASE=<commit> KIND=<kind> FROM=<stage> TRANSITION=<id> [SCOPE=<file>] [PROMPTS_APPROVED=<digest>] \
-#     [BEHAVIOUR_REVIEWER=<name>] scripts/run-generation.sh stage-enter   # the run enters a new stage on the code of NEW_BASE
+#     [BEHAVIOUR_REVIEWER=<name>] [COVERAGE_AUTHORIZATION=<basis>] scripts/run-generation.sh stage-enter
+#                                                     # the run enters a new stage on the code of NEW_BASE
+# COVERAGE_AUTHORIZATION (a review entry only) is the operator's basis for moving a run whose first stage fixed the
+# retired coverage policy `strict` to `bounded` at its first review entry; the harness refuses that entry without it,
+# and refuses it on any later entry. The automatic handover never gives it.
 #
 # Branches. The code baseline is the branch remote/full-train-generation (BASELINE_BRANCH). Each run has its
 # own branch runs/<id>, created by `new` from the baseline's tip; the launcher only appends checkpoint commits
@@ -83,7 +87,7 @@
 #   VERIFIER_CAP (USD over the whole run for the aggregate verifier, within OPENAI_BUDGET; no per-session reservation)
 #   CLAUDE_BUDGET OPENAI_BUDGET TOTAL_BUDGET (their sum) (USD over the whole run)
 #   LABEL_REPAIR_ATTEMPTS LABEL_REPAIR_BUDGET
-#   REVIEW_COVERAGE (strict or bounded, fixed by a new run) REVIEW_BUDGET (USD over the run for the reviewer's calls; a review launch needs it; no default)
+#   REVIEW_COVERAGE (bounded, the only policy a new run takes; strict is retired and refused) REVIEW_BUDGET (USD over the run for the reviewer's calls; a review launch needs it; no default)
 #   REVIEW_REPAIR_ATTEMPTS REVIEW_PROPERTY_ATTEMPTS REVIEW_INFRA_ATTEMPTS (per law; a resume may raise, never lower them)
 # An option whose value is empty is not passed.
 # ACQUISITION_PROFILE (a profile of config/acquisition_profiles.json) is passed by `new` only, when set; a
@@ -133,7 +137,7 @@ OPENAI_BUDGET|--openai_budget_usd|25
 TOTAL_BUDGET|--total_budget_usd|
 LABEL_REPAIR_ATTEMPTS|--label_repair_attempts|2
 LABEL_REPAIR_BUDGET|--label_repair_budget|10
-REVIEW_COVERAGE|--review_coverage|strict
+REVIEW_COVERAGE|--review_coverage|bounded
 REVIEW_BUDGET|--behaviour_review_budget_usd|
 REVIEW_REPAIR_ATTEMPTS|--review_repair_attempts|2
 REVIEW_PROPERTY_ATTEMPTS|--review_property_attempts|2
@@ -396,6 +400,7 @@ stage_enter() {
   if [ -n "${SCOPE:-}" ]; then [ -f "$SCOPE" ] || die "SCOPE must be a file (given '$SCOPE')"; extra+=(--scope "$SCOPE"); fi
   [ -z "${PROMPTS_APPROVED:-}" ] || extra+=(--prompts_approved "$PROMPTS_APPROVED")
   [ "$kind" != review ] || [ -z "${BEHAVIOUR_REVIEWER:-}" ] || extra+=(--behaviour_reviewer "$BEHAVIOUR_REVIEWER")   # a review entry only
+  [ "$kind" != review ] || [ -z "${COVERAGE_AUTHORIZATION:-}" ] || extra+=(--coverage_authorization "$COVERAGE_AUTHORIZATION")
   "$PYTHON" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null || die "$PYTHON is not Python 3.11 or newer"
   git config user.name >/dev/null && git config user.email >/dev/null || die "set git user.name and user.email"
   CURRENT=$(git symbolic-ref --quiet --short HEAD || true)
@@ -642,7 +647,7 @@ handover() {
     *) log "status $1: the handover check did not run (exit $rc; see $LOG_DIR/handover.log): stopped"; exit 1;;
   esac
   FROM=$("$PYTHON" -c 'import sys; from pathlib import Path; from harness.store import stages; print(stages.active_stage(Path(sys.argv[1]))["stage_id"])' "$RUN_DIR")
-  KIND=$to; NEW_BASE=$(git rev-parse HEAD); TRANSITION="auto-$FROM-$to"; SCOPE=; PROMPTS_APPROVED=
+  KIND=$to; NEW_BASE=$(git rev-parse HEAD); TRANSITION="auto-$FROM-$to"; SCOPE=; PROMPTS_APPROVED=; COVERAGE_AUTHORIZATION=
   log "status $1: entering the $to stage (RUN_ID=$RUN_ID NEW_BASE=$NEW_BASE KIND=$KIND FROM=$FROM TRANSITION=$TRANSITION $0 stage-enter; run it again if this stops)"
   stage_enter                                          # its own exit status on any stop (1, 2, 3), as `stage-enter`'s
   STAGE=$to; ACTION=resume; stage_flags

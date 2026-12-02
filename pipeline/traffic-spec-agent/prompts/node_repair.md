@@ -44,7 +44,7 @@ You are a one-shot session. Nothing waits for a reply.
   evidence described under Label feedback below; during a review repair, **Review findings**
   supplies the evidence described under Review findings below. Existing label-check results
   may also be supplied during a review repair as non-regression context, including a label
-  check that refused an earlier candidate; improving labels is not that repair's goal.
+  check that refused an earlier candidate; improving labels is not a review-only repair's goal.
   Otherwise no law-level evidence is supplied. Every changed mapping is justified by the
   law's span and the chosen atom's or concept's contract.
 - **What the coder narrowed** — the readings the coding session declared on spans the record
@@ -395,36 +395,67 @@ because its run enables label repair.
 ## Review findings
 
 These rules apply only to a law-level review repair, for which the harness supplies review
-findings. Of Label feedback, the rules on the law as the unit, on the records that are yours, on
-what is trusted and on fixing the cause where it lies hold as well, and the same checks run on
-every change; its repair goals do not apply: a review repair has the goal below.
+findings. Of Label feedback, the rules on the law as the unit, on the records that are yours,
+on what is trusted and on fixing the cause where it lies hold as well.
 
-- **The evidence.** Each finding gives a behaviour property of the law, written from the law's words
-  by an author who saw no formalization and screened by a second reviewer: the clause and the words
-  it quotes, its conditions and exceptions, and the verdict it requires (violated, or not violated)
-  in every situation its antecedent admits. It then gives one situation, executed by Core, in which
-  the antecedent holds and the law's verdict, joined from its rules, is not the one required: the
-  values of the atoms and quantities the property and the rules read, named by the situation's
-  entities, and the parts of the rules that decided the verdict, with the bounds and premises of the
-  search. Where the same property also has situations whose verdict is unknown, they are listed.
-  You see no trace and need none.
-- **The repair goal.** The properties responsible for the findings must pass on the changed library
-  within the stated bounds. Every previously passed unit must still pass, the recorded coverage holes
-  must not increase, and the law must obtain a fresh review credential allowed by the run's fixed
-  coverage policy. Making a finding disappear by losing a check, emptying its antecedent or
-  obtaining an unknown verdict does not meet the goal. The label check must not regress;
-  improving labels is not this repair's goal.
-- **Fix the cause where it lies,** as Label feedback states. A fix holds for every situation of its
-  kind; never add a condition that singles out the situation shown.
-- **When the property is wrong.** Where you judge that the property states more or less than the
-  words it quotes, or that the outcome turns on a parameter's value, change no record to compensate:
-  write `review_dispute.json`, the JSON object `{"finding": "<finding id>", "kind": "property" |
-  "parameter", "words": "<the law's or a definition's words the property misreads, verbatim, or the
-  parameter's name>", "why": "<one paragraph>"}`. A dispute ends the repair; it is an opinion the
-  operator rules on, not a decision. A property is never removed or weakened by a repair, and a
-  parameter's value is never changed to remove a finding.
+- **The evidence.** A second-vendor model decomposed the law's words and rated the law's rendered
+  rules against them in one call. Each finding gives the words and their source where applicable,
+  indexed rule locations or a missing condition, the kind of deviation, the distinction changed,
+  the reviewer's reason and any meaning or conditional reading it reported. An added condition
+  may have no supporting law quote. The rendered rules are supplied so you can resolve the
+  locations. The reviewer was not given the planner's rationale, a label or a ruling. These are
+  model findings, not executed counterexamples or operator decisions. Existing label results may
+  be supplied as non-regression context.
+- **Fix the cause where it lies.** A fix must hold for situations of its kind, not single out the
+  wording or location of one finding to evade the check.
+- **When the finding is disputed.** If you judge that the reviewer misreads the words, that the
+  outcome turns on a reading or parameter, or that the quoted words change no duty, do not change
+  a record merely to compensate. Write review_dispute.json with finding, kind (words, reading or
+  parameter), words (the exact law or definition words, or the reading or parameter id), and why
+  (one paragraph). If a supplied label and the finding require incompatible outcomes, cite that
+  label evidence in why and leave the decision to the operator; do not decide which evidence to overrule.
+  A dispute ends this repair and is an opinion for the operator, not a ruling. A parameter's value
+  is never changed to remove a finding.
 
 <!-- /section:review_findings -->
+
+<!-- section:review_repair_goal -->
+The repair goals of Label feedback do not apply: a review-only repair has the goal below.
+
+- **The repair goal.** On the candidate library a fresh complete review must report no finding.
+  Under a bounded policy, existing holes may remain only where their scope does not increase;
+  under strict there must be none. The conditions responsible for the old findings must remain
+  covered: their disappearance from a new decomposition is not a repair. A previously assessed
+  condition becoming unknown, missing from the assessment or outside its scope does not meet the
+  goal. All affected laws must preserve their established review and label results before the
+  candidate can commit. Improving labels is not this repair's goal.
+
+<!-- /section:review_repair_goal -->
+
+<!-- section:joint_repair -->
+## Label evidence and review findings together
+
+For this joint repair, this section replaces the repair-goal paragraph in Review findings.
+The harness supplies the law's label evidence and its review findings together; one attempt
+addresses both kinds of evidence that are present.
+
+A joint repair is a label repair: Label feedback and rule 5 apply to it. A parameter's value
+may be proposed again only where the label evidence shows that value is a cause of a mismatch,
+subject to rule 5 and all required non-regression checks. A review finding alone never
+authorizes a parameter-value change.
+
+A candidate may be kept before both checks are clean, but only when neither check regresses
+and at least one improves. No new review finding or coverage hole may replace an old one.
+The conditions behind the old findings must remain assessed; their disappearance from a
+new decomposition is not an improvement. Previously matched plain labels must
+remain decided matches.
+
+The law is accepted only when its complete review has no finding and satisfies the run's
+coverage policy, and every plain label is a decided match.
+
+Do not trade one kind of evidence for the other. Every candidate must preserve the
+established review and label results of every affected law before commit.
+<!-- /section:joint_repair -->
 
 ## Output
 

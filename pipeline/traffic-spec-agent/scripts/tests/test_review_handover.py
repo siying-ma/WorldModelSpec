@@ -84,7 +84,6 @@ class Handover(unittest.TestCase):
         cases = {
             "label repair(s) active": lambda w: self.state(w, label_states={"A": {"active": {"attempt": 1}}}),
             "concept review(s) deferred": lambda w: self.state(w, deferred_concepts=[{"concept_id": "c"}]),
-            "a review repair active": lambda w: self.state(w, review_states={"A": {"active_repair": {"attempt": 1}}}),
             "have no settlement": lambda w: (w.rd / "usage.jsonl").write_text(json.dumps(
                 {"state": "pending", "request": "q1", "vendor": "anthropic", "reserved_usd": 2.0}) + "\n"),
             "differs from the active stage's baseline": lambda w: w.change("harness/loop.py"),
@@ -233,7 +232,8 @@ class ReviewerFixedAtReview(unittest.TestCase):
     def test_g0_fixes_no_reviewer_and_no_launch_that_generates_names_one(self):
         g0 = {"stage_id": "G0", "acceptance_policy": unfixed_policy()}
         self.assertEqual(br.config_defects(g0["acceptance_policy"]["review_config"]), [])
-        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, label_deferred=True)
+        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, label_deferred=True,
+                       review_coverage="bounded")
         self.assertIsNone(stage_policy_refusal(g0, opts))                            # the launch in G0 runs
         self.assertIsNone(loop.launch_refusal(replace(opts, dry_run=True)))
         named = replace(opts, behaviour_reviewer="fake")
@@ -251,7 +251,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             fixed = rec["rows"][1]["acceptance_policy"]["review_config"]               # in the transition's journal rows
             self.assertEqual(self.config(w, r1), fixed)
             self.assertEqual((fixed["reviewer"], fixed["implementation"], fixed["test_only"]),
-                             ("fake", br.impl_of(fake_reviewer.FAKE), True))
+                             ("fake", {"s": fake_reviewer.FAKE.digest()}, True))
             g0 = self.config(w, "G0")
             self.assertEqual({k: fixed[k] for k in ("coverage", *br.DEFAULT_LIMITS)}, {k: g0[k] for k in ("coverage", *br.DEFAULT_LIMITS)})
             self.assertEqual((g0["reviewer"], g0["implementation"], g0["test_only"]), (None, None, False))
@@ -272,7 +272,8 @@ class ReviewerFixedAtReview(unittest.TestCase):
 
     def test_the_review_launch_names_the_fixed_reviewer_or_none(self):
         row = {"stage_id": "R1", "acceptance_policy": {**required_policy()}}
-        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True)
+        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True,
+                       review_coverage="bounded")
         self.assertIsNone(stage_policy_refusal(row, opts))
         self.assertIsNone(stage_policy_refusal(row, replace(opts, behaviour_reviewer="fake")))
         self.assertRegex(stage_policy_refusal(row, replace(opts, behaviour_reviewer="other")) or "", "keeps its reviewer")
@@ -300,30 +301,30 @@ class ReviewerFixedAtReview(unittest.TestCase):
 
 
 class LabelStageHold(brs.Base):
-    """A finding whose review repairs are spent is neither review repair work nor label repair work; the
-    labels stage holds it for the operator on its decision token and says so."""
+    """A finding whose law's repairs are spent (its one counter, in the labels stage) is no repair
+    work: the labels stage holds the law for the operator on its decision token and says so."""
 
-    def test_spent_review_repairs_are_held_in_the_labels_stage(self):
-        with brs.labelled(repair_attempts=1) as (run, ledger, training, by_id, fake, persist):
-            brs.ReviewRepair.finding(self, fake, run, ledger, persist, after=brs.finds)
-            with mock.patch.object(br, "REPAIR_SESSION", brs.fix5):
-                self.assertEqual(br.repair_finding(run, ledger, L[5], training, persist, []), "rolled_back")
-            from harness.phases import label_repair
-            self.assertNotIn(L[5], br.work(run, ledger)["repair"])
-            self.assertNotIn(L[5], label_repair.awaiting(run, ledger))
+    def test_spent_repairs_are_held_in_the_labels_stage(self):
+        with brs.labelled(first={L[5]: brs.finds}) as (run, ledger, training, by_id, fake, persist):
+            from harness.phases import label_repair, review_repair
+            self.assertEqual(br.own_status(run, ledger, L[5])["class"], "s_finding")
+            run.label_states[L[5]]["repairs"] = review_repair.attempt_limit(run, L[5])
+            persist()                                                                  # its one repair counter spent
             self.assertEqual(ledger.entries[L[5]].state, "planned")
             blocked = sorted(l for l, e in ledger.entries.items() if e.state == "blocked")
+            sends = len(fake.sends)
             prog = {"notes": [], "to_user": [], "gaps_filed": [], "coder_narrowings": {}, "stage": "start"}
             opts = replace(run.opts, label_repair=True, label_deferred=False, label_stage=True)
             with mock.patch.object(loop, "accept_ready", lambda *a, **k: None), \
-                    mock.patch.object(label_repair, "run_repairs", lambda *a, **k: {}), \
                     mock.patch.object(loop.feedback_phase, "write_feedback", lambda *a, **k: None):
                 loop.label_iteration(run, opts, prog, persist, ledger, None, None, by_id, [], None, training)
             self.assertEqual(ledger.entries[L[5]].state, "blocked")
             self.assertIn(f"decision:{L[5]}", ledger.entries[L[5]].own_gaps)
-            self.assertTrue(any(x.startswith(f"`{L[5]}`: held for you — its review repairs are spent") for x in prog["to_user"]),
-                            prog["to_user"])
+            self.assertTrue(any(x.startswith(f"`{L[5]}`: its repairs are spent") for x in prog["to_user"]), prog["to_user"])
             self.assertEqual(sorted(l for l, e in ledger.entries.items() if e.state == "blocked"), blocked + [L[5]])   # only it
+            self.assertNotIn(L[5], br.work(run, ledger)["repair"])
+            self.assertNotIn(L[5], label_repair.awaiting(run, ledger))
+            self.assertEqual(len(fake.sends), sends)                                   # nothing asked
 
 
 class Limits(unittest.TestCase):
@@ -333,10 +334,10 @@ class Limits(unittest.TestCase):
         fake_reviewer.install()
         row = {"stage_id": "R1", "acceptance_policy": brs.policy()}
         opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True,
-                       behaviour_reviewer="fake")
+                       behaviour_reviewer="fake", review_coverage="bounded")
         self.assertIsNone(stage_policy_refusal(row, replace(opts, review_repair_attempts=5, review_infra_attempts=4)))
         self.assertRegex(stage_policy_refusal(row, replace(opts, review_property_attempts=1)) or "", "never lowered")
-        self.assertRegex(stage_policy_refusal(row, replace(opts, review_coverage="bounded")) or "", "fixed for its life")
+        self.assertRegex(stage_policy_refusal(row, replace(opts, review_coverage="strict")) or "", "fixed for its life")
         with tempfile.TemporaryDirectory() as t, mock.patch.object(br, "_stage", lambda r: row):
             run = SimpleNamespace(dir=Path(t), state_file=Path(t) / "state.json")
             self.assertEqual(br.config(run)["repair_attempts"], 2)
@@ -366,8 +367,13 @@ class Limits(unittest.TestCase):
 class Spend(unittest.TestCase):
 
     def test_money_apart_from_the_api_equivalent(self):
+        """Money apart from the API equivalent; a cost settled at its reservation is still spent, and
+        `by_basis` reports it apart from the verified spend."""
         rows = [{"state": "pending", "request": "o", "vendor": "openai", "reserved_usd": 9.0},
                 {"state": "settled", "request": "o", "vendor": "openai", "cost_usd": 1.0},
+                {"state": "pending", "request": "c", "vendor": "openai", "reserved_usd": 0.25},
+                {"state": "settled", "request": "c", "vendor": "openai", "cost_usd": 0.25, "cost_source": "reservation",
+                 "actual_charge": "unknown"},
                 {"state": "pending", "request": "a", "vendor": "anthropic", "reserved_usd": 20.0},
                 {"state": "settled", "request": "a", "vendor": "anthropic", "cost_usd": 2.0, "billing": "account"},
                 {"state": "settled", "request": "k", "vendor": "anthropic", "cost_usd": 3.0, "billing": "api_key"},
@@ -379,8 +385,12 @@ class Spend(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             f = Path(t) / "usage.jsonl"
             f.write_text("".join(json.dumps(r) + "\n" for r in rows))
-            self.assertEqual(feedback.spend_report(f), {"cash": {"openai": 1.0, "claude_api_key": 3.0}, "claude_api_equivalent": 7.0,
-                                                        "claude_billing_not_recorded": 4.5, "unsettled_requests": 2})
+            self.assertEqual(feedback.spend_report(f), {"cash": {"openai": 1.25, "claude_api_key": 3.0}, "claude_api_equivalent": 7.0,
+                                                        "claude_billing_not_recorded": 4.5, "unsettled_requests": 2,
+                                                        "by_basis": {"verified": {"openai": 1.0, "anthropic": 5.5},
+                                                                     "conservative": {"openai": 0.25, "anthropic": 0.0},
+                                                                     "unresolved": {"openai": 0.0, "anthropic": 9.0},
+                                                                     "conservative_requests": 1}})
 
     def test_a_claude_row_says_how_it_was_paid(self):
         with mock.patch.dict(os.environ, {}, clear=False):

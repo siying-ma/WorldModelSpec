@@ -38,4 +38,5 @@ import TrafficSpec.Tests.RuleSets
 import TrafficSpec.Tests.Monotone
 import TrafficSpec.Tests.SampledDuration
 import TrafficSpec.Tests.RoadProfile
+import TrafficSpec.Tests.TemporalDisclosure
 import TrafficSpec.Tests.AtomIds
