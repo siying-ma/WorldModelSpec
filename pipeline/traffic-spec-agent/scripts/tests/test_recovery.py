@@ -245,7 +245,7 @@ class Fixture:
         s.enter_context(mock.patch.object(aggregate_phase, "correct_claims", lambda *a, **k: ([], {})))
         s.enter_context(mock.patch.object(aggregate_phase, "claimed_ids", lambda nodes: {}))
 
-        def run_plan(run, laws, defs, tag="", pending=None, label_repair=False):
+        def run_plan(run, laws, defs, tag="", pending=None, evidence=None):
             d = run.iter / "plan" / (tag or "")
             d.mkdir(parents=True, exist_ok=True)
             rows = [r for l in laws for r in w.plan_for(l.id, run.iteration)]

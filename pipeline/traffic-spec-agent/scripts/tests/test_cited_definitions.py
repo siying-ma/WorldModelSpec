@@ -98,7 +98,7 @@ class EveryInputShowsTheCitedText(unittest.TestCase):
                 concept_repair = (plan_phase.run_repair(run, rec, ["gate CHECK_FAIL: a witness fails"], Path(last), [DEFS[1]], [])
                                   / "prompt.md").read_text(encoding="utf-8")
             prompts = {"plan": (plan_phase.run_plan(run, [by_id[L[1]]], [], tag="plain") / "prompt.md").read_text(encoding="utf-8"),
-                       "replan": (plan_phase.run_plan(run, [by_id[L[5]]], [], tag="replan", label_repair=True) / "prompt.md").read_text(encoding="utf-8"),
+                       "replan": scope.replan_prompt(run, by_id),
                        "node_repair": scope.node_repair_prompt(run, by_id), "label_repair": scope.label_repair_prompt(run, by_id),
                        "concept_repair": concept_repair}
         for name, text in prompts.items():

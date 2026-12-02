@@ -1620,7 +1620,7 @@ class PendingRepairAcrossARealFileList(unittest.TestCase):
             names = sorted(plan_nodes)
         from harness.phases import plan as plan_mod
 
-        def fake_plan(view, laws, defs, tag="", pending=None, label_repair=False):
+        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None):
             d = view.iter / "plan" / tag
             d.mkdir(parents=True, exist_ok=True)
             (d / "blueprint.jsonl").write_text("".join(json.dumps(node_rec(i) | {"law_refs": [L[5]]}) + "\n" for i in plan_nodes or []))
