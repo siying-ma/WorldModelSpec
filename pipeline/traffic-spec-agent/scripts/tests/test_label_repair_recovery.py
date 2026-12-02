@@ -26,7 +26,7 @@ from harness.store.state import Run, commit_state
 from scripts.tests.test_candidate import Base, node_rec
 from scripts.tests.test_label_repair import L, N
 from scripts.tests.test_label_repair_lifecycle import REC5, Responder
-from scripts.tests.test_label_repair_session import DIFF5, repairing, set_verdict
+from scripts.tests.test_label_repair_session import DIFF5, REQUEST, repairing, set_verdict
 from scripts.tests.test_s_review_repair import repair as review_line_repair, reviewed, revise, s_row
 
 
@@ -145,6 +145,37 @@ class Interrupted(Base):
                 repairs(run, ledger, training, by_id, persist=saver(run, ledger, {}))
             act = saved(run)[0].label_states[L[5]]["active"]
             self.assertEqual(act["dir"], f"iter-001/label_repair/{L[5]}/repair-01")
+
+
+class Bookkeeping(Base):
+    """What a repair files after its candidate closes (change requests, gaps) is filed before its
+    session ends: an exception there leaves the repair unfinished, saved as such, whatever save follows
+    it, and a resume files it once from the same answer."""
+
+    def test_a_filing_that_fails_leaves_the_repair_to_be_taken_up_and_files_once(self):
+        answer = {"change_request.json": json.dumps([REQUEST])}
+        with repairing() as (run, ledger, training, by_id):
+            persist = saver(run, ledger, {})
+            with mock.patch.object(session, "run", Launches(answer)) as first, \
+                    mock.patch.object(lr, "file_requests", side_effect=lr.jsonl.DataIntegrityError(Path("operator_queue.jsonl"), 1, "not JSON")):
+                with self.assertRaises(lr.jsonl.DataIntegrityError):
+                    repairs(run, ledger, training, by_id, persist=persist)
+                persist()                                                  # as the loop does before raising it again
+            self.assertEqual([Path(c).name for c in first.calls], ["repair-01"])
+            fresh, ledger2 = saved(run)
+            st = fresh.label_states[L[5]]
+            self.assertEqual((st.get("repairs", 0), st.get("attempts", [])), (0, []))
+            self.assertIn("DataIntegrityError", st["active"]["interrupted"]["error"])
+            self.assertEqual(ledger2.entries[L[5]].state, "planned")
+            with mock.patch.object(session, "run", Launches(answer)) as again:
+                out = repairs(fresh, ledger2, training, by_id, persist=saver(fresh, ledger2, {}))
+            self.assertEqual(again.calls, [])                              # its answer taken up, nothing sent again
+            self.assertEqual(out, {L[5]: ["requested"]})
+            st = fresh.label_states[L[5]]
+            self.assertEqual([(a["result"], a["counted"], "interrupted" in a) for a in st["attempts"]], [("requested", True, True)])
+            self.assertEqual(st["repairs"], 1)
+            self.assertEqual(ledger2.entries[L[5]].state, "blocked")
+            self.assertEqual(len(lr.jsonl.read_strict(fresh.dir / lr.OUTER_FILE)), 1)
 
 
 class ConceptReviewTakenUp(unittest.TestCase):

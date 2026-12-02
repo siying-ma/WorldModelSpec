@@ -1133,7 +1133,8 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     iteration (`to_user` and `gaps_filed` its own lists): a kept repair commits it, with the lines it
     says, in the same snapshot as its state. `persist` saves the run's snapshot: the active repair is
     saved before its session is launched and when its coding starts, and a repair stopped by an
-    exception no outcome names is saved unfinished (`interrupted`) before the exception goes on; the
+    exception no outcome names, in its candidate or in its filings after it (`_settle`), is saved
+    unfinished (`interrupted`) before the exception goes on; the
     caller saves each ended repair (`run_repairs`). Returns what became of it:
     `committed` (the law routed again, and every other law the repair checked again), `rolled_back`,
     `requested`, `gap`, `dependency_report` (a report on a concept, judged; when its ruling, or that
@@ -1185,6 +1186,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
                if line == "joint" and lgoal and law.id in txn.label_checks else None)
         return review_repair.keep(line, record, cmp)
     out, gaps, notes, result, stopped, txn = Output(), [], [], "", None, None
+    scoped, where = None, None
 
     def save() -> None:
         """The run's snapshot saved by its owner while the repair runs: inside an open candidate the
@@ -1236,6 +1238,20 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
                 (txn.rollback if txn.changed else txn.close)(f"the repair ended: {result or 'stopped'}")
             if stopped is not None:
                 interrupted(run, law.id, txn, stopped, save)
+    try:
+        return _settle(run, ledger, txn, law, out, gaps, record, result, scoped, where, gap_ledger, gaps_filed, to_user)
+    except BaseException as e:                            # its filings are not done: the repair stays unfinished, taken up again
+        interrupted(run, law.id, txn, e, save)
+        raise
+
+
+def _settle(run, ledger, txn, law, out: Output, gaps: list, record: dict, result: str, scoped, where, gap_ledger, gaps_filed: list,
+            to_user: list[str]) -> str:
+    """What becomes of a repair once its candidate is closed: a scope outcome routed; the change
+    requests and gaps it asked for filed (each filing finds a repeat of itself); then the ledger blocks
+    they and a dispute call for, and the session ended and counted. Nothing of the law's state changes
+    before its filings are done, so an exception among them leaves the repair as unfinished as before."""
+    from . import review_repair
     st = run.label_states[law.id]
     if result not in ("scope", "committed") and production_stray(run, law.id, txn, to_user):
         # a production tree moved under a candidate that did not commit (the commit's own refusal among them): a scope
@@ -1249,6 +1265,19 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
         if result == "scope" and where is not None and act.get("dir") and Path(where).resolve() == (run.dir / act["dir"]).resolve():
             # the repair session itself went out of scope: its answer is kept on disk, never read again; a new one is asked
             session_ended(run, st, "scope", counted=False, candidate=txn.id)
+    file_requests(run, law.id, out.requests, to_user)
+    from ..loop import _file_gap
+    filed = []
+    for w in gaps:
+        n = Node(txn.view.all_nodes().get(w["node_id"]) or {"node_id": w["node_id"], "law_refs": [law.id]})
+        span = w["withdraw"].get("span")
+        gid, _decided = _file_gap(gap_ledger, {**validate_a.withdrawal_gap(w["withdraw"]), "span_text": n.spans().get(span, {}).get("text", ""),
+                                               "law_refs": [law.id], "node_id": n.id}, run.opts.run_id, run.iteration, gaps_filed)
+        filed.append((gid, span, w))
+    if result == "requested":
+        ledger.block(law.id, [f"decision:{law.id}"], [f"label repair filed change request(s): {[r['object'] for r in out.requests]}"])
+    for gid, span, w in filed:
+        ledger.block(law.id, [gid], [f"label repair withdrew span {span}: {w['withdraw'].get('missing', '')}"])
     coverage = review_repair.coverage_evidence(record.get("progress")) if result == "rolled_back" else None
     if result == "dispute":
         st["dispute"] = {**out.dispute.to_dict(), "iteration": run.iteration, "label": review_repair.label_context(run, law.id)}
@@ -1262,16 +1291,6 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
         st.update(last_repair={"iteration": run.iteration, "candidate": txn.id,
                                                     "outcome": st.pop("last_outcome", result), "failed": st.pop("last_failed", []),
                                                     **({"coverage": coverage} if coverage else {})})
-    file_requests(run, law.id, out.requests, to_user)
-    if result == "requested":
-        ledger.block(law.id, [f"decision:{law.id}"], [f"label repair filed change request(s): {[r['object'] for r in out.requests]}"])
-    from ..loop import _file_gap
-    for w in gaps:
-        n = Node(txn.view.all_nodes().get(w["node_id"]) or {"node_id": w["node_id"], "law_refs": [law.id]})
-        span = w["withdraw"].get("span")
-        gid, _decided = _file_gap(gap_ledger, {**validate_a.withdrawal_gap(w["withdraw"]), "span_text": n.spans().get(span, {}).get("text", ""),
-                                               "law_refs": [law.id], "node_id": n.id}, run.opts.run_id, run.iteration, gaps_filed)
-        ledger.block(law.id, [gid], [f"label repair withdrew span {span}: {w['withdraw'].get('missing', '')}"])
     return "dependency_report" if result == "pending" else result
 
 
