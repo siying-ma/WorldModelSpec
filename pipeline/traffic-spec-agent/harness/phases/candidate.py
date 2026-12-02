@@ -763,8 +763,10 @@ class Candidate:
         proposals with it: each changed node's own parameter proposals and declared ids, and `params`
         and `declarations` as `origin` proposes them; all enter the candidate's readings only. Each
         law with a node change has its plan updated in the transaction's ledger: `plans[law]` when
-        given (a re-plan), else its plan less the nodes withdrawn, with its new nodes added.
-        Earlier results no longer describe the candidate and are dropped."""
+        given (a re-plan), else its plan less the nodes withdrawn, with its new nodes added. Each
+        record is stored as a copy, kept as the validator normalises it (a null optional field dropped, a
+        verdict spelled one way), while the change itself, and `changes.jsonl`, keep the record as it was
+        proposed. Earlier results no longer describe the candidate and are dropped."""
         from ..loop import enter_proposed
         self._require_open()
         why = self.refusals(changes, declarations, params, origin)
@@ -786,7 +788,7 @@ class Candidate:
                     for rel, text in ch.files.items():
                         (self.library / rel).parent.mkdir(parents=True, exist_ok=True)
                         (self.library / rel).write_text(text, encoding="utf-8")
-                    rec = {k: v for k, v in ch.record.items() if k not in ("context", "fenced", "used_by")}
+                    rec = copy.deepcopy({k: v for k, v in ch.record.items() if k not in ("context", "fenced", "used_by")})
                     for k in ("callers", "provenance"):        # what other records wrote onto it
                         if k in old and k not in rec:
                             rec[k] = old[k]
@@ -804,6 +806,10 @@ class Candidate:
                     Reading.add_declarations(target, list(declarations or []), origin or f"{view.opts.run_id}/candidate-{self.id}")
             view.reconcile_fences()
             index_sync.set_inactive(set(view.fenced), view.opts.run_id)
+            # each record enters in the form the validator gives what it judges, as a plan's record does before it is stored;
+            # what the validator finds is judged at `verify`
+            self.validator(self, [Node(view.accepted_nodes[c.ident]) for c in changes if c.kind == "node" and c.ident in view.accepted_nodes],
+                           [ConceptRecord(view.accepted_concepts[c.ident]) for c in changes if c.kind == "concept" and c.ident in view.accepted_concepts])
         self.results, self.gated, self.extras = [], {}, {}
         with open(self.area / "changes.jsonl", "a", encoding="utf-8") as f:
             for ch in changes:
@@ -849,24 +855,49 @@ class Candidate:
         the gate's implementation, the versions a later check binds (`bind`), and `dependency`: each
         law's state, plan, tokens and waits in the transaction's ledger, the admission evidence's keys
         and verdicts, and the plans given to the label hook (bookkeeping counts are not part of it)."""
+        return self._versions_of(self._content())
+
+    def _content(self) -> dict:
+        """The parts `versions` digests, each as it stands."""
         from .integrate import gate_digest
-        tree = gate.repo_digest(self.tree)
         text = lambda p: p.read_text(encoding="utf-8") if p.is_file() else None
         from ..store.state import record_digest              # what a record means: a recorded context or caller list is no content
-        records = {"nodes": {k: record_digest(r) for k, r in self.view.accepted_nodes.items()},
-                   "concepts": {k: record_digest(r) for k, r in self.view.accepted_concepts.items()}, "fenced": sorted(self.view.fenced)}
         adm = jsonl.read_json(self.view.admission_file, {}) or {}
-        dependency = _sha({"ledger": sorted((law, e.state, list(e.nodes), list(e.gaps), list(e.own_gaps), list(e.waits_on))
-                                            for law, e in self.ledger.entries.items()),
-                           "admission": sorted((k, v.get("key"), v.get("verdict")) for k, v in adm.items() if isinstance(v, dict)),
-                           "plans": self.plans})
-        return {"candidate": _sha({"tree": tree, "records": records, "reading": text(self.view.reading_file),
-                                   "base_reading": text(self.base_reading), "mapping": text(self.view.mapping_file)}),
-                "dependency": dependency,
+        return {"tree": gate.repo_digest(self.tree),
+                "records": {"nodes": {k: record_digest(r) for k, r in self.view.accepted_nodes.items()},
+                            "concepts": {k: record_digest(r) for k, r in self.view.accepted_concepts.items()},
+                            "fenced": sorted(self.view.fenced)},
+                "reading": text(self.view.reading_file), "base_reading": text(self.base_reading), "mapping": text(self.view.mapping_file),
+                "ledger": sorted((law, e.state, list(e.nodes), list(e.gaps), list(e.own_gaps), list(e.waits_on))
+                                 for law, e in self.ledger.entries.items()),
+                "admission": sorted((k, v.get("key"), v.get("verdict")) for k, v in adm.items() if isinstance(v, dict)),
+                "plans": copy.deepcopy(self.plans), "gate": gate_digest(), "bound": dict(self.bound)}
+
+    @staticmethod
+    def _versions_of(c: dict) -> dict:
+        tree = c["tree"]
+        return {"candidate": _sha({"tree": tree, "records": c["records"], "reading": c["reading"],
+                                   "base_reading": c["base_reading"], "mapping": c["mapping"]}),
+                "dependency": _sha({"ledger": c["ledger"], "admission": c["admission"], "plans": c["plans"]}),
                 "core": _sha({k: v for k, v in tree.items() if k.startswith("library/TrafficSpec/Core/")}),
                 "toolchain": _sha({k: tree.get(f"library/{k}") for k in ("lean-toolchain", "lake-manifest.json", "lakefile.lean")}),
-                "reading": _sha(text(self.view.reading_file) or ""),
-                "gate": gate_digest(), **self.bound}
+                "reading": _sha(c["reading"] or ""),
+                "gate": c["gate"], **c["bound"]}
+
+    @staticmethod
+    def _changed_parts(was: dict, now: dict) -> list[str]:
+        """What differs between two `_content`s, named: each file, record, ledger entry or other part."""
+        a, b = was["tree"], now["tree"]
+        out = [f"file {k}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+        for kind in ("nodes", "concepts"):
+            a, b = was["records"][kind], now["records"][kind]
+            out += [f"{kind[:-1]} record `{k}`" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+        if was["records"]["fenced"] != now["records"]["fenced"]:
+            out.append("fences")
+        a, b = {e[0]: e for e in was["ledger"]}, {e[0]: e for e in now["ledger"]}
+        out += [f"ledger entry `{k}`" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+        out += [k.replace("_", " ") for k in ("reading", "base_reading", "mapping", "admission", "plans", "gate", "bound") if was[k] != now[k]]
+        return out
 
     # -- the closure -----------------------------------------------------------------------------
     def affected(self) -> Affected:
@@ -912,7 +943,8 @@ class Candidate:
 
     # -- checks ----------------------------------------------------------------------------------
     def verify(self) -> list[CheckResult]:
-        """Every check of the closure, in the candidate: the validator on every affected record; the
+        """Every check of the closure, in the candidate: the validator on a copy of every affected
+        record (a check never changes the candidate it checks); the
         availability of every changed node's compositions to its own law (`unavailable_compositions`),
         however its Lean was written; the gate on each one those passed whose dependencies passed, concepts before their
         callers and nodes after what they compose, each registering only its own dependency
@@ -922,13 +954,16 @@ class Candidate:
         from .integrate import admission_selection, verify_library
         self._require_open()
         aff = self.affected()
-        v0 = self.versions()
+        c0 = self._content()
+        v0 = self._versions_of(c0)
         view, results = self.view, []
         self.gated, self.extras = {}, {}
         with self.inside(), gate.candidate_scope(self.scope):
             concepts = concept_order([ConceptRecord(view.all_concepts()[i]) for i, k in aff.closure.items() if k == "concept"])
             nodes = topological([Node(view.all_nodes()[i]) for i, k in aff.closure.items() if k == "node"])
-            results += self.validator(self, nodes, concepts)
+            # the validator normalises what it judges (a null optional field dropped, a verdict spelled one way): it judges
+            # copies, so the candidate keeps the records it was given while they are checked
+            results += self.validator(self, [Node(copy.deepcopy(n.raw)) for n in nodes], [ConceptRecord(copy.deepcopy(c.raw)) for c in concepts])
             for ident, bad in unavailable_compositions(view, [i for i, k in aff.changed.items() if k == "node"], gated=set(aff.closure)).items():
                 results.append(CheckResult("availability", ident, "fail", ["composes " + ", ".join(f"{d} ({c})" for d, c in sorted(bad.items()))
                                                                           + ": not usable for building"]))
@@ -972,8 +1007,11 @@ class Candidate:
                     results += hook(self, aff)
                     if any(r.status != "pass" for r in results):
                         break
-        if self.versions() != v0:
-            raise RuntimeError(f"candidate {self.id} changed while it was checked")
+        c1 = self._content()
+        if self._versions_of(c1) != v0:
+            moved = self._changed_parts(c0, c1)
+            raise RuntimeError(f"candidate {self.id} changed while it was checked: " + (", ".join(moved[:12]) or "unnamed part")
+                               + (f" and {len(moved) - 12} more" if len(moved) > 12 else ""))
         for r in results:
             r.versions = v0
         self.results = results

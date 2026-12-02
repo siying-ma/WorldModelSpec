@@ -189,7 +189,7 @@ class Repair(Base):
     def test_a_law_planned_again_in_the_candidate_keeps_its_repair_count(self):
         new = [f"{N[5]}_o1", f"{N[5]}_o2"]
 
-        def fake_plan(view, laws, defs, tag="", pending=None, label_repair=False):
+        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None, line=None):
             d = view.iter / "plan" / tag
             d.mkdir(parents=True, exist_ok=True)
             (d / "blueprint.jsonl").write_text("".join(json.dumps(node_rec(i) | {"law_refs": [L[5]]}) + "\n" for i in new))
@@ -478,7 +478,7 @@ class CandidateSessionsWatched(Base):
     def test_a_planner_that_changes_production_stops_the_candidate(self):
         withdraw = {"node_id": N[5], "withdraw": {"kind": "plan", "missing": "the law carries two duties"}}
 
-        def fake_plan(view, laws, defs, tag="", pending=None, label_repair=False):
+        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None, line=None):
             d = view.iter / "plan" / tag
             d.mkdir(parents=True, exist_ok=True)
             session.run("plan", cwd=d, out_dir=d, label="session")
@@ -547,7 +547,7 @@ class CandidateSessionsWatched(Base):
         withdraw = {"node_id": N[5], "withdraw": {"kind": "plan", "missing": "the law carries two duties"}}
         plans = []
 
-        def fake_plan(view, laws, defs, tag="", pending=None, label_repair=False):
+        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None, line=None):
             d = view.iter / "plan" / tag
             d.mkdir(parents=True, exist_ok=True)
             plans.append(d)
@@ -706,10 +706,6 @@ class Evidence(Base):
 
     def test_a_session_that_is_no_label_repair_renders_the_neutral_block(self):
         with world(*standard()) as (run, _lib):
-            laws = [corpus.Law(nodeid.law_of(NN)[0], "t", "text", "s")]
-            self.assertEqual(plan.evidence_block(run, laws), plan.NO_LABEL_EVIDENCE)
-            run.opts.label_repair = True                           # the run's option gives the session no label scope
-            self.assertEqual(plan.evidence_block(run, laws), plan.NO_LABEL_EVIDENCE)
             values = {k: f"({k})" for k in plan.PLACEHOLDERS_NODE_REPAIR}
             values["evidence"] = "SENTINEL-EVIDENCE"
             text = render.render("node_repair.md", values)
@@ -719,9 +715,9 @@ class Evidence(Base):
     def test_label_repair_shows_the_label_evidence(self):
         with repairing() as (run, ledger, training, by_id):
             run.opts.label_repair = True
-            self.assertEqual(plan.evidence_block(run, [by_id[L[5]], by_id[L[1]]]), plan.NO_LABEL_EVIDENCE)   # the option gives no scope
-            block = plan.evidence_block(run, [by_id[L[5]], by_id[L[1]]], label_repair=True)
-            self.assertTrue(block.startswith("## Label mismatches"))
+            block = label_repair.replan_evidence(run, L[5], 0, "label", None, [])
+            self.assertTrue(block.startswith("## The law's state"))
+            self.assertIn("\n## Label mismatches", block)
             self.assertIn("r5a", block)
             self.assertNotIn("r1j", block)                              # a `judgment call` label (no verdict) never enters it
             with cand.SCHEDULING.pause():
@@ -797,8 +793,9 @@ class SourceDiagnostics(Base):
     def test_a_plan_session_is_never_shown_it(self):
         with self.routed(SOURCES) as (run, ledger, training, by_id):
             run.opts.label_repair, run.opts.dry_run = True, True
-            self.assertNotIn("Source diagnostics", plan.evidence_block(run, [by_id[L[5]]], label_repair=True))
-            d = plan.run_plan(run, [by_id[L[5]]], [], label_repair=True)
+            evidence = label_repair.replan_evidence(run, L[5], 0, "label", None, [])
+            self.assertNotIn("Source diagnostics", evidence)
+            d = plan.run_plan(run, [by_id[L[5]]], [], evidence=evidence)
             text = (d / "prompt.md").read_text()
             self.assertIn("## Label mismatches", text)
             self.assertNotIn("Source diagnostics", text)
@@ -858,6 +855,12 @@ class PromptScope(unittest.TestCase):
                                      [], [], Reading(run.reading_file), ontology.load(run.opts.ontology))
         return (d / "prompt.md").read_text(encoding="utf-8")
 
+    def replan_prompt(self, run, by_id) -> str:
+        """The plan prompt of the law re-planned after its label repair withdrew it with kind `plan`."""
+        withdrawn = [{"node_id": N[5], "withdraw": {"kind": "plan", "missing": "the law carries two duties"}}]
+        evidence = label_repair.replan_evidence(run, L[5], 0, "label", None, withdrawn)
+        return (plan.run_plan(run, [by_id[L[5]]], [], tag="replan", evidence=evidence) / "prompt.md").read_text(encoding="utf-8")
+
     def label_repair_prompt(self, run, by_id) -> str:
         with cand.SCHEDULING.pause():
             txn = cand.Candidate.open(run, hooks=())
@@ -891,7 +894,7 @@ class PromptScope(unittest.TestCase):
     def test_a_law_level_label_repair_is_shown_its_label_evidence(self):
         with self.labels_run() as (run, _ledger, _training, by_id):
             for text in (self.label_repair_prompt(run, by_id),
-                         (plan.run_plan(run, [by_id[L[5]]], [], tag="replan", label_repair=True) / "prompt.md").read_text(encoding="utf-8")):
+                         self.replan_prompt(run, by_id)):
                 self.assertIn("## Label mismatches", text)
                 self.assertIn("Label contract: a label judges", text)
                 self.assertIn("Repair goal:", text)
@@ -912,7 +915,7 @@ class PromptScope(unittest.TestCase):
                 concept_repair = (plan.run_repair(run, rec, ["gate CHECK_FAIL: a witness fails"], Path(last), [], []) / "prompt.md").read_text(encoding="utf-8")
             code_phase.run_code_concept(run, rec, Reading(run.reading_file))
             prompts = {"plan": (plan.run_plan(run, [by_id[L[1]]], [], tag="plain") / "prompt.md").read_text(encoding="utf-8"),
-                       "replan": (plan.run_plan(run, [by_id[L[5]]], [], tag="replan", label_repair=True) / "prompt.md").read_text(encoding="utf-8"),
+                       "replan": self.replan_prompt(run, by_id),
                        "concept_repair": concept_repair, "node_repair": self.node_repair_prompt(run, by_id),
                        "label_repair": self.label_repair_prompt(run, by_id), "code": self.code_prompt(run),
                        "code_concept": (code_phase.concept_dir(run, rec.id) / "prompt.md").read_text(encoding="utf-8")}
@@ -924,7 +927,7 @@ class PromptScope(unittest.TestCase):
         with the build availability and the law state as two columns, and a row not composable."""
         with self.labels_run() as (run, _ledger, _training, by_id):
             prompts = {"plan": (plan.run_plan(run, [by_id[L[1]]], [], tag="plain") / "prompt.md").read_text(encoding="utf-8"),
-                       "replan": (plan.run_plan(run, [by_id[L[5]]], [], tag="replan", label_repair=True) / "prompt.md").read_text(encoding="utf-8")}
+                       "replan": self.replan_prompt(run, by_id)}
         for name, text in prompts.items():
             self.assertEqual(text.count("**Library summary** — published and currently planned nodes"), 1, name)
             self.assertIn("“not composable” is not\n  a usable build dependency", text, name)
@@ -934,7 +937,7 @@ class PromptScope(unittest.TestCase):
     def test_no_prompt_of_a_labels_run_carries_the_old_node_review_wording(self):
         with self.labels_run() as (run, _ledger, _training, by_id):
             prompts = {"plan": (plan.run_plan(run, [by_id[L[1]]], [], tag="plain") / "prompt.md").read_text(encoding="utf-8"),
-                       "replan": (plan.run_plan(run, [by_id[L[5]]], [], tag="replan", label_repair=True) / "prompt.md").read_text(encoding="utf-8"),
+                       "replan": self.replan_prompt(run, by_id),
                        "code": self.code_prompt(run), "node_repair": self.node_repair_prompt(run, by_id),
                        "label_repair": self.label_repair_prompt(run, by_id)}
             for name, text in prompts.items():

@@ -4,7 +4,8 @@ findings and label evidence to repair answers both in one session with one attem
 only when neither side regresses and one improves, accepted only when both are clean; a law with
 label evidence and no finding has the ordinary label repair, shown no finding, its review kept by
 the review hook; a law with findings and no label evidence is repaired on its findings alone, its
-labels kept; a law without training data is never label-checked and is accepted, on a clean review,
+labels kept, a candidate kept short of the complete goal when it resolves a finding with every other
+old target covered and nothing new, which accepts nothing; a law without training data is never label-checked and is accepted, on a clean review,
 as `accepted_without_training_data`. An old finding
 whose target the new review leaves pending or uncovered rolls the candidate back as one attempt, its
 evidence shown to the next session, with no operator hold; a dispute holds it.
@@ -38,13 +39,24 @@ from scripts.tests.test_label_repair import L, N
 from scripts.tests.test_label_repair_session import repairing, set_verdict
 
 
-def rule_diff(nid: str) -> str:
+def rule_diff(nid: str, a: int = 1) -> str:
     p = nodeid.rule_path(nid)
-    return f"--- {p}\n+++ {p}\n@@ -3 +3 @@\n--- v1\n+-- v2\n"
+    return f"--- {p}\n+++ {p}\n@@ -3 +3 @@\n--- v{a}\n+-- v{a + 1}\n"
 
 
-def revise(nid: str) -> dict[str, str]:
-    return {"record.jsonl": json.dumps({k: v for k, v in node_rec(nid).items() if k != "segmentation"}), "lean.diff": rule_diff(nid)}
+def revise(nid: str, a: int = 1) -> dict[str, str]:
+    return {"record.jsonl": json.dumps({k: v for k, v in node_rec(nid).items() if k != "segmentation"}), "lean.diff": rule_diff(nid, a)}
+
+
+class Turns(dict):
+    """The sessions' answers of one law, one per session in turn: each revises the rule the last kept."""
+
+    def __init__(self, law: str, nid: str, n: int):
+        super().__init__({law: None})
+        self.turns = [revise(nid, a) for a in range(1, n + 1)]
+
+    def get(self, k, d=None):
+        return self.turns.pop(0) if k in self and self.turns else d
 
 
 def s_row(disposition: str, findings=(), holes=(), policy: str = "strict", law: str = L[5]) -> dict:
@@ -389,6 +401,27 @@ class Joint(Base):
             self.assertIn("Review repair 1 of 2 for this law.", text)
             self.assertEqual(fake.calls[-1], {"target": L[1], "goal": "finding", "initiator": f"repair:{L[1]}:review:1"})
 
+    def test_partial_progress_with_aligned_labels_is_kept_and_not_accepted(self):
+        with reviewed({L[1]: revise(N[1])}) as (run, ledger, training, by_id, fake):
+            fake.rows[L[1]] = s_row("s_finding", ["f1", "f2"], law=L[1])
+            ledger.entries[L[1]].state = "planned"
+            run.label_states[L[1]]["state"] = "awaiting_review"
+            fake.next[L[1]] = s_row("s_finding", ["f2"], law=L[1])
+            self.assertEqual(repair(run, ledger, training, by_id, L[1]), "committed")
+            self.assertEqual((run.label_states[L[1]]["outcome"], ledger.entries[L[1]].state), ("aligned", "planned"))
+            self.assertEqual([f["key"] for f in fake.rows[L[1]]["findings"]], ["f2"])
+            self.assertEqual(review_repair.line_of(run, ledger, L[1]), "review")     # its next attempt is on the same line
+
+    def test_partial_progress_with_aligned_labels_is_not_kept_when_its_labels_regress(self):
+        with reviewed({L[1]: revise(N[1])}) as (run, ledger, training, by_id, fake):
+            fake.rows[L[1]] = s_row("s_finding", ["f1", "f2"], law=L[1])
+            ledger.entries[L[1]].state = "planned"
+            run.label_states[L[1]]["state"] = "awaiting_review"
+            fake.next[L[1]] = s_row("s_finding", ["f2"], law=L[1])
+            set_verdict(training, "r1a", N[1], "violated")                  # a match lost
+            self.assertEqual(repair(run, ledger, training, by_id, L[1]), "rolled_back")
+            self.assertEqual([f["key"] for f in fake.rows[L[1]]["findings"]], ["f1", "f2"])
+
     def test_a_finding_with_aligned_labels_is_not_kept_when_its_labels_regress(self):
         with reviewed({L[1]: revise(N[1])}) as (run, ledger, training, by_id, fake):
             fake.rows[L[1]] = s_row("s_finding", ["f1"], law=L[1])
@@ -570,14 +603,61 @@ class WithoutData(Base):
             self.assertEqual(ledger.entries[L[2]].state, "blocked")
             self.assertTrue(any("its repairs are spent" in x for x in to_user))
 
-    def test_partial_review_progress_is_not_a_review_only_repair_goal(self):
-        with reviewed({L[2]: revise(N[2])}, repair_attempts=1) as (run, ledger, training, by_id, fake):
+    def test_partial_progress_is_kept_and_never_accepts(self):
+        """One of two findings resolved, the other's target still covered, nothing new: the candidate is
+        kept, its fresh row (still on findings) becomes the law's review, one attempt is counted and the
+        law is not accepted; the next attempt is measured against the kept row, and when the attempts
+        are spent short of the complete goal the law is held as before."""
+        with reviewed(Turns(L[2], N[2], 2), repair_attempts=2) as (run, ledger, training, by_id, fake):
             without_data(run, ledger, L[2])
             fake.rows[L[2]] = s_row("s_finding", ["f1", "f2"], law=L[2])
             fake.next[L[2]] = s_row("s_finding", ["f2"], law=L[2])
+            to_user = []
+            out = repairs(run, ledger, training, by_id, to_user)
+            self.assertEqual(out[L[2]], ["committed", "rolled_back"])       # the second resolves nothing more
+            self.assertIn("the review resolved no old finding", run.label_states[L[2]]["last_repair"]["outcome"])
+            self.assertEqual([f["key"] for f in fake.rows[L[2]]["findings"]], ["f2"])
+            st = run.label_states[L[2]]
+            self.assertEqual((st["state"], st["repairs"]), (review_repair.AWAITING, 2))
+            self.assertNotIn("check", st)                                  # never label-checked
+            self.assertEqual(ledger.entries[L[2]].state, "blocked")         # attempts spent: held, never accepted
+            self.assertNotIn(L[2], review_repair.accepted_counts(run, ledger)[review_repair.WITHOUT_DATA])
+            self.assertTrue(any("repair kept" in x for x in to_user), to_user)
+
+    def test_partial_progress_then_the_complete_goal_accepts(self):
+        with reviewed(Turns(L[2], N[2], 2), repair_attempts=2) as (run, ledger, training, by_id, fake):
+            without_data(run, ledger, L[2])
+            fake.rows[L[2]] = s_row("s_finding", ["f1", "f2"], law=L[2])
             review_repair.route_without_data(run, ledger, [])
-            self.assertEqual(repair(run, ledger, training, by_id, L[2]), "rolled_back")
-            self.assertEqual([f["key"] for f in fake.rows[L[2]]["findings"]], ["f1", "f2"])
+            fake.next[L[2]] = s_row("s_finding", ["f2"], law=L[2])
+            self.assertEqual(repair(run, ledger, training, by_id, L[2]), "committed")
+            self.assertEqual(review_repair.route_without_data(run, ledger, [], laws=[L[2]]), {})
+            self.assertEqual(ledger.entries[L[2]].state, "planned")         # partial progress accepts nothing
+            self.assertTrue(review_repair.repairable(run, ledger, L[2]))
+            fake.next[L[2]] = s_row("s_clear", law=L[2])
+            self.assertEqual(repair(run, ledger, training, by_id, L[2]), "committed")
+            self.assertEqual(review_repair.route_without_data(run, ledger, [], laws=[L[2]]), {L[2]: review_repair.WITHOUT_DATA})
+            self.assertEqual((ledger.entries[L[2]].state, run.label_states[L[2]]["repairs"]), ("accepted", 2))
+
+    def test_partial_progress_with_anything_new_or_unconfirmed_is_rolled_back(self):
+        """A resolved finding does not buy a new hole, a new finding, or an old target left pending or
+        uncovered: rolled back, one attempt counted, the old row kept, the law not accepted."""
+        cases = {"new hole": (s_row("s_finding", ["f2"], ["h9"], law=L[2]), set(), set()),
+                 "new finding": (s_row("s_finding", ["f2", "f3"], law=L[2]), set(), set()),
+                 "uncovered": (s_row("s_finding", ["f2"], law=L[2]), {"f2"}, set()),
+                 "pending": (s_row("s_finding", ["f2"], law=L[2]), set(), {"f2"})}
+        for name, (nxt, unplaced, pending) in cases.items():
+            with self.subTest(name), reviewed({L[2]: revise(N[2])}) as (run, ledger, training, by_id, fake):
+                without_data(run, ledger, L[2])
+                fake.rows[L[2]] = s_row("s_finding", ["f1", "f2"], law=L[2])
+                review_repair.route_without_data(run, ledger, [])
+                fake.next[L[2]], fake.unplaced, fake.pending = nxt, unplaced, pending
+                before = (label_repair.paths.LIBRARY / nodeid.rule_path(N[2])).read_text()
+                self.assertEqual(repair(run, ledger, training, by_id, L[2]), "rolled_back")
+                self.assertEqual([f["key"] for f in fake.rows[L[2]]["findings"]], ["f1", "f2"])
+                self.assertEqual((label_repair.paths.LIBRARY / nodeid.rule_path(N[2])).read_text(), before)
+                self.assertEqual((run.label_states[L[2]]["repairs"], ledger.entries[L[2]].state), (1, "planned"))
+                self.assertIn(f"review_non_regression {L[2]}: fail", run.label_states[L[2]]["last_repair"]["outcome"])
 
 
 class Routing(Base):
@@ -699,8 +779,12 @@ class Goal(unittest.TestCase):
     def test_keep(self):
         up = review_repair.SProgress(improved=True)
         flat = review_repair.SProgress()
-        self.assertFalse(review_repair.keep("review", {"progress": up}, None)[0])
+        self.assertTrue(review_repair.keep("review", {"progress": up}, None)[0])              # partial progress is kept
         self.assertTrue(review_repair.keep("review", {"progress": review_repair.SProgress(clean=True)}, None)[0])
+        for bad in (dict(regressed=["new holes ['h9']"]), dict(uncovered=["f2"]), dict(pending=["f2"])):
+            self.assertFalse(review_repair.keep("review", {"progress": review_repair.SProgress(improved=True, **bad)}, None)[0], bad)
+        self.assertFalse(review_repair.keep("review", {"progress": flat}, None)[0])
+        self.assertFalse(review_repair.keep("review", {}, None)[0])                          # no review of the target
         self.assertFalse(review_repair.keep("review", {"progress": flat}, {"goal_met": True, "progress": "1 match"})[0])
         self.assertTrue(review_repair.keep("joint", {"progress": flat}, {"ok": True, "goal_met": True, "progress": "1 match"})[0])
         self.assertFalse(review_repair.keep("joint", {"progress": flat}, {"goal_met": False, "progress": "0"})[0])
@@ -740,7 +824,7 @@ class RealCorrespondence(unittest.TestCase):
         self.assertEqual((p.regressed, p.improved, p.clean, p.pending, p.uncovered), ([], True, False, [], []))
         self.assertIn("reviewed, not fixed", p.why)
         self.assertTrue(review_repair.keep("joint", {"progress": p}, None)[0])        # one side improved: kept, not yet clean
-        self.assertFalse(review_repair.keep("review", {"progress": p}, None)[0])      # review-only: not its complete goal
+        self.assertTrue(review_repair.keep("review", {"progress": p}, None)[0])       # review-only: partial progress kept
 
     def test_a_deleted_added_condition_is_fixed_and_can_be_clean(self):
         from scripts.tests.test_s_checks import answer, extra
@@ -763,6 +847,19 @@ class RealCorrespondence(unittest.TestCase):
             p = self.progress(old, new, CTX2)
             self.assertEqual((p.regressed, p.improved, p.clean), ([], True, True), (kind, p.why))
             self.assertEqual(review_repair.render_findings(n)["holes"], [], kind)
+
+    def test_one_resolved_beside_a_new_finding_or_a_split_target_is_not_kept(self):
+        from scripts.tests.test_s_checks import L as loc, answer, cond, conduct, extra, rating
+        two = answer([cond("c1", r=rating("major_deviation", loc=loc("bind[0]"))),
+                      conduct(quote="shall stop before entering", r=rating("major_deviation"))])
+        p = self.progress(two, answer([cond("c1"), conduct(quote="shall stop before entering", r=rating("major_deviation"))],
+                                      extras=[extra("place")]))
+        self.assertTrue(p.regressed and not p.improved, p.why)                       # c1 resolved, an added condition new
+        self.assertFalse(review_repair.keep("review", {"progress": p}, None)[0])
+        p = self.progress(two, answer([cond("c1"), conduct("c2", quote="shall stop"),
+                                       conduct("c3", quote="before entering the crosswalk")]))
+        self.assertEqual((p.regressed, p.improved, len(p.pending)), ([], False, 1), p.why)   # c1 resolved, the other re-split
+        self.assertFalse(review_repair.keep("review", {"progress": p}, None)[0])
 
     def test_a_pending_target_is_neither_progress_nor_regression(self):
         from scripts.tests.test_s_checks import answer, cond, conduct, rating
