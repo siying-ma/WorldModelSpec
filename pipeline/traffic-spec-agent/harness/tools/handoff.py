@@ -12,9 +12,10 @@ another acceptance policy than the run's first export recorded,
 naming the files: a later development of the pipeline never changes a run's results. A checkpoint that
 only adds run artifacts changes none of those files.
 
-A run with a stage record (`stages.jsonl`) is pinned to its active stage instead: the code baseline,
-the semantic inputs and the acceptance policy of the stage's `open` row, which only an explicit
-transition replaces; its saved options keep what the run first recorded. Its manifest also names the
+A run with a stage record (`stages.jsonl`) is pinned to its active stage instead: the code baseline
+(its latest amendment's, `stages.active_stage`), the semantic inputs and the acceptance policy of the
+stage's `open` row, which only an explicit transition replaces (the code baseline also an explicit
+amendment); its saved options keep what the run first recorded. Its manifest also names the
 active stage (`stage_id`) and the stage record it was exported with (`stages_sha256`), and a checkpoint
 of another stage, or of the same stage under another record, is refused. Nothing is exported or
 verified while a transition is begun and not `done`, but the transition's own export of the stage it
@@ -338,8 +339,12 @@ def verify(run_id: str, artifacts: bool = True, for_transition: bool = False) ->
     run with a `base_run`, so a handed-over run has none.
 
     With a stage record, the code, semantic inputs and policy are those of the active stage's `open`
-    row, and a manifest of another stage, or one whose `stages_sha256` is not the record on disk, is
-    refused. A transition begun and not `done` refuses every verification.
+    row (its latest amendment's code), and a manifest of another stage, or one whose `stages_sha256` is
+    not the record on disk, is refused. A manifest exported before the active stage was amended (the
+    record on disk is the one it names followed by amendments of that stage only, `stages.amended_since`)
+    is still that stage's checkpoint, its stage record the one handed file allowed to differ from the
+    export; but not for a transition, whose closing stage is snapshotted from its last export, so that
+    export must hold the amended record. A transition begun and not `done` refuses every verification.
 
     `for_transition` is the check a transition makes of the checkpoint of the stage it closes: it is
     made from a checkout that already holds the next stage's code, so the comparisons of this tree's
@@ -357,11 +362,12 @@ def verify(run_id: str, artifacts: bool = True, for_transition: bool = False) ->
     stage, why = active_stage(rd)
     if why:
         refusals.append(f"the run {why}")
+    amended = stage is not None and not why and not for_transition and stages.amended_since(rd, m.get("stages_sha256"))
     if stage is not None:
         if m.get("stage_id") != stage.get("stage_id"):
             refusals.append(f"the manifest is a checkpoint of stage {m.get('stage_id')!r}, not of the active stage "
                             f"`{stage.get('stage_id')}`: restore the active stage's checkpoint")
-        if m.get("stages_sha256") != stages.stages_sha256(rd):
+        if m.get("stages_sha256") != stages.stages_sha256(rd) and not amended:
             refusals.append("the manifest was exported with another stage record than the run's stages.jsonl: a checkpoint "
                             "never replaces a newer stage record — restore the checkpoint of the record on disk")
     elif m.get("stage_id") is not None and not why:
@@ -375,7 +381,9 @@ def verify(run_id: str, artifacts: bool = True, for_transition: bool = False) ->
     if not for_transition:
         refusals += _pinned_refusals(run_id, m, stage)
     if artifacts:
-        miss = [f for f, h in (m.get("artifacts") or {}).items() if not (paths.REPO / f).is_file() or _sha(paths.REPO / f) != h]
+        record = (rd / stages.STAGES_FILE).resolve().relative_to(paths.REPO.resolve()).as_posix() if amended else None
+        miss = [f for f, h in (m.get("artifacts") or {}).items()
+                if f != record and (not (paths.REPO / f).is_file() or _sha(paths.REPO / f) != h)]
         if miss:
             refusals.append(f"{len(miss)} handed file(s) missing or not as exported: {', '.join(miss[:8])}")
     try:                                                # read raw, never through `Run.load`, which restores it
