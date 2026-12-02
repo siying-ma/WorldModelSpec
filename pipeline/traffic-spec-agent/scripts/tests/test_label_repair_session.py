@@ -189,7 +189,7 @@ class Repair(Base):
     def test_a_law_planned_again_in_the_candidate_keeps_its_repair_count(self):
         new = [f"{N[5]}_o1", f"{N[5]}_o2"]
 
-        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None):
+        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None, line=None):
             d = view.iter / "plan" / tag
             d.mkdir(parents=True, exist_ok=True)
             (d / "blueprint.jsonl").write_text("".join(json.dumps(node_rec(i) | {"law_refs": [L[5]]}) + "\n" for i in new))
@@ -478,7 +478,7 @@ class CandidateSessionsWatched(Base):
     def test_a_planner_that_changes_production_stops_the_candidate(self):
         withdraw = {"node_id": N[5], "withdraw": {"kind": "plan", "missing": "the law carries two duties"}}
 
-        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None):
+        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None, line=None):
             d = view.iter / "plan" / tag
             d.mkdir(parents=True, exist_ok=True)
             session.run("plan", cwd=d, out_dir=d, label="session")
@@ -547,7 +547,7 @@ class CandidateSessionsWatched(Base):
         withdraw = {"node_id": N[5], "withdraw": {"kind": "plan", "missing": "the law carries two duties"}}
         plans = []
 
-        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None):
+        def fake_plan(view, laws, defs, tag="", pending=None, evidence=None, line=None):
             d = view.iter / "plan" / tag
             d.mkdir(parents=True, exist_ok=True)
             plans.append(d)

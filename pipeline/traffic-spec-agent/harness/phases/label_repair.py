@@ -860,16 +860,17 @@ def concept_fix(run, txn, rep, d: Path, defs: list[dict], law: str) -> tuple[lis
                                                                  if k == "callers"}, **new})], [("concept", rep.concept)]
 
 
-def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str], evidence: str) -> tuple[list, list[tuple[str, str]]]:
+def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str], evidence: str, line: str) -> tuple[list, list[tuple[str, str]]]:
     """A law planned again inside the candidate: a plan session over the law alone, shown `evidence`
-    (`replan_evidence`, what the repair that withdrew it was shown), its new cut and every node (and
+    (`replan_evidence`, what the repair that withdrew it was shown) and the plan rules of that repair's
+    `line`, its new cut and every node (and
     new concept), the law's old nodes the plan does not keep withdrawn; every record of the plan is
     the coder's. What the plan writes for the operator joins `to_user`, once per note."""
     from .feedback import deliver_operator_notes
     from .plan import operator_notes, run_plan
     with txn.inside():                                 # its validator, run from the session, reads the candidate
         txn.write_scope()
-        plan_dir = run_plan(txn.view, [law], defs, tag=f"label-{law.id}", evidence=evidence)
+        plan_dir = run_plan(txn.view, [law], defs, tag=f"label-{law.id}", evidence=evidence, line=line)
     deliver_operator_notes(run, to_user, operator_notes(plan_dir))
     nodes = [n for n in blueprint.load(plan_dir / "blueprint.jsonl") if n.raw.get("law_refs", [None])[0] == law.id]
     if not nodes:
@@ -1311,7 +1312,7 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
         return "gap"
     if "plan" in kinds:
         more, coder = replan(run, txn, law, defs, to_user, replan_evidence(
-            run, law.id, repairs, line, row, [w for w in out.withdrawals if w["withdraw"].get("kind") == "plan"]))
+            run, law.id, repairs, line, row, [w for w in out.withdrawals if w["withdraw"].get("kind") == "plan"]), line)
         changes = changes + more
         plans[law.id] = sorted(c.ident for c in more if c.kind == "node" and c.record is not None)
         notes.append("the law was planned again in the candidate")

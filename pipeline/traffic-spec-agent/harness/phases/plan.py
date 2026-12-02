@@ -534,14 +534,17 @@ def repair_context(run: Run, node, law: corpus.Law, siblings: list) -> str:
 
 
 def run_plan(run: Run, laws: list[corpus.Law], defs: list[dict], tag: str = "", pending: list[dict] | None = None,
-             evidence: str | None = None) -> Path:
+             evidence: str | None = None, line: str | None = None) -> Path:
     """One plan session over `laws`. With a `tag` the session writes under `iter/plan/<tag>/` (one
     batch of several); `pending` lists the nodes and concept records earlier batches of this
     iteration planned, so a law that names one of their laws can compose the node by its id and
     reuse the concept by its id. `evidence` is given only to the re-plan of a law that its law-level
     repair withdrew with kind `plan` (`label_repair.replan_evidence`: what that repair was shown, its
     findings and label evidence among it); every other planning session is shown `NO_LABEL_EVIDENCE`,
-    never a label mismatch or a review finding. A batch directory that already holds a session result and a
+    never a label mismatch or a review finding. `line` is that repair's line (`label`, `joint` or
+    `review`): the template's repair rules are rendered only for it (`repair` with any evidence,
+    `repair_labels` on the label and joint lines, `repair_findings` on the review and joint lines),
+    so no other planning session is shown them. A batch directory that already holds a session result and a
     blueprint is a finished batch: it is returned as it is, without a session."""
     plan_dir = run.iter / "plan" / tag if tag else run.iter / "plan"
     plan_dir.mkdir(parents=True, exist_ok=True)
@@ -568,7 +571,9 @@ def run_plan(run: Run, laws: list[corpus.Law], defs: list[dict], tag: str = "", 
         "anchors": ontology.anchors_text(onto),
         "aggregate_atom": ontology.AGGREGATE,
     }
-    prompt = render.render("plan.md", values)
+    prompt = render.render("plan.md", values, sections={"repair": evidence is not None,
+                                                         "repair_labels": evidence is not None and line in ("label", "joint"),
+                                                         "repair_findings": evidence is not None and line in ("review", "joint")})
     validate_cmd = f"python -m harness validate --run_id {run.opts.run_id} --blueprint_file {(plan_dir / 'blueprint.jsonl').resolve()}"
     prompt += (f"\n\n## Where to write\n\nWorking directory: `{plan_dir.resolve()}`. Write `aggregates.jsonl`, `blueprint.jsonl` and "
                "`PLAN.md` there with the Write tool, as files, by hand. Everything you need is in this prompt: you read no "

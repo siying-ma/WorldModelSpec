@@ -180,8 +180,8 @@ class OperatorNotes(unittest.TestCase):
 
         to_user = []
         with mock.patch.object(plan, "run_plan", run_plan):
-            label_repair.replan(self.run, txn, law, [], to_user, "evidence")
-            label_repair.replan(self.run, txn, law, [], to_user, "evidence")          # taken up again from the same session's answer
+            label_repair.replan(self.run, txn, law, [], to_user, "evidence", "review")
+            label_repair.replan(self.run, txn, law, [], to_user, "evidence", "review")          # taken up again from the same session's answer
         self.assertEqual(len(to_user), 1)
         self.assertIn("`iter-001/candidate/c1/iter-candidate/plan/label-TST-900B-100`, note 1", to_user[0])
         self.assertTrue(to_user[0].endswith("the re-plan's note"))

@@ -62,17 +62,20 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
   its unit and the convention its value comes from. Values are not shown and are not yours.
 - **Feedback** — `AUTO_NOTES.md`: the last iteration's rejections, label-check results and gate
   verdicts.
-- **The evidence** — during replanning for a law-level label repair, **Label mismatches**:
-  the label contract, repair goal and cases the law's rules, checked together, did not meet
-  (rule 11b). Every changed mapping is justified by the law's span and the chosen atom's or
-  concept's contract. Otherwise no law-level label-repair evidence is supplied.
+<!-- section:repair -->
+- **The evidence** — this law is planned again because a law-level repair withdrew it (kind
+  `plan`). You are shown what that repair was shown: the law's state with its repair goal; on a
+  label or joint repair, **Label mismatches** (rule 11b); on a review or joint repair, **Review
+  findings** (rule 11c); and why the repair withdrew the law. Every changed mapping is justified
+  by the law's span and the chosen atom's or concept's contract. The candidate built from this
+  plan is checked again before commit.
+<!-- /section:repair -->
 - **Your previous record of these laws** (for a law planned again) — every node of its latest
   plan, those never coded included, with each later repaired or coded version and its recorded
   validator and gate results, accepted or not, and the nodes each composes. They are context,
-  not authority. Keep what met its cases. Restructure only where a failing case, a label mismatch,
-  a validator defect or another returned reason requires it, or where the words show an earlier
-  record wrong. During a law-level label repair, the label evidence states the law's check result
-  and repair goal; the candidate is checked again before commit.
+  not authority. Keep what met its cases. Restructure only where a failing case, a validator
+  defect, a repair's evidence or another returned reason requires it, or where the words show an
+  earlier record wrong.
 - **User hints** — `USER_HINTS.md`.
 
 {laws}
@@ -634,15 +637,33 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
 11. **A returned law is fixed, not re-read.** Address the returned reason, and keep every mapping
     the reason does not concern and the words do not show wrong. An obligation span that only a
     residue can carry means the duty is not expressible: say so in `PLAN.md` and do not weaken it.
+<!-- section:repair -->
+11a. **A law planned again inside a repair needs a new cut.** Write the new segmentation and every
+    node of the law in full.
+<!-- /section:repair -->
+<!-- section:repair_labels -->
 11b. **A label mismatch is evidence of meaning, not a target.** Each shows how a label reads the
     law's words on a scene of its kind; answer it with a reading of the words that decides every
     scene of that kind the same way, and meet the repair goal the evidence states without losing a
     match. No condition singles out a recording, a scene, a source or a law, and no rule reads which
-    road user a label judges: the check applies the label contract itself. A law planned again
-    inside a repair transaction needs a new cut of its text: write the new segmentation and every
-    node of the law in full. A cause outside the records (Core, the ontology, a trace that
-    misreports the scene, a label, a parameter's value) goes under `## For the operator`, and the
-    words are planned as they read.
+    road user a label judges: the check applies the label contract itself. A cause outside the
+    records (Core, the ontology, a trace that misreports the scene, a label, a parameter's value)
+    goes under `## For the operator`, and the words are planned as they read.
+<!-- /section:repair_labels -->
+<!-- section:repair_findings -->
+11c. **A review finding is evidence of meaning, not a target.** A second-vendor model decomposed the
+    law's words and rated the law's rendered rules against them. Each finding gives the words and
+    their source, indexed rule locations or a missing condition, the distinction it changes, and a
+    behaviour difference: a situation, the verdict the words give it and the verdict the rules give
+    it. It is a model's assessment, not an executed counterexample or an operator decision. Answer
+    it by planning the law so that every situation of the finding's kind is decided as the words
+    decide it; never single out a finding's wording, location or situation. Every condition of the
+    law a finding names stays planned and assessable, whether or not you resolve that finding: a
+    condition that disappears, is merged away or is left unrated is no repair. A finding you judge
+    mistaken, or one whose outcome turns only on a parameter's value, goes under
+    `## For the operator` with the finding's key and why, and the words are planned as they read;
+    a parameter's value is never changed to remove a finding.
+<!-- /section:repair_findings -->
 12. **Decide.** No options menus, no "awaiting", no questions. Record each decision with the
     cheapest signal that would reverse it.
 

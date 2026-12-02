@@ -41,9 +41,9 @@ def capturing(prompts: list):
     """A plan phase that renders the real re-plan prompt (dry run), keeps it, and stops the repair there."""
     real = plan.run_plan
 
-    def run_plan(view, laws, defs, tag="", pending=None, evidence=None):
+    def run_plan(view, laws, defs, tag="", pending=None, evidence=None, line=None):
         with mock.patch.object(view.opts, "dry_run", True):
-            d = real(view, laws, defs, tag=tag, pending=pending, evidence=evidence)
+            d = real(view, laws, defs, tag=tag, pending=pending, evidence=evidence, line=line)
         prompts.append((d / "prompt.md").read_text(encoding="utf-8"))
         raise ValueError("the re-plan's prompt is kept; the plan stops here")
     return run_plan
@@ -72,6 +72,7 @@ class ReplanEvidence(Base):
         self.assertIn(SITUATION, text)                                    # the finding's situation
         self.assertIn("Repair goal: the review-only goal", text)          # the repair goal
         self.assertIn(WHY, text)                                          # why the repair withdrew
+        self.assertEqual(rules_shown(text), ["11a", "11c"])               # the review line's plan rules only
 
     def test_a_joint_line_withdrawal_also_keeps_the_label_evidence(self):
         replans = []
@@ -89,6 +90,7 @@ class ReplanEvidence(Base):
         self.assertIn("Repair goal: the joint goal", text)
         self.assertIn(WHY, text)
         self.assertNotIn("Source diagnostics", text)                      # never shown to a plan session
+        self.assertEqual(rules_shown(text), ["11a", "11b", "11c"])
 
     def test_an_ordinary_plan_session_sees_neither(self):
         with reviewed({}) as (run, ledger, training, by_id, fake):
@@ -97,8 +99,24 @@ class ReplanEvidence(Base):
             with mock.patch.object(run.opts, "dry_run", True):
                 text = (plan.run_plan(run, [by_id[L[5]]], [], tag="plain") / "prompt.md").read_text(encoding="utf-8")
         self.assertIn("\n" + plan.NO_LABEL_EVIDENCE, text)
-        for words in ("## Review findings", '"key": "f1"', SITUATION, "## Label mismatches", "Repair goal:"):
+        for words in ("## Review findings", '"key": "f1"', SITUATION, "## Label mismatches", "Repair goal:", "**The evidence**"):
             self.assertNotIn(words, text)
+        self.assertEqual(rules_shown(text), [])                           # no repair rule reaches an ordinary session
+        self.assertNotIn("section:repair", text)
+
+    def test_each_repair_line_is_shown_its_own_plan_rules(self):
+        with reviewed({}) as (run, ledger, training, by_id, fake), mock.patch.object(run.opts, "dry_run", True):
+            for line, rules in (("label", ["11a", "11b"]), ("review", ["11a", "11c"]), ("joint", ["11a", "11b", "11c"])):
+                text = (plan.run_plan(run, [by_id[L[5]]], [], tag=f"r-{line}", evidence="## Repair evidence\n\nshown\n",
+                                      line=line) / "prompt.md").read_text(encoding="utf-8")
+                self.assertEqual(rules_shown(text), rules, line)
+                self.assertIn("**The evidence**", text)
+                self.assertNotIn("section:repair", text)
+
+
+def rules_shown(text: str) -> list[str]:
+    """The plan template's repair rules a rendered prompt holds, by number."""
+    return [r for r in ("11a", "11b", "11c") if f"\n{r}. **" in text]
 
 
 MEANING = "The way the trace records lies inside a probe district throughout the recording."
