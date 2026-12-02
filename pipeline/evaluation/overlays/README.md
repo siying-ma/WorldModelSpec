@@ -224,7 +224,7 @@ another), its version (the suffix its manifests' `source` gets), the manifest `s
 accepts, its rule, the signals its drivers never give and its scene assumption aliases. A later parser (a
 real-world source) gets a profile of its own; CARLA is the only one now.
 
-**The CARLA profile** (`carla`, version `carla-intake-v5`; operator, 2026-11-24 and 2026-12-01). Post-processing follows
+**The CARLA profile** (`carla`, version `carla-intake-v6`; operator, 2026-11-24 and 2026-12-01). Post-processing follows
 each recording's own manifest, with no audit of the data and no evidence pooled across recordings or
 deliveries. Of the atoms a manifest declares `absent`:
 
@@ -270,24 +270,44 @@ entry, with the same value; the generator's entry is kept, an alias already stat
 and a scene that does not state the generator id is not touched. The verifier's intake applies the
 same aliases, and its tests check that the two profiles agree.
 
+**Travel group** (operator, 2026-12-01; `GROUP_RECORDS`, pipeline side only). The declared fact
+`fact.same_travel_group` of two road users is that they are members of one organized group travelling
+together (a caravan, a motorcade, a convoy). The generator records such a group in the variable
+assignment `caravan_membership` (kind `world_setup`: `members` by role, `ordering_front_to_rear`,
+`outsider_becomes_member`), in `evidence/accepted_case_definition.json` and in `metadata.json` (under
+`published_record` or `acceptance.definition`); every copy present must agree, or nothing is written.
+At the trace's first scene the road users occupying the subject's lane (a lane or a kind refining it;
+the subject occupying exactly one, every road user's occupancy observed) are ordered front to rear
+along the subject's heading and matched in order to the roles; the fact is written only when their
+count is the record's and the subject is at the role `ego`, and otherwise the intake record names the
+reason. Every scene then gets, for each ordered pair of distinct road users present,
+`{"id": "fact.same_travel_group", "users": [a, b], "value": ...}`: true for two members, and, only
+when the record says an outsider does not become a member, false for a member and any other road user.
+A pair the scene already states is left as it is, and the recording's manifest lists the fact in its
+`facts` (Core drops a fact the manifest does not list). The verifier's intake gets no metadata and does
+not derive it.
+
 **Input.** The pipeline's delivery layout as the published-delivery overlay writes its training output
 (`OVERLAY.json` with split `training`), every recording an accepted `demo-train` member under
 `work/demo-train/`. Every manifest's `source` must be one of the CARLA generator's capability manifests
 as the overlay writes them (`traffic-spec-source-capabilities` or `traffic-spec-source-capabilities-v11`,
-then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v5` (its own
+then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v6` (its own
 output, left unchanged); any other source, a real-world one included, is refused before anything is
 written. Each delivery named is processed on its own.
 
 **What it writes.** `<delivery>-carla` (or `<delivery>-<suffix>`): every manifest (each recording's, the
-shared one, each set's) converted by its own rule, `source` + `+carla-intake-v5`; every trace with the
+shared one, each set's) converted by its own rule, `source` + `+carla-intake-v6`; every trace with the
 classes and kinds its own manifest converts out of the unobserved lists, the assumption aliases added
-and the value for none given to every road user and device stating no state not given, nothing else changed (numbers keep their text; written
+the value for none given to every road user and device stating no state not given, and the travel
+group's facts added, nothing else changed (numbers keep their text; written
 compact); each `metadata.json` with its `trace_sha256` and `manifest_sha256` naming the written files;
 videos hard-linked, every other file copied; `OVERLAY.json` the input's with an `intake` block (the
 profile and its lists, the tool and its sha256, the ontology's digests, the input's `OVERLAY.json`
 sha256, per manifest group the converted (unlisted ones apart), excepted and unlisted atoms and the states declared not given,
 per recording its digests before and after, the entries removed from each list, the scenes given each
-alias and the entity entries given and already stating each state not given, and the totals).
+alias, the entity entries given and already stating each state not given, the travel group (its lane,
+tracks by role, the road users given false, entries written and already stated, or why none), and the
+totals).
 
 **When it stops.** A profile whose lists name a membership atom or an atom the ontology lacks; a source
 outside the profile; a recording outside `demo-train`; a trace or manifest whose sha256 is not its

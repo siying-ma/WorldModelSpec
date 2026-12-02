@@ -11,6 +11,7 @@ pipeline and without asking the data producer to change anything. A parser is a 
 output folder's suffix unless `--suffix` names another), its version (the suffix its manifests' `source`
 gets), the manifest `source` strings it accepts as delivered, its rule, the states its road users and
 devices never give, and its scene assumption aliases. `PROFILES` lists the profiles; CARLA is the only one.
+Where its producer records an organized travel group, `GROUP_RECORDS` names where (pipeline side only).
 
 The CARLA profile (operator, 2026-11-24 and 2026-12-01). Each manifest is read on its own, with no audit
 of the data and no evidence pooled across recordings or deliveries: every atom that manifest declares
@@ -46,6 +47,27 @@ to alias). In every scene whose `assumptions` list holds a data id and not its a
 added right after the data's entry with the same value; the data's entry is kept, an alias the scene
 already states is left as it is, and no entry is added to a scene that does not state the data id.
 
+The CARLA travel group (operator, 2026-12-01). The declared fact `fact.same_travel_group` (`TRAVEL_GROUP_FACT`)
+of two road users is that they are members of one organized group travelling together (a caravan, a
+motorcade, a convoy). The generator records such a group in a recording's variable assignment
+`caravan_membership` (kind `world_setup`): its `members` by role, their `ordering_front_to_rear`, and
+whether an outsider becomes a member (`outsider_becomes_member`). It is read from every place
+`GROUP_RECORDS` names that holds it (the accepted case definition `evidence/accepted_case_definition.json`,
+and the copy in `metadata.json` under `published_record` or `acceptance.definition`); where they
+differ, or none holds it, nothing is written. The roles are matched to tracks at the trace's first
+scene: the road users occupying the lane the subject occupies (a structure of kind `lane` or a kind
+refining it; when the subject occupies none or more than one, nothing is written), every road user's
+occupancy observed, ordered front to rear by their positions along the subject's heading, are matched
+in order to the roles. Written only when their count is the record's and the subject sits at the
+position of the subject's role (`ego`); otherwise the record names the reason. Then every scene gets,
+for every ordered pair of distinct road users present in it, `{"id": "fact.same_travel_group",
+"users": [a, b], "value": ...}`: true where both are members, and, only when the record states that an
+outsider does not become a member, false where one is a member and the other is not (a track a scene
+links from a member's is a member). A pair the scene already states the fact for is left as it is. A
+recording's manifest whose trace was given the fact lists it in its `facts` (or Core masks the fact
+away). The verifier's intake receives a trace and a manifest and no metadata, so it does not derive
+the fact; the profile it shares with this one has no part of this step.
+
 Input: the pipeline's delivery layout as the published-delivery overlay writes its training output
 (`recordings.csv`, `inputs/shared/manifest.json`, `sets/<set>/manifest.json`, each recording's
 `trace.json`, `manifest.json` and `metadata.json` under `work/demo-train/`, `OVERLAY.json` with split
@@ -55,10 +77,11 @@ into `<delivery>-<profile name>`, a new folder.
 
 What it writes, and nothing else changes:
 - every manifest (each recording's, the shared one, each set's), converted by its own rule; `source` gets
-  `+<profile version>`;
+  `+<profile version>`; a recording's manifest whose trace was given the travel group's facts lists the
+  fact in its `facts`;
 - every trace: the classes and kinds its own manifest converts leave the unobserved lists, the
-  profile's assumption aliases are added, and every road user and device states the states not given its
-  own manifest declares `exact`; everything else is the same document (a number token whose float or int
+  profile's assumption aliases are added, every road user and device states the states not given its
+  own manifest declares `exact`, and the travel group's facts are added; everything else is the same document (a number token whose float or int
   repr is not its own text stops the tool), written compact;
 - every recording's `metadata.json`: `trace_sha256` and `manifest_sha256` name the written files (the
   two digests the dataset builder checks), its other fields kept;
@@ -67,8 +90,9 @@ What it writes, and nothing else changes:
   ontology's digests, the input's `OVERLAY.json` sha256, per manifest the converted atoms (those it did
   not list apart), the excepted atoms with their groups, the unlisted ones and the states declared not
   given, per recording its digests before and after, the entries removed from each unobserved list, the
-  scenes given each alias and the entity entries given and already stating each state not given, and the
-  totals).
+  scenes given each alias, the entity entries given and already stating each state not given, and the
+  travel group (its lane, its tracks by role, the other road users given false, the entries written and
+  those already stated, or why nothing was written), and the totals).
 
 When it stops: a profile whose lists name a membership atom or an atom the target ontology lacks; a
 source the profile does not accept; a recording that is not an accepted `demo-train` member under
@@ -89,7 +113,7 @@ import shutil
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -156,8 +180,29 @@ ENTITIES = {"user": "users", "device": "devices"}
 #: the generator's scene assumption ids and the ids of the same meaning the rules read (operator, 2026-12-01)
 ASSUMPTION_ALIASES = (("asm.way_within_business_or_residential_district", "asm.business_or_residential_district"),
                       ("asm.way_outside_business_district", "asm.outside_business_district"))
+#: the declared fact of an organized travel group (pipeline side only: the verifier's intake gets no metadata)
+TRAVEL_GROUP_FACT = "fact.same_travel_group"
+
+
+@dataclass(frozen=True)
+class GroupRecord:
+    """Where a producer records an organized travel group: the places that may hold it (a file of the
+    recording's folder, the keys to its variable assignments), the assignment's name and kind, and the
+    role its subject plays."""
+    places: tuple[tuple[str, tuple[str, ...]], ...]
+    assignment: str
+    kind: str
+    subject_role: str
+
+
+#: per profile, its producer's record of a travel group (operator, 2026-12-01)
+GROUP_RECORDS = {"carla": GroupRecord(
+    places=(("evidence/accepted_case_definition.json", ("variable_assignments",)),
+            ("metadata.json", ("published_record", "variable_assignments")),
+            ("metadata.json", ("acceptance", "definition", "variable_assignments"))),
+    assignment="caravan_membership", kind="world_setup", subject_role="ego")}
 CARLA = Profile(
-    name="carla", version="carla-intake-v5", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v6", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
     unlisted_absent=UNLISTED_ABSENT,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
@@ -338,10 +383,110 @@ def state_not_given(scene: dict, not_given: tuple, given: Counter, stated: Count
                 stated[atom] += 1
 
 
+def group_record(folder: Path, meta: dict, where: GroupRecord | None) -> dict:
+    """The producer's record of the recording's travel group (`roles` front to rear, whether outsiders stay
+    outside, the places read), from every place that holds it, or the reason there is none."""
+    found = {}
+    for f, keys in (where.places if where else ()):
+        try:
+            doc = meta if f == "metadata.json" else json.loads((folder / f).read_bytes()) if (folder / f).is_file() else {}
+        except ValueError:
+            return {"reason": f"{f} is not JSON"}
+        for k in keys:
+            doc = doc.get(k) if isinstance(doc, dict) else None
+        if isinstance(doc, dict) and doc.get(where.assignment) is not None:
+            found[f + ":" + ".".join(keys)] = doc[where.assignment]
+    if not found:
+        return {"reason": "no record"}
+    if len({json.dumps(v, sort_keys=True) for v in found.values()}) > 1:
+        return {"reason": f"the records at {sorted(found)} differ"}
+    rec = next(iter(found.values()))
+    value = rec.get("value") if isinstance(rec, dict) else None
+    roles = value.get("ordering_front_to_rear") if isinstance(value, dict) else None
+    if rec.get("kind") != where.kind or not isinstance(roles, list) or not all(isinstance(x, str) for x in roles) \
+            or len(set(roles)) != len(roles) or sorted(value.get("members") or []) != sorted(roles) \
+            or where.subject_role not in roles:
+        return {"reason": f"the record is not a {where.kind} {where.assignment} ordering its members, "
+                          f"{where.subject_role} among them"}
+    return {"roles": roles, "subject_role": where.subject_role,
+            "outsiders_stay_outside": value.get("outsider_becomes_member") is False, "places": sorted(found)}
+
+
+def travel_group(scenes: list[dict], group: dict, lanes: frozenset) -> dict:
+    """Match the record's roles to the road users in the subject's lane at the first scene, front to rear
+    along the subject's heading, and add the travel group's fact for every ordered pair of road users
+    present in each scene that it decides and the scene does not state; the record of what was written,
+    or the reason nothing was."""
+    if "reason" in group:
+        return group
+    s0 = scenes[0]
+    users = {u.get("track"): u for u in s0.get("users") or []}
+    subject = s0.get("subject")
+    if subject not in users:
+        return {"reason": "the first scene's subject is none of its road users"}
+    obs = s0.get("occupancy_observed")
+    unobserved = sorted(set(users) - (set(users) if obs is True else set(obs) if isinstance(obs, list) else set()))
+    if unobserved:
+        return {"reason": f"the occupancy of {unobserved} is not observed at the first scene"}
+    kinds = {st.get("id"): st.get("kind") for st in s0.get("structures") or []}
+    occupies = s0.get("occupies") or []
+    held = sorted({r for t, r in occupies if t == subject and kinds.get(r) in lanes})
+    if len(held) != 1:
+        return {"reason": f"the subject occupies {len(held)} lanes at the first scene"}
+    lane = held[0]
+    column = sorted({t for t, r in occupies if r == lane})
+    heading = (users[subject].get("kin") or {}).get("heading")
+    pos = {t: (users[t].get("kin") or {}).get("position") if t in users else None for t in column}
+    if not heading or any(p is None for p in pos.values()):
+        return {"reason": "the subject's heading or the position of a road user in its lane is not given"}
+    along = {t: pos[t][0] * heading[0] + pos[t][1] * heading[1] for t in column}
+    if len(set(along.values())) != len(column):
+        return {"reason": "two road users in the subject's lane are level along its heading"}
+    column.sort(key=lambda t: -along[t])
+    roles = group["roles"]
+    if len(column) != len(roles):
+        return {"reason": f"{len(column)} road users occupy the subject's lane {lane}; the record orders {len(roles)}"}
+    if column.index(subject) != roles.index(group["subject_role"]):
+        return {"reason": f"the subject is road user {column.index(subject) + 1} from the front of lane {lane}, "
+                          f"not the record's {group['subject_role']}"}
+    members, outsiders = set(column), set()
+    written, stated = Counter(), 0
+    for s in scenes:
+        members.update(new for old, new in s.get("links") or [] if old in members)
+        have = {(f.get("id"), tuple(f.get("users") or ()), tuple(f.get("regions") or ())) for f in s.get("facts") or []}
+        present = [u.get("track") for u in s.get("users") or []]
+        add = []
+        for a in present:
+            for b in present:
+                inside = (a in members) + (b in members)
+                if a == b or inside == 0 or inside == 1 and not group["outsiders_stay_outside"]:
+                    continue
+                if (TRAVEL_GROUP_FACT, (a, b), ()) in have:
+                    stated += 1
+                    continue
+                value = inside == 2
+                add.append({"id": TRAVEL_GROUP_FACT, "users": [a, b], "value": value})
+                written[str(value).lower()] += 1
+                outsiders.update(x for x in (a, b) if x not in members)
+        if add:
+            s["facts"] = (s.get("facts") or []) + add
+    return {"lane": lane, "tracks": dict(zip(roles, column)), "outsiders": sorted(outsiders),
+            "written": {k: written[k] for k in ("true", "false")}, "stated": stated, "places": group["places"]}
+
+
+def list_fact(manifest: bytes, fact: str) -> bytes:
+    """The manifest with `fact` in its `facts`."""
+    doc = json.loads(manifest)
+    if fact in (doc.get("facts") or []):
+        return manifest
+    doc["facts"] = list(doc.get("facts") or []) + [fact]
+    return _dump2(doc)
+
+
 def convert_trace(args: tuple) -> dict:
     """Rewrite one trace (in a worker process) by its own manifest's converted atoms and states not given,
-    and the profile's assumption aliases; its record."""
-    rid, src, dst, want_sha, drop, aliases, not_given = args
+    the profile's assumption aliases and its travel group; its record."""
+    rid, src, dst, want_sha, drop, aliases, not_given, group, lanes = args
     raw = Path(src).read_bytes()
     got = _sha(raw)
     if got != want_sha:
@@ -371,6 +516,7 @@ def convert_trace(args: tuple) -> dict:
                         removed[kind].update(c for c in un if c in gone)
                         e[lst] = kept
         state_not_given(scene, not_given, given, stated)
+    group = travel_group(doc["scenes"], group, lanes)
     text = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
     del doc
     Path(dst).parent.mkdir(parents=True, exist_ok=True)
@@ -379,7 +525,8 @@ def convert_trace(args: tuple) -> dict:
             "removed": {LISTS[k][1] if k == "user" else f"{k} {LISTS[k][1]}": dict(sorted(c.items()))
                         for k, c in removed.items()},
             "aliased": dict(sorted(aliased.items())),
-            "not_given": {a: {"given": given[a], "stated": stated[a]} for a, *_ in not_given}}
+            "not_given": {a: {"given": given[a], "stated": stated[a]} for a, *_ in not_given},
+            "travel_group": group}
 
 
 def _link_or_copy(src: Path, dst: Path) -> bool:
@@ -421,6 +568,7 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
         tmp.mkdir(parents=True)
         man_out = {rel: _dump2(convert_manifest(doc, rules[rel], profile))
                    for rel, (_b, doc) in d["manifests"].items()}
+        converted = {rel: _sha(b) for rel, b in man_out.items()}      # a group's manifest before any fact is listed
         traces = {r["trace"] for r in rows}
         metas = {r["metadata"] for r in rows}
         copied = linked = 0
@@ -437,12 +585,14 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                 shutil.copyfile(delivery / f, tmp / f)
                 copied += 1
         work, aliases = [], dict(profile.assumption_aliases)
+        lanes = frozenset(onto["kinds"].of_kind("lane"))
         for r in rows:
             rule = rules[str(Path(r["trace"]).parent / "manifest.json")]
             drop = {k: sorted(a[len(FAMILY[k]):] for a, m in rule["converted"].items() if m == k) for k in LISTS}
             states = tuple(s for s in profile.not_given if s[0] in rule["not_given"])
+            group = group_record(delivery / Path(r["trace"]).parent, old[r["recording_id"]], GROUP_RECORDS.get(profile.name))
             work.append((r["recording_id"], str(delivery / r["trace"]), str(tmp / r["trace"]),
-                         old[r["recording_id"]]["trace_sha256"], drop, aliases, states))
+                         old[r["recording_id"]]["trace_sha256"], drop, aliases, states, group, lanes))
         if jobs <= 1 or len(work) <= 1:
             done = [convert_trace(w) for w in work]
         else:
@@ -450,9 +600,19 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                 done = list(pool.map(convert_trace, work))
         recs, totals, aliased = {}, {}, Counter()
         not_given = {a: Counter() for a, *_ in profile.not_given}
+        groups_written, group_reasons = Counter(), Counter()
         for r, t in zip(rows, done):
             rid = r["recording_id"]
             mrel = str(Path(r["trace"]).parent / "manifest.json")
+            group = t["travel_group"]
+            if "reason" in group:
+                group_reasons[group["reason"]] += 1
+            else:
+                groups_written.update(group["written"])
+                groups_written["recordings"] += any(group["written"].values())
+            if "reason" not in group and any(group["written"].values()):
+                man_out[mrel] = list_fact(man_out[mrel], TRAVEL_GROUP_FACT)
+                (tmp / mrel).write_bytes(man_out[mrel])
             m = dict(old[rid])
             m["trace_sha256"], m["manifest_sha256"] = t["trace_sha256"], _sha(man_out[mrel])
             mb = _dump2(m)
@@ -462,7 +622,7 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                          "manifest_sha256": m["manifest_sha256"],
                          "metadata_sha256_before": _sha((delivery / r["metadata"]).read_bytes()),
                          "metadata_sha256": _sha(mb), "removed": t["removed"], "aliased": t["aliased"],
-                         "not_given": t["not_given"]}
+                         "not_given": t["not_given"], "travel_group": group}
             aliased.update(t["aliased"])
             for a, c in t["not_given"].items():
                 not_given[a].update(c)
@@ -473,7 +633,7 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                     tot[k] = tot.get(k, 0) + n
         groups = {}
         for rel, (b, doc) in d["manifests"].items():
-            g = groups.setdefault(_sha(b), {"source": doc["source"], "manifest_sha256": _sha(man_out[rel]), "paths": 0,
+            g = groups.setdefault(_sha(b), {"source": doc["source"], "manifest_sha256": converted[rel], "paths": 0,
                                             "recordings": 0, **rules[rel],
                                             "converted": sorted(rules[rel]["converted"])})
             g["paths"] += 1
@@ -486,6 +646,8 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                  "aliased_totals": {"scenes": dict(sorted(aliased.items())),
                                     "recordings": sum(bool(r["aliased"]) for r in recs.values())},
                  "not_given_totals": {a: {k: c[k] for k in ("given", "stated", "recordings")} for a, c in not_given.items()},
+                 "travel_group_totals": {"written": {k: groups_written[k] for k in ("true", "false", "recordings")},
+                                         "not_written": dict(sorted(group_reasons.items()))},
                  "recordings": recs}
         record = dict(d["record"])
         if "intake" in record:
@@ -520,6 +682,8 @@ def build(profile: str | Profile, deliveries: list[str | Path], library: str | P
             "not_given": {a: {"field": f"{ENTITIES[e]}[].{p}", "value": list(v) if isinstance(v, tuple) else v}
                           for a, e, p, v in profile.not_given},
             "assumption_aliases": dict(profile.assumption_aliases),
+            "travel_group": ({"fact": TRAVEL_GROUP_FACT, **asdict(GROUP_RECORDS[profile.name])}
+                             if profile.name in GROUP_RECORDS else None),
             "ontology": onto["digests"]}
     return {str(o): write_delivery(read_delivery(t, profile), o, profile, onto, meta, jobs, min_free_gb)
             for t, o in zip(targets, outs)}
@@ -545,7 +709,7 @@ def main(argv: list[str]) -> int:
                                        "not_given": g["not_given"]}
                                    for s, g in r["manifests"].items()},
                      "files": r["files"], "removed_totals": r["removed_totals"], "aliased_totals": r["aliased_totals"],
-                     "not_given_totals": r["not_given_totals"]}
+                     "not_given_totals": r["not_given_totals"], "travel_group_totals": r["travel_group_totals"]}
                for out, r in recs.items()}
     print(json.dumps(summary, indent=1))
     return 0

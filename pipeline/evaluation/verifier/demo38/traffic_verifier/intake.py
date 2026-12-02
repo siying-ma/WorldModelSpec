@@ -45,8 +45,10 @@ manifest does not list is treated as one it declares absent; and the aliases
 `asm.way_within_business_or_residential_district` is `asm.business_or_residential_district`,
 `asm.way_outside_business_district` is `asm.outside_business_district`. It is the same rule, lists,
 states and aliases as the pipeline's own intake of training deliveries
-(`pipeline/evaluation/overlays/intake.py`, profile `carla`, version `carla-intake-v5`), which in
-addition admits only the manifest sources of the deliveries it was written for.
+(`pipeline/evaluation/overlays/intake.py`, profile `carla`, version `carla-intake-v6`), which in
+addition admits only the manifest sources of the deliveries it was written for, and derives the
+declared fact `fact.same_travel_group` from each recording's metadata; the verifier receives a trace
+and a manifest and no metadata, so it does not derive that fact.
 """
 from __future__ import annotations
 
@@ -98,7 +100,7 @@ ENTITIES = {"user": "users", "device": "devices"}
 ASSUMPTION_ALIASES = (("asm.way_within_business_or_residential_district", "asm.business_or_residential_district"),
                       ("asm.way_outside_business_district", "asm.outside_business_district"))
 CARLA = Profile(
-    name="carla", version="carla-intake-v5", value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v6", value_attributes=VALUE_ATTRIBUTES,
     unlisted_absent=UNLISTED_ABSENT,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "

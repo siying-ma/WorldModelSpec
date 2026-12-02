@@ -275,6 +275,124 @@ class StatesNotGiven(_Tmp):
         self.assertEqual(len({a for a, *_ in intake.NOT_GIVEN}), len(intake.NOT_GIVEN))
 
 
+def caravan_trace(positions: dict, subject: int = 26, facts: list | None = None) -> bytes:
+    """Two scenes on a road whose lanes 2 and 3 run along x: each road user (track → position at the first
+    scene) occupies the lane its y names (-2 lane 3, -6 lane 2) and the roadway 5; `facts` the first scene states."""
+    def scene(t):
+        users = [{"track": k, "classes": ["motor_vehicle"], "kin": {"position": [x + t, y], "heading": [1.0, -0.0]}}
+                 for k, (x, y) in positions.items()]
+        occ = [[k, {-2: 3, -6: 2}[y]] for k, (_x, y) in positions.items()] + [[k, 5] for k in positions]
+        out = {"t": t, "subject": subject, "users": users, "occupancy_observed": True, "occupies": occ,
+               "structures": [{"id": 2, "kind": "lane"}, {"id": 3, "kind": "lane"}, {"id": 5, "kind": "roadway"}],
+               "devices": []}
+        if facts and t == 0:
+            out["facts"] = facts
+        return out
+    return json.dumps({"scenes": [scene(t) for t in (0, 50)]}).encode()
+
+
+COLUMN = {25: (400, -2), 26: (335, -2), 27: (270, -2)}
+OUTSIDER = {28: (362, -6)}
+
+
+def caravan(outsider_becomes_member=False) -> dict:
+    value = {"members": ["front", "ego", "rear"], "ordering_front_to_rear": ["front", "ego", "rear"]}
+    if outsider_becomes_member is not None:
+        value["outsider_becomes_member"] = outsider_becomes_member
+    return {"variable_assignments": {"caravan_membership": {"kind": "world_setup", "value": value}}}
+
+
+class TravelGroup(_Tmp):
+    def taken_in(self, traces: dict, records: dict, metadata: dict | None = None):
+        """The intake of a delivery of one recording per key of `traces`, each with its case definition."""
+        rs = [rec(k, manifest()) for k in traces]
+        dl = tpub.make_pub(self.root / "d-pub", rs, sup=False, traces={r["rid"]: traces[r["rid"][0]] for r in rs})
+        mans = {sha(r["manifest"]): (json.loads(r["manifest"])["source"], opub.PRIOR) for r in rs}
+        pin = tpub.pins(dl)["src-sha"] | {"manifests": mans, "shared": sha(rs[0]["manifest"])}
+        with mock.patch.object(opub, "DELIVERIES", {"src-sha": pin}):
+            opub.build(dl, self.root / "d", r9_library.library(), jobs=1)
+        d = self.root / "d"
+        folders = {}
+        for f in (d / "work/demo-train").iterdir():
+            key = f.name.split("--")[1][0]
+            folders[key] = f
+            if records.get(key) is not None:
+                (f / "evidence/accepted_case_definition.json").write_text(json.dumps(records[key]))
+            if (metadata or {}).get(key):
+                m = json.loads((f / "metadata.json").read_bytes())
+                (f / "metadata.json").write_text(json.dumps(dict(m, **metadata[key]), indent=2) + "\n")
+        block = self.run_intake(d)[str(d) + "-carla"]
+        out = Path(str(d) + "-carla")
+        got = {}
+        for k, f in folders.items():
+            o = out / f.relative_to(d)
+            got[k] = {"scenes": scenes(o / "trace.json"), "manifest": json.loads((o / "manifest.json").read_bytes()),
+                      "record": block["recordings"][next(r for r in block["recordings"] if r.startswith(k))]["travel_group"]}
+        return out, block, got
+
+    @staticmethod
+    def facts(scene: dict) -> dict:
+        return {tuple(f["users"]): f["value"] for f in scene.get("facts") or [] if f["id"] == intake.TRAVEL_GROUP_FACT}
+
+    def test_a_matched_column_is_one_group_and_an_outsider_is_outside_only_where_the_record_says_so(self):
+        tr = caravan_trace(COLUMN | OUTSIDER)
+        out, block, got = self.taken_in({"a": tr, "b": tr}, {"a": caravan(False), "b": caravan(None)})
+        members = [(x, y) for x in COLUMN for y in COLUMN if x != y]
+        false = [p for m in COLUMN for p in ((m, 28), (28, m))]
+        for s in got["a"]["scenes"]:
+            self.assertEqual(self.facts(s), {**{p: True for p in members}, **{p: False for p in false}})
+        for s in got["b"]["scenes"]:
+            self.assertEqual(self.facts(s), {p: True for p in members})
+        self.assertEqual(got["a"]["record"], {"lane": 3, "tracks": {"front": 25, "ego": 26, "rear": 27}, "outsiders": [28],
+                                              "written": {"true": 12, "false": 12}, "stated": 0,
+                                              "places": ["evidence/accepted_case_definition.json:variable_assignments"]})
+        self.assertEqual(got["b"]["record"]["written"], {"true": 12, "false": 0})
+        for k in "ab":
+            self.assertEqual(got[k]["manifest"]["facts"], [intake.TRAVEL_GROUP_FACT])
+        self.assertNotIn("facts", json.loads((out / "inputs/shared/manifest.json").read_bytes()))
+        self.assertEqual(block["travel_group_totals"], {"written": {"true": 24, "false": 12, "recordings": 2},
+                                                        "not_written": {}})
+        self.assertEqual(block["travel_group"]["fact"], intake.TRAVEL_GROUP_FACT)
+        # the output's dataset reads every digest; taken in again, nothing is added
+        dataset.build(out, self.root / "ds", LIBRARY, jobs=1)
+        again = self.run_intake(out)[str(out) + "-carla"]
+        rec_a = next(r for k, r in again["recordings"].items() if k.startswith("a"))
+        self.assertEqual(rec_a["travel_group"]["written"], {"true": 0, "false": 0})
+        self.assertEqual(rec_a["travel_group"]["stated"], 24)
+        self.assertEqual(rec_a["trace_sha256"], rec_a["trace_sha256_before"])
+        self.assertEqual(rec_a["manifest_sha256"], rec_a["manifest_sha256_before"])
+
+    def test_nothing_is_written_where_the_column_is_not_the_record_s(self):
+        wrong = {"n": caravan_trace(COLUMN | {28: (362, -2)}),     # a fourth road user in the subject's lane
+                 "s": caravan_trace(COLUMN | OUTSIDER, subject=25),  # the subject at the front
+                 "r": caravan_trace(COLUMN | OUTSIDER),              # no record
+                 "x": caravan_trace(COLUMN | OUTSIDER)}              # its records disagree
+        meta = {"x": {"published_record": {"variable_assignments": caravan(True)["variable_assignments"]}}}
+        out, block, got = self.taken_in(wrong, {"n": caravan(), "s": caravan(), "x": caravan()}, meta)
+        for k, g in got.items():
+            self.assertTrue(all(not self.facts(s) for s in g["scenes"]), k)
+            self.assertNotIn("facts", g["manifest"], k)
+        self.assertEqual(got["n"]["record"], {"reason": "4 road users occupy the subject's lane 3; the record orders 3"})
+        self.assertEqual(got["s"]["record"],
+                         {"reason": "the subject is road user 1 from the front of lane 3, not the record's ego"})
+        self.assertEqual(got["r"]["record"], {"reason": "no record"})
+        self.assertIn("differ", got["x"]["record"]["reason"])
+        self.assertEqual(block["travel_group_totals"]["written"], {"true": 0, "false": 0, "recordings": 0})
+        self.assertEqual(sum(block["travel_group_totals"]["not_written"].values()), 4)
+
+    def test_a_fact_the_trace_states_is_kept(self):
+        stated = [{"id": intake.TRAVEL_GROUP_FACT, "users": [25, 26], "value": False},
+                  {"id": "fact.other", "users": [25], "value": True}]
+        out, block, got = self.taken_in({"a": caravan_trace(COLUMN, facts=stated)}, {"a": caravan()})
+        first, second = got["a"]["scenes"]
+        self.assertEqual(first["facts"][:2], stated)
+        self.assertEqual(self.facts(first)[(25, 26)], False)
+        self.assertEqual(self.facts(first)[(26, 25)], True)
+        self.assertEqual(len(self.facts(first)), 6)
+        self.assertEqual(self.facts(second), {p: True for p in self.facts(second)})
+        self.assertEqual((got["a"]["record"]["written"], got["a"]["record"]["stated"]), ({"true": 11, "false": 0}, 1))
+
+
 class UnlistedKinds(_Tmp):
     def test_a_kind_the_manifest_never_listed_is_refused_when_the_trace_lists_it(self):
         ramp = {"id": 9, "kind": "ramp_lane", "boundary": [[0, 0], [1, 0], [1, 1]]}

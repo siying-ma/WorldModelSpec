@@ -136,7 +136,9 @@ lists positively a class its manifest declares absent is refused. The report's `
 the manifest's `source`, what was converted, and what stayed absent and why. The package's README
 lists the profiles: `carla` is the operator's ruling of 2026-11-24 for the CARLA generator, with the
 decisions of 2026-12-01 (the states not given, `st.ramp_lane`, the aliases). Its rule, lists, signals and aliases are those of the pipeline's delivery intake (`../overlays/intake.py`), which in addition
-admits only the manifest sources of the training deliveries it was written for; where both are in
+admits only the manifest sources of the training deliveries it was written for and derives the
+declared fact `fact.same_travel_group` from each recording's metadata, which the verifier does not
+receive; where both are in
 the tree, the verifier's tests check that the rule, lists, signals and aliases agree. A verdict reached through an
 intake rests on the profile's ruling as well as on the trace.
 
