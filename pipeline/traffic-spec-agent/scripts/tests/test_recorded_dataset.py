@@ -203,6 +203,13 @@ class Build(_Fixture):
         with self.assertRaisesRegex(dataset.DatasetError, "does not list"):
             self.build(dl, name="ds2", exclude={"zzz": "x"})
 
+    def test_a_dataset_with_every_recording_excluded_opens_empty(self):
+        dl = self.delivery()
+        meta = self.build(dl, exclude={r["rid"]: "operator: no training data in this run" for r in RECS})
+        self.assertEqual((meta["counts"]["recordings"], meta["sources"]), (0, {}))
+        ds = dataset.Dataset(self.root / "ds")
+        self.assertEqual((ds.rows, ds.data_version), ([], meta["data_version"]))
+
     def test_a_dataset_is_built_once(self):
         dl = self.delivery()
         self.build(dl)
