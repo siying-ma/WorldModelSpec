@@ -571,6 +571,46 @@ class Baseline(Base):
                 txn.verify()
                 txn.commit()
 
+    def test_a_record_enters_as_the_validator_normalises_it(self):
+        # a session's record may carry a null optional field, which the validator drops
+        concepts, nodes = standard()
+        with world(concepts, nodes) as (run, lib):
+            with Txn(run, validator=cand.validate_records) as txn:
+                rec = {**concepts[CA], "definition": None, "supersedes": None, "counterexample": None}
+                txn.apply([cand.Change("concept", CA, rec, files("concept", CA, "v2"))])
+                self.assertFalse({"definition", "supersedes", "counterexample"} & set(txn.view.accepted_concepts[CA]))
+                applied = record_digest(txn.view.accepted_concepts[CA])
+                results = txn.verify()
+                self.assertIn(("validate", CA), {(r.check, r.subject) for r in results})
+                self.assertEqual(record_digest(txn.view.accepted_concepts[CA]), applied)
+
+    def test_the_validator_judges_copies(self):
+        concepts, nodes = standard()
+
+        def rewrites(txn, nodes_, concepts_):            # a validator whose normalisation depends on when it runs
+            for c in concepts_:
+                c.raw["contract"] += " Normalised."
+            return passing(txn, nodes_, concepts_)
+        with world(concepts, nodes) as (run, lib):
+            with Txn(run, validator=rewrites) as txn:
+                txn.apply([cand.Change("concept", CA, concepts[CA], files("concept", CA, "v2"))])
+                applied = record_digest(txn.view.accepted_concepts[CA])
+                results = txn.verify()
+                self.assertTrue(all(r.status == "pass" for r in results), results)
+                self.assertEqual(record_digest(txn.view.accepted_concepts[CA]), applied)
+
+    def test_a_change_made_while_checking_is_refused_and_named(self):
+        concepts, nodes = standard()
+
+        def rewrites(txn, aff):                          # a hook that changes a record it was given to check
+            txn.view.accepted_concepts[CA]["contract"] += " Rewritten."
+            return [cand.CheckResult("stand_in", CA, "pass")]
+        with world(concepts, nodes) as (run, lib):
+            with Txn(run, hooks=(rewrites,)) as txn:
+                txn.apply([cand.Change("concept", CA, concepts[CA], files("concept", CA, "v2"))])
+                with self.assertRaisesRegex(RuntimeError, rf"changed while it was checked: concept record `{CA}`$"):
+                    txn.verify()
+
     def test_the_default_hooks_review_the_concept_and_refuse_until_the_label_check_runs(self):
         from harness.phases import review
         concepts, nodes = standard()
