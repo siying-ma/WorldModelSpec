@@ -453,6 +453,65 @@ class Gate(Base):
                                  ["library/TrafficSpec/a.lean", "library/TrafficSpec/c.lean"])
 
 
+class OwnerFiles(Base):
+    """The live owner's lock and record stay in production only: a candidate's copy, kept under the
+    run's directory after it closes, never carries them, so it never makes a checkpoint refused."""
+
+    @contextmanager
+    def owned(self, lib: Path):
+        """The library's lock held, as an owner holds it, and its record written."""
+        import fcntl
+        (lib / ".run.owner.json").write_text(json.dumps({"pid": 1, "run_id": "r", "nonce": "n", "pgids": []}))
+        with open(lib / ".run.lock", "a+") as fd:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            yield
+
+    def lock_is_held(self, lib: Path) -> bool:
+        import fcntl
+        with open(lib / ".run.lock", "a+") as other:
+            try:
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            fcntl.flock(other, fcntl.LOCK_UN)
+            return False
+
+    def test_a_candidate_does_not_inherit_the_owners_lock_and_the_lock_stays_held(self):
+        from harness.store import owner
+        concepts, nodes = standard()
+        with world(concepts, nodes) as (run, lib), self.owned(lib):
+            record = (lib / ".run.owner.json").read_bytes()
+            with Txn(run) as txn:
+                for name in owner.OWNER_FILES:
+                    self.assertFalse((txn.library / name).exists(), name)
+                self.assertTrue((txn.library / ".inactive.json").exists())     # the rest of the library is copied as before
+                self.assertTrue(self.lock_is_held(lib))
+                self.assertEqual((lib / ".run.owner.json").read_bytes(), record)
+                txn.close("measured")
+            self.assertTrue(self.lock_is_held(lib))
+            self.assertEqual((lib / ".run.owner.json").read_bytes(), record)
+
+    def test_a_closed_candidate_leaves_no_owner_file_under_the_run(self):
+        from harness.tools import handoff
+        concepts, nodes = standard()
+        with world(concepts, nodes) as (run, lib), self.owned(lib):
+            with Txn(run) as txn:
+                txn.close("measured")
+            self.assertTrue((txn.library / "TrafficSpec").is_dir())            # the closed candidate's tree is kept
+            self.assertTrue(txn.library.is_relative_to(run.dir))
+            self.assertEqual(handoff.owner_files("r"), [])
+
+    def test_an_owner_file_under_the_run_is_still_refused(self):
+        from harness.tools import handoff
+        concepts, nodes = standard()
+        with world(concepts, nodes) as (run, lib):
+            stray = run.dir / "iter-001" / "candidate" / "x" / "tree" / "library"
+            stray.mkdir(parents=True)
+            (stray / ".run.lock").write_text("")
+            (run.dir / ".run.owner.json").write_text("{}")
+            self.assertEqual(handoff.owner_files("r"), [".run.owner.json", "iter-001/candidate/x/tree/library/.run.lock"])
+
+
 class Baseline(Base):
 
     def test_a_commit_is_refused_when_the_production_baseline_moved(self):

@@ -523,7 +523,8 @@ class Candidate:
     @classmethod
     def open(cls, run: Run, *, base: dict | None = None, validator: Validator | None = None,
              hooks=DEFAULT_HOOKS, scheduling: Scheduling = SCHEDULING, tunable: bool = False) -> "Candidate":
-        """Copy the run's library and state into a new candidate. `base` is what every dependency
+        """Copy the run's library (without its owner's lock and record) and state into a new
+        candidate. `base` is what every dependency
         context is computed against besides the record (Core and the ontology; by default the run's
         current semantic inputs); `validator` the validator the affected records go through
         (`validate_records` by default); `hooks` the checks run after the gates and witnesses;
@@ -559,6 +560,8 @@ class Candidate:
         cp = subprocess.run(["cp", "-a", "--reflink=auto", str(paths.LIBRARY), str(self.library)], capture_output=True, text=True)
         if cp.returncode != 0:
             raise RuntimeError(f"the library could not be copied into {self.tree}: {cp.stderr.strip()}")
+        for name in owner.OWNER_FILES:                      # the live owner's, never the copy's, which outlives it
+            (self.library / name).unlink(missing_ok=True)
         base_reading = Path(run.opts.reading).resolve()
         if base_reading.is_relative_to(paths.LIBRARY.resolve()):
             rel = base_reading.relative_to(paths.LIBRARY.resolve()).as_posix()

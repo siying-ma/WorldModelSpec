@@ -317,6 +317,14 @@ def _code_refusal(manifest: dict, now: dict, stage_id: str | None = None) -> str
             f"baseline{f' (commit {commit})' if commit else ''}")
 
 
+def owner_files(run_id: str) -> list[str]:
+    """The paths, relative to the run's directory, of every owner lock or record anywhere under it:
+    a checkpoint holding one is refused."""
+    from ..store import owner
+    rd = paths.run_dir(run_id)
+    return [p.relative_to(rd).as_posix() for p in sorted(rd.rglob("*")) if p.name in owner.OWNER_FILES]
+
+
 def verify(run_id: str, artifacts: bool = True, for_transition: bool = False) -> tuple[list[str], list[str]]:
     """The checks before a machine continues a handed-over run: (refusals, warnings). Refused: no
     manifest; another run version than the one that started the run (the manifest's, or the saved
@@ -377,7 +385,7 @@ def verify(run_id: str, artifacts: bool = True, for_transition: bool = False) ->
         bad = [f"it cannot be read ({e})"]
     if bad:
         refusals.append("the run's snapshot state.json is not one a resume restores (" + "; ".join(bad[:6]) + ")")
-    stray = [p.name for p in paths.run_dir(run_id).rglob("*") if p.name in (".run.owner.json", ".run.lock")]
+    stray = owner_files(run_id)
     if stray:
         refusals.append(f"the run's directory holds lock or owner files: {stray[:4]}")
     tc, was = toolchain(), m.get("toolchain", {})
