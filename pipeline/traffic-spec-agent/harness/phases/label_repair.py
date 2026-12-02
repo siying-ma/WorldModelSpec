@@ -24,8 +24,9 @@ reviewed or another law proposed is refused with its reason (`ChangeRefused`). A
 record keeps its segmentation, each span its atoms and concepts, its parameters, and a concept its
 interface); a record whose mapping changed, or whose Lean does not pass the gate, is coded by a coding
 session in the same candidate. A withdrawal of kind `plan` plans the law again inside the same
-candidate (a new cut and every node), then codes it; one of kind `atom` or `operator` files a gap and
-blocks the law; one of kind `concept` (a dependency-defect report) waits for the concept
+candidate (a new cut and every node), the plan session shown what the repair was shown (its state and
+goal, its label evidence, its review findings) and why it withdrew (`replan_evidence`), then codes it;
+one of kind `atom` or `operator` files a gap and blocks the law; one of kind `concept` (a dependency-defect report) waits for the concept
 adjudication, with nothing charged, and so does a coder's report no one decided (`review.NOT_JUDGED`),
 its candidate unpublished. A change request goes, by its object, to the outer loop's request file
 (Core, the ontology, a prompt) or to the operator's queue (a label, a parameter, the corpus, the
@@ -358,9 +359,21 @@ def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int
     only where its labels disagree, the review's sentence with `row`, a review row standing on
     findings); and its evidence (the label evidence where it was label-checked, then `findings`, the
     review findings block)."""
-    from . import review_repair
     st = run.label_states[law.id]
-    limit = review_repair.attempt_limit(run, law.id) if line != "label" else run.opts.label_repair_attempts
+    reports = reports_block(st.get("reports", []))
+    label = ((run.dir / st["evidence"]).read_text(encoding="utf-8") + reports + source_block(run, st)) if line != "review" else reports
+    return {**law_parts(run, txn, law, defs, onto),
+            "verdict": law_state(run, law.id, repairs, line, row),
+            "evidence": label + findings}
+
+
+def law_state(run, law: str, repairs: int, line: str = "label", row: dict | None = None) -> str:
+    """The law's state as a repair on its `line` is shown it: the label check's sentence where it was
+    label-checked, the repair goal only where its labels disagree, the review's sentence with `row`,
+    and how the law's previous repair ended (`previous_block`)."""
+    from . import review_repair
+    st = run.label_states[law]
+    limit = review_repair.attempt_limit(run, law) if line != "label" else run.opts.label_repair_attempts
     state = ""
     if line != "review":
         goal = (f" Repair goal: {label_check.goal_for(st['outcome'])}." if line == "label" or st["outcome"] in ("mismatch", "undecided")
@@ -373,11 +386,31 @@ def prompt_parts(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int
                  f"{goal} Label repair {repairs + 1} of {limit} for this law.\n")
     if row is not None:
         state += review_repair.review_verdict(row, repairs + 1, limit, own_count=line == "review")
-    reports = reports_block(st.get("reports", []))
-    label = ((run.dir / st["evidence"]).read_text(encoding="utf-8") + reports + source_block(run, st)) if line != "review" else reports
-    return {**law_parts(run, txn, law, defs, onto),
-            "verdict": "## The law's state\n\n" + state + previous_block(st),
-            "evidence": label + findings}
+    return "## The law's state\n\n" + state + previous_block(st)
+
+
+def shown_findings(run, law: str, line: str, row: dict | None) -> str:
+    """The review findings block a repair on `line` is shown: none on the label line; on the joint
+    and review lines `row`'s findings (`review_repair.evidence_of`), on the review line with the label
+    results the law already has as non-regression context (`review_repair.label_context`)."""
+    from . import review_repair
+    if line not in ("joint", "review"):
+        return ""
+    return review_repair.evidence_of(run, row, review_repair.label_context(run, law) if line == "review" else None)
+
+
+def replan_evidence(run, law: str, repairs: int, line: str, row: dict | None, withdrawals: list[dict]) -> str:
+    """The evidence of a law planned again because its law-level repair withdrew it with kind `plan`:
+    what that repair was shown of the law, its state and repair goal (`law_state`), its label evidence
+    on the label and joint lines (the `## Label mismatches` block its last committed check rendered),
+    its review findings on the joint and review lines (`shown_findings`: each finding whole, its
+    behaviour difference with it), and the withdrawals' reasons; never the source report, which no
+    plan session is shown. Only this entry point gives a planning session repair evidence."""
+    st = run.label_states[law]
+    label = (run.dir / st["evidence"]).read_text(encoding="utf-8") if line != "review" and st.get("evidence") else ""
+    why = ["", "## Why the law is planned again", "", "Its repair withdrew the law's records for a new cut (kind `plan`):"]
+    why += [f"- `{w['node_id']}`: {w['withdraw'].get('missing', '')}" for w in withdrawals]
+    return law_state(run, law, repairs, line, row) + "\n" + label + shown_findings(run, law, line, row) + "\n".join(why) + "\n"
 
 
 def law_parts(run, txn, law: corpus.Law, defs: list[dict], onto) -> dict[str, str]:
@@ -464,7 +497,7 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
     from . import review_repair
     st = run.label_states[law.id]
     shown = line in ("joint", "review")
-    findings = review_repair.evidence_of(run, row, review_repair.label_context(run, law.id) if line == "review" else None) if shown else ""
+    findings = shown_findings(run, law.id, line, row)
     parts = prompt_parts(run, txn, law, defs, onto, repairs, line, row, findings)
     key = input_digest(run, parts, st, findings)
     if st.get("active") and st["active"].get("input") != key:
@@ -536,6 +569,27 @@ def changes_of(txn, out: Output, law: str) -> tuple[list, list[tuple[str, str]],
             kind, rec = current[ident]
             changes.append(candidate_phase.Change(kind, ident, {k: v for k, v in rec.items() if k != "fenced"}, fs))
     return changes, coder, notes
+
+
+def catalogued(txn, rec: dict) -> dict:
+    """A node record with its declared items completed from the candidate's catalogue of declared-fact
+    ids, as validation completes a planned record: an item that reuses a catalogued id without its
+    meaning takes the catalogue's meaning, and a reused `fact.*` id each term it does not give. A
+    meaning or a term the item gives is kept, for the candidate to compare with the catalogue's."""
+    from ..model.reading import DECLARING_KEYS, FACT_TERMS
+    decls = txn.reading.declarations()
+
+    def full(d):
+        have = decls.get(d.get("id")) if isinstance(d, dict) else None
+        if have is None:
+            return d
+        out = dict(d)
+        if not str(out.get("meaning") or "").strip():
+            out["meaning"] = have.get("meaning")
+        if str(out.get("id")).startswith("fact."):
+            out.update({k: have[k] for k in FACT_TERMS if have.get(k) is not None and not str(out.get(k) or "").strip()})
+        return out
+    return {**rec, **{k: [full(d) for d in rec[k]] for k in DECLARING_KEYS if isinstance(rec.get(k), list)}}
 
 
 def code_in_candidate(txn, records: list[tuple[str, str]], law: str | None = None, earlier: Path | None = None) -> dict[str, dict]:
@@ -786,15 +840,16 @@ def concept_fix(run, txn, rep, d: Path, defs: list[dict], law: str) -> tuple[lis
                                                                  if k == "callers"}, **new})], [("concept", rep.concept)]
 
 
-def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str]) -> tuple[list, list[tuple[str, str]]]:
-    """A law planned again inside the candidate: a plan session over the law alone, its new cut and
-    every node (and new concept), the law's old nodes the plan does not keep withdrawn; every record
-    of the plan is the coder's. What the plan writes for the operator joins `to_user`, once per note."""
+def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str], evidence: str) -> tuple[list, list[tuple[str, str]]]:
+    """A law planned again inside the candidate: a plan session over the law alone, shown `evidence`
+    (`replan_evidence`, what the repair that withdrew it was shown), its new cut and every node (and
+    new concept), the law's old nodes the plan does not keep withdrawn; every record of the plan is
+    the coder's. What the plan writes for the operator joins `to_user`, once per note."""
     from .feedback import deliver_operator_notes
     from .plan import operator_notes, run_plan
     with txn.inside():                                 # its validator, run from the session, reads the candidate
         txn.write_scope()
-        plan_dir = run_plan(txn.view, [law], defs, tag=f"label-{law.id}", label_repair=True)
+        plan_dir = run_plan(txn.view, [law], defs, tag=f"label-{law.id}", evidence=evidence)
     deliver_operator_notes(run, to_user, operator_notes(plan_dir))
     nodes = [n for n in blueprint.load(plan_dir / "blueprint.jsonl") if n.raw.get("law_refs", [None])[0] == law.id]
     if not nodes:
@@ -802,7 +857,7 @@ def replan(run, txn, law: corpus.Law, defs: list[dict], to_user: list[str]) -> t
     concepts = [c for c in blueprint.load_concepts(plan_dir / "blueprint.jsonl") if c.id not in txn.view.all_concepts()]
     old = set(law_nodes(txn.view, law.id))
     changes = [candidate_phase.Change("concept", c.id, c.raw) for c in concepts]
-    changes += [candidate_phase.Change("node", n.id, n.raw) for n in nodes]
+    changes += [candidate_phase.Change("node", n.id, catalogued(txn, n.raw)) for n in nodes]
     changes += [candidate_phase.Change("node", i, None) for i in sorted(old - {n.id for n in nodes})]
     return changes, [("concept", c.id) for c in concepts] + [("node", n.id) for n in nodes]
 
@@ -1124,6 +1179,7 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
     st = run.label_states[law.id]
     d, read = run_session(run, txn, law, defs, onto, repairs, to_user, line=line, row=row)
     out.__dict__.update(read.__dict__)
+    out.records = [r if isinstance(r, ConceptRecord) else Node(catalogued(txn, r.raw)) for r in out.records]
     if out.errors:
         st["last_outcome"] = "refused: " + "; ".join(out.errors[:3])
         to_user.append(f"`{law.id}`: its label repair output was refused ({'; '.join(out.errors[:2])})")
@@ -1152,7 +1208,8 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
         gaps += [w for w in out.withdrawals if w["withdraw"].get("kind") in ("atom", "operator")]
         return "gap"
     if "plan" in kinds:
-        more, coder = replan(run, txn, law, defs, to_user)
+        more, coder = replan(run, txn, law, defs, to_user, replan_evidence(
+            run, law.id, repairs, line, row, [w for w in out.withdrawals if w["withdraw"].get("kind") == "plan"]))
         changes = changes + more
         plans[law.id] = sorted(c.ident for c in more if c.kind == "node" and c.record is not None)
         notes.append("the law was planned again in the candidate")
