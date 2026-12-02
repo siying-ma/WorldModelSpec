@@ -1,8 +1,10 @@
-"""Integrate: registries, whole-library build, every witness, composition DAG. A failure is
-attributed to the candidates that caused it, never to the newest ones by default.
+"""Integrate: registries, whole-library build, the witnesses whose verdict could have changed,
+composition DAG. A failure is attributed to the candidates that caused it, never to the newest ones
+by default.
 
 The result has a status:
-- `verified`: the library builds and every witness holds with the kept candidates;
+- `verified`: the library builds and every witness whose verdict could have changed holds with the
+  kept candidates (`stale_witnesses`); the others hold as their gates found them;
 - `candidates_rejected`: some candidates were removed, each for a failure attributed to it (or to a
   candidate it depends on, in which case it is `waiting`, not rejected);
 - `infrastructure`: the toolchain or the witness harness did not run, or the reading does not decode;
@@ -42,6 +44,60 @@ def main : IO Unit := do
 '''
 
 
+def _scoped_witness_harness(reading_json: Path, registries: dict[str, dict]) -> str:
+    """A witness program that holds each owner's witnesses against that owner's own registry
+    (`registries`: owner id -> {"nodes", "concepts"}, ids the library registers), so its cost is the
+    sum over owners of their scenarios times their registry, never every scenario times the library.
+    It imports what the union of the registries registers (`index_sync.registry_source`, from the
+    modules the library build compiled; no generated file is rewritten). Each witness is held as the
+    generated witness root holds it, `witnessRun` against the owner's rules and the instances of its
+    concepts that have witnesses, with its concepts; a failure is printed as `FAIL\\t<owner>\\t<why>`.
+    Every rule a witness's own set members compose that is neither one of them nor in its owner's
+    rules is printed as `SETREF\\t<owner>\\t<id>`: the rule-set operators resolve such a rule against
+    the rules the witness runs with, so its verdict there depends on what they hold."""
+    union = lambda k: sorted({i for r in registries.values() for i in r[k]})
+    imports, defs = index_sync.registry_source(union("nodes"), union("concepts"))
+    cwit = {c for c in union("concepts") if (paths.LIBRARY / nodeid.concept_witness_path(c)).exists()}
+    lean_list = lambda xs, sep=", ": "[" + sep.join(xs) + "]"
+    body, rows, wmods = [], [], set()
+    for k, (owner, reg) in enumerate(sorted(registries.items())):
+        if nodeid.is_concept_id(owner):
+            if owner not in cwit:
+                continue
+            scenarios = f"{nodeid.concept_witness_namespace(owner)}.scenarios"
+        else:
+            if not (paths.LIBRARY / nodeid.witness_path(owner)).exists():
+                continue
+            scenarios = f"{nodeid.witness_namespace(owner)}.scenarios"
+            wmods.add(nodeid.witness_module(owner))
+        instances = " ++ ".join(f"{nodeid.concept_witness_namespace(c)}.instances" for c in reg["concepts"] if c in cwit) or "[]"
+        body.append(f"def concepts{k} : List Concept := {lean_list([f'{nodeid.concept_namespace(c)}.concept' for c in reg['concepts']])}\n"
+                    f"def rules{k} : List Rule := {lean_list([f'{nodeid.rule_namespace(i)}.rule' for i in reg['nodes']])} ++\n"
+                    f"  (({instances}) : List Concept.Instance).filterMap (Concept.asRule concepts{k})\n")
+        rows.append(f"({json.dumps(owner)}, rules{k}, concepts{k}, {scenarios})")
+    return (imports + "import TrafficSpec.Core.Evidence.Builders\nimport TrafficSpec.Core.Runtime.Decode\n"
+            + "".join(f"import {m}\n" for m in sorted(wmods))
+            + "".join(f"import {nodeid.concept_witness_module(c)}\n" for c in sorted(cwit)) + defs + "open TrafficSpec\n"
+            + index_sync.WITNESS_RUN_DEFS + "".join(body)
+            + "def ownedScenarios : List (String × List Rule × List Concept × List Scenario) :=\n  "
+            + lean_list(rows, ",\n  ") + "\n"
+            + f'''def main : IO Unit := do
+  let text ← IO.FS.readFile {json.dumps(str(reading_json))}
+  match Decode.parse Decode.reading text with
+  | .error e => IO.println s!"READING_DECODE\\t{{e}}"
+  | .ok ρ => do
+    for (owner, rules, cs, scs) in ownedScenarios do
+      for sc in scs do
+        if let .error e := witnessRun rules ({{ sc with reading := ρ }} : Scenario) cs then
+          IO.println s!"FAIL\\t{{owner}}\\t{{e}}"
+        let mine := sc.setMembers.map (·.id)
+        for x in (sc.setMembers.flatMap Rule.composes).eraseDups do
+          if !mine.contains x && !(rules.any (·.id == x)) then IO.println s!"SETREF\\t{{owner}}\\t{{x}}"
+    IO.println s!"OWNERS\\t{{ownedScenarios.length}}\\tSCENARIOS\\t{{(ownedScenarios.flatMap (·.2.2.2)).length}}"
+    IO.println "DONE"
+''')
+
+
 def _owner_of_path(line: str) -> str | None:
     """The node or concept whose rule, concept or witness file an error line names, else None."""
     m = re.search(r"(TrafficSpec(?:Witness)?/[\w/.-]+?\.lean)", line)
@@ -56,13 +112,24 @@ def _owner_of_path(line: str) -> str | None:
 
 
 def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = None,
-                   only_concepts: list[str] | None = None) -> tuple[str, list[str], set[str]]:
+                   only_concepts: list[str] | None = None, witnesses=None) -> tuple[str, list[str], set[str]]:
     """(status, problems, owners): status `verified`, `failed` (owners name the nodes and concepts
     a failing witness or a failing file belongs to; an error no owner explains leaves `owners`
     short) or `infrastructure` (the build or the harness did not run for a reason no node owns,
     or the reading does not decode). With `only_*`, the registries hold those ids alone (a run's own
     accepted records), not every file on disk. Each build and witness run, and the lock, is timed
-    in `toolchain.jsonl` beside them."""
+    in `toolchain.jsonl` beside them.
+
+    The build always covers the whole registry. Without `witnesses`, every registered witness runs.
+    `witnesses`, called once the build passed, gives the witnesses to run (`stale_witnesses`:
+    `owners`, each with why its verdict could have changed) and, per owner, the registry to run them
+    against (`registries`: {"nodes", "concepts"}, or None for the whole registry), appended to
+    `witness_scope.jsonl`; an owner the registry does not carry (fenced, or without files) runs
+    nothing, as before; with no owner, no witness runs and the library is verified. Each owner's
+    witnesses run against its own registry (`_scoped_witness_harness`). An owner one of whose
+    witnesses has set members composing a rule that only the whole registry registers (`SETREF`)
+    runs again against the whole registry, and for it only that run decides. The generated
+    registries stay those of the whole registry: the witness program carries its own."""
     work.mkdir(parents=True, exist_ok=True)
     with gate._timed(work, "lock", lean.library_lock(paths.LIBRARY)):
         index_sync.write_index(only_nodes=only_nodes, only_concepts=only_concepts)
@@ -77,10 +144,43 @@ def verify_library(work: Path, reading: Reading, only_nodes: list[str] | None = 
                 return "infrastructure", ["library build did not run"] + out.splitlines()[-4:], set()
             return "failed", ["library build failed"] + errs[:8], owners
         rj = work / "reading.json"; rj.write_text(reading.lean_json(), encoding="utf-8")
-        h = work / "witness_harness.lean"; h.write_text(_witness_harness(rj), encoding="utf-8")
-        t0 = time.monotonic()
-        code, hout = lean.lean_run(paths.LIBRARY, h); ok = code == 0
-        gate._record(work, "witnesses", code, hout, time.monotonic() - t0)
+        h = work / "witness_harness.lean"
+        if witnesses is None:
+            h.write_text(_witness_harness(rj), encoding="utf-8")
+            t0 = time.monotonic()
+            code, hout = lean.lean_run(paths.LIBRARY, h); ok = code == 0
+            gate._record(work, "witnesses", code, hout, time.monotonic() - t0)
+        else:
+            scope = witnesses()
+            whole = index_sync.registered(only_nodes, only_concepts)
+
+            def within(reg: dict | None) -> dict:
+                keep = None if reg is None else {k: set(reg[k]) for k in ("nodes", "concepts")}
+                return {k: [i for i in ids if keep is None or i in keep[k]] for k, ids in zip(("nodes", "concepts"), whole)}
+
+            def held(registries: dict) -> tuple[bool, str]:
+                h.write_text(_scoped_witness_harness(rj, registries), encoding="utf-8")
+                t0 = time.monotonic()
+                code, text = lean.lean_run(paths.LIBRARY, h)
+                gate._record(work, "witnesses", code, text, time.monotonic() - t0)
+                return code == 0 and "DONE" in text, text
+
+            regs = {o: within(scope["registries"][o]) for o in scope["owners"] if o in set(whole[0]) | set(whole[1])}
+            with open(work / "witness_scope.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps({"owners": {o: [why] + ([len(regs[o]["nodes"]), len(regs[o]["concepts"])] if o in regs else ["not registered"])
+                                               for o, why in scope["owners"].items()}},
+                                   ensure_ascii=False) + "\n")
+            if not regs:
+                (work / "witness_harness.out").write_text("no witness whose verdict could have changed\nDONE\n", encoding="utf-8")
+                return "verified", [], set()
+            ok, hout = held(regs)
+            outside = set(whole[0])
+            rerun = {r[1] for r in (l.split("\t") for l in hout.splitlines() if l.startswith("SETREF\t"))
+                     if r[1] in regs and r[-1] in outside - set(regs[r[1]]["nodes"])}
+            if ok and rerun:
+                hout = "\n".join(l for l in hout.splitlines() if not (l.startswith(("FAIL\t", "SETREF\t")) and l.split("\t")[1] in rerun))
+                ok, again = held({o: within(None) for o in sorted(rerun)})
+                hout += "\n" + again
     (work / "witness_harness.out").write_text(hout, encoding="utf-8")
     decode = [l for l in hout.splitlines() if l.startswith("READING_DECODE\t")]
     if decode:
@@ -105,7 +205,8 @@ def run_integrate(run: Run, accepted_now: list[Node], reading: Reading, baseline
     "rejected": {id: reason}, "waiting": {id: reason}, "problems"}; a rejected or waiting candidate's
     files are rolled back, and its immutable snapshot is kept under `integrate/candidates/`. `held`
     names candidates that wait before anything is verified (one that uses a fenced record), with
-    the candidates that depend on them."""
+    the candidates that depend on them. Each verification builds the whole library and runs only the
+    witnesses whose verdict could have changed (`stale_witnesses`) of the candidates in it then."""
     concepts_now = list(concepts_now or [])
     concept_baselines = concept_baselines or {}
     concept_refs = concept_refs or {}
@@ -168,9 +269,14 @@ def run_integrate(run: Run, accepted_now: list[Node], reading: Reading, baseline
         for i in members:
             if i in nodes:
                 drop(i, why)
+
+    def verify(present: set[str]) -> tuple[str, list[str], set[str]]:
+        """The library verified with the candidates `present` in it: their files, and no other candidate's."""
+        return verify_library(work, reading, witnesses=lambda: stale_witnesses(run, reading, {i: kind[i] for i in present}, nodes))
+
     status, problems = "verified", []
     for _round in range(len(kind) + 1):
-        st, problems, owners = verify_library(work, reading)
+        st, problems, owners = verify({i for i in kind if i not in rejected and i not in waiting})
         if st == "verified":
             status = "verified" if not rejected and not waiting else "candidates_rejected"
             break
@@ -189,7 +295,7 @@ def run_integrate(run: Run, accepted_now: list[Node], reading: Reading, baseline
         # nothing names a candidate: rebuild from the verified baseline, one dependency-closed candidate at a time
         for i in live:
             remove(i)
-        st0, problems0, _o = verify_library(work, reading)
+        st0, problems0, _o = verify(set())
         if st0 != "verified":
             for i in live:
                 restore(i)
@@ -213,7 +319,7 @@ def run_integrate(run: Run, accepted_now: list[Node], reading: Reading, baseline
                 if i in waiting or i in rejected:
                     continue
                 restore(i)
-                st1, problems1, _o = verify_library(work, reading)
+                st1, problems1, _o = verify(verified | {i})
                 if st1 == "infrastructure":
                     status, problems, infra = "infrastructure", problems1, True
                     break
@@ -558,23 +664,107 @@ def admission_selection(run: Run, kind: str, ident: str) -> dict:
     and every concept are registered too. `missing` names the composed ids the view holds no record
     of: they are never silently dropped, and a caller that needs the whole closure treats them as an
     error."""
+    nodes, concepts = run.all_nodes(), run.all_concepts()
+    own, called, missing = record_closure(nodes, concepts, kind, ident)
+    if kind == "node" and (nodes.get(ident) or {}).get("rule_sets"):
+        return {"nodes": sorted(own | set(set_library(run))), "concepts": sorted(concepts), "keep": [ident], "missing": missing}
+    return {"nodes": sorted(own), "concepts": sorted(called), "keep": [ident], "missing": missing}
+
+
+def record_closure(nodes: dict[str, dict], concepts: dict[str, dict], kind: str, ident: str) -> tuple[set[str], set[str], list[str]]:
+    """What a record's own rule and witnesses need registered, in the records `nodes` and `concepts`:
+    (the record, if a node, with the nodes it composes and, through them, theirs; every concept those
+    nodes, or the concept itself, call, directly or through other concepts; the composed ids `nodes`
+    holds no record of)."""
     from ..model.blueprint import ConceptRecord
     from ..loop import concept_deps, concept_closure
-    nodes, concepts = run.all_nodes(), run.all_concepts()
     refs = {c: set(ConceptRecord(r).refs()) for c, r in concepts.items()}
     if kind == "concept":
-        return {"nodes": [], "concepts": sorted(concept_closure({ident}, refs) & set(concepts)), "keep": [ident], "missing": []}
+        return set(), concept_closure({ident}, refs) & set(concepts), []
     seen, frontier = set(), {ident}
     while frontier:
         seen |= frontier
         frontier = {c.get("rule") for i in frontier if i in nodes for c in Node(nodes[i]).dependencies()} - seen
     used = {c for i in seen if i in nodes for c in concept_deps(Node(nodes[i]))}
     missing = sorted(i for i in seen if i not in nodes and i != ident)
-    if (nodes.get(ident) or {}).get("rule_sets"):
-        return {"nodes": sorted((seen & (set(nodes) | {ident})) | set(set_library(run))), "concepts": sorted(concepts), "keep": [ident],
-                "missing": missing}
-    return {"nodes": sorted(seen & (set(nodes) | {ident})), "concepts": sorted(concept_closure(used, refs) & set(concepts)), "keep": [ident],
-            "missing": missing}
+    return seen & (set(nodes) | {ident}), concept_closure(used, refs) & set(concepts), missing
+
+
+def stale_witnesses(run: Run, reading: Reading, present: dict[str, str], candidates: dict[str, Node]) -> dict:
+    """The registered records whose witnesses an integration runs, each with why its verdict could
+    have changed, and the registry each runs against: {"owners": {id: why}, "registries": {id: {"nodes",
+    "concepts"} or None}}.
+    A witness's verdict rests on its scenario, its own rule, the rules it composes and the concepts it
+    calls, the reading values it reads and its own set members; the key of a record digests them, so a
+    record whose key and files are those its gate passed under gives the same verdicts again. Stale:
+    - a candidate of `present` (its kind; `candidates` holds the nodes) whose task directory holds no
+      `OK` verdict, whose key, computed as its coding task computed it (`code.task_context` on the
+      record it was coded from, a concept's as its task's `concept.json` holds it, and for a node in
+      the published records with its own law's candidates of `present`), is not the one that verdict
+      holds, or whose files are not those it passed;
+    - an accepted record that is no candidate of `present` and has no `OK` admission entry under its
+      admission key; a node that reads a rule-set operator is compared on its timeout key with the
+      entry's `judged_key`, since its witnesses' rule-set operators range over their own set members,
+      never over the library (a rule a set member composes outside them is resolved against the
+      registry: `verify_library` runs such a witness against the whole registry);
+    - a registered record no candidate or record owns: no key can be computed for it.
+    A stale record's registry is its closure (`record_closure`) in the published records and the
+    candidates of `present`; None (the whole registry) for one that has no record to close over."""
+    from ..loop import semantic_inputs
+    from . import code as code_phase
+    reg_nodes, reg_concepts = (set(x) for x in index_sync.registered())
+    records, concept_records = run.all_nodes(), run.all_concepts()
+    live = {i: candidates[i] for i, k in present.items() if k == "node"}
+    view = {**records, **{i: n.raw for i, n in live.items()}}
+    owners: dict[str, str] = {}
+    kinds = dict(present)
+    for ident, kind in present.items():
+        if kind == "node":
+            n = live[ident]
+            raw, d, rels = n.raw, node_dir(run, ident), (nodeid.rule_path(ident), nodeid.witness_path(ident))
+            catalogue = {"nodes": {**records, **{m.id: m.raw for m in live.values() if m.law == n.law}}, "concepts": concept_records}
+        else:
+            d, rels, catalogue = concept_dir(run, ident), (nodeid.concept_path(ident), nodeid.concept_witness_path(ident)), None
+            try:
+                raw = json.loads((d / "concept.json").read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                raw = None
+        try:
+            v = json.loads((d / "verdict.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            v = {}
+        extras = v.get("extras") or {}
+        if v.get("verdict") != "OK" or raw is None:
+            owners[ident] = "no passing gate verdict of its coding task"
+        elif extras.get("context") is None or extras["context"] != code_phase.task_context(run, kind, ident, raw, reading, catalogue):
+            owners[ident] = "its dependency key is not the one its gate passed under"
+        elif extras.get("candidate_digest") is None or extras["candidate_digest"] != _files_digest(rels):
+            owners[ident] = "its files are not those its gate passed"
+    accepted = [(kind, ident, rec) for kind, recs, reg in (("concept", concept_records, reg_concepts), ("node", records, reg_nodes))
+                for ident, rec in recs.items() if ident not in present and ident in reg]
+    if accepted:
+        gd, cache = gate_digest(), read_admission(run)
+        base = getattr(run, "base", None) or {k: v for k, v in semantic_inputs(run.opts).items() if k in ("core", "ontology")}
+    for kind, ident, rec in accepted:
+        kinds[ident] = kind
+        hit = cache.get(ident)
+        if entry_kind(hit) != "verdict" or hit["verdict"] != "OK":
+            owners[ident] = "no passing admission entry"
+            continue
+        try:
+            ok = (hit.get("judged_key") == timeout_key(run, kind, ident, reading, base, gate_value=gd) if kind == "node" and rec.get("rule_sets")
+                  else hit.get("key") == admission_key(run, kind, ident, reading, base, gate_value=gd))
+        except (ValueError, KeyError):
+            ok = False
+        if not ok:
+            owners[ident] = "no passing admission entry under its current key"
+    registries: dict[str, dict | None] = {}
+    for ident in owners:
+        own, called, _missing = record_closure(view, concept_records, kinds[ident], ident)
+        registries[ident] = {"nodes": sorted(own), "concepts": sorted(called)}
+    for i in (reg_nodes - set(view)) | (reg_concepts - set(concept_records)):
+        owners[i], registries[i] = "registered, but no record of the run and no candidate owns it", None
+    return {"owners": owners, "registries": registries}
 
 
 def record_admitted(run: Run, records: list[tuple[str, str]], reading: Reading, base: dict, iteration: int) -> None:

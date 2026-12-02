@@ -271,7 +271,7 @@ class IntegrationAttribution(unittest.TestCase):
         from types import SimpleNamespace
         from harness.model.blueprint import Node
         seq = list(verdicts)
-        self.integrate.verify_library = lambda work, reading: seq.pop(0)
+        self.integrate.verify_library = lambda work, reading, **_k: seq.pop(0)
         run = SimpleNamespace(iter=Path(self.tmp.name) / "iter-001", accepted_nodes={})
         n = Node({"node_id": "N_1", "law_refs": ["L"], "compositions": []})
         n.compositions = lambda: []
