@@ -28,7 +28,9 @@ from unittest import mock
 from harness import loop
 from harness.store import jsonl, owner, paths, stages
 from harness.tools import handoff, stage
-from scripts.tests import s24_helpers, test_s24_d_launcher as staged_launcher, test_split_launcher as legacy
+from harness.phases import behaviour_review as br
+from harness.store.state import stage_policy_refusal
+from scripts.tests import fake_reviewer, s24_helpers, test_s24_d_launcher as staged_launcher, test_split_launcher as legacy
 from scripts.tests.test_s24_a1_stage_pins import launch as launch_of, open_row as pin_row, options_semantic, write_stages
 from scripts.tests.test_s24_a2_stage import fake_export, git, tree_bytes, world
 from scripts.tests.test_split_handoff import Pinning
@@ -256,6 +258,83 @@ class Amend(unittest.TestCase):
             self.assertEqual(stage.main(["amend", "r", "--amendment", "a1", "--source_commit", "c"]), 0)
             self.assertEqual(stage.main(["amend", "r", "--amendment", "a1", "--source-commit", "c", "--approved", "d"]), 0)
         self.assertEqual(got, [("r", "a1", "c", None), ("r", "a1", "c", "d")])
+
+
+class AmendInLabels(unittest.TestCase):
+    """A run with the S line's stage record (G0 strict and no reviewer, R0 entered with the reviewer fixed and
+    the coverage moved to bounded, L0 labels) amended inside its labels stage: the earlier rows stay byte for
+    byte, the row records the operator's approval of every file's old and new sha256, the stage keeps its
+    policy and migration, the run's saved options (still naming strict) pass, and a reviewer file is never
+    taken: outside a first review entry it is in its own class, never `first_review`."""
+
+    BASIS = "operator decision: strict retired, bounded the only policy"
+
+    def setUp(self):
+        fake_reviewer.install()
+        self.addCleanup(fake_reviewer.install)
+
+    def labels_record(self, w):
+        o = json.loads((w.rd / "options.json").read_text())
+        (w.rd / "options.json").write_text(json.dumps({**o, "label_repair": True, "review_coverage": "strict"}))
+        g0 = dict(w.g0)
+        strict = {"label_repair": True, "dependency": "build_usable_v1", "review": "required",
+                  "review_config": br.config_of({"review_coverage": "strict"})}
+        fixed = br.migrate_coverage(br.fix_reviewer(strict["review_config"], fake_reviewer.NAME), self.BASIS)
+        moved = {**strict, "review_config": fixed}
+        r0 = {**g0, "stage_id": "R0", "stage_kind": "review", "launch_kinds": list(stages.LAUNCH_KINDS["review"]),
+              "previous_stage_id": "G0", "transition_id": "t-R0", "acceptance_policy": moved}
+        l0 = {**g0, "stage_id": "L0", "stage_kind": "labels", "launch_kinds": list(stages.LAUNCH_KINDS["labels"]),
+              "previous_stage_id": "R0", "transition_id": "t-L0", "acceptance_policy": moved}
+        rows = [{**g0, "acceptance_policy": strict}, {"event": "close", "stage_id": "G0", "transition_id": "t-R0"}, r0,
+                {"event": "close", "stage_id": "R0", "transition_id": "t-L0"}, l0]
+        write_stages(w.rd, *rows)
+        fake_export("r")
+        self.assertEqual([r["stage_id"] for r in stages.read_stages(w.rd)], ["G0", "G0", "R0", "R0", "L0"])
+        return l0
+
+    def test_the_earlier_rows_stay_byte_for_byte_and_the_row_records_the_approval(self):
+        with world() as w:
+            l0 = self.labels_record(w)
+            before = (w.rd / stages.STAGES_FILE).read_bytes()
+            w.change("harness/phases/label_repair.py")                                # a reviewer-wiring file: unclassified here
+            w.change("scripts/run-generation.sh")
+            old, new = l0["code_baseline"]["code"], handoff.code_digest()
+            head = git(w.root, "rev-parse", "HEAD")
+            want = stage.amendment_digest([{"path": p, "class": "any"} for p in ("harness/phases/label_repair.py",
+                                                                                 "scripts/run-generation.sh")], old["files"], new["files"])
+            msg = Amend.refused(self, w, ["needs the operator's approval", f"--approved {want}",
+                                          "harness/phases/label_repair.py (unclassified", "scripts/run-generation.sh (tool"], "a1", head)
+            self.assertNotIn("first_review", msg)
+            row = stage.amend("r", "a1", head, approved=want)
+            after = (w.rd / stages.STAGES_FILE).read_bytes()
+            self.assertTrue(after.startswith(before))                                 # G0, R0 and L0 as they were written
+            self.assertEqual(after[len(before):].decode(), json.dumps(row, ensure_ascii=False) + "\n")   # one row appended
+            self.assertEqual([r["event"] for r in stages.read_stages(w.rd)], ["open", "close", "open", "close", "open", "amend"])
+            # the record alone shows the old and new code and the operator's approval of every changed file
+            rows = stages.read_stages(w.rd)
+            was_code, now_code = rows[4]["code_baseline"]["code"], rows[5]["code_baseline"]["code"]
+            self.assertEqual((was_code, now_code), (old, new))
+            self.assertNotEqual(was_code["digest"], now_code["digest"])
+            self.assertEqual(rows[5]["approved"], stage.amendment_digest(rows[5]["changed_files"], was_code["files"], now_code["files"]))
+            self.assertEqual(rows[5]["changed_files"], [{"path": "harness/phases/label_repair.py", "class": "unclassified"},
+                                                        {"path": "scripts/run-generation.sh", "class": "tool"}])
+            self.assertEqual((rows[5]["stage_id"], rows[5]["code_baseline"]["source_commit"]), ("L0", head))
+            active = stages.active_stage(w.rd)
+            self.assertEqual({k: v for k, v in active.items() if k not in ("code_baseline", "effects", "amendments")},
+                             {k: v for k, v in l0.items() if k not in ("code_baseline", "effects")})
+            self.assertEqual(active["acceptance_policy"]["review_config"]["coverage_migration"]["from"], "strict")
+            self.assertIsNone(stage_policy_refusal(active, handoff._options("r")))     # the saved options still name strict
+
+    def test_a_reviewer_file_is_never_taken(self):
+        for rel in ("harness/phases/s_review.py", "harness/phases/s_render.py", "harness/phases/behaviour_review.py",
+                    "harness/phases/review_schemas/s_review.schema.json", "prompts/s_review.md"):
+            with self.subTest(rel), world() as w:
+                l0 = self.labels_record(w)
+                w.change(rel)
+                was, now = l0["code_baseline"]["code"]["files"], handoff.code_digest()["files"]
+                digest = stage.amendment_digest([{"path": rel, "class": "forbidden"}], was, now)
+                Amend.refused(self, w, ["an amendment may not change", f"{rel} (forbidden)"], "a1", git(w.root, "rev-parse", "HEAD"),
+                              approved=digest)
 
 
 # -- the handoff on the amended code -------------------------------------------------------------------
