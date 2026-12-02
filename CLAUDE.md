@@ -223,9 +223,13 @@ feature is not better for being there, and one whose use cannot be stated is rem
   requires every plain label to be a decided match.
 
   A law without training data has no label check of its own. Its review findings are repaired
-  under the review-only goal. Once that goal and the other acceptance requirements are met,
-  it is accepted as accepted_without_training_data, counted apart from unverified and never
-  as aligned. Its review coverage status remains explicit.
+  under the review-only goal. A review-only candidate may be kept when all required checks pass,
+  at least one prior finding is resolved, every remaining prior finding's target remains assessed,
+  and no affected law's established review or label result regresses. Keeping partial progress
+  does not accept the law: acceptance still requires the complete review goal and all other
+  acceptance conditions. Once that goal and the other acceptance requirements are met, it is
+  accepted as accepted_without_training_data, counted apart from unverified and never as
+  aligned. Its review coverage status remains explicit.
 
   Every candidate must preserve the established review and label results of every affected
   law before commit.

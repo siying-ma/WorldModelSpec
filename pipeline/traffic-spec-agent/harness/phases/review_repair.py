@@ -19,14 +19,18 @@ The lines (`line_of`), under `review: required`:
   so a candidate whose review of any affected law regresses is never kept.
 - `review`, a law whose review stands on findings with no label evidence to repair (one without
   training data, or one whose label check is aligned or unverified): the findings go to the repair
-  session alone, counted against the review configuration's `repair_attempts`. A candidate must meet
-  the complete review goal before it is kept, and every law it reaches, the target included where
-  it has training data, keeps its label results. A review repair never tunes a parameter: its candidate
+  session alone, counted against the review configuration's `repair_attempts`. A candidate whose
+  checks all pass is kept when it resolves at least one old finding, every other old finding's target
+  stays covered, it holds no new finding and no new hole, and no law it reaches, the target included,
+  loses an established review or label result (`keep`); a kept candidate short of the complete review
+  goal (`clean`) leaves the law standing on its remaining findings, its attempts counted as before,
+  and never accepts it. A review repair never tunes a parameter: its candidate
   is not tunable, so a proposal that changes a value the operator reviewed or another law proposed is
   refused with its reason (`candidate.ChangeRefused`), as in every candidate that is not tunable; the
   joint line is a label repair and tunes in training as the label line does (`Candidate.tunes`). A law without training data is accepted, with the
-  disposition `accepted_without_training_data`, when its review allows it (`route_without_data`); it
-  is never label-checked and never counted as `unverified`.
+  disposition `accepted_without_training_data`, only when its review allows it (`route_without_data`:
+  a current credential, `behaviour_review.ready`, which a row standing on findings never is); it is
+  never label-checked and never counted as `unverified`.
 A law with neither findings nor label evidence to repair has no repair line.
 Without `review: required` every repair is a label repair (`label`), as before.
 
@@ -35,7 +39,7 @@ reviews every law the change reaches that holds a credential or finding result, 
 (`behaviour_review.non_regression`); a target standing on findings is reviewed whole (goal
 `finding`) and its fresh row staged in the candidate. That row is judged here against the row the
 target had when the repair began (`s_progress`), instead of by the hook's `repair_goal`, because a
-kept joint candidate need not yet be clean:
+kept joint or review-line candidate need not yet be clean:
 - the old findings are read against the new answer through one correspondence
   (`s_checks.finding_changes`): each old target is covered, pending (ambiguous) or uncovered (not
   confirmed as still assessed); a new finding is the same as an old one only on the covered partner
@@ -46,7 +50,9 @@ kept joint candidate need not yet be clean:
   the second on a contradiction in the review's own answer, which no rule change removes; neither is
   ever shown to a repair);
 - it improves when an old finding is resolved and nothing regressed and no old target is pending or
-  uncovered; an old finding that a new one matches is reviewed, not fixed;
+  uncovered; an old finding that a new one matches is reviewed, not fixed; a candidate kept on an
+  improvement short of clean commits its fresh row, still `s_finding`, as the law's review: the next
+  repair is measured against it, and it is no credential;
 - it is clean when `behaviour_review.repair_goal` holds (`s_clear`, or under the run's `bounded`
   policy an `s_conditional` with no new hole key, conditional differences aside: a row left with
   conditional differences only is clean for the repair and stays the operator's);
@@ -335,9 +341,12 @@ def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_i
 
 def keep(line: str, record: dict, label_cmp: dict | None) -> tuple[bool, str]:
     """Whether a candidate every check passed is kept. Never when its review regressed, an old target
-    is pending or uncovered, or a label it had is lost or undecided. On the review line only when the
-    review meets its complete goal (`clean`); on the joint line when either side improved, the review
-    by resolving an old finding (`SProgress.improved`) or the labels by meeting their goal."""
+    is pending or uncovered, or a label it had is lost or undecided. On the review line when the review
+    resolved an old finding with every other old target covered, no new finding and no new hole
+    (`SProgress.improved`), or met its complete goal (`clean`): a kept candidate that is not clean
+    leaves the law standing on its remaining findings, never accepted; on the joint line when either
+    side improved, the review in the same way (`SProgress.improved`) or the labels by meeting their
+    goal."""
     p: SProgress | None = record.get("progress")
     s_up = bool(p and p.improved)
     # compare(..., goal) also sets ok=False when the label goal simply did not improve.
@@ -351,7 +360,8 @@ def keep(line: str, record: dict, label_cmp: dict | None) -> tuple[bool, str]:
     if l_bad:
         return False, why
     if line == "review":
-        return bool(p and p.clean), f"review-only repair must meet its complete goal ({why})"
+        ok = bool(p and (p.improved or p.clean))
+        return ok, why if ok else f"the review resolved no old finding ({why})"
     if s_up or l_up:
         return True, why
     return False, f"neither the review nor the label check improved ({why})"

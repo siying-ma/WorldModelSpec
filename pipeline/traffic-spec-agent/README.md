@@ -816,9 +816,15 @@ only the estimate of the work left falls back without it. `summary.json` names t
   label check regresses and at least one improves, and the law is accepted only when both are clean;
 - a law without training data is never label-checked: its findings go to the repair alone (the
   `review_findings` and `review_repair_goal` sections), counted against `REVIEW_REPAIR_ATTEMPTS`; a
-  candidate is kept only when its fresh review meets the complete review goal, and once its review
-  allows it the law is accepted as `accepted_without_training_data`, counted apart from `unverified`
-  and never as aligned.
+  candidate whose checks all pass is kept when its fresh review resolves at least one old finding,
+  every remaining old finding's target is still assessed (covered: neither pending nor uncovered),
+  it holds no new finding and no new hole, and no law it reaches loses an established review or
+  label result. Keeping such partial progress does not accept the law: the kept review still stands
+  on its remaining findings and is the one the next attempt is measured against. Only once its
+  review allows it (the complete review goal met) is the law accepted as
+  `accepted_without_training_data`, counted apart from `unverified` and never as aligned. A law with
+  training data whose label check left nothing to repair (aligned or unverified) and whose review
+  stands on findings is repaired on the same review-only line, its label results kept.
 A law whose attempts are spent is held for the operator.
 Both lines count against `LABEL_REPAIR_BUDGET`. On either line every old finding must be read again
 through one correspondence with the fresh review: an old finding whose target is ambiguous or no
