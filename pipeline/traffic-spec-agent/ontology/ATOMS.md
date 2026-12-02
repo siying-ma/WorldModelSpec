@@ -418,6 +418,19 @@ detector that failed to detect a road user, a preemption) is not observable: a s
 read through the outcome it explains, the indication the device holds over the time the words
 state, and adds no condition beyond that outcome.
 
+**The sign a speed limit beacon belongs to** — a speed limit beacon (`dev.speed_limit_beacon`) is
+mounted with one speed limit sign, and while it flashes that sign's limit is in effect; the source
+records the travel regions a beacon governs (`dev.governs`), never the sign it is mounted with. Where
+a rule reads whether a speed limit sign's limit is in effect, it reads the beacons that govern a
+travel region as belonging to the speed limit sign that governs that region when that sign is the
+only speed limit sign governing it, whatever the sign's kind; that sign's limit is then in effect
+there only while those beacons flash. Where a beacon governs a travel region that two or more speed
+limit signs govern, the association is not decided, and whether each of their limits is in effect
+there is unknown; it is never decided by a sign's kind, its value, its position or its distance. A
+speed limit sign of a travel region no beacon governs is read without one. A rule that uses this
+reading discloses it in its reading. This reading never relaxes the action, the place, its time or
+the road users the duty concerns.
+
 **Identity of a road user and the legal kind it carries** — what kind of road user a vehicle is in
 law, where a posted definition defines the kind by the vehicle's design or capacity, its service,
 its designation, its use or its status. This is an approved reading with a trust boundary. The
