@@ -81,7 +81,7 @@ DISPUTE_FILE = "review_dispute.json"
 WITHOUT_DATA = "accepted_without_training_data"
 AWAITING = "awaiting_review_repair"
 #: The label-state fields a law keeps when its state changes: its repair history and counts.
-KEPT = ("repairs", "sessions", "attempts", "last_repair", "reports", "report_history", "dispute")
+KEPT = ("repairs", "sessions", "attempts", "grants", "last_repair", "reports", "report_history", "dispute")
 
 
 class Dispute(RuntimeError):
@@ -202,11 +202,14 @@ def attempt_limit(run, law: str, opts=None) -> int:
     """The law's one attempt limit, by its line (`line_of`), which the label state alone decides here:
     the label repair's `--label_repair_attempts` (of the launch's `opts`, the run's by default) on the
     joint and label lines (without `review: required`, or a law with training data and label evidence
-    to repair), the review configuration's `repair_attempts` on the review line (any other law)."""
+    to repair), the review configuration's `repair_attempts` on the review line (any other law); either
+    raised by the attempts the operator gave back to the law (`label_repair.granted`)."""
     from . import behaviour_review
+    from .label_repair import granted
+    extra = granted(run.label_states.get(law) or {})
     if not behaviour_review.required(run) or (training_data.has_training_data(run.dir, law) and label_evidence(run, law)):
-        return int((opts or run.opts).label_repair_attempts)
-    return int(behaviour_review.config(run).get("repair_attempts", 0))
+        return int((opts or run.opts).label_repair_attempts) + extra
+    return int(behaviour_review.config(run).get("repair_attempts", 0)) + extra
 
 
 def initiator(law: str, line: str, attempt: int) -> str:

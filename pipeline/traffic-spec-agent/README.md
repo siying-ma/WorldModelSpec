@@ -144,7 +144,9 @@ python -m harness label_check <run>
 # a training run with label repair inside the loop: each law whose plan is gated is checked on the
 # training recordings in a candidate library and routed by its outcome (a mismatch, or an unknown the
 # rule can remove, goes to a label repair; aligned and unverified are accepted); at most
-# --label_repair_attempts repairs per law and --label_repair_budget over the run
+# --label_repair_attempts repairs per law and --label_repair_budget over the run; attempts the operator
+# gives back to a law (a `grants` row in its label state: n, by, authorization, evidence, at) raise that
+# law's limit and the run's by n, and change no count, attempt row or dollar cap
 python -m harness loop --run_id <run> --laws <subset> --label_repair \
     --label_dataset <dataset> \
     [--label_repair_attempts 2] [--label_repair_budget 10] ...

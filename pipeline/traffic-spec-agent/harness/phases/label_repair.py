@@ -7,7 +7,8 @@ law's cut, a sibling) can only be repaired as one change to the library, kept on
 meets its repair goal and no law loses a match.
 
 One law awaiting its label repair gets at most `label_repair_attempts` sessions (a law planned again
-inside a repair keeps its count), and the run at most `label_repair_budget` over all laws. A session:
+inside a repair keeps its count), and the run at most `label_repair_budget` over all laws; attempts the
+operator gives back to a law (`grants`) raise that law's limit and the run's by the same number. A session:
 - is shown the law, all its nodes (each revisable), the label evidence its last committed check
   rendered (plain labels only) with the source report of its unknown or mismatched recordings
   (`source_block`, never shown to a plan session), the law's state and repair goal, and the Lean of its rules, their
@@ -377,7 +378,7 @@ def law_state(run, law: str, repairs: int, line: str = "label", row: dict | None
     and how the law's previous repair ended (`previous_block`)."""
     from . import review_repair
     st = run.label_states[law]
-    limit = review_repair.attempt_limit(run, law) if line != "label" else run.opts.label_repair_attempts
+    limit = review_repair.attempt_limit(run, law) if line != "label" else run.opts.label_repair_attempts + granted(st)
     state = ""
     if line != "review":
         goal = (f" Repair goal: {label_check.goal_for(st['outcome'])}." if line == "label" or st["outcome"] in ("mismatch", "undecided")
@@ -900,9 +901,30 @@ def used(run) -> int:
     return sum(int(st.get("repairs", 0)) for st in run.label_states.values())
 
 
-#: The label-state fields that count a law's repairs and record each repair session that ended: a new
-#: check or route of the law keeps them (`loop.label_state`), and a commit never sets another law's.
-COUNTS = ("repairs", "sessions", "attempts")
+def granted(st: dict) -> int:
+    """The attempts the operator gave back to a law (`grants`, each `{n, by, authorization, evidence,
+    at}`): the sum of their `n`. A grant raises that law's own attempt limit and the run's repair count
+    limit by its `n` (`budget`), so it takes nothing from another law; it changes no count, no attempt
+    row and no dollar cap. A grant without a positive whole `n` and an authorization stops the run."""
+    total = 0
+    for g in st.get("grants") or []:
+        n = g.get("n") if isinstance(g, dict) else None
+        if not isinstance(n, int) or isinstance(n, bool) or n < 1 or not str(g.get("authorization") or "").strip():
+            raise ValueError(f"a label state's grant {g!r} is not a positive whole `n` with an `authorization`")
+        total += n
+    return total
+
+
+def budget(run, opts=None) -> int:
+    """The run's repair count limit: `--label_repair_budget` (of the launch's `opts`, the run's by
+    default) and every attempt the operator gave back to a law (`granted`)."""
+    return int((opts or run.opts).label_repair_budget) + sum(granted(st) for st in run.label_states.values())
+
+
+#: The label-state fields that count a law's repairs and record each repair session that ended, with
+#: the attempts the operator gave back: a new check or route of the law keeps them (`loop.label_state`),
+#: and a commit never sets another law's.
+COUNTS = ("repairs", "sessions", "attempts", "grants")
 #: The results that end a repair as one of the law's attempts (a commit is one as well).
 COUNTED = ("rolled_back", "refused", "requested", "gap", "dependency_report", "dispute")
 
@@ -1475,8 +1497,8 @@ def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_
                     to_user.append(f"`{law}`: its repairs are spent and its labels or its review still disagree with its rules; held for you")
                 save()
                 break
-            if used(run) >= run.opts.label_repair_budget:
-                to_user.append(f"`{law}`: the run's label repair budget ({run.opts.label_repair_budget}) is spent; the law waits")
+            if used(run) >= budget(run):
+                to_user.append(f"`{law}`: the run's label repair budget ({budget(run)}) is spent; the law waits")
                 return out
             r = repair_law(run, ledger, training, by_id[law], defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=save)
             out.setdefault(law, []).append(r)

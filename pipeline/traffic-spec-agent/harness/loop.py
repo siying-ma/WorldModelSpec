@@ -3780,7 +3780,7 @@ def label_work(run: Run, opts: Options, ledger: Ledger) -> list[str]:
     out += [law for law in stale_labels(run, ledger, ("accepted",)) if in_scope(scope, law)]
     from .phases import review_repair
     out += [law for law in review_repair.work(run, ledger) if law not in out]
-    budget_left = label_repair_phase.used(run) < opts.label_repair_budget
+    budget_left = label_repair_phase.used(run) < label_repair_phase.budget(run, opts)
     for law in label_repair_phase.awaiting(run, ledger):
         if not in_scope(scope, law):
             continue
@@ -3878,10 +3878,10 @@ def stage_pause(run: Run, opts: Options, ledger: Ledger, concept_ledger: Concept
     from .phases import review_repair
     unfunded = [law for law in label_repair_phase.awaiting(run, ledger)
                 if in_scope(scope, law) and int(run.label_states[law].get("repairs", 0)) < review_repair.attempt_limit(run, law, opts)]
-    used = label_repair_phase.used(run)
-    if unfunded and used >= opts.label_repair_budget:
+    used, limit = label_repair_phase.used(run), label_repair_phase.budget(run, opts)
+    if unfunded and used >= limit:
         return "paused_budget", (f"the run-wide label repair count is spent: option --label_repair_budget, used {used} of its limit "
-                                 f"{opts.label_repair_budget}; affected laws {unfunded} await a label repair it no longer funds "
+                                 f"{limit}; affected laws {unfunded} await a label repair it no longer funds "
                                  "(no dollar budget and no law's own --label_repair_attempts funds one): raise --label_repair_budget "
                                  "explicitly and resume")
     holds = dependency_holds(ledger)
@@ -4009,7 +4009,8 @@ def held_runnable(n: Node, ledger: Ledger, av: Availability) -> bool:
 def label_state(run: Run, law: str, chk, nodes: list[str], where: Path, candidate: str, key: str | None = None) -> dict:
     """The routed state of a law's label check: its outcome, coverage, nodes and versions, the files
     of the check and its evidence (relative to the run), the label repairs the law has used with its count of
-    repair sessions and its attempt record (`label_repair.COUNTS`, never reset by a check), and, in a
+    repair sessions, its attempt record and the attempts the operator gave back (`label_repair.COUNTS`,
+    never reset by a check), and, in a
     run with a stage record, the `key` of the inputs it was computed on (`label_key`): `key` when the
     caller computed it on the library the check ran on (a candidate's), else on the run's."""
     st = {"state": LABEL_ROUTES[chk.outcome], "outcome": chk.outcome, "coverage": chk.coverage, "iteration": run.iteration,
@@ -4018,7 +4019,7 @@ def label_state(run: Run, law: str, chk, nodes: list[str], where: Path, candidat
           "check_sha": label_check_sha(where / "laws" / f"{law}.json"),
           "evidence": str((where / "evidence" / f"{law}.md").relative_to(run.dir)),
           "repairs": run.label_states.get(law, {}).get("repairs", 0)}
-    st.update({k: run.label_states[law][k] for k in ("sessions", "attempts") if k in run.label_states.get(law, {})})   # never reset by a check
+    st.update({k: run.label_states[law][k] for k in ("sessions", "attempts", "grants") if k in run.label_states.get(law, {})})   # never reset by a check
     if getattr(chk, "abstractions", None):              # verdicts under an approved abstraction: never full statutory alignment
         st.update(scope="partial_coverage", abstractions=list(chk.abstractions))
     if getattr(chk, "sampled_duration", False):         # verdicts on a duration read from the samples: kept visible

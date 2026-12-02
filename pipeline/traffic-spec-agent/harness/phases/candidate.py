@@ -764,8 +764,9 @@ class Candidate:
         and `declarations` as `origin` proposes them; all enter the candidate's readings only. Each
         law with a node change has its plan updated in the transaction's ledger: `plans[law]` when
         given (a re-plan), else its plan less the nodes withdrawn, with its new nodes added. Each
-        record is kept as the validator normalises it (a null optional field dropped, a verdict spelled
-        one way). Earlier results no longer describe the candidate and are dropped."""
+        record is stored as a copy, kept as the validator normalises it (a null optional field dropped, a
+        verdict spelled one way), while the change itself, and `changes.jsonl`, keep the record as it was
+        proposed. Earlier results no longer describe the candidate and are dropped."""
         from ..loop import enter_proposed
         self._require_open()
         why = self.refusals(changes, declarations, params, origin)
@@ -787,7 +788,7 @@ class Candidate:
                     for rel, text in ch.files.items():
                         (self.library / rel).parent.mkdir(parents=True, exist_ok=True)
                         (self.library / rel).write_text(text, encoding="utf-8")
-                    rec = {k: v for k, v in ch.record.items() if k not in ("context", "fenced", "used_by")}
+                    rec = copy.deepcopy({k: v for k, v in ch.record.items() if k not in ("context", "fenced", "used_by")})
                     for k in ("callers", "provenance"):        # what other records wrote onto it
                         if k in old and k not in rec:
                             rec[k] = old[k]
