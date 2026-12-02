@@ -6,7 +6,7 @@ formalized, and says, for every law, whether the trace violates it and why.
 
 | path | what it is |
 |---|---|
-| `demo38/` | The package built from pipeline run `demo38-1124-1747` (main 3176faa2): 28 rules of the 22 demo laws, 13 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run's laws await their review: the rules are generated and gated, not yet reviewed or label-aligned. Its own `README.md` is the reference for the package. |
+| `demo39/` | The package built from pipeline run `demo39-1129-0109` (copy A, after its review stage, before its label stage): 29 rules of the 22 demo laws, 12 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The rules are generated, gated and reviewed by the rule reviewer; the label repairs are not applied yet. Its Core is the run's, with the evaluator of main e448756f (`EvalFast.lean`, `RuleEval.lean`, `Grounding.lean`, `Unknown.lean`), which changes run time only: on the 109 labelled training recordings of the joint check its output is byte-identical to the run's own evaluator. Its own `README.md` is the reference for the package. |
 | `template/` | The package's command, Python API, `install.sh` and README, copied into every package that is built. Edit here, not in a package. |
 | `evaluate_cases.py` | Runs a package on every recorded case of a dataset and compares each law verdict with the case's label. |
 
@@ -19,7 +19,7 @@ Building packages and testing the explainer live next door, in `../verifier_tool
 Requirements: Linux or macOS, `bash`, `curl`, `git`, Python 3.8+, about 2 GB of disk.
 
 ```bash
-cd demo38
+cd demo39
 ./install.sh
 ```
 
@@ -112,8 +112,8 @@ by the parser's profile first:
 
 ```bash
 ./verify TRACE.json --manifest MANIFEST.json --intake carla
-python3 evaluate_cases.py demo38 /path/to/delivery/work/demo-train --intake carla
-python3 evaluate_cases.py demo38 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
+python3 evaluate_cases.py demo39 /path/to/delivery/work/demo-train --intake carla
+python3 evaluate_cases.py demo39 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
 ```
 
 The profile is not tied to one version of the manifest. It reads the manifest it is given: each
@@ -154,8 +154,8 @@ A dataset is a directory with one sub-directory per recording. Each recording ho
 | `metadata.json` | read when there is no `label.json`, as in a delivery's `work/<set>/` folder: `law_id` and `expected_label` |
 
 ```bash
-python3 evaluate_cases.py demo38 /path/to/cases --law NRS-484B-600-1e
-python3 evaluate_cases.py demo38 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
+python3 evaluate_cases.py demo39 /path/to/cases --law NRS-484B-600-1e
+python3 evaluate_cases.py demo39 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
 ```
 
 Every selected case gets exactly one status, so the denominator never shrinks:
@@ -202,7 +202,7 @@ Options:
 ### 1.5 From Python
 
 ```python
-import sys; sys.path.insert(0, "/path/to/demo38")
+import sys; sys.path.insert(0, "/path/to/demo39")
 from traffic_verifier import verify
 rep = verify("trace.json", "manifest.json", law_ids=["NRS-484B-600-1e"], timeout=600, jobs=2,
              explain="all",              # True: violations only (default); "all": every grounding; False: none
@@ -215,13 +215,16 @@ rep["laws"]["NRS-484B-600-1e"]["rules"][0]["groundings"][0]["scan"]   # the expl
 
 ```bash
 python3 ../verifier_tools/make_package.py <run> --out <dir>        # then <dir>/install.sh
-python3 ../verifier_tools/make_package.py demo38-1124-1747 --pipeline /local-scratch2/sma407/demo38-local/pipeline/traffic-spec-agent --out demo38
+python3 ../verifier_tools/make_package.py demo39-1129-0109 --pipeline /local-scratch2/sma407/scratch_core/s113-lc-i6/pipeline/traffic-spec-agent --out demo39
 ```
 
 `--pipeline` names the pipeline tree that holds the run, when the run was made in its own clone.
 
 The package takes the run's accepted rules and concepts, its reading, the full split's Core,
 the monitor and the explainer from the pipeline library, and `template/`.
+For `demo39/`, the evaluator files of main e448756f (`Core/Language/EvalFast.lean`,
+`Core/Language/RuleEval.lean`, `Core/Runtime/Grounding.lean` of the full split, `Core/Foundations/Unknown.lean`)
+were then copied over the run's, and recorded in its `PROVENANCE.json` (`evaluator`).
 
 ### 1.7 Time and memory
 

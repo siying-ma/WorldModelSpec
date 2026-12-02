@@ -3,7 +3,7 @@
     PKG=<built package copy> CASES=<recorded cases dir> python3 -m unittest -v tests/test_explain.py
 
 `run_tests.sh` builds a copy of the delivered package and passes it as PKG; the delivered package
-(`DELIVERED`, default ../../verifier/demo38) is only read.
+(`DELIVERED`, default ../../verifier/demo39) is only read.
 
 Each test names the behaviour it checks. A case directory holds `trace.json` and `manifest.json`;
 CASES is a directory of them, by case name or, as in a delivery's `work/<set>/` folder, as
@@ -24,12 +24,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
-DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo38")).resolve()
+DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo39")).resolve()
 PKG = Path(os.environ.get("PKG", DELIVERED)).resolve()
 BIN = PKG / "lean" / ".lake" / "build" / "bin"
 EXPLAIN, MONITOR = BIN / "explain", BIN / "monitor"
 READING = PKG / "data" / "reading.json"
-CASES = Path(os.environ.get("CASES", "/local-scratch2/sma407/deliveries/published39-r9-m2-carla/work/demo-train"))
+CASES = Path(os.environ.get("CASES", "/local-scratch2/sma407/deliveries/published39-r9-m2/work/demo-train"))
 RULE = "NRS_484B_600_1e"
 ABOVE, BELOW = "C230222-focused-600-1e-80-above", "C230222-focused-600-1e-80-below"
 

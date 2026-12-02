@@ -1,0 +1,816 @@
+{
+ "run": "lasvegas",
+ "_note": "The parameter catalogue for this corpus: every number a statute did not state, with its unit (the corpus's own units are accepted and scaled by the decoder), the convention its value comes from and its source. It starts empty: the plan decides which parameters exist and proposes each with a provisional value, and the harness enters the proposal here marked `proposed` (run, iteration, node) until the operator reviews it by removing the marker or changing the value; the doctor lists every unreviewed proposal. The operator-authored list this file carried before any law was planned is kept, out of the pipeline's path, under readings/legacy/. Figures the law states are literals on the rule's span, never entries here.",
+ "params": [
+  {
+   "name": "p.heading_since_step_carla_scene_graph",
+   "value": 50,
+   "unit": "ms",
+   "convention": "The sampling period of the carla_scene_graph acquisition standard, 20 Hz (one scene every 50 ms): the step bound of headingSince, the largest gap between two consecutive scenes it integrates across; not a look-back window and not an action window."
+  },
+  {
+   "name": "p.speed_resolution",
+   "value": 0.1,
+   "unit": "m/s",
+   "convention": "speed resolution of the acquisition: a sampled speed at or below it counts as no movement",
+   "source": "vehicle speed sensing resolution used in naturalistic-driving data reduction",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484A_450_2"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "value": 3.0,
+   "unit": "m",
+   "convention": "band beyond a stop line, crosswalk or intersection edge within which a halt counts as at that place: stop-line placement practice before a crossing and the dispersion of passenger-car stopping positions at stop-controlled approaches",
+   "source": "MUTCD Section 3B.16; field studies of stopping position at stop-controlled approaches",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484A_450_2"
+  },
+  {
+   "name": "p.stop_view_sight_distance",
+   "value": 85.0,
+   "unit": "m",
+   "convention": "intersection sight distance (departure sight triangle) along the intersecting highway for a stop-controlled approach at a low design speed",
+   "source": "AASHTO A Policy on Geometric Design of Highways and Streets, Chapter 9",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484A_450_2"
+  },
+  {
+   "name": "p.reverse_turn_window",
+   "value": 10.0,
+   "unit": "s",
+   "convention": "duration within which a reversing turn around a corner is completed at reversing speeds",
+   "source": "naturalistic studies of reversing manoeuvres",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_113_2"
+  },
+  {
+   "name": "p.reverse_turn_min_angle",
+   "value": 45.0,
+   "unit": "deg",
+   "convention": "smallest heading change that tells a turn around a corner from a straight reverse with steering corrections",
+   "source": "manoeuvre recognition practice in trajectory analysis",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_113_2"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "value": 0.9,
+   "unit": "ratio",
+   "convention": "cosine of the largest angle between two headings still counted as travelling in the same direction",
+   "source": "trajectory analysis practice",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_1"
+  },
+  {
+   "name": "p.following_headway_dry",
+   "value": 2.0,
+   "unit": "s",
+   "convention": "time headway for following on a dry surface (two-second rule)",
+   "source": "state driver handbooks; NHTSA driver education guidance",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_1"
+  },
+  {
+   "name": "p.following_headway_wet",
+   "value": 3.0,
+   "unit": "s",
+   "convention": "time headway for following on a wet surface",
+   "source": "state driver handbooks",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_1"
+  },
+  {
+   "name": "p.following_headway_ice",
+   "value": 6.0,
+   "unit": "s",
+   "convention": "time headway for following on ice or snow",
+   "source": "state driver handbooks",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_1"
+  },
+  {
+   "name": "p.following_braking_decel",
+   "value": 3.4,
+   "unit": "m/s2",
+   "convention": "design braking deceleration of the stopping sight distance model",
+   "source": "AASHTO A Policy on Geometric Design of Highways and Streets, Chapter 3",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_1"
+  },
+  {
+   "name": "p.following_space_adjust_window",
+   "value": 10.0,
+   "unit": "s",
+   "convention": "time a following truck needs to open its gap at comfortable deceleration after a vehicle comes between or the leader slows",
+   "source": "truck car-following studies",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_2"
+  },
+  {
+   "name": "p.lead_braking_decel",
+   "value": 2.0,
+   "unit": "m/s2",
+   "convention": "comfortable deceleration; a leader braking harder makes a change the follower cannot yet have answered",
+   "source": "car-following literature; AASHTO comfortable deceleration",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_2"
+  },
+  {
+   "name": "p.entry_vehicle_length",
+   "value": 5.8,
+   "unit": "m",
+   "convention": "length of the passenger-car design vehicle",
+   "source": "AASHTO A Policy on Geometric Design of Highways and Streets, Chapter 2 (design vehicle P)",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_3"
+  },
+  {
+   "name": "p.entry_safe_headway",
+   "value": 1.0,
+   "unit": "s",
+   "convention": "minimum accepted time headway in front of and behind a vehicle merging into a gap",
+   "source": "Highway Capacity Manual gap-acceptance practice",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_3"
+  },
+  {
+   "name": "p.lane_change_min_gap",
+   "value": 1.5,
+   "unit": "m",
+   "convention": "standstill clearance a lane change must leave to a road user in the target lane",
+   "source": "lane-change gap-acceptance literature",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_223_1b"
+  },
+  {
+   "name": "p.lane_change_headway",
+   "value": 1.0,
+   "unit": "s",
+   "convention": "accepted time headway, at the speed difference, a lane change must leave in the target lane",
+   "source": "Highway Capacity Manual gap-acceptance practice",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_223_1b"
+  },
+  {
+   "name": "p.turn_window",
+   "value": 15.0,
+   "unit": "s",
+   "convention": "duration within which a left turn or a U-turn, including a U-turn made in several movements, is completed",
+   "source": "intersection turning-movement studies; naturalistic studies of U-turn manoeuvres",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_227_1_o3"
+  },
+  {
+   "name": "p.left_turn_min_angle",
+   "value": 60.0,
+   "unit": "deg",
+   "convention": "lower edge of the band of heading change that recognizes a turn onto a crossing direction rather than a curve or a lane change",
+   "source": "manoeuvre recognition practice in trajectory analysis",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_227_1_o3"
+  },
+  {
+   "name": "p.left_turn_max_angle",
+   "value": 120.0,
+   "unit": "deg",
+   "convention": "upper edge of the band of heading change of a turn onto a crossing direction, beyond which the movement reverses direction",
+   "source": "manoeuvre recognition practice in trajectory analysis",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_227_1_o3"
+  },
+  {
+   "name": "p.u_turn_min_angle",
+   "value": 150.0,
+   "unit": "deg",
+   "convention": "lower edge of the band of heading change around a reversal of direction",
+   "source": "manoeuvre recognition practice in trajectory analysis",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_227_1_o3"
+  },
+  {
+   "name": "p.u_turn_max_angle",
+   "value": 210.0,
+   "unit": "deg",
+   "convention": "upper edge of the band of heading change around a reversal of direction, beyond which the movement is a loop",
+   "source": "manoeuvre recognition practice in trajectory analysis",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_227_1_o3"
+  },
+  {
+   "name": "p.turn_yaw_rate_tolerance",
+   "value": 2.0,
+   "unit": "deg/s",
+   "convention": "yaw-rate resolution below which the heading counts as not changing",
+   "source": "inertial measurement resolution in vehicle data recorders",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_227_1_o3"
+  },
+  {
+   "name": "p.decel_resolution",
+   "value": 0.3,
+   "unit": "m/s2",
+   "convention": "acceleration resolution of the acquisition: a longitudinal deceleration at or below it counts as no slowing",
+   "source": "acquisition specification of the carla_scene_graph profile (acceleration noise floor)",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_257_1_o1"
+  },
+  {
+   "name": "p.immediate_hazard_gap",
+   "value": 4.1,
+   "unit": "s",
+   "convention": "critical headway: a vehicle that will reach the intersection within this time leaves a gap shorter than the critical headway a turning or crossing driver accepts, so it constitutes an immediate hazard",
+   "source": "Highway Capacity Manual, critical headway for left turns from the major street and minor-street movements",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_257_1_o2"
+  },
+  {
+   "name": "p.yield_conflict_horizon",
+   "value": 4.0,
+   "unit": "s",
+   "convention": "time-to-collision horizon of the traffic-conflict technique: a predicted closest approach within it counts as a conflict between the two road users",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_257_1_o2"
+  },
+  {
+   "name": "p.yield_conflict_clearance",
+   "value": 5.8,
+   "unit": "m",
+   "convention": "centre distance at the predicted closest approach below which the bodies of two passenger-car design vehicles may touch (the design vehicle's length)",
+   "source": "AASHTO passenger-car design vehicle dimensions",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_257_1_o2"
+  },
+  {
+   "name": "p.opposed_direction_tolerance",
+   "value": 0.9,
+   "unit": "ratio",
+   "convention": "cosine of the largest angle off exactly opposed at which two designated directions still count as opposite",
+   "source": "intersection approach geometry (approach skew limits)",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_400_2a"
+  },
+  {
+   "name": "p.simultaneous_arrival_window",
+   "value": 2.0,
+   "unit": "s",
+   "convention": "difference in arrival times at an uncontrolled intersection within which neither vehicle can clear the conflict area before the other arrives (follow-up headway)",
+   "source": "Highway Capacity Manual, follow-up headway at unsignalized intersections",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_250_2"
+  },
+  {
+   "name": "p.braking_decel_wet",
+   "value": 2.5,
+   "unit": "m/s2",
+   "convention": "braking deceleration a wet surface supplies in the stopping-distance model (tyre-road friction of about a quarter of gravity)",
+   "source": "wet-pavement skid-resistance figures of highway design and accident reconstruction practice",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_600_1a"
+  },
+  {
+   "name": "p.braking_decel_ice",
+   "value": 1.0,
+   "unit": "m/s2",
+   "convention": "braking deceleration an icy or snow-covered surface supplies in the stopping-distance model (tyre-road friction of about a tenth of gravity)",
+   "source": "winter-surface friction figures of road weather and accident reconstruction practice",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_600_1a"
+  },
+  {
+   "name": "p.perception_reaction_time",
+   "value": 2.5,
+   "unit": "s",
+   "convention": "brake perception-reaction time of the stopping sight distance model",
+   "source": "AASHTO A Policy on Geometric Design of Highways and Streets, stopping sight distance",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_600_1a"
+  },
+  {
+   "name": "p.lane_keeping_heading_error",
+   "value": 0.01,
+   "unit": "ratio",
+   "convention": "sine of the heading error a driver holds while keeping a lane, which turns forward speed into lateral drift in the time-to-line-crossing model",
+   "source": "time-to-line-crossing studies of lane keeping (Godthelp and others)",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_600_1a"
+  },
+  {
+   "name": "p.min_time_to_line_crossing",
+   "value": 1.0,
+   "unit": "s",
+   "convention": "smallest time-to-line-crossing a lane-keeping driver maintains before correcting",
+   "source": "time-to-line-crossing studies of lane keeping (Godthelp and others)",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_600_1a"
+  },
+  {
+   "name": "p.curvature_resolution",
+   "value": 0.001,
+   "unit": "1/m",
+   "convention": "curvature resolution of the map geometry: a horizontal curvature at or below it counts as a straight (tangent) section",
+   "source": "horizontal alignment representation of digital road maps",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_407"
+  },
+  {
+   "name": "p.crest_vicinity_distance",
+   "value": 150.0,
+   "unit": "m",
+   "convention": "reach on either side of a crest within which the crest vertical curve hides a vehicle: half the length of a crest vertical curve designed for the stopping sight distance of rural two-lane highways",
+   "source": "AASHTO A Policy on Geometric Design of Highways and Streets, crest vertical curves",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_407"
+  },
+  {
+   "name": "p.right_turn_min_angle",
+   "value": 60.0,
+   "unit": "deg",
+   "convention": "lower edge of the band of heading change to the right that recognizes a turn onto a crossing direction rather than a curve or a lane change",
+   "source": "geometric band around a right-angle turn",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_413_2_o1"
+  },
+  {
+   "name": "p.right_turn_max_angle",
+   "value": 120.0,
+   "unit": "deg",
+   "convention": "upper edge of the band of heading change to the right of a turn onto a crossing direction, beyond which the movement reverses direction",
+   "source": "geometric band around a right-angle turn",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_413_2_o1"
+  }
+ ],
+ "aggregates": [
+  {
+   "id": "DEF-NRS-484A-320::vehicle",
+   "term": "vehicle",
+   "definition": "DEF-NRS-484A-320",
+   "included": [
+    "ru.bus",
+    "ru.commercial_motor_vehicle",
+    "ru.emergency_vehicle",
+    "ru.fire_apparatus",
+    "ru.limousine",
+    "ru.moped",
+    "ru.motor_vehicle",
+    "ru.motorcycle",
+    "ru.official_vehicle",
+    "ru.school_bus",
+    "ru.taxicab",
+    "ru.tour_or_shuttle_bus",
+    "ru.tow_car",
+    "ru.trailer",
+    "ru.transit_bus",
+    "ru.trimobile",
+    "ru.truck",
+    "ru.vehicle_combination"
+   ],
+   "unresolved": [],
+   "certificate": "994577c06f373d3c438977e0e5a3129b1336f69fa47b1b0539da9bad1a594308",
+   "admitted": "demo39-1129-0109/iter-001"
+  },
+  {
+   "id": "DEF-NRS-484A-130::motor_vehicle",
+   "term": "motor vehicle",
+   "definition": "DEF-NRS-484A-130",
+   "included": [
+    "ru.moped",
+    "ru.motor_vehicle",
+    "ru.trimobile"
+   ],
+   "unresolved": [
+    "ru.bus",
+    "ru.commercial_motor_vehicle",
+    "ru.emergency_vehicle",
+    "ru.fire_apparatus",
+    "ru.limousine",
+    "ru.motorcycle",
+    "ru.official_vehicle",
+    "ru.school_bus",
+    "ru.taxicab",
+    "ru.tour_or_shuttle_bus",
+    "ru.tow_car",
+    "ru.transit_bus",
+    "ru.truck",
+    "ru.vehicle_combination"
+   ],
+   "certificate": "4f7a138620578c47bc882876944428abc81a1018445b3bc3425d3e3a04a9638d",
+   "admitted": "demo39-1129-0109/iter-001"
+  },
+  {
+   "id": "DEF-NRS-484A-305::truck",
+   "term": "truck",
+   "definition": "DEF-NRS-484A-305",
+   "included": [
+    "ru.truck"
+   ],
+   "unresolved": [],
+   "covered": [
+    {
+     "class": "ru.bus",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.commercial_motor_vehicle",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.emergency_vehicle",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.fire_apparatus",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.limousine",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.moped",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.motor_vehicle",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.motorcycle",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.official_vehicle",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.school_bus",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.taxicab",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.tour_or_shuttle_bus",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.tow_car",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.transit_bus",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.trimobile",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.vehicle_combination",
+     "covered_by": [
+      "ru.truck"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-305",
+       "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.truck",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    }
+   ],
+   "certificate": "6d8edce9ff931475e12d4306b5fda8051006e4371dae6105481936e14f888aba",
+   "admitted": "demo39-1129-0109/iter-001"
+  },
+  {
+   "id": "DEF-NRS-484A-285::traffic",
+   "term": "traffic",
+   "definition": "DEF-NRS-484A-285",
+   "included": [
+    "ru.bicycle",
+    "ru.bus",
+    "ru.commercial_motor_vehicle",
+    "ru.electric_bicycle",
+    "ru.electric_scooter",
+    "ru.emergency_vehicle",
+    "ru.fire_apparatus",
+    "ru.limousine",
+    "ru.moped",
+    "ru.motor_vehicle",
+    "ru.motorcycle",
+    "ru.official_vehicle",
+    "ru.pedestrian",
+    "ru.rail_vehicle",
+    "ru.school_bus",
+    "ru.taxicab",
+    "ru.tour_or_shuttle_bus",
+    "ru.tow_car",
+    "ru.trailer",
+    "ru.transit_bus",
+    "ru.trimobile",
+    "ru.truck",
+    "ru.vehicle_combination"
+   ],
+   "unresolved": [],
+   "covered": [
+    {
+     "class": "ru.child",
+     "covered_by": [
+      "ru.pedestrian"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-285",
+       "words": "pedestrians"
+      },
+      {
+       "definition": "DEF-NRS-484A-165",
+       "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.child",
+       "words": "pedestrian who is visibly a child. This class describes a pedestrian person, not a vehicle or device."
+      },
+      {
+       "class": "ru.pedestrian",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a pedestrian under NRS 484A.165, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    },
+    {
+     "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+     "covered_by": [
+      "ru.pedestrian"
+     ],
+     "quotes": [
+      {
+       "definition": "DEF-NRS-484A-285",
+       "words": "pedestrians"
+      },
+      {
+       "definition": "DEF-NRS-484A-165",
+       "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+      }
+     ],
+     "basis": [
+      {
+       "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+       "words": "This class describes a pedestrian person, not a vehicle or device."
+      },
+      {
+       "class": "ru.pedestrian",
+       "words": "the source lists this class for a road user only where it confirms that the road user is a pedestrian under NRS 484A.165, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+      }
+     ]
+    }
+   ],
+   "certificate": "7d7fd45afd5e4e58386ae9e201cc16f66d3e3b2182bf21ab43b02a653b6c05d3",
+   "admitted": "demo39-1129-0109/iter-001"
+  },
+  {
+   "id": "DEF-NRS-484A-050::combination_of_vehicles",
+   "term": "combination of vehicles",
+   "definition": "DEF-NRS-484A-050",
+   "included": [
+    "ru.vehicle_combination"
+   ],
+   "unresolved": [
+    "ru.bus",
+    "ru.commercial_motor_vehicle",
+    "ru.emergency_vehicle",
+    "ru.fire_apparatus",
+    "ru.limousine",
+    "ru.moped",
+    "ru.motor_vehicle",
+    "ru.motorcycle",
+    "ru.official_vehicle",
+    "ru.school_bus",
+    "ru.taxicab",
+    "ru.tour_or_shuttle_bus",
+    "ru.tow_car",
+    "ru.transit_bus",
+    "ru.trimobile",
+    "ru.truck"
+   ],
+   "certificate": "ed2c023a33ff8914c3cc84ff28520302942d71888d67771d8ed4ff6846541235",
+   "admitted": "demo39-1129-0109/iter-001"
+  }
+ ],
+ "declarations": [
+  {
+   "id": "asm.within_city_limits",
+   "meaning": "The highway the trace records lies inside the territorial limits of an incorporated city throughout the recording.",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_113_2"
+  },
+  {
+   "id": "asm.outside_business_district",
+   "meaning": "The highway the trace records lies outside every business district throughout the recording.",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_3"
+  },
+  {
+   "id": "fact.same_travel_group",
+   "meaning": "The two road users are members of one organized group of road users travelling together, such as a caravan, a motorcade or a convoy.",
+   "kind": "membership",
+   "subjects": "user_pair",
+   "true_when": "The source holds a record (a group roster, an escort or event plan, the scenario's own assignment) listing both road users as members of the same organized group travelling together at the scene.",
+   "false_when": "The source holds a record that the two road users are not members of one such group: one of them is recorded as travelling in no organized group, or they are recorded in different groups.",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_127_3"
+  },
+  {
+   "id": "int.left_turn",
+   "meaning": "The road user intends to turn left at the target region.",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_400_2a"
+  },
+  {
+   "id": "asm.business_or_residential_district",
+   "meaning": "The highway the trace records lies within a business district or a residential district throughout the recording.",
+   "proposed": "demo39-1129-0109/iter-001 NRS_484B_413_2_o1"
+  }
+ ],
+ "_fields": {
+  "aggregates": "optional operator overrides only: word, classes (ru.* ids or other words). The run derives every aggregate the laws use from the corpus definitions (results/<run>/reading.json, for review); an operator entry here takes precedence over the derived one."
+ }
+}

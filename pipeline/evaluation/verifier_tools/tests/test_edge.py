@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DELIVERED = Path(os.environ.get("DELIVERED", HERE.parent.parent / "verifier" / "demo38")).resolve()
+DELIVERED = Path(os.environ.get("DELIVERED", HERE.parent.parent / "verifier" / "demo39")).resolve()
 sys.path.insert(0, str(DELIVERED))
 from traffic_verifier import core  # noqa: E402
 

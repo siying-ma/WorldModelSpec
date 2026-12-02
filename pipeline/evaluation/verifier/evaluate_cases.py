@@ -4,7 +4,7 @@ case's label.
     python3 evaluate_cases.py PACKAGE CASES [--manifest M] [--intake PROFILE] [--keep-edge-truncated] [--case GLOB] [--law ID ...] [--rule ID ...]
                               [--explain none|violations|all] [--timeout S] [--jobs N] [--out FILE.jsonl]
 
-PACKAGE is a built verifier package (e.g. `demo38`, after its `./install.sh`). CASES is a directory
+PACKAGE is a built verifier package (e.g. `demo39`, after its `./install.sh`). CASES is a directory
 with one sub-directory per recording, holding `trace.json`, `manifest.json` (optional: without it
 every atom is taken as observed) and `label.json` (optional). A label names the law it is about
 (`law_id`) and the expected verdict (`recorded_label`: `compliant`, `violation` or `not applicable`;
