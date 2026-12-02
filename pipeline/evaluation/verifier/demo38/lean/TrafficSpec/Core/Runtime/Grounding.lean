@@ -148,8 +148,7 @@ structure Timeline where
     identity gap (unknown); absent outside it, the rule is not engaged. -/
 def evaluate (S : Setup) (r : Rule) (g : Grounding) : Timeline :=
   let c := S.ctx g.binding
-  let engaged := r.engagedAll c
-  let obl := Rule.evalRuleFormula c r.obligation
+  let (engaged, obl) := r.engagedObligation c
   let spans := g.assign.map fun (_, t) => (t, S.span t)
   let rows := (Array.range S.n).map fun i =>
     let s := S.scenes[i]!

@@ -181,13 +181,22 @@ open Semantics
     sub-expression cache (`evalFastAll`, whose every stored value is the one `evalAll` gives). -/
 def evalRuleFormula (c : SemCtx) (φ : Formula) : Array R := evalFastAll c (Formula.elimCond φ)
 
+/-- Formulas of one context as evaluated, in order, through one cache. -/
+def evalRuleFormulas (c : SemCtx) (φs : List Formula) : List (Array R) := evalFastMany c (φs.map Formula.elimCond)
+
 /-- Every binder's class holds for its bound track and the applicability holds, per instant. -/
 def engagedAll (r : Rule) (c : SemCtx) : Array R :=
-  Temporal.allOf c.n (r.binders.map (fun b => evalRuleFormula c b.cls) ++ [evalRuleFormula c r.applicability])
+  Temporal.allOf c.n (evalRuleFormulas c (r.binders.map (·.cls) ++ [r.applicability]))
+
+/-- `engagedAll` and the obligation's value per instant, through one cache. -/
+def engagedObligation (r : Rule) (c : SemCtx) : Array R × Array R :=
+  let vs := evalRuleFormulas c (r.binders.map (·.cls) ++ [r.applicability, r.obligation])
+  (Temporal.allOf c.n vs.dropLast, vs.getLastD (Array.replicate c.n (R.u .outOfRange)))
 
 /-- The verdict at every instant. -/
 def verdicts (r : Rule) (c : SemCtx) : Array Verdict :=
-  Array.zipWith verdictAt (r.engagedAll c) (evalRuleFormula c r.obligation)
+  let (e, o) := r.engagedObligation c
+  Array.zipWith verdictAt e o
 
 /-- The rule as a three-valued statement per instant: complied with (true), violated (false), or
     unknown. Not engaged counts as complied with — a rule that does not apply is not broken. -/

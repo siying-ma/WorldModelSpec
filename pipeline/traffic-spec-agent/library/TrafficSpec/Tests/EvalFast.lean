@@ -98,6 +98,34 @@ example (c : SemCtx) (kd : StructureKind) (v : String) (φ : Formula) :
       return perScene c ev (fun s r => (s.structure? r).isSome) R.all) :=
   regionArm_eq _ _ _ _ _ _ _
 
+-- evaluation under a demand: guards read before a quantifier's members, members skipped by their
+-- atomic guards, one body under quantifiers over different members, guards that make a universal
+-- true, a composition kept inside the quantifier whose variable it maps
+def lifted : Formula :=
+  .existsUser "u" (.and (.not (.same (.var "u") X)) (.and (.since slow fast4)
+    (.existsRegion (.lit "lane") "r" (.and (occR "u" "r") (.cmp (.measure "kin_speed" [.var "u"]) .ge (mps 2))))))
+def twoKinds (k k' : String) : Formula :=
+  let body : Formula := .and (occR "x" "r") (.rises (occR "x" "r"))
+  .and (.existsRegion (.lit k) "r" body) (.existsRegion (.lit k') "r" body)
+def guardedAll : Formula :=
+  .forallUser "u" (.implies (.and (.not (.same (.var "u") X)) (.rises slow))
+    (.existsRegion (.lit "lane") "r" (occR "u" "r")))
+def maskCorpus : List Formula :=
+  [lifted, guardedAll, .existsUser "u" (.and (.since halted fast4) (.existsRegion (.lit "lane") "r" (occR "u" "r")))] ++
+  Refinement.structureKinds.map fun k => twoKinds "lane" k.toString
+#guard maskCorpus.all (agrees defaultCells tCtx)
+#guard maskCorpus.all (agrees 10 tCtx)
+#guard contexts.all fun c => maskCorpus.all (agrees defaultCells c)
+#guard contexts.all fun c => maskCorpus.all (agrees 10 c)
+def composedIn : Formula := .existsUser "x" (.and fast4 (.and (.rule "t_inner" [("a", "x")]) (.rises slow)))
+#guard sameR (evalFastAll cr composedIn) (evalAll cr composedIn)
+#guard (evalFastWith defaultCells tCtx lifted).2.act.size > 0
+
+-- a rule's formulas through one cache: each the value `evalAll` gives it
+#guard ((evalFastMany c corpus).zip corpus).all fun (v, φ) => sameR v (evalAll c φ)
+#guard sameR (inner.engagedObligation cr).1 (inner.engagedAll cr)
+#guard sameR (inner.engagedObligation cr).2 (evalAll cr inner.obligation)
+
 -- counting a miss before storing gives the cache that storing before counting gives
 theorem putF_misses (c : Cache) (key : Key) (v : Array R) :
     { c.putF key v with misses := c.misses + 1 } = Cache.putF { c with misses := c.misses + 1 } key v := by
