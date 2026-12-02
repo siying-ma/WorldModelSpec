@@ -14,7 +14,7 @@ from harness import loop
 from harness.phases import feedback, label_repair, training_data
 from harness.store.ledger import ConceptLedger, NodeLedger
 from harness.store.state import DEPENDENCY_POLICY
-from scripts.tests.fake_reviewer import CLEAR
+from scripts.tests.fake_reviewer import CLEAR, answer, finding
 from scripts.tests.test_behaviour_review_stage import review, rworld, script
 from scripts.tests.test_candidate import Base
 from scripts.tests.test_label_repair import L, N
@@ -52,6 +52,38 @@ class Estimate(Base):
             f.write_text(json.dumps(rec))
             with self.assertRaisesRegex(SystemExit, "estimate of the label work .* missing or invalid"):
                 loop.label_ready(run, ledger)
+
+
+class ReviewStageStop(Base):
+    """A review stage with nothing left hands the run to the labels stage when a law awaits its label
+    check or the repair of its review findings, both of which that stage does, before its first labels
+    launch has written the table as after."""
+
+    def stop(self, run, ledger):
+        opts = replace(run.opts, label_repair=True, review_stage=True)
+        return loop.stage_pause(run, opts, ledger, ConceptLedger(run.concept_ledger_file, 3), NodeLedger(run.node_ledger_file, 2), {})
+
+    def test_a_finding_law_is_the_labels_stages_work(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            reviewed(run, ledger, fake, persist, 1)
+            for k in (2, 3):
+                script(fake, L[k], answer(finding("f1")))
+                self.assertEqual(review(run, ledger, L[k], persist), "s_finding")
+            status, why = self.stop(run, ledger)
+            self.assertEqual(status, "awaiting_labels")
+            self.assertIn(f"3 law(s) await the labels stage: {[L[1], L[2], L[3]]}", why)
+            self.assertIn(f"2 of them to repair their review findings: {[L[2], L[3]]}", why)
+            pending = feedback.pending_lists(run, ledger)
+            self.assertEqual((pending["review_repair"], pending["awaiting_review"]), ([L[2], L[3]], []))
+
+    def test_a_stage_whose_every_law_stands_on_findings_still_hands_over(self):
+        with rworld(kind="review") as (run, ledger, fake, persist):
+            for k in (1, 2, 3):
+                script(fake, L[k], answer(finding("f1")))
+                self.assertEqual(review(run, ledger, L[k], persist), "s_finding")
+            status, why = self.stop(run, ledger)
+            self.assertEqual(status, "awaiting_labels")
+            self.assertIn("to repair their review findings", why)
 
 
 class Execution(Base):

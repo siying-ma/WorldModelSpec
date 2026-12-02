@@ -3864,9 +3864,11 @@ def stage_pause(run: Run, opts: Options, ledger: Ledger, concept_ledger: Concept
         if review["review"] or review["exempt"]:
             return "awaiting_review", f"the label stage has no work left; {len(review['review']) + len(review['exempt'])} law(s) need the review stage: {review['review'] + review['exempt']}"
     elif opts.review_stage:
-        labels = label_work(run, replace(opts, review_stage=False), ledger)
+        findings = sorted(review["repair"])           # their review findings are repaired by the labels stage
+        labels = sorted(set(label_work(run, replace(opts, review_stage=False), ledger)) | set(findings))
         if labels:
-            return "awaiting_labels", f"the review stage has no work left; {len(labels)} law(s) await the labels stage: {sorted(set(labels))}"
+            return "awaiting_labels", (f"the review stage has no work left; {len(labels)} law(s) await the labels stage: {labels}"
+                                       + (f" ({len(findings)} of them to repair their review findings: {findings})" if findings else ""))
     elif review["review"] or review["exempt"]:
         return "awaiting_review", (f"generation paused: nothing runnable is left; {len(review['review']) + len(review['exempt'])} law(s) "
                                    f"await their review: {review['review'] + review['exempt']}")
