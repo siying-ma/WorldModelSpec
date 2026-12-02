@@ -81,7 +81,7 @@ DISPUTE_FILE = "review_dispute.json"
 WITHOUT_DATA = "accepted_without_training_data"
 AWAITING = "awaiting_review_repair"
 #: The label-state fields a law keeps when its state changes: its repair history and counts.
-KEPT = ("repairs", "sessions", "last_repair", "reports", "report_history", "dispute")
+KEPT = ("repairs", "sessions", "attempts", "last_repair", "reports", "report_history", "dispute")
 
 
 class Dispute(RuntimeError):
