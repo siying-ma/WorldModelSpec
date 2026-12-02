@@ -3373,7 +3373,7 @@ def _iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger, con
         from .phases import label_repair as label_repair_phase
         persist()
         require_training_table(run, "a label repair")
-        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog)
+        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist)
         coverage_returns(run, ledger, to_user)            # a repair that changed a cited law's nodes: what cites it is planned again
         revalidate_acceptance(run, ledger, to_user)       # a repair that closed or held a law: what composes it is not accepted on it
         scope_dirty = code_phase.scope_unrestored(run)     # a candidate's session may have changed the production tree
@@ -3414,7 +3414,7 @@ def label_iteration(run: Run, opts: Options, prog: dict, persist, ledger: Ledger
         from .phases import behaviour_review, label_repair as label_repair_phase
         # per law one repair on one counter: findings and label mismatches together, or findings alone without training data
         require_training_table(run, "a label repair")
-        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog)
+        label_repair_phase.run_repairs(run, ledger, training, by_id, defs, onto, gap_ledger, gaps_filed, to_user, prog, persist)
         coverage_returns(run, ledger, to_user)
         revalidate_acceptance(run, ledger, to_user)
         behaviour_review.revoke_unreviewed(run, ledger, to_user)
@@ -4008,7 +4008,8 @@ def held_runnable(n: Node, ledger: Ledger, av: Availability) -> bool:
 
 def label_state(run: Run, law: str, chk, nodes: list[str], where: Path, candidate: str, key: str | None = None) -> dict:
     """The routed state of a law's label check: its outcome, coverage, nodes and versions, the files
-    of the check and its evidence (relative to the run), the label repairs the law has used, and, in a
+    of the check and its evidence (relative to the run), the label repairs the law has used with its count of
+    repair sessions and its attempt record (`label_repair.COUNTS`, never reset by a check), and, in a
     run with a stage record, the `key` of the inputs it was computed on (`label_key`): `key` when the
     caller computed it on the library the check ran on (a candidate's), else on the run's."""
     st = {"state": LABEL_ROUTES[chk.outcome], "outcome": chk.outcome, "coverage": chk.coverage, "iteration": run.iteration,
@@ -4017,6 +4018,7 @@ def label_state(run: Run, law: str, chk, nodes: list[str], where: Path, candidat
           "check_sha": label_check_sha(where / "laws" / f"{law}.json"),
           "evidence": str((where / "evidence" / f"{law}.md").relative_to(run.dir)),
           "repairs": run.label_states.get(law, {}).get("repairs", 0)}
+    st.update({k: run.label_states[law][k] for k in ("sessions", "attempts") if k in run.label_states.get(law, {})})   # never reset by a check
     if getattr(chk, "abstractions", None):              # verdicts under an approved abstraction: never full statutory alignment
         st.update(scope="partial_coverage", abstractions=list(chk.abstractions))
     if getattr(chk, "sampled_duration", False):         # verdicts on a duration read from the samples: kept visible
