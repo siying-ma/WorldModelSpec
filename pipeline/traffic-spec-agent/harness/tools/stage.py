@@ -67,11 +67,12 @@ transition of any run is in progress, this process owns the library (no other pr
 alive), the semantic inputs of the run's saved options on this code are the stage's, `run_version`
 included, the saved options' policy is the stage's, the code here is the commit it names
 (`baseline_refusal`), every code file that changed since the stage's code baseline (its latest
-amendment's, classified as a transition classifies them) is of a class an amendment takes, and the
-operator approved the change as a whole:
+amendment's, classified as a transition that is not a run's first review entry classifies them) is
+of a class an amendment takes, and the operator approved the change as a whole:
 
 - forbidden, scoring and generated text: never taken; they need a new run id, or (the prompts) a
-  `stage enter` at a checkpoint;
+  `stage enter` at a checkpoint. A reviewer file is in its own class, never `first_review`: only the
+  run's first review entry takes that class;
 - tool, gate and unclassified (any other harness module: loop routing, evidence rendering,
   integration): taken only with `--approved` equal to the amendment digest (`amendment_digest`: the
   sha256 of the sorted `[path, old sha256, new sha256]` of every changed code file), which the refusal
