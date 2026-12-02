@@ -1,7 +1,7 @@
 """Run a verifier package on every recorded case of a dataset and compare each law verdict with the
 case's label.
 
-    python3 evaluate_cases.py PACKAGE CASES [--manifest M] [--intake PROFILE] [--case GLOB] [--law ID ...] [--rule ID ...]
+    python3 evaluate_cases.py PACKAGE CASES [--manifest M] [--intake PROFILE] [--keep-edge-truncated] [--case GLOB] [--law ID ...] [--rule ID ...]
                               [--explain none|violations|all] [--timeout S] [--jobs N] [--out FILE.jsonl]
 
 PACKAGE is a built verifier package (e.g. `demo38`, after its `./install.sh`). CASES is a directory
@@ -16,6 +16,9 @@ label (`expected_label`), read the same way.
 again for its source, instead of each recording's own. `--intake PROFILE` takes every recording in by
 its parser's profile, under whichever manifest it is read with, before it is verified (see the
 package's `traffic_verifier/intake.py`); without it the data is read as delivered.
+By default each grounding's verdict leaves out the stretches unknown only because a rule's window
+reaches past the recording's start or end; an act inside them is not judged, and the report lists them
+(`edge_truncated_ms`). `--keep-edge-truncated` joins every observation instead.
 
 Every case selected gets one status, so the denominator is fixed:
 
@@ -85,6 +88,11 @@ def main(argv=None) -> int:
     ap.add_argument("--all-road-users", action="store_true",
                     help="judge every road user a rule can bind, not only the subject (the ego) the labels judge")
     ap.add_argument("--intake", help="take each recording in by this parser's profile first (e.g. carla)")
+    ap.add_argument("--skip-edge-truncated", action="store_true", default=True,
+                    help="(default) leave out of each grounding's verdict the stretches unknown only because a window "
+                         "reaches past the recording's start or end (an act inside them is not judged)")
+    ap.add_argument("--keep-edge-truncated", dest="skip_edge_truncated", action="store_false",
+                    help="join every observation, the stretches the recording's edges keep a rule from reading included")
     ap.add_argument("--case", default="*", help="only case directories whose name matches this glob")
     ap.add_argument("--law", action="append", dest="law_ids", help="check only this law id (repeatable)")
     ap.add_argument("--rule", action="append", dest="rules", help="check only this rule id (repeatable)")
@@ -106,7 +114,7 @@ def main(argv=None) -> int:
     if not cases:
         print(f"no case directory with a trace.json matches {a.case!r} under {a.cases}", file=sys.stderr)
         return 2
-    out = a.out or Path(f"evaluation_{pkg.name}{'_' + a.intake if a.intake else ''}.jsonl")
+    out = a.out or Path(f"evaluation_{pkg.name}{'_' + a.intake if a.intake else ''}{'' if a.skip_edge_truncated else '_keep-edge'}.jsonl")
     explain = {"none": False, "violations": True, "all": "all"}[a.explain]
     tally: Counter = Counter()
     partial: Counter = Counter()
@@ -119,7 +127,7 @@ def main(argv=None) -> int:
                 rep = verify(case / "trace.json", manifest if manifest.exists() else None, rules=a.rules,
                              law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs, explain=explain,
                              intake=a.intake, all_road_users=a.all_road_users,
-                             focus=not a.no_focus)
+                             focus=not a.no_focus, skip_edge_truncated=a.skip_edge_truncated)
                 st, verdict = status(law, expected, rep["laws"])
             except (VerifierError, ValueError, OSError) as e:
                 rep, st, verdict = {"error": str(e)}, "undecided", None

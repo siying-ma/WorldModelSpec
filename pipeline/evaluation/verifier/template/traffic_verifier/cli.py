@@ -25,6 +25,11 @@ def main(argv=None) -> int:
                          "absent are read as not present (default: the data as delivered)")
     ap.add_argument("--no-focus", action="store_true",
                     help="keep every intersection and carrier, not only those that concern the subject")
+    ap.add_argument("--skip-edge-truncated", action="store_true", default=True,
+                    help="(default) leave out of each grounding's verdict the stretches unknown only because a window "
+                         "reaches past the trace's start or end; an act inside them is not judged (they are listed)")
+    ap.add_argument("--keep-edge-truncated", dest="skip_edge_truncated", action="store_false",
+                    help="join every observation, the stretches the trace's edges keep a rule from reading included")
     ap.add_argument("--all-road-users", action="store_true",
                     help="judge every road user a rule can bind, not only the trace's subject (the ego)")
     ap.add_argument("--law", action="append", dest="law_ids", help="check only this law id (repeatable)")
@@ -50,6 +55,7 @@ def main(argv=None) -> int:
         rep = verify(a.trace, a.manifest, rules=a.rules, law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs,
                      normalize_input=not a.no_normalize, intake=a.intake,
                      all_road_users=a.all_road_users, focus=not a.no_focus,
+                     skip_edge_truncated=a.skip_edge_truncated,
                      explain=False if a.no_explain else ("all" if a.explain_all else True))
     except (VerifierError, ValueError, OSError) as e:
         print(f"verify: {e}", file=sys.stderr)
@@ -85,6 +91,10 @@ def main(argv=None) -> int:
                         print(f"        {who}: unknown ({', '.join(g['unknown_reasons'])})")
                     elif a.explain_all:
                         print(f"        {who}: {g['verdict']}")
+                    if g.get("edge_truncated_ms"):
+                        left = "; ".join(f"t={_secs(a_)}–{_secs(b)} s" for a_, b in g["edge_truncated_ms"])
+                        span = f" of t={_secs(g['span_ms'][0])}–{_secs(g['span_ms'][1])} s" if g.get("span_ms") else ""
+                        print(f"        {who}: not judged (window past the trace's edge) at {left}{span}")
                     if a.explain_all and not g["violated_ms"]:
                         if g.get("scan_error"):
                             print(f"          (explain failed: {g['scan_error']})")

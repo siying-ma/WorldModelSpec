@@ -19,6 +19,14 @@ An intake (`intake.py`, off by default) takes the data in by its parser's profil
 classes and kinds the source declares it cannot produce are read as not present, so the rules that
 ask about them can decide; the report's `intake` names what was converted.
 
+`skip_edge_truncated=True` (the default) leaves out of each grounding's join the observations at
+which its verdict is unknown for no reason but a window that reaches past the trace's start or end
+(`window_truncated:*`): the trace does not let the rule read them. A stretch unknown for a truncation
+and another reason is kept; a grounding none of whose observations the rule can read keeps its
+unknown. Each grounding reports the stretches left out (`edge_truncated_ms`, the first and last
+observation of each) beside its own first and last observation (`span_ms`). An act inside a stretch
+left out is not judged at all, and the grounding's verdict no longer shows it.
+
 A rule whose verdicts rest on an approved abstraction (the monitor names it on the rule's line) is
 partial coverage: its verdict checks the conduct the rule states, not full compliance with the law.
 Each rule and each law carries `abstractions` and `partial_coverage`; a law is partial coverage when
@@ -59,19 +67,46 @@ def laws() -> dict:
     return json.loads((DATA / "rules.json").read_text(encoding="utf-8"))["rules"]
 
 
-def _rule_report(rule: str, lines: list[dict]) -> dict:
+def _edge_only(seg: dict) -> bool:
+    """An unknown stretch whose every reason is a window reaching past the trace's start or end."""
+    return seg["verdict"] == "unknown" and bool(seg["reasons"]) and all(r.startswith("window_truncated:") for r in seg["reasons"])
+
+
+def _skip_edge(g: dict, segments: list[dict]) -> None:
+    """Join the grounding's verdict and unknown reasons over its stretches without the edge-only ones;
+    where none remains, its verdict and reasons are kept."""
+    left, kept = [s for s in segments if _edge_only(s)], [s for s in segments if not _edge_only(s)]
+    stretches: list[list[int]] = []
+    for i, s in enumerate(segments):          # consecutive edge-only runs are one stretch
+        if _edge_only(s):
+            if i and _edge_only(segments[i - 1]):
+                stretches[-1][1] = s["to"]
+            else:
+                stretches.append([s["from"], s["to"]])
+    g["edge_truncated_ms"] = stretches
+    g["span_ms"] = [segments[0]["from"], segments[-1]["to"]] if segments else []
+    if left and kept:
+        g["verdict"] = _join(s["verdict"] for s in kept)
+        g["unknown_reasons"] = sorted({r for s in kept if s["verdict"] == "unknown" for r in s["reasons"]})
+
+
+def _rule_report(rule: str, lines: list[dict], skip_edge_truncated: bool = True) -> dict:
     head = next((d for d in lines if d.get("kind") == "rule" and d.get("rule") == rule), None)
     rows = [d for d in lines if d.get("kind") == "grounding" and d.get("rule") == rule]
     if head is None:
         return {"rule": rule, "verdict": "undecided", "error": "the monitor reported nothing for this rule"}
+    segs = [d for d in lines if d.get("kind") == "segments" and d.get("rule") == rule]
     groundings = []
     for d in rows:
-        groundings.append({
+        g = {
             "binding": d["grounding"],
             "verdict": d["episode"]["verdict"],
             "violated_ms": [[t["from"], t["to"]] for t in d["timeline"] if t["verdict"] == "violated"],
             "unknown_reasons": sorted(d.get("unknowns") or {}),
-        })
+        }
+        if skip_edge_truncated:
+            _skip_edge(g, next(s["segments"] for s in segs if s["grounding"] == d["grounding"]))
+        groundings.append(g)
     if head["support"] == "unsupported":
         verdict = "unknown"
     elif not groundings:
@@ -83,8 +118,10 @@ def _rule_report(rule: str, lines: list[dict]) -> dict:
             "abstractions": abstractions, "partial_coverage": bool(abstractions), "groundings": groundings}
 
 
-def _run_rule(rule: str, trace: Path, manifest: Path, timeout: float, all_road_users: bool) -> tuple[dict, dict | None]:
+def _run_rule(rule: str, trace: Path, manifest: Path, timeout: float, all_road_users: bool,
+              skip_edge_truncated: bool = True) -> tuple[dict, dict | None]:
     cmd = [str(MONITOR), "--rules", rule, *([] if all_road_users else ["--subject-only"]), "--json",
+           *(["--segments"] if skip_edge_truncated else []),
            "--manifest", str(manifest), "--reading", str(DATA / "reading.json"), str(trace)]
     t0 = time.monotonic()
     try:
@@ -97,7 +134,7 @@ def _run_rule(rule: str, trace: Path, manifest: Path, timeout: float, all_road_u
         return {"rule": rule, "verdict": "undecided", "error": (p.stderr.strip() or f"exit {p.returncode}")[-800:],
                 "seconds": secs}, None
     lines = [json.loads(x) for x in p.stdout.splitlines() if x.strip()]
-    rep = _rule_report(rule, lines)
+    rep = _rule_report(rule, lines, skip_edge_truncated)
     rep["seconds"] = secs
     return rep, next((d for d in lines if d.get("kind") == "source"), None)
 
@@ -146,7 +183,7 @@ def _scan(rep: dict, trace: Path, manifest: Path, timeout: float) -> None:
 
 def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 600, jobs: int = 2,
            normalize_input: bool = True, explain=True, intake: str | None = None, all_road_users: bool = False,
-           focus: bool = True, workdir=None) -> dict:
+           focus: bool = True, skip_edge_truncated: bool = True, workdir=None) -> dict:
     """Verify one trace. Returns {"violated_laws": [...], "laws": {law: {...}}, "source": ..., "notes": [...]}.
 
     trace, manifest   paths; without a manifest every atom is taken as observed (`exact`)
@@ -159,6 +196,9 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
     all_road_users    False (default): judge only the trace's subject (the ego); True: every road user
     focus             True (default): keep only the intersections and carriers that concern the subject,
                       where its occupancy is known; False: the whole trace
+    skip_edge_truncated  True (default): leave out of each grounding's join the stretches unknown only because
+                      a window reaches past the trace's start or end (reported in `edge_truncated_ms`);
+                      False: every observation joins
     explain           True: for each violated grounding, say why the rule fails at its first violated
                       observation; "all": also, for every grounding whatever its verdict, explain the
                       observations the explain program chooses (`scan`); False: explain nothing
@@ -177,6 +217,8 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
     tmp.mkdir(parents=True, exist_ok=True)
     try:
         notes: list[str] = [] if all_road_users else ["only the trace's subject (the ego) is judged"]
+        if skip_edge_truncated:
+            notes.append("stretches unknown only because a window reaches past the trace's start or end are left out of each grounding's join")
         trace, manifest = Path(trace), (Path(manifest) if manifest else None)
         if manifest is None:
             manifest = tmp / "default_manifest.json"
@@ -194,7 +236,7 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
                          f"{focused['carriers']['kept']} of {focused['carriers']['of']} carrier(s)" if focused["applied"]
                          else f"focus not applied: {focused['reason']}")
         with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-            done = list(pool.map(lambda r: _run_rule(r, trace, manifest, timeout, all_road_users), chosen))
+            done = list(pool.map(lambda r: _run_rule(r, trace, manifest, timeout, all_road_users, skip_edge_truncated), chosen))
             if explain and EXPLAIN.exists():
                 list(pool.map(lambda d: _explain(d[0], trace, manifest, timeout), [d for d in done if d[0]["verdict"] == "violated"]))
             if explain == "all" and EXPLAIN.exists():
