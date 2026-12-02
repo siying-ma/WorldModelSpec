@@ -210,7 +210,7 @@ def structure' (id : String) (st : Structure) : Option Structure :=
   | "st.lane_adjacency" => some { st with lane := st.lane.map fun l =>
       { l with leftNeighbour := none, rightNeighbour := none, ordinalFromLeft := none, countInDirection := none } }
   | "st.lane_connectivity" => some { st with lane := st.lane.map fun l => { l with leadsTo := none } }
-  | "st.lane_enters" => some { st with lane := st.lane.map fun l => { l with entersIntersection := none } }
+  | "st.lane_enters" => some { st with lane := st.lane.map fun l => { l with entersIntersection := none, entersNoIntersection := false } }
   | "st.lane_marking" => some { st with lane := st.lane.map fun l => { l with markingLeft := none, markingRight := none } }
   | "st.lane_width" => some { st with lane := st.lane.map fun l => { l with width := none } }
   | "st.sight_distance" => some { st with sightDistance := none }

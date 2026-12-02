@@ -740,7 +740,7 @@ class Approved(Base):
         opening not approved."""
         f = paths.REPO / "ontology" / "ATOMS_train.md"
         onto = s_render.ontology(f)
-        self.assertEqual(onto["sha256"], "f971d6d30d05205af77199886a4c5af359584b9ebe7b72dd599ab598c7d3b440")
+        self.assertEqual(onto["sha256"], "08069e17be8388e42bb0b09cb6b900fa8f5ff5ab04959c5bc8beb7a2d414c961")
         self.assertIsNone(s_render.ontology_refusal(f))
         titles = s_render.approved_titles(onto)
         added = ("A distance read along a carrier", "Marks of a blind pedestrian", "Adjacent intersections along a way",
@@ -763,7 +763,8 @@ class Approved(Base):
         self.assertEqual([k for k, v in lists.items() if set(two) <= set(v)],
                          ["aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72",
                           "c29d29bb6d8ce6e2bcb443eb13126966247bbc15ad910e2071d7a1fece925dc2",
-                          "f971d6d30d05205af77199886a4c5af359584b9ebe7b72dd599ab598c7d3b440"])
+                          "f971d6d30d05205af77199886a4c5af359584b9ebe7b72dd599ab598c7d3b440",
+                          "08069e17be8388e42bb0b09cb6b900fa8f5ff5ab04959c5bc8beb7a2d414c961"])
         self.assertEqual(lists["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"], s_render._APPROVED_SMOKE34)
         self.assertEqual(lists["e6fd31d684700a6cd9c54fce7d800056408e8bd0de8b00e9b0e7fcd8f4ff5bdc"],
                          s_render._APPROVED_SMOKE34 + ("A distance read along a carrier",))

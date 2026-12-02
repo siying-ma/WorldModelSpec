@@ -154,7 +154,7 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "st_lane_adjacency_left", [r, r'] => pure (b (st_lane_left_of s (← ent r) (← ent r')) name)
   | "st_lane_adjacency_right", [r, r'] => pure (b (st_lane_right_of s (← ent r) (← ent r')) name)
   | "st_lane_connectivity", [r, r'] => pure (b ((st_lane_connectivity s (← ent r)).map (·.contains (← ent r'))) name)
-  | "st_lane_enters", [r, i] => pure (b ((st_lane_enters s (← ent r)).map (· == (← ent i))) name)
+  | "st_lane_enters", [r, i] => pure (b ((st_lane_enters s (← ent r)).map (· == some (← ent i))) name)
   | "st_on_way", [r, w] => pure (b ((st_on_way s (← ent r)).map (·.contains (← ent w))) name)
   | "st_entrance_of", [l, a] => pure (b (st_entrance_of s (← ent l) (← ent a)) name)
   | "st_lane_marking", [r, sd, t] =>

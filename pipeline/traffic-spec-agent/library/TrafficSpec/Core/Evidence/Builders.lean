@@ -52,16 +52,17 @@ def region (id : RegionId) (kind : StructureKind) (boundary : List Vec) : Struct
 /-- An axis-aligned rectangular region from two corners. -/
 def rect (id : RegionId) (kind : StructureKind) (x0 y0 x1 y1 : Q) : Structure :=
   region id kind [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-/-- A lane with its direction and neighbours. -/
+/-- A lane with its direction and neighbours; `entersNone` records that it enters no intersection. -/
 def lane (id : RegionId) (boundary : List Vec) (direction : Vec)
     (left right : Option RegionId := none) (ordinal count : Option Nat := none)
-    (leadsTo : Option (List RegionId) := none) (enters : Option RegionId := none) : Structure :=
+    (leadsTo : Option (List RegionId) := none) (enters : Option RegionId := none)
+    (entersNone : Bool := false) : Structure :=
   { id := id
     kind := .lane
     boundary := some boundary
     lane := some { direction := some direction, leftNeighbour := left, rightNeighbour := right,
                    ordinalFromLeft := ordinal, countInDirection := count, leadsTo := leadsTo,
-                   entersIntersection := enters } }
+                   entersIntersection := enters, entersNoIntersection := entersNone && enters.isNone } }
 def point (id : RegionId) (kind : StructureKind) (pos : Vec) : Structure :=
   { id := id, kind := kind, position := some pos }
 

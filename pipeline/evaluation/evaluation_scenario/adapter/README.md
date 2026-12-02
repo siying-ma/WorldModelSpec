@@ -132,7 +132,8 @@ The reasons:
   binary.
 - **One strict entry point.** `library/TrafficSpec/Core/Runtime/Decode.lean` is the only place an
   outside value becomes a typed one:
-  - a missing key or `null` becomes "not observed", which a rule reads as unknown, never false;
+  - a missing key or `null` becomes "not observed", which a rule reads as unknown, never false
+    (one key reads `null` as a value: a lane's `enters_intersection`, §4.5 Entrance carriers);
   - a misspelled enumeration value or a wrong type is a decode error, never a silent default;
   - numbers decode exactly as rationals (`13.5` is 27/2), so no float rounding enters a verdict.
 
@@ -164,7 +165,7 @@ What to drop:
 | Units | metres, seconds, m/s, m/s², degrees and deg/s. `t` is an integer in milliseconds. Speed limits are in m/s (25 mph = 11.176). |
 | Numbers | Plain JSON numbers, rounded to at most 6 decimals. They decode exactly, so write `8.2`, not `8.199999809`. |
 | Time | `t` is strictly increasing across scenes, or the trace fails to decode. Use the simulation timestamp, not the frame number. |
-| Not observed | Omit the key or write `null`. Never write `false`, `0` or `[]` for something the source did not observe. |
+| Not observed | Omit the key or write `null`. Never write `false`, `0` or `[]` for something the source did not observe. The one exception is `enters_intersection`, where `null` records that the carrier enters no intersection: where the source does not observe it, omit that key (§4.5, Entrance carriers). |
 | Defaults | A few omitted keys are not unknown: `conditions.when_children_present` reads `false`; a time window's `start_minute` and `end_minute` read 0 and 1440; `occupancy_observed: false` reads as no track observed. |
 | Key spelling | Only the keys named here are read. A misspelled or unknown key is silently ignored, so its value reads as unknown; check key names against `Decode.lean`. An intent record and a fact record are the exceptions: an extra key fails the trace (§4.1a, §4.1b). |
 | Observed false | Write `false`. A brake lamp seen off is `"brake_lamp": false`. |
@@ -343,7 +344,7 @@ lamps also need the modified generator.
 | `id`, `kind` | natural, enum, **required** | `kind` from StructureKind (§4.6) |
 | `boundary` | [[x, y], …] | polygon, world frame; needed for occupancy and every distance-to-region |
 | `position` | [x, y] | reference point of a point-like structure |
-| `lane` | {`direction` [x, y], `left`, `right` (neighbour lane ids in the same direction), `ordinal` (1 = leftmost), `count` (lanes in this direction), `leads_to` [lane ids], `enters_intersection` (the intersection region this carrier is an approach to; Entrance carriers, below), `marking_left`, `marking_right` ([type, colour]), `width` m} | on a lane, reserved lane, turn lane, centre turn lane, ramp lane or bicycle lane or path. `direction` and `enters_intersection` alone may also be written on a roadway, one-way roadway or shoulder a vehicle travels in (a road written without lane regions); a centre turn lane has no `direction`. `enters_intersection` is written only on an entrance carrier (Entrance carriers, below). A direction is local to its region (write a bend or a loop as segments); regions that overlap or cross may have different directions; a place no region carries a direction for has none — never infer one. `direction` may have any non-zero length: it is read normalised. A zero vector reads unknown, and the hand-written trace check rejects it |
+| `lane` | {`direction` [x, y], `left`, `right` (neighbour lane ids in the same direction), `ordinal` (1 = leftmost), `count` (lanes in this direction), `leads_to` [lane ids], `enters_intersection` (the intersection region this carrier is an approach to, or `null` where it enters none; omitted where not recorded; Entrance carriers, below), `marking_left`, `marking_right` ([type, colour]), `width` m} | on a lane, reserved lane, turn lane, centre turn lane, ramp lane or bicycle lane or path. `direction` and `enters_intersection` alone may also be written on a roadway, one-way roadway or shoulder a vehicle travels in (a road written without lane regions); a centre turn lane has no `direction`. `enters_intersection` is written only on an entrance carrier (Entrance carriers, below). A direction is local to its region (write a bend or a loop as segments); regions that overlap or cross may have different directions; a place no region carries a direction for has none — never infer one. `direction` may have any non-zero length: it is read normalised. A zero vector reads unknown, and the hand-written trace check rejects it |
 | `unobserved_kinds` | [kind] | kinds the source cannot tell for this region; refinement-aware (Kind refinement, below) |
 | `ways` | [highway region ids] | the public ways (`highway` regions) this region lies on (`st.on_way`): a lane, roadway, shoulder, crosswalk, stop line or median its road's; a junction every highway whose road connects there |
 | `entrance_of` | [carrier ids] | on a `stop_line` or a `crosswalk` only: the entrance carriers (Entrance carriers, below) whose entrance into an intersection this line or crossing marks (`st.entrance_of`), exactly that entrance: the line or crossing a vehicle approaching through the carrier halts at or before, not a line near the carrier or on its way. One line may list several carriers (several lanes, or lanes and a segment or a bicycle lane beside them), and a carrier may have a stop line and a crosswalk. Write the complete list when the source observes it (`[]` when it observes that the line marks none): a carrier the list omits is then read as not marked by it. Omit the key when the source cannot tell; it is then read as unknown, never as "this carrier has no stop line". Each id is a structure in the same scene of kind `lane` or a kind refining it (reserved, turn, centre turn or ramp lane), or `roadway`, `one_way_roadway`, `shoulder` or `bicycle_lane_or_path`. The intersection is not written here: it is the carrier's own `enters_intersection`, and a rule reads both on the same carrier, so listing a roadway that carries no `enters_intersection` gives it no entrance (which intersection stays unknown) |
@@ -354,11 +355,24 @@ approach carrier runs into at its entrance end. A carrier is a lane or a kind re
 turn, centre turn or ramp lane), or a `roadway`, `one_way_roadway`, `shoulder` or `bicycle_lane_or_path`
 the source records as a directed approach segment: the stretch one direction of travel uses to
 reach one junction, with its entrance end at that junction.
-- Writing `enters_intersection` on a roadway, one-way roadway, shoulder or bicycle lane or path
-  asserts that it is such a segment. A whole two-way roadway or bicycle path, with an end at each
-  junction, carries none; which junction it is an approach to is then unknown. The hand-written
-  trace check cannot tell a whole two-way carrier from a segment, so it does not reject one written
-  with `enters_intersection`: getting this right is the adapter's responsibility.
+- The key has three states, and `null` is one of them:
+
+  | Written | Read |
+  |---|---|
+  | `"enters_intersection": 12` | the carrier enters intersection 12, and no other: true for 12, false for every other region |
+  | `"enters_intersection": null` | the source observes that the carrier enters no intersection: false for every region |
+  | key omitted | not recorded: unknown for every region |
+
+  Write `null` only where the source observes that the carrier runs into no intersection at its
+  end, read from the carrier's complete entrance topology (everything its end leads into), never
+  from one nearby point. Where it cannot tell, omit the key: `null` is never "not observed" here. A manifest that
+  declares `st.lane_enters` `absent` makes all three unknown.
+- Writing `enters_intersection`, a number or `null`, on a roadway, one-way roadway, shoulder or
+  bicycle lane or path asserts that it is such a segment. A whole two-way roadway or bicycle path,
+  with an end at each junction, carries no `enters_intersection` key, not even `null`; which
+  junction it is an approach to is then unknown. The hand-written trace check cannot tell a whole
+  two-way carrier from a segment, so it does not reject one written with `enters_intersection`:
+  getting this right is the adapter's responsibility.
 - Where the source can separate a two-way road's directions, write one segment per direction, each
   entering the junction its direction reaches. Each segment keeps its kind: none is relabelled
   `one_way_roadway` for having a direction, and no lane is written where the road has none. The two
@@ -488,9 +502,16 @@ CARLA mapping:
 
   `enters_intersection`: the id of the intersection structure whose `carla.Junction` contains the
   lane's successor waypoint (`waypoint.next(d)[0].junction_id`, or the generator's
-  `waypoint_junction_id` of the next driving node). A lane inside a junction has none. Together
-  with `governs` this is how a rule reads which intersection a signal controls: the device governs
-  the lane, the lane enters the intersection.
+  `waypoint_junction_id` of the next driving node). `null` rests on the lane's complete entrance
+  topology: write it only where every successor at the lane's end (all of `waypoint.next(d)` there,
+  or every successor the generator records) lies in no junction, so that the source confirms the
+  lane itself is the entrance of no intersection; a single nearby successor waypoint outside a
+  junction confirms nothing. A connector lane inside a junction is read the same way: `null` where
+  the source confirms that this lane is the entrance of no intersection, the key omitted where that
+  cannot be determined. Where any of this is uncertain, omit the key; a lane with no successor on
+  the map does not confirm that it enters none, so it omits the key too. Together with `governs`
+  this is how a rule reads which intersection a signal controls: the device governs the lane, the
+  lane enters the intersection.
 - **Ramp lanes (not verified on the CARLA version in use).** CARLA's map lane types include entry,
   exit, on-ramp and off-ramp lanes (`carla.LaneType.Entry`, `Exit`, `OnRamp`, `OffRamp`), besides
   `Driving`; a waypoint query returns `Driving` lanes only unless asked otherwise
@@ -841,9 +862,10 @@ track.
    - Every `occupies` and `governs` id names a structure in the same scene, and every
      `entrance_of` id names an entrance carrier (a lane or a kind refining it, a roadway, one-way
      roadway, shoulder or bicycle lane or path) in the same scene.
-   - `enters_intersection` appears only on an entrance carrier, and on a roadway, one-way roadway,
-     shoulder or bicycle lane or path only where it is a directed approach segment (§4.5, Entrance
-     carriers).
+   - `enters_intersection`, a number or `null`, appears only on an entrance carrier, and on a
+     roadway, one-way roadway, shoulder or bicycle lane or path only where it is a directed approach
+     segment (§4.5, Entrance carriers); `null` only where the source observes that the carrier
+     enters no intersection.
    - `entrance_of` appears only on a `stop_line` or a `crosswalk`; `governs` names only the kinds
      of §4.5; no `heading` or `direction` is the zero vector.
 3. **The frame is right.** A car turning left in CARLA must show `heading` rotating

@@ -344,7 +344,8 @@ def st_lane_right_of (s : Scene) (r r' : RegionId) : Option Bool :=
     | some o, some n => if o == n then some false else none
     | _, _ => none
 def st_lane_connectivity (s : Scene) (r : RegionId) : Option (List RegionId) := (st_lane_adjacency s r).bind (·.leadsTo)
-def st_lane_enters (s : Scene) (r : RegionId) : Option RegionId := (st_lane_adjacency s r).bind (·.entersIntersection)
+/-- The intersection carrier `r` enters: `some none` where it is recorded to enter none. -/
+def st_lane_enters (s : Scene) (r : RegionId) : Option (Option RegionId) := (st_lane_adjacency s r).bind (·.entrance)
 def st_on_way (s : Scene) (r : RegionId) : Option (List RegionId) := (s.structure? r).bind (·.ways)
 /-- Whether line `l` marks carrier `a`'s entrance: decided where the line's entrances are observed,
     false for a region known to be neither a stop line nor a crosswalk, unknown otherwise. -/

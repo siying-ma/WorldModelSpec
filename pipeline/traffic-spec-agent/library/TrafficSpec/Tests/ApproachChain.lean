@@ -612,7 +612,7 @@ def dShNo := decoded (jShoulder (noHalt (-750)))
 def dBkHalt := decoded (jBike "[11, 12, 14]" (forBody bike (properHalt (-700))))
 def dBkAdj := decoded (jBike "[11, 12]" (forBody bike (noHalt (-700))))
 #guard [dRoadHalt, dRoadNo, dShHalt, dShNo, dBkHalt, dBkAdj].all fun τ => !τ.isEmpty && lint τ
-#guard dRoadHalt.length = 16 && st_lane_enters dRoadHalt[0]! 21 = some 30 && st_entrance_of dRoadHalt[0]! 40 21 = some true
+#guard dRoadHalt.length = 16 && st_lane_enters dRoadHalt[0]! 21 = some (some 30) && st_entrance_of dRoadHalt[0]! 40 21 = some true
 #guard st_bicycle_lane_or_path dBkHalt[0]! 14 = some true && st_lane dBkHalt[0]! 14 = some false
 #guard st_entrance_of dBkAdj[0]! 40 14 = some false
 #guard (dShHalt[9]!.occupies.filter (·.1 == 1)).map (·.2) = [10, 13]
