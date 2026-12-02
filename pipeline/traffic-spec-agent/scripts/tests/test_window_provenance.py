@@ -8,10 +8,11 @@ a quantifier's variable keeps its renamed name in the binding; a window inside a
 earlier observation than the one scored; a window in a branch that does not decide the verdict is
 not reported; `since`, a literal length, a primitive's window, a look-ahead window and a composed rule
 are reported as what they are. On the real monitor's report of the whole recording (a label judges
-the whole recording) the label check's window diagnosis then makes eligible exactly the parameter
-windows whose own truncation the ego's unknown carries, wherever in the recording it lies, and no
-window whose truncation the Core reads but does not propagate. Skipped only where Lake is not
-installed or the working library is not built."""
+the whole recording) the observations unknown for a truncated window alone are left out of the join,
+at the start and at the end, and the rule is decided on the rest; on a recording no window fits (the
+first 1.5 s) the label check's window diagnosis then makes eligible exactly the parameter windows
+whose own truncation the ego's unknown carries, and no window whose truncation the Core reads but
+does not propagate. Skipped only where Lake is not installed or the working library is not built."""
 import json
 import shutil
 import subprocess
@@ -82,6 +83,8 @@ def user(track: int, x: float) -> dict:
 #: observations every 500 ms over 10 s; both vehicles at 10 m/s throughout
 TRACE = {"scenes": [{"t": t, "subject": 1, "occupancy_observed": True, "env": {"wet_road": False, "ice_or_snow": False},
                      "users": [user(1, t / 100), user(2, 50 + t / 100)]} for t in range(0, 10001, 500)]}
+#: the first 1.5 s of it: no window of the parameters fits anywhere
+SHORT = {"scenes": [x for x in TRACE["scenes"] if x["t"] <= 1500]}
 
 
 @unittest.skipUnless(shutil.which("lake") and (WORKING / ".lake" / "build" / "lib" / "lean" / "TrafficSpec" / "Core").is_dir(),
@@ -96,6 +99,8 @@ class WindowProvenance(unittest.TestCase):
         cls.trace, cls.manifest, cls.reading = root / "trace.json", root / "manifest.json", root / "reading.json"
         cls.reading.write_text(json.dumps(READING))
         cls.trace.write_text(json.dumps(TRACE))
+        cls.short = root / "short.json"
+        cls.short.write_text(json.dumps(SHORT))
         ids = projection.atom_ids(paths.CORE / "Vocab" / "Ontology" / "Ids.lean")
         cls.manifest.write_text(json.dumps({"source": "test", "reid_gap": 0, "atoms": {a: "exact" for a in ids}}))
         cls.cache = {}
@@ -104,22 +109,24 @@ class WindowProvenance(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def windows(self, rule: str) -> dict:
-        """Explain's truncated windows of the rule's grounding over the whole trace."""
-        if rule not in self.cache:
+    def windows(self, rule: str, short: bool = False) -> dict:
+        """Explain's truncated windows of the rule's grounding over the whole trace (or the short one)."""
+        if (rule, short) not in self.cache:
+            trace = self.short if short else self.trace
             p = subprocess.run([str(self.explain), "--manifest", str(self.manifest), "--reading", str(self.reading), "--rule", rule,
-                                "--bind", "v=1", "--scan", "--json", str(self.trace)], capture_output=True, text=True)
+                                "--bind", "v=1", "--scan", "--json", str(trace)], capture_output=True, text=True)
             self.assertEqual(p.returncode, 0, p.stderr)
-            self.cache[rule] = json.loads(p.stdout)["groundings"][0]["windows"]
-        return self.cache[rule]
+            self.cache[(rule, short)] = json.loads(p.stdout)["groundings"][0]["windows"]
+        return self.cache[(rule, short)]
 
-    def diagnosed(self, rule: str) -> scoring.Scored:
+    def diagnosed(self, rule: str, short: bool = False) -> scoring.Scored:
         """The rule's recording scored on the real monitor's report, and diagnosed on Explain's."""
+        trace = self.short if short else self.trace
         p = subprocess.run([str(self.monitor), "--manifest", str(self.manifest), "--reading", str(self.reading), "--rules", rule,
-                            "--json", "--segments", str(self.trace)], capture_output=True, text=True)
+                            "--json", "--segments", str(trace)], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
         s = scoring.score("rec", "L", "compliant", scoring.rule_results(p.stdout.splitlines()), {rule: "L"})
-        scoring.diagnose_windows(s, [{"rule": rule, "binding": {"v": 1}, "ok": True, "windows": self.windows(rule),
+        scoring.diagnose_windows(s, [{"rule": rule, "binding": {"v": 1}, "ok": True, "windows": self.windows(rule, short),
                                       "current": True, "error": ""}], label_check.reading_params(self.reading))
         return s
 
@@ -148,26 +155,39 @@ class WindowProvenance(unittest.TestCase):
         w = self.windows("audit/coverage")
         self.assertEqual((w["unknown_instants"], w["with_located_source"], w["search_complete"]), (10, 10, 3))
         self.assertTrue(any(c.startswith("unexamined:") for c in w["cut"]), w["cut"])
-        s = self.diagnosed("audit/coverage")
+        self.assertEqual({k: self.windows("audit/coverage", short=True)[k] for k in ("unknown_instants", "search_complete")},
+                         {"unknown_instants": 4, "search_complete": 2})
+        s = self.diagnosed("audit/coverage", short=True)
         self.assertTrue(s.windows["partial"])
-        self.assertEqual(s.windows["coverage"]["search_complete"], 3)
+        self.assertEqual(s.windows["coverage"]["search_complete"], 2)
         text = "\n".join(label_check.window_block(s))
-        self.assertIn("the cause search was complete at 3", text)
+        self.assertIn("the cause search was complete at 2", text)
         self.assertIn("Partial:", text)
 
-    def test_a_truncation_anywhere_in_the_recording_that_reaches_the_ego_is_eligible(self):
-        # mid-recording: the window p.b met from 3.5 s, evaluated from 2.5 s
+    def test_a_truncation_alone_at_either_edge_is_left_out_and_the_rest_decides(self):
+        # at the start: the windows behind truncated until 4.5 s, the rule compliant after
         s = self.diagnosed("audit/coverage")
-        b = next(p for p in s.windows["pieces"] if (p["length"] or {}).get("param") == "p.b")
-        self.assertEqual((b["scoring"]["first_ms"], b["evaluated"]["first_ms"], b["eligible"]), (3500, 2500, True))
-        self.assertTrue(scoring.library_actionable(s))
+        g = s.rules["audit/coverage"]["judged"][0]
+        self.assertEqual([(x["from"], x["to"], x["verdict"]) for x in g["segments"]], [(0, 4500, "unknown"), (5000, 10000, "compliant")])
+        self.assertEqual((s.verdict, s.status, g["verdict"], g["reasons"], g["edge_truncated_ms"]), ("compliant", "match", "compliant", [], [[0, 4500]]))
+        self.assertEqual((s.windows, s.blockers, scoring.library_actionable(s)), (None, [], False))
         # at the end: a window ahead truncated by the trace's end, the rule compliant before it
         s = self.diagnosed("t/ahead_end")
         g = s.rules["t/ahead_end"]["judged"][0]
         self.assertEqual([(x["from"], x["to"], x["verdict"]) for x in g["segments"]], [(0, 5500, "compliant"), (6000, 10000, "unknown")])
+        self.assertEqual((s.verdict, s.status, g["edge_truncated_ms"], s.windows), ("compliant", "match", [[6000, 10000]], None))
+
+    def test_a_window_that_fits_nowhere_keeps_its_unknown_and_is_eligible(self):
+        s = self.diagnosed("audit/coverage", short=True)
+        g = s.rules["audit/coverage"]["judged"][0]
+        self.assertEqual((s.status, g["edge_truncated_ms"], g["span_ms"]), ("unknown", [[0, 1500]], [0, 1500]))
+        e = next(p for p in s.windows["pieces"] if (p["length"] or {}).get("param") == "p.e")
+        self.assertEqual((e["scoring"]["first_ms"], e["eligible"]), (1000, True))
+        self.assertTrue(scoring.library_actionable(s))
+        s = self.diagnosed("t/ahead", short=True)                     # a window ahead
         (p,) = s.windows["pieces"]
         self.assertEqual((p["op"], p["direction"], p["length"]["param"], p["scoring"]["first_ms"], p["scoring"]["last_ms"], p["eligible"]),
-                         ("within", "look-ahead", "p.e", 6000, 10000, True))
+                         ("within", "look-ahead", "p.e", 0, 1500, True))
         self.assertTrue(scoring.library_actionable(s))
 
     def test_two_calls_of_one_concept_are_two_pieces(self):
@@ -233,13 +253,22 @@ class WindowProvenance(unittest.TestCase):
         self.assertEqual((self.windows("t/comp")["with_located_source"], self.windows("t/comp")["search_complete"]), (0, 0))
 
     def test_the_label_check_diagnoses_the_real_reports(self):
-        want = {"t/twin": True, "t/nest": True, "t/other": True, "t/inner": True, "t/ahead_end": True, "t/since": False,
+        want = {"t/twin": True, "t/nest": True, "t/other": True, "t/inner": True, "t/ahead": True, "t/since": False,
                 "t/lit": False, "t/prim": False, "t/comp": False, "t/unit": False}
         for rule, eligible in want.items():
             with self.subTest(rule=rule):
-                s = self.diagnosed(rule)
+                s = self.diagnosed(rule, short=True)
                 self.assertEqual(s.status, "unknown")
                 self.assertEqual(scoring.library_actionable(s), eligible, s.windows)
+        # on the whole trace each is decided after its windows fit, but `since`, whose onset never comes, fits nowhere
+        left_out = {"t/twin": 3500, "t/nest": 2500, "t/other": 1500, "t/inner": 5500, "t/lit": 2500, "t/prim": 1500,
+                    "t/comp": 3500, "t/unit": 1500}
+        for rule, last in left_out.items():
+            with self.subTest(rule=rule, trace="whole"):
+                s = self.diagnosed(rule)
+                self.assertEqual((s.status, s.rules[rule]["judged"][0]["edge_truncated_ms"], s.windows), ("match", [[0, last]], None))
+        s = self.diagnosed("t/since")
+        self.assertEqual((s.status, s.rules["t/since"]["judged"][0]["edge_truncated_ms"]), ("unknown", [[0, 10000]]))
         # violated before its window ahead is truncated: the whole recording is decided, nothing to diagnose
         s = self.diagnosed("t/ahead")
         self.assertEqual((s.verdict, s.status, s.windows, scoring.library_actionable(s)), ("violated", "mismatch", None, False))

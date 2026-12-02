@@ -338,14 +338,68 @@ class WholeRecording(_Fixture):
         self.assertEqual((s.verdict, s.status, s.blockers), ("violated", "match", []))
 
     def test_an_unknown_anywhere_is_joined_and_every_reason_is_a_blocker(self):
-        c, s = self.one([sg(0, 2000, "unknown", ["sampling_gap:once"]), sg(3000, 4000, "unknown", TRUNC),
+        G = "sampling_gap:once"                         # a truncation with another reason stays in the join
+        c, s = self.one([sg(0, 2000, "unknown", [G]), sg(3000, 4000, "unknown", [*TRUNC, G]),
                          sg(5000, 6000, "compliant"), sg(7000, 8000, "unknown", ["division_by_zero:d"]),
-                         sg(9000, 9000, "unknown", ["window_truncated:eventually"])])
+                         sg(9000, 9000, "unknown", ["window_truncated:eventually", G])])
         self.assertEqual((s.verdict, s.status), ("unknown", "unknown"))
         self.assertEqual(sorted((b["reason"], b["handling"]) for b in s.blockers),
                          [("division_by_zero:d", "library"), ("sampling_gap:once", "data"),
                           ("window_truncated:eventually", "time_contract"), ("window_truncated:since", "time_contract")])
         self.assertEqual(c.outcome, "undecided")                          # the library's blocker routes it
+
+    def judged(self, s, rule="R1"):
+        return s.rules[rule]["judged"][0]
+
+    def test_a_truncation_alone_at_the_start_or_the_end_is_left_out_of_the_join(self):
+        W = ["window_truncated:within"]
+        cases = {"at the start": ([sg(0, 2000, "unknown", TRUNC), sg(3000, 9000, "compliant")], [[0, 2000]]),
+                 "at the end": ([sg(0, 6000, "compliant"), sg(7000, 9000, "unknown", W)], [[7000, 9000]]),
+                 "at both": ([sg(0, 1000, "unknown", TRUNC), sg(2000, 7000, "compliant"), sg(8000, 9000, "unknown", W)],
+                             [[0, 1000], [8000, 9000]])}
+        for where, (segs, left) in cases.items():
+            with self.subTest(where=where):
+                c, s = self.one(segs)
+                g = self.judged(s)
+                self.assertEqual((s.verdict, s.status, s.blockers, c.outcome), ("compliant", "match", [], "aligned"))
+                self.assertEqual((g["verdict"], g["reasons"], g["edge_truncated_ms"], g["span_ms"]), ("compliant", [], left, [0, 9000]))
+                self.assertEqual(g["segments"], [{"from": a, "to": z, "verdict": v, "reasons": r} for a, z, v, r in segs])
+
+    def test_the_edge_is_read_from_the_reason_not_the_position(self):
+        # a window ahead cut by the end, then observations at which the rule no longer applies
+        W = ["window_truncated:within"]
+        c, s = self.one([sg(0, 1000, "not_applicable"), sg(2000, 4000, "unknown", W), sg(5000, 9000, "not_applicable")],
+                        label="violation")
+        self.assertEqual((s.verdict, s.status, self.judged(s)["edge_truncated_ms"], c.outcome),
+                         ("not_applicable", "mismatch", [[2000, 4000]], "mismatch"))
+        text = label_check.render_evidence(c)
+        self.assertIn("observations at which a rule's window reaches past the recording's start or end are left out of its join", text)
+        self.assertIn("- R1: verdict not_applicable, support supported\n  left out of the join (its window reaches past the "
+                      "recording's start or end), grounding x=1: 2–4 s of 0–9 s", text)
+
+    def test_a_truncation_with_another_reason_is_kept(self):
+        G = "sampling_gap:once"
+        _, s = self.one([sg(0, 2000, "unknown", [*TRUNC, G]), sg(3000, 9000, "compliant")])
+        self.assertEqual((s.verdict, s.status, self.judged(s)["edge_truncated_ms"]), ("unknown", "unknown", []))
+        self.assertEqual(sorted(b["reason"] for b in s.blockers), [G, *TRUNC])
+        # beside a stretch left out, only the other unknown's reason remains a blocker
+        c, s = self.one([sg(0, 2000, "unknown", TRUNC), sg(3000, 4000, "unknown", ["division_by_zero:d"]), sg(5000, 9000, "compliant")])
+        g = self.judged(s)
+        self.assertEqual((s.verdict, g["reasons"], g["edge_truncated_ms"]), ("unknown", ["division_by_zero:d"], [[0, 2000]]))
+        self.assertEqual([(b["reason"], b["handling"]) for b in s.blockers], [("division_by_zero:d", "library")])
+        self.assertEqual(c.outcome, "undecided")
+
+    def test_a_grounding_with_nothing_left_keeps_its_unknown(self):
+        W = "window_truncated:within"
+        for segs in ([sg(0, 9000, "unknown", TRUNC)], [sg(0, 4000, "unknown", TRUNC), sg(5000, 9000, "unknown", [W])]):
+            with self.subTest(segs=segs):
+                c, s = self.one(segs)
+                g = self.judged(s)
+                self.assertEqual((s.verdict, s.status, g["verdict"]), ("unknown", "unknown", "unknown"))
+                self.assertEqual((g["edge_truncated_ms"], g["span_ms"]), ([[0, 9000]], [0, 9000]))    # reported, one run, nothing joined
+                self.assertEqual(sorted(g["reasons"]), sorted({r for x in segs for r in x[3]}))
+                self.assertEqual({b["handling"] for b in s.blockers}, {"time_contract"})
+                self.assertNotIn("left out of the join (", label_check.render_evidence(c))
 
     def test_only_the_ego_groundings_are_joined(self):
         r1 = [["", {"x": 1, "o": 2}, [], [sg(0, 9000, "compliant")]],

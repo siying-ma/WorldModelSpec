@@ -1,5 +1,6 @@
 """The window diagnosis, on synthetic recordings with the stand-in monitor and Explain (a label judges
-the whole recording): a truncated window Explain locates as carried by the ego's unknown, wherever
+the whole recording; observations unknown for a truncated window alone are left out of the join unless
+nothing else remains): a truncated window Explain locates as carried by the ego's unknown, wherever
 in the recording, gives its blocker a `window_diagnosis` eligibility, which routes the law to the
 budgeted coverage repair while the blocker keeps its attribution (`history`, `time_contract`); a
 recording decided elsewhere, a truncation the ego's unknown does not carry, an Explain that failed
@@ -67,8 +68,9 @@ def section(pieces, unknown=4, explained=4, cut=(), source_map="ok", located=Non
 
 
 def unknown_r1(reasons=(H,), windows=None, **more) -> dict:
-    """R1 unknown until 6 s for `reasons`, then compliant, R2 not applicable; Explain reports `windows` for R1."""
-    return {"R1": [["", {"x": 1}, [], [sg(0, 6000, "unknown", reasons), sg(7000, 9000, "compliant")]]],
+    """R1 unknown over the whole recording for `reasons` (its window fits nowhere in it), R2 not applicable;
+    Explain reports `windows` for R1."""
+    return {"R1": [["", {"x": 1}, [], [sg(0, 9000, "unknown", reasons)]]],
             "R2": [["", {"x": 1}, [], [sg(0, 9000, "not_applicable")]]],
             **({"windows": {"R1": windows}} if windows is not None else {}), **more}
 
@@ -121,11 +123,11 @@ class Eligibility(_Windows):
         self.assertEqual((s.status, s.windows, s.blockers, c.outcome), ("match", None, [], "aligned"))
 
     def test_a_truncation_anywhere_that_the_egos_unknown_carries_is_eligible(self):
-        W = "window_truncated:within"
-        cases = {"at the start": ([sg(0, 1000, "unknown", [H]), sg(2000, 9000, "compliant")], H, piece(first=0, last=1000)),
-                 "in the middle": ([sg(0, 3000, "compliant"), sg(4000, 5000, "unknown", [H]), sg(6000, 9000, "compliant")], H,
+        W, G = "window_truncated:within", "sampling_gap:once"          # with another reason, the observations stay in the join
+        cases = {"at the start": ([sg(0, 1000, "unknown", [H, G]), sg(2000, 9000, "compliant")], H, piece(first=0, last=1000)),
+                 "in the middle": ([sg(0, 3000, "compliant"), sg(4000, 5000, "unknown", [H, G]), sg(6000, 9000, "compliant")], H,
                                    piece(first=4000, last=5000)),
-                 "at the end": ([sg(0, 7000, "compliant"), sg(8000, 9000, "unknown", [W])], W,
+                 "at the end": ([sg(0, 7000, "compliant"), sg(8000, 9000, "unknown", [W, G])], W,
                                 piece(op="within", param="p.ahead", value=8, first=8000, last=9000))}
         for where, (segs, reason, p) in cases.items():
             with self.subTest(where=where):
@@ -137,7 +139,8 @@ class Eligibility(_Windows):
                 self.assertEqual((scoring.library_actionable(s), c.outcome), (True, "undecided"))
 
     def test_a_truncation_the_egos_unknown_does_not_carry_is_not_eligible(self):
-        segs = [sg(0, 2000, "unknown", ["sampling_gap:once"]), sg(3000, 5000, "unknown", [H]), sg(6000, 9000, "compliant")]
+        segs = [sg(0, 2000, "unknown", ["sampling_gap:once"]), sg(3000, 5000, "unknown", [H, "sampling_gap:once"]),
+                sg(6000, 9000, "compliant")]
         cases = {"where the ego's grounding is compliant": piece(first=7000, last=8000),
                  "where its unknown has another reason": piece(first=1000, last=2000)}
         for why, p in cases.items():
@@ -230,6 +233,7 @@ class Eligibility(_Windows):
                  "not shown truncated": piece(covered=True),
                  "not unknown with this window's reason": piece(first=7000, last=7000)}
         spec = unknown_r1()
+        spec["R1"][0][3] = [sg(0, 6000, "unknown", [H, "sampling_gap:once"]), sg(7000, 9000, "unknown", ["sampling_gap:once"])]
         for why, p in cases.items():
             with self.subTest(why=why):
                 c, s = self.check2({**spec, "windows": {"R1": section([p])}})

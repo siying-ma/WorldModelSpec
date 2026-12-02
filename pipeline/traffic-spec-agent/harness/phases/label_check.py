@@ -38,7 +38,11 @@ task scope (scope readings are disclosed in the rule's reading); not a word-by-w
 every qualifier of the statute.
 
 A label judges the whole recording (`recorded.labels`). The monitor runs on the whole trace with
-each grounding's reason-carrying segments (`--segments`), which the window diagnosis reads.
+each grounding's reason-carrying segments (`--segments`), which the window diagnosis reads. The
+observations at which a rule is unknown for no reason but a window reaching past the recording's
+start or end are left out of that rule's join for the recording and reported with it
+(`scoring.join_within_recording`); a recording none of whose observations the rule can read keeps
+that unknown.
 
 The evidence for an eligible recording that does not match is the Explain report of each of the
 law's rules for the groundings that judge the ego, with each grounding's whole binding, at the
@@ -554,7 +558,8 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
               "recordings count in the comparison like any other." if chk.sampled_duration else ""),
            f"Label contract: a label judges the {c['subject']} (the trace's subject) over the {c['scope']}; "
            "violated = the situation was violated at least once, compliant = every occurrence complied, "
-           "not_applicable = the situation never arose for the subject.",
+           "not_applicable = the situation never arose for the subject; observations at which a rule's window reaches "
+           "past the recording's start or end are left out of its join.",
            f"Fixed comparison set: {len(eligible)} labelled recording(s) of this law (data version {chk.data_version[:12]}); "
            f"{chk.coverage['matched']} match. Every match must stay a match and no decided recording may become undecided.", ""]
     counts = {k: sum(s.status == k for s in eligible) for k in scoring.STATUSES if any(s.status == k for s in eligible)}
@@ -575,6 +580,11 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
         for r, x in sorted(s.rules.items()):
             out.append(f"- {r}: verdict {x.get('verdict')}, support {x.get('support')}"
                        + (f", absent {', '.join(x.get('absent', []))}" if x.get("absent") else ""))
+            out += [f"  left out of the join (its window reaches past the recording's start or end), grounding "
+                    f"{', '.join(f'{k}={v}' for k, v in g.get('binding', {}).items())}: "
+                    + ", ".join(f"{a / 1000:g}–{z / 1000:g} s" for a, z in g["edge_truncated_ms"])
+                    + f" of {g['span_ms'][0] / 1000:g}–{g['span_ms'][1] / 1000:g} s"
+                    for g in x.get("judged", []) if scoring.left_out(g)]
         if s.blockers:
             out.append("Why it is unknown (each reason, its kind and who its evidence points at: `library` is a "
                        "repair's to remove; `data`, `time_contract`, `harness` and `aggregate` are not removed by "

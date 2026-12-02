@@ -7,10 +7,20 @@ same wherever a recording is scored.
 The label contract: a label judges the subject's conduct (the trace's `subject`, which the monitor
 reports after identity merging) over the whole recording; `violated` means at least one occurrence
 of the law's situation was violated, `compliant` that every occurrence complied, `not_applicable`
-that the situation never arose for the subject.
+that the situation never arose for the subject. An observation at which a rule cannot be read
+because a window it reads reaches past the recording's start or end is not one the label judges the
+rule on (see Joins).
 
 Joins: a rule's verdict joins the episode verdicts of the groundings that bind its subject binder
-(its first binder) to the subject; the other groundings are kept and reported, never joined. A
+(its first binder) to the subject; the other groundings are kept and reported, never joined. An
+grounding is first joined within the recording (`join_within_recording`): its segments unknown with
+every reason a window reaching past the recording's start or end (`window_truncated:*`, read from the
+reason, not from where the segment lies; `edge_only`) are left out of its join and reported
+(`edge_truncated_ms`, each run of them as [from, to] in ms, beside the grounding's `span_ms`); a
+segment unknown for such a window and another reason is kept, and a violation is never left out; a
+grounding none of whose segments remains keeps its unknown and its reasons (the rule's windows fit
+nowhere in the recording). Core's verdict at every observation is unchanged; the verifier's
+`--skip-edge-truncated` does the same. A
 law's verdict joins the verdicts of all its expected rules; an unsupported rule is unknown; the
 first of violated, unknown, compliant, not_applicable that occurs wins (an order for joining
 evidence, not a severity).
@@ -54,7 +64,9 @@ recording), `investigate` (neither side is shown). A recording can carry blocker
 handlings; each is kept.
 
 Window diagnosis. A truncated window keeps its blocker's class and handling (`history`,
-`time_contract`); a plain-labelled unknown recording may in addition carry pieces of window evidence
+`time_contract`); after the join within the recording, such a blocker remains only where the
+truncation shares an observation with another reason or the window fits nowhere in the recording. A
+plain-labelled unknown recording may in addition carry pieces of window evidence
 (`diagnose_windows`), each a window operator Explain located, from its full structured report, as
 carrying the truncation the verdict holds at unknown observations of the recording (the whole
 recording is the range a label judges). A piece is eligible only when all of these hold: its Explain
@@ -120,6 +132,47 @@ class GroundingResult:
     timeline: list = field(default_factory=list)
     unknowns: dict = field(default_factory=dict)        # reason tag → the observations it made unknown
     segments: list | None = None    # with `--segments`: [{from, to, verdict, reasons}], every observation once
+    edge_truncated_ms: list = field(default_factory=list)   # [from, to] of each run of edge-only segments (`edge_only`)
+    span_ms: list = field(default_factory=list)             # [from, to] of the grounding's segments
+
+
+def edge_only(seg: dict) -> bool:
+    """A segment unknown for no reason but a window that reaches past the start or the end of the
+    recording (`window_truncated:*`, the only reason Core gives for an observation it cannot read
+    for want of trace before or after it)."""
+    rs = seg.get("reasons") or []
+    return seg.get("verdict") == "unknown" and bool(rs) and all(r.startswith("window_truncated:") for r in rs)
+
+
+def left_out(g) -> bool:
+    """Whether the grounding (a `GroundingResult` or its dict) was joined without some segments: it
+    has edge-only segments and they are not all of it."""
+    d = g if isinstance(g, dict) else asdict(g)
+    return bool(d.get("edge_truncated_ms")) and d["edge_truncated_ms"] != [d.get("span_ms")]
+
+
+def join_within_recording(g: GroundingResult) -> None:
+    """Join a grounding over the observations the recording lets the rule read: its verdict and
+    unknown reasons over its segments without the edge-only ones, whose consecutive runs are kept in
+    `edge_truncated_ms` beside the grounding's `span_ms`. A grounding none of whose segments, or all
+    of whose segments, remain keeps its verdict and reasons (where none remains, the rule's windows fit
+    nowhere in the recording). The same as the verifier's `--skip-edge-truncated`."""
+    if not g.segments:
+        return
+    stretches: list[list[int]] = []
+    for i, s in enumerate(g.segments):          # consecutive edge-only segments are one stretch
+        if edge_only(s):
+            if i and edge_only(g.segments[i - 1]):
+                stretches[-1][1] = s["to"]
+            else:
+                stretches.append([s["from"], s["to"]])
+    g.edge_truncated_ms = stretches
+    g.span_ms = [g.segments[0]["from"], g.segments[-1]["to"]]
+    kept = [s for s in g.segments if not edge_only(s)]
+    if stretches and kept:
+        g.verdict = join(s["verdict"] for s in kept)
+        g.reasons = sorted({r for s in kept if s["verdict"] == "unknown" for r in s.get("reasons") or []})
+        g.unknowns = {k: v for k, v in g.unknowns.items() if k in g.reasons}
 
 
 @dataclass
@@ -170,6 +223,7 @@ def rule_results(monitor_json_lines: Iterable[str]) -> dict[str, RuleResult]:
     for r, gs in rows.items():
         for g in gs:
             g.segments = segs.get((r, _key(g.binding)))
+            join_within_recording(g)
     ego = list((subj or {}).get("ego", []))
     binders = (subj or {}).get("binders", {})
     out = {}

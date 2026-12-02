@@ -175,7 +175,11 @@ feature is not better for being there, and one whose use cannot be stated is rem
   their values (a value is one possible cause of a mismatch), never the trace, the video or a mapping. A label
   judges the ego (the trace's subject), so only the groundings that bind a rule's subject binder to
   the ego are joined. A label covers the whole recording (label contract v1, the only one); a
-  dataset or label stating any other contract is refused. A rule whose look-back does not fit a
+  dataset or label stating any other contract is refused. An observation at which a rule's verdict
+  is unknown for no reason but a window that reaches past the recording's start or end is one the
+  recording does not let the rule read: it is left out of that rule's join for the recording and
+  reported with it; a recording none of whose observations the rule can read keeps that unknown. A
+  rule whose look-back does not fit a
   recording is the planner's to repair, never a request for longer recordings or for an interval. The
   recordings compared are fixed by their labels before the run; a recording that passed its
   deadline, or whose verdict is unknown, keeps its own status in that fixed set and is never counted
