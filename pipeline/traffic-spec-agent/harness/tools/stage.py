@@ -751,7 +751,8 @@ def _ready(run_id: str, rd: Path, active: dict, to_kind: str, dataset: str | Non
     names, registered), and the reviewer's and the total budgets set; a labels stage needs a dataset
     folder that opens and, once the run fixed its comparison set, has that set's data version and index,
     and, for a run under `review: required` with label repair (its candidates review every law they
-    reach), the reviewer the run fixed usable here and the reviewer's and the total budgets set."""
+    reach), the reviewer the run fixed usable here and the reviewer's and the total budgets set. `dataset`
+    names one dataset folder or several joined by a comma (`recorded.dataset.open_datasets`)."""
     from ..phases import behaviour_review
     if to_kind == "review":
         if not behaviour_review.stage_required(active):
@@ -781,7 +782,7 @@ def _ready(run_id: str, rd: Path, active: dict, to_kind: str, dataset: str | Non
         return out + ["no training dataset on this machine (LABEL_DATASET)"]
     from recorded import dataset as dataset_mod
     try:
-        ds = dataset_mod.Dataset(dataset)
+        ds = dataset_mod.open_datasets(dataset)
     except (OSError, ValueError) as e:
         return out + [f"the dataset {dataset} does not open ({e})"]
     fixed = jsonl.read_json(rd / "comparison_set.json", None)
@@ -789,7 +790,7 @@ def _ready(run_id: str, rd: Path, active: dict, to_kind: str, dataset: str | Non
         return out
     if fixed.get("data_version") != ds.data_version:
         out.append(f"the dataset {dataset} is data version {ds.data_version}, the run fixed {fixed.get('data_version')}")
-    if fixed.get("index") != _sha(Path(dataset) / "INDEX.csv"):
+    if fixed.get("index") != ds.index_sha256():
         out.append(f"the dataset {dataset} has another index than the run's comparison set")
     return out
 

@@ -60,6 +60,16 @@ def _p(s: str) -> Path:
     return p if p.is_absolute() else (paths.REPO / p)
 
 
+def _datasets(spec) -> str:
+    """The dataset location(s) an option names (one path, several joined by a comma, or the list a
+    command line parser made of them), each resolved like any path and joined by a comma again."""
+    from recorded import dataset as dataset_mod
+    try:
+        return dataset_mod.SEPARATOR.join(str(_p(x)) for x in dataset_mod.dataset_paths(spec))
+    except dataset_mod.DatasetError as e:
+        raise SystemExit(str(e))
+
+
 def moved_name(snapshot: str) -> str:
     import datetime
     return snapshot or ("library_snapshot_" + datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S"))
@@ -182,7 +192,8 @@ class Cli:
         `aggregate_verifier_budget_usd`; `label_repair` (each law whose plan is gated is checked on the training
         recordings inside the loop and routed by its outcome; off, a gated node is accepted and the frozen library
         is scored by `label_check` after the run) with `label_dataset` (those recordings, by default the training
-        package); `definition_precedence`; `acquisition_profile` (the operator's profile of the
+        package; several datasets, each built from its own delivery and read apart, are named joined by a comma);
+        `definition_precedence`; `acquisition_profile` (the operator's profile of the
         recordings in `config/acquisition_profiles.json`: its reviewed parameter is every `heading_since` step bound; without
         one no rule may read `heading_since`); `review_stage` (a review launch: each law's rules reviewed, no
         plan, code or label check), with the review configuration a new run fixes: `review_coverage` (`bounded`,
@@ -222,11 +233,11 @@ class Cli:
                 raise SystemExit("--label_deferred reads no training recording: do not give --label_dataset")
         elif kw.get("label_repair") and not kw.get("label_dataset") and not kw.get("review_stage"):
             kw["label_dataset"] = saved.get("label_dataset") or DEFAULT_DATASET
-        for k in ("laws", "ontology", "reading", "definition_precedence", "model_prices", "label_dataset"):
+        for k in ("laws", "ontology", "reading", "definition_precedence", "model_prices"):
             if kw.get(k):
                 kw[k] = _p(str(kw[k]))
         if kw.get("label_dataset"):
-            kw["label_dataset"] = str(kw["label_dataset"])
+            kw["label_dataset"] = _datasets(kw["label_dataset"])
         kw.setdefault("definition_precedence", _p("config/definition_precedence.json"))
         kw.setdefault("model_prices", _p("config/model_prices.json"))
         for k in ("plan_effort", "code_effort", "judge_effort", "review_effort", "aggregate_verifier_effort"):
@@ -384,7 +395,10 @@ class Cli:
         a repair or the run's notes. Writes `results/<run>/label_check/`: `summary.json` (the versions
         it is bound to and every law's outcome and coverage), `laws/<law>.json`, `evidence/<law>.md`
         and the whole Explain reports under `explain/`. Each law's record and its summary line also carry the source report of its recordings (`recorded/source_check.py`, kept
-        once per recording in the run's `source_check.json`), which changes no outcome."""
+        once per recording in the run's `source_check.json`), which changes no outcome. `dataset` names one dataset
+        or several joined by a comma, each built from its own delivery and read apart (`recorded.dataset.Datasets`:
+        a recording is `<dataset key>:<recording id>`); over several, each law's summary also gives its outcome and
+        coverage per dataset (`by_dataset`), as a check on that dataset alone gives them."""
         import hashlib
         from .phases import label_check as lc
         from .store import owner
@@ -399,7 +413,9 @@ class Cli:
         if moved:
             raise SystemExit("the library is not the one the run left; nothing is scored:\n  " + "\n  ".join(moved[:20])
                              + (f"\n  … and {len(moved) - 20} more" if len(moved) > 20 else ""))
-        ds = dataset_mod.Dataset(_p(dataset))
+        dataset = _datasets(dataset)
+        ds = dataset_mod.open_datasets(dataset)
+        several = isinstance(ds, dataset_mod.Datasets)
         ledger = {e["law"]: e for e in (json.loads((run.dir / "state.json").read_text(encoding="utf-8")).get("ledger") or [])}
         accepted = {nid for nid, rec in run.all_nodes().items() if not rec.get("fenced")}
         corpus_laws = {l.id for l in corpus.load_laws(run.opts.laws)}
@@ -437,13 +453,20 @@ class Cli:
                             "sampled_duration": {k: chk.summary["sampled_duration"][k] for k in ("recordings", "labelled", "matched")},
                             "rules": rules, "not_run": unavailable, **chk.coverage,
                             "counts": chk.summary["counts"], "notes": chk.notes,
-                            "source_check": {k: v for k, v in chk.source_check.items() if k != "per_recording"}}
+                            "source_check": {k: v for k, v in chk.source_check.items() if k != "per_recording"},
+                            **({"by_dataset": lc.per_dataset(chk)} if several else {})}
             print(f"{law:22s} {chk.outcome:10s} rules {len(rules)}  plain {chk.coverage['matched']}/{chk.coverage['eligible']} match"
                   + (f"  partial coverage ({', '.join(chk.abstractions)})" if chk.abstractions else "")
                   + (f"  sampled duration on {chk.summary['sampled_duration']['recordings']} recording(s), "
                      f"{chk.summary['sampled_duration']['matched']}/{chk.summary['sampled_duration']['labelled']} plain match "
                      "(read from the samples, not a proof between frames; also in the figures above)" if chk.sampled_duration else ""))
-        summary = {"run": run_id, "data_version": ds.data_version, "dataset": str(_p(dataset)), "frozen_manifest_sha256": frozen_sha,
+            for k, v in (results[law].get("by_dataset") or {}).items():
+                print(f"  {k} {v['outcome']:10s} plain {v['coverage']['matched']}/{v['coverage']['eligible']} match"
+                      f"  ({ds.members[k].path})")
+        summary = {"run": run_id, "data_version": ds.data_version, "dataset": ds.paths if several else dataset,
+                   **({"datasets": {k: {"dataset": str(d.path), "data_version": d.data_version}
+                                    for k, d in ds.members.items()}} if several else {}),
+                   "frozen_manifest_sha256": frozen_sha,
                    "semantic_inputs": semantic_inputs(run.opts),
                    "monitor_sha256": sha(bin_ / "monitor"), "explain_sha256": sha(bin_ / "explain"),
                    "reading_sha256": sha(run.reading_file), "limits": lim.__dict__,

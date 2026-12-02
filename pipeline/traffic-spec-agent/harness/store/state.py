@@ -129,7 +129,7 @@ class Options:
     review_submissions: int = 3                    # submissions of one reviewer session; the last one stands
     force_takeover: bool = False                   # end the live child process groups an earlier owner of the library left, instead of refusing
     label_repair: bool = False                     # check each law whose plan is gated on the training recordings inside the loop and route its outcome (off: a gated node is accepted, and the library is only scored after the run)
-    label_dataset: Optional[str] = None            # the training recordings the in-loop label check reads (required with `label_repair`)
+    label_dataset: Optional[str] = None            # the training recordings the in-loop label check reads (required with `label_repair`): one dataset folder, or several joined by a comma, each read apart
     label_repair_attempts: int = 2                 # label repairs per law (a re-planned law keeps its count); each session call of one, its re-ask included, is capped by `repair_budget_usd`, and its planner and coder sessions by `session_budget_usd`
     label_deferred: bool = False                   # with `label_repair`: no training recording is read on this machine; a law whose plan is gated is kept, not accepted, and recorded `awaiting_labels` for a later launch with the recordings
     label_stage: bool = False                      # with `label_repair`: this launch only checks laws on the training recordings and repairs them; it plans and codes nothing new

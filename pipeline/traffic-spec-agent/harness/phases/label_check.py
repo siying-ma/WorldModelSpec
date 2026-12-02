@@ -421,16 +421,17 @@ def parameters_block(ps: dict) -> list[str]:
 
 
 def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict, reading: Path, lim: Limits,
-                artifacts: Path | None = None) -> Evidence:
+                artifacts: Path | None = None, rid: str | None = None) -> Evidence:
     """Explain's report of one grounding at the observations `--scan` chooses on the whole trace; the
-    report's truncated windows are taken whole, before the report is pruned."""
+    report's truncated windows are taken whole, before the report is pruned. The evidence names the
+    recording `rid` (its key among several datasets), by default the trace's folder name."""
     refuse_if_deferred("Explain on a recording")
     inputs = explain_inputs(explain, reading)
     cmd = [str(explain), "--manifest", str(files["manifest"]), "--reading", str(reading), "--rule", rule]
     for name, track in binding.items():
         cmd += ["--bind", f"{name}={track}"]
     cmd += ["--scan", "--json", str(files["trace"])]
-    rid = files["trace"].parent.name
+    rid = rid or files["trace"].parent.name
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=lim.explain_s, preexec_fn=_limit(lim.memory_gb))
     except subprocess.TimeoutExpired:
@@ -469,7 +470,33 @@ def outcome_of(scored: list[scoring.Scored], complete: bool = True) -> str:
     return "aligned" if eligible and all(s.status == "match" for s in eligible) else "unverified"
 
 
-def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset_mod.Dataset, monitor: Path,
+def short_id(key: str) -> str:
+    """How evidence names a recording: the first 12 digits of its id, or, for a recording of one of
+    several datasets (`<dataset key>:<recording id>`), its dataset key and the first 12 of its id."""
+    k, sep, rid = key.partition(":")
+    return f"{k}:{rid[:12]}" if sep else key[:12]
+
+
+def per_dataset(chk: LawCheck) -> dict[str, dict]:
+    """For a check over several datasets: per dataset key, the outcome and coverage of the law over
+    that dataset's recordings alone, as a check on that dataset by itself gives them; empty for a
+    check over one dataset."""
+    groups: dict[str, list[scoring.Scored]] = {}
+    for s in chk.scored:
+        k, sep, _ = s.recording_id.partition(":")
+        if not sep:
+            return {}
+        groups.setdefault(k, []).append(s)
+    out = {}
+    for k, ss in sorted(groups.items()):
+        eligible = [s for s in ss if s.label is not None]
+        out[k] = {"outcome": outcome_of(ss, chk.outcome != "incomplete"),
+                  "coverage": {"eligible": len(eligible), "matched": sum(s.status == "match" for s in eligible)},
+                  "counts": scoring.summary(ss)["counts"]}
+    return out
+
+
+def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset_mod.Dataset | dataset_mod.Datasets, monitor: Path,
               explain: Path | None, reading: Path, lim: Limits = Limits(), artifacts: Path | None = None,
               unavailable: dict[str, str] | None = None, incomplete: list[str] | tuple = (),
               permissions: set[str] | frozenset = frozenset()) -> LawCheck:
@@ -516,13 +543,13 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
                 deciding = [g for g in x.judged if g.verdict == x.verdict]
                 ordered = deciding + [g for g in x.judged if g.verdict != x.verdict]
                 for g in ordered[:lim.explain_groundings]:
-                    ev.append(run_explain(explain, files, r, g.binding, reading, lim, artifacts))
+                    ev.append(run_explain(explain, files, r, g.binding, reading, lim, artifacts, rid))
                 if len(ordered) > lim.explain_groundings:
                     left = max(0, len(deciding) - lim.explain_groundings)
-                    notes.append(f"{rid[:12]} {r}: {len(ordered) - lim.explain_groundings} of {len(ordered)} groundings "
+                    notes.append(f"{short_id(rid)} {r}: {len(ordered) - lim.explain_groundings} of {len(ordered)} groundings "
                                  f"judging the ego not explained ({left} of them deciding the verdict {x.verdict})")
                 if not x.judged:
-                    notes.append(f"{rid[:12]} {r}: no grounding binds the ego, so nothing to explain "
+                    notes.append(f"{short_id(rid)} {r}: no grounding binds the ego, so nothing to explain "
                                  "(the rule never engaged the subject)")
         if explain is not None:
             now = explain_inputs(explain, reading)
@@ -568,7 +595,7 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
     for s in eligible:
         if s.status == "match":
             continue
-        out += ["", f"### Recording {s.recording_id[:12]}: label {s.label}, the law's verdict {s.verdict}, status {s.status}"]
+        out += ["", f"### Recording {short_id(s.recording_id)}: label {s.label}, the law's verdict {s.verdict}, status {s.status}"]
         if s.note:
             out.append(s.note)
         if s.partial:
@@ -714,14 +741,17 @@ def bound_limits(lim: Limits) -> dict:
     return {k: v for k, v in asdict(lim).items() if k != "jobs"}
 
 
-def comparison_set(ds: dataset_mod.Dataset, law_ids: set[str], lim: Limits | None = None) -> dict:
+def comparison_set(ds: dataset_mod.Dataset | dataset_mod.Datasets, law_ids: set[str], lim: Limits | None = None) -> dict:
     """What a run's label checks are fixed on, read from the files themselves: every recording of the
     dataset for each of `law_ids`, and among them the eligible ones (a plain label: an explicit
     verdict); per recording its expected verdict, the digest of its label fields in the index, of its
     trace and of its source's manifest; the digest of the index, the dataset's split and the
     library's active split; the data version, the label contract, the scoring version and the
     execution limits. A trace or manifest
-    whose digest differs from the one the dataset states is refused (`ValueError`)."""
+    whose digest differs from the one the dataset states is refused (`ValueError`). Over several
+    datasets (`Datasets`) the recordings are keyed `<dataset key>:<recording id>`, the data version and
+    the index digest are those of the whole, `datasets` holds each dataset's own data version, index
+    digest and split, and `dataset` their locations."""
     from ..store import paths
     laws: dict[str, dict] = {}
     cases: dict[str, dict] = {}
@@ -744,8 +774,10 @@ def comparison_set(ds: dataset_mod.Dataset, law_ids: set[str], lim: Limits | Non
     if bad:
         raise ValueError("the dataset's files differ from its index: " + "; ".join(bad[:6]))
     active = paths.LIBRARY / "splits" / "ACTIVE"
-    return {"data_version": ds.data_version, "dataset": str(ds.path), "label_contract": contract_version(),
-            "scoring": scoring_version(), "index": _file_sha(ds.path / "INDEX.csv"), "split": ds.meta.get("split"),
+    several = isinstance(ds, dataset_mod.Datasets)
+    return {"data_version": ds.data_version, "dataset": ds.paths if several else str(ds.path), "label_contract": contract_version(),
+            **({"datasets": ds.identities()} if several else {}),
+            "scoring": scoring_version(), "index": ds.index_sha256(), "split": ds.meta.get("split"),
             "library_split": active.read_text(encoding="utf-8").strip() if active.exists() else None,
             "limits": bound_limits(lim or Limits()), "laws": {k: laws[k] for k in sorted(laws)}, "cases": cases}
 
@@ -765,7 +797,7 @@ def jobs_for(memory_gb: float) -> int:
 class Training:
     """What an in-loop label check runs with: the dataset, the run's fixed comparison set, the budgets,
     and the files' sizes and times as this launch hashed them (`check_inputs`)."""
-    dataset: dataset_mod.Dataset
+    dataset: dataset_mod.Dataset | dataset_mod.Datasets
     fixed: dict
     limits: Limits = field(default_factory=Limits)
     seen: dict = field(default_factory=dict)
@@ -792,7 +824,7 @@ class Training:
         """Before recordings are consumed: the index that holds their labels is the one fixed (its
         digest, read again: small) and each trace and source manifest is the file this launch hashed
         (its size and modification time unchanged); else `ValueError`, nothing is scored."""
-        if _file_sha(self.dataset.path / "INDEX.csv") != self.fixed["index"]:
+        if self.dataset.index_sha256() != self.fixed["index"]:
             raise ValueError("the dataset's index (its labels) changed since the run fixed its comparison set")
         for rid in rids:
             files = self.dataset.files(rid)
@@ -802,8 +834,9 @@ class Training:
                     raise ValueError(f"{rid}: its {k} changed since this launch checked it")
 
 
-def training_context(run_dir: Path, law_ids: list[str], dataset_path: Path, limits: Limits | None = None) -> Training:
-    """The comparison set fixed when a run starts (`comparison_set.json` in the run's directory),
+def training_context(run_dir: Path, law_ids: list[str], dataset_path, limits: Limits | None = None) -> Training:
+    """The comparison set fixed when a run starts (`comparison_set.json` in the run's directory) on the
+    dataset or datasets `dataset_path` names (`recorded.dataset.open_datasets`),
     read from the files' content at every launch: the first launch writes it; a later launch whose
     labels, traces, manifests, index, splits, data version, label contract, scoring version or
     execution limits differ is refused before anything runs, and nothing of the run is rewritten.
@@ -816,7 +849,7 @@ def training_context(run_dir: Path, law_ids: list[str], dataset_path: Path, limi
     import dataclasses
     lim = limits or Limits()
     lim = dataclasses.replace(lim, jobs=min(lim.jobs, jobs_for(lim.memory_gb)))
-    ds = dataset_mod.Dataset(dataset_path)
+    ds = dataset_mod.open_datasets(dataset_path)
     try:
         now = comparison_set(ds, set(law_ids), lim)
     except ValueError as e:

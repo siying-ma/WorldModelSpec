@@ -148,7 +148,7 @@ python -m harness label_check <run>
 # gives back to a law (a `grants` row in its label state: n, by, authorization, evidence, at) raise that
 # law's limit and the run's by n, and change no count, attempt row or dollar cap
 python -m harness loop --run_id <run> --laws <subset> --label_repair \
-    --label_dataset <dataset> \
+    --label_dataset <dataset>[,<dataset>...] \
     [--label_repair_attempts 2] [--label_repair_budget 10] ...
 
 # build a training dataset from one restored delivery (see *The training dataset*); refuses an existing <out_dir>
@@ -167,7 +167,7 @@ python -m harness validate --blueprint_file <blueprint.jsonl> --laws <laws.jsonl
 python -m harness gate --run_id <run> --node_id <node>   # the gate for one node or concept id (what a coding session runs)
 python -m harness surface                                  # the generated Core surface a coding session is shown
 python -m harness verify --run_id <run>                    # today's gates on every record of the run and its base chain, the active library's witnesses, changed contexts; fenced records reported apart
-python -m harness label_check <run> --dataset <dataset>   # once the loop has stopped: the frozen library scored on the labelled training recordings of a dataset built from one delivery; writes results/<run>/label_check/
+python -m harness label_check <run> --dataset <dataset>[,<dataset>...]   # once the loop has stopped: the frozen library scored on the labelled training recordings of one or several datasets, each built from one delivery (over several, each law's outcome is also given per dataset); writes results/<run>/label_check/
 python -m harness review_decide <run> - acknowledge --stop <stop-id> --record <record.json>
 python -m harness review_decide <run> <law> reconcile --record <record.json>
 python -m harness review_decide <run> <law> rereview --record <record.json>
@@ -322,6 +322,15 @@ the split's atom ids, the label contract, the exclusions, each source's projecte
 and each recording's id, source, projected trace sha256 and label fields. A dataset folder of
 another layout (such as the archive-and-revision-package folder `demo-accepted-191-core-v2-train`)
 is refused when read, with the instruction to rebuild it from one delivery.
+
+A run may read several datasets, each built from its own delivery: `--label_dataset` (and
+`label_check --dataset`, `LABEL_DATASET`) names their folders joined by a comma. Each is read apart,
+with its own `DATASET.json`, `INDEX.csv` labels and source manifests; nothing is merged. A dataset is
+named by its key, the first 12 hex digits of its data version, and a recording by
+`<dataset key>:<recording id>`, so equal recording ids in two datasets are two recordings. The run's
+comparison set then records each dataset's data version, index digest and split (`datasets`), and its
+`data_version` and `index` are digests over those, in key order. Two datasets of one delivery, the
+same data version twice, or datasets of different splits are refused. One folder reads exactly as before.
 
 **The behaviour review and its two judges.** The node behaviour review and its two judges are retired
 (run version 3): a gated node is accepted, and its law is checked by the label check; the concept review

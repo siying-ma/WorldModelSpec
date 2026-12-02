@@ -43,6 +43,9 @@ each source's projected manifest sha256, and each recording's id, source, projec
 label fields, so any change of input gives a new version.
 
 A dataset folder of any other layout is refused when it is read: it is rebuilt from one delivery.
+
+Several datasets (each built from its own delivery) are read together through `Datasets`, which keeps
+each one whole and apart and names its recordings `<dataset key>:<recording id>`.
 """
 from __future__ import annotations
 
@@ -321,6 +324,10 @@ class Dataset:
         r = self.row(recording_id)
         return {"trace": r["trace_sha256"], "manifest": self.sources[r["source"]]["manifest_sha256"]}
 
+    def index_sha256(self) -> str:
+        """The sha256 of the index that holds the labels, read now."""
+        return _sha((self.path / "INDEX.csv").read_bytes())
+
     def label(self, recording_id: str) -> labels.Label:
         """The recording's label from the index, read again under the label contract; an index row whose
         verdict is not what its recorded label gives is refused."""
@@ -333,6 +340,115 @@ class Dataset:
         if (verdict or "") != r["verdict"]:
             raise DatasetError(f"{where}: verdict {r['verdict']!r} is not the {verdict!r} its recorded label gives")
         return labels.Label(law_id=r["law_id"], verdict=verdict, recorded_label=r["recorded_label"])
+
+
+#: Joins several dataset locations in one option value.
+SEPARATOR = ","
+#: How many hex digits of a dataset's data version name it among several (its key).
+KEY_DIGITS = 12
+
+
+def dataset_paths(spec) -> list[str]:
+    """The dataset locations an option names: one path, several joined by `SEPARATOR`, or a list or
+    tuple of them. An empty or repeated entry is refused."""
+    parts = [str(x) for x in spec] if isinstance(spec, (list, tuple)) else str(spec).split(SEPARATOR)
+    parts = [p.strip() for p in parts]
+    if not parts or any(not p for p in parts):
+        raise DatasetError(f"{spec!r}: an empty dataset location")
+    if len(set(parts)) != len(parts):
+        raise DatasetError(f"{spec!r}: a dataset is named twice")
+    return parts
+
+
+class Datasets:
+    """Several built datasets read side by side, each through its own `Dataset` (its own description,
+    index, labels and source manifests): nothing of one is mixed into another. A dataset is named by
+    its key, the first `KEY_DIGITS` hex digits of its data version; a recording by
+    `<dataset key>:<recording id>`, so equal recording ids in two datasets are two recordings. The
+    data version and the index digest of the whole are digests over each dataset's own, by key, so
+    the order the datasets are given in does not matter. Refused: the same data version twice, two
+    datasets whose deliveries list the same recordings (the same `recordings.csv`: one delivery built
+    or taken in twice, whose recordings would be counted twice), and datasets projected on different
+    splits. Read only, with the interface of `Dataset` the label check uses."""
+
+    def __init__(self, paths):
+        members = [d if isinstance(d, Dataset) else Dataset(d) for d in paths]
+        if len(members) < 2:
+            raise DatasetError("several datasets are read together only when there are at least two")
+        self.members: dict[str, Dataset] = {}
+        for d in members:
+            k = d.data_version[:KEY_DIGITS]
+            if k in self.members:
+                raise DatasetError(f"{d.path} and {self.members[k].path}: the same data version {k}")
+            self.members[k] = d
+        listed: dict[str, Path] = {}
+        for d in members:
+            dl = d.meta.get("delivery") or {}
+            ident = (dl.get("files") or {}).get("recordings.csv") or dl.get("identity")
+            if ident in listed:
+                raise DatasetError(f"{d.path} and {listed[ident]}: built from deliveries that list the same recordings "
+                                   f"(recordings.csv {str(ident)[:12]}); a delivery's recordings are read once")
+            listed[ident] = d.path
+        splits = {d.meta.get("split") for d in members}
+        if len(splits) != 1:
+            raise DatasetError(f"datasets projected on different splits {sorted(map(str, splits))}: {REBUILD}")
+        self.meta = {"split": splits.pop()}
+        self.members = dict(sorted(self.members.items()))
+        self.rows = [{**r, "recording_id": self.key(k, r["recording_id"]), "dataset": k, "recording": r["recording_id"]}
+                     for k, d in self.members.items() for r in d.rows]
+
+    @staticmethod
+    def key(dataset_key: str, recording_id: str) -> str:
+        return f"{dataset_key}:{recording_id}"
+
+    def split_key(self, key: str) -> tuple[Dataset, str]:
+        """The dataset and the recording id a recording key names; `KeyError` for any other key."""
+        k, sep, rid = key.partition(":")
+        if not sep or k not in self.members:
+            raise KeyError(key)
+        return self.members[k], rid
+
+    @property
+    def paths(self) -> list[str]:
+        return [str(d.path) for d in self.members.values()]
+
+    @property
+    def data_version(self) -> str:
+        return _sha(json.dumps(sorted((k, d.data_version) for k, d in self.members.items())).encode("utf-8"))
+
+    def identities(self) -> dict[str, dict]:
+        """Per dataset key: its data version, index digest and split, read now."""
+        return {k: {"data_version": d.data_version, "index": d.index_sha256(), "split": d.meta.get("split")}
+                for k, d in self.members.items()}
+
+    def index_sha256(self) -> str:
+        return _sha(json.dumps(sorted((k, d.index_sha256()) for k, d in self.members.items())).encode("utf-8"))
+
+    def keys(self) -> list[tuple[str, str]]:
+        return [(self.data_version, r["recording_id"]) for r in self.rows]
+
+    def row(self, key: str) -> dict:
+        d, rid = self.split_key(key)
+        return {**d.row(rid), "recording_id": key}
+
+    def files(self, key: str) -> dict[str, Path]:
+        d, rid = self.split_key(key)
+        return d.files(rid)
+
+    def expected_sha256(self, key: str) -> dict[str, str]:
+        d, rid = self.split_key(key)
+        return d.expected_sha256(rid)
+
+    def label(self, key: str) -> labels.Label:
+        d, rid = self.split_key(key)
+        return d.label(rid)
+
+
+def open_datasets(spec) -> Dataset | Datasets:
+    """The dataset(s) an option names (`dataset_paths`): one location opens that `Dataset`, exactly as
+    before; several open a `Datasets`."""
+    ps = dataset_paths(spec)
+    return Dataset(ps[0]) if len(ps) == 1 else Datasets(ps)
 
 
 def main(argv: list[str]) -> int:
