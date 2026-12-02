@@ -145,19 +145,26 @@ class Conversion(_Tmp):
         exc = group["excepted"]
         for x, why in (("kin.gear", "value attribute"), ("st.grade", "value attribute"), ("st.curvature", "value attribute"),
                        ("ru.unladen_mass", "value attribute"), ("st.travel_region", "abstract kind"),
-                       ("sig.horn", "boolean state left as delivered"), ("ru.disabled", "boolean state left as delivered"),
-                       ("dev.governs_sidewalk", "boolean state left as delivered"),
-                       ("dev.governs_parking_space", "boolean state left as delivered"),
-                       ("rel.visible", "attribute beyond both lists")):
+                       ("rel.visible", "attribute beyond the lists")):
             self.assertEqual(exc[x], why, x)
         man = json.loads((Path(str(d) + "-carla") / "inputs/shared/manifest.json").read_bytes())
         for x in exc:
             self.assertEqual(man["atoms"][x], "absent", x)
-        # atoms of this tree the r9 manifest never listed are left to the builder, not declared here
-        self.assertIn("dev.governs_crossing", group["unlisted"])
-        self.assertEqual(group["not_given"], {"sig.hand_signal": "unlisted"})
+        # the states not given are declared exact whether the manifest declared them absent or never listed them
+        self.assertEqual(group["not_given"]["sig.horn"], "absent")
+        for x in ("sig.hand_signal", "dev.governs_crossing"):
+            self.assertEqual(group["not_given"][x], "unlisted", x)
+        for x in group["not_given"]:
+            self.assertEqual(man["atoms"][x], "exact", x)
+            self.assertNotIn(x, exc)
+        # a kind of this tree the r9 manifest never listed is converted like one it declares absent
+        self.assertIn("st.ramp_lane", group["converted_unlisted"])
+        self.assertIn("st.ramp_lane", group["converted"])
+        self.assertEqual(man["atoms"]["st.ramp_lane"], "exact")
+        # every other atom it never listed is left to the builder, not declared here
         self.assertTrue(set(group["unlisted"]) <= set(intake.atom_ids(LIBRARY / intake.IDS)))
         self.assertFalse(set(group["unlisted"]) & set(man["atoms"]))
+        self.assertFalse(set(group["unlisted"]) & set(group["converted"]))
 
     def test_the_profile_accepts_the_overlay_s_carla_sources(self):
         want = {f"{b}+{s}" for b in (opub.SOURCE_V0, opub.SOURCE_V11) for s in opub.SOURCE_SUFFIX.values()}
@@ -200,52 +207,79 @@ class Aliases(_Tmp):
         self.assertFalse(Path(str(d) + "-carla").exists())
 
 
-class SignalsNotGiven(_Tmp):
-    def test_no_hand_signal_is_given_to_every_road_user_that_states_none(self):
-        users = [dict(USERS[0], sig={"brake_lamp": True}), dict(USERS[1], sig={"hand_signal": "left"}),
-                 {"track": 3, "classes": ["motor_vehicle"]}, {"track": 4, "sig": None}]
-        d = self.delivery("d", [rec("a", manifest())], trace(users=users))
+class StatesNotGiven(_Tmp):
+    def test_every_entity_that_states_none_is_given_the_value_for_none(self):
+        users = [dict(USERS[0], sig={"brake_lamp": True, "horn": True}), dict(USERS[1], sig={"hand_signal": "left"}),
+                 {"track": 3, "classes": ["motor_vehicle"], "disabled": True}, {"track": 4, "sig": None}]
+        signal = {"id": 8, "kind": "traffic_signal", "governs": [4], "governs_crossing": []}
+        d = self.delivery("d", [rec("a", manifest())], trace(users=users, devices=(SIGN, signal)))
         block = self.run_intake(d)[str(d) + "-carla"]
         out = Path(str(d) + "-carla")
+        group = next(iter(block["manifests"].values()))
+        written = {a for a in group["not_given"]}
+        self.assertTrue({"sig.hand_signal", "sig.horn", "ru.disabled", "dev.governs_crossing"} <= written)
         for s in scenes(next(out.rglob("trace.json"))):
-            self.assertEqual([u.get("sig") for u in s["users"]],
-                             [{"brake_lamp": True, "hand_signal": "no_signal"}, {"hand_signal": "left"},
-                              {"hand_signal": "no_signal"}, {"hand_signal": "no_signal"}])
-        for f in ("inputs/shared/manifest.json", "sets/demo-train/manifest.json"):
-            self.assertEqual(json.loads((out / f).read_bytes())["atoms"]["sig.hand_signal"], "exact", f)
+            self.assertEqual([u["sig"]["hand_signal"] for u in s["users"]], ["no_signal", "left", "no_signal", "no_signal"])
+            self.assertEqual([u["sig"]["horn"] for u in s["users"]], [True, False, False, False])
+            self.assertEqual([u["disabled"] for u in s["users"]], [False, False, True, False])
+            self.assertEqual(s["users"][0]["sig"]["brake_lamp"], True)
+            self.assertEqual([dv["governs_crossing"] for dv in s["devices"]], [[], []])
+            # a state the manifest does not declare absent or leave unlisted is not written
+            for x, entity, path, _none in intake.NOT_GIVEN:
+                if x not in written:
+                    *outer, key = path.split(".")
+                    for e in s[intake.ENTITIES[entity]]:
+                        self.assertIsNone(((e.get(outer[0]) or {}) if outer else e).get(key), x)
         man = json.loads(next(out.rglob("work/**/manifest.json")).read_bytes())
-        self.assertEqual(list(man["atoms"])[-1], "sig.hand_signal")
-        self.assertEqual(man["atoms"]["sig.hand_signal"], "exact")
-        self.assertEqual(next(iter(block["recordings"].values()))["not_given"], {"sig.hand_signal": {"given": 6, "stated": 2}})
-        self.assertEqual(block["not_given_totals"], {"sig.hand_signal": {"given": 6, "stated": 2, "recordings": 1}})
-        self.assertEqual(block["not_given"], {"sig.hand_signal": "no_signal"})
-        # the output's dataset reads the atom as observed; taken in again, nothing is given
+        for x in written:
+            self.assertEqual(man["atoms"][x], "exact", x)
+        rec_ = next(iter(block["recordings"].values()))["not_given"]
+        self.assertEqual(rec_["sig.hand_signal"], {"given": 6, "stated": 2})
+        self.assertEqual(rec_["sig.horn"], {"given": 6, "stated": 2})
+        self.assertEqual(rec_["ru.disabled"], {"given": 6, "stated": 2})
+        self.assertEqual(rec_["dev.governs_crossing"], {"given": 2, "stated": 2})
+        self.assertEqual(block["not_given_totals"]["sig.hand_signal"], {"given": 6, "stated": 2, "recordings": 1})
+        self.assertEqual(block["not_given"]["sig.door_open"], {"field": "users[].sig.doors_open", "value": []})
+        # the output's dataset reads the atoms as observed; taken in again, nothing is given
         dataset.build(out, self.root / "ds", LIBRARY, jobs=1)
         again = self.run_intake(out)[str(out) + "-carla"]
-        self.assertEqual(again["not_given_totals"], {"sig.hand_signal": {"given": 0, "stated": 8, "recordings": 0}})
+        self.assertTrue(all(c["given"] == 0 for c in again["not_given_totals"].values()))
         self.assertEqual(next(iter(again["manifests"].values()))["not_given"], {})
 
-    def test_a_hand_signal_declared_absent_becomes_exact_and_one_observed_is_kept(self):
-        # the overlay never lists the atom (r9); a manifest that does is read by the same rule
+    def test_a_state_declared_absent_becomes_exact_and_one_observed_is_kept(self):
         onto = intake.target(LIBRARY, intake.CARLA)
         doc = json.loads(manifest())
-        for state, want, group in (("absent", "exact", {"sig.hand_signal": "absent"}),
-                                   ("estimate:arm_pose", "estimate:arm_pose", {}), ("exact", "exact", {})):
-            atoms = dict(doc["atoms"], **{"sig.hand_signal": state})
-            rule = intake.classify(atoms, intake.CARLA, onto)
-            self.assertEqual(rule["not_given"], group, state)
-            self.assertNotIn("sig.hand_signal", rule["excepted"])
-            out = intake.convert_manifest(dict(doc, atoms=atoms), rule, intake.CARLA)
-            self.assertEqual(list(out["atoms"]), list(atoms))
-            self.assertEqual(out["atoms"]["sig.hand_signal"], want, state)
+        for x in ("sig.hand_signal", "sig.siren", "dev.governs_parking_space"):
+            for state, want, group in (("absent", "exact", {x: "absent"}), ("estimate:source", "estimate:source", {}),
+                                       ("exact", "exact", {})):
+                atoms = dict(doc["atoms"], **{x: state})
+                rule = intake.classify(atoms, intake.CARLA, onto)
+                self.assertEqual({k: v for k, v in rule["not_given"].items() if k == x}, group, (x, state))
+                self.assertNotIn(x, rule["excepted"])
+                out = intake.convert_manifest(dict(doc, atoms=atoms), rule, intake.CARLA)
+                self.assertEqual(out["atoms"][x], want, (x, state))
 
-    def test_the_value_given_is_the_ontology_s_value_for_no_signal(self):
-        row = next(l for l in (LIBRARY.parent / "ontology/ATOMS.md").read_text().splitlines()
-                   if l.startswith("| `sig.hand_signal` |"))
-        for atom, none in intake.NOT_GIVEN:
-            self.assertEqual((atom, none), ("sig.hand_signal", "no_signal"))
-            self.assertIn(f"∈ {{{none},", row)
-            self.assertIn("no arm signal given", row)
+    def test_each_value_is_the_ontology_s_value_for_none_in_a_field_core_decodes(self):
+        rows = {l.split("`")[1]: l for l in (LIBRARY.parent / "ontology/ATOMS.md").read_text().splitlines()
+                if l.startswith("| `")}
+        decode = (LIBRARY / "splits/full/TrafficSpec/Core/Runtime/Decode.lean").read_text()
+        for atom, entity, path, none in intake.NOT_GIVEN:
+            self.assertIn(atom, rows, atom)
+            self.assertIn(entity, intake.ENTITIES, atom)
+            self.assertIn(f'"{path.split(".")[-1]}"', decode, atom)
+            if atom == "sig.hand_signal":
+                self.assertIn(f"∈ {{{none},", rows[atom])
+                self.assertIn("no arm signal given", rows[atom])
+            else:
+                self.assertIn(none, (False, ()), atom)
+        self.assertEqual(len({a for a, *_ in intake.NOT_GIVEN}), len(intake.NOT_GIVEN))
+
+
+class UnlistedKinds(_Tmp):
+    def test_a_kind_the_manifest_never_listed_is_refused_when_the_trace_lists_it(self):
+        ramp = {"id": 9, "kind": "ramp_lane", "boundary": [[0, 0], [1, 0], [1, 1]]}
+        d = self.delivery("d", [rec("a", manifest())], trace(structures=(LANE, ramp)))
+        self.refused([d], "lists \\['ramp_lane'\\] positively")
 
 
 class Refusals(_Tmp):

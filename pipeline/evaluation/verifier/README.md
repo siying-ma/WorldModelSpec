@@ -120,20 +120,22 @@ The profile is not tied to one version of the manifest. It reads the manifest it
 recording's own, or, with `--manifest`, one the data producer provides again, whatever its version
 or `source`. The rule depends on that manifest's atom statuses alone. An `absent` road-user class, structure kind or
 device kind becomes `exact`, meaning not produced, hence not present, and the trace drops it from
-its `unobserved_classes` and `unobserved_kinds` lists. Value attributes (curvature, grade, gear,
-civil time, ...), the boolean states the profile leaves as delivered, and the abstract
-`st.travel_region` stay absent, so rules reading them stay `unknown`. A scene that states one of the
+its `unobserved_classes` and `unobserved_kinds` lists; `st.ramp_lane`, newer than the CARLA manifests,
+is treated so where a manifest does not list it. Value attributes (curvature, grade, gear,
+civil time, ...) and the abstract `st.travel_region` stay absent, so rules reading them stay `unknown`. A scene that states one of the
 generator's assumption ids the profile aliases (`asm.way_within_business_or_residential_district`,
 `asm.way_outside_business_district`) and not the id of the same meaning the rules read
 (`asm.business_or_residential_district`, `asm.outside_business_district`) gets that id beside it with
-the same value, and `sig.hand_signal`, which a CARLA driver never gives, is declared `exact` with
-every road user that states no hand signal given `no_signal` (operator, 2026-12-01).
+the same value. The states CARLA never gives are declared `exact` where the manifest declares them
+absent or does not list them (operator, 2026-12-01): every road user that states none is given
+`sig.hand_signal` `no_signal`, `false` for horn, siren, compression brake and `disabled`, and no open
+door or lit warning lamp; every device is given no sidewalks, parking spaces or crosswalks of its own.
 
 Choosing the profile is the caller's statement that the data comes from that parser. A trace that
 lists positively a class its manifest declares absent is refused. The report's `intake` block names
 the manifest's `source`, what was converted, and what stayed absent and why. The package's README
 lists the profiles: `carla` is the operator's ruling of 2026-11-24 for the CARLA generator, with the
-decisions of 2026-12-01 (no hand signal given, the aliases). Its rule, lists, signals and aliases are those of the pipeline's delivery intake (`../overlays/intake.py`), which in addition
+decisions of 2026-12-01 (the states not given, `st.ramp_lane`, the aliases). Its rule, lists, signals and aliases are those of the pipeline's delivery intake (`../overlays/intake.py`), which in addition
 admits only the manifest sources of the training deliveries it was written for; where both are in
 the tree, the verifier's tests check that the rule, lists, signals and aliases agree. A verdict reached through an
 intake rests on the profile's ruling as well as on the trace.

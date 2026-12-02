@@ -224,7 +224,7 @@ another), its version (the suffix its manifests' `source` gets), the manifest `s
 accepts, its rule, the signals its drivers never give and its scene assumption aliases. A later parser (a
 real-world source) gets a profile of its own; CARLA is the only one now.
 
-**The CARLA profile** (`carla`, version `carla-intake-v4`; operator, 2026-11-24 and 2026-12-01). Post-processing follows
+**The CARLA profile** (`carla`, version `carla-intake-v5`; operator, 2026-11-24 and 2026-12-01). Post-processing follows
 each recording's own manifest, with no audit of the data and no evidence pooled across recordings or
 deliveries. Of the atoms a manifest declares `absent`:
 
@@ -232,20 +232,34 @@ deliveries. Of the atoms a manifest declares `absent`:
 |---|---|---|
 | membership atom | a road-user class (`ru.<class>`), structure kind (`st.<kind>`) or device kind (`dev.<kind>`) of this tree's ontology, not abstract | `exact`; removed from every road user's `unobserved_classes` and every structure's and device's `unobserved_kinds` in the traces read under that manifest |
 | value attribute | `kin.gear`, `kin.engine_running`, `env.civil_time`, `ru.occupant_count`, `ru.unladen_mass`, `ru.rider_posture`, `st.curvature`, `st.grade`, `st.sight_distance`, `st.sight_along_way` | kept `absent`: "not modelled" gives no value |
-| boolean state | `sig.horn`, `sig.siren`, `sig.door_open`, `sig.warning_lamp`, `sig.compression_brake`, `ru.disabled`, `dev.governs_sidewalk`, `dev.governs_parking_space` | kept as the manifest has them: not written `false` for now |
 | abstract kind | `st.travel_region` | kept |
-| other | any other atom that is not a membership atom | kept, listed as beyond both lists |
+| state not given | see below | `exact`, the value for none written |
+| other | any other atom that is not a membership atom | kept, listed as beyond the lists |
 
-An atom of this tree's ontology that the manifest does not list is not touched (the dataset builder
+A kind newer than the CARLA manifests (`UNLISTED_ABSENT`: `st.ramp_lane`) that a manifest does not list
+is converted like a membership atom it declares absent, and listed apart (`converted_unlisted`). Any
+other atom of this tree's ontology that the manifest does not list is not touched (the dataset builder
 declares it absent, so it reads unknown) and is listed as unlisted. Our CARLA data declares what CARLA
 does not produce as not present even if a later CARLA could produce it.
 
-**Signals not given** (operator, 2026-12-01; `NOT_GIVEN`). A CARLA driver never gives a hand signal.
-Where a manifest declares `sig.hand_signal` `absent` or does not list it (no r9 manifest lists it), it is
-declared `exact` (added at the end of the atoms when unlisted), and every road user of every scene whose
-`sig` does not state a hand signal is given `no_signal`, the ontology's value for "no arm signal given"
-(ATOMS.md: **meaning** ∈ {no_signal, left, right, stop_or_slow, re_enter}); a value the trace states is
-kept, and a manifest that observes the atom keeps its status. The verifier's intake does the same.
+**States not given** (operator, 2026-12-01; `NOT_GIVEN`). A CARLA road user never gives a hand signal,
+sounds a horn or a siren, applies a compression brake, opens a door or lights a warning lamp, and is
+never disabled; a CARLA device governs no sidewalk, parking space or crosswalk by a record of its own.
+Where a manifest declares such an atom `absent` or does not list it (no r9 manifest lists
+`sig.hand_signal` or `dev.governs_crossing`), it is declared `exact` (added at the end of the atoms when
+unlisted), and every road user (or device) of every scene that does not state the field is given the
+ontology's value for none:
+
+| atom | field written | value |
+|---|---|---|
+| `sig.hand_signal` | `users[].sig.hand_signal` | `no_signal` ("no arm signal given") |
+| `sig.horn`, `sig.siren`, `sig.compression_brake` | `users[].sig.horn`, `.siren`, `.compression_brake` | `false` |
+| `sig.door_open`, `sig.warning_lamp` | `users[].sig.doors_open`, `.warning_lamps` | `[]` |
+| `ru.disabled` | `users[].disabled` | `false` |
+| `dev.governs_sidewalk`, `dev.governs_parking_space`, `dev.governs_crossing` | `devices[].governs_sidewalk`, `.governs_parking_space`, `.governs_crossing` | `[]` |
+
+A value the trace states is kept, and a manifest that observes the atom keeps its status and gets no
+field written. The verifier's intake does the same.
 
 **Assumption aliases** (operator, 2026-12-01; `ASSUMPTION_ALIASES`). The generator states a scene's
 assumptions under its own catalogue ids; two of them mean, with the same polarity, what ids the rules
@@ -260,20 +274,20 @@ same aliases, and its tests check that the two profiles agree.
 (`OVERLAY.json` with split `training`), every recording an accepted `demo-train` member under
 `work/demo-train/`. Every manifest's `source` must be one of the CARLA generator's capability manifests
 as the overlay writes them (`traffic-spec-source-capabilities` or `traffic-spec-source-capabilities-v11`,
-then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v4` (its own
+then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v5` (its own
 output, left unchanged); any other source, a real-world one included, is refused before anything is
 written. Each delivery named is processed on its own.
 
 **What it writes.** `<delivery>-carla` (or `<delivery>-<suffix>`): every manifest (each recording's, the
-shared one, each set's) converted by its own rule, `source` + `+carla-intake-v4`; every trace with the
+shared one, each set's) converted by its own rule, `source` + `+carla-intake-v5`; every trace with the
 classes and kinds its own manifest converts out of the unobserved lists, the assumption aliases added
-and `no_signal` given to every road user stating no hand signal, nothing else changed (numbers keep their text; written
+and the value for none given to every road user and device stating no state not given, nothing else changed (numbers keep their text; written
 compact); each `metadata.json` with its `trace_sha256` and `manifest_sha256` naming the written files;
 videos hard-linked, every other file copied; `OVERLAY.json` the input's with an `intake` block (the
 profile and its lists, the tool and its sha256, the ontology's digests, the input's `OVERLAY.json`
-sha256, per manifest group the converted, excepted and unlisted atoms and the signals declared not given,
+sha256, per manifest group the converted (unlisted ones apart), excepted and unlisted atoms and the states declared not given,
 per recording its digests before and after, the entries removed from each list, the scenes given each
-alias and the road-user entries given and already stating each signal not given, and the totals).
+alias and the entity entries given and already stating each state not given, and the totals).
 
 **When it stops.** A profile whose lists name a membership atom or an atom the ontology lacks; a source
 outside the profile; a recording outside `demo-train`; a trace or manifest whose sha256 is not its

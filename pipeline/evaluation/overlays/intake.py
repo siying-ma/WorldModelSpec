@@ -9,32 +9,34 @@ Reason: each parser (scene-graph generator or adapter) states its capability in 
 its `absent` declarations mean for the pipeline is decided once per parser by the operator, outside the
 pipeline and without asking the data producer to change anything. A parser is a `Profile`: its name (the
 output folder's suffix unless `--suffix` names another), its version (the suffix its manifests' `source`
-gets), the manifest `source` strings it accepts as delivered, its rule, the signals its drivers never give,
-and its scene assumption aliases. `PROFILES` lists the profiles; CARLA is the only one.
+gets), the manifest `source` strings it accepts as delivered, its rule, the states its road users and
+devices never give, and its scene assumption aliases. `PROFILES` lists the profiles; CARLA is the only one.
 
-The CARLA profile (operator, 2026-11-24). Each manifest is read on its own, with no audit of the data and
-no evidence pooled across recordings or deliveries: every atom that manifest declares `absent` and that
-is a membership atom of the target ontology (`ru.<road-user class>`, `st.<structure kind>`,
-`dev.<device kind>`), but the abstract kind `st.travel_region`, is declared `exact`, and every trace read
-under that manifest loses the class or kind from each road user's `unobserved_classes` and each
+The CARLA profile (operator, 2026-11-24 and 2026-12-01). Each manifest is read on its own, with no audit
+of the data and no evidence pooled across recordings or deliveries: every atom that manifest declares
+`absent` and that is a membership atom of the target ontology (`ru.<road-user class>`, `st.<structure
+kind>`, `dev.<device kind>`), but an abstract kind, is declared `exact`, and so is every kind of
+`UNLISTED_ABSENT` (kinds newer than the CARLA manifests) the manifest does not list; every trace
+read under that manifest loses the class or kind from each road user's `unobserved_classes` and each
 structure's and device's `unobserved_kinds` (the only per-entity unobserved lists the trace format has),
 so a road user not classified with it, a structure or device not of that kind, is known not to be one.
 Our CARLA data declares so whatever a later CARLA could produce. Every other `absent` atom stays as the
 manifest has it, and the record lists it with its group:
 - a value attribute (`VALUE_ATTRIBUTES`: a number, a time, a count, posture fields or a per-road-user
   reading, which Core reads from a field the trace does not carry; "not modelled" gives no value);
-- a boolean per-entity state Core reads from an optional field (`LEFT_AS_DELIVERED`): not written false
-  for now;
-- the abstract kind (no source declares it);
-- any other atom that is not a membership atom (listed as beyond both lists).
-An atom of the target ontology the manifest does not list is not touched (the dataset builder declares
-it absent) and is listed as unlisted.
+- an abstract kind (no source declares it);
+- any other atom that is neither a membership atom nor a state not given (listed as beyond the lists).
+Any other atom of the target ontology the manifest does not list is not touched (the dataset builder
+declares it absent) and is listed as unlisted.
 
-The CARLA signals not given (operator, 2026-12-01). A CARLA driver never gives a hand signal: where a
-manifest declares `sig.hand_signal` absent or does not list it, it is declared `exact` (`NOT_GIVEN`, atom
-and the ontology's value for "none given"), and every road user of every scene whose `sig` does not state
-a hand signal is given `no_signal` (ATOMS.md: **meaning** ∈ {no_signal, ...}, "no arm signal given"); a
-value the trace states is kept.
+The CARLA states not given (operator, 2026-12-01). A CARLA road user never gives a hand signal, sounds a
+horn or a siren, applies a compression brake, opens a door or lights a warning lamp, and is never
+disabled; a CARLA device governs no sidewalk, parking space or crosswalk by a record of its own
+(`NOT_GIVEN`: atom, the entity that carries it, its field in the trace format, the ontology's value for
+"none"). Where a manifest declares such an atom absent or does not list it, it is declared `exact`, and
+every road user (or device) of every scene that does not state the field is given that value (`no_signal`,
+`false`, or the empty list); a value the trace states is kept. An atom the manifest declares otherwise is
+left as it is, and no field of it is written.
 
 The CARLA scene assumption aliases (operator, 2026-12-01). The generator states a scene's assumptions
 under its own catalogue ids, and two of them mean, with the same polarity, what ids the rules read
@@ -55,16 +57,18 @@ What it writes, and nothing else changes:
 - every manifest (each recording's, the shared one, each set's), converted by its own rule; `source` gets
   `+<profile version>`;
 - every trace: the classes and kinds its own manifest converts leave the unobserved lists, the
-  profile's assumption aliases are added, and every road user states the signals not given; everything else is the same document (a number token whose
-  float or int repr is not its own text stops the tool), written compact;
+  profile's assumption aliases are added, and every road user and device states the states not given its
+  own manifest declares `exact`; everything else is the same document (a number token whose float or int
+  repr is not its own text stops the tool), written compact;
 - every recording's `metadata.json`: `trace_sha256` and `manifest_sha256` name the written files (the
   two digests the dataset builder checks), its other fields kept;
 - videos hard-linked (copied across file systems), every other file copied byte for byte;
 - `OVERLAY.json`: the input's, with an `intake` block (the profile, the tool and its sha256, the
-  ontology's digests, the input's `OVERLAY.json` sha256, per manifest the converted and excepted atoms
-  with their groups, the unlisted ones and the signals declared not given, per recording its digests
-  before and after, the entries removed from each unobserved list, the scenes given each alias and the
-  road-user entries given and already stating each signal not given, and the totals).
+  ontology's digests, the input's `OVERLAY.json` sha256, per manifest the converted atoms (those it did
+  not list apart), the excepted atoms with their groups, the unlisted ones and the states declared not
+  given, per recording its digests before and after, the entries removed from each unobserved list, the
+  scenes given each alias and the entity entries given and already stating each state not given, and the
+  totals).
 
 When it stops: a profile whose lists name a membership atom or an atom the target ontology lacks; a
 source the profile does not accept; a recording that is not an accepted `demo-train` member under
@@ -114,15 +118,16 @@ class IntakeError(ValueError):
 class Profile:
     """One parser's post-processing: `name` (the output's suffix), `version` (the manifests' source
     suffix), the manifest `source` strings it accepts as delivered, the attributes its rule leaves
-    `absent`, the operator's ruling it implements, its signals not given (atom, the ontology's value for
-    none given), and its scene assumption aliases (data id, alias)."""
+    `absent`, the membership atoms it treats as declared absent where a manifest does not list them, the
+    operator's ruling it implements, its states not given (atom, the entity carrying it, its field path in
+    the trace format, the ontology's value for none), and its scene assumption aliases (data id, alias)."""
     name: str
     version: str
     sources: tuple[str, ...]
     value_attributes: tuple[str, ...]
-    left_as_delivered: tuple[str, ...]
+    unlisted_absent: tuple[str, ...]
     ruling: str
-    not_given: tuple[tuple[str, str], ...]
+    not_given: tuple[tuple[str, str, str, object], ...]
     assumption_aliases: tuple[tuple[str, str], ...]
 
 
@@ -133,22 +138,35 @@ CARLA_SOURCES = tuple(f"{base}+{suffix}" for base in ("traffic-spec-source-capab
 #: the operator's value attributes (2026-11-24): a number, a time, a count, posture fields or a per-user reading
 VALUE_ATTRIBUTES = ("kin.gear", "kin.engine_running", "env.civil_time", "ru.occupant_count", "ru.unladen_mass",
                     "ru.rider_posture", "st.curvature", "st.grade", "st.sight_distance", "st.sight_along_way")
-#: boolean per-entity states Core reads from optional fields: not written false for now (operator, 2026-11-24)
-LEFT_AS_DELIVERED = ("sig.horn", "sig.siren", "sig.door_open", "sig.warning_lamp", "sig.compression_brake", "ru.disabled",
-                     "dev.governs_sidewalk", "dev.governs_parking_space")
-#: per-road-user signals a CARLA driver never gives, with the ontology's value for none given (operator, 2026-12-01)
-NOT_GIVEN = (("sig.hand_signal", "no_signal"),)
+#: kinds newer than the CARLA manifests, treated as declared absent where a manifest does not list them (operator, 2026-12-01)
+UNLISTED_ABSENT = ("st.ramp_lane",)
+#: per-entity states CARLA never gives: atom, entity, field path, the ontology's value for none (operator, 2026-12-01)
+NOT_GIVEN = (("sig.hand_signal", "user", "sig.hand_signal", "no_signal"),
+             ("sig.horn", "user", "sig.horn", False),
+             ("sig.siren", "user", "sig.siren", False),
+             ("sig.compression_brake", "user", "sig.compression_brake", False),
+             ("sig.door_open", "user", "sig.doors_open", ()),
+             ("sig.warning_lamp", "user", "sig.warning_lamps", ()),
+             ("ru.disabled", "user", "disabled", False),
+             ("dev.governs_sidewalk", "device", "governs_sidewalk", ()),
+             ("dev.governs_parking_space", "device", "governs_parking_space", ()),
+             ("dev.governs_crossing", "device", "governs_crossing", ()))
+#: the scene key of each entity a state not given is written on
+ENTITIES = {"user": "users", "device": "devices"}
 #: the generator's scene assumption ids and the ids of the same meaning the rules read (operator, 2026-12-01)
 ASSUMPTION_ALIASES = (("asm.way_within_business_or_residential_district", "asm.business_or_residential_district"),
                       ("asm.way_outside_business_district", "asm.outside_business_district"))
 CARLA = Profile(
-    name="carla", version="carla-intake-v4", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
-    left_as_delivered=LEFT_AS_DELIVERED,
+    name="carla", version="carla-intake-v5", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
+    unlisted_absent=UNLISTED_ABSENT,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
-           "present; value attributes, the listed boolean states and the abstract st.travel_region stay absent; "
+           "present; value attributes and the abstract st.travel_region stay absent; "
            "operator 2026-12-01: a CARLA driver never gives a hand signal: sig.hand_signal is declared exact and every "
-           "road user not stating one is given no_signal",
+           "road user not stating one is given no_signal; the boolean states (horn, siren, compression brake, door "
+           "open, warning lamp, disabled, a device's sidewalks, parking spaces and crosswalks) are treated alike, "
+           "and a state or a kind newer than the manifests (st.ramp_lane) that the manifest does not list is treated "
+           "as one it declares absent",
     not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES)
 PROFILES = {p.name: p for p in (CARLA,)}
 
@@ -188,9 +206,10 @@ def target(library: Path, profile: Profile) -> dict:
     """The target ontology (atom ids, kinds, digests), refused when the profile's lists do not fit it."""
     ids = atom_ids(library / IDS)
     kinds = Kinds.from_library(library / "splits/full")
-    listed = profile.value_attributes + profile.left_as_delivered + tuple(a for a, _ in profile.not_given)
+    listed = profile.value_attributes + tuple(a for a, *_ in profile.not_given)
     bad = [a for a in listed if a not in ids or membership(a, kinds)] \
-        + [a for a, _ in profile.not_given if not a.startswith("sig.")]
+        + [a for a, entity, _f, _v in profile.not_given if entity not in ENTITIES] \
+        + [a for a in profile.unlisted_absent if not membership(a, kinds) or a[3:] in kinds.abstract]
     if bad:
         raise IntakeError(f"profile {profile.name}: {bad} are not attribute atoms of the target ontology")
     atoms_md = library.parent / "ontology/ATOMS.md"
@@ -200,27 +219,27 @@ def target(library: Path, profile: Profile) -> dict:
 
 
 def classify(atoms: dict[str, str], profile: Profile, onto: dict) -> dict:
-    """One manifest's rule: its converted atoms (atom → list kind), its excepted `absent` atoms with their
-    group, the target ontology's atoms it does not list, and the signals not given it declares `exact`
-    (atom → `absent` or `unlisted`, as the manifest had it)."""
+    """One manifest's rule: its converted atoms (atom → list kind) with those it did not list apart, its
+    excepted `absent` atoms with their group, the target ontology's other atoms it does not list, and the
+    states not given it declares `exact` (atom → `absent` or `unlisted`, as the manifest had it)."""
     kinds = onto["kinds"]
-    converted, excepted = {}, {}
-    not_given = {a: ("unlisted" if a not in atoms else "absent") for a, _ in profile.not_given
+    converted, excepted, unlisted = {}, {}, []
+    not_given = {a: ("unlisted" if a not in atoms else "absent") for a, *_ in profile.not_given
                  if atoms.get(a, "absent") == "absent"}
-    for a in sorted(a for a, v in atoms.items() if v == "absent" and a not in not_given):
+    for a in sorted(a for a in set(onto["ids"]) | set(atoms) if atoms.get(a, "absent") == "absent" and a not in not_given):
         m = membership(a, kinds)
-        if m == "structure" and a[3:] in kinds.abstract:
-            excepted[a] = "abstract kind"
-        elif m:
+        if a not in atoms and a not in profile.unlisted_absent:
+            unlisted.append(a)
+        elif m and not (m == "structure" and a[3:] in kinds.abstract):
             converted[a] = m
+        elif m:
+            excepted[a] = "abstract kind"
         elif a in profile.value_attributes:
             excepted[a] = "value attribute"
-        elif a in profile.left_as_delivered:
-            excepted[a] = "boolean state left as delivered"
         else:
-            excepted[a] = "attribute beyond both lists"
-    return {"converted": converted, "excepted": excepted,
-            "unlisted": sorted(set(onto["ids"]) - set(atoms) - set(not_given)), "not_given": not_given}
+            excepted[a] = "attribute beyond the lists"
+    return {"converted": converted, "converted_unlisted": sorted(a for a in converted if a not in atoms),
+            "excepted": excepted, "unlisted": unlisted, "not_given": not_given}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -268,7 +287,7 @@ def read_delivery(delivery: Path, profile: Profile) -> dict:
 def convert_manifest(doc: dict, rule: dict, profile: Profile) -> dict:
     out = dict(doc)
     out["atoms"] = {a: ("exact" if a in rule["converted"] or a in rule["not_given"] else v) for a, v in doc["atoms"].items()}
-    out["atoms"].update((a, "exact") for a in rule["not_given"] if a not in doc["atoms"])
+    out["atoms"].update((a, "exact") for a in sorted(set(rule["converted"]) | set(rule["not_given"])) if a not in doc["atoms"])
     if not doc["source"].endswith("+" + profile.version):
         out["source"] = doc["source"] + "+" + profile.version
     return out
@@ -301,24 +320,27 @@ def alias_assumptions(scene: dict, aliases: dict[str, str], added: Counter) -> N
 
 
 def state_not_given(scene: dict, not_given: tuple, given: Counter, stated: Counter) -> None:
-    """Give every road user of the scene whose `sig` does not state a signal not given the ontology's value
-    for none given; `given` counts the entries given it, `stated` those that already state a value."""
-    for u in scene.get("users") or []:
-        sig = u.get("sig")
-        if sig is None:
-            sig = u["sig"] = {}
-        for atom, none in not_given:
-            key = atom[len("sig."):]
-            if sig.get(key) is None:
-                sig[key] = none
+    """Give every road user or device of the scene that does not state a state not given (atom, entity,
+    field path, value) the ontology's value for none; `given` counts the entries given it, `stated` those
+    that already state a value."""
+    for atom, entity, path, none in not_given:
+        *outer, key = path.split(".")
+        for e in scene.get(ENTITIES[entity]) or []:
+            holder = e
+            for k in outer:
+                if holder.get(k) is None:
+                    holder[k] = {}
+                holder = holder[k]
+            if holder.get(key) is None:
+                holder[key] = list(none) if isinstance(none, tuple) else none
                 given[atom] += 1
             else:
                 stated[atom] += 1
 
 
 def convert_trace(args: tuple) -> dict:
-    """Rewrite one trace (in a worker process) by its own manifest's converted atoms, the profile's
-    assumption aliases and its signals not given; its record."""
+    """Rewrite one trace (in a worker process) by its own manifest's converted atoms and states not given,
+    and the profile's assumption aliases; its record."""
     rid, src, dst, want_sha, drop, aliases, not_given = args
     raw = Path(src).read_bytes()
     got = _sha(raw)
@@ -357,7 +379,7 @@ def convert_trace(args: tuple) -> dict:
             "removed": {LISTS[k][1] if k == "user" else f"{k} {LISTS[k][1]}": dict(sorted(c.items()))
                         for k, c in removed.items()},
             "aliased": dict(sorted(aliased.items())),
-            "not_given": {a: {"given": given[a], "stated": stated[a]} for a, _ in not_given}}
+            "not_given": {a: {"given": given[a], "stated": stated[a]} for a, *_ in not_given}}
 
 
 def _link_or_copy(src: Path, dst: Path) -> bool:
@@ -416,17 +438,18 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                 copied += 1
         work, aliases = [], dict(profile.assumption_aliases)
         for r in rows:
-            conv = rules[str(Path(r["trace"]).parent / "manifest.json")]["converted"]
-            drop = {k: sorted(a[len(FAMILY[k]):] for a, m in conv.items() if m == k) for k in LISTS}
+            rule = rules[str(Path(r["trace"]).parent / "manifest.json")]
+            drop = {k: sorted(a[len(FAMILY[k]):] for a, m in rule["converted"].items() if m == k) for k in LISTS}
+            states = tuple(s for s in profile.not_given if s[0] in rule["not_given"])
             work.append((r["recording_id"], str(delivery / r["trace"]), str(tmp / r["trace"]),
-                         old[r["recording_id"]]["trace_sha256"], drop, aliases, profile.not_given))
+                         old[r["recording_id"]]["trace_sha256"], drop, aliases, states))
         if jobs <= 1 or len(work) <= 1:
             done = [convert_trace(w) for w in work]
         else:
             with ProcessPoolExecutor(min(jobs, len(work))) as pool:
                 done = list(pool.map(convert_trace, work))
         recs, totals, aliased = {}, {}, Counter()
-        not_given = {a: Counter() for a, _ in profile.not_given}
+        not_given = {a: Counter() for a, *_ in profile.not_given}
         for r, t in zip(rows, done):
             rid = r["recording_id"]
             mrel = str(Path(r["trace"]).parent / "manifest.json")
@@ -493,8 +516,10 @@ def build(profile: str | Profile, deliveries: list[str | Path], library: str | P
     script = Path(__file__).resolve()
     meta = {"profile": profile.name, "version": profile.version, "script": "pipeline/evaluation/overlays/" + script.name,
             "script_sha256": _sha(script.read_bytes()), "ruling": profile.ruling, "sources": list(profile.sources),
-            "value_attributes": list(profile.value_attributes), "left_as_delivered": list(profile.left_as_delivered),
-            "not_given": dict(profile.not_given), "assumption_aliases": dict(profile.assumption_aliases),
+            "value_attributes": list(profile.value_attributes), "unlisted_absent": list(profile.unlisted_absent),
+            "not_given": {a: {"field": f"{ENTITIES[e]}[].{p}", "value": list(v) if isinstance(v, tuple) else v}
+                          for a, e, p, v in profile.not_given},
+            "assumption_aliases": dict(profile.assumption_aliases),
             "ontology": onto["digests"]}
     return {str(o): write_delivery(read_delivery(t, profile), o, profile, onto, meta, jobs, min_free_gb)
             for t, o in zip(targets, outs)}
@@ -515,6 +540,7 @@ def main(argv: list[str]) -> int:
         print(f"refused: {e}", file=sys.stderr)
         return 2
     summary = {out: {"manifests": {s: {"recordings": g["recordings"], "converted": len(g["converted"]),
+                                       "converted_unlisted": g["converted_unlisted"],
                                        "excepted": g["excepted"], "unlisted": g["unlisted"],
                                        "not_given": g["not_given"]}
                                    for s, g in r["manifests"].items()},

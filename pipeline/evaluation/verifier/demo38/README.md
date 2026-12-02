@@ -108,29 +108,32 @@ profile takes the data in by that parser's ruling first, so those rules can deci
 ```python
 report = verify("trace.json", "manifest.json", intake="carla")
 report["intake"]          # the manifest's source, what was converted, what stayed absent and why, the entries removed,
-                          # the scenes given each assumption alias, the road users given no hand signal
+                          # the scenes given each assumption alias, the road users and devices given each state not given
 ```
 
 The profile is not tied to one version of the parser's manifest: it reads the manifest it is given
 (the recording's own, or one the data producer provides again), whatever its `source`, and decides by
 that manifest's atom statuses alone. Every `absent` road-user class, structure kind or
-device kind becomes `exact`, meaning not produced by this source and so not present. The trace
+device kind becomes `exact`, meaning not produced by this source and so not present; so does a kind
+the profile names as newer than its parser's manifests (`st.ramp_lane` for `carla`) where the manifest
+does not list it. The trace
 loses those classes and kinds from its `unobserved_classes` and `unobserved_kinds` lists. Everything
 else the manifest declares absent stays absent:
 - value attributes (gear, engine, civil time, occupant count, unladen mass, rider posture,
   curvature, grade, sight distance), which no declaration can supply;
-- the boolean states the profile leaves as delivered (horn, siren, door, warning lamp, compression
-  brake, `ru.disabled`, `dev.governs_sidewalk`, `dev.governs_parking_space`);
 - the abstract kind `st.travel_region`.
 
 Rules reading these stay `unknown`. Choosing a profile is the caller's statement that the data comes
 from its parser. A trace that lists positively a class its manifest declares absent is refused.
 `./verify --list` names the profiles.
 
-A profile may also name signals its parser's road users never give: where the manifest declares such
-an atom absent or does not list it, it is declared `exact`, and every road user whose `sig` states no
-value for it is given the ontology's value for none given; a value the trace states is kept. The
-`carla` profile gives `sig.hand_signal` the value `no_signal` (a CARLA driver never gives a hand signal).
+A profile may also name states its parser's road users or devices never give: where the manifest
+declares such an atom absent or does not list it, it is declared `exact`, and every road user (or
+device) that states no value for it is given the ontology's value for none; a value the trace states is
+kept, and an atom the manifest declares otherwise is not written. The `carla` profile gives every road
+user `sig.hand_signal` `no_signal`, `sig.horn`, `sig.siren`, `sig.compression_brake` and `disabled`
+`false`, and `sig.doors_open` and `sig.warning_lamps` the empty list, and every device
+`governs_sidewalk`, `governs_parking_space` and `governs_crossing` the empty list.
 
 A profile may also alias scene assumptions: where its parser states an assumption under its own id and
 that id means, with the same polarity, what an id the rules read means, every scene stating the
@@ -141,7 +144,7 @@ entry is kept, and no value is supplied to a scene that states none. The `carla`
 
 | profile | parser | ruling |
 |---|---|---|
-| `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present; operator, 2026-12-01: no hand signal is given, and its two assumption aliases |
+| `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present; operator, 2026-12-01: no hand signal, horn, siren, compression brake, open door, warning lamp or disabled vehicle, no device record of sidewalks, parking spaces or crosswalks, `st.ramp_lane` not present, and its two assumption aliases |
 
 A verdict reached through an intake rests on the profile's ruling, not only on the trace. The
 report's `intake` block and its notes name the profile, so such a verdict can be told apart from one

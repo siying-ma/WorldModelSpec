@@ -56,8 +56,9 @@ class Rule(unittest.TestCase):
         scenes, out, rec = prepare(self.tmp, m, [scene])
         for a in ("ru.trimobile", "st.crosswalk", "dev.traffic_signal"):
             self.assertEqual(out["atoms"][a], "exact", a)
-        self.assertEqual(rec["excepted"], {"kin.gear": "value attribute", "sig.horn": "boolean state left as delivered",
-                                           "st.travel_region": "abstract kind"})
+        self.assertEqual(rec["excepted"], {"kin.gear": "value attribute", "st.travel_region": "abstract kind"})
+        self.assertEqual(rec["not_given_manifest"]["sig.horn"], "absent")
+        self.assertEqual(out["atoms"]["sig.horn"], "exact")
         for a in rec["excepted"]:
             self.assertEqual(out["atoms"][a], "absent", a)
         self.assertEqual(scenes[0]["users"][0]["unobserved_classes"], ["bus"])
@@ -65,10 +66,19 @@ class Rule(unittest.TestCase):
         self.assertEqual(scenes[0]["devices"][0]["unobserved_kinds"], [])
         self.assertEqual(out["source"], SOURCE + "+" + intake.CARLA.version)
 
-    def test_an_unlisted_atom_is_declared_absent_not_exact(self):
-        _, out, rec = prepare(self.tmp, manifest(ru__bus="exact"), [{"t": 0}])
-        self.assertIn("ru.trimobile", rec["unlisted"])
-        self.assertEqual(out["atoms"]["ru.trimobile"], "absent")
+    def test_a_kind_newer_than_the_manifest_is_converted_and_any_other_unlisted_atom_declared_absent(self):
+        scene = {"t": 0, "structures": [{"id": "s1", "kind": "lane", "unobserved_kinds": ["ramp_lane"]}]}
+        scenes, out, rec = prepare(self.tmp, manifest(ru__bus="exact"), [scene])
+        self.assertEqual(intake.UNLISTED_ABSENT, ("st.ramp_lane",))
+        self.assertEqual(rec["converted_unlisted"], ["st.ramp_lane"])
+        self.assertEqual(out["atoms"]["st.ramp_lane"], "exact")
+        self.assertEqual(scenes[0]["structures"][0]["unobserved_kinds"], [])
+        for a in ("ru.trimobile", "kin.gear", "st.travel_region"):
+            self.assertIn(a, rec["unlisted"], a)
+            self.assertEqual(out["atoms"][a], "absent", a)
+        listed = self.tmp / "listed"; listed.mkdir()
+        with self.assertRaisesRegex(intake.IntakeError, "lists \\['ramp_lane'\\] positively"):
+            prepare(listed, manifest(), [{"t": 0, "structures": [{"id": "s2", "kind": "ramp_lane"}]}])
 
     def test_without_an_intake_the_data_is_read_as_delivered(self):
         m = manifest(ru__trimobile="absent")
@@ -96,7 +106,9 @@ class Rule(unittest.TestCase):
         m = manifest(ru__trimobile="absent")
         _, once, _ = prepare(self.tmp, m, [{"t": 0}])
         again = Path(self.tmp / "again"); again.mkdir()
-        m2 = dict(m, source=SOURCE + "+" + intake.CARLA.version, atoms=dict(m["atoms"], **{"ru.trimobile": "exact"}))
+        m2 = dict(m, source=SOURCE + "+" + intake.CARLA.version,
+                  atoms=dict(m["atoms"], **{"ru.trimobile": "exact", "st.ramp_lane": "exact"},
+                             **{a: "exact" for a, *_ in intake.NOT_GIVEN}))
         _, twice, rec = prepare(again, m2, [{"t": 0}])
         self.assertEqual(once, twice)
         self.assertEqual(rec["converted"], [])
@@ -124,34 +136,54 @@ class Rule(unittest.TestCase):
         scenes, _, _ = prepare(again, manifest(), [{"t": 0, "assumptions": given[1]}], profile=None)
         self.assertEqual(scenes[0]["assumptions"], given[1])
 
-    def test_no_hand_signal_is_given_to_every_road_user_that_states_none(self):
-        users = [{"track": 1, "sig": {"brake_lamp": True}}, {"track": 2, "sig": {"hand_signal": "left"}}, {"track": 3},
-                 {"track": 4, "sig": None}]
-        scenes, out, rec = prepare(self.tmp, manifest(ru__bus="exact"), [{"t": 0, "users": users}, {"t": 1}])
-        self.assertEqual([u.get("sig") for u in scenes[0]["users"]],
-                         [{"brake_lamp": True, "hand_signal": "no_signal"}, {"hand_signal": "left"},
-                          {"hand_signal": "no_signal"}, {"hand_signal": "no_signal"}])
-        self.assertEqual(out["atoms"]["sig.hand_signal"], "exact")
-        self.assertNotIn("sig.hand_signal", rec["unlisted"])
-        self.assertEqual(rec["not_given_manifest"], {"sig.hand_signal": "unlisted"})
-        self.assertEqual(rec["not_given"], {"sig.hand_signal": {"given": 3, "stated": 1}})
+    def test_every_entity_that_states_none_is_given_the_value_for_none(self):
+        users = [{"track": 1, "sig": {"brake_lamp": True, "horn": True}}, {"track": 2, "sig": {"hand_signal": "left"}},
+                 {"track": 3, "disabled": True}, {"track": 4, "sig": None}]
+        devices = [{"id": 7, "kind": "stop_sign"}, {"id": 8, "kind": "traffic_signal", "governs_crossing": []}]
+        scenes, out, rec = prepare(self.tmp, manifest(ru__bus="exact"), [{"t": 0, "users": users, "devices": devices},
+                                                                          {"t": 1}])
+        us = scenes[0]["users"]
+        self.assertEqual([u["sig"]["hand_signal"] for u in us], ["no_signal", "left", "no_signal", "no_signal"])
+        self.assertEqual([u["sig"]["horn"] for u in us], [True, False, False, False])
+        self.assertEqual([u["sig"]["doors_open"] for u in us], [[], [], [], []])
+        self.assertEqual([u["disabled"] for u in us], [False, False, True, False])
+        self.assertEqual(us[0]["sig"]["brake_lamp"], True)
+        self.assertEqual([d["governs_crossing"] for d in scenes[0]["devices"]], [[], []])
+        self.assertEqual([d["governs_sidewalk"] for d in scenes[0]["devices"]], [[], []])
+        for a, *_ in intake.NOT_GIVEN:
+            self.assertEqual(out["atoms"][a], "exact", a)
+            self.assertNotIn(a, rec["unlisted"])
+            self.assertEqual(rec["not_given_manifest"][a], "unlisted", a)
+        self.assertEqual(rec["not_given"]["sig.hand_signal"], {"given": 3, "stated": 1})
+        self.assertEqual(rec["not_given"]["ru.disabled"], {"given": 3, "stated": 1})
+        self.assertEqual(rec["not_given"]["dev.governs_crossing"], {"given": 1, "stated": 1})
         for state, want in (("absent", "exact"), ("estimate:arm_pose", "estimate:arm_pose")):
             d = self.tmp / state.replace(":", "_"); d.mkdir()
-            _, out, rec = prepare(d, manifest(sig__hand_signal=state), [{"t": 0, "users": [{"track": 1}]}])
-            self.assertEqual(out["atoms"]["sig.hand_signal"], want, state)
-            self.assertNotIn("sig.hand_signal", rec["excepted"])
+            scenes, out, rec = prepare(d, manifest(sig__hand_signal=state, sig__horn=state),
+                                       [{"t": 0, "users": [{"track": 1}]}])
+            for a in ("sig.hand_signal", "sig.horn"):
+                self.assertEqual(out["atoms"][a], want, (a, state))
+                self.assertNotIn(a, rec["excepted"])
+            # a state the manifest declares observed is not written
+            written = scenes[0]["users"][0].get("sig") or {}
+            self.assertEqual(("hand_signal" in written, "horn" in written), (state == "absent",) * 2, state)
         none = self.tmp / "none"; none.mkdir()
         scenes, out, _ = prepare(none, manifest(), [{"t": 0, "users": [{"track": 1}]}], profile=None)
         self.assertEqual((scenes[0]["users"][0].get("sig"), out["atoms"]["sig.hand_signal"]), (None, "absent"))
 
-    def test_the_value_given_is_in_the_ontology_s_domain(self):
+    def test_each_value_is_the_ontology_s_value_for_none(self):
         atoms_md = TOOLS.parent.parent / "traffic-spec-agent" / "ontology" / "ATOMS.md"
         if not atoms_md.exists():
             self.skipTest(f"{atoms_md} is not in this tree")
-        row = next(l for l in atoms_md.read_text().splitlines() if l.startswith("| `sig.hand_signal` |"))
-        self.assertEqual(intake.NOT_GIVEN, (("sig.hand_signal", "no_signal"),))
-        self.assertIn("∈ {no_signal,", row)
-        self.assertIn("no arm signal given", row)
+        rows = {l.split("`")[1]: l for l in atoms_md.read_text().splitlines() if l.startswith("| `")}
+        for atom, entity, path, none in intake.NOT_GIVEN:
+            self.assertIn(atom, rows, atom)
+            self.assertIn(entity, intake.ENTITIES, atom)
+            if atom == "sig.hand_signal":
+                self.assertIn(f"∈ {{{none},", rows[atom])
+                self.assertIn("no arm signal given", rows[atom])
+            else:
+                self.assertIn(none, (False, ()), atom)
 
     def test_an_unknown_profile_is_refused(self):
         with self.assertRaisesRegex(intake.IntakeError, "no intake profile"):
