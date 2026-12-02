@@ -107,7 +107,8 @@ profile takes the data in by that parser's ruling first, so those rules can deci
 
 ```python
 report = verify("trace.json", "manifest.json", intake="carla")
-report["intake"]          # the manifest's source, what was converted, what stayed absent and why, the entries removed
+report["intake"]          # the manifest's source, what was converted, what stayed absent and why, the entries removed,
+                          # the scenes given each assumption alias, the road users given no hand signal
 ```
 
 The profile is not tied to one version of the parser's manifest: it reads the manifest it is given
@@ -126,9 +127,21 @@ Rules reading these stay `unknown`. Choosing a profile is the caller's statement
 from its parser. A trace that lists positively a class its manifest declares absent is refused.
 `./verify --list` names the profiles.
 
+A profile may also name signals its parser's road users never give: where the manifest declares such
+an atom absent or does not list it, it is declared `exact`, and every road user whose `sig` states no
+value for it is given the ontology's value for none given; a value the trace states is kept. The
+`carla` profile gives `sig.hand_signal` the value `no_signal` (a CARLA driver never gives a hand signal).
+
+A profile may also alias scene assumptions: where its parser states an assumption under its own id and
+that id means, with the same polarity, what an id the rules read means, every scene stating the
+parser's id and not the rules' one gets the rules' id beside it with the same value. The parser's
+entry is kept, and no value is supplied to a scene that states none. The `carla` profile aliases
+`asm.way_within_business_or_residential_district` to `asm.business_or_residential_district` and
+`asm.way_outside_business_district` to `asm.outside_business_district`.
+
 | profile | parser | ruling |
 |---|---|---|
-| `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present |
+| `carla` | the CARLA scene-graph generator, any version of its manifest | operator, 2026-11-24: what CARLA does not produce is not present; operator, 2026-12-01: no hand signal is given, and its two assumption aliases |
 
 A verdict reached through an intake rests on the profile's ruling, not only on the trace. The
 report's `intake` block and its notes name the profile, so such a verdict can be told apart from one

@@ -2,14 +2,15 @@
 `recorded.dataset build`.
 
     python pipeline/evaluation/overlays/intake.py --profile carla <delivery>... [--library DIR] [--jobs N]
-        [--min_free_gb G]
+        [--min_free_gb G] [--suffix S]
     cd pipeline/traffic-spec-agent && python -m recorded.dataset build <delivery>-carla <dataset>
 
 Reason: each parser (scene-graph generator or adapter) states its capability in its manifests, and what
 its `absent` declarations mean for the pipeline is decided once per parser by the operator, outside the
 pipeline and without asking the data producer to change anything. A parser is a `Profile`: its name (the
-output folder's suffix), its version (the suffix its manifests' `source` gets), the manifest `source`
-strings it accepts as delivered, and its rule. `PROFILES` lists the profiles; CARLA is the only one.
+output folder's suffix unless `--suffix` names another), its version (the suffix its manifests' `source`
+gets), the manifest `source` strings it accepts as delivered, its rule, the signals its drivers never give,
+and its scene assumption aliases. `PROFILES` lists the profiles; CARLA is the only one.
 
 The CARLA profile (operator, 2026-11-24). Each manifest is read on its own, with no audit of the data and
 no evidence pooled across recordings or deliveries: every atom that manifest declares `absent` and that
@@ -29,6 +30,20 @@ manifest has it, and the record lists it with its group:
 An atom of the target ontology the manifest does not list is not touched (the dataset builder declares
 it absent) and is listed as unlisted.
 
+The CARLA signals not given (operator, 2026-12-01). A CARLA driver never gives a hand signal: where a
+manifest declares `sig.hand_signal` absent or does not list it, it is declared `exact` (`NOT_GIVEN`, atom
+and the ontology's value for "none given"), and every road user of every scene whose `sig` does not state
+a hand signal is given `no_signal` (ATOMS.md: **meaning** ∈ {no_signal, ...}, "no arm signal given"); a
+value the trace states is kept.
+
+The CARLA scene assumption aliases (operator, 2026-12-01). The generator states a scene's assumptions
+under its own catalogue ids, and two of them mean, with the same polarity, what ids the rules read
+mean: `asm.way_within_business_or_residential_district` is `asm.business_or_residential_district`, and
+`asm.way_outside_business_district` is `asm.outside_business_district` (`ASSUMPTION_ALIASES`, data id
+to alias). In every scene whose `assumptions` list holds a data id and not its alias, the alias is
+added right after the data's entry with the same value; the data's entry is kept, an alias the scene
+already states is left as it is, and no entry is added to a scene that does not state the data id.
+
 Input: the pipeline's delivery layout as the published-delivery overlay writes its training output
 (`recordings.csv`, `inputs/shared/manifest.json`, `sets/<set>/manifest.json`, each recording's
 `trace.json`, `manifest.json` and `metadata.json` under `work/demo-train/`, `OVERLAY.json` with split
@@ -39,16 +54,17 @@ into `<delivery>-<profile name>`, a new folder.
 What it writes, and nothing else changes:
 - every manifest (each recording's, the shared one, each set's), converted by its own rule; `source` gets
   `+<profile version>`;
-- every trace: the classes and kinds its own manifest converts leave the unobserved lists; everything else
-  is the same document (a number token whose float or int repr is not its own text stops the tool),
-  written compact;
+- every trace: the classes and kinds its own manifest converts leave the unobserved lists, the
+  profile's assumption aliases are added, and every road user states the signals not given; everything else is the same document (a number token whose
+  float or int repr is not its own text stops the tool), written compact;
 - every recording's `metadata.json`: `trace_sha256` and `manifest_sha256` name the written files (the
   two digests the dataset builder checks), its other fields kept;
 - videos hard-linked (copied across file systems), every other file copied byte for byte;
 - `OVERLAY.json`: the input's, with an `intake` block (the profile, the tool and its sha256, the
   ontology's digests, the input's `OVERLAY.json` sha256, per manifest the converted and excepted atoms
-  with their groups and the unlisted ones, per recording its digests before and after and the entries
-  removed from each unobserved list, and the totals).
+  with their groups, the unlisted ones and the signals declared not given, per recording its digests
+  before and after, the entries removed from each unobserved list, the scenes given each alias and the
+  road-user entries given and already stating each signal not given, and the totals).
 
 When it stops: a profile whose lists name a membership atom or an atom the target ontology lacks; a
 source the profile does not accept; a recording that is not an accepted `demo-train` member under
@@ -98,13 +114,16 @@ class IntakeError(ValueError):
 class Profile:
     """One parser's post-processing: `name` (the output's suffix), `version` (the manifests' source
     suffix), the manifest `source` strings it accepts as delivered, the attributes its rule leaves
-    `absent`, and the operator's ruling it implements."""
+    `absent`, the operator's ruling it implements, its signals not given (atom, the ontology's value for
+    none given), and its scene assumption aliases (data id, alias)."""
     name: str
     version: str
     sources: tuple[str, ...]
     value_attributes: tuple[str, ...]
     left_as_delivered: tuple[str, ...]
     ruling: str
+    not_given: tuple[tuple[str, str], ...]
+    assumption_aliases: tuple[tuple[str, str], ...]
 
 
 #: the CARLA generator's capability manifests as the published-delivery overlay writes them (base
@@ -117,12 +136,20 @@ VALUE_ATTRIBUTES = ("kin.gear", "kin.engine_running", "env.civil_time", "ru.occu
 #: boolean per-entity states Core reads from optional fields: not written false for now (operator, 2026-11-24)
 LEFT_AS_DELIVERED = ("sig.horn", "sig.siren", "sig.door_open", "sig.warning_lamp", "sig.compression_brake", "ru.disabled",
                      "dev.governs_sidewalk", "dev.governs_parking_space")
+#: per-road-user signals a CARLA driver never gives, with the ontology's value for none given (operator, 2026-12-01)
+NOT_GIVEN = (("sig.hand_signal", "no_signal"),)
+#: the generator's scene assumption ids and the ids of the same meaning the rules read (operator, 2026-12-01)
+ASSUMPTION_ALIASES = (("asm.way_within_business_or_residential_district", "asm.business_or_residential_district"),
+                      ("asm.way_outside_business_district", "asm.outside_business_district"))
 CARLA = Profile(
-    name="carla", version="carla-intake-v2", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v4", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
     left_as_delivered=LEFT_AS_DELIVERED,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
-           "present; value attributes, the listed boolean states and the abstract st.travel_region stay absent")
+           "present; value attributes, the listed boolean states and the abstract st.travel_region stay absent; "
+           "operator 2026-12-01: a CARLA driver never gives a hand signal: sig.hand_signal is declared exact and every "
+           "road user not stating one is given no_signal",
+    not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES)
 PROFILES = {p.name: p for p in (CARLA,)}
 
 
@@ -161,8 +188,9 @@ def target(library: Path, profile: Profile) -> dict:
     """The target ontology (atom ids, kinds, digests), refused when the profile's lists do not fit it."""
     ids = atom_ids(library / IDS)
     kinds = Kinds.from_library(library / "splits/full")
-    listed = profile.value_attributes + profile.left_as_delivered
-    bad = [a for a in listed if a not in ids or membership(a, kinds)]
+    listed = profile.value_attributes + profile.left_as_delivered + tuple(a for a, _ in profile.not_given)
+    bad = [a for a in listed if a not in ids or membership(a, kinds)] \
+        + [a for a, _ in profile.not_given if not a.startswith("sig.")]
     if bad:
         raise IntakeError(f"profile {profile.name}: {bad} are not attribute atoms of the target ontology")
     atoms_md = library.parent / "ontology/ATOMS.md"
@@ -173,10 +201,13 @@ def target(library: Path, profile: Profile) -> dict:
 
 def classify(atoms: dict[str, str], profile: Profile, onto: dict) -> dict:
     """One manifest's rule: its converted atoms (atom → list kind), its excepted `absent` atoms with their
-    group, and the target ontology's atoms it does not list."""
+    group, the target ontology's atoms it does not list, and the signals not given it declares `exact`
+    (atom → `absent` or `unlisted`, as the manifest had it)."""
     kinds = onto["kinds"]
     converted, excepted = {}, {}
-    for a in sorted(a for a, v in atoms.items() if v == "absent"):
+    not_given = {a: ("unlisted" if a not in atoms else "absent") for a, _ in profile.not_given
+                 if atoms.get(a, "absent") == "absent"}
+    for a in sorted(a for a, v in atoms.items() if v == "absent" and a not in not_given):
         m = membership(a, kinds)
         if m == "structure" and a[3:] in kinds.abstract:
             excepted[a] = "abstract kind"
@@ -188,7 +219,8 @@ def classify(atoms: dict[str, str], profile: Profile, onto: dict) -> dict:
             excepted[a] = "boolean state left as delivered"
         else:
             excepted[a] = "attribute beyond both lists"
-    return {"converted": converted, "excepted": excepted, "unlisted": sorted(set(onto["ids"]) - set(atoms))}
+    return {"converted": converted, "excepted": excepted,
+            "unlisted": sorted(set(onto["ids"]) - set(atoms) - set(not_given)), "not_given": not_given}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -233,9 +265,10 @@ def read_delivery(delivery: Path, profile: Profile) -> dict:
 # ---------------------------------------------------------------------------------------------
 # Rewriting
 # ---------------------------------------------------------------------------------------------
-def convert_manifest(doc: dict, converted: dict, profile: Profile) -> dict:
+def convert_manifest(doc: dict, rule: dict, profile: Profile) -> dict:
     out = dict(doc)
-    out["atoms"] = {a: ("exact" if a in converted else v) for a, v in doc["atoms"].items()}
+    out["atoms"] = {a: ("exact" if a in rule["converted"] or a in rule["not_given"] else v) for a, v in doc["atoms"].items()}
+    out["atoms"].update((a, "exact") for a in rule["not_given"] if a not in doc["atoms"])
     if not doc["source"].endswith("+" + profile.version):
         out["source"] = doc["source"] + "+" + profile.version
     return out
@@ -250,9 +283,43 @@ def _token(kind):
     return check
 
 
+def alias_assumptions(scene: dict, aliases: dict[str, str], added: Counter) -> None:
+    """Add, right after each entry of the scene's `assumptions` whose id has an alias the list does not
+    state, the alias with the same value; `added` counts the scenes given each data id's alias."""
+    asm = scene.get("assumptions")
+    if not asm:
+        return
+    have, out = {e[0] for e in asm}, []
+    for e in asm:
+        out.append(e)
+        alias = aliases.get(e[0])
+        if alias and alias not in have:
+            out.append([alias, e[1]])
+            have.add(alias)
+            added[e[0]] += 1
+    scene["assumptions"] = out
+
+
+def state_not_given(scene: dict, not_given: tuple, given: Counter, stated: Counter) -> None:
+    """Give every road user of the scene whose `sig` does not state a signal not given the ontology's value
+    for none given; `given` counts the entries given it, `stated` those that already state a value."""
+    for u in scene.get("users") or []:
+        sig = u.get("sig")
+        if sig is None:
+            sig = u["sig"] = {}
+        for atom, none in not_given:
+            key = atom[len("sig."):]
+            if sig.get(key) is None:
+                sig[key] = none
+                given[atom] += 1
+            else:
+                stated[atom] += 1
+
+
 def convert_trace(args: tuple) -> dict:
-    """Rewrite one trace (in a worker process) by its own manifest's converted atoms; its record."""
-    rid, src, dst, want_sha, drop = args
+    """Rewrite one trace (in a worker process) by its own manifest's converted atoms, the profile's
+    assumption aliases and its signals not given; its record."""
+    rid, src, dst, want_sha, drop, aliases, not_given = args
     raw = Path(src).read_bytes()
     got = _sha(raw)
     if got != want_sha:
@@ -260,7 +327,9 @@ def convert_trace(args: tuple) -> dict:
     doc = json.loads(raw, parse_float=_token(float), parse_int=_token(int))
     del raw
     removed = {k: Counter() for k in LISTS}
+    aliased, given, stated = Counter(), Counter(), Counter()
     for scene in doc["scenes"]:
+        alias_assumptions(scene, aliases, aliased)
         for kind, (key, lst, pos) in LISTS.items():
             gone = set(drop[kind])
             for e in scene.get(key) or []:
@@ -279,13 +348,16 @@ def convert_trace(args: tuple) -> dict:
                     if len(kept) != len(un):
                         removed[kind].update(c for c in un if c in gone)
                         e[lst] = kept
+        state_not_given(scene, not_given, given, stated)
     text = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
     del doc
     Path(dst).parent.mkdir(parents=True, exist_ok=True)
     Path(dst).write_bytes(text)
     return {"recording_id": rid, "trace_sha256_before": want_sha, "trace_sha256": _sha(text),
             "removed": {LISTS[k][1] if k == "user" else f"{k} {LISTS[k][1]}": dict(sorted(c.items()))
-                        for k, c in removed.items()}}
+                        for k, c in removed.items()},
+            "aliased": dict(sorted(aliased.items())),
+            "not_given": {a: {"given": given[a], "stated": stated[a]} for a, _ in not_given}}
 
 
 def _link_or_copy(src: Path, dst: Path) -> bool:
@@ -325,7 +397,7 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
         shutil.rmtree(tmp)
     try:
         tmp.mkdir(parents=True)
-        man_out = {rel: _dump2(convert_manifest(doc, rules[rel]["converted"], profile))
+        man_out = {rel: _dump2(convert_manifest(doc, rules[rel], profile))
                    for rel, (_b, doc) in d["manifests"].items()}
         traces = {r["trace"] for r in rows}
         metas = {r["metadata"] for r in rows}
@@ -342,18 +414,19 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
             else:
                 shutil.copyfile(delivery / f, tmp / f)
                 copied += 1
-        work = []
+        work, aliases = [], dict(profile.assumption_aliases)
         for r in rows:
             conv = rules[str(Path(r["trace"]).parent / "manifest.json")]["converted"]
             drop = {k: sorted(a[len(FAMILY[k]):] for a, m in conv.items() if m == k) for k in LISTS}
             work.append((r["recording_id"], str(delivery / r["trace"]), str(tmp / r["trace"]),
-                         old[r["recording_id"]]["trace_sha256"], drop))
+                         old[r["recording_id"]]["trace_sha256"], drop, aliases, profile.not_given))
         if jobs <= 1 or len(work) <= 1:
             done = [convert_trace(w) for w in work]
         else:
             with ProcessPoolExecutor(min(jobs, len(work))) as pool:
                 done = list(pool.map(convert_trace, work))
-        recs, totals = {}, {}
+        recs, totals, aliased = {}, {}, Counter()
+        not_given = {a: Counter() for a, _ in profile.not_given}
         for r, t in zip(rows, done):
             rid = r["recording_id"]
             mrel = str(Path(r["trace"]).parent / "manifest.json")
@@ -365,7 +438,12 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                          "trace_sha256": t["trace_sha256"], "manifest_sha256_before": old[rid]["manifest_sha256"],
                          "manifest_sha256": m["manifest_sha256"],
                          "metadata_sha256_before": _sha((delivery / r["metadata"]).read_bytes()),
-                         "metadata_sha256": _sha(mb), "removed": t["removed"]}
+                         "metadata_sha256": _sha(mb), "removed": t["removed"], "aliased": t["aliased"],
+                         "not_given": t["not_given"]}
+            aliased.update(t["aliased"])
+            for a, c in t["not_given"].items():
+                not_given[a].update(c)
+                not_given[a]["recordings"] += bool(c["given"])
             for lst, c in t["removed"].items():
                 tot = totals.setdefault(lst, {})
                 for k, n in c.items():
@@ -382,6 +460,9 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
                            "copied_unchanged": copied, "videos_hardlinked": linked},
                  "manifests": dict(sorted(groups.items())),
                  "removed_totals": {k: dict(sorted(v.items())) for k, v in sorted(totals.items())},
+                 "aliased_totals": {"scenes": dict(sorted(aliased.items())),
+                                    "recordings": sum(bool(r["aliased"]) for r in recs.values())},
+                 "not_given_totals": {a: {k: c[k] for k in ("given", "stated", "recordings")} for a, c in not_given.items()},
                  "recordings": recs}
         record = dict(d["record"])
         if "intake" in record:
@@ -396,16 +477,16 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
 
 
 def build(profile: str | Profile, deliveries: list[str | Path], library: str | Path, jobs: int = 8,
-          min_free_gb: float = 40.0) -> dict[str, dict]:
-    """Write `<delivery>-<profile name>` for each delivery, each on its own; returns each output's
-    `intake` block by path."""
+          min_free_gb: float = 40.0, suffix: str | None = None) -> dict[str, dict]:
+    """Write `<delivery>-<suffix>` (default: the profile's name) for each delivery, each on its own;
+    returns each output's `intake` block by path."""
     profile = PROFILES[profile] if isinstance(profile, str) else profile
     library = Path(library).resolve()
     onto = target(library, profile)
     targets = [Path(p).resolve() for p in deliveries]
     if not targets or len(set(targets)) != len(targets):
         raise IntakeError("name each delivery to write once")
-    outs = [t.with_name(f"{t.name}-{profile.name}") for t in targets]
+    outs = [t.with_name(f"{t.name}-{suffix or profile.name}") for t in targets]
     for o in outs:
         if o.exists() or o.with_name(o.name + ".partial").exists():
             raise IntakeError(f"{o} exists: the output is written once, into a new folder")
@@ -413,6 +494,7 @@ def build(profile: str | Profile, deliveries: list[str | Path], library: str | P
     meta = {"profile": profile.name, "version": profile.version, "script": "pipeline/evaluation/overlays/" + script.name,
             "script_sha256": _sha(script.read_bytes()), "ruling": profile.ruling, "sources": list(profile.sources),
             "value_attributes": list(profile.value_attributes), "left_as_delivered": list(profile.left_as_delivered),
+            "not_given": dict(profile.not_given), "assumption_aliases": dict(profile.assumption_aliases),
             "ontology": onto["digests"]}
     return {str(o): write_delivery(read_delivery(t, profile), o, profile, onto, meta, jobs, min_free_gb)
             for t, o in zip(targets, outs)}
@@ -425,16 +507,20 @@ def main(argv: list[str]) -> int:
     p.add_argument("--library", default=str(PIPELINE / "library"))
     p.add_argument("--jobs", type=int, default=8)
     p.add_argument("--min_free_gb", type=float, default=40.0)
+    p.add_argument("--suffix", help="the output folder's suffix (default: the profile's name)")
     a = p.parse_args(argv)
     try:
-        recs = build(a.profile, a.deliveries, a.library, a.jobs, a.min_free_gb)
+        recs = build(a.profile, a.deliveries, a.library, a.jobs, a.min_free_gb, a.suffix)
     except IntakeError as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2
     summary = {out: {"manifests": {s: {"recordings": g["recordings"], "converted": len(g["converted"]),
-                                       "excepted": g["excepted"], "unlisted": g["unlisted"]}
+                                       "excepted": g["excepted"], "unlisted": g["unlisted"],
+                                       "not_given": g["not_given"]}
                                    for s, g in r["manifests"].items()},
-                     "files": r["files"], "removed_totals": r["removed_totals"]} for out, r in recs.items()}
+                     "files": r["files"], "removed_totals": r["removed_totals"], "aliased_totals": r["aliased_totals"],
+                     "not_given_totals": r["not_given_totals"]}
+               for out, r in recs.items()}
     print(json.dumps(summary, indent=1))
     return 0
 

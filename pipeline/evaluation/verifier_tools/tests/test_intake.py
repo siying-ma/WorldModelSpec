@@ -3,7 +3,8 @@
     DELIVERED=<package> python3 -B -m unittest -v tests/test_intake.py
 
 Only the package's Python and data are read; nothing is built or monitored. A recording of a
-delivery is checked when `DELIVERY` names one whose intake output `<DELIVERY>-carla` sits beside it:
+delivery is checked when `DELIVERY` names one whose intake output `<DELIVERY>-carla` sits beside it (or
+`DELIVERY_INTAKE` names that output):
 the verifier's intake of the delivered recording must write the same trace and manifest as the
 delivery intake's output does without one. The profile is the delivery intake's (when that is in the
 tree), less its list of admitted manifest sources: the verifier takes in any version of a manifest.
@@ -105,6 +106,53 @@ class Rule(unittest.TestCase):
         with self.assertRaisesRegex(intake.IntakeError, "lists \\['trimobile'\\] positively"):
             prepare(self.tmp, m, [{"t": 0, "users": [{"track": 1, "classes": ["trimobile"]}]}])
 
+    def test_an_aliased_assumption_gets_its_alias_beside_it_with_the_same_value(self):
+        given = [[["asm.public_highway", True], ["asm.way_outside_business_district", True]],
+                 [["asm.way_within_business_or_residential_district", False]],
+                 [["asm.way_outside_business_district", False], ["asm.outside_business_district", True]],
+                 [["asm.public_highway", True]]]
+        scenes, _, rec = prepare(self.tmp, manifest(), [{"t": i, "assumptions": a} for i, a in enumerate(given)] + [{"t": 9}])
+        self.assertEqual([s.get("assumptions") for s in scenes],
+                         [[["asm.public_highway", True], ["asm.way_outside_business_district", True],
+                           ["asm.outside_business_district", True]],
+                          [["asm.way_within_business_or_residential_district", False],
+                           ["asm.business_or_residential_district", False]],
+                          given[2], given[3], None])
+        self.assertEqual(rec["aliased"], {"asm.way_outside_business_district": 1,
+                                          "asm.way_within_business_or_residential_district": 1})
+        again = self.tmp / "none"; again.mkdir()
+        scenes, _, _ = prepare(again, manifest(), [{"t": 0, "assumptions": given[1]}], profile=None)
+        self.assertEqual(scenes[0]["assumptions"], given[1])
+
+    def test_no_hand_signal_is_given_to_every_road_user_that_states_none(self):
+        users = [{"track": 1, "sig": {"brake_lamp": True}}, {"track": 2, "sig": {"hand_signal": "left"}}, {"track": 3},
+                 {"track": 4, "sig": None}]
+        scenes, out, rec = prepare(self.tmp, manifest(ru__bus="exact"), [{"t": 0, "users": users}, {"t": 1}])
+        self.assertEqual([u.get("sig") for u in scenes[0]["users"]],
+                         [{"brake_lamp": True, "hand_signal": "no_signal"}, {"hand_signal": "left"},
+                          {"hand_signal": "no_signal"}, {"hand_signal": "no_signal"}])
+        self.assertEqual(out["atoms"]["sig.hand_signal"], "exact")
+        self.assertNotIn("sig.hand_signal", rec["unlisted"])
+        self.assertEqual(rec["not_given_manifest"], {"sig.hand_signal": "unlisted"})
+        self.assertEqual(rec["not_given"], {"sig.hand_signal": {"given": 3, "stated": 1}})
+        for state, want in (("absent", "exact"), ("estimate:arm_pose", "estimate:arm_pose")):
+            d = self.tmp / state.replace(":", "_"); d.mkdir()
+            _, out, rec = prepare(d, manifest(sig__hand_signal=state), [{"t": 0, "users": [{"track": 1}]}])
+            self.assertEqual(out["atoms"]["sig.hand_signal"], want, state)
+            self.assertNotIn("sig.hand_signal", rec["excepted"])
+        none = self.tmp / "none"; none.mkdir()
+        scenes, out, _ = prepare(none, manifest(), [{"t": 0, "users": [{"track": 1}]}], profile=None)
+        self.assertEqual((scenes[0]["users"][0].get("sig"), out["atoms"]["sig.hand_signal"]), (None, "absent"))
+
+    def test_the_value_given_is_in_the_ontology_s_domain(self):
+        atoms_md = TOOLS.parent.parent / "traffic-spec-agent" / "ontology" / "ATOMS.md"
+        if not atoms_md.exists():
+            self.skipTest(f"{atoms_md} is not in this tree")
+        row = next(l for l in atoms_md.read_text().splitlines() if l.startswith("| `sig.hand_signal` |"))
+        self.assertEqual(intake.NOT_GIVEN, (("sig.hand_signal", "no_signal"),))
+        self.assertIn("∈ {no_signal,", row)
+        self.assertIn("no arm signal given", row)
+
     def test_an_unknown_profile_is_refused(self):
         with self.assertRaisesRegex(intake.IntakeError, "no intake profile"):
             prepare(self.tmp, manifest(), [{"t": 0}], profile="nuplan")
@@ -133,7 +181,7 @@ class DeliveryDifferential(unittest.TestCase):
         if not d:
             self.skipTest("DELIVERY names no delivery")
         d = Path(d)
-        out = d.with_name(d.name + "-carla")
+        out = Path(os.environ.get("DELIVERY_INTAKE") or d.with_name(d.name + "-carla"))
         rows = list(csv.DictReader((d / "recordings.csv").open()))
         self.assertTrue(rows)
         for r in rows[: int(os.environ.get("DELIVERY_LIMIT", "3"))]:
