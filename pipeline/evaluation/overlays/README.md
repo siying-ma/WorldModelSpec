@@ -224,7 +224,7 @@ another), its version (the suffix its manifests' `source` gets), the manifest `s
 accepts, its rule, the signals its drivers never give and its scene assumption aliases. A later parser (a
 real-world source) gets a profile of its own; CARLA is the only one now.
 
-**The CARLA profile** (`carla`, version `carla-intake-v6`; operator, 2026-11-24 and 2026-12-01). Post-processing follows
+**The CARLA profile** (`carla`, version `carla-intake-v7`; operator, 2026-11-24 and 2026-12-01). Post-processing follows
 each recording's own manifest, with no audit of the data and no evidence pooled across recordings or
 deliveries. Of the atoms a manifest declares `absent`:
 
@@ -270,6 +270,16 @@ entry, with the same value; the generator's entry is kept, an alias already stat
 and a scene that does not state the generator id is not touched. The verifier's intake applies the
 same aliases, and its tests check that the two profiles agree.
 
+**Intention and fact aliases** (operator, 2026-12-03; `INTENT_ALIASES`, `FACT_ALIASES`), kept with the
+assumption aliases. The generator's declared intention `int.left_turn` is `int.turn_left`: in every
+intent record whose `values` hold the generator id and not its alias, the alias is added right after
+the generator's value, with the same value. The travel group's fact `fact.same_travel_group` is
+`fact.travelling_in_same_organized_group`: after every record of it (written by the intake or stated by
+the trace) whose subjects the scene states no record of the alias for, a record of the alias with the
+same subjects and value is added, after the travel group is written; and every manifest whose `facts`
+lists the generator id lists the alias too. The generator's entries are kept, and the verifier's intake
+applies the same aliases.
+
 **Travel group** (operator, 2026-12-01; `GROUP_RECORDS`, pipeline side only). The declared fact
 `fact.same_travel_group` of two road users is that they are members of one organized group travelling
 together (a caravan, a motorcade, a convoy). The generator records such a group in the variable
@@ -291,12 +301,12 @@ not derive it.
 (`OVERLAY.json` with split `training`), every recording an accepted `demo-train` member under
 `work/demo-train/`. Every manifest's `source` must be one of the CARLA generator's capability manifests
 as the overlay writes them (`traffic-spec-source-capabilities` or `traffic-spec-source-capabilities-v11`,
-then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v6` (its own
+then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v7` (its own
 output, left unchanged); any other source, a real-world one included, is refused before anything is
 written. Each delivery named is processed on its own.
 
 **What it writes.** `<delivery>-carla` (or `<delivery>-<suffix>`): every manifest (each recording's, the
-shared one, each set's) converted by its own rule, `source` + `+carla-intake-v6`; every trace with the
+shared one, each set's) converted by its own rule, `source` + `+carla-intake-v7`; every trace with the
 classes and kinds its own manifest converts out of the unobserved lists, the assumption aliases added
 the value for none given to every road user and device stating no state not given, and the travel
 group's facts added, nothing else changed (numbers keep their text; written

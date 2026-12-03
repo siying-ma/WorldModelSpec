@@ -136,6 +136,19 @@ class Rule(unittest.TestCase):
         scenes, _, _ = prepare(again, manifest(), [{"t": 0, "assumptions": given[1]}], profile=None)
         self.assertEqual(scenes[0]["assumptions"], given[1])
 
+    def test_an_aliased_intention_or_fact_gets_its_alias_beside_it_with_the_same_value(self):
+        intents = [{"vehicle": 1, "target": 2, "source": "authored_scenario", "values": [["int.left_turn", False]]}]
+        facts = [{"id": "fact.same_travel_group", "users": [1, 2], "value": True},
+                 {"id": "fact.travelling_in_same_organized_group", "users": [2, 1], "value": False},
+                 {"id": "fact.same_travel_group", "users": [2, 1], "value": True}]
+        m = dict(manifest(), facts=["fact.same_travel_group"])
+        scenes, mf, rec = prepare(self.tmp, m, [{"t": 0, "intents": intents, "facts": facts}])
+        self.assertEqual(scenes[0]["intents"][0]["values"], [["int.left_turn", False], ["int.turn_left", False]])
+        self.assertEqual(scenes[0]["facts"], [facts[0], dict(facts[0], id="fact.travelling_in_same_organized_group"),
+                                              facts[1], facts[2]])
+        self.assertEqual(mf["facts"], ["fact.same_travel_group", "fact.travelling_in_same_organized_group"])
+        self.assertEqual(rec["aliased"], {"fact.same_travel_group": 1, "int.left_turn": 1})
+
     def test_every_entity_that_states_none_is_given_the_value_for_none(self):
         users = [{"track": 1, "sig": {"brake_lamp": True, "horn": True}}, {"track": 2, "sig": {"hand_signal": "left"}},
                  {"track": 3, "disabled": True}, {"track": 4, "sig": None}]

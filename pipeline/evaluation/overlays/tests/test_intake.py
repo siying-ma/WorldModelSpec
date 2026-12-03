@@ -200,6 +200,26 @@ class Aliases(_Tmp):
         again = self.run_intake(out)[str(out) + "-carla"]
         self.assertEqual(again["aliased_totals"], {"scenes": {}, "recordings": 0})
 
+    def test_an_aliased_intention_gets_its_alias_beside_it_with_the_same_value(self):
+        doc = json.loads(trace())
+        given = [[{"vehicle": 1, "target": 2, "source": "authored_scenario", "values": [["int.left_turn", True]]},
+                  {"vehicle": 1, "target": 3, "source": "authored_scenario",
+                   "values": [["int.left_turn", False], ["int.turn_left", True]]}],
+                 [{"vehicle": 1, "target": 2, "source": "authored_scenario", "values": [["int.other", True]]}]]
+        doc["scenes"] = [dict(doc["scenes"][0], t=10 * i, intents=v) for i, v in enumerate(given)] \
+            + [dict(doc["scenes"][0], t=30)]
+        d = self.delivery("d", [rec("a", manifest())], json.dumps(doc).encode())
+        block = self.run_intake(d)[str(d) + "-carla"]
+        out = Path(str(d) + "-carla")
+        got = [s.get("intents") for s in scenes(next(out.rglob("trace.json")))]
+        self.assertEqual(got[0][0]["values"], [["int.left_turn", True], ["int.turn_left", True]])
+        self.assertEqual(got[0][1], given[0][1])
+        self.assertEqual(got[1:], [given[1], None])
+        self.assertEqual(block["aliased_totals"], {"scenes": {"int.left_turn": 1}, "recordings": 1})
+        self.assertEqual(block["intent_aliases"], dict(intake.INTENT_ALIASES))
+        again = self.run_intake(out)[str(out) + "-carla"]
+        self.assertEqual(again["aliased_totals"], {"scenes": {}, "recordings": 0})
+
     def test_a_suffix_names_the_output(self):
         d = self.delivery("d", [rec("a", manifest())])
         intake.build(intake.CARLA, [d], LIBRARY, jobs=1, min_free_gb=0, suffix="carla3")
@@ -331,8 +351,10 @@ class TravelGroup(_Tmp):
         return out, block, got
 
     @staticmethod
-    def facts(scene: dict) -> dict:
-        return {tuple(f["users"]): f["value"] for f in scene.get("facts") or [] if f["id"] == intake.TRAVEL_GROUP_FACT}
+    def facts(scene: dict, fid: str = intake.TRAVEL_GROUP_FACT) -> dict:
+        return {tuple(f["users"]): f["value"] for f in scene.get("facts") or [] if f["id"] == fid}
+
+    ALIAS = dict(intake.FACT_ALIASES)[intake.TRAVEL_GROUP_FACT]
 
     def test_a_matched_column_is_one_group_and_an_outsider_is_outside_only_where_the_record_says_so(self):
         tr = caravan_trace(COLUMN | OUTSIDER)
@@ -348,11 +370,14 @@ class TravelGroup(_Tmp):
                                               "places": ["evidence/accepted_case_definition.json:variable_assignments"]})
         self.assertEqual(got["b"]["record"]["written"], {"true": 12, "false": 0})
         for k in "ab":
-            self.assertEqual(got[k]["manifest"]["facts"], [intake.TRAVEL_GROUP_FACT])
+            self.assertEqual(got[k]["manifest"]["facts"], [intake.TRAVEL_GROUP_FACT, self.ALIAS])
+            for s in got[k]["scenes"]:        # the alias states every pair the fact states, with its value
+                self.assertEqual(self.facts(s, self.ALIAS), self.facts(s))
         self.assertNotIn("facts", json.loads((out / "inputs/shared/manifest.json").read_bytes()))
         self.assertEqual(block["travel_group_totals"], {"written": {"true": 24, "false": 12, "recordings": 2},
                                                         "not_written": {}})
         self.assertEqual(block["travel_group"]["fact"], intake.TRAVEL_GROUP_FACT)
+        self.assertEqual(block["fact_aliases"], dict(intake.FACT_ALIASES))
         # the output's dataset reads every digest; taken in again, nothing is added
         dataset.build(out, self.root / "ds", LIBRARY, jobs=1)
         again = self.run_intake(out)[str(out) + "-carla"]
@@ -385,7 +410,8 @@ class TravelGroup(_Tmp):
                   {"id": "fact.other", "users": [25], "value": True}]
         out, block, got = self.taken_in({"a": caravan_trace(COLUMN, facts=stated)}, {"a": caravan()})
         first, second = got["a"]["scenes"]
-        self.assertEqual(first["facts"][:2], stated)
+        self.assertEqual(first["facts"][:3], [stated[0], dict(stated[0], id=self.ALIAS), stated[1]])
+        self.assertEqual(self.facts(first, self.ALIAS), self.facts(first))
         self.assertEqual(self.facts(first)[(25, 26)], False)
         self.assertEqual(self.facts(first)[(26, 25)], True)
         self.assertEqual(len(self.facts(first)), 6)

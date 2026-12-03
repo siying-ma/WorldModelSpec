@@ -46,6 +46,12 @@ mean: `asm.way_within_business_or_residential_district` is `asm.business_or_resi
 to alias). In every scene whose `assumptions` list holds a data id and not its alias, the alias is
 added right after the data's entry with the same value; the data's entry is kept, an alias the scene
 already states is left as it is, and no entry is added to a scene that does not state the data id.
+Declared intentions and declared facts are aliased the same way (operator, 2026-12-03): the
+generator's `int.left_turn` is `int.turn_left` (`INTENT_ALIASES`), added right after the data's value
+in each intent record whose `values` hold the data id and not its alias; and the travel group's
+`fact.same_travel_group` is `fact.travelling_in_same_organized_group` (`FACT_ALIASES`), added right after
+each fact record of the data id whose subjects the scene states no record of the alias for, with the
+same subjects and value, and listed in the `facts` of every manifest that lists the data id.
 
 The CARLA travel group (operator, 2026-12-01). The declared fact `fact.same_travel_group` (`TRAVEL_GROUP_FACT`)
 of two road users is that they are members of one organized group travelling together (a caravan, a
@@ -144,7 +150,8 @@ class Profile:
     suffix), the manifest `source` strings it accepts as delivered, the attributes its rule leaves
     `absent`, the membership atoms it treats as declared absent where a manifest does not list them, the
     operator's ruling it implements, its states not given (atom, the entity carrying it, its field path in
-    the trace format, the ontology's value for none), and its scene assumption aliases (data id, alias)."""
+    the trace format, the ontology's value for none), and its aliases (data id, alias) of scene
+    assumptions, declared intentions and declared facts."""
     name: str
     version: str
     sources: tuple[str, ...]
@@ -153,6 +160,8 @@ class Profile:
     ruling: str
     not_given: tuple[tuple[str, str, str, object], ...]
     assumption_aliases: tuple[tuple[str, str], ...]
+    intent_aliases: tuple[tuple[str, str], ...] = ()
+    fact_aliases: tuple[tuple[str, str], ...] = ()
 
 
 #: the CARLA generator's capability manifests as the published-delivery overlay writes them (base
@@ -182,6 +191,10 @@ ASSUMPTION_ALIASES = (("asm.way_within_business_or_residential_district", "asm.b
                       ("asm.way_outside_business_district", "asm.outside_business_district"))
 #: the declared fact of an organized travel group (pipeline side only: the verifier's intake gets no metadata)
 TRAVEL_GROUP_FACT = "fact.same_travel_group"
+#: the generator's declared intention ids and the ids of the same meaning the rules read (operator, 2026-12-03)
+INTENT_ALIASES = (("int.left_turn", "int.turn_left"),)
+#: the declared fact ids the intake writes and the ids of the same meaning the rules read (operator, 2026-12-03)
+FACT_ALIASES = ((TRAVEL_GROUP_FACT, "fact.travelling_in_same_organized_group"),)
 
 
 @dataclass(frozen=True)
@@ -202,7 +215,7 @@ GROUP_RECORDS = {"carla": GroupRecord(
             ("metadata.json", ("acceptance", "definition", "variable_assignments"))),
     assignment="caravan_membership", kind="world_setup", subject_role="ego")}
 CARLA = Profile(
-    name="carla", version="carla-intake-v6", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v7", sources=CARLA_SOURCES, value_attributes=VALUE_ATTRIBUTES,
     unlisted_absent=UNLISTED_ABSENT,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
@@ -212,7 +225,8 @@ CARLA = Profile(
            "open, warning lamp, disabled, a device's sidewalks, parking spaces and crosswalks) are treated alike, "
            "and a state or a kind newer than the manifests (st.ramp_lane) that the manifest does not list is treated "
            "as one it declares absent",
-    not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES)
+    not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
+    fact_aliases=FACT_ALIASES)
 PROFILES = {p.name: p for p in (CARLA,)}
 
 
@@ -364,6 +378,44 @@ def alias_assumptions(scene: dict, aliases: dict[str, str], added: Counter) -> N
     scene["assumptions"] = out
 
 
+def alias_intents(scene: dict, aliases: dict[str, str], added: Counter) -> None:
+    """Add, right after each value of an intent record whose id has an alias the record does not state,
+    the alias with the same value; `added` counts the scenes given each data id's alias."""
+    hit = set()
+    for rec in scene.get("intents") or []:
+        have, out = {v[0] for v in rec.get("values") or []}, []
+        for v in rec.get("values") or []:
+            out.append(v)
+            alias = aliases.get(v[0])
+            if alias and alias not in have:
+                out.append([alias, v[1]])
+                have.add(alias)
+                hit.add(v[0])
+        if "values" in rec:
+            rec["values"] = out
+    added.update(hit)
+
+
+def alias_facts(scene: dict, aliases: dict[str, str], added: Counter) -> None:
+    """Add, right after each fact record whose id has an alias the scene does not state for the same
+    subjects, the alias's record with those subjects and the same value; `added` counts the scenes given
+    each data id's alias."""
+    facts = scene.get("facts")
+    if not facts:
+        return
+    key = lambda i, f: (i, tuple(f.get("users") or ()), tuple(f.get("regions") or ()))
+    have, out, hit = {key(f.get("id"), f) for f in facts}, [], set()
+    for f in facts:
+        out.append(f)
+        alias = aliases.get(f.get("id"))
+        if alias and key(alias, f) not in have:
+            out.append({**f, "id": alias})
+            have.add(key(alias, f))
+            hit.add(f["id"])
+    scene["facts"] = out
+    added.update(hit)
+
+
 def state_not_given(scene: dict, not_given: tuple, given: Counter, stated: Counter) -> None:
     """Give every road user or device of the scene that does not state a state not given (atom, entity,
     field path, value) the ontology's value for none; `given` counts the entries given it, `stated` those
@@ -485,7 +537,8 @@ def list_fact(manifest: bytes, fact: str) -> bytes:
 
 def convert_trace(args: tuple) -> dict:
     """Rewrite one trace (in a worker process) by its own manifest's converted atoms and states not given,
-    the profile's assumption aliases and its travel group; its record."""
+    the profile's aliases (`aliases`: assumption, intent and fact aliases by kind) and its travel group;
+    its record. Facts are aliased after the travel group is written."""
     rid, src, dst, want_sha, drop, aliases, not_given, group, lanes = args
     raw = Path(src).read_bytes()
     got = _sha(raw)
@@ -496,7 +549,8 @@ def convert_trace(args: tuple) -> dict:
     removed = {k: Counter() for k in LISTS}
     aliased, given, stated = Counter(), Counter(), Counter()
     for scene in doc["scenes"]:
-        alias_assumptions(scene, aliases, aliased)
+        alias_assumptions(scene, aliases["assumptions"], aliased)
+        alias_intents(scene, aliases["intents"], aliased)
         for kind, (key, lst, pos) in LISTS.items():
             gone = set(drop[kind])
             for e in scene.get(key) or []:
@@ -517,7 +571,9 @@ def convert_trace(args: tuple) -> dict:
                         e[lst] = kept
         state_not_given(scene, not_given, given, stated)
     group = travel_group(doc["scenes"], group, lanes)
-    text = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    for scene in doc["scenes"]:
+        alias_facts(scene, aliases["facts"], aliased)
+    text =json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
     del doc
     Path(dst).parent.mkdir(parents=True, exist_ok=True)
     Path(dst).write_bytes(text)
@@ -584,7 +640,9 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
             else:
                 shutil.copyfile(delivery / f, tmp / f)
                 copied += 1
-        work, aliases = [], dict(profile.assumption_aliases)
+        work = []
+        aliases = {"assumptions": dict(profile.assumption_aliases), "intents": dict(profile.intent_aliases),
+                   "facts": dict(profile.fact_aliases)}
         lanes = frozenset(onto["kinds"].of_kind("lane"))
         for r in rows:
             rule = rules[str(Path(r["trace"]).parent / "manifest.json")]
@@ -610,9 +668,16 @@ def write_delivery(d: dict, out: Path, profile: Profile, onto: dict, meta: dict,
             else:
                 groups_written.update(group["written"])
                 groups_written["recordings"] += any(group["written"].values())
+            fixed = man_out[mrel]
             if "reason" not in group and any(group["written"].values()):
-                man_out[mrel] = list_fact(man_out[mrel], TRAVEL_GROUP_FACT)
-                (tmp / mrel).write_bytes(man_out[mrel])
+                fixed = list_fact(fixed, TRAVEL_GROUP_FACT)
+            listed = json.loads(fixed).get("facts") or []
+            for fid, alias in profile.fact_aliases:
+                if fid in listed:
+                    fixed = list_fact(fixed, alias)
+            if fixed != man_out[mrel]:
+                man_out[mrel] = fixed
+                (tmp / mrel).write_bytes(fixed)
             m = dict(old[rid])
             m["trace_sha256"], m["manifest_sha256"] = t["trace_sha256"], _sha(man_out[mrel])
             mb = _dump2(m)
@@ -682,6 +747,7 @@ def build(profile: str | Profile, deliveries: list[str | Path], library: str | P
             "not_given": {a: {"field": f"{ENTITIES[e]}[].{p}", "value": list(v) if isinstance(v, tuple) else v}
                           for a, e, p, v in profile.not_given},
             "assumption_aliases": dict(profile.assumption_aliases),
+            "intent_aliases": dict(profile.intent_aliases), "fact_aliases": dict(profile.fact_aliases),
             "travel_group": ({"fact": TRAVEL_GROUP_FACT, **asdict(GROUP_RECORDS[profile.name])}
                              if profile.name in GROUP_RECORDS else None),
             "ontology": onto["digests"]}

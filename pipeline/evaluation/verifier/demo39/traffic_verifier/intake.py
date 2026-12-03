@@ -34,6 +34,10 @@ own catalogue ids, where an id means, with the same polarity, what an id the rul
 every scene whose `assumptions` list holds such a data id and not its alias, the alias is added right
 after the data's entry with the same value; the data's entry is kept, an alias the scene already
 states is left as it is, and no entry is added to a scene that does not state the data id.
+Intention and fact aliases work the same way: in each intent record whose `values` hold a data id and
+not its alias, the alias is added right after the data's value; after each fact record of a data id
+whose subjects the scene states no record of the alias for, a record of the alias with the same
+subjects and value is added; and a manifest whose `facts` list a data id lists its alias too.
 
 The CARLA profile implements the operator's ruling of 2026-11-24 for the CARLA data and the operator's
 decisions of 2026-12-01: a CARLA road user never gives a hand signal (`sig.hand_signal`, given
@@ -43,9 +47,11 @@ list); a CARLA device governs no sidewalk, parking space or crosswalk by a recor
 empty list); such a state, or the kind `st.ramp_lane` (newer than the CARLA manifests), that the
 manifest does not list is treated as one it declares absent; and the aliases
 `asm.way_within_business_or_residential_district` is `asm.business_or_residential_district`,
-`asm.way_outside_business_district` is `asm.outside_business_district`. It is the same rule, lists,
+`asm.way_outside_business_district` is `asm.outside_business_district`, `int.left_turn` is
+`int.turn_left` and `fact.same_travel_group` is `fact.travelling_in_same_organized_group`. It is the
+same rule, lists,
 states and aliases as the pipeline's own intake of training deliveries
-(`pipeline/evaluation/overlays/intake.py`, profile `carla`, version `carla-intake-v6`), which in
+(`pipeline/evaluation/overlays/intake.py`, profile `carla`, version `carla-intake-v7`), which in
 addition admits only the manifest sources of the deliveries it was written for, and derives the
 declared fact `fact.same_travel_group` from each recording's metadata; the verifier receives a trace
 and a manifest and no metadata, so it does not derive that fact.
@@ -68,7 +74,7 @@ class Profile:
     gets), the attributes its rule leaves `absent`, the membership atoms it treats as declared absent
     where a manifest does not list them, the ruling it implements, its states not given (atom, the
     entity carrying it, its field path in the trace format, the ontology's value for none), and its
-    scene assumption aliases (data id, alias)."""
+    aliases (data id, alias) of scene assumptions, declared intentions and declared facts."""
     name: str
     version: str
     value_attributes: tuple[str, ...]
@@ -76,6 +82,8 @@ class Profile:
     ruling: str
     not_given: tuple[tuple[str, str, str, object], ...]
     assumption_aliases: tuple[tuple[str, str], ...]
+    intent_aliases: tuple[tuple[str, str], ...] = ()
+    fact_aliases: tuple[tuple[str, str], ...] = ()
 
 
 #: the operator's value attributes (2026-11-24): a number, a time, a count, posture fields or a per-user reading
@@ -99,8 +107,12 @@ ENTITIES = {"user": "users", "device": "devices"}
 #: the generator's scene assumption ids and the ids of the same meaning the rules read (operator, 2026-12-01)
 ASSUMPTION_ALIASES = (("asm.way_within_business_or_residential_district", "asm.business_or_residential_district"),
                       ("asm.way_outside_business_district", "asm.outside_business_district"))
+#: the generator's declared intention ids and the ids of the same meaning the rules read (operator, 2026-12-03)
+INTENT_ALIASES = (("int.left_turn", "int.turn_left"),)
+#: declared fact ids and the ids of the same meaning the rules read (operator, 2026-12-03)
+FACT_ALIASES = (("fact.same_travel_group", "fact.travelling_in_same_organized_group"),)
 CARLA = Profile(
-    name="carla", version="carla-intake-v6", value_attributes=VALUE_ATTRIBUTES,
+    name="carla", version="carla-intake-v7", value_attributes=VALUE_ATTRIBUTES,
     unlisted_absent=UNLISTED_ABSENT,
     ruling="operator 2026-11-24: in the CARLA training data, each recording's own manifest decides: a road-user class, "
            "structure kind or device kind it declares absent is a thing CARLA does not produce, declared exact and not "
@@ -110,7 +122,8 @@ CARLA = Profile(
            "open, warning lamp, disabled, a device's sidewalks, parking spaces and crosswalks) are treated alike, "
            "and a state or a kind newer than the manifests (st.ramp_lane) that the manifest does not list is treated "
            "as one it declares absent",
-    not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES)
+    not_given=NOT_GIVEN, assumption_aliases=ASSUMPTION_ALIASES, intent_aliases=INTENT_ALIASES,
+    fact_aliases=FACT_ALIASES)
 PROFILES = {p.name: p for p in (CARLA,)}
 
 #: the per-entity unobserved lists of the trace format: scene key, list key, the entity's positive field
@@ -166,6 +179,10 @@ class Intake:
         self.manifest = {**manifest, "atoms": {a: ("exact" if a in converted or a in not_given else v)
                                                for a, v in atoms.items()}}
         self.manifest["atoms"].update((a, "exact") for a in sorted(set(converted) | set(not_given)) if a not in atoms)
+        listed = self.manifest.get("facts") or []
+        extra = [a for f, a in p.fact_aliases if f in listed and a not in listed]
+        if extra:
+            self.manifest["facts"] = list(listed) + extra
         if not source.endswith("+" + p.version):
             self.manifest["source"] = source + "+" + p.version
         self.drop = {k: {a[len(FAMILY[k]):] for a, m in converted.items() if m == k} for k in LISTS}
@@ -176,6 +193,7 @@ class Intake:
         self.not_given, self.given, self.stated = not_given, Counter(), Counter()
         self.removed = {k: Counter() for k in LISTS}
         self.aliases, self.aliased = dict(p.assumption_aliases), Counter()
+        self.intent_aliases, self.fact_aliases = dict(p.intent_aliases), dict(p.fact_aliases)
 
     def scene(self, scene: dict) -> None:
         asm = scene.get("assumptions")
@@ -189,6 +207,28 @@ class Intake:
                     have.add(alias)
                     self.aliased[e[0]] += 1
             scene["assumptions"] = out
+        for rec in scene.get("intents") or []:
+            have, out = {v[0] for v in rec.get("values") or []}, []
+            for v in rec.get("values") or []:
+                out.append(v)
+                alias = self.intent_aliases.get(v[0])
+                if alias and alias not in have:
+                    out.append([alias, v[1]])
+                    have.add(alias)
+                    self.aliased[v[0]] += 1
+            if "values" in rec:
+                rec["values"] = out
+        if scene.get("facts"):
+            ident = lambda i, f: (i, tuple(f.get("users") or ()), tuple(f.get("regions") or ()))
+            have, out = {ident(f.get("id"), f) for f in scene["facts"]}, []
+            for f in scene["facts"]:
+                out.append(f)
+                alias = self.fact_aliases.get(f.get("id"))
+                if alias and ident(alias, f) not in have:
+                    out.append({**f, "id": alias})
+                    have.add(ident(alias, f))
+                    self.aliased[f["id"]] += 1
+            scene["facts"] = out
         for kind, (key, lst, pos) in LISTS.items():
             gone = self.drop[kind]
             if not gone:
