@@ -249,24 +249,24 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "rel_visible", [a, a'] => pure (b (rel_visible s (← ent a) (← ent a')) name)
   -- class atoms through the generated codecs
   | n, [x] =>
-    if n.startsWith "ru_" then
-      match RoadUserClass.ofString (n.drop 3).toString with
+    if let some c := stripPrefix? "ru_" n then
+      match RoadUserClass.ofString c with
       | some k => pure (b ((s.user (← ent x)).bind fun u =>
           if u.unobservedClasses.contains k then none else u.classes.map (·.contains k)) n)
       | none => .error (unknownAtom n)
-    else if n.startsWith "st_" then
-      match StructureKind.ofString (n.drop 3).toString with
+    else if let some c := stripPrefix? "st_" n then
+      match StructureKind.ofString c with
       | some k => pure (b (isKind s (← ent x) k) n)
       | none => .error (unknownAtom n)
-    else if n.startsWith "dev_" then
-      match DeviceKind.ofString (n.drop 4).toString with
+    else if let some c := stripPrefix? "dev_" n then
+      match DeviceKind.ofString c with
       | some k => pure (b (devKind s (← ent x) k) n)
       | none => .error (unknownAtom n)
     else .error (unknownAtom n)
   | n, _ =>
-    if n.startsWith "ru_" && (RoadUserClass.ofString (n.drop 3).toString).isSome then .error (arity n)
-    else if n.startsWith "st_" && (StructureKind.ofString (n.drop 3).toString).isSome then .error (arity n)
-    else if n.startsWith "dev_" && (DeviceKind.ofString (n.drop 4).toString).isSome then .error (arity n)
+    if ((stripPrefix? "ru_" n).bind RoadUserClass.ofString).isSome then .error (arity n)
+    else if ((stripPrefix? "st_" n).bind StructureKind.ofString).isSome then .error (arity n)
+    else if ((stripPrefix? "dev_" n).bind DeviceKind.ofString).isSome then .error (arity n)
     else if boolAtomNames.contains n then .error (arity n)
     else .error (unknownAtom n)
 where
@@ -563,7 +563,7 @@ def aggregateAt (op : AggOp) (xs : List (R × QR)) : QR :=
     carry is unobserved; unknown as `aggregateUnresolved` when it carries a class the definition
     leaves unresolved; false otherwise. -/
 def aggregateMembership (s : Scene) (t : TrackId) (a : LegalAggregate) : R :=
-  let classes := fun (ids : List String) => ids.filterMap fun i => RoadUserClass.ofString (i.drop 3).toString
+  let classes := fun (ids : List String) => ids.filterMap fun i => RoadUserClass.ofString (String.ofList (i.toList.drop 3))
   match ru_aggregate s t (classes a.included) with
   | some true => R.t
   | none => R.u (.absentAtom "ru_aggregate")

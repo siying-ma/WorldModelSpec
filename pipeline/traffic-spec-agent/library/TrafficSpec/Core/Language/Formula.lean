@@ -35,6 +35,13 @@ import TrafficSpec.Core.Vocab.World
 
 namespace TrafficSpec
 
+/-- `s` without its prefix `p`; none where `s` does not begin with `p`. Computed on the characters,
+    so the kernel reduces it. -/
+def stripPrefix? (p s : String) : Option String := (p.toList.isPrefixOf? s.toList).map String.ofList
+
+/-- Whether `s` begins with `p`, computed on the characters. -/
+def hasPrefix (p s : String) : Bool := p.toList.isPrefixOf s.toList
+
 /-- A value a formula variable can denote. -/
 inductive Val
   | track (t : TrackId)
@@ -256,9 +263,9 @@ def kindAtom (prefix_ : String) : Arg → List String
 -- The atom names a formula reads (for the gate, the manifest and the export): every leaf, the
 -- measure of every window, and the kind of every quantifier with a literal kind.
 mutual
-  partial def termAtoms : Term → List String
+  def termAtoms : Term → List String
     | .measure a _ => [a]
-    | .quantity c _ ps => c :: (ps.flatMap termAtoms)
+    | .quantity c _ ps => c :: termsAtoms ps
     | .distanceWhile _ φ => measureAtom .path :: atoms φ
     | .sinceRise φ => measureAtom .time :: atoms φ
     | .headingSince _ g ψ => "kin_yaw_rate" :: measureAtom .time :: (termAtoms g ++ atoms ψ)
@@ -267,8 +274,11 @@ mutual
     | .neg a | .abs a => termAtoms a
     | .cond φ a b => atoms φ ++ termAtoms a ++ termAtoms b
     | _ => []
-  partial def atoms : Formula → List String
-    | .atom n _ ps => n :: ps.flatMap termAtoms
+  def termsAtoms : List Term → List String
+    | [] => []
+    | t :: ts => termAtoms t ++ termsAtoms ts
+  def atoms : Formula → List String
+    | .atom n _ ps => n :: termsAtoms ps
     | .cmp l _ r => termAtoms l ++ termAtoms r
     | .not φ | .always φ | .eventually φ | .rises φ => atoms φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => atoms φ ++ atoms ψ
@@ -277,7 +287,7 @@ mutual
     | .atLast m d _ ψ φ => measureAtom m :: termAtoms d ++ atoms ψ ++ atoms φ
     | .count e s _ _ => atoms e ++ atoms s
     | .durationWithin w g φ _ b => measureAtom .time :: termAtoms w ++ termAtoms g ++ atoms φ ++ termAtoms b
-    | .derived c _ ps => c :: ps.flatMap termAtoms
+    | .derived c _ ps => c :: termsAtoms ps
     | .existsRegion k _ φ | .forallRegion k _ φ => kindAtom "st_" k ++ atoms φ
     | .existsDevice k _ φ | .forallDevice k _ φ => kindAtom "dev_" k ++ atoms φ
     | .existsUser _ φ | .forallUser _ φ => atoms φ
@@ -286,9 +296,9 @@ end
 
 -- The reading parameters a formula names.
 mutual
-  partial def termParams : Term → List ParamName
+  def termParams : Term → List ParamName
     | .param n => [n]
-    | .quantity _ _ ps => ps.flatMap termParams
+    | .quantity _ _ ps => termsParams ps
     | .distanceWhile _ φ => params φ
     | .sinceRise φ => params φ
     | .headingSince _ g ψ => termParams g ++ params ψ
@@ -297,8 +307,11 @@ mutual
     | .neg a | .abs a => termParams a
     | .cond φ a b => params φ ++ termParams a ++ termParams b
     | _ => []
-  partial def params : Formula → List ParamName
-    | .atom _ _ ps => ps.flatMap termParams
+  def termsParams : List Term → List ParamName
+    | [] => []
+    | t :: ts => termParams t ++ termsParams ts
+  def params : Formula → List ParamName
+    | .atom _ _ ps => termsParams ps
     | .cmp l _ r => termParams l ++ termParams r
     | .not φ | .always φ | .eventually φ | .rises φ => params φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => params φ ++ params ψ
@@ -307,7 +320,7 @@ mutual
     | .atLast _ d _ ψ φ => termParams d ++ params ψ ++ params φ
     | .count e s _ _ => params e ++ params s
     | .durationWithin w g φ _ b => termParams w ++ termParams g ++ params φ ++ termParams b
-    | .derived _ _ ps => ps.flatMap termParams
+    | .derived _ _ ps => termsParams ps
     | .existsRegion _ _ φ | .forallRegion _ _ φ | .existsDevice _ _ φ | .forallDevice _ _ φ
     | .existsUser _ φ | .forallUser _ φ => params φ
     | _ => []
@@ -315,8 +328,8 @@ end
 
 -- The rules a formula composes, with each call's binder map, at any depth of formulas and terms.
 mutual
-  partial def termCompositions : Term → List (String × List (String × String))
-    | .quantity _ _ ps => ps.flatMap termCompositions
+  def termCompositions : Term → List (String × List (String × String))
+    | .quantity _ _ ps => termsCompositions ps
     | .distanceWhile _ φ | .sinceRise φ => compositions φ
     | .headingSince _ g ψ => termCompositions g ++ compositions ψ
     | .aggregate _ _ φ t => compositions φ ++ termCompositions t
@@ -324,9 +337,12 @@ mutual
     | .neg a | .abs a => termCompositions a
     | .cond φ a b => compositions φ ++ termCompositions a ++ termCompositions b
     | _ => []
-  partial def compositions : Formula → List (String × List (String × String))
+  def termsCompositions : List Term → List (String × List (String × String))
+    | [] => []
+    | t :: ts => termCompositions t ++ termsCompositions ts
+  def compositions : Formula → List (String × List (String × String))
     | .rule id map | .ruleApplies id map | .ruleCase id _ map => [(id, map)]
-    | .atom _ _ ps | .derived _ _ ps => ps.flatMap termCompositions
+    | .atom _ _ ps | .derived _ _ ps => termsCompositions ps
     | .cmp l _ r => termCompositions l ++ termCompositions r
     | .not φ | .always φ | .eventually φ | .rises φ => compositions φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => compositions φ ++ compositions ψ
@@ -346,8 +362,8 @@ def composed (φ : Formula) : List String := (compositions φ).map (·.1)
 -- The leaves that read the library by a set or a case (`requiredBy`, `lawful`, `ruleCase`), at any
 -- depth of formulas and terms.
 mutual
-  partial def termRefLeaves : Term → List Formula
-    | .quantity _ _ ps => ps.flatMap termRefLeaves
+  def termRefLeaves : Term → List Formula
+    | .quantity _ _ ps => termsRefLeaves ps
     | .distanceWhile _ φ | .sinceRise φ => refLeaves φ
     | .headingSince _ g ψ => termRefLeaves g ++ refLeaves ψ
     | .aggregate _ _ φ t => refLeaves φ ++ termRefLeaves t
@@ -355,9 +371,12 @@ mutual
     | .neg a | .abs a => termRefLeaves a
     | .cond φ a b => refLeaves φ ++ termRefLeaves a ++ termRefLeaves b
     | _ => []
-  partial def refLeaves : Formula → List Formula
+  def termsRefLeaves : List Term → List Formula
+    | [] => []
+    | t :: ts => termRefLeaves t ++ termsRefLeaves ts
+  def refLeaves : Formula → List Formula
     | φ@(.requiredBy ..) | φ@(.lawful ..) | φ@(.ruleCase ..) => [φ]
-    | .atom _ _ ps | .derived _ _ ps => ps.flatMap termRefLeaves
+    | .atom _ _ ps | .derived _ _ ps => termsRefLeaves ps
     | .cmp l _ r => termRefLeaves l ++ termRefLeaves r
     | .not φ | .always φ | .eventually φ | .rises φ => refLeaves φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => refLeaves φ ++ refLeaves ψ
@@ -373,8 +392,8 @@ end
 
 -- Whether a formula reads `durationWithin`, at any depth of formulas and terms.
 mutual
-  partial def termReadsDuration : Term → Bool
-    | .quantity _ _ ps => ps.any termReadsDuration
+  def termReadsDuration : Term → Bool
+    | .quantity _ _ ps => termsReadsDuration ps
     | .distanceWhile _ φ | .sinceRise φ => readsDuration φ
     | .headingSince _ g ψ => termReadsDuration g || readsDuration ψ
     | .aggregate _ _ φ t => readsDuration φ || termReadsDuration t
@@ -382,9 +401,12 @@ mutual
     | .neg a | .abs a => termReadsDuration a
     | .cond φ a b => readsDuration φ || termReadsDuration a || termReadsDuration b
     | _ => false
-  partial def readsDuration : Formula → Bool
+  def termsReadsDuration : List Term → Bool
+    | [] => false
+    | t :: ts => termReadsDuration t || termsReadsDuration ts
+  def readsDuration : Formula → Bool
     | .durationWithin .. => true
-    | .atom _ _ ps | .derived _ _ ps => ps.any termReadsDuration
+    | .atom _ _ ps | .derived _ _ ps => termsReadsDuration ps
     | .cmp l _ r => termReadsDuration l || termReadsDuration r
     | .not φ | .always φ | .eventually φ | .rises φ => readsDuration φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ | .count φ ψ _ _ =>
@@ -405,9 +427,9 @@ def caseRefs (φ : Formula) : List (String × String) := (refLeaves φ).filterMa
 -- what the gate holds against the node's declared parameters (a magnitude belongs in the reading,
 -- not in a rule).
 mutual
-  partial def termLiterals : Term → List (Q × PUnit')
+  def termLiterals : Term → List (Q × PUnit')
     | .lit q u => if Q.isZero q then [] else [(q, u)]
-    | .quantity _ _ ps => ps.flatMap termLiterals
+    | .quantity _ _ ps => termsLiterals ps
     | .distanceWhile _ φ => literals φ
     | .sinceRise φ => literals φ
     | .headingSince _ g ψ => termLiterals g ++ literals ψ
@@ -416,8 +438,11 @@ mutual
     | .neg a | .abs a => termLiterals a
     | .cond φ a b => literals φ ++ termLiterals a ++ termLiterals b
     | _ => []
-  partial def literals : Formula → List (Q × PUnit')
-    | .atom _ _ ps => ps.flatMap termLiterals
+  def termsLiterals : List Term → List (Q × PUnit')
+    | [] => []
+    | t :: ts => termLiterals t ++ termsLiterals ts
+  def literals : Formula → List (Q × PUnit')
+    | .atom _ _ ps => termsLiterals ps
     | .cmp l _ r => termLiterals l ++ termLiterals r
     | .not φ | .always φ | .eventually φ | .rises φ => literals φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => literals φ ++ literals ψ
@@ -426,7 +451,7 @@ mutual
     | .atLast _ d _ ψ φ => termLiterals d ++ literals ψ ++ literals φ
     | .count e s _ n => literals e ++ literals s ++ (if n = 0 then [] else [(Q.ofInt (Int.ofNat n), .count)])
     | .durationWithin w g φ _ b => termLiterals w ++ termLiterals g ++ literals φ ++ termLiterals b
-    | .derived _ _ ps => ps.flatMap termLiterals
+    | .derived _ _ ps => termsLiterals ps
     | .existsRegion _ _ φ | .forallRegion _ _ φ | .existsDevice _ _ φ | .forallDevice _ _ φ
     | .existsUser _ φ | .forallUser _ φ => literals φ
     | _ => []
@@ -440,7 +465,7 @@ def isLeaf : Formula → Bool
   | _ => false
 
 /-- The leaves in traversal order, as a description each. -/
-partial def leaves : Formula → List String
+def leaves : Formula → List String
   | .atom n args _ => [s!"atom {n} {repr args}"]
   | .cmp l _ r => [s!"cmp {repr l} {repr r}"]
   | .asm id => [s!"asm {id}"]
@@ -467,27 +492,27 @@ def leafCount (φ : Formula) : Nat := (leaves φ).length
 
 /-- The formula with its `k`-th leaf (traversal order) replaced by `r`, and the number of leaves
     in the formula. A subformula whose leaves all precede or follow the `k`-th is returned as it is. -/
-partial def replaceLeafAux (k : Nat) (r : Formula) : Formula → Formula × Nat
+def replaceLeafAux (k : Nat) (r : Formula) : Formula → Formula × Nat
   | φ@(.atom ..) | φ@(.cmp ..) | φ@(.asm _) | φ@(.intent ..) | φ@(.fact ..) | φ@(.derived ..) | φ@(.rule ..) | φ@(.ruleApplies ..)
   | φ@(.requiredBy ..) | φ@(.lawful ..) | φ@(.ruleCase ..) =>
     (if k = 0 then r else φ, 1)
   | .not φ => let (φ', n) := replaceLeafAux k r φ; (.not φ', n)
   | .always φ => let (φ', n) := replaceLeafAux k r φ; (.always φ', n)
   | .eventually φ => let (φ', n) := replaceLeafAux k r φ; (.eventually φ', n)
-  | .and φ ψ => let (φ', ψ', n) := two k r φ ψ; (.and φ' ψ', n)
-  | .or φ ψ => let (φ', ψ', n) := two k r φ ψ; (.or φ' ψ', n)
-  | .implies φ ψ => let (φ', ψ', n) := two k r φ ψ; (.implies φ' ψ', n)
-  | .until φ ψ => let (φ', ψ', n) := two k r φ ψ; (.until φ' ψ', n)
-  | .since φ ψ => let (φ', ψ', n) := two k r φ ψ; (.since φ' ψ', n)
+  | .and φ ψ => let (φ', ψ', n) := two k (replaceLeafAux k r φ) ψ (replaceLeafAux · r ψ); (.and φ' ψ', n)
+  | .or φ ψ => let (φ', ψ', n) := two k (replaceLeafAux k r φ) ψ (replaceLeafAux · r ψ); (.or φ' ψ', n)
+  | .implies φ ψ => let (φ', ψ', n) := two k (replaceLeafAux k r φ) ψ (replaceLeafAux · r ψ); (.implies φ' ψ', n)
+  | .until φ ψ => let (φ', ψ', n) := two k (replaceLeafAux k r φ) ψ (replaceLeafAux · r ψ); (.until φ' ψ', n)
+  | .since φ ψ => let (φ', ψ', n) := two k (replaceLeafAux k r φ) ψ (replaceLeafAux · r ψ); (.since φ' ψ', n)
   | .holdsFor m d s φ => let (φ', n) := replaceLeafAux k r φ; (.holdsFor m d s φ', n)
   | .within m d s φ => let (φ', n) := replaceLeafAux k r φ; (.within m d s φ', n)
   | .onceWithin m d s φ => let (φ', n) := replaceLeafAux k r φ; (.onceWithin m d s φ', n)
-  | .untilWithin m d s φ ψ => let (φ', ψ', n) := two k r φ ψ; (.untilWithin m d s φ' ψ', n)
-  | .atLast m d s ψ φ => let (ψ', φ', n) := two k r ψ φ; (.atLast m d s ψ' φ', n)
-  | .count e s op c => let (e', s', n) := two k r e s; (.count e' s' op c, n)
+  | .untilWithin m d s φ ψ => let (φ', ψ', n) := two k (replaceLeafAux k r φ) ψ (replaceLeafAux · r ψ); (.untilWithin m d s φ' ψ', n)
+  | .atLast m d s ψ φ => let (ψ', φ', n) := two k (replaceLeafAux k r ψ) φ (replaceLeafAux · r φ); (.atLast m d s ψ' φ', n)
+  | .count e s op c => let (e', s', n) := two k (replaceLeafAux k r e) s (replaceLeafAux · r s); (.count e' s' op c, n)
   | .durationWithin w g φ op b => let (φ', n) := replaceLeafAux k r φ; (.durationWithin w g φ' op b, n)
   | .rises φ => let (φ', n) := replaceLeafAux k r φ; (.rises φ', n)
-  | .definedWhen p φ => let (p', φ', n) := two k r p φ; (.definedWhen p' φ', n)
+  | .definedWhen p φ => let (p', φ', n) := two k (replaceLeafAux k r p) φ (replaceLeafAux · r φ); (.definedWhen p' φ', n)
   | .existsRegion kd v φ => let (φ', n) := replaceLeafAux k r φ; (.existsRegion kd v φ', n)
   | .forallRegion kd v φ => let (φ', n) := replaceLeafAux k r φ; (.forallRegion kd v φ', n)
   | .existsDevice kd v φ => let (φ', n) := replaceLeafAux k r φ; (.existsDevice kd v φ', n)
@@ -496,11 +521,12 @@ partial def replaceLeafAux (k : Nat) (r : Formula) : Formula → Formula × Nat
   | .forallUser v φ => let (φ', n) := replaceLeafAux k r φ; (.forallUser v φ', n)
   | φ => (φ, 0)
 where
-  /-- Two subformulas in sequence: the right one is touched only when the target leaf lies in it. -/
-  two (k : Nat) (r : Formula) (φ ψ : Formula) : Formula × Formula × Nat :=
-    let (φ', n) := replaceLeafAux k r φ
+  /-- Two subformulas in sequence, given the left one's result and the right one's recursion: the
+      right one is touched only when the target leaf lies in it. -/
+  two (k : Nat) (φr : Formula × Nat) (ψ : Formula) (recψ : Nat → Formula × Nat) : Formula × Formula × Nat :=
+    let (φ', n) := φr
     if k < n then (φ', ψ, n + leafCount ψ)
-    else let (ψ', m) := replaceLeafAux (k - n) r ψ; (φ', ψ', n + m)
+    else let (ψ', m) := recψ (k - n); (φ', ψ', n + m)
 
 /-- The formula with its `k`-th leaf replaced by `r`. -/
 def replaceLeaf (k : Nat) (r : Formula) (φ : Formula) : Formula := (replaceLeafAux k r φ).1
@@ -516,8 +542,8 @@ inductive Declared
 -- The assumptions, declared intentions and declared facts a formula reads, at any depth of
 -- formulas and terms.
 mutual
-  partial def termDeclared : Term → List Declared
-    | .quantity _ _ ps => ps.flatMap termDeclared
+  def termDeclared : Term → List Declared
+    | .quantity _ _ ps => termsDeclared ps
     | .distanceWhile _ φ | .sinceRise φ => declared φ
     | .headingSince _ g ψ => termDeclared g ++ declared ψ
     | .aggregate _ _ φ t => declared φ ++ termDeclared t
@@ -525,11 +551,14 @@ mutual
     | .neg a | .abs a => termDeclared a
     | .cond φ a b => declared φ ++ termDeclared a ++ termDeclared b
     | _ => []
-  partial def declared : Formula → List Declared
+  def termsDeclared : List Term → List Declared
+    | [] => []
+    | t :: ts => termDeclared t ++ termsDeclared ts
+  def declared : Formula → List Declared
     | .asm id => [.asm id]
     | .intent id _ _ => [.int id]
     | .fact id _ => [.fact id]
-    | .atom _ _ ps | .derived _ _ ps => ps.flatMap termDeclared
+    | .atom _ _ ps | .derived _ _ ps => termsDeclared ps
     | .cmp l _ r => termDeclared l ++ termDeclared r
     | .not φ | .always φ | .eventually φ | .rises φ => declared φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => declared φ ++ declared ψ
@@ -553,8 +582,8 @@ def facts (φ : Formula) : List FactId := (declared φ).filterMap fun | .fact f 
 -- The aggregate ids a formula names (`ru_aggregate x "<definition id>::<term>"`), at any depth of
 -- formulas and terms, for the reading check.
 mutual
-  partial def termAggregateIds : Term → List String
-    | .quantity _ _ ps => ps.flatMap termAggregateIds
+  def termAggregateIds : Term → List String
+    | .quantity _ _ ps => termsAggregateIds ps
     | .distanceWhile _ φ | .sinceRise φ => aggregateIds φ
     | .headingSince _ g ψ => termAggregateIds g ++ aggregateIds ψ
     | .aggregate _ _ φ t => aggregateIds φ ++ termAggregateIds t
@@ -562,9 +591,12 @@ mutual
     | .neg a | .abs a => termAggregateIds a
     | .cond φ a b => aggregateIds φ ++ termAggregateIds a ++ termAggregateIds b
     | _ => []
-  partial def aggregateIds : Formula → List String
-    | .atom "ru_aggregate" [_, .lit w] ps => w :: ps.flatMap termAggregateIds
-    | .atom _ _ ps | .derived _ _ ps => ps.flatMap termAggregateIds
+  def termsAggregateIds : List Term → List String
+    | [] => []
+    | t :: ts => termAggregateIds t ++ termsAggregateIds ts
+  def aggregateIds : Formula → List String
+    | .atom "ru_aggregate" [_, .lit w] ps => w :: termsAggregateIds ps
+    | .atom _ _ ps | .derived _ _ ps => termsAggregateIds ps
     | .cmp l _ r => termAggregateIds l ++ termAggregateIds r
     | .not φ | .always φ | .eventually φ | .rises φ => aggregateIds φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => aggregateIds φ ++ aggregateIds ψ
@@ -680,23 +712,23 @@ def ofId (id : String) : Option Formula :=
   | some k => some (.requiredBy k "who")
   | none =>
     if id == lawfulId .every then some (.lawful .every "who")
-    else if id.startsWith "#lawful:class:" then some (.lawful (.subjectClass (id.drop 14).toString) "who")
-    else if id.startsWith "#lawful:as:" then some (.lawful (.asClass (id.drop 11).toString) "who")
-    else if id.startsWith "#lawful:purpose:" then (Purpose.ofString (id.drop 16).toString).map fun p => .lawful (.purpose p) "who"
-    else if id.startsWith "#lawful:aspurpose:" then
+    else if let some a := stripPrefix? "#lawful:class:" id then some (.lawful (.subjectClass a) "who")
+    else if let some a := stripPrefix? "#lawful:as:" id then some (.lawful (.asClass a) "who")
+    else if let some p := stripPrefix? "#lawful:purpose:" id then (Purpose.ofString p).map fun p => .lawful (.purpose p) "who"
+    else if hasPrefix "#lawful:aspurpose:" id then
       Purpose.all.findSome? fun p =>
-        let pre := "#lawful:aspurpose:" ++ p.toString ++ ":"
-        if id.startsWith pre then some (.lawful (.asClassPurpose (id.drop pre.length).toString p) "who") else none
+        (stripPrefix? ("#lawful:aspurpose:" ++ p.toString ++ ":") id).map fun a => .lawful (.asClassPurpose a p) "who"
     else none
 /-- The composition id under which `ruleCase id name` reaches its rule's case. -/
 def caseId (id name : String) : String := s!"#case:{id}:{name}"
 /-- The rule and the case a case id names. -/
 def ofCaseId (cid : String) : Option (String × String) :=
-  if cid.startsWith "#case:" then
-    match ((cid.drop 6).toString.splitOn ":") with
-    | [id, name] => some (id, name)
+  match stripPrefix? "#case:" cid with
+  | some rest =>
+    match rest.toList.span (· != ':') with
+    | (id, ':' :: name) => if name.contains ':' then none else some (String.ofList id, String.ofList name)
     | _ => none
-  else none
+  | none => none
 /-- The id of a rule-set leaf; none for any other formula. -/
 def idOf : Formula → Option String
   | .requiredBy k _ => some (requiredId k)

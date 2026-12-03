@@ -48,7 +48,7 @@ def requires (k : Conduct) (c : RuleCase) : Bool := match c.kind with
     are no surrogate and no permission, and use no rule-set operator. A rule that uses one is never
     among them, so no rule is in its own set and no set reaches back to a rule that reads it. -/
 def caseMembers (lib : List Rule) (k : Conduct) : List Rule :=
-  lib.filter fun r => !r.surrogate && !r.permission && !r.id.startsWith "#" && r.cases.any (requires k) && !usesSets lib r
+  lib.filter fun r => !r.surrogate && !r.permission && !hasPrefix "#" r.id && r.cases.any (requires k) && !usesSets lib r
 
 /-- Whether a rule is in a scope: every rule; one whose subject binder's class names the aggregate;
     one that declares the purpose; or both. -/
@@ -65,7 +65,7 @@ def inScope (r : Rule) : RuleScope → Bool
 /-- The rules a `lawful s` ranges over: every rule of `lib` in the scope that is no surrogate, no
     permission and has no reserved id, those that use `lawful` themselves (its readers) included. -/
 def lawfulMembers (lib : List Rule) (s : RuleScope) : List Rule :=
-  lib.filter fun r => !r.surrogate && !r.permission && !r.id.startsWith "#" && inScope r s
+  lib.filter fun r => !r.surrogate && !r.permission && !hasPrefix "#" r.id && inScope r s
 
 /-- The rules a rule-set leaf ranges over in `lib`; none for any other formula. -/
 def membersOf (lib : List Rule) : Formula → List Rule
@@ -565,7 +565,7 @@ def setEval (rules : List Rule) (sets : Option (List Rule)) (d : Primitives.Ctx)
     and a `lawful` never true there, unknown instead; elsewhere the value itself. -/
 def setMask (incomplete : List String) (id : String) (v : Array R) : Array R :=
   -- an incomplete set may lack the rule that would require the conduct, or that is broken
-  let undecidable : Tri := if id.startsWith "#requiredBy:" then .f else .t
+  let undecidable : Tri := if hasPrefix "#requiredBy:" id then .f else .t
   if incomplete.contains id then v.map fun x => if x.v == undecidable then R.u (.compositionUnknown s!"{id}: the run declares this set incomplete") else x
   else v
 
@@ -598,7 +598,7 @@ def composeWith (rules : List Rule) (sets : Option (List Rule)) (incomplete : Li
   | 0, id, _, _, _ => Array.replicate d.n (R.u (.compositionUnknown id))
   | fuel + 1, id, map, β, engaged =>
     let β' := composedBinding map β
-    if id.startsWith "#unknown:" then Array.replicate d.n (R.u (.compositionUnknown (id.drop 9).toString)) else
+    if let some why := stripPrefix? "#unknown:" id then Array.replicate d.n (R.u (.compositionUnknown why)) else
     match RuleSet.ofCaseId id with
     | some (rid, n) =>
       match rules.find? (·.id == rid) with
@@ -610,8 +610,8 @@ def composeWith (rules : List Rule) (sets : Option (List Rule)) (incomplete : Li
           let c : Semantics.SemCtx := { d := d, β := β', compose := composeWith rules sets incomplete lv d fuel }
           (RuleSet.caseRule r cs).engagedAll c
     | none =>
-    if id.startsWith "#" && !(rules.any (·.id == id)) then
-      match if id.startsWith "#lawful:" then (β'.track "who").bind fun w => lv.get.get? (id, w) else none with
+    if hasPrefix "#" id && !(rules.any (·.id == id)) then
+      match if hasPrefix "#lawful:" id then (β'.track "who").bind fun w => lv.get.get? (id, w) else none with
       | some v => v
       | none => setMask incomplete id (setEval rules sets d (fun rs => composeWith rs sets incomplete lv d fuel) id β' false)
     else

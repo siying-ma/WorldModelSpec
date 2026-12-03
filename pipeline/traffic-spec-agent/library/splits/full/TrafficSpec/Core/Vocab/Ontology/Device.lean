@@ -110,17 +110,12 @@ def ofString (s : String) : Option SignalIndication :=
   | "dark" => some .dark
   | "unknown" => some .unknown
   | s =>
-    if s.startsWith "green_arrow(" && s.endsWith ")" then
-      (ArrowDir.ofString ((s.drop 12).dropEnd 1).toString).map .greenArrow
-    else
-    if s.startsWith "yellow_arrow(" && s.endsWith ")" then
-      (ArrowDir.ofString ((s.drop 13).dropEnd 1).toString).map .yellowArrow
-    else
-    if s.startsWith "red_arrow(" && s.endsWith ")" then
-      (ArrowDir.ofString ((s.drop 10).dropEnd 1).toString).map .redArrow
-    else
-    if s.startsWith "flashing_yellow_arrow(" && s.endsWith ")" then
-      (ArrowDir.ofString ((s.drop 22).dropEnd 1).toString).map .flashingYellowArrow
+    let a := s.toList.dropLast
+    if s.toList.getLast? != some ')' then Option.none
+    else if let some x := "green_arrow(".toList.isPrefixOf? a then (ArrowDir.ofString (String.ofList x)).map .greenArrow
+    else if let some x := "yellow_arrow(".toList.isPrefixOf? a then (ArrowDir.ofString (String.ofList x)).map .yellowArrow
+    else if let some x := "red_arrow(".toList.isPrefixOf? a then (ArrowDir.ofString (String.ofList x)).map .redArrow
+    else if let some x := "flashing_yellow_arrow(".toList.isPrefixOf? a then (ArrowDir.ofString (String.ofList x)).map .flashingYellowArrow
     else Option.none
 def toString : SignalIndication → String
   | .circularGreen => "circular_green"
@@ -196,8 +191,9 @@ def ofString (s : String) : Option LaneControlState :=
   | "yellow_x" => some .yellowX
   | "dark" => some .dark
   | s =>
-    if s.startsWith "yellow_arrow(" && s.endsWith ")" then
-      (ArrowDir.ofString ((s.drop 13).dropEnd 1).toString).map .yellowArrow
+    let a := s.toList.dropLast
+    if s.toList.getLast? != some ')' then Option.none
+    else if let some x := "yellow_arrow(".toList.isPrefixOf? a then (ArrowDir.ofString (String.ofList x)).map .yellowArrow
     else Option.none
 def toString : LaneControlState → String
   | .greenDownArrow => "green_down_arrow"
@@ -469,8 +465,9 @@ def ofString (s : String) : Option HumanIndication :=
   | "proceed" => some .proceed
   | "slow" => some .slow
   | s =>
-    if s.startsWith "turn(" && s.endsWith ")" then
-      (ArrowDir.ofString ((s.drop 5).dropEnd 1).toString).map .turn
+    let a := s.toList.dropLast
+    if s.toList.getLast? != some ')' then Option.none
+    else if let some x := "turn(".toList.isPrefixOf? a then (ArrowDir.ofString (String.ofList x)).map .turn
     else Option.none
 def toString : HumanIndication → String
   | .stop => "stop"
