@@ -178,6 +178,88 @@ class Bookkeeping(Base):
             self.assertEqual(len(lr.jsonl.read_strict(fresh.dir / lr.OUTER_FILE)), 1)
 
 
+class CommittedRequests(Base):
+    """A kept repair that also asked for change requests records them in its commit's snapshot: a
+    filing that fails after the commit leaves them recorded there, whatever save follows it, and the
+    next launch (`file_unfiled`) files each once, none twice, with the law's state as the commit left it."""
+
+    ANSWER = {"record.jsonl": REC5, "lean.diff": DIFF5}
+    OTHER = {**REQUEST, "object": "label", "target": "r5b", "evidence": "r5b: the label"}
+
+    def kept(self, training):
+        set_verdict(training, "r5a", N[5], "compliant")
+        set_verdict(training, "r5b", N[5], "violated")
+
+    def resumed(self, run, training, by_id, answer):
+        """A later launch: the run restored from its snapshot, its recorded requests filed, its repairs run."""
+        fresh, ledger2 = saved(run)
+        said = lr.file_unfiled(fresh)
+        with mock.patch.object(session, "run", Launches(answer)) as again:
+            out = repairs(fresh, ledger2, training, by_id, persist=saver(fresh, ledger2, {}))
+        return fresh, ledger2, said, again, out
+
+    def test_a_filing_that_fails_after_the_commit_is_filed_once_by_the_next_launch(self):
+        answer = {**self.ANSWER, "change_request.json": json.dumps([REQUEST])}
+        with repairing() as (run, ledger, training, by_id):
+            self.kept(training)
+            persist = saver(run, ledger, {})
+            with mock.patch.object(session, "run", Launches(answer)), \
+                    mock.patch.object(lr, "file_requests", side_effect=lr.jsonl.DataIntegrityError(Path("outer_requests.jsonl"), 1, "not JSON")):
+                with self.assertRaises(lr.jsonl.DataIntegrityError):
+                    repairs(run, ledger, training, by_id, persist=persist)
+                persist()                                                  # as the loop does before raising it again
+            self.assertFalse((run.dir / lr.OUTER_FILE).exists())
+            st = saved(run)[0].label_states[L[5]]
+            self.assertEqual(st["unfiled_requests"], {"iteration": run.iteration, "requests": [REQUEST]})
+            self.assertEqual([(a["result"], a["kept"]) for a in st["attempts"]], [("committed", True)])
+            fresh, ledger2, said, again, out = self.resumed(run, training, by_id, answer)
+            self.assertEqual(said, [f"`{L[5]}`: change request on core `{REQUEST['target']}` filed in {lr.OUTER_FILE}"])
+            self.assertEqual((again.calls, out), ([], {}))                 # no session again: the repair was committed
+            rows = lr.jsonl.read_strict(fresh.dir / lr.OUTER_FILE)
+            self.assertEqual([(r["law"], r["target"], r["iteration"], len(r["seen"])) for r in rows],
+                             [(L[5], REQUEST["target"], run.iteration, 1)])
+            st = saved(fresh)[0].label_states[L[5]]
+            self.assertNotIn("unfiled_requests", st)
+            self.assertEqual((st["repairs"], st["sessions"], "active" in st), (1, 1, False))
+            self.assertEqual([(a["result"], a["counted"], a["kept"]) for a in st["attempts"]], [("committed", True, True)])
+            self.assertEqual(ledger2.entries[L[5]].state, ledger.entries[L[5]].state)
+            self.assertEqual(lr.file_unfiled(saved(fresh)[0]), [])         # nothing left to file
+
+    def test_a_filing_cut_short_files_nothing_twice(self):
+        answer = {**self.ANSWER, "change_request.json": json.dumps([REQUEST, self.OTHER])}
+        real = lr.file_requests
+
+        def first_only(run, law, requests, to_user, iteration=None):  # the first request filed, then a stop
+            real(run, law, requests[:1], to_user, iteration)
+            raise lr.jsonl.DataIntegrityError(Path(lr.OPERATOR_FILE), 1, "not JSON")
+        with repairing() as (run, ledger, training, by_id):
+            self.kept(training)
+            persist = saver(run, ledger, {})
+            with mock.patch.object(session, "run", Launches(answer)), mock.patch.object(lr, "file_requests", first_only):
+                with self.assertRaises(lr.jsonl.DataIntegrityError):
+                    repairs(run, ledger, training, by_id, persist=persist)
+                persist()
+            self.assertEqual(len(lr.jsonl.read_strict(run.dir / lr.OUTER_FILE)), 1)
+            self.assertFalse((run.dir / lr.OPERATOR_FILE).exists())
+            fresh, ledger2, said, again, out = self.resumed(run, training, by_id, answer)
+            self.assertEqual(again.calls, [])
+            for name, req in ((lr.OUTER_FILE, REQUEST), (lr.OPERATOR_FILE, self.OTHER)):
+                rows = lr.jsonl.read_strict(fresh.dir / name)
+                self.assertEqual([(r["target"], r["seen"]) for r in rows],
+                                 [(req["target"], [{"evidence": req["evidence"], "iteration": run.iteration}])])
+            st = saved(fresh)[0].label_states[L[5]]
+            self.assertNotIn("unfiled_requests", st)
+            self.assertEqual(st["repairs"], 1)
+
+    def test_a_kept_repair_whose_filing_succeeds_leaves_nothing_recorded(self):
+        answer = {**self.ANSWER, "change_request.json": json.dumps([REQUEST])}
+        with repairing() as (run, ledger, training, by_id), mock.patch.object(session, "run", Launches(answer)):
+            self.kept(training)
+            self.assertEqual(repairs(run, ledger, training, by_id, persist=saver(run, ledger, {})), {L[5]: ["committed"]})
+            self.assertNotIn("unfiled_requests", saved(run)[0].label_states[L[5]])
+            self.assertEqual(len(lr.jsonl.read_strict(run.dir / lr.OUTER_FILE)), 1)
+
+
 class ConceptReviewTakenUp(unittest.TestCase):
 
     def test_an_earlier_candidates_concept_review_enters_the_new_one_once(self):
