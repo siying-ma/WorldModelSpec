@@ -267,7 +267,9 @@ def main (args : List String) : IO UInt32 := do
   let sets : List (String × List Scenario) :=
     [ ("NRS_484B_600_1e", TrafficSpecWitness.NRS_484B_600_1e.scenarios)
     , ("NRS_484B_600_1a", TrafficSpecWitness.NRS_484B_600_1a.scenarios)
-    , ("NRS_484A_450_2", TrafficSpecWitness.NRS_484A_450_2.scenarios) ]
+    , ("NRS_484B_257_1_o2", TrafficSpecWitness.NRS_484B_257_1_o2.scenarios)
+    , ("NRS_484B_250_4_o2", TrafficSpecWitness.NRS_484B_250_4_o2.scenarios)
+    , ("NRS_484B_257_2_o2", TrafficSpecWitness.NRS_484B_257_2_o2.scenarios) ]
   for (_, scs) in sets do
     for sc in scs do
       t := scenario t ρ shown sc

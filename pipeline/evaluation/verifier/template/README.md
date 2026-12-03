@@ -53,6 +53,8 @@ report = verify("trace.json", "manifest.json", timeout=600, jobs=2)
 report["violated_laws"]            # e.g. ["NRS-484B-600-1e"]
 report["undecided_laws"]           # laws whose rules passed the deadline
 report["laws"]["NRS-484B-600-1e"]  # verdict, and per rule: groundings, violated intervals (ms)
+report["partial_coverage_laws"]    # laws whose verdict is not full compliance (see Output)
+report["not_covered_laws"]         # selected laws whose every rule this package leaves out
 ```
 
 ## Input
@@ -177,6 +179,23 @@ conduct the rule states, not full compliance with the law. A law with `partial_c
 complete within the approved task scope (scope readings are disclosed in the rule's reading); not a
 word-by-word verification of every qualifier of the statute.
 
+**Obligations left out.** A package may leave out rules of the run it was built from; `data/rules.json`
+lists them under `removed`, each with its law, its spans and the obligation it carried, and
+`./verify --list` names them. A law that keeps other rules is partial coverage as well: it carries
+`partial_coverage: true` and `missing_obligations` (`[{rule, spans, obligation}]`), and its verdict,
+`compliant` and `not_applicable` included, covers the rules it keeps, never the whole law; a
+`violated` verdict is still a violation. A selected law none of whose rules is left gets no verdict:
+it is listed in `not_covered_laws`, with its missing obligations under `not_covered`. The lines look
+like this (the time is elided):
+
+```
+NRS-484B-257-1       compliant       Vehicle entering intersection marked stop or yield (1)
+    incomplete: left out of this package: NRS_484B_257_1_o1; the verdict covers the rules below only, not the whole law
+    NRS_484B_257_1_o2      compliant       … s
+NRS-484A-450-2       not covered     Designation of through highways and intersections requiring stop or yield (2)
+    no rule of this law is in this package; left out: NRS_484A_450_2
+```
+
 **Why a rule is violated.** For each violated grounding (two per rule at most) the report also
 explains the first violated observation. It walks the rule's obligation from the top with the
 monitor's own evaluator and prints, indented, the value of each part that carries the verdict:
@@ -250,4 +269,4 @@ rules asked for: a composition is evaluated as with the whole rule set.
   separately, and each such evaluation recomputes the parts below it, so an explanation of a rule
   with deep quantifier nesting costs a large multiple of its monitoring. Every call is bounded by
   `--timeout`; an explanation that does not finish says so in the report.
-- **Only the packaged laws are checked.** `./verify --list` names them.
+- **Only the packaged laws are checked.** `./verify --list` names them, and the rules left out.

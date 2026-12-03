@@ -8,7 +8,7 @@ import argparse
 import json
 import sys
 
-from .core import VerifierError, laws, verify
+from .core import VerifierError, laws, removed, verify
 from .intake import PROFILES
 
 
@@ -41,6 +41,8 @@ def main(argv=None) -> int:
     if a.list:
         for rule, meta in laws().items():
             print(f"{meta['law']:<20} {rule:<22} {meta.get('title', '')}")
+        for rule, meta in removed().items():
+            print(f"{meta['law']:<20} {rule:<22} {meta.get('title', '')}  [left out of this package]")
         for p in PROFILES.values():
             print(f"intake profile {p.name} ({p.version}): {p.ruling}")
         return 0
@@ -64,9 +66,12 @@ def main(argv=None) -> int:
         print()
         for law, v in rep["laws"].items():
             print(f"{law:<20} {v['verdict'].upper() if v['verdict'] == 'violated' else v['verdict']:<15} {v['title']}")
-            if v.get("partial_coverage"):
+            if v.get("abstractions"):
                 print(f"    partial coverage: under the approved abstraction(s) {', '.join(v['abstractions'])}, "
                       "not full statutory compliance")
+            if v.get("missing_obligations"):
+                print(f"    incomplete: left out of this package: {', '.join(m['rule'] for m in v['missing_obligations'])}; "
+                      f"the verdict covers the rules below only, not the whole law")
             for r in v["rules"]:
                 line = f"    {r['rule']:<22} {r['verdict']:<15} {r.get('seconds', '?')} s"
                 if r.get("error"):
@@ -95,8 +100,14 @@ def main(argv=None) -> int:
                 if r.get("absent_atoms"):
                     kind = "unsupported" if r.get("support") == "unsupported" else "partially supported"
                     print(f"        {kind}: the manifest declares absent {', '.join(r['absent_atoms'])}")
+        for law, v in rep.get("not_covered", {}).items():
+            print(f"{law:<20} {'not covered':<15} {v['title']}")
+            print(f"    no rule of this law is in this package; left out: "
+                  f"{', '.join(m['rule'] for m in v['missing_obligations'])}")
         print()
         print("violated laws: " + (", ".join(rep["violated_laws"]) or "none"))
+        if rep.get("not_covered_laws"):
+            print("not covered laws (left out of this package): " + ", ".join(rep["not_covered_laws"]))
         if rep["undecided_laws"]:
             print("undecided laws (deadline passed or monitor failed): " + ", ".join(rep["undecided_laws"]))
     return 1 if rep["violated_laws"] else 0

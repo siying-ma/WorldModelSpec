@@ -7,6 +7,32 @@ rules, and a compiled monitor) plus a small Python 3 command and API with no dep
 the standard library. Nothing here formalizes law; the rules are fixed when the package is built
 (`PROVENANCE.json` names the run they come from and the Core digest).
 
+## This delivered version is reduced
+
+Operator ruling, 2026-12-02: three rules of run `demo39-1129-0109` are left out of this version,
+until a later package (demo40) replaces it. Under the closed-recording Core the recording's boundary
+no longer yields unknown, so the run's witnesses for these rules no longer exercise some of their
+leaves (`harness verify` fences them VACUOUS), and one witness (`NRS_484A_450_2/history_boundary`)
+still expects unknown. No witness was written by hand to keep them. The package holds 26 of the
+run's 29 rules; `PROVENANCE.json` keeps the original record and adds `reduced`, and
+`data/rules.json` lists the three under `removed`.
+
+| law | rule left out | spans | obligation it carried | what the package reports |
+|---|---|---|---|---|
+| NRS-484A-450-2 | `NRS_484A_450_2` (the law's only rule) | s1-s5, the whole subsection | stop, approaching a stop intersection indicated by a stop sign, before the near-side crosswalk, else at a clearly marked stop line, else at the point nearest the intersecting highway with a view of approaching traffic on it, before entering the intersection | not covered: listed in `not_covered_laws`, no verdict |
+| NRS-484B-257-1 | `NRS_484B_257_1_o1` | s5 (obligation), s6 (standard), under s1, s3, s4 | where proper signs are erected (and traffic is not controlled by a police officer or a signal), stop or yield at a clearly marked stop line, else before the near-side crosswalk, else at the point nearest the intersection with a view of approaching traffic on the through highway; a slowing suffices where a yield sign governs | partial: `NRS_484B_257_1_o2` (s7-s13, yielding the right-of-way after the stop or slowing) is left; the law carries `missing_obligations` |
+| NRS-484B-257-2 | `NRS_484B_257_2_o1` | s4 (obligation), s5 (the manner of subsection 1), under s1, s3, s6-s8 | stop in obedience to a stop sign or yield in compliance with a yield sign, in the manner of subsection 1, before entering an intersection with a stop or yield sign at one or more entrances though not part of a through highway; it composes `NRS_484B_257_1_o1` | partial: `NRS_484B_257_2_o2` (s9-s14, proceeding cautiously and yielding within the intersection) is left; the law carries `missing_obligations` |
+
+A `compliant` or `not_applicable` verdict of NRS-484B-257-1 or NRS-484B-257-2 is therefore never
+compliance with the whole law; a `violated` verdict is a violation of the obligation that is left. No
+concept, parameter, aggregate or declaration was removed: every one the three rules read is read by
+a rule that is left. See Output, "Obligations left out", for the report's fields.
+
+This version is not maintained further. Other rules kept here, such as `NRS_484B_223_1b` and
+`NRS_484B_250_4_o1`, still have run witnesses written for the earlier boundary semantics (a
+`history_boundary` scenario expecting unknown). They are not updated: the verifier package and the
+demo run are both rebuilt after the next demo run, and that rebuild replaces this package as a whole.
+
 ## Install
 
 Requirements: Linux or macOS, `bash`, `curl`, `git`, Python 3.8+, about 2 GB of disk.
@@ -53,6 +79,8 @@ report = verify("trace.json", "manifest.json", timeout=600, jobs=2)
 report["violated_laws"]            # e.g. ["NRS-484B-600-1e"]
 report["undecided_laws"]           # laws whose rules passed the deadline
 report["laws"]["NRS-484B-600-1e"]  # verdict, and per rule: groundings, violated intervals (ms)
+report["partial_coverage_laws"]    # laws whose verdict is not full compliance (see Output)
+report["not_covered_laws"]         # selected laws whose every rule this package leaves out
 ```
 
 ## Input
@@ -177,6 +205,23 @@ conduct the rule states, not full compliance with the law. A law with `partial_c
 complete within the approved task scope (scope readings are disclosed in the rule's reading); not a
 word-by-word verification of every qualifier of the statute.
 
+**Obligations left out.** A package may leave out rules of the run it was built from; `data/rules.json`
+lists them under `removed`, each with its law, its spans and the obligation it carried, and
+`./verify --list` names them. A law that keeps other rules is partial coverage as well: it carries
+`partial_coverage: true` and `missing_obligations` (`[{rule, spans, obligation}]`), and its verdict,
+`compliant` and `not_applicable` included, covers the rules it keeps, never the whole law; a
+`violated` verdict is still a violation. A selected law none of whose rules is left gets no verdict:
+it is listed in `not_covered_laws`, with its missing obligations under `not_covered`. The lines look
+like this (the time is elided):
+
+```
+NRS-484B-257-1       compliant       Vehicle entering intersection marked stop or yield (1)
+    incomplete: left out of this package: NRS_484B_257_1_o1; the verdict covers the rules below only, not the whole law
+    NRS_484B_257_1_o2      compliant       … s
+NRS-484A-450-2       not covered     Designation of through highways and intersections requiring stop or yield (2)
+    no rule of this law is in this package; left out: NRS_484A_450_2
+```
+
 **Why a rule is violated.** For each violated grounding (two per rule at most) the report also
 explains the first violated observation. It walks the rule's obligation from the top with the
 monitor's own evaluator and prints, indented, the value of each part that carries the verdict:
@@ -250,4 +295,4 @@ rules asked for: a composition is evaluated as with the whole rule set.
   separately, and each such evaluation recomputes the parts below it, so an explanation of a rule
   with deep quantifier nesting costs a large multiple of its monitoring. Every call is bounded by
   `--timeout`; an explanation that does not finish says so in the report.
-- **Only the packaged laws are checked.** `./verify --list` names them.
+- **Only the packaged laws are checked.** `./verify --list` names them, and the rules left out.

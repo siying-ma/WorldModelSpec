@@ -25,11 +25,11 @@ Every case selected gets one status, so the denominator is fixed:
 | `mismatch` | the law's verdict is decided and differs from the label |
 | `unknown` | the law's verdict is unknown (the trace does not supply what it turns on) |
 | `undecided` | a rule of the law passed the deadline or the monitor failed |
-| `no_rule` | the package holds no rule of the labelled law |
+| `no_rule` | the package holds no rule of the labelled law (one whose rules it left out is in the report's `not_covered_laws`) |
 | `unlabelled` | the case has no label (its verdict is still reported) |
 
-A case whose law the package verifies only under an approved abstraction (the law's
-`partial_coverage`) keeps its status, and is marked `partial` in the table and its JSON line; its
+A case whose law the package verifies only under an approved abstraction, or without some of its
+obligations (the law's `partial_coverage`, with `missing_obligations`), keeps its status, and is marked `partial` in the table and its JSON line; its
 agreement is reported apart, never as full statutory compliance. A case marked `full` is complete
 within the approved task scope (scope readings are disclosed in the rule's reading); not a
 word-by-word verification of every qualifier of the statute.
@@ -135,7 +135,8 @@ def main(argv=None) -> int:
         print(f"labelled agreement: {tally['match']}/{labelled} (every labelled case counts: unknown, undecided and no_rule are not matches)")
     plabelled = sum(v for k, v in partial.items() if k != "unlabelled")
     if plabelled:
-        print(f"partial coverage, apart (an approved abstraction, not full statutory compliance): {partial['match']}/{plabelled}")
+        print(f"partial coverage, apart (an approved abstraction or an obligation left out of the package, "
+              f"not full statutory compliance): {partial['match']}/{plabelled}")
     if a.manifest:
         print(f"manifest: every recording read under {a.manifest}")
     if a.intake:

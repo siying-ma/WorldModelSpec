@@ -23,6 +23,11 @@ A rule whose verdicts rest on an approved abstraction (the monitor names it on t
 partial coverage: its verdict checks the conduct the rule states, not full compliance with the law.
 Each rule and each law carries `abstractions` and `partial_coverage`; a law is partial coverage when
 any of its rules is, and its verdict is never full statutory compliance.
+
+A package may also leave out rules of the run it was built from (`removed` in `data/rules.json`). A
+law that keeps other rules is partial coverage too: it names the obligations left out in
+`missing_obligations`, and its verdict covers the rules it keeps, never the whole law. A selected law
+none of whose rules is left is not covered: it is listed in `not_covered_laws`, never with a verdict.
 """
 from __future__ import annotations
 
@@ -57,6 +62,16 @@ def _join(verdicts) -> str:
 def laws() -> dict:
     """The packaged rules: rule id -> {law, title, text}."""
     return json.loads((DATA / "rules.json").read_text(encoding="utf-8"))["rules"]
+
+
+def removed() -> dict:
+    """The rules of the run this package leaves out: rule id -> {law, title, spans, obligation}."""
+    return json.loads((DATA / "rules.json").read_text(encoding="utf-8")).get("removed", {})
+
+
+def _missing(gone: dict, law: str) -> list[dict]:
+    return [{"rule": r, "spans": m.get("spans", ""), "obligation": m.get("obligation", "")}
+            for r, m in sorted(gone.items()) if m["law"] == law]
 
 
 def _rule_report(rule: str, lines: list[dict]) -> dict:
@@ -148,7 +163,8 @@ def _scan(rep: dict, trace: Path, manifest: Path, timeout: float) -> None:
 def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 600, jobs: int = 2,
            normalize_input: bool = True, explain=True, intake: str | None = None, all_road_users: bool = False,
            focus: bool = True, workdir=None) -> dict:
-    """Verify one trace. Returns {"violated_laws": [...], "laws": {law: {...}}, "source": ..., "notes": [...]}.
+    """Verify one trace. Returns {"violated_laws": [...], "laws": {law: {...}}, "not_covered_laws": [...],
+    "source": ..., "notes": [...]}.
 
     trace, manifest   paths; without a manifest every atom is taken as observed (`exact`)
     rules, law_ids    restrict to these rule ids or law ids (default: every packaged rule)
@@ -166,9 +182,10 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
     """
     if not MONITOR.exists():
         raise VerifierError(f"the monitor is not built: run {PKG / 'install.sh'}")
-    table = laws()
+    table, gone = laws(), removed()
     chosen = [r for r in table if (rules is None or r in rules) and (law_ids is None or table[r]["law"] in law_ids)]
-    if not chosen:
+    dropped = {r: m for r, m in gone.items() if (rules is None or r in rules) and (law_ids is None or m["law"] in law_ids)}
+    if not chosen and not dropped:
         raise VerifierError("no packaged rule matches the selection")
     if intake and not normalize_input:
         raise VerifierError("an intake rewrites the trace and manifest: it needs normalize_input")
@@ -209,11 +226,15 @@ def verify(trace, manifest=None, *, rules=None, law_ids=None, timeout: float = 6
         for law in by_law.values():
             law["verdict"] = _join(r["verdict"] for r in law["rules"])
             law["abstractions"] = sorted({a for r in law["rules"] for a in r.get("abstractions", [])})
-            law["partial_coverage"] = bool(law["abstractions"])
+            law["missing_obligations"] = _missing(gone, law["law"])
+            law["partial_coverage"] = bool(law["abstractions"] or law["missing_obligations"])
+        not_covered = {m["law"]: {"law": m["law"], "title": m.get("title", ""), "missing_obligations": _missing(gone, m["law"])}
+                       for m in dropped.values() if m["law"] not in by_law}
         return {"trace": str(trace), "source": source, "notes": notes, "intake": taken, "focus": focused,
                 "violated_laws": sorted(l for l, v in by_law.items() if v["verdict"] == "violated"),
                 "undecided_laws": sorted(l for l, v in by_law.items() if v["verdict"] == "undecided"),
                 "partial_coverage_laws": sorted(l for l, v in by_law.items() if v["partial_coverage"]),
+                "not_covered_laws": sorted(not_covered), "not_covered": dict(sorted(not_covered.items())),
                 "laws": dict(sorted(by_law.items()))}
     finally:
         if not workdir:

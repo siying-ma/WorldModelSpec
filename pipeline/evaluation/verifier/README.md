@@ -6,7 +6,7 @@ formalized, and says, for every law, whether the trace violates it and why.
 
 | path | what it is |
 |---|---|
-| `demo39/` | The package built from pipeline run `demo39-1129-0109` (copy A, after its review stage, before its label stage): 29 rules of the 22 demo laws, 12 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The rules are generated, gated and reviewed by the rule reviewer; the label repairs are not applied yet. Its Core is the run's, with the evaluator of main e448756f (`EvalFast.lean`, `RuleEval.lean`, `Grounding.lean`, `Unknown.lean`), which changes run time only: on the 109 labelled training recordings of the joint check its output is byte-identical to the run's own evaluator. Its own `README.md` is the reference for the package. |
+| `demo39/` | The package built from pipeline run `demo39-1129-0109` (copy A, after its review stage, before its label stage), reduced on 2026-12-02 to 26 of its 29 rules: `NRS_484A_450_2`, `NRS_484B_257_1_o1` and `NRS_484B_257_2_o1` are left out until a later package (demo40) replaces it, so NRS-484A-450-2 is not covered and NRS-484B-257-1 and NRS-484B-257-2 are partial (its README, "This delivered version is reduced"). It holds rules of 21 of the 22 demo laws, 12 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The rules are generated, gated and reviewed by the rule reviewer; the label repairs are not applied yet. Its Core is the run's, with the evaluator of main e448756f (`EvalFast.lean`, `RuleEval.lean`, `Grounding.lean`, `Unknown.lean`), which changes run time only: on the 109 labelled training recordings of the joint check its output is byte-identical to the run's own evaluator. Its own `README.md` is the reference for the package. |
 | `template/` | The package's command, Python API, `install.sh` and README, copied into every package that is built. Edit here, not in a package. |
 | `evaluate_cases.py` | Runs a package on every recorded case of a dataset and compares each law verdict with the case's label. |
 
@@ -156,7 +156,7 @@ Every selected case gets exactly one status, so the denominator never shrinks:
 | `mismatch` | the law's verdict is decided and differs from the label |
 | `unknown` | the law's verdict is unknown (the trace does not supply what it turns on) |
 | `undecided` | the deadline passed or the monitor failed |
-| `no_rule` | the package holds no rule of the labelled law |
+| `no_rule` | the package holds no rule of the labelled law (one whose rules it left out is in the report's `not_covered_laws`) |
 | `unlabelled` | the case has no label; its verdict is still reported |
 
 Only `match` counts as agreement. Real output (from the earlier smoke25 package) on four recordings:
@@ -213,15 +213,18 @@ The package takes the run's accepted rules and concepts, its reading, the full s
 the monitor and the explainer from the pipeline library, and `template/`.
 For `demo39/`, the evaluator files of main e448756f (`Core/Language/EvalFast.lean`,
 `Core/Language/RuleEval.lean`, `Core/Runtime/Grounding.lean` of the full split, `Core/Foundations/Unknown.lean`)
-were then copied over the run's, and recorded in its `PROVENANCE.json` (`evaluator`).
+were then copied over the run's, and recorded in its `PROVENANCE.json` (`evaluator`). The
+reduction of 2026-12-02 (three rules left out, `reduced` in `PROVENANCE.json`) was made on the
+delivered package and is not part of the builder: rebuilt from the run, the package holds all 29
+rules again.
 
 ### 1.7 Time and memory
 
 - **Run time depends on the rule, not only on the trace.**
   - A speed cap takes about 16 ms per observation.
-  - A rule that nests quantifiers over many regions can take far longer. NRS-484A-450-2 on a
-    recording with 34 regions takes 22 minutes for 300 observations and 42 minutes for 408; two
-    other recordings of it did not finish in an hour.
+  - A rule that nests quantifiers over many regions can take far longer. NRS-484A-450-2 (in the
+    package before its reduction) on a recording with 34 regions took 22 minutes for 300
+    observations and 42 minutes for 408; two other recordings of it did not finish in an hour.
   - Use `--timeout`: such a rule reports `undecided`, which is not a match.
 - **Memory grows with the trace.** Each rule's process holds the decoded trace: about 2 GB for
   1,600 observations, and 11 GB for 4,500. Lower `--jobs` for long traces.
