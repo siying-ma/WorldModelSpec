@@ -148,6 +148,8 @@ def apart : List Vec := [(Q.ofInt 11, Q.ofInt 4), (Q.ofInt 12, Q.ofInt 4), (Q.of
 -- an indicator observed off
 #guard TurnIndicatorState.ofString "off" = some .off
 #guard sig_turn_indicator { scene0 with users := [{ ub with sig := { turnIndicator := some .off } }] } 2 = some .off
+#guard TurnIndicatorState.ofString "both" = some .both
+#guard sig_turn_indicator { scene0 with users := [{ ub with sig := { turnIndicator := some .both, hazard := some true } }] } 2 = some .both
 -- an arm observed giving no signal
 #guard HandSignal.ofString "no_signal" = some .noSignal
 #guard sig_hand_signal { scene0 with users := [{ ub with sig := { handSignal := some .noSignal } }] } 2 = some .noSignal

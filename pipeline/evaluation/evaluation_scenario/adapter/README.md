@@ -318,7 +318,7 @@ reading them for another vehicle reports unknown.
 
 | Key | Type | CARLA `VehicleLightState` |
 |---|---|---|
-| `turn_indicator` | `off` / `left` / `right` | `LeftBlinker` / `RightBlinker`; `off` when neither is lit (both lit means `hazard`, and the indicator is `off`) |
+| `turn_indicator` | `off` / `left` / `right` / `both` | `LeftBlinker` / `RightBlinker`; `off` when neither is lit, `both` when both are lit (then `hazard` is true) |
 | `brake_lamp` | bool | `Brake` |
 | `hazard` | bool | both blinkers |
 | `headlamp` | `off` / `low_beam` / `high_beam` | `LowBeam` / `HighBeam` |
