@@ -50,10 +50,11 @@ def read_json(path: Path, default):
         raise DataIntegrityError(path, e.lineno, f"not JSON ({e.msg})")
 
 
-def write_atomic(path: Path, text: str) -> None:
+def write_atomic(path: Path, text: str | bytes) -> None:
+    """Replace `path` with `text` (UTF-8 text, or bytes written as they are) through a temporary file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.tmp-{os.getpid()}-{threading.get_ident()}")
-    with open(tmp, "w", encoding="utf-8") as fh:
+    with (open(tmp, "wb") if isinstance(text, bytes) else open(tmp, "w", encoding="utf-8")) as fh:
         fh.write(text)
         fh.flush()
         os.fsync(fh.fileno())

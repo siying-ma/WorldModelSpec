@@ -14,11 +14,11 @@ The three steps the review stage calls (`behaviour_review.review_law` and the ca
 check), each on the library in force:
 - `prepare(view, reading, ledger, law, base)`: the rendered request (`s_render.render`), or
   `s_render.RenderRefused` with its code;
-- `send(run, rendered, call_dir, label)`: one call (`session.call_once`): its exact request's input
-  tokens counted first (a count that fails sends nothing: `session.CallRefused`), reserved at the
-  counted bound (`budget.Budget.reserve_counted`), sent once, never retried, its answer written to
-  `call_dir` before it is settled; the outcome's state is `answered`, `not_executed`, `unknown` or
-  `wrong_model`;
+- `send(run, rendered, call_dir, label)`: one call (`session.call_once`): its exact request body kept
+  compressed in `call_dir` (`session.REQUEST_FILE`) before anything is sent, its input tokens counted
+  first (a count that fails sends nothing: `session.CallRefused`), reserved at the counted bound
+  (`budget.Budget.reserve_counted`), sent once, never retried, its answer written to `call_dir` before
+  it is settled; the outcome's state is `answered`, `not_executed`, `unknown` or `wrong_model`;
 - `judge(text, rendered, policy)`: the answer judged by `s_checks`: its problems, findings, holes and
   disposition, with the differences that rest on an open reading (`reading_dependent`), the notes,
   approved minors, parameter disputes, corpus questions, warnings and presentation clusters

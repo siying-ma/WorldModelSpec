@@ -5,9 +5,12 @@ the answer kept on disk before its cost is counted and priced in the tier its in
 answer whose charge cannot be priced (another service tier, none, no usage) settled at its
 reservation with a stop, an answer from a model the allow-list does not name (or from none reported)
 kept but stopped and left at its reservation, an answer not completed billed and marked, the HTTP
-status, request id and body as far as it was read kept on either branch, and a call a stopped
-process left settled from its kept answer or held for the operator's reconciliation. No network:
+status, request id and body as far as it was read kept on either branch, a call a stopped
+process left settled from its kept answer or held for the operator's reconciliation, and the exact
+request body kept compressed before anything is sent, never written again and never sent again on a
+resume, its loss or change an integrity stop. No network:
 the count and the transport are fakes, and the HTTP opener refuses."""
+import gzip
 import hashlib
 import http.client
 import json
@@ -526,6 +529,24 @@ class Evidence(Base):
                 self.assertEqual(out.state, state)
                 self.assertEqual([x["type"] for x in self.lines()], ["request", "error"])
 
+    def test_the_kept_request_is_the_body_sent_without_its_headers(self):
+        seen = []
+
+        def fake(req, timeout):
+            seen.append((req.data, dict(req.header_items())))
+            raise urllib.error.URLError(TimeoutError("timed out"))
+        openai_runner._urlopen = fake
+        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": "sk-secret-key-123", "OPENAI_ORG_ID": "org-secret-456"}):
+            out = self.send()
+        self.assertEqual(out.state, "unknown")
+        (data, headers), = seen
+        self.assertIn("Bearer sk-secret-key-123", headers.values())
+        kept = (self.call_dir / session.REQUEST_FILE).read_bytes()
+        self.assertEqual(gzip.decompress(kept), data)
+        for secret in (b"sk-secret-key-123", b"org-secret-456", b"Bearer", b"Authorization"):
+            self.assertNotIn(secret, gzip.decompress(kept))
+            self.assertNotIn(secret, kept)
+
 
 class Count(unittest.TestCase):
     """The counting endpoint is asked once and its answer is checked; nothing reaches the network."""
@@ -578,6 +599,109 @@ class Count(unittest.TestCase):
         self.assertEqual(openai_runner.count_body(body), {"model": "gpt-x", "input": "p", "text": {"format": {"type": "json_object"}},
                                                           "reasoning": {"effort": "high"}})
         self.assertEqual(openai_runner.body_bytes(body), openai_runner.body_bytes(dict(reversed(list(body.items())))))
+
+
+class Archive(Base):
+    """The request body is kept, compressed, before anything of it leaves the process; it is the bytes
+    sent, bound to the intent's `create_sha256`; a resume never writes it again and never sends again;
+    a kept body that is not the request's is an integrity stop."""
+
+    def kept(self, d=None):
+        return (d or self.call_dir) / session.REQUEST_FILE
+
+    def test_the_body_is_kept_before_the_count_and_the_send_and_survives_a_failed_send(self):
+        seen = {}
+        counting = openai_runner.count_input_tokens
+
+        def count(data, *, timeout_seconds):
+            seen["at_count"] = gzip.decompress(self.kept().read_bytes())
+            return counting(data, timeout_seconds=timeout_seconds)
+        openai_runner.count_input_tokens = count
+
+        def send(data, *, stream_path, timeout_seconds):
+            self.sends += 1
+            seen["at_send"] = gzip.decompress(self.kept().read_bytes())
+            seen["sent"] = data
+            raise ConnectionResetError("the connection dropped after the request was written")
+        openai_runner.send_call = send
+        with self.assertRaises(ConnectionResetError):
+            self.send()
+        intent = json.loads((self.call_dir / "call.json").read_text())
+        body = gzip.decompress(self.kept().read_bytes())
+        self.assertEqual(seen["at_count"], body)
+        self.assertEqual(seen["at_send"], body)
+        self.assertEqual(seen["sent"], body)                                         # the bytes sent are the kept bytes
+        self.assertEqual(hashlib.sha256(body).hexdigest(), intent["create_sha256"])
+        self.assertEqual(json.loads(body)["input"], "the law and its rules")
+        self.assertEqual((self.sends, self.states()), (1, ["pending", "unknown"]))
+
+    def test_the_kept_body_is_compressed_and_its_digest_is_the_intents(self):
+        self.transport((0, result(), False))
+        out = self.send(prompt="x" * 200000)
+        self.assertEqual(out.state, "answered")
+        raw = self.kept().read_bytes()
+        body = gzip.decompress(raw)
+        self.assertEqual(hashlib.sha256(body).hexdigest(), json.loads((self.call_dir / "call.json").read_text())["create_sha256"])
+        self.assertEqual(body, self.sent[0])
+        self.assertLess(len(raw), len(body) // 10)
+        self.assertEqual(raw, gzip.compress(body, mtime=0))                          # the same body gives the same file
+
+    def test_a_resume_after_the_call_neither_rewrites_the_body_nor_sends_again(self):
+        self.transport((0, result(), False))
+        self.send()
+        before = (self.kept().read_bytes(), self.kept().stat().st_mtime_ns, self.kept().stat().st_ino)
+        self.restart()
+        out = session.recover_call(self.call_dir, self.opts)
+        self.assertEqual(out.state, "answered")
+        with self.assertRaises(session.CallRefused):
+            self.send()
+        self.assertEqual((self.kept().read_bytes(), self.kept().stat().st_mtime_ns, self.kept().stat().st_ino), before)
+        self.assertEqual((self.sends, len(self.counted)), (1, 1))
+
+    def test_a_resume_after_a_stop_during_the_count_reuses_the_kept_body(self):
+        self.count(KeyboardInterrupt())
+        with self.assertRaises(KeyboardInterrupt):
+            self.send()
+        self.assertFalse((self.call_dir / "call.json").exists())
+        before = (self.kept().read_bytes(), self.kept().stat().st_mtime_ns, self.kept().stat().st_ino)
+        self.restart()
+        self.count(COUNTED)
+        self.transport((0, result(), False))
+        out = self.send()
+        self.assertEqual((out.state, self.sends), ("answered", 1))
+        self.assertEqual((self.kept().read_bytes(), self.kept().stat().st_mtime_ns, self.kept().stat().st_ino), before)
+        self.assertEqual(gzip.decompress(before[0]), self.sent[0])
+
+    def test_a_kept_body_that_is_not_the_request_stops_and_is_never_overwritten(self):
+        self.transport((0, result(), False))
+        self.call_dir.mkdir(parents=True)
+        for content in (gzip.compress(b'{"input": "another request"}', mtime=0), b"not gzip", gzip.compress(b"{}")[:10]):
+            with self.subTest(content=content[:12]):
+                self.kept().write_bytes(content)
+                with self.assertRaises(jsonl.DataIntegrityError):
+                    self.send()
+                self.assertEqual(self.kept().read_bytes(), content)
+                self.assertEqual((self.counted, self.sends, self.rows()), ([], 0, []))
+                self.assertFalse((self.call_dir / "call.json").exists())
+
+    def test_a_kept_body_lost_or_changed_before_the_send_stops_with_nothing_sent(self):
+        self.transport((0, result(), False))
+        real = budget.Budget.start
+        for i, damage in enumerate((lambda f: f.unlink(), lambda f: f.write_bytes(gzip.compress(b'{"input": "other"}')),
+                                    lambda f: f.write_bytes(b"garbage"))):
+            with self.subTest(i=i):
+                d = self.d / "t" / f"op-damaged-{i}"
+
+                def damaged_meanwhile(b, token, row):
+                    damage(self.kept(d))
+                    return real(b, token, row)
+                with mock.patch.object(budget.Budget, "start", damaged_meanwhile), self.assertRaises(jsonl.DataIntegrityError):
+                    self.send(call_dir=d)
+                self.assertEqual(self.sends, 0)
+                self.assertEqual(self.rows()[-1]["state"], "settled")
+                self.assertIn("kept request body", self.rows()[-1]["not_started"])
+                self.assertEqual(session.recover_call(d, self.opts).state, "not_executed")
+        self.assertAlmostEqual(self.spent(), 0.0)
 
 
 class Recovery(Base):

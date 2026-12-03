@@ -1201,7 +1201,11 @@ A call sent once (the rule reviewer's) has its exact request's input tokens coun
 sent (`POST /v1/responses/input_tokens`), the count bound to the request's digest; it is reserved at
 the counted tokens and its output limit at the model's long-context prices, with no cache discount,
 sent with `service_tier: default`, and settled from its reported usage, priced whole in the tier its
-reported `input_tokens` (cached included) fall in. A count that fails sends nothing and is an
+reported `input_tokens` (cached included) fall in. Its request body, the exact bytes sent (no
+header), is kept gzip-compressed as `request.json.gz` in the call's directory before the count, its
+SHA-256 after decompression the intent's `create_sha256`; the bytes sent are read back from it, and a
+file there already is reused only when it holds those bytes, never written again, and is otherwise an
+integrity stop (`data_integrity_failure`). A count that fails sends nothing and is an
 infrastructure failure. An answer whose charge the price table cannot give (another service tier or
 none, no usage, counts that cannot be priced) is settled at its reservation (`cost_source:
 reservation`, `actual_charge: unknown`), never at zero, and writes the `unpriced` stop of every send
