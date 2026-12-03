@@ -211,6 +211,7 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
         shutil.rmtree(tmp)
     try:
         (tmp / "recordings").mkdir(parents=True)
+        (tmp / "sources").mkdir()                         # a dataset every recording of which is excluded has none
         shared_sha = _sha(shared["inputs/shared/manifest.json"])
         sources = {}
         for s, man in sorted(manifests.items()):
