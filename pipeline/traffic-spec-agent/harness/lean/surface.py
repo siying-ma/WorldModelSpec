@@ -255,7 +255,7 @@ def _codecs() -> dict[str, list[tuple[str, str]]]:
         for name, body in re.findall(r"namespace (\w+)\ndef ofString[^\n]*\n(.*?)\ndef toString", t, re.S):
             pairs = re.findall(r'\| "([^"]+)" => some \.(\w+)', body)
             pairs += [(f"{ctor}(<{ptype}>)", re.sub(r"_(\w)", lambda m: m.group(1).upper(), ctor))
-                      for ctor, ptype in re.findall(r'if s\.startsWith "(\w+)\(".*?\n\s*\((\w+)\.ofString', body, re.S)]
+                      for ctor, ptype in re.findall(r'if let some x := "(\w+)\("\.toList\.isPrefixOf\? a then \((\w+)\.ofString', body)]
             out[name] = pairs
     return out
 

@@ -514,4 +514,16 @@ private def touches : Formula := .atom "rel_contact_structure" [X, .var "r"] []
 #guard atomArgSorts "rel_contact_structure" = some [some .track, some .region]
 #guard atomArgSorts "rel_contact" = some [some .track, some .track]
 
+-- the kernel computes a class atom's name split, a coded literal, a case id and a formula's collectors
+def kernelProbe : Formula := .holdsFor .time (.param "d") "x"
+  (.and (.atom "ru_motorcycle" [.var "x"] []) (.cmp (.measure "kin_speed" [.var "x"]) .lt (.param "v")))
+example : (stripPrefix? "ru_" "ru_motorcycle").bind RoadUserClass.ofString = some .motorcycle := by decide
+example : stripPrefix? "st_" "ru_motorcycle" = none := by decide
+example : SignalIndication.ofString "green_arrow(left)" = some (.greenArrow .left) := by decide
+example : RuleSet.ofCaseId "#case:r1:c" = some ("r1", "c") := by decide
+example : Formula.atoms kernelProbe = ["kin_time", "ru_motorcycle", "kin_speed"] := by decide
+example : Formula.params kernelProbe = ["d", "v"] := by decide
+example : Formula.leafCount kernelProbe = 2 := by decide
+example : Formula.composed (.and (.rule "r1" []) (.ruleCase "r2" "c" [])) = ["r1", "r2"] := by decide
+
 end TrafficSpec.Tests.Semantics
