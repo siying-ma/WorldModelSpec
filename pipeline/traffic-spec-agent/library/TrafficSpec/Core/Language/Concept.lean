@@ -54,7 +54,7 @@ structure Concept where
 
 namespace Concept
 
-def leanName (c : Concept) : String := c.id.replace "." "_"
+def leanName (c : Concept) : String := String.ofList (c.id.toList.map fun ch => if ch = '.' then '_' else ch)
 def isQuantity (c : Concept) : Bool := match c.body with | .quantity _ => true | _ => false
 def trackFormals (c : Concept) : List String :=
   c.args.filterMap fun (n, s) => if s == .track then some n else none
