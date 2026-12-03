@@ -16,6 +16,16 @@ new dataset folder and a new data version. A delivery is a restored directory ho
 - per recording, beside its `trace.json`: `manifest.json` and `metadata.json` (`recording_id`,
   `case_id`, `law_id`, `expected_label`, `trace_sha256`, `manifest_sha256`, ...).
 
+Human labels. A judgment-call recording names no verdict until the independent human study, which
+lies outside the simulation and formalization pipelines, labels it. The build may be given that
+study's labels as a CSV file (`recording_id`, `verdict`, `basis`): each row names a recording of the
+delivery by its full id, a verdict (`compliant` or `violated`) and where the verdict comes from. The
+row's label replaces the recording's judgment call, recorded as `human study: <verdict>`, and from
+then on is a plain label. Refused: a recording the delivery does not list or the build excludes, one
+whose delivery label is not a judgment call, a recording listed twice, another verdict, and an empty
+basis. The delivery's own label stays in the recording's `record.json`, and every applied row in
+`DATASET.json`; the rows enter the data version.
+
 The build reads only the demo-train set: a recording whose path lies outside `work/demo-train/`, or
 that the selection does not list as an accepted training member, is refused before any of its files
 is read. Each trace and each recording's manifest must have the sha256 its metadata states; a
@@ -28,19 +38,20 @@ Layout of `<out>/`:
   held-out atoms dropped, split atoms it does not list declared absent; what the monitor reads) and
   `projection.json` (the projection record);
 - `recordings/<recording_id>/`: `trace.json` (projected: unchanged but for retired road-user
-  classes) and `record.json` (its source, its delivery paths, the sha256 of its metadata, and the
-  trace's projection record);
+  classes) and `record.json` (its source, its delivery paths, the sha256 of its metadata, the
+  trace's projection record, and for a human label the delivery's label and the row applied);
 - `INDEX.csv`: one row per recording (id, case, law, source, normalized verdict, recorded label,
   scenes, sha256 of the projected trace);
 - `DATASET.json`: the layout, the data version, the split, the label contract (`recorded.labels`: a
   label judges the whole recording), the delivery's path and identity, the sources, every excluded
-  recording with its reason, and the counts.
+  recording with its reason, the human labels applied (with the sha256 of their file), and the
+  counts.
 
 The delivery's identity is the sha256 over its shared files (`recordings.csv`, the shared manifest,
 the set's manifest, scope and selection) and every included recording's metadata. The data version
 is the sha256 over that identity, the split and its atom ids, the label contract, the exclusions,
-each source's projected manifest sha256, and each recording's id, source, projected trace sha256 and
-label fields, so any change of input gives a new version.
+each source's projected manifest sha256, each recording's id, source, projected trace sha256 and
+label fields, and every human label applied, so any change of input gives a new version.
 
 A dataset folder of any other layout is refused when it is read: it is rebuilt from one delivery.
 
@@ -64,6 +75,7 @@ from . import labels, projection
 LAYOUT = "one-delivery-v2"
 SET = "demo-train"
 SET_SPLIT = "training"
+HUMAN_FIELDS = ["recording_id", "verdict", "basis"]
 INDEX_FIELDS = ["recording_id", "case_id", "law_id", "source", "verdict", "recorded_label", "scenes", "trace_sha256"]
 CSV_FIELDS = ["recording_id", "case_id", "cell_id", "law_id", "video", "trace", "metadata"]
 SHARED_FILES = ["recordings.csv", "inputs/shared/manifest.json", f"sets/{SET}/manifest.json",
@@ -146,11 +158,42 @@ def _project_one(args: tuple) -> dict:
     return rec.to_dict()
 
 
+def read_human_labels(path: str | Path) -> tuple[list[dict], str]:
+    """The rows of a human labels CSV file and the file's sha256. A file of other columns, a row
+    without a full recording id, a recording listed twice, a verdict the human study does not give or
+    an empty basis is refused, and so is a file that is missing or lists no row."""
+    try:
+        raw = Path(path).read_bytes()
+    except OSError as e:
+        raise DatasetError(f"{path}: the human labels file cannot be read ({e})") from None
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8")))
+    if reader.fieldnames != HUMAN_FIELDS:
+        raise DatasetError(f"{path}: columns {reader.fieldnames}, expected {HUMAN_FIELDS}")
+    rows, seen = [], set()
+    for r in reader:
+        rid, verdict, basis = (str(r.get(k) or "").strip() for k in HUMAN_FIELDS)
+        if len(rid) != 64 or any(c not in "0123456789abcdef" for c in rid):
+            raise DatasetError(f"{path}: {rid!r} is not a full recording id")
+        if rid in seen:
+            raise DatasetError(f"{path}: recording {rid} is listed twice")
+        if verdict not in labels.HUMAN_VERDICTS:
+            raise DatasetError(f"{path}: recording {rid}: verdict {verdict!r} is not one of {list(labels.HUMAN_VERDICTS)}")
+        if not basis:
+            raise DatasetError(f"{path}: recording {rid}: no basis")
+        seen.add(rid)
+        rows.append({"recording_id": rid, "verdict": verdict, "basis": basis})
+    if not rows:
+        raise DatasetError(f"{path}: the human labels file lists no recording")
+    return rows, _sha(raw)
+
+
 def data_version(identity: str, split: str, active: list[str], exclude: dict[str, str], sources: dict[str, dict],
-                 rows: list[dict]) -> str:
+                 rows: list[dict], human: dict[str, dict] | None = None) -> str:
     """The sha256 over every input of a dataset (see the module's description)."""
     parts = [["delivery", identity], ["split", split, sorted(active)], ["label_contract", labels.CONTRACT],
              ["excluded", sorted(exclude.items())]]
+    if human:
+        parts.append(["human_labels", sorted((rid, h["verdict"], h["basis"]) for rid, h in human.items())])
     parts += [["source", s, sources[s]["manifest_sha256"]] for s in sorted(sources)]
     parts += [["recording", r["recording_id"], r["source"], r["trace_sha256"], r["recorded_label"], r["verdict"]]
               for r in sorted(rows, key=lambda r: r["recording_id"])]
@@ -161,10 +204,13 @@ def data_version(identity: str, split: str, active: list[str], exclude: dict[str
 
 
 def build(delivery: str | Path, out: str | Path, library: str | Path, split: str = "train", jobs: int = 4,
-          exclude: dict[str, str] | None = None) -> dict:
+          exclude: dict[str, str] | None = None, human_labels: str | Path | None = None) -> dict:
     """Write the dataset folder `out` from the restored `delivery`. `exclude` maps a recording id of
-    the delivery to the reason it is left out (none of its files is read). Returns `DATASET.json`."""
+    the delivery to the reason it is left out (none of its files is read); `human_labels` is the human
+    study's labels file for the delivery's judgment calls. Returns `DATASET.json`."""
     delivery, out, exclude = Path(delivery).resolve(), Path(out), dict(exclude or {})
+    human_rows, human_sha = read_human_labels(human_labels) if human_labels else ([], None)
+    human = {h["recording_id"]: h for h in human_rows}
     if out.exists():
         raise DatasetError(f"{out} exists: a dataset is built once, into a new folder")
     active, full = projection.split_ids(Path(library), split), projection.split_ids(Path(library), "full")
@@ -176,6 +222,9 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
     if refused:
         raise DatasetError(f"held out or not in the {SET} set, refused: " + "; ".join(refused[:6]))
     chosen = [r for r in rows_in if r["recording_id"] not in exclude]
+    stray = sorted(set(human) - {r["recording_id"] for r in chosen})
+    if stray:
+        raise DatasetError(f"human labels for recordings the build does not include (not listed or excluded): {stray[:6]}")
 
     # metadata, labels and manifests: small, read first; every check before a trace is projected
     recs, manifests, meta_sha = [], {}, {}
@@ -198,6 +247,13 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
             lab = labels.from_metadata(meta, f"recording {rid} metadata")
         except labels.LabelError as e:
             raise DatasetError(str(e)) from None
+        if rid in human:
+            if not labels.is_judgment_call(lab.recorded_label):
+                raise DatasetError(f"recording {rid}: a human label replaces only a judgment call; its delivery label "
+                                   f"is {lab.recorded_label!r}")
+            human[rid] = {**human[rid], "delivery_label": lab.recorded_label}
+            lab = labels.Label(law_id=lab.law_id, verdict=human[rid]["verdict"],
+                               recorded_label=labels.human(human[rid]["verdict"]))
         man = (trace.parent / "manifest.json").read_bytes()
         man_sha = _sha(man)
         if man_sha != meta.get("manifest_sha256"):
@@ -241,6 +297,8 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
                       "delivery": {"trace": r["trace"], "manifest": str(Path(r["trace"]).parent / "manifest.json"),
                                    "metadata": r["metadata"], "metadata_sha256": meta_sha[rid]},
                       "trace_projection": prj}
+            if rid in human:
+                record["human_label"] = {k: human[rid][k] for k in ("delivery_label", "verdict", "basis")}
             (tmp / "recordings" / rid / "record.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
             rows.append({"recording_id": rid, "case_id": r["case_id"], "law_id": r["law_id"], "source": s,
                          "verdict": lab.verdict or "", "recorded_label": lab.recorded_label,
@@ -256,13 +314,16 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, split: str
             h.update(part.encode("utf-8") + b"\0")
         identity = h.hexdigest()
         scope = json.loads(shared[f"sets/{SET}/scope.json"])
-        version = data_version(identity, split, active, exclude, sources, rows)
+        version = data_version(identity, split, active, exclude, sources, rows, human)
         meta = {"layout": LAYOUT, "data_version": version, "split": split, "split_atoms": len(active),
                 "label_contract": labels.CONTRACT,
                 "delivery": {"path": str(delivery), "identity": identity, "files": files_sha, "set": SET,
                              "scope_source_version": scope.get("source_version"),
                              "law_split_version": scope.get("law_split_version")},
                 "sources": sources, "excluded": exclude,
+                **({"human_labels": {"file_sha256": human_sha,
+                                     "recordings": {rid: {k: h[k] for k in ("delivery_label", "verdict", "basis")}
+                                                    for rid, h in sorted(human.items())}}} if human else {}),
                 "held_out": f"only the {SET} set is read; a recording outside it is refused before any of its files is read",
                 "counts": {"recordings": len(rows), "sources": len(sources),
                            "labelled": sum(bool(r["verdict"]) for r in rows),
@@ -453,7 +514,8 @@ def open_datasets(spec) -> Dataset | Datasets:
 
 
 def main(argv: list[str]) -> int:
-    """python -m recorded.dataset build <delivery_dir> <out_dir> [--split train] [--jobs N] [--exclude FILE] [--library DIR]"""
+    """python -m recorded.dataset build <delivery_dir> <out_dir> [--split train] [--jobs N] [--exclude FILE]
+    [--human_labels FILE] [--library DIR]"""
     p = argparse.ArgumentParser(prog="python -m recorded.dataset", description=main.__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="build a dataset folder from one restored delivery")
@@ -462,11 +524,13 @@ def main(argv: list[str]) -> int:
     b.add_argument("--split", default="train")
     b.add_argument("--jobs", type=int, default=4)
     b.add_argument("--exclude", default="", help="a JSON file mapping a recording id to the reason it is left out")
+    b.add_argument("--human_labels", default="",
+                   help="a CSV file (recording_id, verdict, basis) of the human study's labels for judgment calls")
     b.add_argument("--library", default=str(Path(__file__).resolve().parents[1] / "library"))
     a = p.parse_args(argv)
     exclude = json.loads(Path(a.exclude).read_text(encoding="utf-8")) if a.exclude else {}
     try:
-        meta = build(a.delivery, a.out, a.library, a.split, a.jobs, exclude)
+        meta = build(a.delivery, a.out, a.library, a.split, a.jobs, exclude, a.human_labels or None)
     except (DatasetError, projection.ProjectionError) as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2

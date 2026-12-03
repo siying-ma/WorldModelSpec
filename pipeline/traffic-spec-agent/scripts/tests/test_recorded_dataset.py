@@ -312,6 +312,79 @@ class Reader(_Fixture):
                 dataset.Dataset(self.root / "ds")
 
 
+J1, J2, P1 = "1" * 64, "2" * 64, "3" * 64
+HRECS = [{"rid": J1, "law": "NRS-1", "label": "judgment call"},
+         {"rid": J2, "law": "NRS-1", "label": "Judgment_Call"},
+         {"rid": P1, "law": "NRS-1", "label": "violation"}]
+
+
+class HumanLabels(_Fixture):
+    """The human study's labels replace a delivery's judgment calls and count as plain labels."""
+
+    def labels_file(self, rows, name="human.csv", header=dataset.HUMAN_FIELDS) -> Path:
+        f = self.root / name
+        with f.open("w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(header)
+            w.writerows(rows)
+        return f
+
+    def test_a_judgment_call_takes_the_human_label_and_counts_as_plain(self):
+        f = self.labels_file([[J1, "compliant", "operator 2026-12-02"]])
+        meta = self.build(self.delivery(HRECS), human_labels=f)
+        ds = dataset.Dataset(self.root / "ds")
+        self.assertEqual((ds.label(J1).verdict, ds.label(J1).recorded_label), ("compliant", "human study: compliant"))
+        self.assertEqual((ds.label(J2).verdict, ds.label(P1).verdict), (None, "violated"))
+        self.assertEqual((meta["counts"]["labelled"], meta["counts"]["unlabelled"]), (2, 1))
+        self.assertEqual(meta["human_labels"]["file_sha256"], hashlib.sha256(f.read_bytes()).hexdigest())
+        self.assertEqual(meta["human_labels"]["recordings"],
+                         {J1: {"delivery_label": "judgment call", "verdict": "compliant", "basis": "operator 2026-12-02"}})
+        rec = json.loads(ds.files(J1)["record"].read_text())
+        self.assertEqual(rec["human_label"]["delivery_label"], "judgment call")
+        self.assertNotIn("human_label", json.loads(ds.files(J2)["record"].read_text()))
+
+    def test_a_build_without_human_labels_is_unchanged(self):
+        meta = self.build(self.delivery(HRECS))
+        self.assertNotIn("human_labels", meta)
+        self.assertEqual(dataset.Dataset(self.root / "ds").label(J1).verdict, None)
+
+    def test_the_human_labels_and_their_basis_enter_the_data_version(self):
+        dl = self.delivery(HRECS)
+        plain = self.build(dl, name="a")["data_version"]
+        c = self.build(dl, name="b", human_labels=self.labels_file([[J1, "compliant", "x"]], "c.csv"))["data_version"]
+        v = self.build(dl, name="c", human_labels=self.labels_file([[J1, "violated", "x"]], "v.csv"))["data_version"]
+        y = self.build(dl, name="d", human_labels=self.labels_file([[J1, "compliant", "y"]], "y.csv"))["data_version"]
+        self.assertEqual(len({plain, c, v, y}), 4)
+
+    def test_refused_rows(self):
+        dl = self.delivery(HRECS)
+        cases = {"a plain label": ([[P1, "compliant", "x"]], "replaces only a judgment call"),
+                 "a recording not listed": ([["4" * 64, "compliant", "x"]], "does not include"),
+                 "a short id": ([[J1[:12], "compliant", "x"]], "not a full recording id"),
+                 "twice": ([[J1, "compliant", "x"], [J1, "compliant", "y"]], "listed twice"),
+                 "another verdict": ([[J1, "not_applicable", "x"]], "is not one of"),
+                 "no basis": ([[J1, "compliant", " "]], "no basis"),
+                 "no row": ([], "lists no recording")}
+        for i, (what, (rows, msg)) in enumerate(cases.items()):
+            with self.subTest(what), self.assertRaisesRegex(dataset.DatasetError, msg):
+                self.build(dl, name=f"r{i}", human_labels=self.labels_file(rows, f"r{i}.csv"))
+            self.assertFalse((self.root / f"r{i}").exists())
+        with self.assertRaisesRegex(dataset.DatasetError, "does not include"):
+            self.build(dl, name="x", exclude={J1: "left out"}, human_labels=self.labels_file([[J1, "compliant", "x"]], "x.csv"))
+        with self.assertRaisesRegex(dataset.DatasetError, "columns"):
+            self.build(dl, name="h", human_labels=self.labels_file([[J1, "compliant"]], "h.csv", header=["recording_id", "verdict"]))
+        with self.assertRaisesRegex(dataset.DatasetError, "cannot be read"):
+            self.build(dl, name="m", human_labels=self.root / "missing.csv")
+
+    def test_the_command_line_takes_human_labels(self):
+        f = self.labels_file([[J1, "violated", "survey t-x"]])
+        argv = ["build", str(self.delivery(HRECS)), str(self.root / "ds"), "--library", str(self.lib), "--jobs", "1",
+                "--human_labels", str(f)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(dataset.main(argv), 0)
+        self.assertEqual(dataset.Dataset(self.root / "ds").label(J1).verdict, "violated")
+
+
 class Labels(unittest.TestCase):
 
     def test_the_normalization_table(self):
@@ -322,7 +395,10 @@ class Labels(unittest.TestCase):
         for raw, want in table.items():
             with self.subTest(raw=raw):
                 self.assertEqual(labels.verdict_of(raw), want)
-        for bad in ("noncompliant", "maybe", "violation?"):
+        for raw, want in (("human study: compliant", "compliant"), ("Human Study: violated", "violated")):
+            with self.subTest(raw=raw):
+                self.assertEqual(labels.verdict_of(raw), want)
+        for bad in ("noncompliant", "maybe", "violation?", "human study: not_applicable", "human study:"):
             with self.subTest(bad=bad), self.assertRaisesRegex(labels.LabelError, "unrecognized label"):
                 labels.verdict_of(bad)
 
@@ -337,6 +413,12 @@ class Labels(unittest.TestCase):
                 self.assertEqual((lab.verdict, lab.recorded_label), (None, label))
         self.assertEqual(sorted(labels.Label.__dataclass_fields__),
                          ["law_id", "provisional", "recorded_label", "scope", "subject", "verdict"])
+
+    def test_delivery_metadata_never_states_a_human_label(self):
+        with self.assertRaisesRegex(labels.LabelError, "only through the dataset build"):
+            labels.from_metadata({"law_id": "L", "expected_label": "human study: compliant"})
+        self.assertTrue(labels.is_judgment_call(" Judgment Call"))
+        self.assertFalse(labels.is_judgment_call("unknown"))
 
     def test_a_label_stating_another_contract_is_refused(self):
         base = {"law_id": "L", "expected_label": "compliant", "judgment_sweep": False}
