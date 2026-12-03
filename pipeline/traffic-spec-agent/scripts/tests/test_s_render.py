@@ -278,7 +278,7 @@ class Parity(Base):
 
 #: The sha256 of each fixed text as the operator approved it, as a file ending in one newline.
 READINGS_NOTE_SHA = "b41349e249c1ada4063f4797250a2dddca15f8724691cb8fbdd1ae3d8624308e"
-TIME_NOTE_SHA = "2642987b6c904db32309d3c6ea79e5c4a6025d67b913e3410cee2ed983a32e6a"
+TIME_NOTE_SHA = "a44c7d7572d1f9867b7fcae1c6ca3ffb64eba0b3679a17bfd57bd19991fc82f6"
 LAW_NOTE_SHA = "b8140ee539e60ca622a4901dd69c8294c057ea0b4149e67282d831e604f2682b"
 
 
@@ -740,7 +740,7 @@ class Approved(Base):
         opening not approved."""
         f = paths.REPO / "ontology" / "ATOMS_train.md"
         onto = s_render.ontology(f)
-        self.assertEqual(onto["sha256"], "f971d6d30d05205af77199886a4c5af359584b9ebe7b72dd599ab598c7d3b440")
+        self.assertEqual(onto["sha256"], "948efc9e9595258ee1b1be10f2717e477acb79358157f617d6a3cd4e67f4c745")
         self.assertIsNone(s_render.ontology_refusal(f))
         titles = s_render.approved_titles(onto)
         added = ("A distance read along a carrier", "Marks of a blind pedestrian", "Adjacent intersections along a way",
@@ -763,7 +763,10 @@ class Approved(Base):
         self.assertEqual([k for k, v in lists.items() if set(two) <= set(v)],
                          ["aa2c83b7251b1adbd288cc99473ea30cb8de72c0e348717960d6412bdd8e1d72",
                           "c29d29bb6d8ce6e2bcb443eb13126966247bbc15ad910e2071d7a1fece925dc2",
-                          "f971d6d30d05205af77199886a4c5af359584b9ebe7b72dd599ab598c7d3b440"])
+                          "f971d6d30d05205af77199886a4c5af359584b9ebe7b72dd599ab598c7d3b440",
+                          "08069e17be8388e42bb0b09cb6b900fa8f5ff5ab04959c5bc8beb7a2d414c961",
+                          "492f00a4eb0af45e9e0099825b0ea51bb1639cd8db652a14aa43b7d7a7b5e23e",
+                          "948efc9e9595258ee1b1be10f2717e477acb79358157f617d6a3cd4e67f4c745"])
         self.assertEqual(lists["8238931521385d6104c91cdc503eb4a777a1bbb7cbc03074c3598fc0db47436d"], s_render._APPROVED_SMOKE34)
         self.assertEqual(lists["e6fd31d684700a6cd9c54fce7d800056408e8bd0de8b00e9b0e7fcd8f4ff5bdc"],
                          s_render._APPROVED_SMOKE34 + ("A distance read along a carrier",))

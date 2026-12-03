@@ -7,7 +7,6 @@ import TrafficSpec.Rules.NRS_484B.NRS_484B_223_1b
 import TrafficSpec.Rules.NRS_484B.NRS_484B_600_1e
 import TrafficSpec.Rules.NRS_484B.NRS_484B_307_6a
 import TrafficSpec.Rules.NRS_484B.NRS_484B_227_1_o3
-import TrafficSpec.Rules.NRS_484A.NRS_484A_450_2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_257_2_o2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_413_2_o1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_250_4_o2
@@ -20,14 +19,12 @@ import TrafficSpec.Rules.NRS_484B.NRS_484B_407
 import TrafficSpec.Rules.NRS_484B.NRS_484B_253_o2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_113_2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_257_1_o2
-import TrafficSpec.Rules.NRS_484B.NRS_484B_257_1_o1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_127_3
 import TrafficSpec.Rules.NRS_484B.NRS_484B_127_1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_127_2
 import TrafficSpec.Rules.NRS_484B.NRS_484B_600_1a
 import TrafficSpec.Rules.NRS_484B.NRS_484B_250_1
 import TrafficSpec.Rules.NRS_484B.NRS_484B_250_2
-import TrafficSpec.Rules.NRS_484B.NRS_484B_257_2_o1
 import TrafficSpec.Concepts.motion.halted
 import TrafficSpec.Concepts.motion.against_carrier_direction
 import TrafficSpec.Concepts.interaction.overtaking
@@ -50,7 +47,6 @@ def allRules : List Rule := [
   TrafficSpec.Rules.NRS_484B_600_1e.rule,
   TrafficSpec.Rules.NRS_484B_307_6a.rule,
   TrafficSpec.Rules.NRS_484B_227_1_o3.rule,
-  TrafficSpec.Rules.NRS_484A_450_2.rule,
   TrafficSpec.Rules.NRS_484B_257_2_o2.rule,
   TrafficSpec.Rules.NRS_484B_413_2_o1.rule,
   TrafficSpec.Rules.NRS_484B_250_4_o2.rule,
@@ -63,14 +59,12 @@ def allRules : List Rule := [
   TrafficSpec.Rules.NRS_484B_253_o2.rule,
   TrafficSpec.Rules.NRS_484B_113_2.rule,
   TrafficSpec.Rules.NRS_484B_257_1_o2.rule,
-  TrafficSpec.Rules.NRS_484B_257_1_o1.rule,
   TrafficSpec.Rules.NRS_484B_127_3.rule,
   TrafficSpec.Rules.NRS_484B_127_1.rule,
   TrafficSpec.Rules.NRS_484B_127_2.rule,
   TrafficSpec.Rules.NRS_484B_600_1a.rule,
   TrafficSpec.Rules.NRS_484B_250_1.rule,
-  TrafficSpec.Rules.NRS_484B_250_2.rule,
-  TrafficSpec.Rules.NRS_484B_257_2_o1.rule
+  TrafficSpec.Rules.NRS_484B_250_2.rule
 ]
 def allConcepts : List Concept := [
   TrafficSpec.Concepts.motion.halted.concept,

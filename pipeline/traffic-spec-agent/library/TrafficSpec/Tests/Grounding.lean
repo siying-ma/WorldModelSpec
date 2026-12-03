@@ -136,10 +136,10 @@ def strict : Rule := { rule with obligation := .cmp timeGap .ge (.lit (seconds 3
 
 -- composition: both rules through the callback, binders remapped
 #guard (((timeline S composed g12).toList.map (·.2)).drop 2).take 3 = List.replicate 3 Verdict.compliant
-#guard Grounding.verdictAt S composed g12 0 = Verdict.unknown [.windowTruncated "holdsFor"]
+#guard Grounding.verdictAt S composed g12 0 = Verdict.violated   -- less than the 1 s window recorded: not stopped for 1 s
 #guard Grounding.verdictAt S composed g12 8 = Verdict.unknown [.divisionByZero "div"]
 #guard Grounding.verdictAt S truckRule { assign := [("x", 2)] } 8 = Verdict.compliant
-#guard Grounding.verdictAt S truckRule { assign := [("x", 2)] } 0 = Verdict.unknown [.windowTruncated "holdsFor"]
+#guard Grounding.verdictAt S truckRule { assign := [("x", 2)] } 0 = Verdict.violated
 
 -- a composed rule's applicability (for exceptions and conditions), and a user quantifier
 def applies : Rule := { composed with id := "test/applies", obligation := .ruleApplies "test/gap" [("x", "x"), ("y", "y")] }

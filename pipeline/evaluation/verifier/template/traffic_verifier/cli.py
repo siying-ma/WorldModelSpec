@@ -8,7 +8,7 @@ import argparse
 import json
 import sys
 
-from .core import VerifierError, laws, verify
+from .core import VerifierError, laws, removed, verify
 from .intake import PROFILES
 
 
@@ -25,11 +25,6 @@ def main(argv=None) -> int:
                          "absent are read as not present (default: the data as delivered)")
     ap.add_argument("--no-focus", action="store_true",
                     help="keep every intersection and carrier, not only those that concern the subject")
-    ap.add_argument("--skip-edge-truncated", action="store_true", default=True,
-                    help="(default) leave out of each grounding's verdict the stretches unknown only because a window "
-                         "reaches past the trace's start or end; an act inside them is not judged (they are listed)")
-    ap.add_argument("--keep-edge-truncated", dest="skip_edge_truncated", action="store_false",
-                    help="join every observation, the stretches the trace's edges keep a rule from reading included")
     ap.add_argument("--all-road-users", action="store_true",
                     help="judge every road user a rule can bind, not only the trace's subject (the ego)")
     ap.add_argument("--law", action="append", dest="law_ids", help="check only this law id (repeatable)")
@@ -46,6 +41,8 @@ def main(argv=None) -> int:
     if a.list:
         for rule, meta in laws().items():
             print(f"{meta['law']:<20} {rule:<22} {meta.get('title', '')}")
+        for rule, meta in removed().items():
+            print(f"{meta['law']:<20} {rule:<22} {meta.get('title', '')}  [left out of this package]")
         for p in PROFILES.values():
             print(f"intake profile {p.name} ({p.version}): {p.ruling}")
         return 0
@@ -55,7 +52,6 @@ def main(argv=None) -> int:
         rep = verify(a.trace, a.manifest, rules=a.rules, law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs,
                      normalize_input=not a.no_normalize, intake=a.intake,
                      all_road_users=a.all_road_users, focus=not a.no_focus,
-                     skip_edge_truncated=a.skip_edge_truncated,
                      explain=False if a.no_explain else ("all" if a.explain_all else True))
     except (VerifierError, ValueError, OSError) as e:
         print(f"verify: {e}", file=sys.stderr)
@@ -70,9 +66,12 @@ def main(argv=None) -> int:
         print()
         for law, v in rep["laws"].items():
             print(f"{law:<20} {v['verdict'].upper() if v['verdict'] == 'violated' else v['verdict']:<15} {v['title']}")
-            if v.get("partial_coverage"):
+            if v.get("abstractions"):
                 print(f"    partial coverage: under the approved abstraction(s) {', '.join(v['abstractions'])}, "
                       "not full statutory compliance")
+            if v.get("missing_obligations"):
+                print(f"    incomplete: left out of this package: {', '.join(m['rule'] for m in v['missing_obligations'])}; "
+                      f"the verdict covers the rules below only, not the whole law")
             for r in v["rules"]:
                 line = f"    {r['rule']:<22} {r['verdict']:<15} {r.get('seconds', '?')} s"
                 if r.get("error"):
@@ -91,10 +90,6 @@ def main(argv=None) -> int:
                         print(f"        {who}: unknown ({', '.join(g['unknown_reasons'])})")
                     elif a.explain_all:
                         print(f"        {who}: {g['verdict']}")
-                    if g.get("edge_truncated_ms"):
-                        left = "; ".join(f"t={_secs(a_)}–{_secs(b)} s" for a_, b in g["edge_truncated_ms"])
-                        span = f" of t={_secs(g['span_ms'][0])}–{_secs(g['span_ms'][1])} s" if g.get("span_ms") else ""
-                        print(f"        {who}: not judged (window past the trace's edge) at {left}{span}")
                     if a.explain_all and not g["violated_ms"]:
                         if g.get("scan_error"):
                             print(f"          (explain failed: {g['scan_error']})")
@@ -105,8 +100,14 @@ def main(argv=None) -> int:
                 if r.get("absent_atoms"):
                     kind = "unsupported" if r.get("support") == "unsupported" else "partially supported"
                     print(f"        {kind}: the manifest declares absent {', '.join(r['absent_atoms'])}")
+        for law, v in rep.get("not_covered", {}).items():
+            print(f"{law:<20} {'not covered':<15} {v['title']}")
+            print(f"    no rule of this law is in this package; left out: "
+                  f"{', '.join(m['rule'] for m in v['missing_obligations'])}")
         print()
         print("violated laws: " + (", ".join(rep["violated_laws"]) or "none"))
+        if rep.get("not_covered_laws"):
+            print("not covered laws (left out of this package): " + ", ".join(rep["not_covered_laws"]))
         if rep["undecided_laws"]:
             print("undecided laws (deadline passed or monitor failed): " + ", ".join(rep["undecided_laws"]))
     return 1 if rep["violated_laws"] else 0

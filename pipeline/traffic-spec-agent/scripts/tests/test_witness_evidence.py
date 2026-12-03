@@ -1,7 +1,6 @@
 """What a witness may be unknown for, checked where the harness can know it. `Scenario.run` admits an
-unknown witness only for atoms its manifest masks or, on a history-boundary witness, a window
-truncated at the trace start; only `blind` carries masked atoms into its witness. The validator
-therefore returns a plan whose other scenario expects unknown without a boundary (the shape of the
+unknown witness only for atoms its manifest masks; only `blind` carries masked atoms into its
+witness. The validator therefore returns a plan whose other scenario expects unknown (the shape of the
 smoke28 plan of 127-3, `branch_1`: unknown for an undeclared assumption); whether masking a planned
 atom is enough is left to the gate, which runs the witness on real Lean. A witness the gate rejects
 reaches the repair with the result the rule reached, its reasons and what the manifest masks. The
@@ -38,7 +37,7 @@ def plan(*more: dict) -> Node:
 
 
 def unknown_errors(n: Node) -> list[str]:
-    return [e for e in validate_a.check_scenarios(n, ONTO) if "expects unknown, but declares no history boundary" in e]
+    return [e for e in validate_a.check_scenarios(n, ONTO) if "expects unknown and is not `blind`" in e]
 
 
 class Plan(unittest.TestCase):
@@ -64,9 +63,11 @@ class Plan(unittest.TestCase):
         self.assertEqual(unknown_errors(n), [])
         self.assertFalse([e for e in validate_a.check_scenarios(n, ONTO) if "blind" in e])
 
-    def test_a_history_boundary_scenario_is_left_to_the_gate(self):
-        n = plan({"name": "history_boundary", "expected": "unknown", "boundary": "the approach before the recording"})
+    def test_a_history_boundary_scenario_is_held_to_a_decided_verdict(self):
+        n = plan({"name": "history_boundary", "expected": "violated", "boundary": "the approach before the recording"})
         self.assertEqual(validate_a.check_scenarios(n, ONTO), [])
+        n = plan({"name": "history_boundary", "expected": "unknown", "boundary": "the approach before the recording"})
+        self.assertEqual(len(unknown_errors(n)), 1)
 
 
 class Rendering(unittest.TestCase):
@@ -87,11 +88,11 @@ class Rendering(unittest.TestCase):
                          "not for an atom the manifest masks; the manifest masks no atom")
 
     def test_the_reasons_of_an_unexpected_unknown_are_kept(self):
-        self.assertEqual(gate.witness_failure("permit", "permit: expected compliant, got unknown [absent_atom:kin_speed, window_truncated:since]"),
-                         "permit: expected compliant, got unknown for [absent_atom:kin_speed, window_truncated:since]")
+        self.assertEqual(gate.witness_failure("permit", "permit: expected compliant, got unknown [absent_atom:kin_speed, sampling_gap:since]"),
+                         "permit: expected compliant, got unknown for [absent_atom:kin_speed, sampling_gap:since]")
 
     def test_any_other_message_is_kept_whole(self):
-        msg = "b: a history-boundary witness, but no window is truncated at the trace start"
+        msg = "b: the grounding names a track the trace does not hold"
         self.assertEqual(gate.witness_failure("b", msg, []), msg + "; the manifest masks no atom")
         self.assertEqual(gate.witness_failure("x", "the trace is not admitted: y"), "x: the trace is not admitted: y")
 

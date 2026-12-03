@@ -281,10 +281,11 @@ You are a one-shot session. Nothing waits for a reply.
     before the act begins when the words require prior conduct. Retain a fixed time or distance
     bound where the law requires it, or where a justified, parameterized observation or recognition
     bound is needed; state its purpose and follow the reading approval rules. Never derive a bound
-    or an event onset from a recording's length, endpoints or identifier. Missing required history
-    leaves the dependent quantity or condition unknown; other branches may still decide the verdict.
-    If the formula language cannot express the required boundary, report an operator gap rather than
-    change the meaning.
+    or an event onset from a recording's length, endpoints or identifier. Inputs missing or
+    uncertain within the recording leave the dependent quantity or condition unknown where Core
+    cannot decide it; history before the recording is not counted, so a search decides from what the
+    recording holds. Other branches may still decide the verdict. If the formula language cannot
+    express the required boundary, report an operator gap rather than change the meaning.
 7. **A word with no observable counterpart is never withdrawn.** Words that state that a road user
    intends, or is preparing, to turn are carried by a declared intention (`intentions`, `int.<name>`)
    of that road user at the region the words name, on a trigger, subject, condition or exception
@@ -423,12 +424,15 @@ on what is trusted and on fixing the cause where it lies hold as well.
 The repair goals of Label feedback do not apply: a review-only repair has the goal below.
 
 - **The repair goal.** On the candidate library a fresh complete review must report no finding.
-  Under a bounded policy, existing holes may remain only where their scope does not increase;
-  under strict there must be none. The conditions responsible for the old findings must remain
+  Existing coverage holes may remain only where their scope does not increase, and no new hole
+  may take the place of a finding. The conditions responsible for the old findings must remain
   covered: their disappearance from a new decomposition is not a repair. A previously assessed
   condition becoming unknown, missing from the assessment or outside its scope does not meet the
-  goal. All affected laws must preserve their established review and label results before the
-  candidate can commit. Improving labels is not this repair's goal.
+  goal. A candidate that resolves at least one old finding, keeps every remaining old finding's
+  condition assessed, and adds no new finding or hole may be kept as progress, but the law is
+  accepted only when the complete goal is met. All affected laws must preserve their established
+  review and label results before the candidate can commit.
+  Improving labels is not this repair's goal.
 
 <!-- /section:review_repair_goal -->
 

@@ -44,7 +44,7 @@ def tv (times : Array Q) : Nat → Rat := fun k => (times[k]!).val
 def specLower (c : Gen) (i : Nat) : Rat :=
   inWindow (tv c.times) (lin (tv c.times) (low c.times c.step c.vals)) (fun _ => 0) 29 c.w.val (tv c.times i)
 def specUpper (c : Gen) (i : Nat) : Rat :=
-  inWindow (tv c.times) (lin (tv c.times) (high c.times c.step c.vals)) (fun y => y - tv c.times 0) 29 c.w.val (tv c.times i)
+  inWindow (tv c.times) (lin (tv c.times) (high c.times c.step c.vals)) (fun _ => 0) 29 c.w.val (tv c.times i)
 
 #guard (List.range 100).all fun seed =>
   let c := gen seed
@@ -53,11 +53,11 @@ def specUpper (c : Gen) (i : Nat) : Rat :=
     (B[i]!).lower.val == specLower c i && (B[i]!).upper.val == specUpper c i &&
     (B[i]!).lower.val ≤ (B[i]!).upper.val
 -- the cases reach windows that start before the first observation, within a cell and at an
--- observation, and every kind of uncertainty
+-- observation, and every kind of uncertainty inside the recording
 def whys : List String := (List.range 100).flatMap fun seed =>
   let c := gen seed
   (boundsAll c.times c.w c.step OP c.vals).toList.flatMap fun b => b.why.map (·.tag.takeWhile (· != ':') |>.toString)
-#guard ["sampling_gap", "window_truncated", "absent_atom"].all fun o => whys.count o > 30
+#guard ["sampling_gap", "absent_atom"].all fun o => whys.count o > 30
 
 -- ---------------------------------------------------------------------------------------------
 -- B. Through the language: φ a state formula over two declarations of the scene, `a` and `b`
@@ -137,32 +137,32 @@ def wide (v : Bool) : List Row := [{ t := 0, a := some v }, { t := 100, a := som
 #guard boundsAt (wide false) 200 (Q.ofInt 200) S = (0, 100)
 #guard verdictAt (wide true) 200 (Q.ofInt 200) S (Q.ofInt 150) = "u:sampling_gap:duration_within"
 
--- Windows that reach before the first observation: that part counts toward the upper bound only.
--- φ true from the first observation to 1500 s; at 1500 s the held time is 1500 to 3600: unknown.
+-- Windows that reach before the first observation: that part counts as not held.
+-- φ true from the first observation to 1500 s; at 1500 s the held time is 1500 s: not more than
+-- the bound
 def t3a : List Row := every10 0 1500 (fun _ => held true true)
-#guard boundsAt t3a 1500 H S = (1500, 3600)
-#guard verdictAt t3a 1500 H S B = "u:window_truncated:duration_within"
--- the same to 1900 s: more than the bound however the earlier part went: violated
+#guard boundsAt t3a 1500 H S = (1500, 1500)
+#guard verdictAt t3a 1500 H S B = "f"
+-- the same to 1900 s: more than the bound
 def t3b : List Row := every10 0 1900 (fun _ => held true true)
-#guard boundsAt t3b 1900 H S = (1900, 3600)
+#guard boundsAt t3b 1900 H S = (1900, 1900)
 #guard verdictAt t3b 1900 H S B = "t"
--- φ false to 3000 s, then true: at 2000 s at most the 1600 s before the trace: compliant;
--- at 3600 s exactly 600 s
+-- φ false to 3000 s, then true: at 2000 s nothing held; at 3600 s exactly 600 s
 def t3c : List Row := every10 0 3000 (fun _ => held false false) ++ every10 3010 3600 (fun _ => held true true)
-#guard boundsAt t3c 2000 H S = (0, 1600)
+#guard boundsAt t3c 2000 H S = (0, 0)
 #guard verdictAt t3c 2000 H S B = "f"
 #guard boundsAt t3c 3600 H S = (600, 600)
 #guard verdictAt t3c 3600 H S B = "f"
--- φ true from the start to 100 s, then false: at 1000 s up to 2600 + 100 s: unknown
+-- φ true from the start to 100 s, then false: at 1000 s exactly 100 s
 def t3d : List Row := every10 0 100 (fun _ => held true true) ++ every10 110 1000 (fun _ => held false false)
-#guard boundsAt t3d 1000 H S = (100, 2700)
-#guard verdictAt t3d 1000 H S B = "u:window_truncated:duration_within"
+#guard boundsAt t3d 1000 H S = (100, 100)
+#guard verdictAt t3d 1000 H S B = "f"
 -- a window starting inside an interval counts the part of it inside the window
 #guard boundsAt t3c 3600 (Q.ofInt 595) S = (595, 595)
 #guard boundsAt t3c 3600 (Q.mk' 1191 2) S = ((1191 : Rat) / 2, (1191 : Rat) / 2)
 -- the first observation stands for nothing: a trace of one observation holds nothing, and the
--- whole window is before it
-#guard boundsAt [{ t := 0 }] 0 H S = (0, 3600)
+-- whole window before it counts nothing
+#guard boundsAt [{ t := 0 }] 0 H S = (0, 0)
 
 -- Exactly the bound is not more than it: compliant; just over it: violated.
 def exact (n : Int) : List Row := every10 0 3600 (fun t r => if t ≥ 10 && t ≤ n then held true true r else held false false r)

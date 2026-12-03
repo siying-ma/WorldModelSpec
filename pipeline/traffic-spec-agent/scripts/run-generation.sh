@@ -98,7 +98,7 @@
 # pushes it first).
 #
 # The launcher itself: RUN_ID (required)  BRANCH (runs/$RUN_ID)  REMOTE (origin)  LAUNCHES (iterations this
-#   invocation, 20)  BASELINE_BRANCH (remote/full-train-generation)  LABEL_DATASET (STAGE=labels: the dataset folder)  OPENAI_KEY_FILE
+#   invocation, 20)  BASELINE_BRANCH (remote/full-train-generation)  LABEL_DATASET (STAGE=labels: the dataset folder, or several joined by a comma)  OPENAI_KEY_FILE
 #   (~/.config/traffic-spec/openai.env, sourced when it exists; never printed or committed)  PYTHON (python3)
 #   PUSH_RETRIES (5)  PUSH_WAIT (60 s)  SKIP_BUILD (1: no `lake build` in the preflight)
 #
@@ -689,7 +689,11 @@ if [ -f "$OPENAI_KEY_FILE" ]; then set +x; set -a; . "$OPENAI_KEY_FILE"; set +a;
 [ -n "${OPENAI_API_KEY:-}" ] || die "OPENAI_API_KEY is not set (the concept review and the aggregate verifier); see the README"
 if [ -n "${ANTHROPIC_API_KEY:-}" ]; then log "claude: ANTHROPIC_API_KEY is set (API billing)"; else log "claude: CLI login (${CLAUDE_CONFIG_DIR:-~/.claude})"; fi
 [ "$("$PYTHON" -m harness split 2>/dev/null | grep -o 'train\|full' | head -1)" = train ] || die "the training split is not active (python -m harness split --use train)"
-if [ "$STAGE" = labels ]; then [ -n "${LABEL_DATASET:-}" ] && [ -d "$LABEL_DATASET" ] || die "STAGE=labels needs LABEL_DATASET, a dataset folder"; fi
+if [ "$STAGE" = labels ]; then
+  [ -n "${LABEL_DATASET:-}" ] || die "STAGE=labels needs LABEL_DATASET, a dataset folder (or several joined by a comma)"
+  IFS=, read -ra _datasets <<<"$LABEL_DATASET"
+  for _d in "${_datasets[@]}"; do [ -d "$_d" ] || die "STAGE=labels: LABEL_DATASET names $_d, not a dataset folder"; done
+fi
 if [ "${SKIP_BUILD:-0}" != 1 ]; then (cd library && lake build >/dev/null) || die "the library does not build"; fi
 "$PYTHON" -m harness doctor >"$LOG_DIR/doctor.log" 2>&1 || die "the doctor failed (see $LOG_DIR/doctor.log)"
 [ "$ACTION" = new ] && git switch -q -c "$BRANCH"     # a new branch from this HEAD: never a reset of an existing one

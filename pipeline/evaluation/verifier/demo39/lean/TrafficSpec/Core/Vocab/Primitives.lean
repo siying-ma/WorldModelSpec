@@ -121,8 +121,8 @@ def qAtom (o : Option Q) (name : String) : QR :=
 -- ---------------------------------------------------------------------------------------------
 -- Scene-level helpers over atoms
 -- ---------------------------------------------------------------------------------------------
-/-- Heading change (degrees, left positive) integrated over the back window of length w:
-    prefix sums of yaw rate × interval, one window query per instant. -/
+/-- Heading change (degrees, left positive) integrated over the back window of length w, restricted
+    to the recording: prefix sums of yaw rate × interval, one window query per instant. -/
 def yawChange (c : Ctx) (x : TrackId) (w : Q) : Array (Except UnknownReason Q) :=
   let n := c.n
   -- sums[i] = Σ_{k ≤ i} ω_k (t_k − t_{k−1}); a missing yaw rate contributes nothing and is tracked
@@ -140,8 +140,7 @@ def yawChange (c : Ctx) (x : TrackId) (w : Q) : Array (Except UnknownReason Q) :
     match wins[i]! with
     | none => .error .outOfRange
     | some win =>
-      if !win.covered then .error (.windowTruncated "prim_heading_change")
-      else if !win.adequate then .error (.samplingGap "prim_heading_change")
+      if !win.adequate then .error (.samplingGap "prim_heading_change")
       else
         let lm := lastMissing[i]!
         if lm ≠ n && lm > win.j0 then .error (.absentAtom "kin_yaw_rate")
@@ -178,11 +177,11 @@ private def closestApproach (s : Scene) (a b : TrackId) (horizon : Q) : Except U
     else pure (some (tstar, Geom.norm (Geom.vadd r (Q.mul tstar v.1, Q.mul tstar v.2))))
 
 /-- Signed heading change (degrees, left positive) over the back window w, integrated from the yaw
-    rate; unknown where the window is truncated, sparsely sampled or a yaw rate is missing. -/
+    rate; where the window reaches before the first observation, the change since the first
+    observation. Unknown where the window is sparsely sampled or a yaw rate is missing. -/
 def prim_heading_change (c : Ctx) (x : TrackId) (w : Q) : Array QR :=
   (yawChange c x w).map fun e => match e with
     | .error r => .error (match r with
-        | .windowTruncated _ => .windowTruncated "prim_heading_change"
         | .samplingGap _ => .samplingGap "prim_heading_change"
         | other => other)
     | .ok Δ => .ok Δ
@@ -461,7 +460,7 @@ theorem headingSince_agrees_prim_heading_change (c : Ctx) (x : TrackId) (g w : Q
   rw [getElem!_pos _ _ (by simpa [hs] using hi), Array.getElem_map] at hb
   simp only [yawChange, Array.getElem_map, Array.getElem_range, hwin, hj0] at hb
   rw [sums_get c x g i hi, sums_get c x g j (by omega)] at hb
-  cases hc : win.covered <;> cases hd : win.adequate <;> simp only [hc, hd] at hb <;> try simp at hb
+  cases hd : win.adequate <;> simp only [hd] at hb <;> try simp at hb
   split at hb
   · simp at hb
   · rename_i Δ heq

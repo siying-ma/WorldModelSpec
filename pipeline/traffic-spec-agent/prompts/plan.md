@@ -39,11 +39,11 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
   formula φ held in the window of length `w` behind the judged observation, as the trace's samples
   show it: each observation stands for the interval since the one before it, counted as held where
   φ is true there and the interval is at most `step`, as not held where φ is false there and the
-  interval is at most `step`, and as either otherwise, as is the part of the window before the
-  trace starts; it compares by `gt` only and is decided only where every such count agrees. Its
-  `step` is the run's reviewed acquisition step parameter, never one you propose. Core marks every
-  verdict that reads it, directly or through another rule, `sampled_duration`: a duration the
-  samples show, not one proved between them.
+  interval is at most `step`, and as either otherwise; the part of the window before the trace
+  starts counts as not held; it compares by `gt` only and is decided only where every such count
+  agrees. Its `step` is the run's reviewed acquisition step parameter, never one you propose. Core
+  marks every verdict that reads it, directly or through another rule, `sampled_duration`: a
+  duration the samples show, not one proved between them.
 - **Concept language** — what a concept record can declare and a concept body can say: the
   formal sorts (a road user, a literal spelling, a count), where a literal formal may appear, and how
   a call fills the formals. A concept you plan is written in it.
@@ -444,9 +444,10 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    with their own window. A concept that carries the search states the same bound in its contract.
    For such a duty the record plans one scenario `history_boundary` beside the four standard ones: a
    trace in which the duty arises, the history the bound needs begins before the recording, the act
-   is not recorded, and no recorded act or visible end of the search decides the verdict; it expects
-   `unknown`, and its `boundary` names the history the trace lacks. A boundary only names missing
-   history; it never turns a verdict the trace decides into unknown.
+   is not recorded; its `boundary` names the history the trace lacks, and it expects the verdict the
+   recording alone decides. A boundary only names missing history; it never makes a verdict unknown.
+   A history-boundary witness checks the verdict under the recording-relative semantics; it does not
+   establish that the recording contains the complete event or the context the law requires.
 4d. **Event-relative history.** When the words relate a condition or a prior act to an event, state
     the event, its recognition point and the relevant history boundary in the record and any concept
     contract. Use an observed onset where it is the boundary the words or the disclosed reading
@@ -454,10 +455,11 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
     before the act begins when the words require prior conduct. Retain a fixed time or distance
     bound where the law requires it, or where a justified, parameterized observation or recognition
     bound is needed; state its purpose and follow the reading approval rules. Never derive a bound
-    or an event onset from a recording's length, endpoints or identifier. Missing required history
-    leaves the dependent quantity or condition unknown; other branches may still decide the verdict.
-    If the formula language cannot express the required boundary, report an operator gap rather than
-    change the meaning.
+    or an event onset from a recording's length, endpoints or identifier. Inputs missing or
+    uncertain within the recording leave the dependent quantity or condition unknown where Core
+    cannot decide it; history before the recording is not counted, so a search decides from what the
+    recording holds. Other branches may still decide the verdict. If the formula language cannot
+    express the required boundary, report an operator gap rather than change the meaning.
 5. **One node per obligation span, and nothing below it.** Two obligations in one line are two
    nodes, `…_o1` and `…_o2`, each segmenting the whole line; in each, the other's obligation span
    and the words only the other needs carry the role `sibling`. An exception or a condition that
@@ -796,7 +798,8 @@ Run the validator on the finished file and fix what it names; then confirm by re
 - every node has the four scenarios (a permission node: `permit`, `idle` and `blind`); the
   `blind` one masks a claimed atom;
 - a node of rule 4c states its trigger, place and history bound in full in `obligation`, and plans
-  the `history_boundary` scenario with its `boundary` where the missing past decides the verdict;
+  the `history_boundary` scenario with its `boundary` where the history the bound needs begins
+  before the recording;
 - no value or threshold appears anywhere in your output except inside `literals`, quoted from the text.
 
 ## Finish

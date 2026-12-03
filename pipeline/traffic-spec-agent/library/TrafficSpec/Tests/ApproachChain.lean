@@ -283,7 +283,7 @@ def E (τ : Trace) (exp : Verdict) (boundary : String := "") (absent : List Stri
 def M (τ : Trace) (exp : Verdict) (boundary : String := "") (absent : List String := []) : String :=
   render ((scen approachPass.id τ exp boundary absent).run rules)
 def U : Verdict := .unknown []
-/-- What `Scenario.run` reports for an unknown whose reasons are no masked atom and no truncation. -/
+/-- What `Scenario.run` reports for an unknown whose reasons are no masked atom. -/
 def stray (rs : String) : String := s!"error: w: unknown for {rs}, not for an atom the manifest masks"
 def lint (τ : Trace) : Bool := TraceLint.checkTrace τ == []
 
@@ -328,11 +328,11 @@ def pairNo := drive pairMap car (pairObs false)
 def pairHalt42 := drive pairMap car ([pe 0 1260 (-300) 0, pe 1 1260 (-300) 0] ++
   ((rng 9).map fun k => pe (2 + k) (1500 + 800 * k) (-300) 800) ++ [pe 11 9200 (-300) 800, pe 12 10000 (-300) 800])
 /-- Starting 5 m into the road, between junction 20 and line 42: through segment 22 the road user is
-    already past 42 at its first observation, so whether it passed 42 there is unknown. -/
+    already past 42 at its first observation, a passing the recording does not show. -/
 def pairStartPast42 := drive pairMap car ([pe 0 500 (-300) 800, pe 1 1300 (-300) 800] ++ (pairObs true).drop 2)
 #guard [pairHalt, pairNo, pairHalt42, pairStartPast42].all lint
 #guard E pairStartPast42 .compliant = "compliant"
-#guard M pairStartPast42 U "the passing of line 42 before the recording" = "unknown [window_truncated:rises]"
+#guard M pairStartPast42 .compliant = "compliant"
 #guard (pairHalt[5]!.occupies.filter (·.1 == 1)).map (·.2) = [10, 21, 22]
 #guard E pairHalt .compliant = "compliant" && M pairHalt .compliant = "compliant"
 #guard E pairNo .violated = "violated" && M pairNo .violated = "violated"
@@ -345,11 +345,11 @@ def pairStartPast42 := drive pairMap car ([pe 0 500 (-300) 800, pe 1 1300 (-300)
 def noEntNo := drive (roadMap none) car (noHalt (-300))
 def noEntHalt := drive (roadMap none) car (properHalt (-300))
 #guard [noEntNo, noEntHalt].all lint
-#guard E noEntNo U = stray "[absent_atom:st_entrance_of, window_truncated:since]"
-#guard M noEntNo U = stray "[absent_atom:st_entrance_of, window_truncated:since, undefined:defined_when]"
+#guard E noEntNo U = stray "[absent_atom:st_entrance_of]"
+#guard M noEntNo U = stray "[absent_atom:st_entrance_of]"
 -- a halt at the unobserved line: compliant if it governs, no duty if not; the rule cannot tell them apart
-#guard E noEntHalt U = stray "[absent_atom:st_entrance_of, window_truncated:since]"
-#guard M noEntHalt U = stray "[absent_atom:st_entrance_of, window_truncated:since, undefined:defined_when]"
+#guard E noEntHalt U = stray "[absent_atom:st_entrance_of]"
+#guard M noEntHalt U = stray "[absent_atom:st_entrance_of, undefined:defined_when]"
 -- an observed line 40 governs the carrier and an unobserved line 41 lies upstream: the recorded halt
 -- at 40 decides the entry; the passing of 41 stays unknown
 def noEnt2Map : List Structure := roadMap ++ [line 41 8000 (m (-6)) (m 0) none]
@@ -358,7 +358,7 @@ def noEnt2No := drive noEnt2Map car (noHalt (-300))
 #guard [noEnt2Halt, noEnt2No].all lint
 #guard E noEnt2Halt .compliant = "compliant"
 #guard E noEnt2No .violated = "violated"
-#guard M noEnt2Halt U = stray "[absent_atom:st_entrance_of, window_truncated:since, undefined:defined_when]"
+#guard M noEnt2Halt U = stray "[absent_atom:st_entrance_of, undefined:defined_when]"
 #guard M noEnt2No .violated = "violated"
 -- the direction missing, the entrance known: a halt with the body on the line is the act at the place;
 -- a halt short of it has no side
@@ -368,9 +368,9 @@ def noDirShort := drive (roadMap (dir := none)) car (properHalt (-300))
 #guard [noDirOn, noDirShort].all lint
 #guard (noDirOn[9]!.occupies.filter (·.1 == 1)).map (·.2) = [10, 21, 40]
 #guard E noDirOn .compliant = "compliant"
-#guard E noDirShort U = stray "[absent_atom:st_lane_direction, window_truncated:since]"
+#guard E noDirShort U = stray "[absent_atom:st_lane_direction]"
 -- the passing itself has no side without the direction
-#guard M noDirOn U = stray "[absent_atom:st_lane_direction, window_truncated:rises, window_truncated:since, undefined:defined_when]"
+#guard M noDirOn U = stray "[absent_atom:st_lane_direction, undefined:defined_when]"
 -- speed masked by the manifest (a blind witness): unknown for the masked atom only
 #guard E roadHalt U (absent := ["kin.speed"]) = "unknown [absent_atom:kin_speed]"
 #guard M roadHalt U (absent := ["kin.speed"]) = "unknown [absent_atom:kin_speed]"
@@ -382,7 +382,7 @@ def wholeHalt := drive wholeMap car (properHalt (-150))
 def wholeNo := drive wholeMap car (noHalt (-150))
 #guard [wholeHalt, wholeNo].all lint
 #guard [wholeHalt, wholeNo].all fun τ =>
-  E τ U = stray "[absent_atom:st_lane_enters, window_truncated:since]" && M τ U = stray "[absent_atom:st_lane_enters, window_truncated:since]"
+  E τ U = stray "[absent_atom:st_lane_enters]" && M τ U = stray "[absent_atom:st_lane_enters]"
 
 -- ---------------------------------------------------------------------------------------------
 -- 4. The approach start: only an observed upstream exit from the zone begins a new approach
@@ -413,8 +413,8 @@ def reenter := drive (roadMap) car (haltAt (-300) ++
 #guard E revIn .compliant = "compliant" && M revIn .compliant = "compliant"
 #guard E cross .compliant = "compliant" && M cross .compliant = "compliant"
 #guard E change .compliant = "compliant" && M change .compliant = "compliant"
--- the same lane change where each lane has its own line at x = 90: the entry is decided; the passing
--- of lane 12's line has no approach start on lane 12 in the trace
+-- the same lane change where each lane has its own line at x = 90: the entry is decided; the search
+-- for a halt at lane 12's line runs back to the trace's start without one
 def change2Map : List Structure :=
   [way, j30, carrier 11 .lane (m (-200)) (m (-3)) (m 100) (m 0) (some east) (some 30),
    carrier 12 .lane (m (-200)) (m (-6)) (m 100) (m (-3)) (some east) (some 30),
@@ -422,7 +422,7 @@ def change2Map : List Structure :=
 def change2 := drive change2Map car changeObs
 #guard lint change2
 #guard E change2 .compliant = "compliant"
-#guard M change2 U "the approach on lane 12 before the recording" = "unknown [window_truncated:since]"
+#guard M change2 .violated = "violated"
 
 -- ---------------------------------------------------------------------------------------------
 -- 5. The side of the mark: oblique, U-shaped, a travel line that misses the mark
@@ -509,7 +509,8 @@ def distAt (τ : Trace) (k : Nat) : Option Q := st_region_geometry_distance τ[k
 #guard E miss2 .violated = "violated" && M miss2 .violated = "violated"
 
 -- ---------------------------------------------------------------------------------------------
--- 6. The history boundary
+-- 6. The recording's start: a search that reaches it finds only what the recording shows, and an
+--    event at the first observation is not observed
 -- ---------------------------------------------------------------------------------------------
 /-- First observed 1 m short of the line moving, no halt, then through. -/
 def startInZone := drive roadMap car ([pe 0 8600 (-300) 300, pe 1 8800 (-300) 300] ++ goThrough 2 (-300))
@@ -518,15 +519,13 @@ def startHalted := drive roadMap car ([pe 0 8740 (-300) 0, pe 1 8740 (-300) 0] +
 /-- First observed inside the junction. -/
 def startAfter := drive roadMap car [pe 0 10400 (-300) 600, pe 1 11000 (-300) 600, pe 2 11600 (-300) 600]
 #guard [startInZone, startHalted, startAfter].all lint
-#guard E startInZone U "the approach before the recording" = "unknown [window_truncated:since]"
-#guard M startInZone U "the approach before the recording" = "unknown [window_truncated:since]"
--- without the boundary the same trace is no witness
-#guard E startInZone U = stray "[window_truncated:since]"
+#guard E startInZone .violated = "violated" && M startInZone .violated = "violated"
+-- a history-boundary witness of the same trace is held to the definite verdict
+#guard E startInZone U "the approach before the recording" = "error: w: expected unknown, got violated []"
+#guard E startInZone .violated "the approach before the recording" = "violated"
 #guard E startHalted .compliant = "compliant" && M startHalted .compliant = "compliant"
-#guard E startAfter U "the entry before the recording" = "unknown [window_truncated:rises]"
-#guard M startAfter U "the passing before the recording" = "unknown [window_truncated:rises]"
--- unknown, never absent
-#guard E startAfter .notApplicable = "error: w: expected not_applicable, got unknown [window_truncated:rises]"
+-- the entry and the passing before the first observation are not events of the recording
+#guard E startAfter .notApplicable = "not_applicable" && M startAfter .notApplicable = "not_applicable"
 
 -- ---------------------------------------------------------------------------------------------
 -- 7. Identity from the target, not from motion; no favourable choice
@@ -542,7 +541,7 @@ def straddle := drive straddleMap car (haltAt (-600) ++ goThrough 11 (-600))
 #guard lint straddle
 #guard (straddle[9]!.occupies.filter (·.1 == 1)).map (·.2) = [10, 12, 13]
 #guard E straddle U = stray "[undefined:defined_when]"
-#guard M straddle U = stray "[undefined:defined_when, window_truncated:since]"
+#guard M straddle U = stray "[undefined:defined_when]"
 /-- Westbound on the one-way roadway 25 (it enters 30), arriving at its exit end into junction 20. -/
 def wrongWay := drive oneWayMap car ((rng 10).map fun k => hp k (8500 - 1000 * k) (-300) 1000 (-1000) 0)
 #guard lint wrongWay
@@ -567,12 +566,12 @@ def evFirst := mkTrace (roadMap) [(2, car, (rng 6).map fun k => pe k (-15000) (-
 #guard [evNotMarked, evUnobserved, evOff, evFirst].all lint
 #guard (evOff[8]!.occupies.filter (·.1 == 1)).map (·.2) = [10]
 #guard E evNotMarked .notApplicable = "not_applicable" && M evNotMarked .notApplicable = "not_applicable"
-#guard E evUnobserved U = stray "[absent_atom:st_entrance_of, window_truncated:since]"
-#guard M evUnobserved U = stray "[absent_atom:st_entrance_of, window_truncated:since]"
+#guard E evUnobserved U = stray "[absent_atom:st_entrance_of]"
+#guard M evUnobserved U = stray "[absent_atom:st_entrance_of]"
 #guard E evOff U = stray "[undefined:defined_when]"
 #guard M evOff U = stray "[undefined:defined_when]"
-#guard E evFirst U = stray "[absent_atom:rel_occupies, absent_atom:kin_speed, absent_atom:st_region_geometry_distance, absent_atom:kin_position, window_truncated:since]"
-#guard M evFirst U = stray "[absent_atom:rel_occupies, absent_atom:kin_position, absent_atom:kin_speed, absent_atom:st_region_geometry_distance, window_truncated:since]"
+#guard E evFirst U = stray "[absent_atom:rel_occupies, absent_atom:kin_speed, absent_atom:st_region_geometry_distance, absent_atom:kin_position]"
+#guard M evFirst U = stray "[absent_atom:rel_occupies, absent_atom:kin_position, absent_atom:kin_speed, absent_atom:st_region_geometry_distance]"
 
 -- ---------------------------------------------------------------------------------------------
 -- Decoded from JSON: a roadway, a shoulder and a bicycle case, written as a source writes them and
@@ -612,7 +611,7 @@ def dShNo := decoded (jShoulder (noHalt (-750)))
 def dBkHalt := decoded (jBike "[11, 12, 14]" (forBody bike (properHalt (-700))))
 def dBkAdj := decoded (jBike "[11, 12]" (forBody bike (noHalt (-700))))
 #guard [dRoadHalt, dRoadNo, dShHalt, dShNo, dBkHalt, dBkAdj].all fun τ => !τ.isEmpty && lint τ
-#guard dRoadHalt.length = 16 && st_lane_enters dRoadHalt[0]! 21 = some 30 && st_entrance_of dRoadHalt[0]! 40 21 = some true
+#guard dRoadHalt.length = 16 && st_lane_enters dRoadHalt[0]! 21 = some (some 30) && st_entrance_of dRoadHalt[0]! 40 21 = some true
 #guard st_bicycle_lane_or_path dBkHalt[0]! 14 = some true && st_lane dBkHalt[0]! 14 = some false
 #guard st_entrance_of dBkAdj[0]! 40 14 = some false
 #guard (dShHalt[9]!.occupies.filter (·.1 == 1)).map (·.2) = [10, 13]

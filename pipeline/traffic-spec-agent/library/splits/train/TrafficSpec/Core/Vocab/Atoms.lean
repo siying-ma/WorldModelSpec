@@ -344,7 +344,8 @@ def st_lane_right_of (s : Scene) (r r' : RegionId) : Option Bool :=
     | some o, some n => if o == n then some false else none
     | _, _ => none
 def st_lane_connectivity (s : Scene) (r : RegionId) : Option (List RegionId) := (st_lane_adjacency s r).bind (·.leadsTo)
-def st_lane_enters (s : Scene) (r : RegionId) : Option RegionId := (st_lane_adjacency s r).bind (·.entersIntersection)
+/-- The intersection carrier `r` enters: `some none` where it is recorded to enter none. -/
+def st_lane_enters (s : Scene) (r : RegionId) : Option (Option RegionId) := (st_lane_adjacency s r).bind (·.entrance)
 def st_on_way (s : Scene) (r : RegionId) : Option (List RegionId) := (s.structure? r).bind (·.ways)
 /-- Whether line `l` marks carrier `a`'s entrance: decided where the line's entrances are observed,
     false for a region known to be neither a stop line nor a crosswalk, unknown otherwise. -/
@@ -612,22 +613,29 @@ def rel_surface_gap_lateral (s : Scene) (a b : TrackId) : Option Q := (rel_surfa
     or overlap, never negative. -/
 def rel_surface_gap_distance (s : Scene) (a b : TrackId) : Option Q := (rel_surface_gap s a b).map Geom.norm
 
-/-- `a` and `b` share a lane and `a` is ahead of `b` along `a`'s heading. The lane is any region both
-    occupy that is of kind lane (`Structure.isOfKind`): unknown when `a` is ahead and no shared region
-    is known to be a lane but one may be. -/
+/-- `a` and `b` share a lane and `a` is ahead of `b` along the lane's designated direction
+    (`st_lane_direction`): `a`'s reference point lies further along it than `b`'s. Every region both
+    occupy that is or may be of kind lane (`Structure.isOfKind`) is read along its own direction, a
+    direction that is absent or the zero vector, or a position that is absent, reading unknown there.
+    False where no such region is shared or every one reads `a` not ahead; true where every one reads
+    `a` ahead and one of them is known to be a lane; unknown otherwise. So `a` ahead of `b` and `b`
+    ahead of `a` are never both true. -/
 def rel_ahead_behind_in_lane (s : Scene) (a b : TrackId) : Option Bool :=
   match (s.relation a b).bind (·.aAheadOfB) with
   | some v => some v
   | none => do
     let ra ← rel_occupies_regions s a
     let rb ← rel_occupies_regions s b
-    let (lon, _) ← relFrame s a b
-    if !Q.lt lon Q.zero then some false
-    else
-      let shared := (s.structures.filter fun st => ra.contains st.id && rb.contains st.id).map (·.isOfKind .lane)
-      if shared.contains (some true) then some true
-      else if shared.contains none then none
-      else some false
+    let shared := s.structures.filter fun st => ra.contains st.id && rb.contains st.id && st.isOfKind .lane != some false
+    let along : Structure → Option Bool := fun st => do
+      let d ← st_lane_direction s st.id
+      let pa ← kin_position s a
+      let pb ← kin_position s b
+      if Q.isZero d.1 && Q.isZero d.2 then none else pure (Q.gt (Geom.dot (Geom.vsub pa pb) d) Q.zero)
+    let vs := shared.map along
+    if vs.all (· == some false) then some false
+    else if vs.all (· == some true) && shared.any (·.isOfKind .lane == some true) then some true
+    else none
 def rel_ahead_in_lane (s : Scene) (a b : TrackId) : Option Bool := rel_ahead_behind_in_lane s a b
 def rel_behind_in_lane (s : Scene) (a b : TrackId) : Option Bool := rel_ahead_behind_in_lane s b a
 

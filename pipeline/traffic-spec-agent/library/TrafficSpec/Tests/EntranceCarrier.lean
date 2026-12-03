@@ -2,6 +2,7 @@ import TrafficSpec.Core.Language.Semantics
 import TrafficSpec.Core.Evidence.TraceLint
 import TrafficSpec.Core.Runtime.Decode
 import TrafficSpec.Core.Runtime.Manifest
+import TrafficSpec.Core.Evidence.Builders
 namespace TrafficSpec.Tests.EntranceCarrier
 open TrafficSpec TrafficSpec.Semantics Units
 
@@ -39,8 +40,8 @@ def lineOf (k : String) (c j : Arg) : Formula :=
 
 -- both ends of the two-way road, supplied as two directed segments
 def ends : Scene := scene [segE, segW, mark 41 .stopLine (some [21]), mark 42 .stopLine (some [22])]
-#guard st_lane_enters ends 21 = some 60
-#guard st_lane_enters ends 22 = some 50
+#guard st_lane_enters ends 21 = some (some 60)
+#guard st_lane_enters ends 22 = some (some 50)
 #guard at0 ends (lineOf "stop_line" (.nat 21) (.nat 60)) = .t
 #guard at0 ends (lineOf "stop_line" (.nat 21) (.nat 50)) = .f
 #guard at0 ends (lineOf "stop_line" (.nat 22) (.nat 50)) = .t
@@ -63,7 +64,7 @@ def wholeListed : Scene := scene [whole, mark 41 .stopLine (some [20])]
 
 -- a shoulder beside a lane: each has its own entrance; the lane's line is not the shoulder's
 def besideLane : Scene := scene [lane10, shoulder23, mark 43 .stopLine (some [10]), mark 44 .stopLine (some [23])]
-#guard st_lane_enters besideLane 23 = some 60
+#guard st_lane_enters besideLane 23 = some (some 60)
 #guard st_entrance_of besideLane 43 23 = some false
 #guard at0 besideLane (lineOf "stop_line" (.nat 23) (.nat 60)) = .t
 #guard at0 besideLane (.atom "st_entrance_of" [.nat 43, .nat 23] []) = .f
@@ -95,7 +96,7 @@ def onlyEast : Scene := scene [segE, carrier 22 .roadway (some west) none, mark 
 
 -- a missing direction is not missing topology: the entrance is decided, the direction unknown
 def noDir : Scene := scene [carrier 21 .roadway none (some 60), mark 41 .stopLine (some [21])]
-#guard st_lane_enters noDir 21 = some 60
+#guard st_lane_enters noDir 21 = some (some 60)
 #guard st_lane_direction noDir 21 = none
 #guard at0 noDir (lineOf "stop_line" (.nat 21) (.nat 60)) = .t
 #guard TraceLint.checkTrace [noDir] = []
@@ -206,8 +207,8 @@ def wholeBike : Structure := { id := 30, kind := .bicycleLaneOrPath, ways := som
 
 -- two segments of opposite direction, each entering its own junction, each with its own line
 def bikeEnds : Scene := scene [bikeE, bikeW, mark 48 .stopLine (some [31]), mark 49 .stopLine (some [32])]
-#guard st_lane_enters bikeEnds 31 = some 60
-#guard st_lane_enters bikeEnds 32 = some 50
+#guard st_lane_enters bikeEnds 31 = some (some 60)
+#guard st_lane_enters bikeEnds 32 = some (some 50)
 #guard at0 bikeEnds (lineOf "stop_line" (.nat 31) (.nat 60)) = .t
 #guard at0 bikeEnds (lineOf "stop_line" (.nat 32) (.nat 50)) = .t
 #guard at0 bikeEnds (lineOf "stop_line" (.nat 31) (.nat 50)) = .f
@@ -254,7 +255,7 @@ def pathSignal : Scene := scene [lane10, bikeE] (devs := [{ id := 9, kind := .tr
 def bikeNoDir (u : RoadUser) : Scene :=
   scene [carrier 31 .bicycleLaneOrPath none (some 60), mark 48 .stopLine (some [31])] [u] [(1, 31)]
 #guard motions.all fun u =>
-  st_lane_enters (bikeNoDir u) 31 == some 60 && st_lane_direction (bikeNoDir u) 31 == none
+  st_lane_enters (bikeNoDir u) 31 == some (some 60) && st_lane_direction (bikeNoDir u) 31 == none
     && at0 (bikeNoDir u) (governing (.nat 48) (.nat 60)) == .t
 #guard TraceLint.checkTrace [scene [carrier 31 .bicycleLaneOrPath none (some 60), mark 48 .stopLine (some [31])]] = []
 
@@ -285,7 +286,7 @@ def bikeτ : Trace := (Decode.parse Decode.trace bikeTrace).toOption.getD []
 def bs : Scene := bikeτ[0]!
 #guard bikeτ.length = 1
 #guard TraceLint.checkTrace bikeτ = []
-#guard (st_lane_enters bs 31, st_lane_enters bs 32, st_lane_enters bs 33, st_lane_enters bs 30) = (some 60, some 50, some 60, none)
+#guard (st_lane_enters bs 31, st_lane_enters bs 32, st_lane_enters bs 33, st_lane_enters bs 30) = (some (some 60), some (some 50), some (some 60), none)
 #guard st_lane_direction bs 33 = none
 #guard (st_entrance_of bs 48 31, st_entrance_of bs 48 10, st_entrance_of bs 43 31) = (some true, some false, some false)
 #guard (st_entrance_of bs 45 10, st_entrance_of bs 45 31) = (some true, some true)
@@ -318,7 +319,7 @@ def segmentTrace : String :=
   "{\"id\": 22, \"kind\": \"shoulder\", \"lane\": {\"enters_intersection\": 50}}, " ++
   "{\"id\": 31, \"kind\": \"stop_line\", \"entrance_of\": [21, 22]}]}]}"
 #guard (Decode.parse Decode.trace segmentTrace).toOption.map (fun τ => TraceLint.checkTrace τ) = some []
-#guard (Decode.parse Decode.trace segmentTrace).toOption.map (fun τ => (st_lane_enters τ[0]! 21, st_entrance_of τ[0]! 31 22)) = some (some 50, some true)
+#guard (Decode.parse Decode.trace segmentTrace).toOption.map (fun τ => (st_lane_enters τ[0]! 21, st_entrance_of τ[0]! 31 22)) = some (some (some 50), some true)
 
 -- ---------------------------------------------------------------------------------------------
 -- Support and masks: a read depends on no carrier kind, and an entrance's read on the line kinds; a
@@ -341,5 +342,48 @@ def entRule : Rule :=
 def oneWay : Scene := scene [carrier 21 .oneWayRoadway (some east) (some 60), mark 41 .stopLine (some [21])]
 #guard at0 (Mask.scene "st.one_way_roadway" oneWay) (lineOf "stop_line" (.nat 21) (.nat 60)) = .t
 #guard at0 (Mask.scene "st.roadway" ends) (lineOf "stop_line" (.nat 21) (.nat 60)) = .t
+
+-- ---------------------------------------------------------------------------------------------
+-- Three records of an entrance: an intersection (lane 10 into 60), none (lane 11, `null`), and not
+-- recorded (lane 13, the key absent); a manifest declaring the relation absent leaves all unknown
+-- ---------------------------------------------------------------------------------------------
+def noEntrance (id : Nat) (k : StructureKind) : Structure :=
+  { id := id, kind := k, ways := some [1], boundary := some pave, lane := some { direction := some east, entersNoIntersection := true } }
+def three : Scene := scene [lane10, noEntrance 11 .lane, carrier 13 .lane (some east) none]
+def entersAt (s : Scene) (c i : Nat) : Tri := at0 s (.atom "st_lane_enters" [.nat c, .nat i] [])
+#guard (st_lane_enters three 10, st_lane_enters three 11, st_lane_enters three 13) = (some (some 60), some none, none)
+#guard [60, 50, 1, 11].map (entersAt three 10) = [.t, .f, .f, .f]
+#guard [60, 50, 1, 11].map (entersAt three 11) = [.f, .f, .f, .f]
+#guard [60, 50].map (entersAt three 13) = [.u, .u]
+#guard [10, 11, 13].all fun c => [60, 50].all fun i => entersAt (mask (withAbsent ["st.lane_enters"]) three) c i == .u
+#guard (entersAt (mask (withAbsent []) three) 11 60, entersAt (mask (withAbsent []) three) 10 60) = (.f, .t)
+-- the record of none is held to the carrier kinds, as an intersection is
+#guard TraceLint.checkTrace [three] = []
+#guard [StructureKind.lane, .turnLane, .roadway, .oneWayRoadway, .shoulder, .bicycleLaneOrPath].all fun k =>
+  TraceLint.checkTrace [scene [noEntrance 30 k]] = []
+#guard [StructureKind.sidewalk, .intersection, .crosswalk, .medianOrDivider].all fun k =>
+  has (TraceLint.checkTrace [scene [{ id := 30, kind := k, ways := some [1], boundary := some pave, lane := some { entersNoIntersection := true } }]])
+    s!"structure 30 ({k}) carries lane.enters_intersection"
+-- as written: a number, null and an absent key decode to the three records, and nothing else does
+def laneTrace (fields : String) : String :=
+  "{\"scenes\": [{\"t\": 0, \"structures\": [{\"id\": 50, \"kind\": \"intersection\"}, " ++
+  "{\"id\": 21, \"kind\": \"lane\", \"lane\": {" ++ fields ++ "}}]}]}"
+def decodedEntrance (fields : String) : Option (Option RegionId × Bool × Option (Option RegionId)) :=
+  (Decode.parse Decode.trace (laneTrace fields)).toOption.bind fun τ =>
+    ((τ[0]!.structure? 21).bind (·.lane)).map fun l => (l.entersIntersection, l.entersNoIntersection, st_lane_enters τ[0]! 21)
+#guard decodedEntrance "\"enters_intersection\": 50" = some (some 50, false, some (some 50))
+#guard decodedEntrance "\"enters_intersection\": null" = some (none, true, some none)
+#guard decodedEntrance "\"direction\": [1, 0]" = some (none, false, none)
+#guard (Decode.parse Decode.trace (laneTrace "\"enters_intersection\": \"none\"")).toOption.isNone
+#guard (Decode.parse Decode.trace (laneTrace "\"enters_intersection\": null")).toOption.map (fun τ => (TraceLint.checkTrace τ, entersAt τ[0]! 21 50)) = some ([], .f)
+
+-- a witness writes the record of none through the lane builder: lane 15 into 60, lane 16 into none
+def built : Trace := TraceLint.completeOccupancy
+  [Build.scene 0 none [] [way1, junction 50, junction 60, Build.lane 15 pave east (enters := some 60),
+    Build.lane 16 pave east (entersNone := true)] []]
+#guard TraceLint.checkTrace built = []
+#guard (st_lane_enters built[0]! 15, st_lane_enters built[0]! 16) = (some (some 60), some none)
+#guard ([60, 50].map (entersAt built[0]! 16), [60, 50].map (entersAt built[0]! 15)) = ([.f, .f], [.t, .f])
+#guard st_lane_enters (Build.scene 0 none [] [Build.lane 17 pave east (enters := some 60) (entersNone := true)] []) 17 = some (some 60)
 
 end TrafficSpec.Tests.EntranceCarrier

@@ -52,16 +52,17 @@ def region (id : RegionId) (kind : StructureKind) (boundary : List Vec) : Struct
 /-- An axis-aligned rectangular region from two corners. -/
 def rect (id : RegionId) (kind : StructureKind) (x0 y0 x1 y1 : Q) : Structure :=
   region id kind [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-/-- A lane with its direction and neighbours. -/
+/-- A lane with its direction and neighbours; `entersNone` records that it enters no intersection. -/
 def lane (id : RegionId) (boundary : List Vec) (direction : Vec)
     (left right : Option RegionId := none) (ordinal count : Option Nat := none)
-    (leadsTo : Option (List RegionId) := none) (enters : Option RegionId := none) : Structure :=
+    (leadsTo : Option (List RegionId) := none) (enters : Option RegionId := none)
+    (entersNone : Bool := false) : Structure :=
   { id := id
     kind := .lane
     boundary := some boundary
     lane := some { direction := some direction, leftNeighbour := left, rightNeighbour := right,
                    ordinalFromLeft := ordinal, countInDirection := count, leadsTo := leadsTo,
-                   entersIntersection := enters } }
+                   entersIntersection := enters, entersNoIntersection := entersNone && enters.isNone } }
 def point (id : RegionId) (kind : StructureKind) (pos : Vec) : Structure :=
   { id := id, kind := kind, position := some pos }
 
@@ -118,7 +119,7 @@ def trace (n : Nat) (t0 : Timestamp) (dt : Q) (f : Nat → Timestamp → Scene) 
     f k t
 
 /-- Repeat the first and last scenes for `before`/`after` seconds at spacing `dt`, so that windows
-    at the ends of the interesting part are covered rather than truncated. -/
+    at the ends of the interesting part lie within the trace. -/
 def pad (τ : Trace) (before after dt : Q) : Trace :=
   match τ.head?, τ.getLast? with
   | some first, some last =>
@@ -143,12 +144,13 @@ end Build
 
 /-- A witness: a rule, a trace, the reading and manifest it assumes, the grounding it speaks
     about (binder ↦ track) and the episode verdict the plan declared over `window` (a closed range
-    of timestamps; the whole trace when absent). A lookback window is truncated at the start of
-    every finite trace, so a witness about a rule with one names the instants it speaks about.
+    of timestamps; the whole trace when absent). A lookback window behind an early instant reaches
+    before the trace's first observation, so a witness about a rule with one names the instants it
+    speaks about.
     A witness is a test of the rule, not evidence about the law: it shows the formulas reach the
     verdict it names, on a scene its author built. A history-boundary witness (`boundary` names the
-    history its trace lacks) shows that the rule stays unknown where the trace does not reach back
-    far enough to decide it. -/
+    history or continuation of an event its trace lacks) is held to its expected verdict like any
+    other witness. -/
 structure Scenario where
   name : String
   rule : String
@@ -164,21 +166,13 @@ structure Scenario where
   deriving Repr, Inhabited
 
 namespace Scenario
-/-- The operators that look back from the observation they judge, by the tag their truncation at the
-    start of a trace carries: only these leave a history-boundary witness unknown. -/
-def pastOps : List String :=
-  ["since", "since_rise", "rises", "once", "holdsFor", "atLast", "count", "distance_while", "prim_heading_change",
-   "heading_since", "duration_within"]
 
 /-- The witness holds when the rule's episode verdict on its grounding has the expected tag, and
     the verdict is reached for the reason the witness is about: a `notApplicable` witness needs an
     instant at which every bound track is present (a track that never appears leaves any rule not
     engaged); an `unknown` witness must be unknown only for atoms its manifest masks, or declared
-    facts it does not supply (an unbound
-    variable, a truncated window or a missing parameter is a defect, not a masked observation),
-    except that a history-boundary witness is unknown for a window truncated at the start of its
-    trace, at least once, and otherwise only for masked atoms; a boundary is declared on an
-    `unknown` witness only.
+    facts it does not supply (an unbound variable or a missing parameter is a defect, not a masked
+    observation).
     The rules are evaluated with their concept calls expanded over `concepts`. The rule-set
     operators (`requiredBy`, `lawful`) range over the witness's own `setMembers`, never over the
     library, so a witness's verdict does not change as the library grows. A trace the
@@ -201,8 +195,6 @@ def run (rules : List Rule) (sc : Scenario) (concepts : List Concept := []) : Ex
     | some (a, b) => a ≤ t && t ≤ b
     | none => true
   let got := Grounding.episode (rows.map (·.2))
-  if !sc.boundary.isEmpty && sc.expected.tag != "unknown" then
-    throw s!"{sc.name}: a history boundary is declared on a witness that expects {sc.expected.tag}, not unknown"
   if got.tag != sc.expected.tag then
     throw s!"{sc.name}: expected {sc.expected.tag}, got {got.tag} {(got.reasons.map UnknownReason.tag)}"
   match sc.expected with
@@ -211,15 +203,12 @@ def run (rules : List Rule) (sc : Scenario) (concepts : List Concept := []) : Ex
     else throw s!"{sc.name}: not applicable, but no instant has every bound track present"
   | .unknown _ =>
     let absent := sc.manifest.absentIds
-    let truncated := fun (w : UnknownReason) => match w with | .windowTruncated op => pastOps.contains op | _ => false
     let stray := got.reasons.filter fun w => match w with
       | .absentAtom n => !(atomIdOf n).any absent.contains
       | .factMissing id => sc.manifest.suppliesFact id
-      | w => sc.boundary.isEmpty || !truncated w
+      | _ => true
     if !stray.isEmpty then
-      throw s!"{sc.name}: unknown for {(stray.map UnknownReason.tag)}, not for an atom the manifest masks{if sc.boundary.isEmpty then "" else " or a window truncated at the trace start"}"
-    else if !sc.boundary.isEmpty && !got.reasons.any truncated then
-      throw s!"{sc.name}: a history-boundary witness, but no window is truncated at the trace start"
+      throw s!"{sc.name}: unknown for {(stray.map UnknownReason.tag)}, not for an atom the manifest masks"
     else pure got
   | _ => pure got
 

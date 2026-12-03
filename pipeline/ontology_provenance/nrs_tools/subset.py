@@ -12,7 +12,11 @@ Its definitions are those the pipeline's definition resolver reaches from its li
 (`harness/model/definitions.py`, under the operator's precedence in
 `config/definition_precedence.json`): every definition a text cites by its bracketed id, every
 definition a defined term of a line resolves to or is ambiguous between, and, transitively, every
-definition the defined terms of those definitions resolve to.
+definition the defined terms of those definitions resolve to. To these it adds every definition a
+road-user class contract of the ontology cites, and the definitions the defined terms of those
+resolve to (followed through resolved terms; a withheld one is added and not followed): the
+aggregate mapping reads a class's cited definition from the run's definitions, so a subset whose
+lines never name the class must still carry it.
 
 The records are copied from laws/full_list/ unchanged; no definition is written or edited here.
 """
@@ -26,6 +30,8 @@ HERE = Path(__file__).resolve().parent
 LAWS_ROOT = HERE.parents[1] / "traffic-spec-agent" / "laws"
 CORPUS_DIR = LAWS_ROOT / "full_list"
 SPLIT_DIR = LAWS_ROOT / "example"
+#: the ontology a training run reads by default, whose class contracts name the cited definitions
+ONTOLOGY = LAWS_ROOT.parent / "ontology" / "ATOMS_train.md"
 
 
 def load(path: Path) -> list[dict]:
@@ -58,15 +64,27 @@ def _corpus():
     return corpus
 
 
-def definitions_for(subset: list[dict], defs: list[dict]) -> list[dict]:
-    """The posted definitions the definition resolver reaches from `subset` (see the header)."""
+def definitions_for(subset: list[dict], defs: list[dict], ontology: Path = ONTOLOGY) -> list[dict]:
+    """The posted definitions the definition resolver reaches from `subset`, and those the road-user
+    class contracts of `ontology` cite with the definitions their terms reach (see the header)."""
     sys.path.insert(0, str(LAWS_ROOT.parent))
-    from harness.model import corpus, definitions as resolver
+    from harness.model import corpus, definitions as resolver, ontology as onto
+    from harness.phases import aggregate
     laws = [corpus.Law(x["id"], x.get("title", ""), x["text"], x.get("source", "")) for x in subset]
     table = resolver.resolve_table(laws, defs, resolver.load_precedence())
     used = {r for x in subset for r in corpus.bracketed_ids(x["text"]) if r.startswith("DEF-")}
     for row in [r for rows in table["laws"].values() for r in rows] + [d for deps in table["dependencies"].values() for d in deps]:
         used |= set(row.get("chain") or []) | set(row.get("candidates") or [])
+    todo = list(aggregate.cited_definitions(onto.load(ontology), {d["id"]: d for d in defs}))
+    used |= set(todo)
+    while todo:
+        for r in resolver.uses_of(table, todo.pop(0)):
+            if r.get("status") not in ("resolved", "withheld"):
+                continue
+            new = [d for d in r.get("chain") or [] if d not in used]
+            used |= set(new)
+            if r["status"] == "resolved":
+                todo += new
     return [d for d in defs if d["id"] in used]
 
 

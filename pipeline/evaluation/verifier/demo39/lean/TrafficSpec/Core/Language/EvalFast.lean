@@ -122,7 +122,7 @@ mutual
   def Term.encL : List Term → List Tok
     | [] => [endTok]
     | t :: ts => Term.enc t ++ Term.encL ts
-  /-- A formula as tokens: its constructor's tag (1–36), then its fields in order. -/
+  /-- A formula as tokens: its constructor's tag (1–37), then its fields in order. -/
   def Formula.enc : Formula → List Tok
     | .tt => [.n 1]
     | .ff => [.n 2]
@@ -160,6 +160,7 @@ mutual
     | .ruleCase id n map => .n 34 :: .s id :: .s n :: encMap map
     | .fact id xs => .n 35 :: .s id :: Arg.encL xs
     | .durationWithin w g φ op b => .n 36 :: .n op.code :: (Term.enc w ++ (Term.enc g ++ (Formula.enc φ ++ Term.enc b)))
+    | .onceWithin m d s φ => .n 37 :: .n m.code :: .s s :: (Term.enc d ++ Formula.enc φ)
 end
 
 theorem Arg.enc_inj : ∀ (a b : Arg) (r₁ r₂ : List Tok), a.enc ++ r₁ = b.enc ++ r₂ → a = b ∧ r₁ = r₂ := by
@@ -392,6 +393,13 @@ mutual
         obtain ⟨rfl, hb⟩ := Term.enc_inj d d' _ _ ha
         obtain ⟨rfl, rfl⟩ := Formula.enc_inj φ φ' r₁ r₂ hb
         exact ⟨by rw [Measure.code_inj hm], rfl⟩
+    | .onceWithin m d s φ, b, r₁, r₂, h => by
+      cases b <;> simp [Formula.enc] at h
+      case onceWithin m' d' s' φ' =>
+        obtain ⟨hm, rfl, ha⟩ := h
+        obtain ⟨rfl, hb⟩ := Term.enc_inj d d' _ _ ha
+        obtain ⟨rfl, rfl⟩ := Formula.enc_inj φ φ' r₁ r₂ hb
+        exact ⟨by rw [Measure.code_inj hm], rfl⟩
     | .untilWithin m d s φ ψ, b, r₁, r₂, h => by
       cases b <;> simp [Formula.enc] at h
       case untilWithin m' d' s' φ' ψ' =>
@@ -556,7 +564,7 @@ mutual
     | .not φ | .always φ | .eventually φ | .rises φ => Formula.names φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ
     | .count φ ψ _ _ => Formula.names φ ++ Formula.names ψ
-    | .holdsFor _ d s φ | .within _ d s φ => s :: (Term.names d ++ Formula.names φ)
+    | .holdsFor _ d s φ | .within _ d s φ | .onceWithin _ d s φ => s :: (Term.names d ++ Formula.names φ)
     | .untilWithin _ d s φ ψ | .atLast _ d s φ ψ => s :: (Term.names d ++ (Formula.names φ ++ Formula.names ψ))
     | .existsUser v φ | .forallUser v φ | .existsRegion _ v φ | .forallRegion _ v φ
     | .existsDevice _ v φ | .forallDevice _ v φ => (Formula.names φ).filter (· != v)
@@ -586,7 +594,7 @@ mutual
     | .not φ | .always φ | .eventually φ | .rises φ => Formula.composes φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ
     | .count φ ψ _ _ => Formula.composes φ || Formula.composes ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => Term.composes d || Formula.composes φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => Term.composes d || Formula.composes φ
     | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ => Term.composes d || (Formula.composes φ || Formula.composes ψ)
     | .existsUser _ φ | .forallUser _ φ | .existsRegion _ _ φ | .forallRegion _ _ φ
     | .existsDevice _ _ φ | .forallDevice _ _ φ => Formula.composes φ
@@ -822,6 +830,10 @@ mutual
       rw [evalAll, evalAll, subjectFor_congr m ha.head, evalTAll_congr d k t β₁ β₂ hc.1 ha.tail.left,
         evalAll_congr d k φ β₁ β₂ hc.2 ha.tail.right] <;> rfl
     | .within m t _ φ, β₁, β₂, hc, ha => by
+      simp only [Formula.names] at ha; simp only [Formula.composes, Bool.or_eq_false_iff] at hc
+      rw [evalAll, evalAll, subjectFor_congr m ha.head, evalTAll_congr d k t β₁ β₂ hc.1 ha.tail.left,
+        evalAll_congr d k φ β₁ β₂ hc.2 ha.tail.right] <;> rfl
+    | .onceWithin m t _ φ, β₁, β₂, hc, ha => by
       simp only [Formula.names] at ha; simp only [Formula.composes, Bool.or_eq_false_iff] at hc
       rw [evalAll, evalAll, subjectFor_congr m ha.head, evalTAll_congr d k t β₁ β₂ hc.1 ha.tail.left,
         evalAll_congr d k φ β₁ β₂ hc.2 ha.tail.right] <;> rfl
@@ -1593,6 +1605,10 @@ mutual
       match windowOf c m d subj with
       | .error w => pure (constU c.n w)
       | .ok (x, dv) => return withinAll (Primitives.positions c.d m x) dv "within" (Primitives.missingPos m) (← fastF c φ)
+    | .onceWithin m d subj φ =>
+      match windowOf c m d subj with
+      | .error w => pure (constU c.n w)
+      | .ok (x, dv) => return onceWithinAll (Primitives.positions c.d m x) dv "onceWithin" (Primitives.missingPos m) (← fastF c φ)
     | .untilWithin m d subj φ ψ =>
       match windowOf c m d subj with
       | .error w => pure (constU c.n w)

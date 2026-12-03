@@ -24,11 +24,11 @@
     only the travel regions whose traffic it controls, or an intersection, read as control of the
     junction itself (`governedKinds`); never a highway, a controlled-access region or a region no
     vehicle travels in. Only a lane, a roadway, a shoulder or a bicycle lane or path, or a kind
-    refining one, carries the intersection it is an approach to (`lane.enters_intersection`); a
-    roadway, one-way roadway, shoulder or bicycle lane or path that carries one is a directed
-    approach segment entering that one intersection, which the check cannot see, and a whole
-    two-way roadway or bicycle path carries none. Only a stop line or a crosswalk
-    lists the carriers whose entrance it marks (`entrance_of`). A place no carrier covers has no
+    refining one, carries `lane.enters_intersection`: the intersection it is an approach to, or null
+    where it enters none; a roadway, one-way roadway, shoulder or bicycle lane or path that carries
+    either is a directed approach segment, which the check cannot see, and a whole two-way roadway
+    or bicycle path carries no `lane.enters_intersection`, not even null. Only a stop line or a
+    crosswalk lists the carriers whose entrance it marks (`entrance_of`). A place no carrier covers has no
     designated direction, a device whose `governs` is not written has no observed control, and a
     line whose `entrance_of` is not written has no observed entrances; none is filled in;
   - valid geometry: a boundary has at least three vertices, all distinct (the first is not
@@ -204,7 +204,7 @@ private def representation (τ : Trace) : List String :=
            else [s!"{at_ s}: structure {st.id} ({st.kind.toString}) carries lane.direction; only a lane, reserved lane, turn lane, ramp lane, bicycle lane or path, roadway, one-way roadway or shoulder does"])
           ++ (if Q.isZero v.1 && Q.isZero v.2 then [s!"{at_ s}: structure {st.id} lane.direction is the zero vector"] else []))
     ++ (s.structures.filterMap fun st =>
-      if firstStructure st.id != some s.t || (st.lane.bind (·.entersIntersection)).isNone || carrierKinds.contains st.kind then none
+      if firstStructure st.id != some s.t || (st.lane.bind (·.entrance)).isNone || carrierKinds.contains st.kind then none
       else some s!"{at_ s}: structure {st.id} ({st.kind.toString}) carries lane.enters_intersection; only a lane, a roadway, a shoulder or a bicycle lane or path, or a kind refining one, enters an intersection as an approach")
     ++ (s.structures.filterMap fun st =>
       if firstStructure st.id != some s.t || !st.entranceObserved || entranceKinds.contains st.kind then none
@@ -259,20 +259,25 @@ private def geometry (τ : Trace) : List String :=
 -- ---------------------------------------------------------------------------------------------
 -- Occupancy, path length, heading against yaw rate
 -- ---------------------------------------------------------------------------------------------
+/-- The pairs (track, structure) of a scene for track `t`: one for each structure whose valid
+    boundary the track's footprint overlaps as closed sets; none where the footprint is undefined. -/
+def footprintOccupancy (s : Scene) (t : TrackId) : List (TrackId × RegionId) :=
+  match footprint s t with
+  | none => []
+  | some fp => s.structures.filterMap fun st => match st_region_geometry_boundary s st.id with
+    | some poly => if (boundaryErrors poly).isEmpty && Geom.polygonsOverlap fp poly then some (t, st.id) else none
+    | none => none
+
 /-- The trace with the occupancy of every observed track derived from the geometry: in each scene,
     for a track in `occupancy_observed` whose footprint is defined, `occupies` holds the pair
     (track, structure) exactly when the footprint and the structure's valid boundary overlap as
-    closed sets; what the trace listed for that track is replaced, every other pair kept. -/
+    closed sets (`footprintOccupancy`); what the trace listed for that track is replaced, every
+    other pair kept. -/
 def completeOccupancy (τ : Trace) : Trace :=
   τ.map fun s =>
     let derived := (s.occupancyObserved.filter (s.tracks.contains ·)).eraseDups.filter (footprint s · |>.isSome)
     let kept := s.occupies.filter fun (t, _) => !derived.contains t
-    let made := derived.flatMap fun t => match footprint s t with
-      | none => []
-      | some fp => s.structures.filterMap fun st => match st_region_geometry_boundary s st.id with
-        | some poly => if (boundaryErrors poly).isEmpty && Geom.polygonsOverlap fp poly then some (t, st.id) else none
-        | none => none
-    { s with occupies := kept ++ made }
+    { s with occupies := kept ++ derived.flatMap (footprintOccupancy s) }
 
 private def occupancy (s : Scene) : List String :=
   let obs := (s.occupancyObserved.filter (s.tracks.contains ·)).eraseDups

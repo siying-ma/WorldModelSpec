@@ -175,7 +175,7 @@ partial def errors (env : DimEnv) : Formula → List DimError
     ++ terms l ++ terms r
   | .not φ | .always φ | .eventually φ | .rises φ => errors env φ
   | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => errors env φ ++ errors env ψ
-  | .holdsFor m d _ φ | .within m d _ φ => window m d ++ errors env φ
+  | .holdsFor m d _ φ | .within m d _ φ | .onceWithin m d _ φ => window m d ++ errors env φ
   | .untilWithin m d _ φ ψ | .atLast m d _ φ ψ => window m d ++ errors env φ ++ errors env ψ
   | .count e s _ _ => errors env e ++ errors env s
   | .durationWithin w g φ _ b =>
@@ -261,7 +261,7 @@ partial def policyErrors (reserved : List String) : Formula → List String
   | .not φ | .always φ | .eventually φ | .rises φ => policyErrors reserved φ
   | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ =>
     policyErrors reserved φ ++ policyErrors reserved ψ
-  | .holdsFor _ d _ φ | .within _ d _ φ => terms d ++ policyErrors reserved φ
+  | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => terms d ++ policyErrors reserved φ
   | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ => terms d ++ policyErrors reserved φ ++ policyErrors reserved ψ
   | .count e s _ _ => policyErrors reserved e ++ policyErrors reserved s
   | .durationWithin w g φ _ b => terms w ++ terms g ++ terms b ++ policyErrors reserved φ

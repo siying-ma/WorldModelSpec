@@ -771,19 +771,25 @@ def hold_reason(run, law: str, s: dict, run_wide: bool = True) -> str | None:
 def work(run, ledger) -> dict[str, list[str]]:
     """The review work: `review` (a law of the review stage with no current row, a failed review
     with attempts left, or a law the operator asked to be reviewed again, `rereview`), `exempt` (a permission-only law with no current exemption) and `repair` (a
-    finding the labels stage has a repair to make for now, `label_repair.awaiting`: the labels stage's
-    work, listed for the report)."""
-    from . import label_repair
+    finding the labels stage has a repair to make for now, `label_repair.awaiting`; before the run's
+    training-data table is written, which the labels stage's first launch does before it routes, every
+    law of the review whose own review stands on findings and is not held: the labels stage's work, for
+    the report and the review stage's hand-over)."""
+    from . import label_repair, training_data
     out = {"review": [], "exempt": [], "repair": []}
     if not required(run):
         return out
+    findings = []
     for law in candidates(run, ledger):
         s = own_status(run, ledger, law)
         if hold_reason(run, law, s):
             continue
         if s["class"] in ("not_run", "stale", "s_failed") or ((run.review_states or {}).get(law) or {}).get("rereview"):
             out["review"].append(law)
-    out["repair"] = [law for law in label_repair.awaiting(run, ledger) if own_status(run, ledger, law)["class"] == "s_finding"]
+        elif s["class"] == "s_finding":
+            findings.append(law)
+    out["repair"] = ([law for law in label_repair.awaiting(run, ledger) if own_status(run, ledger, law)["class"] == "s_finding"]
+                     if training_data.written(run.dir) else findings)
     out["exempt"] = [law for law in candidates(run, ledger, permissions=True)
                      if own_status(run, ledger, law)["class"] in ("not_run", "stale")]
     return out

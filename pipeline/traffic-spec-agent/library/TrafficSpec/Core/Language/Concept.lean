@@ -101,11 +101,11 @@ def bind (σ : Subst) (v : String) : Subst × String :=
 end Subst
 
 mutual
-  partial def substT (σ : Subst) : Term → Term
+  def substT (σ : Subst) : Term → Term
     | .lit q u => .lit q u
     | .param p => match σ.params.find? (·.1 == p) with | some (_, t) => t | none => .param p
     | .measure a args => .measure a (args.map σ.arg)
-    | .quantity c args ps => .quantity c (args.map σ.arg) (ps.map (substT σ))
+    | .quantity c args ps => .quantity c (args.map σ.arg) (substTs σ ps)
     | .distanceWhile s φ => .distanceWhile (σ.name s) (substF σ φ)
     | .sinceRise φ => .sinceRise (substF σ φ)
     | .headingSince s g ψ => .headingSince (σ.name s) (substT σ g) (substF σ ψ)
@@ -117,10 +117,13 @@ mutual
     | .neg a => .neg (substT σ a)
     | .abs a => .abs (substT σ a)
     | .cond φ a b => .cond (substF σ φ) (substT σ a) (substT σ b)
-  partial def substF (σ : Subst) : Formula → Formula
+  def substTs (σ : Subst) : List Term → List Term
+    | [] => []
+    | t :: ts => substT σ t :: substTs σ ts
+  def substF (σ : Subst) : Formula → Formula
     | .tt => .tt
     | .ff => .ff
-    | .atom n args ps => .atom n (args.map σ.arg) (ps.map (substT σ))
+    | .atom n args ps => .atom n (args.map σ.arg) (substTs σ ps)
     | .cmp l op r => .cmp (substT σ l) op (substT σ r)
     | .asm id => .asm id
     | .intent id who target => .intent id (σ.arg who) (σ.arg target)
@@ -136,13 +139,14 @@ mutual
     | .since φ ψ => .since (substF σ φ) (substF σ ψ)
     | .holdsFor m d s φ => .holdsFor m (substT σ d) (σ.name s) (substF σ φ)
     | .within m d s φ => .within m (substT σ d) (σ.name s) (substF σ φ)
+    | .onceWithin m d s φ => .onceWithin m (substT σ d) (σ.name s) (substF σ φ)
     | .untilWithin m d s φ ψ => .untilWithin m (substT σ d) (σ.name s) (substF σ φ) (substF σ ψ)
     | .atLast m d s ψ φ => .atLast m (substT σ d) (σ.name s) (substF σ ψ) (substF σ φ)
     | .count e s op n => .count (substF σ e) (substF σ s) op n
     | .durationWithin w g φ op b => .durationWithin (substT σ w) (substT σ g) (substF σ φ) op (substT σ b)
     | .rises φ => .rises (substF σ φ)
     | .definedWhen p φ => .definedWhen (substF σ p) (substF σ φ)
-    | .derived c args ps => .derived c (args.map σ.arg) (ps.map (substT σ))
+    | .derived c args ps => .derived c (args.map σ.arg) (substTs σ ps)
     | .rule id map => .rule id (map.map fun (i, o) => (i, σ.name o))
     | .ruleApplies id map => .ruleApplies id (map.map fun (i, o) => (i, σ.name o))
     | .requiredBy k who => .requiredBy k (σ.name who)
@@ -185,67 +189,92 @@ def refs (c : Concept) : List String := (atoms c).filter (·.startsWith "drv_")
 private def nextTag : StateM Nat String := modifyGet fun k => (toString k, k + 1)
 
 mutual
-  partial def expandT (cs : List Concept) (fuel : Nat) : Term → StateM Nat Term
-    | .quantity n args ps => do
-      let ps' ← ps.mapM (expandT cs fuel)
-      match cs.find? (·.leanName == n), fuel with
-      | some c, fuel' + 1 =>
-        let tag ← nextTag
-        match instantiate c args ps' tag with
-        | some (.quantity t) => expandT cs fuel' t
-        | _ => pure (.quantity n args ps')
-      | _, _ => pure (.quantity n args ps')
-    | .distanceWhile s φ => do pure (.distanceWhile s (← expandF cs fuel φ))
-    | .sinceRise φ => do pure (.sinceRise (← expandF cs fuel φ))
-    | .headingSince s g ψ => do pure (.headingSince s (← expandT cs fuel g) (← expandF cs fuel ψ))
-    | .aggregate op v φ t => do pure (.aggregate op v (← expandF cs fuel φ) (← expandT cs fuel t))
-    | .add a b => do pure (.add (← expandT cs fuel a) (← expandT cs fuel b))
-    | .sub a b => do pure (.sub (← expandT cs fuel a) (← expandT cs fuel b))
-    | .mul a b => do pure (.mul (← expandT cs fuel a) (← expandT cs fuel b))
-    | .div a b => do pure (.div (← expandT cs fuel a) (← expandT cs fuel b))
-    | .neg a => do pure (.neg (← expandT cs fuel a))
-    | .abs a => do pure (.abs (← expandT cs fuel a))
-    | .cond φ a b => do pure (.cond (← expandF cs fuel φ) (← expandT cs fuel a) (← expandT cs fuel b))
+  /-- One level of expansion: each concept call goes to `onT` (a quantity) or `onF` (a formula)
+      with its parameters already walked; every other node is rebuilt with its parts walked in order. -/
+  def walkT (onT : String → List Arg → List Term → StateM Nat Term)
+      (onF : String → List Arg → List Term → StateM Nat Formula) : Term → StateM Nat Term
+    | .quantity n args ps => do onT n args (← walkTs onT onF ps)
+    | .distanceWhile s φ => do pure (.distanceWhile s (← walkF onT onF φ))
+    | .sinceRise φ => do pure (.sinceRise (← walkF onT onF φ))
+    | .headingSince s g ψ => do pure (.headingSince s (← walkT onT onF g) (← walkF onT onF ψ))
+    | .aggregate op v φ t => do pure (.aggregate op v (← walkF onT onF φ) (← walkT onT onF t))
+    | .add a b => do pure (.add (← walkT onT onF a) (← walkT onT onF b))
+    | .sub a b => do pure (.sub (← walkT onT onF a) (← walkT onT onF b))
+    | .mul a b => do pure (.mul (← walkT onT onF a) (← walkT onT onF b))
+    | .div a b => do pure (.div (← walkT onT onF a) (← walkT onT onF b))
+    | .neg a => do pure (.neg (← walkT onT onF a))
+    | .abs a => do pure (.abs (← walkT onT onF a))
+    | .cond φ a b => do pure (.cond (← walkF onT onF φ) (← walkT onT onF a) (← walkT onT onF b))
     | t => pure t
-  partial def expandF (cs : List Concept) (fuel : Nat) : Formula → StateM Nat Formula
-    | .derived n args ps => do
-      let ps' ← ps.mapM (expandT cs fuel)
-      match cs.find? (·.leanName == n), fuel with
-      | some c, fuel' + 1 =>
-        let tag ← nextTag
-        match instantiate c args ps' tag with
-        | some (.formula φ) => expandF cs fuel' φ
-        | _ => pure (.derived n args ps')
-      | _, _ => pure (.derived n args ps')
-    | .atom n args ps => do pure (.atom n args (← ps.mapM (expandT cs fuel)))
-    | .cmp l op r => do pure (.cmp (← expandT cs fuel l) op (← expandT cs fuel r))
-    | .not φ => do pure (.not (← expandF cs fuel φ))
-    | .and φ ψ => do pure (.and (← expandF cs fuel φ) (← expandF cs fuel ψ))
-    | .or φ ψ => do pure (.or (← expandF cs fuel φ) (← expandF cs fuel ψ))
-    | .implies φ ψ => do pure (.implies (← expandF cs fuel φ) (← expandF cs fuel ψ))
-    | .always φ => do pure (.always (← expandF cs fuel φ))
-    | .eventually φ => do pure (.eventually (← expandF cs fuel φ))
-    | .until φ ψ => do pure (.until (← expandF cs fuel φ) (← expandF cs fuel ψ))
-    | .since φ ψ => do pure (.since (← expandF cs fuel φ) (← expandF cs fuel ψ))
-    | .holdsFor m d s φ => do pure (.holdsFor m (← expandT cs fuel d) s (← expandF cs fuel φ))
-    | .within m d s φ => do pure (.within m (← expandT cs fuel d) s (← expandF cs fuel φ))
+  def walkTs (onT : String → List Arg → List Term → StateM Nat Term)
+      (onF : String → List Arg → List Term → StateM Nat Formula) : List Term → StateM Nat (List Term)
+    | [] => pure []
+    | t :: ts => do let t' ← walkT onT onF t; pure (t' :: (← walkTs onT onF ts))
+  def walkF (onT : String → List Arg → List Term → StateM Nat Term)
+      (onF : String → List Arg → List Term → StateM Nat Formula) : Formula → StateM Nat Formula
+    | .derived n args ps => do onF n args (← walkTs onT onF ps)
+    | .atom n args ps => do pure (.atom n args (← walkTs onT onF ps))
+    | .cmp l op r => do pure (.cmp (← walkT onT onF l) op (← walkT onT onF r))
+    | .not φ => do pure (.not (← walkF onT onF φ))
+    | .and φ ψ => do pure (.and (← walkF onT onF φ) (← walkF onT onF ψ))
+    | .or φ ψ => do pure (.or (← walkF onT onF φ) (← walkF onT onF ψ))
+    | .implies φ ψ => do pure (.implies (← walkF onT onF φ) (← walkF onT onF ψ))
+    | .always φ => do pure (.always (← walkF onT onF φ))
+    | .eventually φ => do pure (.eventually (← walkF onT onF φ))
+    | .until φ ψ => do pure (.until (← walkF onT onF φ) (← walkF onT onF ψ))
+    | .since φ ψ => do pure (.since (← walkF onT onF φ) (← walkF onT onF ψ))
+    | .holdsFor m d s φ => do pure (.holdsFor m (← walkT onT onF d) s (← walkF onT onF φ))
+    | .within m d s φ => do pure (.within m (← walkT onT onF d) s (← walkF onT onF φ))
+    | .onceWithin m d s φ => do pure (.onceWithin m (← walkT onT onF d) s (← walkF onT onF φ))
     | .untilWithin m d s φ ψ => do
-      pure (.untilWithin m (← expandT cs fuel d) s (← expandF cs fuel φ) (← expandF cs fuel ψ))
+      pure (.untilWithin m (← walkT onT onF d) s (← walkF onT onF φ) (← walkF onT onF ψ))
     | .atLast m d s ψ φ => do
-      pure (.atLast m (← expandT cs fuel d) s (← expandF cs fuel ψ) (← expandF cs fuel φ))
-    | .count e s op n => do pure (.count (← expandF cs fuel e) (← expandF cs fuel s) op n)
+      pure (.atLast m (← walkT onT onF d) s (← walkF onT onF ψ) (← walkF onT onF φ))
+    | .count e s op n => do pure (.count (← walkF onT onF e) (← walkF onT onF s) op n)
     | .durationWithin w g φ op b => do
-      pure (.durationWithin (← expandT cs fuel w) (← expandT cs fuel g) (← expandF cs fuel φ) op (← expandT cs fuel b))
-    | .rises φ => do pure (.rises (← expandF cs fuel φ))
-    | .definedWhen p φ => do pure (.definedWhen (← expandF cs fuel p) (← expandF cs fuel φ))
-    | .existsUser v φ => do pure (.existsUser v (← expandF cs fuel φ))
-    | .forallUser v φ => do pure (.forallUser v (← expandF cs fuel φ))
-    | .existsRegion k v φ => do pure (.existsRegion k v (← expandF cs fuel φ))
-    | .forallRegion k v φ => do pure (.forallRegion k v (← expandF cs fuel φ))
-    | .existsDevice k v φ => do pure (.existsDevice k v (← expandF cs fuel φ))
-    | .forallDevice k v φ => do pure (.forallDevice k v (← expandF cs fuel φ))
+      pure (.durationWithin (← walkT onT onF w) (← walkT onT onF g) (← walkF onT onF φ) op (← walkT onT onF b))
+    | .rises φ => do pure (.rises (← walkF onT onF φ))
+    | .definedWhen p φ => do pure (.definedWhen (← walkF onT onF p) (← walkF onT onF φ))
+    | .existsUser v φ => do pure (.existsUser v (← walkF onT onF φ))
+    | .forallUser v φ => do pure (.forallUser v (← walkF onT onF φ))
+    | .existsRegion k v φ => do pure (.existsRegion k v (← walkF onT onF φ))
+    | .forallRegion k v φ => do pure (.forallRegion k v (← walkF onT onF φ))
+    | .existsDevice k v φ => do pure (.existsDevice k v (← walkF onT onF φ))
+    | .forallDevice k v φ => do pure (.forallDevice k v (← walkF onT onF φ))
     | φ => pure φ
 end
+
+/-- The walkers of expansion `fuel` levels deep: a call of a concept `cs` carries is replaced by its
+    body expanded one level less deep; at depth zero, or for a name no concept carries or a call of
+    the wrong arity, the call is kept. -/
+def expandAt (cs : List Concept) : Nat →
+    (Term → StateM Nat Term) × (Formula → StateM Nat Formula)
+  | 0 =>
+    let onT := fun n args ps => pure (Term.quantity n args ps)
+    let onF := fun n args ps => pure (Formula.derived n args ps)
+    (walkT onT onF, walkF onT onF)
+  | fuel' + 1 =>
+    let lower := expandAt cs fuel'
+    let onT := fun n args ps => do
+      match cs.find? (·.leanName == n) with
+      | some c =>
+        let tag ← nextTag
+        match instantiate c args ps tag with
+        | some (.quantity t) => lower.1 t
+        | _ => pure (Term.quantity n args ps)
+      | none => pure (Term.quantity n args ps)
+    let onF := fun n args ps => do
+      match cs.find? (·.leanName == n) with
+      | some c =>
+        let tag ← nextTag
+        match instantiate c args ps tag with
+        | some (.formula φ) => lower.2 φ
+        | _ => pure (Formula.derived n args ps)
+      | none => pure (Formula.derived n args ps)
+    (walkT onT onF, walkF onT onF)
+
+def expandT (cs : List Concept) (fuel : Nat) (t : Term) : StateM Nat Term := (expandAt cs fuel).1 t
+def expandF (cs : List Concept) (fuel : Nat) (φ : Formula) : StateM Nat Formula := (expandAt cs fuel).2 φ
 
 /-- Every concept call expanded, to any depth the library allows. -/
 def expand (cs : List Concept) (φ : Formula) : Formula := (expandF cs (cs.length + 1) φ).run' 0

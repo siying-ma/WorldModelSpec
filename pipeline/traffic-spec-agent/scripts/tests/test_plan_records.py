@@ -281,9 +281,10 @@ class AllRequirementsAtOnce(unittest.TestCase):
 
     def test_a_history_boundary_scenario_names_both_defects(self):
         rec = copy.deepcopy(NODE)
-        rec["scenarios"].append({"name": "history_boundary", "expected": "violated", "boundary": " "})
-        errs = [e for e in validate_a.check_scenarios(Node(rec), ONTO) if "history" in e]
+        rec["scenarios"].append({"name": "history_boundary", "expected": "unknown", "boundary": " "})
+        errs = [e for e in validate_a.check_scenarios(Node(rec), ONTO) if "history_boundary" in e]
         self.assertEqual(len(errs), 2)
+        self.assertTrue(any("expects unknown" in e for e in errs) and any("empty history boundary" in e for e in errs))
 
     def test_a_malformed_declaration_still_has_its_span_checked(self):
         rec = copy.deepcopy(NODE)

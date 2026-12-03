@@ -143,15 +143,15 @@ mutual
     | measure (atom : String) (args : List Arg)              -- a measured atom (Option Q or Option Nat)
     | quantity (concept : String) (args : List Arg) (params : List Term)   -- a Q-valued derived concept
     | distanceWhile (subject : String) (φ : Formula)         -- path length over which φ has held continuously
-    | sinceRise (φ : Formula)                                -- time elapsed since φ last became true
+    | sinceRise (φ : Formula)                                -- time elapsed since φ last became true (since the first observation where φ holds from it)
     /-- The signed heading change (degrees, left positive) of `subject`, integrated from its yaw
         rate, since ψ last became true: from the latest observation at which ψ rose definitely (false
-        at the observation before, true there), counted from zero at that observation. ψ turning false
+        at the observation before, true there), or from the first observation where ψ has been true
+        from it (no onset asserted there), counted from zero at that observation. ψ turning false
         does not end it, nor does a stop; only the next definite rise of ψ starts it again. Unknown
-        where no such rise is observed with ψ known at every observation since (an onset before the
-        recording, or one an unknown value of ψ could hide), where an interval between consecutive
-        observations from the one before the rise onwards is longer than `maxStep`, or where a yaw
-        rate since the rise is missing. `maxStep` is a literal or a reading parameter, a time,
+        where an unknown value of ψ could hide the start, where ψ has held at no observation so far
+        (`undefined`), where an interval between consecutive observations from the one before the
+        start onwards is longer than `maxStep`, or where a yaw rate since the start is missing. `maxStep` is a literal or a reading parameter, a time,
         strictly positive: the sampling standard of the integration, not a window and not a bound on
         how far back the onset may lie. -/
     | headingSince (subject : String) (maxStep : Term) (ψ : Formula)   -- the heading change of subject since ψ last became true
@@ -187,17 +187,18 @@ mutual
     | since (φ ψ : Formula)                                   -- past mirror of until
     | holdsFor (m : Measure) (d : Term) (subject : String) (φ : Formula)   -- φ at every observation in the window behind
     | within (m : Measure) (d : Term) (subject : String) (φ : Formula)     -- φ at some observation in the window ahead
+    | onceWithin (m : Measure) (d : Term) (subject : String) (φ : Formula) -- φ at some observation in the window behind
     | untilWithin (m : Measure) (d : Term) (subject : String) (φ ψ : Formula)   -- ψ at some observation in the window ahead, φ at every one before it
     | atLast (m : Measure) (d : Term) (subject : String) (ψ φ : Formula)   -- φ at the last observation in the window behind at which ψ held
-    | count (edge : Formula) (sinceφ : Formula) (op : CmpOp) (n : Nat)   -- rising edges of `edge` since `sinceφ` became true (start of its latest run); `n` is a literal in unit count
+    | count (edge : Formula) (sinceφ : Formula) (op : CmpOp) (n : Nat)   -- rising edges of `edge` since `sinceφ` became true (start of its latest run, the first observation where that run reaches it); `n` is a literal in unit count
     /-- The time φ held in the window of length `w` behind the judged observation, as the trace's
         samples show it, compared by `op` with `bound`. Observation `k` stands for the interval
         since the observation before it (the first observation for nothing): that interval counts
         as held where φ is true at `k` and the interval is at most `step`, as not held where φ is
         false at `k` and the interval is at most `step`, and as either where φ is unknown at `k` or
         the interval is longer than `step`; the part of the window before the first observation
-        counts as either. True where every such reading satisfies the comparison, false where none
-        does, unknown otherwise (`samplingGap`, `windowTruncated`, φ's reasons). `w`, `step` and
+        counts as not held. True where every such reading satisfies the comparison, false where none
+        does, unknown otherwise (`samplingGap`, φ's reasons). `w`, `step` and
         `bound` are times; `step` is a literal or a reading parameter, strictly positive: the
         longest interval taken as one sample, not evidence that no observation is missing. Every
         verdict that reads it, directly or through another rule, is marked `sampled_duration`. -/
@@ -271,7 +272,7 @@ mutual
     | .cmp l _ r => termAtoms l ++ termAtoms r
     | .not φ | .always φ | .eventually φ | .rises φ => atoms φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => atoms φ ++ atoms ψ
-    | .holdsFor m d _ φ | .within m d _ φ => measureAtom m :: termAtoms d ++ atoms φ
+    | .holdsFor m d _ φ | .within m d _ φ | .onceWithin m d _ φ => measureAtom m :: termAtoms d ++ atoms φ
     | .untilWithin m d _ φ ψ => measureAtom m :: termAtoms d ++ atoms φ ++ atoms ψ
     | .atLast m d _ ψ φ => measureAtom m :: termAtoms d ++ atoms ψ ++ atoms φ
     | .count e s _ _ => atoms e ++ atoms s
@@ -301,7 +302,7 @@ mutual
     | .cmp l _ r => termParams l ++ termParams r
     | .not φ | .always φ | .eventually φ | .rises φ => params φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => params φ ++ params ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termParams d ++ params φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termParams d ++ params φ
     | .untilWithin _ d _ φ ψ => termParams d ++ params φ ++ params ψ
     | .atLast _ d _ ψ φ => termParams d ++ params ψ ++ params φ
     | .count e s _ _ => params e ++ params s
@@ -329,7 +330,7 @@ mutual
     | .cmp l _ r => termCompositions l ++ termCompositions r
     | .not φ | .always φ | .eventually φ | .rises φ => compositions φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => compositions φ ++ compositions ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termCompositions d ++ compositions φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termCompositions d ++ compositions φ
     | .untilWithin _ d _ φ ψ => termCompositions d ++ compositions φ ++ compositions ψ
     | .atLast _ d _ ψ φ => termCompositions d ++ compositions ψ ++ compositions φ
     | .count e s _ _ => compositions e ++ compositions s
@@ -360,7 +361,7 @@ mutual
     | .cmp l _ r => termRefLeaves l ++ termRefLeaves r
     | .not φ | .always φ | .eventually φ | .rises φ => refLeaves φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => refLeaves φ ++ refLeaves ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termRefLeaves d ++ refLeaves φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termRefLeaves d ++ refLeaves φ
     | .untilWithin _ d _ φ ψ => termRefLeaves d ++ refLeaves φ ++ refLeaves ψ
     | .atLast _ d _ ψ φ => termRefLeaves d ++ refLeaves ψ ++ refLeaves φ
     | .count e s _ _ => refLeaves e ++ refLeaves s
@@ -388,7 +389,7 @@ mutual
     | .not φ | .always φ | .eventually φ | .rises φ => readsDuration φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ | .count φ ψ _ _ =>
       readsDuration φ || readsDuration ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termReadsDuration d || readsDuration φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termReadsDuration d || readsDuration φ
     | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ => termReadsDuration d || readsDuration φ || readsDuration ψ
     | .existsRegion _ _ φ | .forallRegion _ _ φ | .existsDevice _ _ φ | .forallDevice _ _ φ
     | .existsUser _ φ | .forallUser _ φ => readsDuration φ
@@ -420,7 +421,7 @@ mutual
     | .cmp l _ r => termLiterals l ++ termLiterals r
     | .not φ | .always φ | .eventually φ | .rises φ => literals φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => literals φ ++ literals ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termLiterals d ++ literals φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termLiterals d ++ literals φ
     | .untilWithin _ d _ φ ψ => termLiterals d ++ literals φ ++ literals ψ
     | .atLast _ d _ ψ φ => termLiterals d ++ literals ψ ++ literals φ
     | .count e s _ n => literals e ++ literals s ++ (if n = 0 then [] else [(Q.ofInt (Int.ofNat n), .count)])
@@ -453,7 +454,7 @@ partial def leaves : Formula → List String
   | .ruleCase id n _ => [s!"ruleCase {id} {n}"]
   | .not φ | .always φ | .eventually φ | .rises φ => leaves φ
   | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => leaves φ ++ leaves ψ
-  | .holdsFor _ _ _ φ | .within _ _ _ φ => leaves φ
+  | .holdsFor _ _ _ φ | .within _ _ _ φ | .onceWithin _ _ _ φ => leaves φ
   | .untilWithin _ _ _ φ ψ => leaves φ ++ leaves ψ
   | .atLast _ _ _ ψ φ => leaves ψ ++ leaves φ
   | .count e s _ _ => leaves e ++ leaves s
@@ -480,6 +481,7 @@ partial def replaceLeafAux (k : Nat) (r : Formula) : Formula → Formula × Nat
   | .since φ ψ => let (φ', ψ', n) := two k r φ ψ; (.since φ' ψ', n)
   | .holdsFor m d s φ => let (φ', n) := replaceLeafAux k r φ; (.holdsFor m d s φ', n)
   | .within m d s φ => let (φ', n) := replaceLeafAux k r φ; (.within m d s φ', n)
+  | .onceWithin m d s φ => let (φ', n) := replaceLeafAux k r φ; (.onceWithin m d s φ', n)
   | .untilWithin m d s φ ψ => let (φ', ψ', n) := two k r φ ψ; (.untilWithin m d s φ' ψ', n)
   | .atLast m d s ψ φ => let (ψ', φ', n) := two k r ψ φ; (.atLast m d s ψ' φ', n)
   | .count e s op c => let (e', s', n) := two k r e s; (.count e' s' op c, n)
@@ -531,7 +533,7 @@ mutual
     | .cmp l _ r => termDeclared l ++ termDeclared r
     | .not φ | .always φ | .eventually φ | .rises φ => declared φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => declared φ ++ declared ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termDeclared d ++ declared φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termDeclared d ++ declared φ
     | .untilWithin _ d _ φ ψ => termDeclared d ++ declared φ ++ declared ψ
     | .atLast _ d _ ψ φ => termDeclared d ++ declared ψ ++ declared φ
     | .count e s _ _ => declared e ++ declared s
@@ -566,7 +568,7 @@ mutual
     | .cmp l _ r => termAggregateIds l ++ termAggregateIds r
     | .not φ | .always φ | .eventually φ | .rises φ => aggregateIds φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ => aggregateIds φ ++ aggregateIds ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termAggregateIds d ++ aggregateIds φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termAggregateIds d ++ aggregateIds φ
     | .untilWithin _ d _ φ ψ => termAggregateIds d ++ aggregateIds φ ++ aggregateIds ψ
     | .atLast _ d _ ψ φ => termAggregateIds d ++ aggregateIds ψ ++ aggregateIds φ
     | .count e s _ _ => aggregateIds e ++ aggregateIds s
@@ -612,6 +614,7 @@ partial def elimCond : Formula → Formula
   | .since φ ψ => .since (elimCond φ) (elimCond ψ)
   | .holdsFor m d s φ => .holdsFor m d s (elimCond φ)
   | .within m d s φ => .within m d s (elimCond φ)
+  | .onceWithin m d s φ => .onceWithin m d s (elimCond φ)
   | .untilWithin m d s φ ψ => .untilWithin m d s (elimCond φ) (elimCond ψ)
   | .atLast m d s ψ φ => .atLast m d s (elimCond ψ) (elimCond φ)
   | .count e s op n => .count (elimCond e) (elimCond s) op n

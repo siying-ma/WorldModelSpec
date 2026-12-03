@@ -60,4 +60,7 @@ EOF
 "$WORK/lean/.lake/build/bin/explaintest" "$PKG/data/reading.json"
 
 echo "== Python checks (cases in $CASES)"
-[ "${SKIP_PY:-}" ] || PKG="$PKG" DELIVERED="$DELIVERED" python3 -B -m unittest -v "$HERE/test_explain.py" "$HERE/test_intake.py" "$HERE/test_focus.py" "$HERE/test_edge.py"
+# two processes: the intake and focus checks import `traffic_verifier` from the delivered package, the
+# explain checks from the built copy, and one process would keep whichever it imported first
+[ "${SKIP_PY:-}" ] || PKG="$PKG" DELIVERED="$DELIVERED" python3 -B -m unittest -v "$HERE/test_explain.py"
+[ "${SKIP_PY:-}" ] || PKG="$PKG" DELIVERED="$DELIVERED" python3 -B -m unittest -v "$HERE/test_intake.py" "$HERE/test_focus.py"

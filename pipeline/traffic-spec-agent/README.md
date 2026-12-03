@@ -148,7 +148,7 @@ python -m harness label_check <run>
 # gives back to a law (a `grants` row in its label state: n, by, authorization, evidence, at) raise that
 # law's limit and the run's by n, and change no count, attempt row or dollar cap
 python -m harness loop --run_id <run> --laws <subset> --label_repair \
-    --label_dataset <dataset> \
+    --label_dataset <dataset>[,<dataset>...] \
     [--label_repair_attempts 2] [--label_repair_budget 10] ...
 
 # build a training dataset from one restored delivery (see *The training dataset*); refuses an existing <out_dir>
@@ -167,7 +167,7 @@ python -m harness validate --blueprint_file <blueprint.jsonl> --laws <laws.jsonl
 python -m harness gate --run_id <run> --node_id <node>   # the gate for one node or concept id (what a coding session runs)
 python -m harness surface                                  # the generated Core surface a coding session is shown
 python -m harness verify --run_id <run>                    # today's gates on every record of the run and its base chain, the active library's witnesses, changed contexts; fenced records reported apart
-python -m harness label_check <run> --dataset <dataset>   # once the loop has stopped: the frozen library scored on the labelled training recordings of a dataset built from one delivery; writes results/<run>/label_check/
+python -m harness label_check <run> --dataset <dataset>[,<dataset>...]   # once the loop has stopped: the frozen library scored on the labelled training recordings of one or several datasets, each built from one delivery (over several, each law's outcome is also given per dataset); writes results/<run>/label_check/
 python -m harness review_decide <run> - acknowledge --stop <stop-id> --record <record.json>
 python -m harness review_decide <run> <law> reconcile --record <record.json>
 python -m harness review_decide <run> <law> rereview --record <record.json>
@@ -275,16 +275,9 @@ repair session.
 The fixed set, the label contract, the scoring code (with `Explain.lean`) and the limits are bound
 at the run's start; a change refuses resumption. An unknown recording keeps its reasons as
 blockers, each with a class and a handling: only `library` sends the law to a coverage repair
-(outcome `undecided`); `data`, `time_contract`, `harness`, `aggregate` and `investigate` are
-reported. One more route reaches that repair, with the attribution unchanged: a truncated window
-(`time_contract`) that Explain locates as carried by the ego's unknown, anywhere in the recording
-(`explain --scan --json` reports, per grounding, the truncated windows the verdict carries, each
-traced through the rule's source map to where it is written, its concept calls and binding; the
-monitor's `--json --segments` gives the reasons per run of observations they are checked against),
-and whose length is a reading parameter `p.*` of the window's unit, gives its blocker a
-`window_diagnosis` eligibility (`recorded/scoring.py`, `diagnose_windows`); the evidence block lists
-the located windows, the coverage and whether it is partial, and states that a window should be
-anchored to the event itself rather than depend on history from before the recording began. The source check is computed once with the fixed set and stored in
+(outcome `undecided`); `data`, `harness`, `aggregate` and `investigate` are reported. Core reads
+every observation of a recording, its start and end included, so no reason arises from the
+recording's boundary alone. The source check is computed once with the fixed set and stored in
 `results/<run>/source_check.json`; it changes no status, and only a label repair is shown it, as
 diagnostics. A Smoke 1 run (without `--label_repair`) freezes the library and
 scores it after the loop; a Smoke 2 run adds the repairs.
@@ -322,6 +315,15 @@ the split's atom ids, the label contract, the exclusions, each source's projecte
 and each recording's id, source, projected trace sha256 and label fields. A dataset folder of
 another layout (such as the archive-and-revision-package folder `demo-accepted-191-core-v2-train`)
 is refused when read, with the instruction to rebuild it from one delivery.
+
+A run may read several datasets, each built from its own delivery: `--label_dataset` (and
+`label_check --dataset`, `LABEL_DATASET`) names their folders joined by a comma. Each is read apart,
+with its own `DATASET.json`, `INDEX.csv` labels and source manifests; nothing is merged. A dataset is
+named by its key, the first 12 hex digits of its data version, and a recording by
+`<dataset key>:<recording id>`, so equal recording ids in two datasets are two recordings. The run's
+comparison set then records each dataset's data version, index digest and split (`datasets`), and its
+`data_version` and `index` are digests over those, in key order. Two datasets of one delivery, the
+same data version twice, or datasets of different splits are refused. One folder reads exactly as before.
 
 **The behaviour review and its two judges.** The node behaviour review and its two judges are retired
 (run version 3): a gated node is accepted, and its law is checked by the label check; the concept review
@@ -381,8 +383,8 @@ is still defective leaves the review undecided, and unless another case is uphel
 `reviewer`, as an invalid judge does below. Before the reviewer is asked, the harness computes the
 history the rule's verdict at an observation reads (nested windows added up, one observation more
 per `rises`, a window ahead counted ahead, a concept read with its call's values) and states it with
-the parameters; a truncated look-back's message repeats it. A message on a sparsely sampled
-look-back names the rule's time and distance parameters with their values. Every advisory or divergence
+the parameters. A message on a sparsely sampled look-back names the rule's time and distance
+parameters with their values. Every advisory or divergence
 situation of the reviewer that names a proposed parameter of the rule by its id is copied to
 `TO_USER.md` under that parameter's review line, labelled with what became of it (information
 only; it routes nothing). An admitted divergence goes to *stage A*
@@ -521,10 +523,9 @@ at start are kept in the snapshot until `TO_USER.md` receives them.
 Plan validation returns a node or concept record that claims an atom or primitive reading a region (other than a region kind) without claiming, for each of its region arguments, a kind that can bind it: one whose regions include a kind Core declares there (`TraceLint.regionArgKinds`: per atom or primitive and argument index, the named kind lists the trace check holds the field read there to, or any; printed by `scripts/RegionKinds.lean`, cached in `library/.lake/region_kinds/` on the split, Core, the exporter and its schema; a build-time `#guard` holds the table to exactly one entry per region argument of the dispatch tables; a failed export or a missing entry stops the run as a validator fault, never read as any; a probe of Core over admitted traces, `scripts/tests/region_kinds_probe.lean`, is a regression test that refutes a table too narrow or too broad and never supplies a constraint). A concept with a region formal is exempt, its caller's quantifier naming that kind. How the region is tied to the road user is the formula's, checked at the gate (`UNANCHORED_VARIABLE`). Validator A returns a concept
 whose contract states a figure its `literals` do not declare, and one with a literal formal whose
 values are region or device kinds that does not claim the kind atom of each (the body reads them all).
-It also returns a node scenario other than `blind` that expects unknown without a history boundary:
-only `blind` carries masked atoms into its witness, and `Scenario.run` admits an unknown witness only for
-an atom its manifest masks or, on a history-boundary witness, a window truncated at the trace start. Whether
-a `blind` mask leaves the rule unknown is the gate's, on the built witness.
+It also returns a node scenario other than `blind` that expects unknown: only `blind` carries masked
+atoms into its witness, and `Scenario.run` admits an unknown witness only for an atom its manifest
+masks. Whether a `blind` mask leaves the rule unknown is the gate's, on the built witness.
 
 **Do not edit the pipeline tree while a loop runs.** The gate digests the whole tree; an edit to the
 harness or the prompts during a coding session is a scope violation of that session, and pauses the run.
@@ -1231,7 +1232,11 @@ A call sent once (the rule reviewer's) has its exact request's input tokens coun
 sent (`POST /v1/responses/input_tokens`), the count bound to the request's digest; it is reserved at
 the counted tokens and its output limit at the model's long-context prices, with no cache discount,
 sent with `service_tier: default`, and settled from its reported usage, priced whole in the tier its
-reported `input_tokens` (cached included) fall in. A count that fails sends nothing and is an
+reported `input_tokens` (cached included) fall in. Its request body, the exact bytes sent (no
+header), is kept gzip-compressed as `request.json.gz` in the call's directory before the count, its
+SHA-256 after decompression the intent's `create_sha256`; the bytes sent are read back from it, and a
+file there already is reused only when it holds those bytes, never written again, and is otherwise an
+integrity stop (`data_integrity_failure`). A count that fails sends nothing and is an
 infrastructure failure. An answer whose charge the price table cannot give (another service tier or
 none, no usage, counts that cannot be priced) is settled at its reservation (`cost_source:
 reservation`, `actual_charge: unknown`), never at zero, and writes the `unpriced` stop of every send

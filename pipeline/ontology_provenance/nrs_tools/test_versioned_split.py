@@ -97,3 +97,16 @@ class RosterTests(unittest.TestCase):
                  'text': 'The driver of any vehicle, when meeting any school bus, shall stop.'}]
         got = [d['id'] for d in split.split_definitions(rows, definitions)]
         self.assertEqual(got, ['DEF-NRS-484A-230', 'DEF-NRS-484A-080'])
+
+    def test_definitions_a_class_contract_cites_come_with_the_terms_they_use(self):
+        definitions = [{'id': 'DEF-NRS-484A-030', 'title': 'Bus defined', 'source': 'NRS 484A.030',
+                        'text': '“Bus” means a vehicle designed for carrying more than 10 passengers.'},
+                       {'id': 'DEF-NRS-484A-080', 'title': 'Driver defined', 'source': 'NRS 484A.080',
+                        'text': '“Driver” means every person who drives.'},
+                       {'id': 'DEF-NRS-484A-320', 'title': 'Vehicle defined', 'source': 'NRS 484A.320',
+                        'text': '“Vehicle” means every device upon a highway.'},
+                       {'id': 'DEF-LVMC-11-02-130', 'title': 'Roundabout defined', 'source': 'LVMC 11.02.130',
+                        'text': '“Roundabout” means an intersection with a circulatory roadway.'}]
+        rows = [{'id': 'NRS-484B-999-1', 'title': '', 'source': 'NRS 484B.999(1)', 'text': 'The driver shall stop.'}]
+        got = [d['id'] for d in split.split_definitions(rows, definitions)]
+        self.assertEqual(got, ['DEF-NRS-484A-030', 'DEF-NRS-484A-080', 'DEF-NRS-484A-320'])

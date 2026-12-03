@@ -207,7 +207,7 @@ class OperatorLists(Base):
                              [("NRS 484A.100", [L[3]], 1), ("NRS 484A.320", [L[1], L[2]], 3), ("NRS 484A.320", [L[2]], 1)])
             self.assertEqual(len({(x["corpus_source"], br.question_key({"reason": x["question"]})) for x in got}), len(got))   # each once
             self.assertEqual(br.own_status(run, ledger, L[1])["class"], "s_clear")
-            self.assertEqual(br.work(run, ledger)["repair"], [])
+            self.assertEqual(br.work(run, ledger)["repair"], [L[2]])              # its finding, never a question, is repaired
 
 
 def premise_open(question: str, entry: str | None = None) -> dict:

@@ -7,6 +7,32 @@ rules, and a compiled monitor) plus a small Python 3 command and API with no dep
 the standard library. Nothing here formalizes law; the rules are fixed when the package is built
 (`PROVENANCE.json` names the run they come from and the Core digest).
 
+## This delivered version is reduced
+
+Operator ruling, 2026-12-02: three rules of run `demo39-1129-0109` are left out of this version,
+until a later package (demo40) replaces it. Under the closed-recording Core the recording's boundary
+no longer yields unknown, so the run's witnesses for these rules no longer exercise some of their
+leaves (`harness verify` fences them VACUOUS), and one witness (`NRS_484A_450_2/history_boundary`)
+still expects unknown. No witness was written by hand to keep them. The package holds 26 of the
+run's 29 rules; `PROVENANCE.json` keeps the original record and adds `reduced`, and
+`data/rules.json` lists the three under `removed`.
+
+| law | rule left out | spans | obligation it carried | what the package reports |
+|---|---|---|---|---|
+| NRS-484A-450-2 | `NRS_484A_450_2` (the law's only rule) | s1-s5, the whole subsection | stop, approaching a stop intersection indicated by a stop sign, before the near-side crosswalk, else at a clearly marked stop line, else at the point nearest the intersecting highway with a view of approaching traffic on it, before entering the intersection | not covered: listed in `not_covered_laws`, no verdict |
+| NRS-484B-257-1 | `NRS_484B_257_1_o1` | s5 (obligation), s6 (standard), under s1, s3, s4 | where proper signs are erected (and traffic is not controlled by a police officer or a signal), stop or yield at a clearly marked stop line, else before the near-side crosswalk, else at the point nearest the intersection with a view of approaching traffic on the through highway; a slowing suffices where a yield sign governs | partial: `NRS_484B_257_1_o2` (s7-s13, yielding the right-of-way after the stop or slowing) is left; the law carries `missing_obligations` |
+| NRS-484B-257-2 | `NRS_484B_257_2_o1` | s4 (obligation), s5 (the manner of subsection 1), under s1, s3, s6-s8 | stop in obedience to a stop sign or yield in compliance with a yield sign, in the manner of subsection 1, before entering an intersection with a stop or yield sign at one or more entrances though not part of a through highway; it composes `NRS_484B_257_1_o1` | partial: `NRS_484B_257_2_o2` (s9-s14, proceeding cautiously and yielding within the intersection) is left; the law carries `missing_obligations` |
+
+A `compliant` or `not_applicable` verdict of NRS-484B-257-1 or NRS-484B-257-2 is therefore never
+compliance with the whole law; a `violated` verdict is a violation of the obligation that is left. No
+concept, parameter, aggregate or declaration was removed: every one the three rules read is read by
+a rule that is left. See Output, "Obligations left out", for the report's fields.
+
+This version is not maintained further. Other rules kept here, such as `NRS_484B_223_1b` and
+`NRS_484B_250_4_o1`, still have run witnesses written for the earlier boundary semantics (a
+`history_boundary` scenario expecting unknown). They are not updated: the verifier package and the
+demo run are both rebuilt after the next demo run, and that rebuild replaces this package as a whole.
+
 ## Install
 
 Requirements: Linux or macOS, `bash`, `curl`, `git`, Python 3.8+, about 2 GB of disk.
@@ -31,7 +57,6 @@ then fetches the Lean version pinned in `lean/lean-toolchain`. Finally it builds
 | `--intake PROFILE` | optional: take the data in by its parser's profile first (see Intake below); default: the data as delivered |
 | `--all-road-users` | judge every road user a rule can bind, not only the trace's subject (the ego); see Output |
 | `--no-focus` | keep every intersection and carrier, not only those that concern the subject; see Focus |
-| `--keep-edge-truncated` | join every observation, the stretches the trace's edges keep a rule from reading included (by default they are left out); see Edges of the trace |
 | `--law ID` / `--rule ID` | check only these laws or rules (repeatable) |
 | `--timeout S` | seconds per rule (default 600); a rule past it is `undecided` |
 | `--jobs N` | rules monitored at once (default 2) |
@@ -54,6 +79,8 @@ report = verify("trace.json", "manifest.json", timeout=600, jobs=2)
 report["violated_laws"]            # e.g. ["NRS-484B-600-1e"]
 report["undecided_laws"]           # laws whose rules passed the deadline
 report["laws"]["NRS-484B-600-1e"]  # verdict, and per rule: groundings, violated intervals (ms)
+report["partial_coverage_laws"]    # laws whose verdict is not full compliance (see Output)
+report["not_covered_laws"]         # selected laws whose every rule this package leaves out
 ```
 
 ## Input
@@ -87,9 +114,7 @@ is its own. The focus decides from occupancy, so it is applied only where every 
 subject and the occupancy of every road user present is observed (`occupancy_observed`); otherwise
 the trace is left whole. A dropped region that listed an unobserved kind (such as a possible
 crosswalk on any surface) is no longer a possible region of that kind. An intersection the subject is
-never seen in is dropped, so a rule that reads the past at the trace's first observations no longer
-supposes the subject might have just left such an intersection before the trace began: such an
-edge-of-trace `unknown` becomes the verdict the rest of the trace gives. The report's `focus` says
+never seen in is dropped. The report's `focus` says
 what was kept, or why the trace was left whole; `--no-focus` (Python: `focus=False`) keeps the
 whole trace.
 
@@ -150,29 +175,6 @@ A verdict reached through an intake rests on the profile's ruling, not only on t
 report's `intake` block and its notes name the profile, so such a verdict can be told apart from one
 reached on the data as delivered.
 
-## Edges of the trace
-
-A rule that reads a stretch of time (a turn over the last 10 s, an act within the next 15 s) cannot
-be read where that stretch reaches past the trace's start or end: there its verdict is unknown, with
-the reason `window_truncated:<operator>`. Joining every observation, such a stretch would make the
-grounding, and the law, unknown; `--keep-edge-truncated` (Python: `skip_edge_truncated=False`) does so.
-
-By default (Python: `skip_edge_truncated=True`) the verifier leaves out of each grounding's join the
-observations unknown for that reason alone, and lists them in `edge_truncated_ms` (first and last
-observation of each stretch) beside the grounding's own `span_ms`. What it does and does not change:
-- a violation is never left out: a violated observation joins as before, and wins the join;
-- a stretch unknown for an edge and another reason is kept, with every reason;
-- a grounding none of whose observations the rule can read keeps its unknown: the rule's window fits
-  nowhere in the trace;
-- an act inside a stretch left out is not judged at all. A U-turn in the first seconds of a trace,
-  which a turn rule could read only with 10 s of heading before it, makes no verdict, and the
-  grounding is judged on the rest of the trace alone (for instance not applicable). The verdict no
-  longer shows it; only `edge_truncated_ms` does;
-- the stretch left out is wherever the trace's edge keeps the rule from deciding. It is often the
-  length of the rule's window, but an undecided start can last longer, until the trace decides it;
-- on a short trace the rest can be very short: check `edge_truncated_ms` against `span_ms` before
-  trusting a verdict reached with this option.
-
 ## Output
 
 Per law, one verdict, joined from its rules (a law may be formalized as several rules), and per rule
@@ -202,6 +204,23 @@ every law it belongs to, carries `partial_coverage: true` and the abstractions' 
 conduct the rule states, not full compliance with the law. A law with `partial_coverage: false` is
 complete within the approved task scope (scope readings are disclosed in the rule's reading); not a
 word-by-word verification of every qualifier of the statute.
+
+**Obligations left out.** A package may leave out rules of the run it was built from; `data/rules.json`
+lists them under `removed`, each with its law, its spans and the obligation it carried, and
+`./verify --list` names them. A law that keeps other rules is partial coverage as well: it carries
+`partial_coverage: true` and `missing_obligations` (`[{rule, spans, obligation}]`), and its verdict,
+`compliant` and `not_applicable` included, covers the rules it keeps, never the whole law; a
+`violated` verdict is still a violation. A selected law none of whose rules is left gets no verdict:
+it is listed in `not_covered_laws`, with its missing obligations under `not_covered`. The lines look
+like this (the time is elided):
+
+```
+NRS-484B-257-1       compliant       Vehicle entering intersection marked stop or yield (1)
+    incomplete: left out of this package: NRS_484B_257_1_o1; the verdict covers the rules below only, not the whole law
+    NRS_484B_257_1_o2      compliant       … s
+NRS-484A-450-2       not covered     Designation of through highways and intersections requiring stop or yield (2)
+    no rule of this law is in this package; left out: NRS_484A_450_2
+```
 
 **Why a rule is violated.** For each violated grounding (two per rule at most) the report also
 explains the first violated observation. It walks the rule's obligation from the top with the
@@ -238,7 +257,7 @@ observations are:
 
 At each, the binder classes and the applicability are walked as well as the obligation, so a
 `not_applicable` verdict shows which condition failed. A temporal operator also reports what it reads
-and how the Core decides it there: a window past the trace (truncated), a sampling gap, the
+and how the Core decides it there: a window cut at the trace's start or end, a sampling gap, the
 observation that decides it (then its operand is walked there), or the interval that decides it
 together. The tree is a diagnosis: a true conjunction is not opened, and members, depth and lines are
 bounded; each cut is listed under `truncated`.
@@ -276,4 +295,4 @@ rules asked for: a composition is evaluated as with the whole rule set.
   separately, and each such evaluation recomputes the parts below it, so an explanation of a rule
   with deep quantifier nesting costs a large multiple of its monitoring. Every call is bounded by
   `--timeout`; an explanation that does not finish says so in the report.
-- **Only the packaged laws are checked.** `./verify --list` names them.
+- **Only the packaged laws are checked.** `./verify --list` names them, and the rules left out.

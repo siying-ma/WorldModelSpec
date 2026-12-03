@@ -1991,7 +1991,7 @@ def _run_loop(opts: Options) -> dict:
     training = None
     if opts.label_repair and opts.label_dataset and not opts.label_deferred:   # the training inputs, read from their content, before any state is rewritten
         from .phases import label_check
-        training = label_check.training_context(run.dir, [l.id for l in corpus.load_laws(opts.laws)], Path(opts.label_dataset))
+        training = label_check.training_context(run.dir, [l.id for l in corpus.load_laws(opts.laws)], opts.label_dataset)
         from .phases import training_data              # which laws have training data: frozen with the comparison set
         if getattr(training, "fixed", None) is not None:
             try:
@@ -2014,6 +2014,9 @@ def _run_loop(opts: Options) -> dict:
     doctor_ok()
     snap = run.restore_state()                            # projections completed from the snapshot before anything reads them
     run.load_accepted()
+    from .phases import label_repair as label_repair_phase   # a committed repair's requests a stop kept from being filed
+    for line in label_repair_phase.file_unfiled(run):
+        print(f"[loop] {line}")
     if opts.base_run:
         run.inherit_declarations()                       # an inherited node's declared ids enter the readings before any session
     laws = corpus.load_laws(opts.laws)
@@ -3864,9 +3867,11 @@ def stage_pause(run: Run, opts: Options, ledger: Ledger, concept_ledger: Concept
         if review["review"] or review["exempt"]:
             return "awaiting_review", f"the label stage has no work left; {len(review['review']) + len(review['exempt'])} law(s) need the review stage: {review['review'] + review['exempt']}"
     elif opts.review_stage:
-        labels = label_work(run, replace(opts, review_stage=False), ledger)
+        findings = sorted(review["repair"])           # their review findings are repaired by the labels stage
+        labels = sorted(set(label_work(run, replace(opts, review_stage=False), ledger)) | set(findings))
         if labels:
-            return "awaiting_labels", f"the review stage has no work left; {len(labels)} law(s) await the labels stage: {sorted(set(labels))}"
+            return "awaiting_labels", (f"the review stage has no work left; {len(labels)} law(s) await the labels stage: {labels}"
+                                       + (f" ({len(findings)} of them to repair their review findings: {findings})" if findings else ""))
     elif review["review"] or review["exempt"]:
         return "awaiting_review", (f"generation paused: nothing runnable is left; {len(review['review']) + len(review['exempt'])} law(s) "
                                    f"await their review: {review['review'] + review['exempt']}")

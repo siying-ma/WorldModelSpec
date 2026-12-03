@@ -1,11 +1,8 @@
 """A `blind` witness of a concept that reads its only atom inside operators looking into the past.
-Masking that atom leaves `since` and `rises` unsettled back to the trace start, so Core reports a
-window truncated there beside the masked atom, and `Scenario.run` refuses a blind witness for that
-truncation. The gate and the library's verification hold every witness through `witnessRun`: such
-a blind witness is admitted where the mask is the cause, that is where it is unknown only for
-masked atoms and truncations at the trace start, and the same trace with nothing masked is decided.
-A truncation the mask does not explain (the trace starts in the middle of the overlap) stays
-refused, masked or not.
+Masking that atom leaves the concept unknown for the masked atom alone: the trace's start makes
+nothing unknown, so `Scenario.run` admits the blind witness, and the same trace with nothing masked
+is decided. A trace that starts in the middle of the overlap is decided by the recording alone, so a
+blind witness that masks nothing there is refused for its decided verdict.
 
 The record, body and witnesses are those of `drv.position.entered_via` as a coding session wrote
 them (fixtures under `fixtures/r6_entered_via/`). The Lean-backed tests are skipped, and so not
@@ -127,29 +124,23 @@ class Regression(unittest.TestCase):
         cls.rows = probe()
 
     def test_a_the_masked_observation_is_unknown(self):
-        # Core alone refuses the blind witness for the truncations beside the masked atom ...
-        self.assertIn("window_truncated:since", self.rows["CORE blind"])
-        self.assertTrue(self.rows["CORE blind"].startswith("error"), self.rows["CORE blind"])
-        # ... and the witness is held: unknown, for the masked atom and the truncations alone
-        self.assertTrue(self.rows["HELD blind"].startswith("ok unknown"), self.rows["HELD blind"])
-        self.assertIn("absent_atom:rel_occupies", self.rows["HELD blind"])
+        # Core alone admits the blind witness: unknown for the masked atom only
+        for row in ("CORE blind", "HELD blind"):
+            self.assertTrue(self.rows[row].startswith("ok unknown"), self.rows[row])
+            self.assertIn("absent_atom:rel_occupies", self.rows[row])
 
     def test_b_the_complete_observation_is_decided(self):
         self.assertEqual(self.rows["FULL blind"], "ok compliant []")
         self.assertEqual(self.rows["HELD holds"], "ok compliant []")
         self.assertEqual(self.rows["HELD fails"], "ok violated []")
 
-    def test_c_a_shortfall_the_mask_does_not_explain_is_refused(self):
-        # the trace starts in the overlap: unknown with nothing masked, for the truncations alone
-        self.assertTrue(self.rows["MID_FULL"].startswith("ok unknown"), self.rows["MID_FULL"])
-        self.assertNotIn("absent_atom", self.rows["MID_FULL"])
-        self.assertIn("window_truncated:rises", self.rows["MID_FULL"])
-        # masked, it is refused, naming why; with nothing masked, Core's own refusal stands
-        self.assertTrue(self.rows["MID_HELD"].startswith("error"), self.rows["MID_HELD"])
-        self.assertIn("with nothing masked the same trace is unknown too", self.rows["MID_HELD"])
-        self.assertTrue(self.rows["MID_BARE"].startswith("error"), self.rows["MID_BARE"])
-        self.assertIn("not for an atom the manifest masks", self.rows["MID_BARE"])
-        self.assertNotIn("with nothing masked", self.rows["MID_BARE"])
+    def test_c_a_trace_starting_in_the_overlap_is_decided_by_the_recording(self):
+        # the trace starts in the overlap: with nothing masked it is decided, so an unknown witness fails
+        self.assertIn("got violated", self.rows["MID_FULL"])
+        self.assertIn("got violated", self.rows["MID_BARE"])
+        # masked, it is unknown for the masked atom alone
+        self.assertTrue(self.rows["MID_HELD"].startswith("ok unknown"), self.rows["MID_HELD"])
+        self.assertIn("absent_atom:rel_occupies", self.rows["MID_HELD"])
 
 
 @unittest.skipUnless(P.TOOLCHAIN, P.SKIP)
@@ -161,22 +152,14 @@ class ConceptGate(unittest.TestCase):
         self.assertNotEqual(v.verdict, "WITNESS_FAIL", v.details)
         self.assertFalse(any(d.startswith("blind") for d in v.details), v.details)
 
-    def test_a_blind_trace_starting_in_the_overlap_is_refused(self):
+    def test_a_blind_trace_starting_in_the_overlap_is_admitted(self):
         v = concept_gate(witness(MID_OVERLAP))
-        self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
-        self.assertTrue(any(d.startswith("blind:") and "with nothing masked the same trace is unknown too" in d
-                            for d in v.details), v.details)
+        self.assertNotEqual(v.verdict, "WITNESS_FAIL", v.details)
 
     def test_a_blind_witness_masking_nothing_is_refused(self):
         v = concept_gate(witness(MID_OVERLAP, "[] ]"))
         self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
-        self.assertTrue(any(d.startswith("blind:") and "not for an atom the manifest masks" in d for d in v.details), v.details)
-
-    def test_a_declared_boundary_is_still_the_plans(self):
-        # the witness may not widen what the plan lets stay unknown: the mask needs no declaration
-        v = concept_gate(witness(masked='["rel.occupies"] (boundary := "the beginning of the overlap") ]'))
-        self.assertEqual(v.verdict, "WITNESS_FAIL", v.details)
-        self.assertIn("blind: the witness declares a history boundary the plan does not", v.details)
+        self.assertTrue(any(d.startswith("blind:") and "expected unknown, got violated" in d for d in v.details), v.details)
 
 
 class Sources(unittest.TestCase):

@@ -11,6 +11,7 @@ inductive TurnIndicatorState
   | off
   | left
   | right
+  | both
   deriving DecidableEq, Repr, Inhabited
 
 namespace TurnIndicatorState
@@ -19,11 +20,13 @@ def ofString (s : String) : Option TurnIndicatorState :=
   | "off" => some .off
   | "left" => some .left
   | "right" => some .right
+  | "both" => some .both
   | _ => Option.none
 def toString : TurnIndicatorState → String
   | .off => "off"
   | .left => "left"
   | .right => "right"
+  | .both => "both"
 instance : ToString TurnIndicatorState := ⟨toString⟩
 end TurnIndicatorState
 

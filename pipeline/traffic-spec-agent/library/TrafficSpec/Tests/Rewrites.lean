@@ -101,30 +101,30 @@ private def call (c : SemCtx) (n : String) (args : List Arg) (ps : List Term) : 
   vs c (Concept.expand cs (.derived n args ps))
 
 -- moving off: never on the braking trace; on its reverse it is the edge where the speed exceeds the bound
-#guard call c "drv_motion_moving_off" [x] [.param "p.stop_speed"] = [.u, .f, .f, .f, .f, .f, .f, .f, .f]
+#guard call c "drv_motion_moving_off" [x] [.param "p.stop_speed"] = List.replicate 9 .f
 def τrev : Trace := ((List.range 9).map fun k => { sceneAt (8 - k) with t := Int.ofNat (k * 500) })
 def crev : SemCtx := SemCtx.mk' τrev ρ β
 #guard call crev "drv_motion_moving_off" [x] [.param "p.stop_speed"] = [.f, .f, .f, .f, .t, .f, .f, .f, .f]
 
 -- lane change: the edge into the straddle
-#guard call clane "drv_lane_change" [x] [] = [.u, .t, .f]
+#guard call clane "drv_lane_change" [x] [] = [.f, .t, .f]
 
 -- entering and inside a region of a kind chosen by the caller
 #guard call carr "drv_position_entering" [x, .lit "intersection"] [] = [.f, .f, .f, .f, .t, .f, .f, .f, .f]
 #guard call carr "drv_position_inside" [x, .lit "crosswalk"] [] = List.replicate 9 .f
 #guard (evalAll carr (.existsRegion (.var "k") "r" (occ x (.var "r"))))[0]!.why = [.malformed "region kind `k` is a variable"]
 
--- arrival order: y's arrival precedes the trace, so its time is unknown; x arrives at 2 s
-#guard call carr "drv_position_arrived_before" [x, y, .lit "intersection"] [sec 1] = List.replicate 9 .u
-#guard (evalAll carr (Concept.expand cs (.derived "drv_position_arrived_before" [x, y, .lit "intersection"] [sec 1])))[8]!.why = [.windowTruncated "since_rise"]
--- the old body decided this from an upper bound on y's arrival; the rewrite reports the truncation (contract change, recorded)
+-- arrival order: y is inside from the first observation, its time counted from there; x arrives at
+-- 2 s; before that x's arrival time is undefined
+#guard call carr "drv_position_arrived_before" [x, y, .lit "intersection"] [sec 1] = List.replicate 4 .u ++ List.replicate 5 .f
+#guard (evalAll carr (Concept.expand cs (.derived "drv_position_arrived_before" [x, y, .lit "intersection"] [sec 1])))[0]!.why = [.undefined "since_rise"]
 private def arr2Occ (k : Nat) : List (TrackId × RegionId) :=
   (if k ≥ 2 then [(1, 7), (2, 7), (2, 9)] else [(1, 7), (2, 7)]) ++ (if k ≥ 6 then [(1, 9)] else [])
 private def arr2Scene (k : Nat) : Scene := { sceneAt k with structures := [lane7, junction], occupies := arr2Occ k }
 def τarr2 : Trace := (List.range 9).map arr2Scene
 def carr2 : SemCtx := SemCtx.mk' τarr2 ρ β
--- y in at 1 s, x at 3 s: decided once both arrivals are observed (before that the unobserved past may hold x's)
-#guard call carr2 "drv_position_arrived_before" [y, x, .lit "intersection"] [sec 1] = List.replicate 6 .u ++ [.t, .t, .t]
+-- y in at 1 s, x at 3 s: decided from y's arrival on (x not yet in counts as arriving later)
+#guard call carr2 "drv_position_arrived_before" [y, x, .lit "intersection"] [sec 1] = [.u, .u, .f, .f, .f, .t, .t, .t, .t]
 #guard call carr2 "drv_position_arrived_before" [x, y, .lit "intersection"] [sec 1] = List.replicate 6 .u ++ [.f, .f, .f]
 
 -- below the traffic's median speed: y stands 30 m ahead, same direction; the median is its speed
@@ -138,8 +138,13 @@ def carr2 : SemCtx := SemCtx.mk' τarr2 ρ β
 -- turning: a trace with a yaw rate of 30°/s for 2 s, sampled at 500 ms
 def yawScene (k : Nat) : Scene := { sceneAt 0 with t := Int.ofNat (k * 500), users := [{ mover 5 (5 * k) with kin := { (mover 5 (5 * k)).kin with yawRate := some (degrees 30) } }, blocker] }
 def cyaw : SemCtx := SemCtx.mk' ((List.range 9).map yawScene) ρ β
-#guard call cyaw "drv_motion_turning_left" [x] [.lit (degrees 45) .degree, sec 2] = [.u, .u, .u, .u, .t, .t, .t, .t, .t]
-#guard call cyaw "drv_motion_u_turn" [x] [sec 2, .lit (degrees 10) .degree] = List.replicate 4 .u ++ List.replicate 5 .f
+-- the heading change over a 2 s window integrates from the first observation while the window reaches before it
+#guard (evalTAll cyaw (.quantity "prim_heading_change" [x] [sec 2])).toList.map (fun e => e.toOption.map (Q.eq · Q.zero)) =
+  [some true] ++ List.replicate 8 (some false)
+#guard [0, 15, 30, 45, 60, 60, 60, 60, 60].zipIdx.all fun (d, k) =>
+  okEq (evalTAll cyaw (.quantity "prim_heading_change" [x] [sec 2]))[k]! (degrees d)
+#guard call cyaw "drv_motion_turning_left" [x] [.lit (degrees 45) .degree, sec 2] = [.f, .f, .f, .t, .t, .t, .t, .t, .t]   -- from the first observation within the first 2 s
+#guard call cyaw "drv_motion_u_turn" [x] [sec 2, .lit (degrees 10) .degree] = List.replicate 9 .f
 
 -- conflict: x closes on the standing y from 30 m at 10 m/s: closest approach at 3 s, distance 0
 #guard okEq (evalTAll c (.quantity "prim_closest_approach_time" [x, y] [sec 5]))[0]! (seconds 3)
@@ -159,14 +164,13 @@ def rise1 (here : R) : R := (Temporal.risesAll #[here])[0]!
 #guard [R.f, R.t, rB].map (fun b => (rise2 b R.f).v) = [.f, .f, .f]
 #guard (rise1 R.f).v = .f
 #guard [R.f, R.t, rB].map (fun b => (rise2 b R.t).v) = [.t, .f, .u]
-#guard (rise1 R.t).v = .u
+#guard (rise1 R.t).v = .f
 #guard [R.f, R.t, rB].map (fun b => (rise2 b rA).v) = [.u, .f, .u]
-#guard (rise1 rA).v = .u
+#guard (rise1 rA).v = .f
 #guard (rise2 rB R.t).why = [.absentAtom "b"]
 #guard (rise2 R.f rA).why = [.absentAtom "a"]
 #guard (rise2 rB rA).why = [.absentAtom "a", .absentAtom "b"]
-#guard (rise1 R.t).why = [.windowTruncated "rises"]
-#guard (rise1 rA).why = [.absentAtom "a", .windowTruncated "rises"]
+#guard (rise1 R.t).why = [] && (rise1 rA).why = []
 #guard (rise2 rB R.f).why = [] && (rise2 R.t rA).why = []
 #guard vs c (.definedWhen (.cmp (speed x) .gt (mps 0)) .tt) = [.t, .t, .t, .t, .t, .u, .u, .u, .u]
 #guard okEq (evalTAll c (.sinceRise (.cmp (speed x) .le (mps 4))))[8]! (Q.mk' 5 2)   -- speed ≤ 4 since 1500 ms

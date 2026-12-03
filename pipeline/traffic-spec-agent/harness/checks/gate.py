@@ -256,7 +256,7 @@ partial def occFn (n : Bool) (ρ : List (String × Bool)) : TrafficSpec.Formula 
   | .implies φ ψ => occFn (!n) ρ φ ++ occFn n ρ ψ
   | .always φ | .eventually φ => occFn n ρ φ
   | .and φ ψ | .or φ ψ | .until φ ψ | .since φ ψ => occFn n ρ φ ++ occFn n ρ ψ
-  | .holdsFor _ d s φ | .within _ d s φ => [s] :: (occTn n ρ d ++ occFn n ρ φ)
+  | .holdsFor _ d s φ | .within _ d s φ | .onceWithin _ d s φ => [s] :: (occTn n ρ d ++ occFn n ρ φ)
   | .untilWithin _ d s φ ψ => [s] :: (occTn n ρ d ++ occFn n ρ φ ++ occFn n ρ ψ)
   | .atLast _ d s ψ φ => [s] :: (occTn n ρ d ++ occFn n ρ ψ ++ occFn n ρ φ)
   | .count e s _ _ => occFn n ρ e ++ occFn n ρ s
@@ -561,7 +561,6 @@ def main (args : List String) : IO Unit := do
   IO.println s!"COMPOSES\\t{{String.intercalate "," r.composes}}"
   IO.println s!"AGGREGATES\\t{{String.intercalate "\\t" (Concept.ruleAggregateIds allConcepts r)}}"
   for sc in scs do IO.println s!"MANIFEST\\t{{sc.name}}\\t{{String.intercalate "," sc.manifest.absentIds}}"
-  for sc in scs do if !sc.boundary.isEmpty then IO.println s!"BOUNDARY\\t{{sc.name}}"
   let tOcc ← IO.monoMsNow
   for (g, k) in occRows r do
     IO.println s!"OCC\\t{{String.intercalate "," g}}\\t{{k}}"
@@ -1029,7 +1028,6 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
     for name in list(std) + [p for p in planned if p not in std]:   # every planned scenario is a test
         if name not in {s[0] for s in scen} and not cut.stopped:
             fails.append(f"{name}: no witness of that name")
-    fails += boundary_defects({r[0] for r in col("BOUNDARY")}, {n for n, s in planned.items() if s.get("boundary")})
     fails += witness_trace_defects(col)
     fails += [] if cut.stopped else case_defects(node, col("CASEDEFECT"), col("CASE"))
     fails += [] if cut.stopped else [f"{r[0]}: {r[1]}" for r in col("PAIRDEFECT") if len(r) > 1]
@@ -1190,13 +1188,6 @@ def witness_failure(name: str, error: str, masked: list[str] | None = None) -> s
     return f"{name}: {msg}"
 
 
-def boundary_defects(declared: set[str], planned: set[str]) -> list[str]:
-    """A history-boundary witness (one that may stay unknown for a window truncated at its trace's start)
-    exactly where the plan declares one: the witness cannot widen what the plan let stay unknown."""
-    return ([f"{n}: the witness declares a history boundary the plan does not" for n in sorted(declared - planned)]
-            + [f"{n}: the plan declares a history boundary the witness does not" for n in sorted(planned - declared)])
-
-
 def rule_set_id(entry: dict) -> str:
     """The composition id Core gives a rule-set operator the record declares, spelled as
     `RuleSet.requiredId` and `RuleSet.lawfulId` spell it: `#requiredBy:<conduct>`; `#lawful:every`,
@@ -1232,8 +1223,8 @@ def rule_set_id(entry: dict) -> str:
 #: The key of a verdict's `extras` under which the gate reports what the run's library leaves undecided.
 REAL_SET = "real_set_unknown"
 #: Unknown reasons that say the witness's trace lacks what a rule read: an atom not observed, a gap in
-#: the observations, a window past the trace, a lost track, or a declaration the scene did not make.
-UNOBSERVED_REASONS = ("absent_atom:", "sampling_gap:", "window_truncated:", "identity_gap:", "assumption_missing:",
+#: the observations, a lost track, or a declaration the scene did not make.
+UNOBSERVED_REASONS = ("absent_atom:", "sampling_gap:", "identity_gap:", "assumption_missing:",
                       "intention_missing:", "fact_missing:")
 #: The unknown reason Core gives where a composed rule, a member of a rule set among them, is unknown.
 MEMBER_REASON = "composition_unknown:"
@@ -1817,7 +1808,7 @@ def harness_failure(hout: str) -> Verdict:
 ONSET_OPERATORS = {"rises", "since", "since_rise", "count", "distance_while", "heading_since"}
 #: Operators whose `length` is a window behind the judged observation. `within` and `until_within`
 #: look ahead and are not among them.
-LOOKBACK_OPERATORS = {"holds_for", "at_last"}
+LOOKBACK_OPERATORS = {"holds_for", "once_within", "at_last"}
 #: The parameter position of each primitive that is a window behind the judged observation, from the
 #: primitive's semantics: the heading change is taken over the window behind. A closest-approach
 #: horizon projects motion ahead and is no look-back; the other primitives take no time parameter.
@@ -1957,8 +1948,8 @@ def act_support_defects(act: dict | None, body_json) -> list[str]:
     """Whether a concept's body supports the act its record declares, read on the body as Core
     expands it (`Concept.expand`: every called concept inlined with its actuals substituted, so a
     formal forwarded to a callee appears where the callee reads it). A window boundary needs the
-    window formal, as it stands, to be the length of a look-back: the window behind of `holds_for`
-    over time or of `at_last`, or a primitive's look-back parameter. An event boundary needs an
+    window formal, as it stands, to be the length of a look-back: the window behind of `holds_for`,
+    `once_within` or `at_last` over time, or a primitive's look-back parameter. An event boundary needs an
     operator that starts at an observed event. This is a capability precheck: it does not show that
     the onset the record declares is the one the body anchors to. Empty when the body supports the
     declaration, or when the record declares no act."""
@@ -1987,7 +1978,7 @@ def act_support_defects(act: dict | None, body_json) -> list[str]:
     visit(body_json)
     if act.get("boundary") == "window" and not found["window"]:
         return [f"the record declares a window act over `{act.get('window')}`, but the expanded body never reads that parameter as "
-                "the length of a window behind the judged observation (`holds_for` or `at_last` over time, or a primitive's "
+                "the length of a window behind the judged observation (`holds_for`, `once_within` or `at_last` over time, or a primitive's "
                 "look-back parameter); a window ahead, a horizon of projected motion or another use is no look-back"]
     if act.get("boundary") == "event" and not found["event"]:
         return ["the record declares an act that starts at its observed onset, but the expanded body reads no operator that "
@@ -2214,7 +2205,6 @@ def main (args : List String) : IO Unit := do
         for e in Concept.regionDefects ci sc.name sc.regions do IO.println s!"CHECK\\t{{e}}"
   IO.println s!"TIME\\tchecks\\t{{(← IO.monoMsNow) - tChk}}"
   out.flush
-  for sc in scs do if !sc.boundary.isEmpty then IO.println s!"BOUNDARY\\t{{sc.name}}"
   let tLint ← IO.monoMsNow
   for sc in scs' do
     let τ := TraceLint.completeOccupancy sc.trace
@@ -2465,7 +2455,6 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
     for name in wanted:
         if name not in {s[0] for s in scen} and not cut.stopped:
             fails.append(f"{name}: no witness of that name")
-    fails += boundary_defects({r[0] for r in col("BOUNDARY")}, set())
     fails += witness_trace_defects(col)
     if fails:
         return Verdict("WITNESS_FAIL", fails + cut.note())

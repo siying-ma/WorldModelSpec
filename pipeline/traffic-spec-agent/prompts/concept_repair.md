@@ -98,10 +98,11 @@ Users: {users}
    before the act begins when the words require prior conduct. Retain a fixed time or distance bound
    where the law requires it, or where a justified, parameterized observation or recognition bound
    is needed; state its purpose and follow the reading approval rules. Never derive a bound or an
-   event onset from a recording's length, endpoints or identifier. Missing required history leaves
-   the dependent quantity or condition unknown; other branches may still decide the verdict. If the
-   formula language cannot express the required boundary, report an operator gap rather than change
-   the meaning.
+   event onset from a recording's length, endpoints or identifier. Inputs missing or uncertain
+   within the recording leave the dependent quantity or condition unknown where Core cannot decide
+   it; history before the recording is not counted, so a search decides from what the recording
+   holds. Other branches may still decide the verdict. If the formula language cannot express the
+   required boundary, report an operator gap rather than change the meaning.
 8. Decide; do not ask.
 
 ## Output

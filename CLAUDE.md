@@ -50,8 +50,9 @@ verified.
 The pipeline runs in two modes, as a learned model does.
 - **Training.** A rule is aligned with the meaning the downstream task needs by running it on
   labelled recordings of the training laws and comparing its verdict with each recording's label.
-  The training recordings are the `demo-train` recordings of one data delivery, built into a
-  dataset folder by `recorded/dataset.py` (see "Driving data"). A mismatch goes back to the
+  The training recordings are the `demo-train` recordings of the training datasets the run names,
+  each built from one data delivery into its own dataset folder by `recorded/dataset.py` (see
+  "Driving data"). A mismatch goes back to the
   planner as evidence, and the rule is repaired until its verdicts agree with the labels. This is
   how the formalization is aligned with the CARLA domain.
 - **What is trusted.** Lean's evaluation is deterministic: the verdict Core computes for a rule on a
@@ -175,11 +176,7 @@ feature is not better for being there, and one whose use cannot be stated is rem
   their values (a value is one possible cause of a mismatch), never the trace, the video or a mapping. A label
   judges the ego (the trace's subject), so only the groundings that bind a rule's subject binder to
   the ego are joined. A label covers the whole recording (label contract v1, the only one); a
-  dataset or label stating any other contract is refused. An observation at which a rule's verdict
-  is unknown for no reason but a window that reaches past the recording's start or end is one the
-  recording does not let the rule read: it is left out of that rule's join for the recording and
-  reported with it; a recording none of whose observations the rule can read keeps that unknown. A
-  rule whose look-back does not fit a
+  dataset or label stating any other contract is refused. A rule whose look-back does not fit a
   recording is the planner's to repair, never a request for longer recordings or for an interval. The
   recordings compared are fixed by their labels before the run; a recording that passed its
   deadline, or whose verdict is unknown, keeps its own status in that fixed set and is never counted
@@ -188,7 +185,7 @@ feature is not better for being there, and one whose use cannot be stated is rem
   repair (more recordings decided, none undone); a repair is kept only when its goal progressed (a
   mismatch now matches, or more recordings are decided) and no law it reaches regressed (a changed
   parameter value reaches every law whose rules read it); a reason
-  only the data, the time contract or the
+  only the data or the
   harness can remove, or one whose cause the tag does not show, is reported and repairs nothing. A
   report-only check of each recording's source declarations against its trace is computed once with
   the fixed set; it changes no status, and a label repair sees it only as diagnostics, which prove
@@ -486,7 +483,12 @@ the pipeline formalizes, not collected and then matched to laws, and they are ad
 until the dataset covers most of the corpus. Each delivery from the data producer is independent:
 a training dataset is built from one delivery only (`python -m recorded.dataset build <delivery>
 <out>`), and its traces, manifests and labels all come from that delivery, never mixed with an
-earlier one; a new delivery gives a new dataset folder and data version. The dataset holds one
+earlier one; a new delivery gives a new dataset folder and data version. A run may read several
+training datasets together: each stays whole and apart, with its own manifests, labels and data
+version; a recording is named by its dataset and its id, and no delivery is read twice. A
+judgment-call recording that the independent human study has labelled takes that label when its
+dataset is built (`--human_labels`), recorded with its basis and the delivery's own label; it then
+counts as a plain label. The dataset holds one
 manifest per source (a scene-graph generator or adapter version), since what can be observed
 depends on the generator, not on the recording; one trace per recording; and the labels in its
 `INDEX.csv`. A manifest states a source's general capability; an entity the source cannot classify
