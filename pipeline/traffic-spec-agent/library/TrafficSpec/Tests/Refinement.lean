@@ -113,8 +113,10 @@ def probes : List Structure :=
 -- ---------------------------------------------------------------------------------------------
 def carAt (id : Nat) (x : Int) : RoadUser :=
   { track := id, kin := { position := some (metres x, metres 0), heading := some (Q.ofInt 1, Q.ofInt 0) } }
+/-- The region with a designated direction along +x, the direction a lane relation is read along. -/
+def directed (r : Structure) : Structure := { r with lane := some { direction := some (Q.ofInt 1, Q.ofInt 0) } }
 def pair (r : Structure) : Scene :=
-  { t := 0, users := [carAt 1 20, carAt 2 0], structures := [r, st 7 .sidewalk],
+  { t := 0, users := [carAt 1 20, carAt 2 0], structures := [directed r, st 7 .sidewalk],
     occupancyObserved := [1, 2], occupies := [(1, r.id), (2, r.id), (2, 7)] }
 #guard rel_ahead_in_lane (pair (st 3 .turnLane)) 1 2 = some true
 #guard rel_ahead_in_lane (pair (st 3 .turnLane)) 2 1 = some false
@@ -133,7 +135,7 @@ def noLaneKinds : Manifest :=
       if ["st.turn_lane", "st.reserved_lane", "st.centre_turn_lane"].contains id then (id, .absent) else (id, c) }
 def roadScene : Scene :=
   { t := 0, users := [carAt 1 20, carAt 2 0, carAt 3 40],
-    structures := [st 1 .lane, st 2 .lane, st 7 .sidewalk, st 8 .roadway],
+    structures := [directed (st 1 .lane), directed (st 2 .lane), st 7 .sidewalk, st 8 .roadway],
     occupancyObserved := [1, 2, 3], occupies := [(1, 1), (2, 1), (3, 7), (1, 8), (2, 8)] }
 def masked : Scene := mask noLaneKinds roadScene
 def βm : Binding := ({} : Binding).bind "x" (.track 1) |>.bind "y" (.track 2) |>.bind "z" (.track 3)

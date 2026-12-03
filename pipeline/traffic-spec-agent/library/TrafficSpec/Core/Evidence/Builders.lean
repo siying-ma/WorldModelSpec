@@ -11,6 +11,7 @@
   writes through a `Units` constructor.
 -/
 import TrafficSpec.Core.Runtime.Monitor
+import TrafficSpec.Core.Evidence.TraceLint
 
 namespace TrafficSpec
 namespace Build
@@ -77,32 +78,32 @@ def zoneSign (id : DeviceId) (governs : List RegionId) (kind : ZoneKind) (isEnd 
     (conditions : Option Conditions := none) : Device :=
   { device id .zoneSign governs with zoneKind := some kind, isEnd := some isEnd, conditions := conditions }
 
-/-- Occupancy from the geometry: every user inside every region whose boundary contains its position. -/
-def occupancyFromGeometry (users : List RoadUser) (structures : List Structure) : List (TrackId × RegionId) :=
-  users.flatMap fun u =>
-    match u.kin.position with
-    | none => []
-    | some p => structures.filterMap fun st =>
-      match st.boundary with
-      | some poly => if Geom.inPolygon p poly then some (u.track, st.id) else none
-      | none => none
-
-/-- A scene; occupancy is derived from geometry unless given. -/
+/-- A scene. With `occupies` given, every user's occupancy is observed and the list is the record.
+    Without it, occupancy is derived from the geometry: the occupancy of each user whose footprint
+    (position, non-zero heading and extent) is defined is observed, and it occupies exactly the
+    structures whose valid boundary that footprint overlaps as closed sets
+    (`TraceLint.footprintOccupancy`); any other user's occupancy is unknown. -/
 def scene (t : Timestamp) (subject : Option TrackId) (users : List RoadUser) (structures : List Structure)
     (devices : List Device) (occupies : Option (List (TrackId × RegionId)) := none)
     (env : Env := {}) (assumptions : List (AsmId × Bool) := []) (intents : List DeclaredIntent := [])
     (facts : List DeclaredFact := []) : Scene :=
-  { t := t
-    subject := subject
-    users := users
-    structures := structures
-    devices := devices
-    occupancyObserved := users.map (·.track)
-    occupies := occupies.getD (occupancyFromGeometry users structures)
-    env := env
-    assumptions := assumptions
-    intents := intents
-    facts := facts }
+  let s : Scene :=
+    { t := t
+      subject := subject
+      users := users
+      structures := structures
+      devices := devices
+      occupancyObserved := users.map (·.track)
+      occupies := occupies.getD []
+      env := env
+      assumptions := assumptions
+      intents := intents
+      facts := facts }
+  match occupies with
+  | some _ => s
+  | none =>
+    let observed := (users.map (·.track)).filter (footprint s · |>.isSome)
+    { s with occupancyObserved := observed, occupies := observed.flatMap (TraceLint.footprintOccupancy s) }
 
 /-- A declared fact: `id` holds (`value`) of the road users `users`, in the order its meaning names
     them, and of the regions `regions`. -/

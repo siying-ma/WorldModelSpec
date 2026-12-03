@@ -377,4 +377,12 @@ def sameAs (a b : Cells) (reasons : Bool) : Bool :=
 #guard at0 (library ++ chain) (τ [car Q.zero] [sign]) noHalt = .compliant
 #guard at0 (library ++ chain) (τ [car Q.zero] []) noHalt = .violated
 
+-- A built scene derives occupancy from the footprint: a body reaching into a region occupies it though its
+-- reference point lies outside; a road user with no footprint has unknown occupancy.
+def nose : RoadUser := Build.user 3 [.motorVehicle] (metres 58, metres 2) Build.east Q.zero (centimetres 250, metres 1, centimetres 75)
+def sceneNose : Scene := Build.scene 0 (some 3) [nose, Build.sparseUser 4 [.pedestrian] (metres 62, metres 2)] [lane, crosswalk, sidewalk] []
+#guard rel_occupies sceneNose 3 11 = some true      -- the front at 60.5 m reaches the crosswalk at 60 m
+#guard rel_occupies sceneNose 3 12 = some false
+#guard rel_occupies sceneNose 4 11 = none
+
 end TrafficSpec.Tests.RuleSets

@@ -259,20 +259,25 @@ private def geometry (τ : Trace) : List String :=
 -- ---------------------------------------------------------------------------------------------
 -- Occupancy, path length, heading against yaw rate
 -- ---------------------------------------------------------------------------------------------
+/-- The pairs (track, structure) of a scene for track `t`: one for each structure whose valid
+    boundary the track's footprint overlaps as closed sets; none where the footprint is undefined. -/
+def footprintOccupancy (s : Scene) (t : TrackId) : List (TrackId × RegionId) :=
+  match footprint s t with
+  | none => []
+  | some fp => s.structures.filterMap fun st => match st_region_geometry_boundary s st.id with
+    | some poly => if (boundaryErrors poly).isEmpty && Geom.polygonsOverlap fp poly then some (t, st.id) else none
+    | none => none
+
 /-- The trace with the occupancy of every observed track derived from the geometry: in each scene,
     for a track in `occupancy_observed` whose footprint is defined, `occupies` holds the pair
     (track, structure) exactly when the footprint and the structure's valid boundary overlap as
-    closed sets; what the trace listed for that track is replaced, every other pair kept. -/
+    closed sets (`footprintOccupancy`); what the trace listed for that track is replaced, every
+    other pair kept. -/
 def completeOccupancy (τ : Trace) : Trace :=
   τ.map fun s =>
     let derived := (s.occupancyObserved.filter (s.tracks.contains ·)).eraseDups.filter (footprint s · |>.isSome)
     let kept := s.occupies.filter fun (t, _) => !derived.contains t
-    let made := derived.flatMap fun t => match footprint s t with
-      | none => []
-      | some fp => s.structures.filterMap fun st => match st_region_geometry_boundary s st.id with
-        | some poly => if (boundaryErrors poly).isEmpty && Geom.polygonsOverlap fp poly then some (t, st.id) else none
-        | none => none
-    { s with occupies := kept ++ made }
+    { s with occupies := kept ++ derived.flatMap (footprintOccupancy s) }
 
 private def occupancy (s : Scene) : List String :=
   let obs := (s.occupancyObserved.filter (s.tracks.contains ·)).eraseDups

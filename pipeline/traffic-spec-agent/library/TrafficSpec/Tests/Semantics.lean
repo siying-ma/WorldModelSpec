@@ -33,7 +33,7 @@ def blocker : RoadUser :=
              velocity := some (Q.zero, Q.zero)
              speed := some Q.zero
              extent := some (Q.mk' 225 100, Q.mk' 9 10, Q.mk' 3 4) } }
-def lane7 : Structure := { id := 7, kind := .lane, lane := some { countInDirection := some 2, ordinalFromLeft := some 1 } }
+def lane7 : Structure := { id := 7, kind := .lane, lane := some { direction := some (Q.ofInt 1, Q.ofInt 0), countInDirection := some 2, ordinalFromLeft := some 1 } }
 def sig9 (ind : SignalIndication) : Device := { id := 9, kind := .trafficSignal, indications := some [ind], governs := [7] }
 
 def speeds : List Int := [10, 8, 6, 4, 2, 0, 0, 0, 0]
