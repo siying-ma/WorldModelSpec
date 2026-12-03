@@ -434,7 +434,7 @@ def qzip (f : Q → Q → Q) (a b : Array QR) : Array QR :=
 
 /-- A term that names no instant: a literal, a parameter or arithmetic over those. Only such a
     term may parametrize an atom or a derived concept. -/
-partial def Term.isConstant : Term → Bool
+def Term.isConstant : Term → Bool
   | .lit _ _ | .param _ => true
   | .add a b | .sub a b | .mul a b | .div a b => Term.isConstant a && Term.isConstant b
   | .neg a | .abs a => Term.isConstant a

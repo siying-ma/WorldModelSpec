@@ -580,29 +580,62 @@ end
 
 /-- The first `cond` of a term reachable through arithmetic (not inside an aggregate or a window,
     whose body ranges over its own variable or instants), with the term rebuilt on each branch. -/
-partial def splitCond : Term → Option (Formula × Term × Term)
+def splitCond : Term → Option (Formula × Term × Term)
   | .cond φ a b => some (φ, a, b)
-  | .add x y => two .add x y
-  | .sub x y => two .sub x y
-  | .mul x y => two .mul x y
-  | .div x y => two .div x y
+  | .add x y => two .add x y (splitCond x) (splitCond y)
+  | .sub x y => two .sub x y (splitCond x) (splitCond y)
+  | .mul x y => two .mul x y (splitCond x) (splitCond y)
+  | .div x y => two .div x y (splitCond x) (splitCond y)
   | .neg x => (splitCond x).map fun (φ, a, b) => (φ, .neg a, .neg b)
   | .abs x => (splitCond x).map fun (φ, a, b) => (φ, .abs a, .abs b)
   | _ => none
 where
-  two (k : Term → Term → Term) (x y : Term) : Option (Formula × Term × Term) :=
-    match splitCond x with
+  two (k : Term → Term → Term) (x y : Term) (sx sy : Option (Formula × Term × Term)) :
+      Option (Formula × Term × Term) :=
+    match sx with
     | some (φ, a, b) => some (φ, k a y, k b y)
-    | none => (splitCond y).map fun (φ, a, b) => (φ, k x a, k x b)
+    | none => sy.map fun (φ, a, b) => (φ, k x a, k x b)
+
+/-- The guard and both branches `splitCond` returns are smaller than the term it split. -/
+theorem splitCond_lt : ∀ {t : Term} {φ : Formula} {a b : Term}, splitCond t = some (φ, a, b) →
+    sizeOf φ < sizeOf t ∧ sizeOf a < sizeOf t ∧ sizeOf b < sizeOf t
+  | .cond φ a b, _, _, _, h => by
+    simp only [splitCond, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h; simp; omega
+  | .add x y, _, _, _, h | .sub x y, _, _, _, h | .mul x y, _, _, _, h | .div x y, _, _, _, h => by
+    simp only [splitCond, splitCond.two] at h
+    split at h
+    · rename_i _ _ _ hx
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      have := splitCond_lt hx; simp; omega
+    · simp only [Option.map_eq_some_iff] at h
+      obtain ⟨⟨_, _, _⟩, hy, he⟩ := h
+      simp only [Prod.mk.injEq] at he
+      obtain ⟨rfl, rfl, rfl⟩ := he
+      have := splitCond_lt hy; simp; omega
+  | .neg x, _, _, _, h | .abs x, _, _, _, h => by
+    simp only [splitCond, Option.map_eq_some_iff] at h
+    obtain ⟨⟨_, _, _⟩, hx, he⟩ := h
+    simp only [Prod.mk.injEq] at he
+    obtain ⟨rfl, rfl, rfl⟩ := he
+    have := splitCond_lt hx; simp; omega
+
+/-- `(φ ∧ A) ∨ (¬φ ∧ B) ∨ (A ∧ B)`. -/
+private def condCases (φ A B : Formula) : Formula := .or (.or (.and φ A) (.and (.not φ) B)) (.and A B)
 
 /-- Every comparison over a `cond` rewritten by cases: `(φ ∧ A) ∨ (¬φ ∧ B) ∨ (A ∧ B)`, with `A` and
     `B` the comparison on each branch. Where φ is decided this is the selected branch; where φ is
     unknown it is decided exactly when both branches decide it alike. -/
-partial def elimCond : Formula → Formula
+def elimCond : Formula → Formula
   | .cmp l op r =>
-    match splitCond l, splitCond r with
-    | some (φ, a, b), _ => cases φ (.cmp a op r) (.cmp b op r)
-    | none, some (φ, a, b) => cases φ (.cmp l op a) (.cmp l op b)
+    match hl : splitCond l, hr : splitCond r with
+    | some (φ, a, b), _ =>
+      have := splitCond_lt hl
+      condCases (elimCond φ) (elimCond (.cmp a op r)) (elimCond (.cmp b op r))
+    | none, some (φ, a, b) =>
+      have := splitCond_lt hr
+      condCases (elimCond φ) (elimCond (.cmp l op a)) (elimCond (.cmp l op b))
     | none, none => .cmp l op r
   | .not φ => .not (elimCond φ)
   | .and φ ψ => .and (elimCond φ) (elimCond ψ)
@@ -628,10 +661,7 @@ partial def elimCond : Formula → Formula
   | .existsDevice k v φ => .existsDevice k v (elimCond φ)
   | .forallDevice k v φ => .forallDevice k v (elimCond φ)
   | φ => φ
-where
-  cases (φ A B : Formula) : Formula :=
-    let A := elimCond A; let B := elimCond B; let φ := elimCond φ
-    .or (.or (.and φ A) (.and (.not φ) B)) (.and A B)
+termination_by φ => sizeOf φ
 end Formula
 
 namespace RuleSet
