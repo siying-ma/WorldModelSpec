@@ -2014,6 +2014,9 @@ def _run_loop(opts: Options) -> dict:
     doctor_ok()
     snap = run.restore_state()                            # projections completed from the snapshot before anything reads them
     run.load_accepted()
+    from .phases import label_repair as label_repair_phase   # a committed repair's requests a stop kept from being filed
+    for line in label_repair_phase.file_unfiled(run):
+        print(f"[loop] {line}")
     if opts.base_run:
         run.inherit_declarations()                       # an inherited node's declared ids enter the readings before any session
     laws = corpus.load_laws(opts.laws)
