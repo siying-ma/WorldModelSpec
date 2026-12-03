@@ -24,14 +24,17 @@ OpenAI client does not retry: the session's relaunch is the one retry.
 `run` launches a Claude session, or one tool-less call of the second vendor (a reader, a judge).
 `run_tools` drives a reviewer's session with the second vendor, whose only tools are the harness's
 checks and its submission: one budget reservation per request, one deadline per session.
-`call_once` sends one tool-less call of the second vendor exactly once, with no relaunch, its input
-tokens counted before it is reserved, its answer kept on disk before its cost is counted;
+`call_once` sends one tool-less call of the second vendor exactly once, with no relaunch, its request
+body kept on disk before anything is sent, its input tokens counted before it is reserved, its answer
+kept on disk before its cost is counted;
 `recover_call` settles such a call that a stopped process left.
 """
 from __future__ import annotations
+import gzip
 import hashlib
 import json
 import time
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
@@ -392,6 +395,9 @@ CALL_STATES = ("answered", "not_executed", "unknown", "wrong_model")
 CALL_FILE, RESPONSE_FILE = "call.json", "response.json"
 #: Every count of a once-sent call's input tokens, one line per attempt, written in its directory.
 COUNT_FILE = "count.jsonl"
+#: A once-sent call's request body as it is sent (the body's bytes, no header), gzip-compressed, written in
+#: its directory before anything of the request leaves the process.
+REQUEST_FILE = "request.json.gz"
 
 
 class CallRefused(RuntimeError):
@@ -436,6 +442,29 @@ def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+def _kept_request(call_dir: Path, sha: str) -> bytes:
+    """The request body kept in `call_dir` (`REQUEST_FILE`), decompressed, when its SHA-256 is `sha`;
+    a file missing, unreadable or holding other bytes raises `DataIntegrityError` and is left as it is."""
+    f = Path(call_dir) / REQUEST_FILE
+    try:
+        data = gzip.decompress(f.read_bytes())
+    except (OSError, EOFError, zlib.error) as e:
+        raise jsonl.DataIntegrityError(f, None, f"the kept request body cannot be read: {e}")
+    if _sha(data) != sha:
+        raise jsonl.DataIntegrityError(f, None, f"the kept request body's digest {_sha(data)[:16]} is not the request's {sha[:16]}")
+    return data
+
+
+def _keep_request(call_dir: Path, data: bytes, sha: str) -> None:
+    """Keep the request body `data` (digest `sha`) compressed in `call_dir` before anything is sent. A
+    file already there is never written again: it is reused when it holds these very bytes, and is
+    otherwise an integrity stop (`_kept_request` raises `DataIntegrityError`)."""
+    if (Path(call_dir) / REQUEST_FILE).exists():
+        _kept_request(call_dir, sha)
+        return
+    jsonl.write_atomic(Path(call_dir) / REQUEST_FILE, gzip.compress(data, mtime=0))
+
+
 def _rel(p: Path, opts: Options) -> str:
     """A path as a stop row names it: under the run's directory when it lies there."""
     try:
@@ -470,6 +499,9 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
       from it (`count_body`: the same body less the fields the counting endpoint does not take);
     - refuse, with nothing counted or sent, when the model has no price (`BudgetPaused`) or a stop
       stands (`RunStopped`);
+    - keep the request body's exact bytes, compressed, in `REQUEST_FILE` (`_keep_request`: a file
+      already there is reused when it holds these bytes, never written again; other bytes raise
+      `DataIntegrityError`, an integrity stop, with nothing counted or sent);
     - count the count body's input tokens (`openai_runner.count_input_tokens`), each attempt written
       to `count.jsonl` with both bodies' digests; a failed count sends nothing and is refused
       (`CallRefused`): an infrastructure failure, which may be tried again;
@@ -477,8 +509,10 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
       propagate, with nothing sent), the pending row carrying both digests and the count;
     - write its intent (`call.json`: the usage request, both digests, the count, the model, the
       allow-list) in `call_dir`, and read the send gate again (`Budget.start`);
-    - compute the digest of the bytes about to be sent and compare it with the intent's: on a
-      mismatch nothing is sent, and the request is settled at zero as never started (`not_executed`);
+    - read the bytes about to be sent back from `REQUEST_FILE` (missing, unreadable or changed: the
+      request is settled at zero as never started and `DataIntegrityError` is raised), and compare their
+      digest with the intent's: on a mismatch nothing is sent, and the request is settled at zero as
+      never started (`not_executed`);
     - send those bytes once (`openai_runner.send_call`, which keeps the HTTP status, the request id
       and the body as far as it was read in `stream.jsonl`), with no retry and no resend;
     - write the answer (`response.json`: the text and its digest, the usage, the model and the service
@@ -516,6 +550,7 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
         raise budget.RunStopped(budget._stopped_why(stopped))
     wait = timeout if timeout is not None else opts.session_timeout
     call_dir.mkdir(parents=True, exist_ok=True)
+    _keep_request(call_dir, create, bind["create_sha256"])
     at = time.strftime("%Y-%m-%dT%H:%M:%S")
     try:
         got = openai_runner.count_input_tokens(counted_bytes, timeout_seconds=wait)
@@ -537,7 +572,11 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
          "at": time.strftime("%Y-%m-%dT%H:%M:%S")}, ensure_ascii=False, indent=1))
     row0 = {**budget.usage_row(label, "openai", name, effort, {}, 0.0), "input_tokens_counted": n}
     ledger.start(token, row0)                              # RunStopped: settled at zero, never started
-    sending = openai_runner.body_bytes(body)
+    try:
+        sending = _kept_request(call_dir, bind["create_sha256"])
+    except jsonl.DataIntegrityError as e:
+        ledger.settle(token, {**row0, "not_started": str(e)[:300]})
+        raise
     intent = json.loads((call_dir / CALL_FILE).read_text(encoding="utf-8")).get("create_sha256")
     if openai_runner.sha256(sending) != intent:
         why = (f"the digest of the request about to be sent ({openai_runner.sha256(sending)[:16]}) is not its intent's "
