@@ -50,8 +50,9 @@ verified.
 The pipeline runs in two modes, as a learned model does.
 - **Training.** A rule is aligned with the meaning the downstream task needs by running it on
   labelled recordings of the training laws and comparing its verdict with each recording's label.
-  The training recordings are the `demo-train` recordings of one data delivery, built into a
-  dataset folder by `recorded/dataset.py` (see "Driving data"). A mismatch goes back to the
+  The training recordings are the `demo-train` recordings of the training datasets the run names,
+  each built from one data delivery into its own dataset folder by `recorded/dataset.py` (see
+  "Driving data"). A mismatch goes back to the
   planner as evidence, and the rule is repaired until its verdicts agree with the labels. This is
   how the formalization is aligned with the CARLA domain.
 - **What is trusted.** Lean's evaluation is deterministic: the verdict Core computes for a rule on a
@@ -482,7 +483,12 @@ the pipeline formalizes, not collected and then matched to laws, and they are ad
 until the dataset covers most of the corpus. Each delivery from the data producer is independent:
 a training dataset is built from one delivery only (`python -m recorded.dataset build <delivery>
 <out>`), and its traces, manifests and labels all come from that delivery, never mixed with an
-earlier one; a new delivery gives a new dataset folder and data version. The dataset holds one
+earlier one; a new delivery gives a new dataset folder and data version. A run may read several
+training datasets together: each stays whole and apart, with its own manifests, labels and data
+version; a recording is named by its dataset and its id, and no delivery is read twice. A
+judgment-call recording that the independent human study has labelled takes that label when its
+dataset is built (`--human_labels`), recorded with its basis and the delivery's own label; it then
+counts as a plain label. The dataset holds one
 manifest per source (a scene-graph generator or adapter version), since what can be observed
 depends on the generator, not on the recording; one trace per recording; and the labels in its
 `INDEX.csv`. A manifest states a source's general capability; an entity the source cannot classify
