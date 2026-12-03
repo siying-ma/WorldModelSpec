@@ -135,7 +135,7 @@ def sc : Scenario :=
     manifest := Manifest.full "test", grounding := [("x", 2)], expected := .compliant, window := some (1000, 5000) }
 #guard (sc.run Tests.Grounding.rules).isOk
 #guard match ({ sc with window := none } : Scenario).run Tests.Grounding.rules with
-  | .error e => e.startsWith "truck stands: expected compliant, got unknown [window_truncated:holdsFor]"
+  | .error e => e.startsWith "truck stands: expected compliant, got violated"
   | .ok _ => false
 #guard match ({ sc with expected := .violated } : Scenario).run Tests.Grounding.rules with
   | .error e => e.startsWith "truck stands: expected violated, got compliant"

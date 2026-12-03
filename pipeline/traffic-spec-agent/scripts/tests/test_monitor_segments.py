@@ -3,13 +3,12 @@
 Core, one rule registered by the test, the working `Main.lean`), built in a temporary directory so
 the result does not depend on the rules the working library holds.
 
-The rule looks back (`since`): on a vehicle that is fast from the trace's start it is unknown, the
-window truncated at the start, until the vehicle is slow, then compliant, and violated at the end.
-The segments carry those reasons; every other line is byte-identical with and without the flag; the
-whole recording is violated and its scored record keeps the ego's segments; Explain, given an
-interval, explains observations inside it only, and reports the truncated windows of the whole
-trace, or of the interval it is given. Skipped only where Lake is not installed or the working
-library is not built."""
+The rule looks back (`since`): on a vehicle that is fast from the trace's start it is violated (the
+search reaches the trace's start without a slow observation) until the vehicle is slow, then
+compliant, and violated at the end. The segments carry those verdicts; every other line is
+byte-identical with and without the flag; the whole recording is violated and its scored record
+keeps the ego's segments; Explain, given an interval, explains observations inside it only.
+Skipped only where Lake is not installed or the working library is not built."""
 import json
 import shutil
 import subprocess
@@ -104,9 +103,8 @@ class MonitorSegments(unittest.TestCase):
         self.assertEqual((d["rule"], d["grounding"]), ("t/slow_once", {"v": 1}))
         segs = d["segments"]
         self.assertEqual([(s["from"], s["to"], s["verdict"]) for s in segs],
-                         [(0, 1000, "unknown"), (2000, 4000, "compliant"), (5000, 5000, "violated")])
-        self.assertEqual(segs[0]["reasons"], ["window_truncated:since"])
-        self.assertTrue(all(s["reasons"] == [] for s in segs[1:]))
+                         [(0, 1000, "violated"), (2000, 4000, "compliant"), (5000, 5000, "violated")])
+        self.assertTrue(all(s["reasons"] == [] for s in segs))
         ground = next(json.loads(l) for l in plain.stdout.splitlines() if json.loads(l)["kind"] == "grounding")
         self.assertEqual([(t["from"], t["to"], t["verdict"]) for t in ground["timeline"]],
                          [(s["from"], s["to"], s["verdict"]) for s in segs])     # the same runs, with reasons
@@ -115,12 +113,12 @@ class MonitorSegments(unittest.TestCase):
     def test_whole_recording_scoring_on_the_real_report(self):
         out = self.run_monitor("--json", "--segments").stdout.splitlines()
         whole = scoring.rule_results(out)
-        self.assertEqual(whole["t/slow_once"].verdict, "violated")       # the prefix's unknown does not hide the later violation
+        self.assertEqual(whole["t/slow_once"].verdict, "violated")
         s = scoring.score("rec", "L", "violated", whole, {"t/slow_once": "L"})
         self.assertEqual(s.status, "match")
         segs = s.rules["t/slow_once"]["judged"][0]["segments"]
         self.assertEqual([(x["from"], x["to"], x["verdict"], x["reasons"]) for x in segs],
-                         [(0, 1000, "unknown", ["window_truncated:since"]), (2000, 4000, "compliant", []), (5000, 5000, "violated", [])])
+                         [(0, 1000, "violated", []), (2000, 4000, "compliant", []), (5000, 5000, "violated", [])])
 
     def test_explain_chooses_its_observations_inside_the_window(self):
         explain = self.monitor.with_name("explain")
@@ -130,12 +128,10 @@ class MonitorSegments(unittest.TestCase):
         at = lambda p: [e["at_ms"] for g in json.loads(p.stdout)["groundings"] for e in g["explanations"]]
         whole, inside, prefix = run(), run("--from", "2000", "--to", "4000"), run("--from", "0", "--to", "1000")
         self.assertEqual([p.returncode for p in (whole, inside, prefix)], [0, 0, 0], whole.stderr + inside.stderr + prefix.stderr)
-        self.assertEqual(at(whole), [5000])                         # the violation, outside the windows below
+        self.assertEqual(at(whole), [0, 5000])                      # the first observation of each violated interval
         self.assertTrue(at(inside) and all(2000 <= t <= 4000 for t in at(inside)), at(inside))
-        self.assertEqual(at(prefix), [0])                           # the first unknown observation
-        wins = lambda p: json.loads(p.stdout)["groundings"][0]["windows"]
-        self.assertEqual([(wins(p)["from_ms"], wins(p)["to_ms"], wins(p)["unknown_instants"]) for p in (whole, inside, prefix)],
-                         [(0, 5000, 2), (2000, 4000, 0), (0, 1000, 2)])
+        self.assertEqual(at(prefix), [0])
+        self.assertTrue(all("windows" not in g for p in (whole, inside, prefix) for g in json.loads(p.stdout)["groundings"]))
         self.assertNotEqual(run("--from", "2500", "--to", "2600").returncode, 0)     # no observation inside
         self.assertNotEqual(run("--from", "2000").returncode, 0)                     # --from without --to
 

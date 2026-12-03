@@ -73,17 +73,22 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
   regions is stated, since a reference point lies in one polygon.
 - A binder is grounded to a track by `grounding`; a quantifier ranges over the scene's regions,
   devices or users of the kind named. A region that must exist for a leaf to speak is built.
-- `holdsFor`/`since`/`once`-shaped lookbacks are truncated at the trace start and report unknown
-  there: pad the trace (`Build.pad`) or set `window` to the instants the witness speaks about.
+- A lookback reaches no further than the trace's first observation: `holdsFor` is false until its
+  length has passed since it (for a `.path` window, until the subject has travelled that distance),
+  `since`, `onceWithin` and `atLast` read only the observations the trace holds, and `rises` is
+  false at the first observation. Pad the trace (`Build.pad`) or set `window` to the instants the
+  witness speaks about.
+- The time or heading change since a condition that has never held is undefined, not zero. Where a
+  rule requires such a start, its formula checks that the start exists before relying on the
+  quantity.
 - `durationWithin w step φ .gt bound` counts, in the window of length `w` behind the observation,
   the interval since each previous observation: as held where φ is true at its end and the interval
   is at most `step`, as not held where φ is false there and the interval is at most `step`, as
   either where φ is unknown there or the interval is longer, and the part of the window before the
-  trace starts as either. It is true where even the least count is more than `bound`, false where
-  even the greatest is not (equal is not more), unknown otherwise (`samplingGap`,
-  `windowTruncated`, φ's reasons). Its `step` is the run's reviewed step parameter, taken as for
-  `headingSince` (hard rule 4). Core marks every verdict that reads it `sampled_duration`; the rule
-  declares nothing for it.
+  trace starts as not held. It is true where even the least count is more than `bound`, false where
+  even the greatest is not (equal is not more), unknown otherwise (`samplingGap`, φ's reasons). Its
+  `step` is the run's reviewed step parameter, taken as for `headingSince` (hard rule 4). Core marks
+  every verdict that reads it `sampled_duration`; the rule declares nothing for it.
 - The episode verdict aggregates the instants: violated if any instant is violated, else unknown
   if any is unknown, else compliant if any is compliant, else not applicable. A `permit` witness
   with one violated instant fails, and one with an unknown instant reports unknown.
@@ -195,27 +200,29 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
    nothing leaves it unknown, and a region's fact has one value at every scene that declares it.
 6b. **The occasion of an act.** Where the node declares `occasion`, write a span read
    `at_recognition` at the declared recognition point. For `boundary: "window"`, write one read
-   `some_moment` as `.not (.holdsFor .time W s (.not (.and U φ)))`, and one read `throughout` as
-   `.holdsFor .time W s (.implies U φ)`, with `W` the occasion's `window` parameter, `s` the subject
-   and `U` the formula of the `under_way` element, written from its atoms like any element and never
-   `.tt`. For `boundary: "event"`, write the onset formula from the record's `onset` element and
-   read `some_moment` or `throughout` over the declared act stretch from its observed onset to the
-   recognition being judged, respecting the concept contract's extent. Use the declared onset of
-   that occurrence; a fixed-length window, an unrelated edge, or an earlier occurrence is no
-   substitute. Use the available operators only where their semantics express that boundary and
-   quantification. Spans joined by `.and` and read at the same occasion are read together, so a
-   `some_moment` reading requires one common observation for their conjunction, not different
-   observations for its parts. Read `U` only as the record maps it. The contract states how long the
-   act concept holds and what ends it; do not infer an event act's extent from a window. Where the
-   record uses the act as an event, judge it once at its declared recognition, using
-   `.rises (<act>)` for recognition represented by the concept becoming true. Missing required
-   history leaves the dependent expression unknown where Core cannot decide it; other branches may
-   still decide the verdict. Where the declared boundary or quantification cannot be expressed,
-   report `no_operator` on its words instead of inventing a window. A named occasion `gap` follows
-   that same route. A concept declaring `act` must implement the boundary its record states: its
-   window formal is the actual look-back length for a window boundary, and its declared onset
-   supplies the boundary for an event act. The `occasion_<span>_outside` witness places the span
-   only outside the declared act stretch.
+   `some_moment` as `.onceWithin .time W s (.and U φ)`, and one read `throughout` as `.not
+   (.onceWithin .time W s (.and U (.not φ)))` (no counterexample observed while the act is under
+   way; it does not by itself establish that the act occurred), with `W` the occasion's `window`
+   parameter, `s` the subject and `U` the formula of the `under_way` element, written from its atoms
+   like any element and never `.tt`. For `boundary: "event"`, write the onset formula from the
+   record's `onset` element and read `some_moment` or `throughout` over the declared act stretch
+   from its observed onset to the recognition being judged, respecting the concept contract's
+   extent. Use the declared onset of that occurrence; a fixed-length window, an unrelated edge, or
+   an earlier occurrence is no substitute. Use the available operators only where their semantics
+   express that boundary and quantification. Spans joined by `.and` and read at the same occasion
+   are read together, so a `some_moment` reading requires one common observation for their
+   conjunction, not different observations for its parts. Read `U` only as the record maps it. The
+   contract states how long the act concept holds and what ends it; do not infer an event act's
+   extent from a window. Where the record uses the act as an event, judge it once at its declared
+   recognition, using `.rises (<act>)` for recognition represented by the concept becoming true.
+   Inputs missing or uncertain within the recording leave the dependent expression unknown where
+   Core cannot decide it; history before the recording is not counted, so a search decides from what
+   the recording holds. Other branches may still decide the verdict. Where the declared boundary or
+   quantification cannot be expressed, report `no_operator` on its words instead of inventing a
+   window. A named occasion `gap` follows that same route. A concept declaring `act` must implement
+   the boundary its record states: its window formal is the actual look-back length for a window
+   boundary, and its declared onset supplies the boundary for an event act. The
+   `occasion_<span>_outside` witness places the span only outside the declared act stretch.
 6c. **A duty with a history bound.** Where the node's `obligation` states a history bound, a search
    into the past ends exactly where the record says and nowhere else. Do not invent a history
    boundary from the recording's start, a subject's first observation, or a cumulative quantity
@@ -223,9 +230,11 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
    requires. A path length since the trace began is refused inside a search into the past. Each atom
    and primitive is used only as its contract states. Where the plan declares a history-boundary
    scenario, its witness is a trace in which the duty arises, the history the bound needs begins
-   before the recording, the act is unrecorded, and no recorded act or visible end of the search
-   decides the verdict; its `boundary` names the history the trace lacks, and it expects unknown. No
-   other witness is unknown for a window truncated at the start of its trace.
+   before the recording and the act is unrecorded; its `boundary` names the history the trace lacks,
+   and it expects the verdict the recording alone decides. No witness is unknown for the trace's
+   start or end. A history-boundary witness checks the verdict under the recording-relative
+   semantics; it does not establish that the recording contains the complete event or the context
+   the law requires.
 6d. **Rule-set operators, cases and permissions follow the node's `rule_sets`, `cases` and
    `permission`.** `required_by`: `.requiredBy .<conduct> "<who>"`; `lawful`: `.lawful .every "<who>"`,
    `.lawful (.subjectClass "<aggregate>") "<who>"`, `.lawful (.asClass "<aggregate>") "<who>"`,

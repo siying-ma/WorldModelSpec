@@ -31,7 +31,6 @@ then fetches the Lean version pinned in `lean/lean-toolchain`. Finally it builds
 | `--intake PROFILE` | optional: take the data in by its parser's profile first (see Intake below); default: the data as delivered |
 | `--all-road-users` | judge every road user a rule can bind, not only the trace's subject (the ego); see Output |
 | `--no-focus` | keep every intersection and carrier, not only those that concern the subject; see Focus |
-| `--keep-edge-truncated` | join every observation, the stretches the trace's edges keep a rule from reading included (by default they are left out); see Edges of the trace |
 | `--law ID` / `--rule ID` | check only these laws or rules (repeatable) |
 | `--timeout S` | seconds per rule (default 600); a rule past it is `undecided` |
 | `--jobs N` | rules monitored at once (default 2) |
@@ -87,9 +86,7 @@ is its own. The focus decides from occupancy, so it is applied only where every 
 subject and the occupancy of every road user present is observed (`occupancy_observed`); otherwise
 the trace is left whole. A dropped region that listed an unobserved kind (such as a possible
 crosswalk on any surface) is no longer a possible region of that kind. An intersection the subject is
-never seen in is dropped, so a rule that reads the past at the trace's first observations no longer
-supposes the subject might have just left such an intersection before the trace began: such an
-edge-of-trace `unknown` becomes the verdict the rest of the trace gives. The report's `focus` says
+never seen in is dropped. The report's `focus` says
 what was kept, or why the trace was left whole; `--no-focus` (Python: `focus=False`) keeps the
 whole trace.
 
@@ -149,29 +146,6 @@ entry is kept, and no value is supplied to a scene that states none. The `carla`
 A verdict reached through an intake rests on the profile's ruling, not only on the trace. The
 report's `intake` block and its notes name the profile, so such a verdict can be told apart from one
 reached on the data as delivered.
-
-## Edges of the trace
-
-A rule that reads a stretch of time (a turn over the last 10 s, an act within the next 15 s) cannot
-be read where that stretch reaches past the trace's start or end: there its verdict is unknown, with
-the reason `window_truncated:<operator>`. Joining every observation, such a stretch would make the
-grounding, and the law, unknown; `--keep-edge-truncated` (Python: `skip_edge_truncated=False`) does so.
-
-By default (Python: `skip_edge_truncated=True`) the verifier leaves out of each grounding's join the
-observations unknown for that reason alone, and lists them in `edge_truncated_ms` (first and last
-observation of each stretch) beside the grounding's own `span_ms`. What it does and does not change:
-- a violation is never left out: a violated observation joins as before, and wins the join;
-- a stretch unknown for an edge and another reason is kept, with every reason;
-- a grounding none of whose observations the rule can read keeps its unknown: the rule's window fits
-  nowhere in the trace;
-- an act inside a stretch left out is not judged at all. A U-turn in the first seconds of a trace,
-  which a turn rule could read only with 10 s of heading before it, makes no verdict, and the
-  grounding is judged on the rest of the trace alone (for instance not applicable). The verdict no
-  longer shows it; only `edge_truncated_ms` does;
-- the stretch left out is wherever the trace's edge keeps the rule from deciding. It is often the
-  length of the rule's window, but an undecided start can last longer, until the trace decides it;
-- on a short trace the rest can be very short: check `edge_truncated_ms` against `span_ms` before
-  trusting a verdict reached with this option.
 
 ## Output
 
@@ -238,7 +212,7 @@ observations are:
 
 At each, the binder classes and the applicability are walked as well as the obligation, so a
 `not_applicable` verdict shows which condition failed. A temporal operator also reports what it reads
-and how the Core decides it there: a window past the trace (truncated), a sampling gap, the
+and how the Core decides it there: a window cut at the trace's start or end, a sampling gap, the
 observation that decides it (then its operand is walked there), or the interval that decides it
 together. The tree is a diagnosis: a true conjunction is not opened, and members, depth and lines are
 bounded; each cut is listed under `truncated`.

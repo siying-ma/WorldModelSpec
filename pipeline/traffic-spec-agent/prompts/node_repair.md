@@ -281,10 +281,11 @@ You are a one-shot session. Nothing waits for a reply.
     before the act begins when the words require prior conduct. Retain a fixed time or distance
     bound where the law requires it, or where a justified, parameterized observation or recognition
     bound is needed; state its purpose and follow the reading approval rules. Never derive a bound
-    or an event onset from a recording's length, endpoints or identifier. Missing required history
-    leaves the dependent quantity or condition unknown; other branches may still decide the verdict.
-    If the formula language cannot express the required boundary, report an operator gap rather than
-    change the meaning.
+    or an event onset from a recording's length, endpoints or identifier. Inputs missing or
+    uncertain within the recording leave the dependent quantity or condition unknown where Core
+    cannot decide it; history before the recording is not counted, so a search decides from what the
+    recording holds. Other branches may still decide the verdict. If the formula language cannot
+    express the required boundary, report an operator gap rather than change the meaning.
 7. **A word with no observable counterpart is never withdrawn.** Words that state that a road user
    intends, or is preparing, to turn are carried by a declared intention (`intentions`, `int.<name>`)
    of that road user at the region the words name, on a trigger, subject, condition or exception

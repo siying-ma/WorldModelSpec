@@ -152,7 +152,7 @@ def flat(text) -> str:
 # per edge, each naming the parent's construct and the child it selects: `and[i]`, `or[i]` (the i-th
 # operand of a flattened chain of one connective), `implies[0|1]`, `not`, `always`, `eventually`,
 # `until[0|1]`, `since[0|1]`, `exists_region(<kind> <var>).body` and the other quantifiers,
-# `holds_for.body`, `within.body`, `at_last.when|body`, `until_within.hold|reach`,
+# `holds_for.body`, `within.body`, `once_within.body`, `at_last.when|body`, `until_within.hold|reach`,
 # `duration_within.body`, `rises`, `defined_when.when|body`. Atoms, comparisons, declared facts, primitives,
 # concepts, rule and rule-set references are leaves; a term is written inline.
 
@@ -320,7 +320,7 @@ def children(f):
     if set(f) in ({"until"}, {"since"}):
         op = next(iter(f))
         return [(f"{op}[0]", f[op][0]), (f"{op}[1]", f[op][1])], f"[0] {op.upper()} [1]"
-    for op in ("holds_for", "within"):
+    for op in ("holds_for", "within", "once_within"):
         if op in f:
             return [(f"{op}.body", f["body"])], f"{op.upper()} {f[op]} length {term(f['length'])} (subject {f['subject']}):"
     if "at_last" in f:
@@ -425,7 +425,7 @@ def concept_marks(plain, expanded, bodies: dict, names: dict) -> dict[int, list[
 #: The time operators whose node an alias may name by its construct: the ones whose child steps carry a
 #: suffix (`.body`, `[0]`, `.when`, ...), so `<path>.<construct>` is no canonical path. `always`,
 #: `eventually`, `rises` and `not` step to their child by the bare construct name and get no alias.
-TIME_WRAPPERS = ("until", "since", "holds_for", "within", "at_last", "until_within", "duration_within")
+TIME_WRAPPERS = ("until", "since", "holds_for", "within", "once_within", "at_last", "until_within", "duration_within")
 
 
 def alias_step(f) -> str | None:
@@ -759,6 +759,11 @@ APPROVED_TITLES_BY_ONTOLOGY = {
                                                                                             "Adjacent intersections along a way",
                                                                                             "Why a device shows what it shows",
                                                                                             "The sign a speed limit beacon belongs to"),
+    "492f00a4eb0af45e9e0099825b0ea51bb1639cd8db652a14aa43b7d7a7b5e23e": _APPROVED_SMOKE34 + ("A distance read along a carrier",
+                                                                                            "Marks of a blind pedestrian",
+                                                                                            "Adjacent intersections along a way",
+                                                                                            "Why a device shows what it shows",
+                                                                                            "The sign a speed limit beacon belongs to"),
 }
 
 
@@ -812,43 +817,56 @@ READINGS_NOTE = ("A parameter's value is reviewed by the operator apart from thi
                  'reviewed, never that the reading is wrong. A claim or reading the rules declare is not an\n'
                  "operator's approval; only an entry shown as approved by the operator is.")
 #: The note right after the rules block's head: how Core judges each time operator on a finite trace.
-TIME_NOTE = ('Time in the rules. A formula is judged at each observation of the trace, and nothing is inferred\n'
-             "beyond what the trace observed. A window's length is a time, or a distance along the path of the\n"
-             'named subject. Where a value the operator needs is unknown, the operator is unknown wherever that\n'
-             'value could have decided it.\n'
+TIME_NOTE = ("Time in the rules. A formula is judged at each observation of the trace, and only the trace's\n"
+             'observations count: nothing before the first or after the last is assumed, and the start or end of\n'
+             "the trace alone makes nothing unknown. A window's length is a time, or a distance along the path of\n"
+             'the named subject. Where a value the operator needs is unknown, the operator is unknown wherever\n'
+             'that value could have decided it.\n'
              '- ALWAYS: the body here and at every later observation. False where the body is false at some\n'
-             '  observation from here on; otherwise unknown, because the trace ends. It is never true.\n'
+             '  observation from here on; true where it is true at every one; otherwise unknown.\n'
              '- EVENTUALLY: the body here or at some later observation. True where the body is true at some\n'
-             '  observation from here on; otherwise unknown. It is never false.\n'
-             '- [0] UNTIL [1]: at each observation, [1] OR ([0] AND the UNTIL value at the next\n'
-             '  observation), using three-valued AND and OR. The value beyond the last observation is unknown.\n'
-             '- [0] SINCE [1]: at each observation, [1] OR ([0] AND the SINCE value at the previous\n'
-             '  observation), using three-valued AND and OR. The value before the first observation is unknown.\n'
-             '- HOLDS_FOR: the body at every observation in the window of the given length behind. Unknown where\n'
-             '  a position in the window is missing. Where the trace does not reach back the whole length: false\n'
-             '  where the body was observed false in the window, unknown otherwise. Where it does: unknown where\n'
-             '  the observations in the window are more than half its length apart, otherwise the body at every\n'
-             '  observation.\n'
-             '- WITHIN: the body at some observation in the window of the given length ahead. Unknown where\n'
-             '  a required position is missing or an observation gap in the window exceeds half its length.\n'
-             '  Otherwise true if any body value in the window is true; false only if the window is covered\n'
-             '  and every body value in it is false; unknown otherwise.\n'
-             '- AT_LAST: the body at the last observation in the window behind at which the condition (when)\n'
-             '  held. Unknown where a position in the window is missing, where the condition is unknown at an\n'
-             '  observation later than any at which it held, or where the observations in the window are more\n'
-             '  than half its length apart. Where the condition held nowhere in the window: false where the\n'
-             '  trace reaches back the whole length, unknown otherwise.\n'
+             '  observation from here on; false where it is false at every one; otherwise unknown.\n'
+             '- [0] UNTIL [1]: at each observation, [1] OR ([0] AND the UNTIL value at the next observation),\n'
+             '  using three-valued AND and OR. The value beyond the last observation is false.\n'
+             '- [0] SINCE [1]: at each observation, [1] OR ([0] AND the SINCE value at the previous observation),\n'
+             '  using three-valued AND and OR. The value before the first observation is false.\n'
+             '- HOLDS_FOR: the body at every observation in the window of the given length behind. False where\n'
+             '  less than the length has passed since the first observation (for a path window: where the subject\n'
+             '  has travelled less than that distance since it). Unknown where a position in the window is\n'
+             '  missing, or where the window reaches back past positions missing at the start of the trace and the\n'
+             '  body was observed false nowhere in it. Otherwise unknown where the observations in the window are\n'
+             '  more than half its length apart, otherwise the body at every observation.\n'
+             '- ONCE_WITHIN: the body at some observation in the window of the given length behind, the window cut\n'
+             '  at the first observation. True where the body is true at an observation known to lie in that\n'
+             '  window. Otherwise unknown where required positions or sampling are inadequate; false where the\n'
+             "  window's recorded part is determined and every body value in it is false; unknown otherwise. False\n"
+             "  says the body was not observed in the trace's part of the window, not that it did not hold before\n"
+             '  the trace.\n'
+             '- WITHIN: the body at some observation in the window of the given length ahead, the window cut at\n'
+             '  the last observation. True where the body is true at an observation known to lie in that window.\n'
+             "  Otherwise unknown where required positions or sampling are inadequate; false where the window's\n"
+             '  recorded part is determined and every body value in it is false; unknown otherwise. False says the\n'
+             "  body was not observed in the trace's part of the window, not that it did not hold after the trace.\n"
+             '- AT_LAST: the body at the last observation in the window behind at which the condition (when) held.\n'
+             '  Unknown where a position in the window is missing, where the condition is unknown at an\n'
+             '  observation later than any at which it held, or where the observations in the window are more than\n'
+             '  half its length apart. Where the condition held at no observation of the window: false, unless the\n'
+             '  window reaches back past positions missing at the start of the trace.\n'
              '- UNTIL_WITHIN: reach at an observation in the window ahead, with hold true at every observation\n'
-             '  from here up to but not including that observation. Missing required positions or inadequate\n'
-             '  sampling make the result unknown, even if a witness appears in the observations.\n'
-             '  Otherwise a witnessed reach with all preceding hold values true makes it true, even if the\n'
-             '  window is not fully covered. It is false when reach is false at every observation from here\n'
-             '  through the first false hold in the window, including that observation; it is also false when\n'
-             '  the window is covered and reach is false throughout it. If neither result is established,\n'
-             '  it is unknown.\n'
-             '- RISES: the body here and not at the previous observation; it rises at every such observation,\n'
-             '  not only the first. At the first observation of the trace: false where the body is false,\n'
-             '  unknown where it is true.\n'
+             '  from here up to but not including that observation. True where reach is true at an observation\n'
+             '  known to lie in that window, hold is true at every observation before it, and the stretch from\n'
+             '  here to that observation has every coordinate required by the selected window measure observed and\n'
+             "  no observation gap over half the window's length. Otherwise unknown where required positions or\n"
+             '  sampling are inadequate. It is false when reach is false at every observation from here through\n'
+             '  the first false hold in the window, including that observation, or through the end of the window,\n'
+             '  unless the window reaches past positions missing at the end of the trace. If neither result is\n'
+             '  established, it is unknown.\n'
+             '- RISES: the body here and not at the previous observation; it rises at every such observation, not\n'
+             '  only the first. At the first observation of the trace it is false.\n'
+             'A heading change over a window behind (`prim_heading_change`) whose window reaches before the first\n'
+             'observation is the change since the first observation; no rotation before the trace is assumed.\n'
+             'The time or heading change since a condition that has never held is undefined, not zero. Where a\n'
+             'rule requires such a start, its formula checks that the start exists before relying on the quantity.\n'
              'DURATION_WITHIN and DEFINED_WHEN state their meaning on their own lines.')
 
 

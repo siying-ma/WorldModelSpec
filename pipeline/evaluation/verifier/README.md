@@ -92,16 +92,6 @@ its subject (the ones it occupies or enters, the lanes into and through them, th
 occupies and their neighbours), where occupancy is observed; elsewhere the trace is left whole. The
 package README (Focus) states the rule; `--no-focus` turns it off.
 
-### 1.2b The edges of the trace
-
-A rule that reads a stretch of time is unknown where that stretch reaches past the trace's start or
-end (`window_truncated:*`). By default the verifier leaves those observations out of each
-grounding's join and lists them in `edge_truncated_ms`; `--keep-edge-truncated` joins every
-observation, so such a stretch makes the whole grounding unknown. A violation is never left out; a stretch unknown for another reason too is
-kept; a grounding with nothing left keeps its unknown. An act inside a stretch left out is not
-judged, so a violation there is missed: check `edge_truncated_ms` against `span_ms`, above all on
-short traces. The package README (Edges of the trace) states the rule.
-
 ### 1.3 Data from a limited parser: the intake (optional)
 
 The full specification needs every atom of the vocabulary, and the verifier reads data as delivered
@@ -182,7 +172,7 @@ C329610-600-1e-80-above                          NRS-484B-600-1e    violated    
 The last recording's manifest declares every atom absent, so the rule is unsupported and the law
 is `unknown`. It is not counted as agreement. Each case's full report, with its verdicts, violated
 intervals and explanations, is written as one JSON line. The output file is `--out`, by default
-`evaluation_<package>.jsonl` (`evaluation_<package>_<profile>.jsonl` with `--intake`, `_keep-edge` added with `--keep-edge-truncated`). The case directories are only read.
+`evaluation_<package>.jsonl` (`evaluation_<package>_<profile>.jsonl` with `--intake`). The case directories are only read.
 
 Options:
 
@@ -192,7 +182,6 @@ Options:
 | `--intake PROFILE` | take each recording in by this parser's profile first (section 1.3) |
 | `--all-road-users` | judge every road user a rule can bind, not only the subject the labels judge |
 | `--no-focus` | keep every intersection and carrier, not only those that concern the subject (the package README, Focus) |
-| `--keep-edge-truncated` | join every observation, the stretches the recording's edges keep a rule from reading included; by default they are left out (section 1.2b) |
 | `--case GLOB` | select case directories by name |
 | `--law ID`, `--rule ID` | restrict the laws or rules checked |
 | `--explain none\|violations\|all` | what to explain; the default is `violations` |

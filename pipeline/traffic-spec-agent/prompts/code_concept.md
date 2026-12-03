@@ -72,8 +72,12 @@ Run mode: `{mode}`.
   interval by `bounds`. The scenarios name `inst.name` as their rule and ground the track formals.
 - `holds` expects `compliant`: the body true at every instant of the window; `fails` expects
   `violated`: false at some instant; `blind` expects `unknown` with the masked atoms absent.
-- A lookback (`holdsFor`, `since`) is truncated at the trace start: pad the trace (`Build.pad`) or
-  set `window`.
+- A lookback reaches no further than the trace's first observation (`holdsFor` is false until its
+  length has passed since it, for a `.path` window until the subject has travelled that distance;
+  `since` and `onceWithin` read only the trace): pad the trace (`Build.pad`) or set `window`.
+- The time or heading change since a condition that has never held is undefined, not zero. Where a
+  rule requires such a start, its formula checks that the start exists before relying on the
+  quantity.
 
 ## Hard rules
 

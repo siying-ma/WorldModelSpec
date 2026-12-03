@@ -425,29 +425,20 @@ def strip_computed_relations(trace: dict, fields: list) -> dict:
     return out
 
 
-def _trace_defect(reason: str, kind: str | None, bounded_history: bool = True) -> bool:
-    """Whether an unknown reason is missing evidence a trace can supply. A window behind `at` the
-    trace does not cover is missing evidence when the history is bounded (a covering trace exists);
-    when it is unbounded no finite trace covers it, and for a claim that the rule is undecided it is
-    the claim itself."""
-    if reason.startswith(("absent_atom:", "sampling_gap:", "identity_gap:")):
-        return True
-    return reason.startswith("window_truncated:") and (bounded_history or kind != "rule_undecided")
+def _trace_defect(reason: str) -> bool:
+    """Whether an unknown reason is missing evidence a trace can supply."""
+    return reason.startswith(("absent_atom:", "sampling_gap:", "identity_gap:"))
 
 
-def _trace_remedy(reason: str, windows: str = "", history: str = "") -> str:
+def _trace_remedy(reason: str, windows: str = "") -> str:
     """What the reviewer writes so the reason no longer arises; `windows` names the rule's
-    parameters that can set a look-back, with their values, and `history` the history the verdict
-    at `at` reads."""
+    parameters that can set a look-back, with their values."""
     what = reason.split(":", 1)[1] if ":" in reason else reason
     sizes = f" (this rule's look-backs are set by {windows})" if windows else ""
     if reason == "absent_atom:rel_occupies":
         return "occupancy is unknown — list the track in `occupancy_observed` (or set it to `true`)"
     if reason.startswith("absent_atom:"):
         return f"`{what}` is not written — in the trace: {trace_place(what)}; write it in every scene the rule reads it"
-    if reason.startswith("window_truncated:"):
-        return (f"the look-back of `{what}` reaches before the first scene — {history}" if history else
-                f"the look-back of `{what}` reaches before the first scene — add scenes covering its full length before `at`{sizes}")
     if reason.startswith("identity_gap:"):
         return f"track {what} is missing inside its own span — keep it in every scene between its first and last appearance"
     return (f"the look-back of `{what}` is sampled too sparsely: within the window behind `at`, consecutive scenes may be at "
@@ -1407,7 +1398,7 @@ def execute_concept_divergences(rec, answer: dict, out_dir: Path, result_dim: tu
             incomplete.append(f"divergence {k}: trace check: " + "; ".join(lint[k][:8]))
         elif tag == claimed:
             unconfirmed.append(lines["shown"][0] + CONCEPT_AGREES)
-        elif tag == "unknown" and why and all(_trace_defect(r, "rule_undecided" if d.get("kind") == "undecided" else None) for r in why.split(",")):
+        elif tag == "unknown" and why and all(_trace_defect(r) for r in why.split(",")):
             reason = "history"
             incomplete.append(f"divergence {k}: {surface.shorten(_ws(d.get('situation')), 120)} — the body's verdict on the trace is unknown only because the "
                               "trace is incomplete: " + "; ".join(sorted({_trace_remedy(r) for r in why.split(",")})))

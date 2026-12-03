@@ -136,6 +136,7 @@ mutual
     | .since φ ψ => .since (substF σ φ) (substF σ ψ)
     | .holdsFor m d s φ => .holdsFor m (substT σ d) (σ.name s) (substF σ φ)
     | .within m d s φ => .within m (substT σ d) (σ.name s) (substF σ φ)
+    | .onceWithin m d s φ => .onceWithin m (substT σ d) (σ.name s) (substF σ φ)
     | .untilWithin m d s φ ψ => .untilWithin m (substT σ d) (σ.name s) (substF σ φ) (substF σ ψ)
     | .atLast m d s ψ φ => .atLast m (substT σ d) (σ.name s) (substF σ ψ) (substF σ φ)
     | .count e s op n => .count (substF σ e) (substF σ s) op n
@@ -229,6 +230,7 @@ mutual
     | .since φ ψ => do pure (.since (← expandF cs fuel φ) (← expandF cs fuel ψ))
     | .holdsFor m d s φ => do pure (.holdsFor m (← expandT cs fuel d) s (← expandF cs fuel φ))
     | .within m d s φ => do pure (.within m (← expandT cs fuel d) s (← expandF cs fuel φ))
+    | .onceWithin m d s φ => do pure (.onceWithin m (← expandT cs fuel d) s (← expandF cs fuel φ))
     | .untilWithin m d s φ ψ => do
       pure (.untilWithin m (← expandT cs fuel d) s (← expandF cs fuel φ) (← expandF cs fuel ψ))
     | .atLast m d s ψ φ => do

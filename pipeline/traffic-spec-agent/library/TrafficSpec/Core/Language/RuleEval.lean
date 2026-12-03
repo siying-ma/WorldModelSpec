@@ -344,7 +344,7 @@ mutual
     | .cmp l _ r => checkTerm scope where_ l ++ checkTerm scope where_ r
     | .not φ | .always φ | .eventually φ => checkFormula scope where_ φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ => checkFormula scope where_ φ ++ checkFormula scope where_ ψ
-    | .holdsFor m d subj φ | .within m d subj φ =>
+    | .holdsFor m d subj φ | .within m d subj φ | .onceWithin m d subj φ =>
       windowErrors scope where_ m d subj ++ checkTerm scope where_ d ++ checkFormula scope where_ φ
     | .untilWithin m d subj φ ψ =>
       windowErrors scope where_ m d subj ++ checkTerm scope where_ d ++ checkFormula scope where_ φ ++ checkFormula scope where_ ψ
@@ -406,7 +406,7 @@ mutual
     | .untilWithin _ d _ φ ψ => futureTerm reads fut d ++ futureReads reads true φ ++ futureReads reads true ψ
     | .not φ | .rises φ => futureReads reads fut φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .since φ ψ | .definedWhen φ ψ => futureReads reads fut φ ++ futureReads reads fut ψ
-    | .holdsFor _ d _ φ => futureTerm reads fut d ++ futureReads reads fut φ
+    | .holdsFor _ d _ φ | .onceWithin _ d _ φ => futureTerm reads fut d ++ futureReads reads fut φ
     | .atLast _ d _ ψ φ => futureTerm reads fut d ++ futureReads reads fut ψ ++ futureReads reads fut φ
     | .count e sφ _ _ => futureReads reads fut e ++ futureReads reads fut sφ
     | .durationWithin w g φ _ b => futureTerm reads fut w ++ futureTerm reads fut g ++ futureReads reads fut φ ++ futureTerm reads fut b
@@ -417,13 +417,13 @@ end
 
 -- The distance travelled since the trace began (`kin_path_length`), whose zero is the start of the
 -- recording, read where it can decide a search into the past: inside an operand of `since`, of
--- `atLast`, of `count` or of `durationWithin`, inside the formula of `sinceRise`, the onset of
+-- `atLast`, of `onceWithin`, of `count` or of `durationWithin`, inside the formula of `sinceRise`, the onset of
 -- `headingSince` or the formula of `rises`, directly or through a composed rule that reads it. Everywhere else it is
 -- ordinary arithmetic; path windows and `distanceWhile` measure differences and are never this.
 mutual
   partial def pathTerm (reads : String → Bool) (back : Bool) : Term → List String
     | .measure "kin_path_length" _ =>
-      if back then ["the distance travelled since the trace began (`kin_path_length`) is read inside a search into the past (`since`, `sinceRise`, `atLast`, `count` or `rises`); the start of a recording is no event of a road user's history"] else []
+      if back then ["the distance travelled since the trace began (`kin_path_length`) is read inside a search into the past (`since`, `sinceRise`, `atLast`, `onceWithin`, `count` or `rises`); the start of a recording is no event of a road user's history"] else []
     | .quantity _ _ ps => ps.flatMap (pathTerm reads back)
     | .distanceWhile _ φ => pathReads reads back φ
     | .sinceRise φ => pathReads reads true φ
@@ -442,6 +442,7 @@ mutual
     | .cmp l _ r => pathTerm reads back l ++ pathTerm reads back r
     | .since φ ψ => pathReads reads true φ ++ pathReads reads true ψ
     | .atLast _ d _ ψ φ => pathTerm reads back d ++ pathReads reads true ψ ++ pathReads reads true φ
+    | .onceWithin _ d _ φ => pathTerm reads back d ++ pathReads reads true φ
     | .count e sφ _ _ => pathReads reads true e ++ pathReads reads true sφ
     | .durationWithin w g φ _ b => pathTerm reads back w ++ pathTerm reads back g ++ pathReads reads true φ ++ pathTerm reads back b
     | .rises φ => pathReads reads true φ
@@ -828,7 +829,7 @@ mutual
     | .not φ | .always φ | .eventually φ | .rises φ => callDefects cs scope where_ φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ | .count φ ψ _ _ =>
       callDefects cs scope where_ φ ++ callDefects cs scope where_ ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termCallDefects cs scope where_ d ++ callDefects cs scope where_ φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termCallDefects cs scope where_ d ++ callDefects cs scope where_ φ
     | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ =>
       termCallDefects cs scope where_ d ++ callDefects cs scope where_ φ ++ callDefects cs scope where_ ψ
     | .durationWithin w g φ _ b =>

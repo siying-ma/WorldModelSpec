@@ -76,6 +76,7 @@ mutual
     | .since φ ψ => Json.mkObj [("since", Json.arr #[φ.toJson, ψ.toJson])]
     | .holdsFor m d s φ => Json.mkObj [("holds_for", m.toJson), ("length", d.toJson), ("subject", s), ("body", φ.toJson)]
     | .within m d s φ => Json.mkObj [("within", m.toJson), ("length", d.toJson), ("subject", s), ("body", φ.toJson)]
+    | .onceWithin m d s φ => Json.mkObj [("once_within", m.toJson), ("length", d.toJson), ("subject", s), ("body", φ.toJson)]
     | .untilWithin m d s φ ψ =>
       Json.mkObj [("until_within", m.toJson), ("length", d.toJson), ("subject", s), ("hold", φ.toJson), ("reach", ψ.toJson)]
     | .atLast m d s ψ φ =>

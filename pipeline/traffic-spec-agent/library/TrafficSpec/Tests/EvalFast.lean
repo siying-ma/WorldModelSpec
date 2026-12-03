@@ -29,6 +29,16 @@ def corpus : List Formula :=
    .until slow halted, .since green halted, .always (.implies fast4 (.eventually halted)),
    .holdsFor .path (.lit (metres 3) .metre) "x" slow, .within .time (sec 2) "x" halted,
    .untilWithin .time (sec 3) "x" (.not halted) halted, .atLast .time (sec 4) "x" green fast4,
+   .onceWithin .time (sec 2) "x" halted, .onceWithin .path (.lit (metres 3) .metre) "x" fast4,
+   .not (.onceWithin .time (sec 1) "x" (.and fast4 (.not halted))),
+   .existsUser "u" (.onceWithin .time (sec 2) "u" (.cmp (.measure "kin_speed" [.var "u"]) .le (mps 1))),
+   .onceWithin .time (ms 500) "x" slow, .onceWithin .time (ms 500) "x" fast4, .onceWithin .time (ms 900) "x" fast,
+   .onceWithin .path (.lit (metres 1) .metre) "x" slow, .onceWithin .time (sec 2) "x" (.or halted unbound),
+   .onceWithin .time (ms 500) "x" (.or fast unbound),
+   .within .time (ms 500) "x" slow, .within .time (ms 500) "x" fast4, .within .time (ms 900) "x" (.or halted unbound),
+   .within .path (.lit (metres 1) .metre) "x" slow, .untilWithin .time (ms 500) "x" fast4 slow,
+   .untilWithin .time (ms 900) "x" (.not halted) halted, .untilWithin .time (ms 500) "x" (.or fast4 unbound) slow,
+   .untilWithin .path (.lit (metres 1) .metre) "x" .tt slow,
    .count green (.rises halted) .ge 1, .definedWhen fast4 slow, nested, shadowed, unbound,
    previously (previously fast4), .existsUser "u" (.cmp (.distanceWhile "u" halted) .ge (.lit (metres 0) .metre)),
    .cmp (.aggregate .max "u" .tt (.measure "kin_speed" [.var "u"])) .ge (mps 8),
@@ -111,7 +121,8 @@ def guardedAll : Formula :=
   .forallUser "u" (.implies (.and (.not (.same (.var "u") X)) (.rises slow))
     (.existsRegion (.lit "lane") "r" (occR "u" "r")))
 def maskCorpus : List Formula :=
-  [lifted, guardedAll, .existsUser "u" (.and (.since halted fast4) (.existsRegion (.lit "lane") "r" (occR "u" "r")))] ++
+  [lifted, guardedAll, .existsUser "u" (.and (.since halted fast4) (.existsRegion (.lit "lane") "r" (occR "u" "r"))),
+   .existsUser "u" (.and (.not (.same (.var "u") X)) (.onceWithin .time (sec 2) "x" (.existsRegion (.lit "lane") "r" (occR "u" "r"))))] ++
   Refinement.structureKinds.map fun k => twoKinds "lane" k.toString
 #guard maskCorpus.all (agrees defaultCells tCtx)
 #guard maskCorpus.all (agrees 10 tCtx)

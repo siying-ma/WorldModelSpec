@@ -7,7 +7,7 @@
 --    evaluator, the choice follows its rule, the JSON round-trips, no text line holds a line break,
 --    and every window lies inside the trace and contains its deciding observation.
 -- 2. Windows on a hand-built trace, computed here by hand, including the Core's branches for a
---    window past the trace and a later unknown guard of `atLast`.
+--    window reaching past the trace, `onceWithin`, and a later unknown guard of `atLast`.
 -- 3. The review's minimal counter-examples (design file §13.9): a track absent in the middle of
 --    the trace (identity gap) on the whole trace, a composed rule registered with its dependency,
 --    the values of a true conjunction, exact values that round alike, a fifth grounding, and one
@@ -122,15 +122,17 @@ def setupOf (rules : List Rule) (rid : String) (τ : Trace) : Except String (Set
 /-- (name, trace, formula, observation, expected value, expected window from, to, decided at). -/
 def windowCases : List (String × Trace × Formula × Nat × Tri × Option Int × Option Int × Option Int) :=
   [ ("holdsFor fails at its first fast observation", trace1, .holdsFor .time (secs 3) "veh" (.not fast), 6, .f, some 3000, some 6000, some 3000)
-  , ("holdsFor truncated at the trace start", trace1, .holdsFor .time (secs 3) "veh" (.not fast), 1, .u, some 0, some 1000, none)
-  , ("holdsFor not covered at t=2 s: truncated, though the operand holds", trace1, .holdsFor .time (secs 3) "veh" (.not fast), 2, .u, some 0, some 2000, none)
+  , ("holdsFor before its length has elapsed: false", trace1, .holdsFor .time (secs 3) "veh" (.not fast), 1, .f, some 0, some 1000, none)
+  , ("holdsFor not covered at t=2 s: false, though the operand holds", trace1, .holdsFor .time (secs 3) "veh" (.not fast), 2, .f, some 0, some 2000, none)
+  , ("onceWithin finds the latest fast observation behind", trace1, .onceWithin .time (secs 3) "veh" fast, 6, .t, some 3000, some 6000, some 4000)
+  , ("onceWithin clipped at the trace start: false", trace1, .onceWithin .time (secs 3) "veh" fast, 1, .f, some 0, some 1000, none)
   , ("within finds the first fast observation ahead", trace1, .within .time (secs 3) "veh" fast, 1, .t, some 1000, some 4000, some 3000)
-  , ("within past the trace end: truncated", trace1, .within .time (secs 3) "veh" fast, 9, .u, some 9000, some 10000, none)
+  , ("within to the trace end: false without a witness", trace1, .within .time (secs 3) "veh" fast, 9, .f, some 9000, some 10000, none)
   , ("untilWithin reaches its goal", trace1, .untilWithin .time (secs 3) "veh" (.not fast) fast, 1, .t, some 1000, some 4000, some 3000)
   , ("atLast reads the last fast observation", trace1, .atLast .time (secs 5) "veh" fast (.not fast), 7, .f, some 2000, some 7000, some 4000)
   , ("atLast: a later unknown guard decides, not the earlier true one", trace2, .atLast .time (secs 10) "veh" fast .tt, 1, .u, some 0, some 1000, some 1000)
   , ("since finds the latest right operand", trace1, .since (.not fast) fast, 8, .t, some 4000, some 8000, some 4000)
-  , ("since unknown before any right operand", trace1, .since (.not fast) fast, 2, .u, some 0, some 2000, none)
+  , ("since false before any right operand", trace1, .since (.not fast) fast, 2, .f, some 0, some 2000, none)
   , ("rises reads the previous observation", trace1, .rises fast, 3, .t, some 2000, some 3000, some 2000)
   , ("rises: the operand false here decides", trace1, .rises fast, 0, .f, none, some 0, some 0) ]
 
@@ -234,21 +236,20 @@ def fiveGroundings (t : Tally) : Tally :=
   | .error e => t.check false s!"groundings: {e}"
 
 def margins (t : Tally) : Tally :=
-  -- one margin pick per comparison. The 4 s window behind is truncated before t = 4 s (the first
-  -- unknown observation is t = 0); among the compliant observations t = 4 … 10 s, speed ≤ 20 is
-  -- closest at the fastest (t = 4 s, 12 m/s) and speed ≥ 1 at the first slow one (t = 5 s, 5 m/s);
+  -- one margin pick per comparison. Among the compliant observations t = 0 … 10 s, speed ≤ 20 is
+  -- closest at the first fastest (t = 3 s, 12 m/s) and speed ≥ 1 at the first slow one (t = 0, 5 m/s);
   -- the comparison under the temporal operator is counted as not searched
   let sp : Term := .measure "kin_speed" [.var "veh"]
   let mps (n : Int) : Term := .lit (Units.metresPerSecond n) .metrePerSecond
-  let two := ruleWith "two" (.and (.cmp sp .le (mps 20)) (.and (.cmp sp .ge (mps 1)) (.holdsFor .time (secs 4) "veh" (.not (.cmp sp .gt (mps 50))))))
+  let two := ruleWith "two" (.and (.cmp sp .le (mps 20)) (.and (.cmp sp .ge (mps 1)) (.onceWithin .time (secs 4) "veh" (.not (.cmp sp .gt (mps 50))))))
   match setupOf [two] "two" trace1 with
   | .ok (S, r, _) =>
     match firstGrounding S r with
     | some (g, tl, _) =>
       let res : List (Nat × String) × List String := runEM (choose S r g tl 3)
       let idx := res.1.map (·.1)
-      let t := t.check (idx == [0, 4, 5]) s!"margins: picks {idx}, expected [0, 4, 5] (first unknown, closest to ≤ 20, closest to ≥ 1)"
-      let t := t.check (res.2.any (·.startsWith "comparisons not searched")) s!"margins: the comparison under holdsFor is not counted: {res.2}"
+      let t := t.check (idx == [3, 0]) s!"margins: picks {idx}, expected [3, 0] (closest to ≤ 20, closest to ≥ 1)"
+      let t := t.check (res.2.any (·.startsWith "comparisons not searched")) s!"margins: the comparison under onceWithin is not counted: {res.2}"
       t.note s!"margins: picks {idx}; notes {res.2}"
     | none => t.check false "margins: no grounding"
   | .error e => t.check false s!"margins: {e}"

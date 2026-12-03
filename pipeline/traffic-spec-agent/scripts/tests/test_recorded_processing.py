@@ -3,8 +3,7 @@
 Projection keeps every active atom's state and the trace, drops held-out ids with a record, refuses
 to drop an observed unknown capability, and handles retired classes as before. Scoring keeps a
 fixed denominator: undecidable recordings are not matches, and a recording is scored once.
-Decidability reads Core's support from the monitor's report on a probe trace. The join within a
-recording leaves out exactly what the verifier's `--skip-edge-truncated` leaves out."""
+Decidability reads Core's support from the monitor's report on a probe trace."""
 import hashlib
 import io
 import json
@@ -290,18 +289,12 @@ class BlockerTests(unittest.TestCase):
         self.assertEqual({b["handling"] for b in s.blockers}, {"data", "library"})
         self.assertTrue(scoring.library_actionable(s))
 
-    def test_a_window_is_held_by_the_time_contract(self):
-        s = self.scored(["window_truncated:holdsFor"])
-        (b,) = s.blockers
-        self.assertEqual((b["class"], b["handling"], b["observations"]), ("history", "time_contract", 3))
-        self.assertFalse(scoring.library_actionable(s))
-
     def test_a_blocker_claims_no_instant_the_timeline_does_not_give_it(self):
-        # the start is unknown for a missing speed, the window truncates later: the timeline says
+        # the start is unknown for a missing signal, a window is sparsely sampled later: the timeline says
         # only when the grounding is unknown, so no reason is placed at the trace's start or end
         tl = [{"from": 0, "to": 0, "verdict": "unknown"}, {"from": 50, "to": 100, "verdict": "compliant"},
               {"from": 150, "to": 150, "verdict": "unknown"}, {"from": 200, "to": 200, "verdict": "compliant"}]
-        reasons = ["absent_atom:dev_traffic_signal_shows", "window_truncated:within"]
+        reasons = ["absent_atom:dev_traffic_signal_shows", "sampling_gap:within"]
         s = self.scored(reasons, eps=[("unknown", reasons, {t: 1 for t in reasons}, tl)])
         self.assertEqual(len(s.blockers), 2)
         for b in s.blockers:
@@ -342,75 +335,3 @@ class BlockerTests(unittest.TestCase):
         sm = scoring.summary([self.scored(["absent_atom:st_highway", "division_by_zero:div"])])
         self.assertEqual((sm["blockers"]["handling"]["data"], sm["blockers"]["handling"]["library"], sm["library_actionable"]),
                          (1, 1, 1))
-
-
-# The verifier's edge rule (pipeline/evaluation/verifier/template/traffic_verifier/core.py `_edge_only`,
-# `_skip_edge`, wt-verifier-edge b4f8d2bb), copied as the expectation: the label check and the
-# verifier must leave out the same stretches and join the same verdict and reasons.
-def _verifier_edge_only(seg: dict) -> bool:
-    return seg["verdict"] == "unknown" and bool(seg["reasons"]) and all(r.startswith("window_truncated:") for r in seg["reasons"])
-
-
-def _verifier_skip_edge(g: dict, segments: list[dict]) -> None:
-    left, kept = [s for s in segments if _verifier_edge_only(s)], [s for s in segments if not _verifier_edge_only(s)]
-    stretches: list[list[int]] = []
-    for i, s in enumerate(segments):
-        if _verifier_edge_only(s):
-            if i and _verifier_edge_only(segments[i - 1]):
-                stretches[-1][1] = s["to"]
-            else:
-                stretches.append([s["from"], s["to"]])
-    g["edge_truncated_ms"] = stretches
-    g["span_ms"] = [segments[0]["from"], segments[-1]["to"]] if segments else []
-    if left and kept:
-        g["verdict"] = scoring.join(s["verdict"] for s in kept)
-        g["unknown_reasons"] = sorted({r for s in kept if s["verdict"] == "unknown" for r in s["reasons"]})
-
-
-def _seg(a, z, v, *reasons):
-    return {"from": a, "to": z, "verdict": v, "reasons": list(reasons)}
-
-
-H, R, W, G, A = ("window_truncated:holdsFor", "window_truncated:rises", "window_truncated:within", "sampling_gap:once",
-                 "assumption_missing:asm.x")
-EDGE_FIXTURES = {
-    "start": [_seg(0, 0, "unknown", R, H), _seg(50, 2000, "unknown", H), _seg(2050, 9000, "compliant")],
-    "end": [_seg(0, 6000, "compliant"), _seg(6050, 9000, "unknown", W)],
-    "both": [_seg(0, 1000, "unknown", H), _seg(1050, 7000, "not_applicable"), _seg(7050, 9000, "unknown", W)],
-    "before later segments": [_seg(0, 1000, "not_applicable"), _seg(1050, 4000, "unknown", W), _seg(4050, 9000, "not_applicable")],
-    "mixed kept": [_seg(0, 2000, "unknown", H, A), _seg(2050, 9000, "compliant")],
-    "beside another unknown": [_seg(0, 2000, "unknown", H), _seg(2050, 3000, "unknown", G), _seg(3050, 9000, "compliant")],
-    "nothing kept": [_seg(0, 0, "unknown", R), _seg(50, 9000, "unknown", H)],
-    "violation kept": [_seg(0, 2000, "unknown", H), _seg(2050, 2050, "violated"), _seg(2100, 9000, "unknown", W)],
-    "nothing left out": [_seg(0, 9000, "compliant")],
-    "unknown without reason": [_seg(0, 2000, "unknown"), _seg(2050, 9000, "compliant")],
-}
-
-
-class EdgeTruncatedTests(unittest.TestCase):
-    def test_the_label_check_and_the_verifier_leave_out_the_same(self):
-        for name, segs in EDGE_FIXTURES.items():
-            with self.subTest(fixture=name):
-                episode = scoring.join(s["verdict"] for s in segs)
-                reasons = sorted({r for s in segs if s["verdict"] == "unknown" for r in s["reasons"]})
-                v = {"verdict": episode, "unknown_reasons": reasons}
-                _verifier_skip_edge(v, segs)
-                g = scoring.GroundingResult({"x": 1}, episode, list(reasons), [], {r: 1 for r in reasons}, segs)
-                scoring.join_within_recording(g)
-                self.assertEqual((g.verdict, g.reasons, g.edge_truncated_ms, g.span_ms),
-                                 (v["verdict"], v["unknown_reasons"], v["edge_truncated_ms"], v["span_ms"]))
-                self.assertEqual(sorted(g.unknowns), g.reasons)
-
-    def test_what_is_left_out(self):
-        got = {}
-        for name, segs in EDGE_FIXTURES.items():
-            g = scoring.GroundingResult({"x": 1}, scoring.join(s["verdict"] for s in segs), [], [], {}, segs)
-            scoring.join_within_recording(g)
-            got[name] = (g.verdict, g.edge_truncated_ms, scoring.left_out(g))
-        self.assertEqual(got, {"start": ("compliant", [[0, 2000]], True), "end": ("compliant", [[6050, 9000]], True),
-                               "both": ("not_applicable", [[0, 1000], [7050, 9000]], True),
-                               "before later segments": ("not_applicable", [[1050, 4000]], True),
-                               "mixed kept": ("unknown", [], False), "beside another unknown": ("unknown", [[0, 2000]], True),
-                               "nothing kept": ("unknown", [[0, 9000]], False),
-                               "violation kept": ("violated", [[0, 2000], [2100, 9000]], True),
-                               "nothing left out": ("compliant", [], False), "unknown without reason": ("unknown", [], False)})

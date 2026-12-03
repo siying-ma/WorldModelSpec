@@ -11,7 +11,8 @@
   the step bound; toward neither where the condition is false there and the cell is no longer than
   the step bound; toward the upper bound only where the condition is unknown there (an unobserved
   atom, a bound road user missing inside its own span) or the cell is longer than the step bound.
-  The part of the window before the first observation counts toward the upper bound only.
+  The part of the window before the first observation counts toward neither bound: the window is
+  restricted to the recording.
 
   The step bound is the longest cell integrated as one sample: a sampling standard, not evidence
   that no observation is missing. The result is the duration the samples show, not a proof of the
@@ -21,8 +22,8 @@
   - `bounds_val`: the computed bounds are the specification's (`inWindow` of the cells' counts);
   - `completion_within`: every completion of the samples (on each cell the time the condition held,
     growing no faster than time, all of it where the cell counts toward both bounds and none where
-    it counts toward neither; before the first observation anything that grows no faster than time)
-    held, in every window, a time within the bounds;
+    it counts toward neither; nothing before the first observation) held, in every window, a time
+    within the bounds;
   - `worst_at_observation`: every window ending between the first and the last observation counts,
     toward either bound, at most what the window ending at some observation counts, so judging the
     windows that end at observations decides every window;
@@ -197,7 +198,7 @@ theorem cell_of (t : Nat → Rat) (N : Nat) (ht : Sorted t N) (τ : Rat) (h0 : t
     time, and the part before the first observation grows by at least nothing and at most the time
     elapsed, every window ending between the first and the last observation counts at most what the
     window ending at some observation counts. It holds for both bounds (`worst_lower`,
-    `worst_upper`), the windows that reach before the first observation included. -/
+    `worst_lower` serves both), the windows that reach before the first observation included. -/
 theorem worst_at_observation (t : Nat → Rat) (b : Nat → Bool) (f0 : Rat → Rat) (N : Nat) (ht : Sorted t N)
     (hf0 : ∀ y z, y ≤ z → z ≤ t 0 → 0 ≤ f0 z - f0 y ∧ f0 z - f0 y ≤ z - y)
     (w τ : Rat) (h0 : t 0 ≤ τ) (hN : τ ≤ t N) :
@@ -237,64 +238,59 @@ theorem worst_at_observation (t : Nat → Rat) (b : Nat → Bool) (f0 : Rat → 
       generalize cum t (lin t b) f0 (τ - w) N = D at *
       grind
 
+/-- `worst_at_observation` with nothing counted before the first observation, for either bound. -/
 theorem worst_lower (t : Nat → Rat) (b : Nat → Bool) (N : Nat) (ht : Sorted t N) (w τ : Rat)
     (h0 : t 0 ≤ τ) (hN : τ ≤ t N) :
     ∃ i, i ≤ N ∧ inWindow t (lin t b) (fun _ => 0) N w τ ≤ inWindow t (lin t b) (fun _ => 0) N w (t i) :=
   worst_at_observation t b _ N ht (fun _ _ hyz _ => by grind) w τ h0 hN
 
-theorem worst_upper (t : Nat → Rat) (b : Nat → Bool) (N : Nat) (ht : Sorted t N) (w τ : Rat)
-    (h0 : t 0 ≤ τ) (hN : τ ≤ t N) :
-    ∃ i, i ≤ N ∧ inWindow t (lin t b) (fun y => y - t 0) N w τ ≤ inWindow t (lin t b) (fun y => y - t 0) N w (t i) :=
-  worst_at_observation t b _ N ht (fun _ _ hyz _ => by grind) w τ h0 hN
 
 /-- A completion of the samples: what the condition did between them, as the time it held. On cell
     `k` (`1 ≤ k ≤ N`) `m k y` is the time held up to instant `y` of the cell, growing by at least
     nothing and at most the time elapsed; by exactly the time elapsed where the cell counts toward
-    both bounds (`lo`), by nothing where it counts toward neither (`hi` false). Before the first
-    observation `m0` grows likewise, freely. -/
+    both bounds (`lo`), by nothing where it counts toward neither (`hi` false). Nothing is held
+    before the first observation. -/
 structure Completion (t : Nat → Rat) (lo hi : Nat → Bool) (N : Nat) where
   m : Nat → Rat → Rat
-  m0 : Rat → Rat
   grows : ∀ k, 1 ≤ k → k ≤ N → ∀ y z, t (k - 1) ≤ y → y ≤ z → z ≤ t k → 0 ≤ m k z - m k y ∧ m k z - m k y ≤ z - y
   sure : ∀ k, 1 ≤ k → k ≤ N → lo k = true → ∀ y z, t (k - 1) ≤ y → y ≤ z → z ≤ t k → m k z - m k y = z - y
   excluded : ∀ k, 1 ≤ k → k ≤ N → hi k = false → ∀ y z, t (k - 1) ≤ y → y ≤ z → z ≤ t k → m k z - m k y = 0
-  grows0 : ∀ y z, y ≤ z → z ≤ t 0 → 0 ≤ m0 z - m0 y ∧ m0 z - m0 y ≤ z - y
 
 /-- The time a completion held in the window `(τ − w, τ]`. -/
 def Completion.held {t : Nat → Rat} {lo hi : Nat → Bool} {N : Nat} (c : Completion t lo hi N) (w τ : Rat) : Rat :=
-  inWindow t c.m c.m0 N w τ
+  inWindow t c.m (fun _ => 0) N w τ
 
 /-- Soundness: every completion held, in every window, at least the lower bound (the cells counting
-    toward both bounds, nothing before the first observation) and at most the upper bound (every
-    cell not counting toward neither, all of the part before the first observation). -/
+    toward both bounds) and at most the upper bound (every cell not counting toward neither),
+    nothing before the first observation counting toward either. -/
 theorem completion_within (t : Nat → Rat) (lo hi : Nat → Bool) (N : Nat) (ht : Sorted t N)
     (c : Completion t lo hi N) (w τ : Rat) (hw : 0 ≤ w) :
     inWindow t (lin t lo) (fun _ => 0) N w τ ≤ c.held w τ ∧
-      c.held w τ ≤ inWindow t (lin t hi) (fun y => y - t 0) N w τ := by
+      c.held w τ ≤ inWindow t (lin t hi) (fun _ => 0) N w τ := by
   unfold Completion.held inWindow
-  have dlo := cum_mono t (fun k y => c.m k y - lin t lo k y) (fun y => c.m0 y - 0) N ht
+  have dlo := cum_mono t (fun k y => c.m k y - lin t lo k y) (fun _ => (0 : Rat) - 0) N ht
     (fun k h1 h2 y z hy hyz hz => by
       have g := c.grows k h1 h2 y z hy hyz hz
       unfold lin
       cases hl : lo k with
       | true => have := c.sure k h1 h2 hl y z hy hyz hz; simp; grind
       | false => simp; grind)
-    (fun y z hyz hz => by have := c.grows0 y z hyz hz; grind) N (Nat.le_refl _) (τ - w) τ (by grind)
-  have dhi := cum_mono t (fun k y => lin t hi k y - c.m k y) (fun y => (y - t 0) - c.m0 y) N ht
+    (fun _ _ _ _ => by grind) N (Nat.le_refl _) (τ - w) τ (by grind)
+  have dhi := cum_mono t (fun k y => lin t hi k y - c.m k y) (fun _ => (0 : Rat) - 0) N ht
     (fun k h1 h2 y z hy hyz hz => by
       have g := c.grows k h1 h2 y z hy hyz hz
       unfold lin
       cases hh : hi k with
       | true => simp; grind
       | false => have := c.excluded k h1 h2 hh y z hy hyz hz; simp; grind)
-    (fun y z hyz hz => by have := c.grows0 y z hyz hz; grind) N (Nat.le_refl _) (τ - w) τ (by grind)
+    (fun _ _ _ _ => by grind) N (Nat.le_refl _) (τ - w) τ (by grind)
   rw [cum_sub, cum_sub] at dlo dhi
-  generalize cum t c.m c.m0 τ N = A at *
-  generalize cum t c.m c.m0 (τ - w) N = B at *
+  generalize cum t c.m (fun _ => 0) τ N = A at *
+  generalize cum t c.m (fun _ => 0) (τ - w) N = B at *
   generalize cum t (lin t lo) (fun _ => 0) τ N = C at *
   generalize cum t (lin t lo) (fun _ => 0) (τ - w) N = D at *
-  generalize cum t (lin t hi) (fun y => y - t 0) τ N = E at *
-  generalize cum t (lin t hi) (fun y => y - t 0) (τ - w) N = F at *
+  generalize cum t (lin t hi) (fun _ => 0) τ N = E at *
+  generalize cum t (lin t hi) (fun _ => 0) (τ - w) N = F at *
   constructor <;> grind
 
 /-- The count at an instant `x` of cell `p` (`1 ≤ p ≤ N`): the whole counts of the cells before
@@ -359,7 +355,7 @@ end Spec
 -- The operator
 -- ---------------------------------------------------------------------------------------------
 /-- The bounds at one observation, and the reasons the window holds an uncertain part: a cell whose
-    value is unknown, a cell longer than the step bound, the part before the first observation. -/
+    value is unknown, a cell longer than the step bound. -/
 structure Bounds where
   lower : Q
   upper : Q
@@ -404,10 +400,10 @@ def ptrs (times : Array Q) (w : Q) (n : Nat) : Array Nat :=
   (List.range n).foldl (fun (acc : Array Nat) i =>
     acc.push (if i = 0 then 0 else seek times (start times w i) i acc[i - 1]!)) #[]
 
-/-- The count at `x` in cell `p` from the sums `S` (before the first observation when `p = 0`,
-    where `pre` counts its time). -/
-def cumAt (times : Array Q) (b : Nat → Bool) (pre : Bool) (S : Array Q) (x : Q) (p : Nat) : Q :=
-  if p = 0 then (if pre then Q.sub x times[0]! else Q.zero)
+/-- The count at `x` in cell `p` from the sums `S` (nothing before the first observation, when
+    `p = 0`). -/
+def cumAt (times : Array Q) (b : Nat → Bool) (S : Array Q) (x : Q) (p : Nat) : Q :=
+  if p = 0 then Q.zero
   else Q.add S[p - 1]! (if b p then Q.sub x times[p - 1]! else Q.zero)
 
 /-- Per observation `k`, the least `j ≥ k` no longer than the step bound whose value is unknown
@@ -435,10 +431,9 @@ def boundsAll (times : Array Q) (w step : Q) (op : String) (vals : Array R) : Ar
     let x := start times w i
     let p := ps[i]!
     let k := nu[if p = 0 then 1 else p]!
-    let why := (if Q.lt Q.zero (Q.sub SW[i]! (cumAt times wide false SW x p)) then [UnknownReason.samplingGap op] else []) ++
-      (if k ≤ i then vals[k]!.why else []) ++
-      (if p = 0 && Q.lt x times[0]! then [UnknownReason.windowTruncated op] else [])
-    ⟨Q.sub SL[i]! (cumAt times lo false SL x p), Q.sub SU[i]! (cumAt times hi true SU x p), why.eraseDups⟩
+    let why := (if Q.lt Q.zero (Q.sub SW[i]! (cumAt times wide SW x p)) then [UnknownReason.samplingGap op] else []) ++
+      (if k ≤ i then vals[k]!.why else [])
+    ⟨Q.sub SL[i]! (cumAt times lo SL x p), Q.sub SU[i]! (cumAt times hi SU x p), why.eraseDups⟩
 
 -- ---------------------------------------------------------------------------------------------
 -- The operator is its specification
@@ -517,10 +512,10 @@ theorem sumAt_val (b : Nat → Bool) : ∀ k, (sumAt times b k).val = sumR (fun 
     · rw [Q.val_zero]
 
 /-- The fast count at the window start is the specification's. -/
-theorem cumAt_val {N : Nat} (hsort : Sorted (fun k => (times[k]!).val) N) (hw : 0 ≤ w.val) (b : Nat → Bool) (pre : Bool) (n : Nat) (hn : N + 1 = n) (i : Nat) (hi : i ≤ N) :
-    (cumAt times b pre (sums times b n) (start times w i) (ptrAt times w i)).val =
+theorem cumAt_val {N : Nat} (hsort : Sorted (fun k => (times[k]!).val) N) (hw : 0 ≤ w.val) (b : Nat → Bool) (n : Nat) (hn : N + 1 = n) (i : Nat) (hi : i ≤ N) :
+    (cumAt times b (sums times b n) (start times w i) (ptrAt times w i)).val =
       cum (fun k => (times[k]!).val) (lin (fun k => (times[k]!).val) b)
-        (fun y => if pre then y - (times[0]!).val else 0) (start times w i).val N := by
+        (fun _ => 0) (start times w i).val N := by
   obtain ⟨p1, p2, p3⟩ := ptr_spec (w := w) hsort i hi
   have hx : (start times w i).val ≤ (times[ptrAt times w i]!).val := by
     by_cases hp : ptrAt times w i < i
@@ -536,24 +531,21 @@ theorem cumAt_val {N : Nat} (hsort : Sorted (fun k => (times[k]!).val) N) (hw : 
   · rw [if_pos hp]
     rw [hp] at hx
     rw [cum_before _ b _ N hsort _ hx N (Nat.le_refl _)]
-    cases pre
-    · simp only [Bool.false_eq_true, if_false]; exact Q.val_zero
-    · simp only [if_true]; rw [Accumulate.Q.val_sub]
+    exact Q.val_zero
   · rw [if_neg hp]
     have hlt := (Q.lt_iff_val _ _).mp (p2 (ptrAt times w i - 1) (by omega))
     rw [cum_in_cell _ b _ N hsort (ptrAt times w i) (by omega) (by omega) _ (Rat.le_of_lt hlt) hx N (Nat.le_refl _),
       if_neg (show ¬ N < ptrAt times w i by omega)]
-    have e0 : (if pre = true then (times[0]!).val - (times[0]!).val else 0) = 0 := by cases pre <;> simp <;> grind
-    rw [e0, Accumulate.Q.val_add, sums_get b n (ptrAt times w i - 1) (by omega), sumAt_val b]
+    rw [Rat.zero_add, Accumulate.Q.val_add, sums_get b n (ptrAt times w i - 1) (by omega), sumAt_val b]
     unfold lin
     split
-    · rw [Accumulate.Q.val_sub]; grind
-    · rw [Q.val_zero]; grind
+    · rw [Accumulate.Q.val_sub]
+    · rw [Q.val_zero]
 
 /-- The computed bounds are the specification's: at observation `i`, the lower bound is the window
-    count of the cells counting toward both bounds with nothing before the first observation, the
-    upper bound that of the cells counting toward the upper bound with all of the part before the
-    first observation, for observation times in order and a window not negative. -/
+    count of the cells counting toward both bounds, the upper bound that of the cells counting
+    toward the upper bound, nothing before the first observation counting, for observation times in
+    order and a window not negative. -/
 theorem bounds_val (hsort : Sorted (fun k => (times[k]!).val) (vals.size - 1)) (hw : 0 ≤ w.val)
     (i : Nat) (hi : i < vals.size) :
     ((boundsAll times w step op vals)[i]!).lower.val =
@@ -561,7 +553,7 @@ theorem bounds_val (hsort : Sorted (fun k => (times[k]!).val) (vals.size - 1)) (
           (vals.size - 1) w.val (times[i]!).val ∧
       ((boundsAll times w step op vals)[i]!).upper.val =
         inWindow (fun k => (times[k]!).val) (lin (fun k => (times[k]!).val) (high times step vals))
-          (fun y => y - (times[0]!).val) (vals.size - 1) w.val (times[i]!).val := by
+          (fun _ => 0) (vals.size - 1) w.val (times[i]!).val := by
   have hn : vals.size - 1 + 1 = vals.size := by omega
   have hst : (start times w i).val = (times[i]!).val - w.val := by unfold start; rw [Accumulate.Q.val_sub]
   unfold boundsAll
@@ -571,13 +563,13 @@ theorem bounds_val (hsort : Sorted (fun k => (times[k]!).val) (vals.size - 1)) (
   unfold inWindow
   constructor
   · rw [Accumulate.Q.val_sub, sums_get _ _ i hi, sumAt_val _,
-      cumAt_val hsort hw _ false vals.size hn i (by omega), hst,
+      cumAt_val hsort hw _ vals.size hn i (by omega), hst,
       cum_at_obs _ _ _ _ hsort i (by omega)]
-    simp only [Bool.false_eq_true, if_false]; grind
+    grind
   · rw [Accumulate.Q.val_sub, sums_get _ _ i hi, sumAt_val _,
-      cumAt_val hsort hw _ true vals.size hn i (by omega), hst,
+      cumAt_val hsort hw _ vals.size hn i (by omega), hst,
       cum_at_obs _ _ _ _ hsort i (by omega)]
-    simp only [if_true]; grind
+    grind
 
 /-- Judging at the observations decides every window: for observation times in order, every
     window ending between the first and the last observation has a lower bound at most the computed
@@ -588,9 +580,9 @@ theorem judged_at_observations (hsort : Sorted (fun k => (times[k]!).val) (vals.
     (∃ i, i < vals.size ∧ inWindow (fun k => (times[k]!).val) (lin (fun k => (times[k]!).val) (low times step vals))
         (fun _ => 0) (vals.size - 1) w.val τ ≤ ((boundsAll times w step op vals)[i]!).lower.val) ∧
       (∃ i, i < vals.size ∧ inWindow (fun k => (times[k]!).val) (lin (fun k => (times[k]!).val) (high times step vals))
-        (fun y => y - (times[0]!).val) (vals.size - 1) w.val τ ≤ ((boundsAll times w step op vals)[i]!).upper.val) := by
+        (fun _ => 0) (vals.size - 1) w.val τ ≤ ((boundsAll times w step op vals)[i]!).upper.val) := by
   obtain ⟨i, hi, h⟩ := worst_lower _ (low times step vals) _ hsort w.val τ h0 hN
-  obtain ⟨j, hj, h'⟩ := worst_upper _ (high times step vals) _ hsort w.val τ h0 hN
+  obtain ⟨j, hj, h'⟩ := worst_lower _ (high times step vals) _ hsort w.val τ h0 hN
   exact ⟨⟨i, by omega, by rw [(bounds_val (step := step) (op := op) hsort hw i (by omega)).1]; exact h⟩,
     ⟨j, by omega, by rw [(bounds_val (step := step) (op := op) hsort hw j (by omega)).2]; exact h'⟩⟩
 

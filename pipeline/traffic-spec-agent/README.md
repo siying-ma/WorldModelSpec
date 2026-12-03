@@ -275,16 +275,9 @@ repair session.
 The fixed set, the label contract, the scoring code (with `Explain.lean`) and the limits are bound
 at the run's start; a change refuses resumption. An unknown recording keeps its reasons as
 blockers, each with a class and a handling: only `library` sends the law to a coverage repair
-(outcome `undecided`); `data`, `time_contract`, `harness`, `aggregate` and `investigate` are
-reported. One more route reaches that repair, with the attribution unchanged: a truncated window
-(`time_contract`) that Explain locates as carried by the ego's unknown, anywhere in the recording
-(`explain --scan --json` reports, per grounding, the truncated windows the verdict carries, each
-traced through the rule's source map to where it is written, its concept calls and binding; the
-monitor's `--json --segments` gives the reasons per run of observations they are checked against),
-and whose length is a reading parameter `p.*` of the window's unit, gives its blocker a
-`window_diagnosis` eligibility (`recorded/scoring.py`, `diagnose_windows`); the evidence block lists
-the located windows, the coverage and whether it is partial, and states that a window should be
-anchored to the event itself rather than depend on history from before the recording began. The source check is computed once with the fixed set and stored in
+(outcome `undecided`); `data`, `harness`, `aggregate` and `investigate` are reported. Core reads
+every observation of a recording, its start and end included, so no reason arises from the
+recording's boundary alone. The source check is computed once with the fixed set and stored in
 `results/<run>/source_check.json`; it changes no status, and only a label repair is shown it, as
 diagnostics. A Smoke 1 run (without `--label_repair`) freezes the library and
 scores it after the loop; a Smoke 2 run adds the repairs.
@@ -381,8 +374,8 @@ is still defective leaves the review undecided, and unless another case is uphel
 `reviewer`, as an invalid judge does below. Before the reviewer is asked, the harness computes the
 history the rule's verdict at an observation reads (nested windows added up, one observation more
 per `rises`, a window ahead counted ahead, a concept read with its call's values) and states it with
-the parameters; a truncated look-back's message repeats it. A message on a sparsely sampled
-look-back names the rule's time and distance parameters with their values. Every advisory or divergence
+the parameters. A message on a sparsely sampled look-back names the rule's time and distance
+parameters with their values. Every advisory or divergence
 situation of the reviewer that names a proposed parameter of the rule by its id is copied to
 `TO_USER.md` under that parameter's review line, labelled with what became of it (information
 only; it routes nothing). An admitted divergence goes to *stage A*
@@ -521,10 +514,9 @@ at start are kept in the snapshot until `TO_USER.md` receives them.
 Plan validation returns a node or concept record that claims an atom or primitive reading a region (other than a region kind) without claiming, for each of its region arguments, a kind that can bind it: one whose regions include a kind Core declares there (`TraceLint.regionArgKinds`: per atom or primitive and argument index, the named kind lists the trace check holds the field read there to, or any; printed by `scripts/RegionKinds.lean`, cached in `library/.lake/region_kinds/` on the split, Core, the exporter and its schema; a build-time `#guard` holds the table to exactly one entry per region argument of the dispatch tables; a failed export or a missing entry stops the run as a validator fault, never read as any; a probe of Core over admitted traces, `scripts/tests/region_kinds_probe.lean`, is a regression test that refutes a table too narrow or too broad and never supplies a constraint). A concept with a region formal is exempt, its caller's quantifier naming that kind. How the region is tied to the road user is the formula's, checked at the gate (`UNANCHORED_VARIABLE`). Validator A returns a concept
 whose contract states a figure its `literals` do not declare, and one with a literal formal whose
 values are region or device kinds that does not claim the kind atom of each (the body reads them all).
-It also returns a node scenario other than `blind` that expects unknown without a history boundary:
-only `blind` carries masked atoms into its witness, and `Scenario.run` admits an unknown witness only for
-an atom its manifest masks or, on a history-boundary witness, a window truncated at the trace start. Whether
-a `blind` mask leaves the rule unknown is the gate's, on the built witness.
+It also returns a node scenario other than `blind` that expects unknown: only `blind` carries masked
+atoms into its witness, and `Scenario.run` admits an unknown witness only for an atom its manifest
+masks. Whether a `blind` mask leaves the rule unknown is the gate's, on the built witness.
 
 **Do not edit the pipeline tree while a loop runs.** The gate digests the whole tree; an edit to the
 harness or the prompts during a coding session is a scope violation of that session, and pauses the run.

@@ -87,7 +87,7 @@ def lens : List Q := [Q.zero, half, Q.ofInt 1, Q.ofInt 2, Q.ofInt 10]
 def w3 (p : Array (Option Q)) : Array (Option Q) := p.extract 0 3
 def miss : UnknownReason := .outOfRange
 
-#guard mono1 4 alwaysAll && mono1 4 eventuallyAll && mono1 4 onceAll && mono1 4 risesAll && mono1 4 (prevAll (truncated "p"))
+#guard mono1 4 alwaysAll && mono1 4 eventuallyAll && mono1 4 onceAll && mono1 4 risesAll && mono1 4 (prevAll (R.u (.absentAtom "p")))
 #guard mono2 3 untilAll && mono2 3 sinceAll && mono2 3 zipAnd && mono2 3 zipOr && mono2 3 zipImplies
 #guard mono2 3 (fun a b => allOf 3 [a, b]) && mono2 3 (fun a b => anyOf 3 [a, b])
 #guard poss.all fun p => lens.all fun d => mono1 4 (holdsForAll p d "h" miss) && mono1 4 (withinAll p d "w" miss)

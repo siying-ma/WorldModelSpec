@@ -24,8 +24,7 @@ label (an explicit verdict). A law's outcome over that set:
   question, never a semantic repair; an unknown recording the library could decide is still
   counted in the summary (`library_actionable`), never hidden by the failure;
 - `undecided`: none of the above, and some recording is unknown with a blocker whose evidence points
-  at the library, or a truncated-window blocker with an eligible window diagnosis
-  (`scoring.library_actionable`): the law goes to a coverage repair, whose goal is that more
+  at the library (`scoring.library_actionable`): the law goes to a coverage repair, whose goal is that more
   recordings are decided; the recording's other blockers stay what they are. An unknown turned into
   a mismatch is that goal met, and the law then goes to a semantic repair;
 - `unverified`: none of the above with some recording not a match (unknown, whatever its blockers,
@@ -38,11 +37,8 @@ task scope (scope readings are disclosed in the rule's reading); not a word-by-w
 every qualifier of the statute.
 
 A label judges the whole recording (`recorded.labels`). The monitor runs on the whole trace with
-each grounding's reason-carrying segments (`--segments`), which the window diagnosis reads. The
-observations at which a rule is unknown for no reason but a window reaching past the recording's
-start or end are left out of that rule's join for the recording and reported with it
-(`scoring.join_within_recording`); a recording none of whose observations the rule can read keeps
-that unknown.
+each grounding's reason-carrying segments (`--segments`), recorded with the groundings the label
+judges.
 
 The evidence for an eligible recording that does not match is the Explain report of each of the
 law's rules for the groundings that judge the ego, with each grounding's whole binding, at the
@@ -51,15 +47,6 @@ decide it and come first, in report order, then the others; at most `Limits.expl
 are explained per rule, and a cut is stated with how many deciding groundings it left out. A report is pruned at structural boundaries to stay valid JSON, with every pruned list
 marked; the whole report is kept as a file when an artifact folder is given. An Explain that
 fails or passes its own deadline is a diagnostic failure and changes nothing in the score.
-
-Explain also reports, per grounding, the truncated windows its verdict carries at the unknown
-observations of the recording (`windows`). That section is taken from the whole report before
-anything is pruned and kept beside it (`Evidence.windows`), with the digests of the Explain source
-and the reading it was made on; the window diagnosis of an unknown recording
-(`scoring.diagnose_windows`) is decided on it, and rendered as its own block of facts: the located
-windows, the coverage, the eligibility, a statement when the coverage is partial and, where a window
-is eligible, that a window should be anchored to the event and how the limitation is left undecided.
-No new Explain run is made for it.
 """
 from __future__ import annotations
 
@@ -100,8 +87,6 @@ class Evidence:
     pruned: bool = False
     artifact: str = ""              # the whole report, when kept
     error: str = ""
-    windows: dict | None = None     # the report's truncated windows, whole (taken before pruning)
-    inputs: dict = field(default_factory=dict)     # the digests of the Explain source and reading it was made on
 
 
 @dataclass
@@ -154,12 +139,8 @@ class LawCheck:
 
 
 def _evidence_dict(e: Evidence) -> dict:
-    """An evidence record; the window section and its digests only where Explain reported one."""
-    d = asdict(e)
-    if d["windows"] is None:
-        d.pop("windows")
-        d.pop("inputs")
-    return d
+    """An evidence record."""
+    return asdict(e)
 
 
 class LabelsDeferred(Exception):
@@ -349,31 +330,6 @@ def prune(obj, budget: int, items: int = 3):
     return out, True
 
 
-def explain_inputs(explain: Path, reading: Path) -> dict:
-    """The digests of what an Explain report depends on beside the library it was built in: its own
-    source (`Explain.lean` of the library whose build holds the binary) and the reading."""
-    lib = explain.resolve().parents[3] if len(explain.resolve().parents) > 3 else explain.parent
-    return {"explain": _file_sha(lib / "Explain.lean"), "reading": _file_sha(reading)}
-
-
-def reading_params(reading: Path) -> dict:
-    """The reading's parameters, name → (Core unit tag, value in that unit), as the decoder scales them."""
-    from fractions import Fraction
-    from ..model import units
-    try:
-        rows = json.loads(reading.read_text(encoding="utf-8")).get("params", [])
-    except (OSError, ValueError, AttributeError):
-        return {}
-    out = {}
-    for p in rows if isinstance(rows, list) else []:
-        try:
-            core, value = units.to_core(p["value"], p["unit"])
-            out[p["name"]] = (units.json_tag(core), Fraction(value))
-        except (KeyError, TypeError, ValueError):
-            continue
-    return out
-
-
 def law_parameters(nodes: dict[str, dict], rules: list[str], reading: Path) -> dict:
     """The reading's parameters a law's rules read: every `p.*` its rules name, and the rules they
     compose name, transitively (a concept names none: its parameters are formals its callers fill),
@@ -422,10 +378,8 @@ def parameters_block(ps: dict) -> list[str]:
 
 def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict, reading: Path, lim: Limits,
                 artifacts: Path | None = None) -> Evidence:
-    """Explain's report of one grounding at the observations `--scan` chooses on the whole trace; the
-    report's truncated windows are taken whole, before the report is pruned."""
+    """Explain's report of one grounding at the observations `--scan` chooses on the whole trace."""
     refuse_if_deferred("Explain on a recording")
-    inputs = explain_inputs(explain, reading)
     cmd = [str(explain), "--manifest", str(files["manifest"]), "--reading", str(reading), "--rule", rule]
     for name, track in binding.items():
         cmd += ["--bind", f"{name}={track}"]
@@ -441,11 +395,6 @@ def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict,
         report = json.loads(p.stdout)
     except json.JSONDecodeError as e:
         return Evidence(rid, rule, binding, False, error=f"explain output is not JSON: {e}")
-    windows = None
-    for g in report.get("groundings", []) if isinstance(report, dict) else []:
-        w = g.pop("windows", None) if isinstance(g, dict) else None
-        if w is not None and g.get("binding") == binding:
-            windows = w
     kept = ""
     if artifacts is not None:
         artifacts.mkdir(parents=True, exist_ok=True)
@@ -453,7 +402,7 @@ def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict,
         (artifacts / name).write_text(p.stdout, encoding="utf-8")
         kept = str(artifacts / name)
     small, pruned = prune(report, lim.evidence_chars)
-    return Evidence(rid, rule, binding, True, small, pruned, kept, windows=windows, inputs=inputs)
+    return Evidence(rid, rule, binding, True, small, pruned, kept)
 
 
 def outcome_of(scored: list[scoring.Scored], complete: bool = True) -> str:
@@ -524,10 +473,6 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
                 if not x.judged:
                     notes.append(f"{rid[:12]} {r}: no grounding binds the ego, so nothing to explain "
                                  "(the rule never engaged the subject)")
-        if explain is not None:
-            now = explain_inputs(explain, reading)
-            scoring.diagnose_windows(s, [{"rule": e.rule, "binding": e.binding, "ok": e.ok, "windows": e.windows,
-                                          "current": e.inputs == now, "error": e.error} for e in ev], reading_params(reading))
         return s, ev
 
     with ThreadPoolExecutor(max(1, lim.jobs)) as pool:
@@ -558,8 +503,7 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
               "recordings count in the comparison like any other." if chk.sampled_duration else ""),
            f"Label contract: a label judges the {c['subject']} (the trace's subject) over the {c['scope']}; "
            "violated = the situation was violated at least once, compliant = every occurrence complied, "
-           "not_applicable = the situation never arose for the subject; observations at which a rule's window reaches "
-           "past the recording's start or end are left out of its join.",
+           "not_applicable = the situation never arose for the subject.",
            f"Fixed comparison set: {len(eligible)} labelled recording(s) of this law (data version {chk.data_version[:12]}); "
            f"{chk.coverage['matched']} match. Every match must stay a match and no decided recording may become undecided.", ""]
     counts = {k: sum(s.status == k for s in eligible) for k in scoring.STATUSES if any(s.status == k for s in eligible)}
@@ -580,21 +524,14 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
         for r, x in sorted(s.rules.items()):
             out.append(f"- {r}: verdict {x.get('verdict')}, support {x.get('support')}"
                        + (f", absent {', '.join(x.get('absent', []))}" if x.get("absent") else ""))
-            out += [f"  left out of the join (its window reaches past the recording's start or end), grounding "
-                    f"{', '.join(f'{k}={v}' for k, v in g.get('binding', {}).items())}: "
-                    + ", ".join(f"{a / 1000:g}–{z / 1000:g} s" for a, z in g["edge_truncated_ms"])
-                    + f" of {g['span_ms'][0] / 1000:g}–{g['span_ms'][1] / 1000:g} s"
-                    for g in x.get("judged", []) if scoring.left_out(g)]
         if s.blockers:
             out.append("Why it is unknown (each reason, its kind and who its evidence points at: `library` is a "
-                       "repair's to remove; `data`, `time_contract`, `harness` and `aggregate` are not removed by "
+                       "repair's to remove; `data`, `harness` and `aggregate` are not removed by "
                        "changing what the rule means; `investigate` is shown to be neither side's):")
             out += [f"  - {b['rule']}: `{b['reason'] or '(no reason)'}` — {b['class']}, {b['handling']}"
                     + (f"; {b['evidence']}" if b.get("evidence") else "")
                     + (f"; {b['observations']} observation(s)" if b.get("observations") else "")
                     for b in s.blockers]
-        if s.windows:
-            out += window_block(s)
         for e in chk.evidence:
             if e.recording_id != s.recording_id:
                 continue
@@ -608,67 +545,6 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
     for n in chk.notes:
         out.append(f"Note: {n}")
     return "\n".join(out) + "\n"
-
-
-def _q(x) -> str:
-    from fractions import Fraction
-    if not isinstance(x, dict) or not x.get("den"):
-        return "?"
-    q = Fraction(x["num"], x["den"])
-    return str(q.numerator) if q.denominator == 1 else f"{float(q):.3f}"
-
-
-def window_block(s: scoring.Scored) -> list[str]:
-    """The window evidence of a recording, as facts: each located window (its rule, source, call
-    chain, binding, operator, direction and measure, its length as written and as substituted with the
-    reading's value, the requested and observed window, where it was met and evaluated), whether it is
-    eligible for a diagnosis and why not, the coverage, a statement when the coverage is partial, and,
-    where a window is eligible, that a window should be anchored to the event and the request-only route
-    for leaving the limitation undecided."""
-    w = s.windows or {}
-    out = ["Window diagnosis (the truncated windows this verdict carries in the recording, located by "
-           "Explain; the attribution above is unchanged, and an eligible window authorizes a diagnosis only):"]
-    for p in w.get("pieces", []):
-        src = p.get("source") or {}
-        chain = " → ".join(f"{c['concept']} (called at {c['owner']} {c['path']}, tag {c['tag']}"
-                           + (f"; params {', '.join(f'{k}={v}' for k, v in c.get('params', {}).items())}" if c.get("params") else "")
-                           + (f"; args {', '.join(f'{k}={v}' for k, v in c.get('args', {}).items())}" if c.get("args") else "") + ")"
-                           for c in p.get("calls", []))
-        ln, ex, sc, ev = p.get("length") or {}, p.get("example") or {}, p.get("scoring") or {}, p.get("evaluated") or {}
-        line = (f"  - {p.get('rule')}: `{p.get('op')}`" + (f" ({p.get('direction')}, {p.get('measure')})" if p.get("measure") else "")
-                + f" at {src.get('owner')} {src.get('path')} [expanded {p.get('expanded_path')}]"
-                + (f", through {chain}" if chain else "")
-                + f"; binding {', '.join(f'{k}={v}' for k, v in (p.get('binding') or {}).items())}")
-        if ln.get("written") is not None:
-            line += f"; length written `{ln.get('written')}`, after substitution `{ln.get('substituted')}`"
-            if ln.get("param"):
-                line += f" = {_q(ln.get('value'))} {ln.get('unit')}"
-        rq, ob = ex.get("requested"), ex.get("observed")
-        if rq and ob:
-            line += (f"; requested [{_q(rq.get('from'))}, {_q(rq.get('to'))}] {rq.get('unit')}, observed "
-                     f"[{_q(ob.get('from'))}, {_q(ob.get('to'))}] {rq.get('unit')}, {'covered' if ob.get('covered') else 'not covered'}")
-        line += (f"; met at {sc.get('instants')} unknown observation(s), scoring t={sc.get('first_ms')}…{sc.get('last_ms')} ms, "
-                 f"evaluated at t={ev.get('first_ms')}…{ev.get('last_ms')} ms")
-        line += "; eligible for diagnosis" if p.get("eligible") else f"; not eligible: {p.get('not_eligible')}"
-        out.append(line)
-    cov = w.get("coverage") or {}
-    out.append(f"  Coverage: of {cov.get('unknown_observations', 0)} unknown observation(s) with a truncated window, "
-               f"{cov.get('with_located_source', 0)} have at least one located source and the cause search was complete at "
-               f"{cov.get('search_complete', 0)}" + (f"; {cov['groundings_not_explained']} unknown grounding(s) not explained"
-                                                     if cov.get("groundings_not_explained") else "") + ".")
-    out += [f"  Note: {n}" for n in w.get("notes", [])]
-    if w.get("partial"):
-        out.append("  Partial: this evidence does not cover every unknown observation of the recording; it permits a diagnosis "
-                   "of the located windows only.")
-    eligible = [b for b in s.blockers if (b.get("window_diagnosis") or {}).get("eligible")]
-    out.append("  Window diagnosis eligible for: " + (", ".join(f"{b['rule']} `{b['reason']}`" for b in eligible) or "none") + ".")
-    if eligible:
-        out.append("  A window should be anchored to the event itself, for example by looking back to the start of the "
-                   "action, not depend on history from before the recording began.")
-        out.append("  Where the justified meaning still needs context the recordings do not give, the window is left as it is "
-                   "and the limitation is reported as a change request alone (`change_request.json` with type `coverage`, "
-                   "object `parameter`, target the parameter), with no record and no diff.")
-    return out
 
 
 # ---------------------------------------------------------------------------------------------
@@ -694,8 +570,8 @@ def contract_version() -> str:
 
 def scoring_version() -> str:
     """The digest of the code that turns monitor reports into statuses and outcomes: the verdict joins
-    and statuses, the label reading, this module, and the Explain source whose window report decides
-    a window diagnosis and so a route."""
+    and statuses, the label reading, this module, and the Explain source whose reports are the
+    evidence of a mismatch."""
     import hashlib
     from ..store import paths
     h = hashlib.sha256()

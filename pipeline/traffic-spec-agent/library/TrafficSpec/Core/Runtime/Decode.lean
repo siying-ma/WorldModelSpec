@@ -581,6 +581,8 @@ mutual
       return .holdsFor (← win "holds_for") (← len ()) (← s "subject") (← sub "body")
     if keyed ks ["within", "length", "subject", "body"] then
       return .within (← win "within") (← len ()) (← s "subject") (← sub "body")
+    if keyed ks ["once_within", "length", "subject", "body"] then
+      return .onceWithin (← win "once_within") (← len ()) (← s "subject") (← sub "body")
     if keyed ks ["until_within", "length", "subject", "hold", "reach"] then
       return .untilWithin (← win "until_within") (← len ()) (← s "subject") (← sub "hold") (← sub "reach")
     if keyed ks ["at_last", "length", "subject", "when", "body"] then
