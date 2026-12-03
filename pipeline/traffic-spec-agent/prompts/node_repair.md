@@ -423,12 +423,15 @@ on what is trusted and on fixing the cause where it lies hold as well.
 The repair goals of Label feedback do not apply: a review-only repair has the goal below.
 
 - **The repair goal.** On the candidate library a fresh complete review must report no finding.
-  Under a bounded policy, existing holes may remain only where their scope does not increase;
-  under strict there must be none. The conditions responsible for the old findings must remain
+  Existing coverage holes may remain only where their scope does not increase, and no new hole
+  may take the place of a finding. The conditions responsible for the old findings must remain
   covered: their disappearance from a new decomposition is not a repair. A previously assessed
   condition becoming unknown, missing from the assessment or outside its scope does not meet the
-  goal. All affected laws must preserve their established review and label results before the
-  candidate can commit. Improving labels is not this repair's goal.
+  goal. A candidate that resolves at least one old finding, keeps every remaining old finding's
+  condition assessed, and adds no new finding or hole may be kept as progress, but the law is
+  accepted only when the complete goal is met. All affected laws must preserve their established
+  review and label results before the candidate can commit.
+  Improving labels is not this repair's goal.
 
 <!-- /section:review_repair_goal -->
 
