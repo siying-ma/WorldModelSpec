@@ -156,7 +156,7 @@ class Handover(unittest.TestCase):
             self.assert_waits("no training dataset", to="labels")
             self.assert_waits("does not open", to="labels", dataset=t)
             (Path(t) / "INDEX.csv").write_text("index v1\n")
-            ds = SimpleNamespace(data_version="d1")
+            ds = SimpleNamespace(data_version="d1", index_sha256=lambda: a2.sha(Path(t) / "INDEX.csv"))
             with mock.patch("recorded.dataset.Dataset", lambda p: ds):
                 self.assertEqual(stage.handover("r", "labels", t), ("enter", []))     # no comparison set fixed yet
                 (w.rd / "comparison_set.json").write_text(json.dumps({"data_version": "d1", "index": a2.sha(Path(t) / "INDEX.csv")}))

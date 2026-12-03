@@ -823,7 +823,7 @@ def source_block(run, st: dict) -> str:
     per, unreadable = rep.get("per_recording", {}), set(rep.get("unreadable", []))
     for s in rows:
         rid = s["recording_id"]
-        out += ["", f"### Recording {rid[:12]} (status {s['status']})"]
+        out += ["", f"### Recording {label_check.short_id(rid)} (status {s['status']})"]
         if rid in unreadable:
             out.append("- unreadable")
             continue
@@ -1133,7 +1133,9 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
     iteration (`to_user` and `gaps_filed` its own lists): a kept repair commits it, with the lines it
     says, in the same snapshot as its state. `persist` saves the run's snapshot: the active repair is
     saved before its session is launched and when its coding starts, and a repair stopped by an
-    exception no outcome names is saved unfinished (`interrupted`) before the exception goes on; the
+    exception no outcome names, in its candidate or in its filings after it (`_settle`), is saved
+    unfinished (`interrupted`) before the exception goes on (a committed one's requests stay recorded in
+    its commit's snapshot, filed by the next launch: `file_unfiled`); the
     caller saves each ended repair (`run_repairs`). Returns what became of it:
     `committed` (the law routed again, and every other law the repair checked again), `rolled_back`,
     `requested`, `gap`, `dependency_report` (a report on a concept, judged; when its ruling, or that
@@ -1185,6 +1187,7 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
                if line == "joint" and lgoal and law.id in txn.label_checks else None)
         return review_repair.keep(line, record, cmp)
     out, gaps, notes, result, stopped, txn = Output(), [], [], "", None, None
+    scoped, where = None, None
 
     def save() -> None:
         """The run's snapshot saved by its owner while the repair runs: inside an open candidate the
@@ -1236,6 +1239,23 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
                 (txn.rollback if txn.changed else txn.close)(f"the repair ended: {result or 'stopped'}")
             if stopped is not None:
                 interrupted(run, law.id, txn, stopped, save)
+    try:
+        return _settle(run, ledger, txn, law, out, gaps, record, result, scoped, where, gap_ledger, gaps_filed, to_user)
+    except BaseException as e:                            # its filings are not done: the repair stays unfinished, taken up again
+        interrupted(run, law.id, txn, e, save)
+        raise
+
+
+def _settle(run, ledger, txn, law, out: Output, gaps: list, record: dict, result: str, scoped, where, gap_ledger, gaps_filed: list,
+            to_user: list[str]) -> str:
+    """What becomes of a repair once its candidate is closed: a scope outcome routed; the change
+    requests and gaps it asked for filed (each filing finds a repeat of itself); then the ledger blocks
+    they and a dispute call for, and the session ended and counted. Nothing of the law's state changes
+    before its filings are done, so an exception among them leaves the repair as unfinished as before.
+    A committed repair is ended and counted by its commit, whose snapshot also holds the requests it
+    asked for (`unfiled_requests`), removed here once they are filed: an exception among them leaves
+    them recorded, and the next launch files them (`file_unfiled`)."""
+    from . import review_repair
     st = run.label_states[law.id]
     if result not in ("scope", "committed") and production_stray(run, law.id, txn, to_user):
         # a production tree moved under a candidate that did not commit (the commit's own refusal among them): a scope
@@ -1249,6 +1269,20 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
         if result == "scope" and where is not None and act.get("dir") and Path(where).resolve() == (run.dir / act["dir"]).resolve():
             # the repair session itself went out of scope: its answer is kept on disk, never read again; a new one is asked
             session_ended(run, st, "scope", counted=False, candidate=txn.id)
+    file_requests(run, law.id, out.requests, to_user)
+    st.pop("unfiled_requests", None)                     # a committed repair's requests, recorded in its commit, are filed
+    from ..loop import _file_gap
+    filed = []
+    for w in gaps:
+        n = Node(txn.view.all_nodes().get(w["node_id"]) or {"node_id": w["node_id"], "law_refs": [law.id]})
+        span = w["withdraw"].get("span")
+        gid, _decided = _file_gap(gap_ledger, {**validate_a.withdrawal_gap(w["withdraw"]), "span_text": n.spans().get(span, {}).get("text", ""),
+                                               "law_refs": [law.id], "node_id": n.id}, run.opts.run_id, run.iteration, gaps_filed)
+        filed.append((gid, span, w))
+    if result == "requested":
+        ledger.block(law.id, [f"decision:{law.id}"], [f"label repair filed change request(s): {[r['object'] for r in out.requests]}"])
+    for gid, span, w in filed:
+        ledger.block(law.id, [gid], [f"label repair withdrew span {span}: {w['withdraw'].get('missing', '')}"])
     coverage = review_repair.coverage_evidence(record.get("progress")) if result == "rolled_back" else None
     if result == "dispute":
         st["dispute"] = {**out.dispute.to_dict(), "iteration": run.iteration, "label": review_repair.label_context(run, law.id)}
@@ -1262,16 +1296,6 @@ def repair_law(run, ledger, training, law: corpus.Law, defs: list[dict], onto, g
         st.update(last_repair={"iteration": run.iteration, "candidate": txn.id,
                                                     "outcome": st.pop("last_outcome", result), "failed": st.pop("last_failed", []),
                                                     **({"coverage": coverage} if coverage else {})})
-    file_requests(run, law.id, out.requests, to_user)
-    if result == "requested":
-        ledger.block(law.id, [f"decision:{law.id}"], [f"label repair filed change request(s): {[r['object'] for r in out.requests]}"])
-    from ..loop import _file_gap
-    for w in gaps:
-        n = Node(txn.view.all_nodes().get(w["node_id"]) or {"node_id": w["node_id"], "law_refs": [law.id]})
-        span = w["withdraw"].get("span")
-        gid, _decided = _file_gap(gap_ledger, {**validate_a.withdrawal_gap(w["withdraw"]), "span_text": n.spans().get(span, {}).get("text", ""),
-                                               "law_refs": [law.id], "node_id": n.id}, run.opts.run_id, run.iteration, gaps_filed)
-        ledger.block(law.id, [gid], [f"label repair withdrew span {span}: {w['withdraw'].get('missing', '')}"])
     return "dependency_report" if result == "pending" else result
 
 
@@ -1386,6 +1410,8 @@ def _repair(run, ledger, txn, law, defs, onto, repairs, plans, out: Output, gaps
         own.update({k: by_route[k] for k in ("state", "review", "waiting_on", "revoked_reason") if k in by_route})
     updates = {law.id: {**own, "repairs": int(now.get("repairs", 0)) + 1, "sessions": int(now.get("sessions", 0)) + 1, "active": None,
                         "attempts": list(now.get("attempts") or []) + [attempt_row(run, now, "committed", True, kept=True, candidate=txn.id)]}}
+    if out.requests:                                 # filed after the commit; in its snapshot until then (`file_unfiled`)
+        updates[law.id]["unfiled_requests"] = {"iteration": run.iteration, "requests": list(out.requests)}
     for other, c in txn.label_checks.items():
         if other != law.id and other in run.label_states and other in ledger.entries:
             old = run.label_states[other]
@@ -1443,26 +1469,42 @@ def _code(txn, records: list[tuple[str, str]], law: str, to_user: list[str] | No
         raise ValueError(f"a coder's dependency-defect report was upheld: {upheld[0].get('line', '')[:200]}")
 
 
-def file_requests(run, law: str, requests: list[dict], to_user: list[str]) -> None:
+def file_requests(run, law: str, requests: list[dict], to_user: list[str], iteration: int | None = None) -> None:
     """Each change request into the outer loop's request file or the operator's queue, by its object,
     once: a request of the same law, object, target and words is one entry, a repeat adding its
-    evidence and iteration to it. Every request a repair files is announced, a repeat included, once
-    among the lines said so far: a repair taken up again after a stop files it again and says so,
-    since what it said before the stop was not saved."""
+    evidence and iteration (`iteration`, else the run's) to it. Every request a repair files is
+    announced, a repeat included, once among the lines said so far: a repair taken up again after a
+    stop files it again and says so, since what it said before the stop was not saved."""
+    it = run.iteration if iteration is None else iteration
     for r in requests:
         name = OUTER_FILE if r["object"] in OUTER else OPERATOR_FILE
         rows = jsonl.read_strict(run.dir / name)
         key = (law, r["object"], r["target"], r["words"])
         same = next((x for x in rows if (x.get("law"), x.get("object"), x.get("target"), x.get("words")) == key), None)
-        seen = {"evidence": r["evidence"], "iteration": run.iteration}
+        seen = {"evidence": r["evidence"], "iteration": it}
         if same is None:
-            rows.append({**r, "law": law, "run": run.opts.run_id, "iteration": run.iteration, "seen": [seen]})
+            rows.append({**r, "law": law, "run": run.opts.run_id, "iteration": it, "seen": [seen]})
         elif seen not in same.setdefault("seen", []):
             same["seen"].append(seen)
         jsonl.write_rows(run.dir / name, rows)
         line = f"`{law}`: change request on {r['object']} `{r['target']}` filed in {name}"
         if line not in to_user:                       # a repair taken up again with the same answer says it once
             to_user.append(line)
+
+
+def file_unfiled(run) -> list[str]:
+    """The change requests of a committed repair that a stop kept from being filed after its commit:
+    the commit's snapshot holds them in the law's label state (`unfiled_requests`, with the iteration
+    they were asked in); each is filed as `file_requests` files it, so a request filed before the stop
+    is found as itself and none is filed twice, and the record is removed. Run at a launch, before
+    anything rewrites a label state. Returns what it said."""
+    said: list[str] = []
+    for law, st in sorted(run.label_states.items()):
+        rec = st.get("unfiled_requests")
+        if rec:
+            file_requests(run, law, list(rec.get("requests") or []), said, iteration=rec.get("iteration"))
+        st.pop("unfiled_requests", None)
+    return said
 
 
 def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_ledger, gaps_filed: list, to_user: list[str],

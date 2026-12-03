@@ -14,7 +14,10 @@ A recorded label is read by `verdict_of`: `violation`, `violated` and `non_compl
 `compliant` compliant, `not applicable` and `not_applicable` not applicable; an empty or null label,
 `unknown`, `inconclusive` and any label beginning with `unresolved` name no verdict (the recording is
 unlabelled); so do `judgment call` and `judgment_call`: such a recording awaits its label from the
-independent human study. Any other label is an error, never dropped silently.
+independent human study. A label the human study gave is recorded as `human study: compliant` or
+`human study: violated` and from then on is a plain label; it enters only through the dataset build's
+human labels (`recorded.dataset`), so delivery metadata stating it is refused. Any other label is an
+error, never dropped silently.
 """
 from __future__ import annotations
 
@@ -25,6 +28,10 @@ VERDICTS = {"violation": "violated", "violated": "violated", "non_compliant": "v
             "not applicable": "not_applicable", "not_applicable": "not_applicable"}
 #: Recorded labels that name no verdict (besides the empty label and any label beginning with `unresolved`).
 NO_VERDICT = {"unknown", "inconclusive", "judgment call", "judgment_call"}
+
+#: The prefix of a label the independent human study gave, and the verdicts it may give.
+HUMAN = "human study: "
+HUMAN_VERDICTS = ("compliant", "violated")
 
 #: The label contract, confirmed by the operator.
 CONTRACT = {"subject": "ego", "scope": "whole recording", "provisional": False}
@@ -59,11 +66,25 @@ def verdict_of(recorded_label: str | None) -> str | None:
     """The expected verdict of a recorded label; None for a label that names no verdict; `LabelError`
     for a label that is neither."""
     key = str(recorded_label or "").strip().lower()
+    if key.startswith(HUMAN) and key[len(HUMAN):] in HUMAN_VERDICTS:
+        return key[len(HUMAN):]
     if key in VERDICTS:
         return VERDICTS[key]
     if not key or key in NO_VERDICT or key.startswith("unresolved"):
         return None
     raise LabelError(f"unrecognized label {recorded_label!r}: it is neither a verdict nor a label naming none")
+
+
+def is_judgment_call(recorded_label: str | None) -> bool:
+    """Whether a recorded label is a judgment call (awaiting the human study's label)."""
+    return str(recorded_label or "").strip().lower() in ("judgment call", "judgment_call")
+
+
+def human(verdict: str) -> str:
+    """The recorded label of a verdict the human study gave; `LabelError` for any other verdict."""
+    if verdict not in HUMAN_VERDICTS:
+        raise LabelError(f"human-study verdict {verdict!r} is not one of {list(HUMAN_VERDICTS)}")
+    return HUMAN + verdict
 
 
 def from_metadata(meta: dict, where: str = "metadata") -> Label:
@@ -73,6 +94,9 @@ def from_metadata(meta: dict, where: str = "metadata") -> Label:
     raw = meta.get("expected_label")
     if raw is not None and not isinstance(raw, str):
         raise LabelError(f"{where}: expected_label {raw!r} is not a string or null")
+    if str(raw or "").strip().lower().startswith(HUMAN):
+        raise LabelError(f"{where}: expected_label {raw!r}: a human-study label enters only through the dataset "
+                         "build's human labels, never from delivery metadata")
     try:
         verdict = verdict_of(raw)
     except LabelError as e:

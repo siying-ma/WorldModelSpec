@@ -1031,6 +1031,23 @@ class Persistence(unittest.TestCase):
             self.assertEqual(loop.run_loop(f.options())["status"], "data_integrity_failure")
             self.assertEqual((rd / "rulings.jsonl").read_bytes(), before)
 
+    def test_a_launch_files_the_requests_a_commit_recorded_once(self):
+        """Requests a committed label repair recorded in its snapshot and did not file (a stop after
+        the commit) are filed by the next launch before anything else, once, and the record removed."""
+        from harness.phases import label_repair
+        req = {"type": "semantic", "object": "core", "target": "a primitive", "words": "not applicable", "evidence": "e"}
+        w = life_cycle()
+        with Fixture(w) as f:
+            rd = paths.RESULTS / "r"
+            f.drive(launches=1, max_iterations=1)
+            snap = json.loads((rd / "state.json").read_text())
+            snap.setdefault("label_states", {})["L-1"] = {"unfiled_requests": {"iteration": 1, "requests": [req]}}
+            (rd / "state.json").write_text(json.dumps(snap))
+            f.drive(launches=1, max_iterations=1)
+            rows = jsonl.read_strict(rd / label_repair.OUTER_FILE)
+            self.assertEqual([(r["law"], r["target"], r["seen"]) for r in rows], [("L-1", "a primitive", [{"evidence": "e", "iteration": 1}])])
+            self.assertNotIn("unfiled_requests", json.loads((rd / "state.json").read_text()).get("label_states", {}).get("L-1", {}))
+
     def test_reopen_plans_the_law_afresh(self):
         """Laws closed in iteration 1 and reopened by the operator are planned again with a fresh
         budget, their node ids reused, their node-ledger entries dropped."""
