@@ -823,7 +823,7 @@ def source_block(run, st: dict) -> str:
     per, unreadable = rep.get("per_recording", {}), set(rep.get("unreadable", []))
     for s in rows:
         rid = s["recording_id"]
-        out += ["", f"### Recording {rid[:12]} (status {s['status']})"]
+        out += ["", f"### Recording {label_check.short_id(rid)} (status {s['status']})"]
         if rid in unreadable:
             out.append("- unreadable")
             continue

@@ -10,7 +10,8 @@ answer is frozen in a file and never computed again while the run lives.
 The file is `training_data.json` in the run's directory: one object `{"definition": the name of the
 definition that built it, "fixed_set": the digest of the fixed recording set it was built from,
 "digest": the digest of its `laws`, "laws": law id → {"has_training_data": bool, "basis": str,
-"recordings": [recording ids of the law in the fixed set]}}`, every law of the run's corpus listed. It
+"recordings": [recording ids of the law in the fixed set, `<dataset key>:<recording id>` when the run reads several
+datasets]}}`, every law of the run's corpus listed. It
 is written by `ensure` at the run's first launch that fixes its recording set (the first labels
 launch), and never rewritten: a later launch reads it, and is refused when the file is not of that
 shape, its digest does not match its laws, its fixed set is not the run's, or a law of the run is

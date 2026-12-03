@@ -1991,7 +1991,7 @@ def _run_loop(opts: Options) -> dict:
     training = None
     if opts.label_repair and opts.label_dataset and not opts.label_deferred:   # the training inputs, read from their content, before any state is rewritten
         from .phases import label_check
-        training = label_check.training_context(run.dir, [l.id for l in corpus.load_laws(opts.laws)], Path(opts.label_dataset))
+        training = label_check.training_context(run.dir, [l.id for l in corpus.load_laws(opts.laws)], opts.label_dataset)
         from .phases import training_data              # which laws have training data: frozen with the comparison set
         if getattr(training, "fixed", None) is not None:
             try:
