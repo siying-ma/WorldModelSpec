@@ -3,7 +3,8 @@ schema whose bounds agree with the answer checks; the approved valid and rejecte
 contract's eighteen, the occasion and order addition's eleven, with every required conduct carrying its occasion,
 order and their two ratings, the behaviour difference, approval and `rated_as` cases of the precision revision, the
 conduct and premise cases of its second revision, and the open premise's quote, other meaning and verdict and the
-removed data conditions of its third); and the synthetic occasion and order cases through the answer checks."""
+removed data conditions of its third; an anchored re-review's withdrawals and added-condition ids); and the synthetic
+occasion and order cases through the answer checks."""
 import copy
 import hashlib
 import json
@@ -15,7 +16,7 @@ from harness.phases import s_checks as K
 from harness.phases.s_render import entry_id
 
 #: sha256 of the approved single-call output schema.
-SCHEMA_SHA256 = "6e468cbcd49444e17bc1f8b0342df567ac12fc5733f858a459ce0ee223039a05"
+SCHEMA_SHA256 = "71b8ea303ac7dc113e0d2d2103399e7346eb0a0ea0297527096b9b8a534e66f0"
 V = Draft202012Validator(K.schema())
 
 LOC = {"rule": "N1", "path": "obl"}

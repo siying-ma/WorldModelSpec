@@ -87,6 +87,19 @@ approved entry without its basis, a pending entry with an answer, conflicting ap
 entry bearing on a shown law whose source text changed or whose quote is not found there). The
 template's placeholders are filled in one pass, each exactly once, so a block's text is never
 substituted again.
+
+Anchored re-review. The template may hold a section that only a re-review anchored on an earlier
+answer is shown: from the line `ANCHOR_BEGIN` to the line `ANCHOR_END`, each once and on a line of its
+own, with the placeholder `{earlier}` inside it and nowhere else (`anchored_section`). A render given
+earlier items (`render(..., earlier=)`, `s_checks.earlier_items` of that answer with its `answer_sha`)
+locates them on the sources it shows (`s_checks.locate_earlier`); when any is shown, the prompt keeps
+the section without its two marker lines and fills `{earlier}` with the items shown, as JSON without
+their spans (`earlier_block`, `s_checks.shown_items`), and the context carries them with their spans,
+the dropped ones and the `answer_sha` as `earlier`. Every other render removes the section with its
+marker lines, so its prompt is the template's text without the section. `plain_sha` is the digest of
+the prompt the same render gives without earlier items: what decides whether an input changed. The
+anchored review is offered only while both the template holds the section and the output schema
+admits withdrawals and added-condition ids (`anchoring_available`).
 """
 from __future__ import annotations
 
@@ -105,8 +118,12 @@ TEMPLATE = paths.PROMPTS / "s_review.md"
 SCHEMA = paths.REPO / "harness" / "phases" / "review_schemas" / "s_review.schema.json"
 #: The Core whose decoder names the atoms block lists.
 CORE = paths.CORE
-#: The placeholders of S's template, each filled once.
-PLACEHOLDERS = ("law", "definitions", "conventions", "atoms", "rules", "readings", "output_schema")
+#: The placeholders of every render of S's template, each filled once.
+BASE_PLACEHOLDERS = ("law", "definitions", "conventions", "atoms", "rules", "readings", "output_schema")
+#: The placeholder of the anchored section, and the marker lines that delimit that section.
+EARLIER = "earlier"
+ANCHOR_BEGIN = "<!-- anchored re-review: begin -->"
+ANCHOR_END = "<!-- anchored re-review: end -->"
 CODES = ("permission_exempt", "render_defect", "input_too_large", "no_approved_list", "export_failed",
          "operator_readings_refused")
 
@@ -127,13 +144,15 @@ class Rendered:
     """S's input for one law: the prompt, the context its answer is checked against, the prompt's
     sha256 and size in bytes, the defects found (always empty: a defect refuses the render), and the
     rules block of the prompt (`rules`: what a repair of its findings is shown to resolve the indexed
-    locations)."""
+    locations), and the digest of the prompt the same render gives without earlier items (`plain_sha`;
+    the prompt's own digest when it was given none)."""
     prompt: str
     context: dict
     request_sha: str
     bytes: int
     defects: list = field(default_factory=list)
     rules: str = ""
+    plain_sha: str = ""
 
 
 def sha(b) -> str:
@@ -1557,15 +1576,66 @@ def source_rows(law, applicable, onto, served=(), parts=(), declarations=()):
     return out
 
 
+def anchored_section(template: str) -> bool:
+    """Whether `template` holds the anchored section: the lines `ANCHOR_BEGIN` and `ANCHOR_END` once
+    each, the first before the second, and `{earlier}` between them and nowhere else."""
+    lines = template.split("\n")
+    if lines.count(ANCHOR_BEGIN) != 1 or lines.count(ANCHOR_END) != 1:
+        return False
+    a, b = lines.index(ANCHOR_BEGIN), lines.index(ANCHOR_END)
+    inside = "\n".join(lines[a + 1:b])
+    return a < b and inside.count("{" + EARLIER + "}") == 1 and template.count("{" + EARLIER + "}") == 1
+
+
+def section_for(template: str, anchored: bool) -> str:
+    """The template a render assembles: with the anchored section's marker lines removed when
+    `anchored`, else with the whole section removed, marker lines included; a template without the
+    section unchanged when not `anchored`, RenderRefused `render_defect` when `anchored`."""
+    if not anchored_section(template):
+        if anchored:
+            raise RenderRefused("render_defect", "the template holds no anchored section")
+        return template
+    lines = template.split("\n")
+    a, b = lines.index(ANCHOR_BEGIN), lines.index(ANCHOR_END)
+    return "\n".join(lines[:a] + (lines[a + 1:b] if anchored else []) + lines[b + 1:])
+
+
+def _placeholders(template: str) -> tuple[str, ...]:
+    return BASE_PLACEHOLDERS + ((EARLIER,) if anchored_section(template) else ())
+
+
+#: The placeholders of S's template as installed, each filled once: the anchored section's only where
+#: the template holds it.
+PLACEHOLDERS = _placeholders(TEMPLATE.read_text(encoding="utf-8")) if TEMPLATE.is_file() else BASE_PLACEHOLDERS
+
+
+def anchoring_available(template: Path | None = None, schema: Path | None = None) -> bool:
+    """Whether an anchored re-review can be asked: the template holds the anchored section and the
+    output schema admits an answer's `withdrawn` list and an added condition's `id`."""
+    try:
+        text = Path(template or TEMPLATE).read_text(encoding="utf-8")
+        sch = json.loads(Path(schema or SCHEMA).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    extra = ((sch.get("$defs") or {}).get("extra") or {}).get("properties") or {}
+    return anchored_section(text) and "withdrawn" in (sch.get("properties") or {}) and "id" in extra
+
+
+def earlier_block(items: dict) -> str:
+    """The earlier items as the anchored section shows them: one JSON object in a fenced block."""
+    return "```json\n" + json.dumps(items, ensure_ascii=False, indent=1) + "\n```\n"
+
+
 def assemble(template: str, blocks: dict) -> str:
     """The template with each placeholder replaced by its block, in one pass; RenderRefused when the template
     names a placeholder this module does not fill or one is left without a block."""
+    filled = BASE_PLACEHOLDERS + (EARLIER,)
     names = re.findall(r"\{([a-z_]+)\}", template)
-    unknown = [n for n in names if n not in PLACEHOLDERS]
+    unknown = [n for n in names if n not in filled]
     missing = [n for n in names if n not in blocks]
     if unknown or missing:
         raise RenderRefused("render_defect", f"template placeholders unknown {unknown}, unfilled {missing}")
-    return re.sub(r"\{(" + "|".join(PLACEHOLDERS) + r")\}", lambda m: blocks[m.group(1)].rstrip("\n") + "\n", template)
+    return re.sub(r"\{(" + "|".join(filled) + r")\}", lambda m: blocks[m.group(1)].rstrip("\n") + "\n", template)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1680,12 +1750,14 @@ def _definitions(view, law_id: str) -> dict:
             "all": {str(d.get("id")): d for d in defs}, "terms": terms}
 
 
-def render(view, reading, ledger, law: str, base: dict | None = None, *, exporter=None, max_bytes: int | None = None) -> Rendered:
+def render(view, reading, ledger, law: str, base: dict | None = None, *, exporter=None, max_bytes: int | None = None,
+           earlier: dict | None = None) -> Rendered:
     """S's input for `law` on `view` (the run, or a candidate's view with its library in force), its
     readings `reading` (a `Reading` or its data) and its plan in `ledger`. `base` (the run's context base)
     is not read: the render reads Core, the ontology and the corpus itself. `exporter(view, nodes)` stands
-    in for `export` (tests); `max_bytes` for the reviewer's input bound (`s_review.INPUT_BYTES` when None). RenderRefused (module docstring) when no input
-    may be sent."""
+    in for `export` (tests); `max_bytes` for the reviewer's input bound (`s_review.INPUT_BYTES` when None); `earlier` the
+    items of an earlier answer to assess again, with its `answer_sha` (module docstring). RenderRefused (module docstring)
+    when no input may be sent."""
     from ..loop import permission_only, plan_closure
     from ..model.blueprint import Node, concepts_of
     laws = _laws(view)
@@ -1757,7 +1829,16 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
     blocks = {"law": law_block(the_law, served, provision), "definitions": definitions_block(defs["rows"], defs["applicable"]),
               "conventions": conventions_block(onto), "atoms": atoms_block(onto, core_names(CORE)), "rules": rules_blk,
               "readings": readings_blk, "output_schema": schema_block(SCHEMA.read_text(encoding="utf-8"))}
-    prompt = assemble(TEMPLATE.read_text(encoding="utf-8"), blocks)
+    template = TEMPLATE.read_text(encoding="utf-8")
+    located = None
+    if earlier is not None:
+        from . import s_checks
+        located = s_checks.locate_earlier(earlier, {"sources": {i: t for i, _k, t in rows}, "kinds": {i: k for i, k, _t in rows}})
+        if not (located["obligations"] or located["rule_extra_conditions"]):
+            located = None
+    plain = assemble(section_for(template, False), blocks)
+    prompt = plain if located is None else \
+        assemble(section_for(template, True), {**blocks, EARLIER: earlier_block(s_checks.shown_items(located))})
     n = len(prompt.encode())
     if max_bytes is None:
         from .s_review import INPUT_BYTES as max_bytes
@@ -1770,4 +1851,6 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
                "law_id": law, "version": f"{law}@{view.opts.run_id}",
                "closure": {"roots": roots, "nodes": sorted(shown), "permissions": entry["permissions"],
                            "sets": {r: dict(s) for r, s in sorted(got["sets"].items())}, "exempt": False}}
-    return Rendered(prompt, context, sha(prompt), n, [], rules_blk)
+    if located is not None:
+        context["earlier"] = {**located, "answer_sha": earlier.get("answer_sha")}
+    return Rendered(prompt, context, sha(prompt), n, [], rules_blk, sha(plain))

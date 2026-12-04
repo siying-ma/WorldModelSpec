@@ -282,6 +282,23 @@ finding, what was resolved, what was reviewed but not fixed, what is new, and wh
 target. An added condition has no words of the law and corresponds by its node instead
 (`finding_changes`). Word overlap is never evidence: it can lose the very qualifier the old finding
 identified.
+
+Anchored re-review. A context may carry `earlier`: the items of an earlier valid answer the reviewer
+is asked to assess again (`earlier_items`, re-located on the context by `locate_earlier`: each
+obligation and condition by id, kind, quote, source, occurrence and span `at`, each added condition by
+id and location; items whose words are not located now are `dropped`, never shown), with that
+answer's digest (`answer_sha`). Such an answer must give every shown item again under its id, on the
+same words, a condition with the same kind in the same obligation, or withdraw it (`withdrawn`, with a
+reason); an earlier added condition is given again under its id or withdrawn (`anchored_problems`;
+any breach invalidates the whole answer). New items take ids not shown. Every added condition of any
+answer carries an id on its row (`extra`: its own, else `x<k>`, `extra_ids`). An answer anchored on
+the old row (`anchored_on`: its `answer_sha` is the row's) is compared by id instead of by span
+(`correspond_anchored`, `anchored_changes`): an old target is covered by the item given again under
+its ids and rated in its dimension, uncovered when the item was dropped, withdrawn or not rated; a new
+finding on that item in that dimension is the old finding reviewed, not fixed, whatever its kind or
+distinction; an old added condition is reviewed when a new added-condition finding carries its id, and
+resolved otherwise; nothing is pending. The ids decide only which item is which; whether the ratings
+answer the old problem is the reviewer's assessment, as in any review.
 """
 from __future__ import annotations
 
@@ -597,7 +614,7 @@ def answer_problems(answer, ctx):
                   QUOTE_KINDS)
     if n > MAX_CONDITIONS:
         out.append(f"{n} conditions; at most {MAX_CONDITIONS} are allowed")
-    return out
+    return out + anchored_problems(answer, ctx)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -807,12 +824,12 @@ def _judge(a, item, major_kind, base, ctx, d):
     return _place(out, a.get("behaviour_difference"), ctx, d)
 
 
-def _extra(e, main_ratings, ctx, d):
-    """Judge one extra condition (module docstring)."""
+def _extra(e, main_ratings, ctx, d, xid=None):
+    """Judge one extra condition (module docstring); `xid` is its id (`extra_ids`)."""
     lc = e.get("law_context") if isinstance(e.get("law_context"), dict) else None
     row = {"kind": "added_condition", "item": "extra", "location": e.get("location"),
            "law_quote": lc and lc.get("quote"), "quote_source": lc and lc.get("quote_source"),
-           "obligation": None, "condition": None}
+           "obligation": None, "condition": None, "extra": xid}
     row["related_locations"] = _related(e, row, ctx, d)
     row.update(effect=e.get("effect"), distinction_changed=e.get("distinction_changed"), reading_dependent=False,
                reason=e.get("reason"), target=None,
@@ -980,8 +997,9 @@ def derive(answer, ctx):
             _judge(comb, "combination", "combination",
                    {"obligation": ob.get("id"), "condition": None, "law_quote": ob.get("quote"),
                     "quote_source": ob.get("quote_source"), "target": ob_target, "at": ob_at}, ctx, d)
-    for e in answer.get("rule_extra_conditions", []):
-        _extra(e, main_ratings, ctx, d)
+    extras = answer.get("rule_extra_conditions", [])
+    for e, xid in zip(extras, extra_ids(answer, earlier_extra_ids(ctx))):
+        _extra(e, main_ratings, ctx, d, xid)
     keyed = d.pop("_keyed_rows")
     _keyed(keyed, lambda f: _finding_identity(f, law))
     _keyed(d["holes"], lambda h: _hole_identity(h, law, hole_kind.get(id(h))))
@@ -1249,7 +1267,8 @@ def _ident(f):
 
 def finding_changes(old_row, new_row, new_answer=None, ctx=None):
     """`Changes` of `new_row`'s findings against `old_row`'s, on the correspondence `correspond` gives
-    between the old targets and the answer `new_answer` that `new_row` was derived from.
+    between the old targets and the answer `new_answer` that `new_row` was derived from. An answer anchored on
+    `old_row` (`anchored_on`) is read by id instead (`anchored_changes`).
 
     A new finding is the same as an old one only when it is attached to the covered partner of the old
     finding's target (the same new obligation and condition ids), in the same item, with the same kind
@@ -1270,6 +1289,8 @@ def finding_changes(old_row, new_row, new_answer=None, ctx=None):
 
     A row carried without a new answer (`new_answer` None) is the old review again: its findings are
     reviewed when they are the old row's, else every old finding is uncovered and every new one new."""
+    if new_answer is not None and anchored_on(old_row, ctx):
+        return anchored_changes(old_row, new_row, new_answer, ctx)
     olds = list((old_row or {}).get("findings") or [])
     news = list((new_row or {}).get("findings") or [])
     if new_answer is None:
@@ -1344,14 +1365,325 @@ class Coverage:
 
 
 def covers(old_row, new_answer, ctx):
-    """Coverage of the findings of `old_row` by the valid answer `new_answer`, read from `correspond`.
-    An added condition is covered without a partner: every valid answer assesses the whole rendered rule
+    """Coverage of the findings of `old_row` by the valid answer `new_answer`, read from `correspond`
+    (from `correspond_anchored` for an answer anchored on `old_row`). An added condition is covered without a partner: every valid answer assesses the whole rendered rule
     for conditions the law does not state (`finding_changes` says whether it is fixed)."""
     uncovered, pending, partners, reasons = [], [], {}, {}
-    for tk, m in correspond(old_row, new_answer, ctx).items():
+    corr = correspond_anchored(old_row, new_answer, ctx) if anchored_on(old_row, ctx) else correspond(old_row, new_answer, ctx)
+    for tk, m in corr.items():
         if m.state == COVERED:
             partners.update({k: dict(m.partner) for k in m.findings})
             continue
         (pending if m.state == PENDING else uncovered).extend(m.findings)
         reasons[tk] = m.reason
     return Coverage(not uncovered and not pending, tuple(uncovered), partners, tuple(pending), reasons)
+
+
+# ---------------------------------------------------------------------------------------------
+# Anchored re-review: the earlier answer's items assessed again under their ids
+# ---------------------------------------------------------------------------------------------
+#: The id the harness gives an added condition the answer names no id for: `x<k>`, k the least positive
+#: number whose id no other added condition of the answer and no earlier added condition shown takes.
+EXTRA_ID = "x{}"
+#: The kinds of item a withdrawal names.
+WITHDRAWN_ITEMS = ("obligation", "condition", "extra")
+
+
+def _earlier(ctx):
+    e = ctx.get("earlier") if isinstance(ctx, dict) else None
+    return e if isinstance(e, dict) else None
+
+
+def earlier_extra_ids(ctx) -> list:
+    """The ids of the earlier added conditions the context shows (none without `earlier`)."""
+    e = _earlier(ctx) or {}
+    return [x.get("id") for x in e.get("rule_extra_conditions") or [] if isinstance(x, dict)]
+
+
+def extra_ids(answer, taken=()) -> list:
+    """The id of each added condition of `answer`, in order: its own `id` where it gives one, else the
+    least `x<k>` (`EXTRA_ID`) that no given id of the answer, no id already assigned and no id of `taken`
+    takes. Deterministic in the answer and `taken`."""
+    xs = [e for e in (answer.get("rule_extra_conditions") or []) if isinstance(e, dict)]
+    given = [e.get("id") if isinstance(e.get("id"), str) and e.get("id") else None for e in xs]
+    used, out, k = {g for g in given if g} | {t for t in taken if isinstance(t, str)}, [], 0
+    for g in given:
+        if g is None:
+            k += 1
+            while EXTRA_ID.format(k) in used:
+                k += 1
+            g = EXTRA_ID.format(k)
+            used.add(g)
+        out.append(g)
+    return out
+
+
+def earlier_items(answer, ctx) -> dict:
+    """What a later anchored re-review is asked to assess again of the valid answer `answer`, judged on
+    the context `ctx`: each obligation by its id, quote, quote_source and occurrence (the one the answer
+    gave, else 1), with each of its conditions by id, kind, quote, quote_source and occurrence; and each
+    added condition by its id (`extra_ids`, the ids `ctx` showed as earlier taken) and its location,
+    resolved (`canonical_answer`). Nothing of a rating, a term, an occasion or an order is kept."""
+    a = canonical_answer(answer, ctx)
+
+    def place(x):
+        return {"quote": x.get("quote"), "quote_source": x.get("quote_source"), "occurrence": x.get("occurrence") or 1}
+    obs = [{"id": ob.get("id"), **place(ob),
+            "conditions": [{"id": c.get("id"), "kind": c.get("kind"), **place(c)} for c in ob.get("conditions") or []]}
+           for ob in a.get("obligations") or []]
+    xs = [{"id": i, "location": e.get("location")}
+          for e, i in zip(a.get("rule_extra_conditions") or [], extra_ids(a, earlier_extra_ids(ctx)))]
+    return {"obligations": obs, "rule_extra_conditions": xs}
+
+
+def locate_earlier(items, ctx) -> dict:
+    """The earlier items (`earlier_items`) as a re-review on the context `ctx` shows them: an obligation or
+    a condition is shown, with its span `at` (`span`), when its source is shown in `ctx` with kind law or
+    definition and its quote is located there at its occurrence; one that is not is dropped (`dropped`,
+    with why), an obligation with all its conditions. Every added condition is shown: whether the rules
+    still impose it is the reviewer's to say."""
+    kinds, obs, dropped = ctx.get("kinds") or {}, [], []
+    for ob in items.get("obligations") or []:
+        at = span(ctx, ob.get("quote_source"), ob.get("quote"), ob.get("occurrence")) \
+            if kinds.get(ob.get("quote_source")) in QUOTE_KINDS else None
+        if at is None:
+            dropped.append({"item": "obligation", "obligation": ob.get("id"), "condition": None,
+                            "why": "its words are not located in a law or definition shown now"})
+            continue
+        conds = []
+        for c in ob.get("conditions") or []:
+            cat = span(ctx, c.get("quote_source"), c.get("quote"), c.get("occurrence")) \
+                if kinds.get(c.get("quote_source")) in QUOTE_KINDS else None
+            if cat is None:
+                dropped.append({"item": "condition", "obligation": ob.get("id"), "condition": c.get("id"),
+                                "why": "its words are not located in a law or definition shown now"})
+            else:
+                conds.append(dict(c, at=cat))
+        obs.append(dict(ob, at=at, conditions=conds))
+    return {"obligations": obs, "rule_extra_conditions": [dict(x) for x in items.get("rule_extra_conditions") or []],
+            "dropped": dropped}
+
+
+def shown_items(located) -> dict:
+    """The earlier items as the prompt shows them: `locate_earlier`'s obligations and added conditions
+    without their spans."""
+    return {"obligations": [{**{k: v for k, v in ob.items() if k not in ("at", "conditions")},
+                             "conditions": [{k: v for k, v in c.items() if k != "at"} for c in ob.get("conditions") or []]}
+                            for ob in located.get("obligations") or []],
+            "rule_extra_conditions": [dict(x) for x in located.get("rule_extra_conditions") or []]}
+
+
+def _withdrawals(answer):
+    """{("obligation", o) | ("condition", o, c) | ("extra", x): reason} of the answer's withdrawals."""
+    out = {}
+    for w in answer.get("withdrawn") or []:
+        if not isinstance(w, dict):
+            continue
+        item = w.get("item")
+        key = (item, w.get("obligation")) if item == "obligation" else (item, w.get("obligation"), w.get("condition")) \
+            if item == "condition" else (item, w.get("extra"))
+        out.setdefault(key, w.get("reason"))
+    return out
+
+
+def anchored_problems(answer, ctx) -> list:
+    """The problems of an answer against the earlier items its context shows (`ctx["earlier"]`, from
+    `locate_earlier`); [] = none. Every answer: an added condition's `id` is given once at most. Without
+    earlier items, `withdrawn` must be empty. With them:
+    - each withdrawal names an earlier item shown (an obligation by id; a condition by its obligation's
+      and its own id; an added condition by id), once;
+    - each earlier obligation is given again under its id or withdrawn, not both; given, its quote_source
+      is the same and its quote, at its occurrence, has the earlier span `at`;
+    - each earlier condition of an obligation given again is given again in that obligation under its id
+      or withdrawn (a withdrawn obligation withdraws its conditions), not both; given, with the same kind
+      and quote_source, and its quote, at its occurrence, at the earlier span;
+    - each earlier added condition is given again under its id or withdrawn, not both."""
+    out, e = [], _earlier(ctx)
+    given = [x.get("id") for x in answer.get("rule_extra_conditions") or [] if isinstance(x, dict) and x.get("id") is not None]
+    out += [f"rule_extra_conditions: the id {i!r} is given {given.count(i)} times" for i in sorted(set(given)) if given.count(i) > 1]
+    wd = [w for w in answer.get("withdrawn") or [] if isinstance(w, dict)]
+    if e is None:
+        return out + (["withdrawn lists items, but the review was shown no earlier items"] if wd else [])
+    eobs = {o.get("id"): o for o in e.get("obligations") or []}
+    exs = set(earlier_extra_ids(ctx))
+    seen = set()
+    for k, w in enumerate(wd):
+        item, where = w.get("item"), f"withdrawn[{k}]"
+        if item == "obligation":
+            key, known = (item, w.get("obligation")), w.get("obligation") in eobs
+        elif item == "condition":
+            key = (item, w.get("obligation"), w.get("condition"))
+            known = w.get("condition") in {c.get("id") for c in (eobs.get(w.get("obligation")) or {}).get("conditions") or []}
+        else:
+            key, known = (item, w.get("extra")), w.get("extra") in exs
+        if not known:
+            out.append(f"{where}: names no earlier {item} shown")
+        elif key in seen:
+            out.append(f"{where}: withdraws the earlier {item} {key[1:]!r} again")
+        seen.add(key)
+    obs = {ob.get("id"): ob for ob in answer.get("obligations") or [] if isinstance(ob, dict)}
+
+    def same_place(x, ex):
+        return x.get("quote_source") == ex.get("quote_source") and \
+            span(ctx, x.get("quote_source"), x.get("quote"), x.get("occurrence")) == list(ex.get("at") or [])
+    for oid, eo in eobs.items():
+        ob = obs.get(oid)
+        if ("obligation", oid) in seen:
+            if ob is not None:
+                out.append(f"the earlier obligation {oid!r} is both given again and withdrawn")
+            continue
+        if ob is None:
+            out.append(f"the earlier obligation {oid!r} is neither given again nor withdrawn")
+            continue
+        if not same_place(ob, eo):
+            out.append(f"the earlier obligation {oid!r} is given again on other words than its earlier quote, source and occurrence")
+        conds = {c.get("id"): c for c in ob.get("conditions") or [] if isinstance(c, dict)}
+        for ec in eo.get("conditions") or []:
+            cid, c = ec.get("id"), conds.get(ec.get("id"))
+            if ("condition", oid, cid) in seen:
+                if c is not None:
+                    out.append(f"the earlier condition ({oid!r}, {cid!r}) is both given again and withdrawn")
+            elif c is None:
+                out.append(f"the earlier condition ({oid!r}, {cid!r}) is neither given again in its obligation nor withdrawn")
+            elif c.get("kind") != ec.get("kind"):
+                out.append(f"the earlier condition ({oid!r}, {cid!r}) is given again as {c.get('kind')!r}, not {ec.get('kind')!r}")
+            elif not same_place(c, ec):
+                out.append(f"the earlier condition ({oid!r}, {cid!r}) is given again on other words than its earlier quote, "
+                           "source and occurrence")
+    for x in sorted(exs):
+        if ("extra", x) in seen:
+            if x in given:
+                out.append(f"the earlier added condition {x!r} is both given again and withdrawn")
+        elif x not in given:
+            out.append(f"the earlier added condition {x!r} is neither given again nor withdrawn")
+    return out
+
+
+def anchored_on(old_row, ctx) -> bool:
+    """Whether the answer judged on `ctx` was asked to assess again the items of the answer `old_row` was
+    derived from: the context shows earlier items taken from an answer whose digest is the row's
+    `answer_sha`."""
+    e = _earlier(ctx)
+    return e is not None and bool(e.get("answer_sha")) and (old_row or {}).get("answer_sha") == e.get("answer_sha")
+
+
+def _place_of(f):
+    """(obligation id, condition id or None for a combination) a finding stands on."""
+    return f.get("obligation"), None if f.get("item") == "combination" else f.get("condition")
+
+
+def correspond_anchored(old_row, new_answer, ctx):
+    """{target key: Match} of every distinct target the findings of `old_row` stand on, read by id in
+    an answer anchored on that row (`anchored_on`). A target is an earlier item, by its obligation id
+    and (but for a combination) its condition id, and the dimension assessed. It is:
+    - uncovered when the item was not shown again (its words are not located now: `dropped`), when the
+      old finding's span is not the item's span shown now, when the answer withdrew it or its
+      obligation (the reason given is kept), or when the item given again gives no rating in the
+      dimension or cannot rate it;
+    - covered otherwise, its partner the item given again under the same ids.
+    Nothing is pending: the ids decide. Added conditions are not targets here (`anchored_changes`)."""
+    law = old_row.get("law_id")
+    if law is not None and law != ctx.get("law_id"):
+        raise ValueError(f"the earlier review is of {law!r}, the context of {ctx.get('law_id')!r}")
+    e = _earlier(ctx) or {}
+    shown = {}
+    for ob in e.get("obligations") or []:
+        shown[(ob.get("id"), None)] = ob
+        shown.update({(ob.get("id"), c.get("id")): c for c in ob.get("conditions") or []})
+    wd = _withdrawals(new_answer)
+    obs = {ob.get("id"): ob for ob in new_answer.get("obligations") or [] if isinstance(ob, dict)}
+    targets, keys, ats = {}, {}, {}
+    for f in old_row.get("findings") or []:
+        if _is_extra(f):
+            continue
+        dim = DIMENSION.get(f.get("item"))
+        tk = json.dumps({"obligation": _place_of(f)[0], "condition": _place_of(f)[1], "dimension": dim}, sort_keys=True)
+        targets.setdefault(tk, (_place_of(f), dim))
+        keys.setdefault(tk, []).append(_key(f))
+        ats.setdefault(tk, f.get("at"))
+    out = {}
+    for tk, ((oid, cid), dim) in targets.items():
+        fs = tuple(keys[tk])
+
+        def res(state, reason="", partner=None):
+            return Match(state, partner, reason, (), fs, dim)
+        anchor = shown.get((oid, cid))
+        at = ats[tk]
+        if dim is None or anchor is None:
+            out[tk] = res(UNCOVERED, "its earlier item was not shown again: its words are not located in what is shown now")
+        elif not isinstance(at, (list, tuple)) or list(at) != list(anchor.get("at") or []):
+            out[tk] = res(UNCOVERED, "the old target's span is not the place of its earlier item's words shown now")
+        elif ("obligation", oid) in wd or ("condition", oid, cid) in wd:
+            why = wd.get(("obligation", oid)) or wd.get(("condition", oid, cid))
+            out[tk] = res(UNCOVERED, f"the review withdrew its earlier item: {why}")
+        else:
+            ob = obs.get(oid)
+            c = next((x for x in (ob or {}).get("conditions") or [] if isinstance(x, dict) and x.get("id") == cid), None)
+            if ob is None or (cid is not None and c is None):
+                out[tk] = res(UNCOVERED, "its earlier item is not given again")
+                continue
+            item = {"of": "condition" if cid is not None else "obligation", "ob": ob, "c": c}
+            a = _rating(item, dim)
+            out[tk] = (res(COVERED, partner=_partner(item)) if isinstance(a, dict) and a.get("rating") not in (None, "cannot_rate")
+                       else res(UNCOVERED, f"its earlier item given again gives no {dim} rating, or cannot rate it"))
+    return out
+
+
+def anchored_changes(old_row, new_row, new_answer, ctx):
+    """`Changes` of `new_row`'s findings against `old_row`'s, for an answer anchored on `old_row`
+    (`anchored_on`), read by id through `correspond_anchored`:
+    - an old finding whose target is covered is reviewed, not fixed, when a new finding stands on its
+      partner in the same dimension (whatever its kind or the distinction it names: the same item of the
+      law still differs from the rules), matched one to one; else resolved. An uncovered target's
+      findings are uncovered; nothing is pending or held;
+    - an old added condition carrying its id (`extra`) is reviewed when a new added-condition finding
+      carries the same id, matched one to one, and resolved otherwise (the answer withdrew it, or gives
+      it again without a finding). An old added condition without an id is matched as `finding_changes`
+      matches one, against the new added-condition findings left;
+    - every new finding left unmatched is new."""
+    olds = list((old_row or {}).get("findings") or [])
+    news = list((new_row or {}).get("findings") or [])
+    corr = correspond_anchored(old_row, new_answer, ctx)
+    by_place = {}
+    for f in news:
+        if not _is_extra(f):
+            o, c = _place_of(f)
+            p = {"of": "obligation" if c is None else "condition", "obligation": o, "condition": c}
+            by_place.setdefault((json.dumps(p, sort_keys=True), DIMENSION.get(f.get("item"))), []).append(f)
+    resolved, reviewed, uncovered, matched = [], [], [], set()
+    for m in corr.values():
+        if m.state != COVERED:
+            uncovered += m.findings
+            continue
+        there = by_place.get((json.dumps(m.partner, sort_keys=True), m.dimension), [])
+        for k in m.findings:
+            same = next((f for f in there if _key(f) not in matched), None)
+            if same is None:
+                resolved.append(k)
+            else:
+                matched.add(_key(same))
+                reviewed.append(k)
+    new_x = [f for f in news if _is_extra(f)]
+    left = []
+    for f in olds:
+        if not _is_extra(f):
+            continue
+        x = f.get("extra")
+        same = next((g for g in new_x if x is not None and g.get("extra") == x and _key(g) not in matched), None) if x else None
+        if same is not None:
+            matched.add(_key(same))
+            reviewed.append(_key(f))
+        elif x:
+            resolved.append(_key(f))
+        else:
+            left.append(f)
+    for f in left:
+        same = next((g for g in new_x if _key(g) not in matched and _extra_ident(g) == _extra_ident(f)), None)
+        if same is not None:
+            matched.add(_key(same))
+            reviewed.append(_key(f))
+        else:
+            resolved.append(_key(f))
+    new = [_key(f) for f in news if _key(f) not in matched]
+    return Changes(new=tuple(sorted(new)), resolved=tuple(sorted(resolved)), reviewed=tuple(sorted(reviewed)),
+                   uncovered=tuple(uncovered), targets={tk: m.to_dict() for tk, m in corr.items()})

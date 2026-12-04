@@ -69,9 +69,14 @@ slot asked again on another input is failed and counted, never resent under its 
 The candidate's review check (`review_hook`). For every law a change reaches that holds a
 credential, an exemption or a finding result: an unchanged `check_key` passes; otherwise the law is
 rendered on the candidate, an unchanged input carried, a changed input reviewed again inside the candidate, and the
-row must not regress (`non_regression`: `s_clear` stays `s_clear`, `s_conditional` gains no new hole,
+row must not regress. Where the reviewer offers it (`anchoring`), that re-review is anchored on the law's
+committed row: the reviewer is shown the items of that row's answer (`earlier_for`) and assesses them
+again under their ids, and the new row is compared with the old one by id (`s_checks.anchored_changes`);
+whether the input changed is decided on the request without those items (`plain_input_key`), which an
+anchored row records beside its own key (`plain_input_key`, read by `input_key_of`). A first review, in
+the review stage, is never anchored. Regression (`non_regression`): `s_clear` stays `s_clear`, `s_conditional` gains no new hole,
 one of the same kind on an overlapping span of the same words or with the same key being no new hole
-(`new_holes`), an exemption stays). A failed, unknown or unsent review keeps the candidate from committing. A law
+(`new_holes`), an exemption stays. A failed, unknown or unsent review keeps the candidate from committing. A law
 with no prior result is not reviewed there: it becomes stale with the commit and returns to the review
 stage's work.
 
@@ -1096,12 +1101,13 @@ def consume_rereview(states: dict, law: str, row: dict) -> None:
 INFRA_RENDER = ("export_failed", "permission_exempt")
 
 
-def render_for(view, reading, ledger, law: str, reviewer, base: dict) -> tuple[object | None, str | None]:
-    """The law's rendered request on the library in force, or None with the code of why it is not
-    sent (`s_incomplete`): a render defect, an input beyond the bound, any other refusal of the
-    renderer; `ReviewerUnavailable` for a refusal of `INFRA_RENDER`."""
+def render_for(view, reading, ledger, law: str, reviewer, base: dict, earlier: dict | None = None) -> tuple[object | None, str | None]:
+    """The law's rendered request on the library in force (anchored on `earlier`, the items of an
+    earlier answer, when given: `earlier_for`), or None with the code of why it is not sent
+    (`s_incomplete`): a render defect, an input beyond the bound, any other refusal of the renderer;
+    `ReviewerUnavailable` for a refusal of `INFRA_RENDER`."""
     try:
-        rendered = reviewer.prepare(view, reading, ledger, law, base)
+        rendered = reviewer.prepare(view, reading, ledger, law, base, **({"earlier": earlier} if earlier is not None else {}))
     except _refused_types() as e:
         code = getattr(e, "code", None) or "render_refused"
         if code in INFRA_RENDER:
@@ -1115,6 +1121,45 @@ def render_for(view, reading, ledger, law: str, reviewer, base: dict) -> tuple[o
     if bound is None or size_of(rendered) > bound:
         return None, f"input_too_large: {size_of(rendered)} bytes, bound {bound}"
     return rendered, None
+
+
+def plain_input_key(rendered, reviewer, impl: str, base: dict) -> str:
+    """`s_input_key` of the request a review not anchored on an earlier answer would send on the same
+    inputs (the render's `plain_sha`; the request itself when it has none): what decides whether a
+    law's input changed, so an anchored request on unchanged inputs carries the earlier row."""
+    from types import SimpleNamespace
+    return s_input_key(SimpleNamespace(request_sha=getattr(rendered, "plain_sha", None) or rendered.request_sha), reviewer, impl, base)
+
+
+def input_key_of(row: dict) -> str | None:
+    """The input key a row's judgment was asked on, read as `plain_input_key` reads it: the row's
+    `plain_input_key` (an anchored call), else its `s_input_key`."""
+    return row.get("plain_input_key") or row.get("s_input_key")
+
+
+def earlier_for(run, reviewer, row: dict | None) -> dict | None:
+    """The items a re-review of a law whose committed row is `row` is asked to assess again
+    (`s_checks.earlier_items` of the row's answer on the context it was judged on, with the row's
+    `answer_sha`), or None, when the reviewer offers no anchored re-review (`anchoring`), the row is no
+    judged review or carried row with a credential or finding result (`CARRIED`, no problem), or its
+    stored answer or kept context cannot be read back unchanged: the law is then reviewed afresh."""
+    anch = getattr(reviewer, "anchoring", None)
+    if not callable(anch) or not anch() or not isinstance(row, dict) or row.get("kind") not in ("review", "carried") \
+            or row.get("disposition") not in CARRIED or row.get("problems") or not row.get("operation") or not row.get("answer_sha"):
+        return None
+    have = read_ops(run).get(row["operation"]) or {}
+    got = reviewer.recover(Path(run.dir) / str(have.get("call_dir")), run.opts) if have.get("call_dir") else None
+    f = Path(run.dir) / str(row.get("s_context") or "")
+    if got is None or getattr(got, "response_sha", None) != row["answer_sha"] or not row.get("s_context") or not f.is_file():
+        return None
+    try:
+        answer, ctx = json.loads(got.text), json.loads(f.read_text(encoding="utf-8"))
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(answer, dict) or not isinstance(ctx, dict):
+        return None
+    from . import s_checks
+    return {**s_checks.earlier_items(answer, ctx), "answer_sha": row["answer_sha"]}
 
 
 def _prev_row(states: dict, law: str, rows: dict) -> tuple[dict | None, str | None]:
@@ -1166,7 +1211,7 @@ def review_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
         key = s_input_key(rendered, reviewer, impl["s"], base)
         rows = read_rows(evidence_file(run))
         prev, prev_sha = _prev_row(run.review_states, law, rows)
-        if prev is not None and prev["s_input_key"] == key and not rereview_pending(run.review_states, law):
+        if prev is not None and input_key_of(prev) == key and not rereview_pending(run.review_states, law):
             row = _carried_row(*common, key, prev, prev_sha)
         else:
             got, op = None, st.get("s_op")
@@ -1812,8 +1857,9 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                     res(law, "unavailable", f"its review did not run {spent} time(s): its infrastructure retries are spent "
                                             f"(limit {cfg.get('infra_attempts')} beyond the first); held for the operator")
                     continue
+                earlier = earlier_for(run, reviewer, was.get("row"))
                 try:
-                    rendered, why = render_for(view, txn.reading, txn.ledger, law, reviewer, base)
+                    rendered, why = render_for(view, txn.reading, txn.ledger, law, reviewer, base, earlier)
                 except ReviewerUnavailable as e:
                     n = note_infra(run, law, getattr(e.__cause__, "code", None) or "render_infrastructure", str(e), where)
                     res(law, "unavailable", f"{e} (an infrastructure failure, {n} of {cfg.get('infra_attempts')} retries beyond "
@@ -1823,10 +1869,11 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                     row = _s_row(*common, disposition="s_incomplete", why=why)
                 else:
                     key = s_input_key(rendered, reviewer, impl["s"], base)
+                    plain = plain_input_key(rendered, reviewer, impl["s"], base)
                     prev = was.get("row") if (was.get("row") or {}).get("kind") in ("review", "carried") else None
-                    if prev is not None and prev.get("s_input_key") == key and prev.get("disposition") in CARRIED \
+                    if prev is not None and input_key_of(prev) == plain and prev.get("disposition") in CARRIED \
                             and not rereview_pending(view.review_states, law):
-                        row = _carried_row(*common, key, prev, row_sha(prev))
+                        row = _carried_row(*common, plain, prev, row_sha(prev))
                     else:
                         op = fresh_slot(run, op_id(init, law))
                         state, got = call(run, reviewer, law, rendered, key, op)
@@ -1852,6 +1899,8 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                             continue
                         row = _judged_row(*common, rendered, key, op, got, judge_answer(reviewer, got, rendered, cfg["coverage"]),
                                           call_files(run, op))
+                        if plain != key:
+                            row["plain_input_key"] = plain
                         if row["disposition"] != "s_failed":
                             assessment = (json.loads(got.text), rendered.context)
             emit(view.review_evidence_file, view.review_states, law, row)

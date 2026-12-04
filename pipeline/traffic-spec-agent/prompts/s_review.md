@@ -202,6 +202,35 @@ Do not propose a fix or use knowledge of any jurisdiction. Quote exact, contiguo
 ellipses. Cite rule parts only by their rule ids and indexed paths. A missing term, condition or
 meaning you cannot assess is not evidence of a match.
 
+<!-- anchored re-review: begin -->
+## Re-reviewing an earlier decomposition
+An earlier review decomposed this law. Its obligations and conditions are listed below by id, kind,
+quote, source and occurrence, and the conditions it found the rules to add by id and rule location.
+Its ratings, reasons, terms and situations are not shown, and the rules it was shown may differ from
+the rules shown above. Decide every rating afresh against the rules shown above: that an item is
+listed says nothing about how it is to be rated. Where this section and the steps under Deciding
+differ, this section governs.
+1. Give every listed obligation again under its id, and every listed condition again under its id in
+   the same obligation, with the listed kind, quote, quote_source and occurrence, and assess each in
+   full as steps 1 to 4 under Deciding ask: its terms, its rating, and for a required conduct its
+   occasion, its order and their ratings; for each obligation its combination. Do not split, merge
+   or re-quote a listed item. Where you would now quote or divide its words otherwise, keep the
+   listed item and say so in its reason.
+2. Add an obligation or a condition, under an id not listed, only for words of the law or of a shown
+   definition that step 1 under Deciding requires and that no listed item quotes.
+3. For each listed added condition, decide whether the rules still impose it, at its listed
+   location or where that part of the rules now lies. Where they do, give it in
+   rule_extra_conditions under the same id, with its current location, as step 5 under Deciding
+   asks. List a condition the rules add under an id not listed only where it is none of the listed
+   ones.
+4. Withdraw a listed item only where it cannot be given again: an added condition the rules no
+   longer impose; an obligation or a condition only where its quoted words state no obligation or
+   condition of the listed kind. Give each in withdrawn with its id and the reason, and nowhere
+   else. Withdrawing an obligation withdraws its conditions. Give every listed item again or
+   withdraw it: an answer that does neither for one is invalid as a whole.
+
+{earlier}
+<!-- anchored re-review: end -->
 ## Output
 One JSON object that validates against this schema, and nothing else:
 {output_schema}
