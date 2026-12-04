@@ -826,6 +826,11 @@
         "law_context"
       ],
       "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
         "location": {
           "$ref": "#/$defs/location"
         },
@@ -916,6 +921,88 @@
           }
         }
       }
+    },
+    "withdrawal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "item",
+            "obligation",
+            "reason"
+          ],
+          "properties": {
+            "item": {
+              "const": "obligation"
+            },
+            "obligation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "item",
+            "obligation",
+            "condition",
+            "reason"
+          ],
+          "properties": {
+            "item": {
+              "const": "condition"
+            },
+            "obligation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "condition": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "item",
+            "extra",
+            "reason"
+          ],
+          "properties": {
+            "item": {
+              "const": "extra"
+            },
+            "extra": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600
+            }
+          }
+        }
+      ]
     }
   },
   "properties": {
@@ -972,6 +1059,13 @@
       "maxItems": 48,
       "items": {
         "$ref": "#/$defs/extra"
+      }
+    },
+    "withdrawn": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/withdrawal"
       }
     }
   }

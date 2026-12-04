@@ -7,6 +7,8 @@ nothing is sent."""
 import copy
 import unittest
 
+from jsonschema import Draft202012Validator
+
 from harness.phases import s_checks as K
 from scripts.tests.test_s_checks import CTX, L, answer, cond, conduct, extra, rating
 
@@ -232,6 +234,30 @@ class Changes(unittest.TestCase):
         ch = K.finding_changes(old, row_of(b, self.ctx), b, self.ctx)
         self.assertEqual(K.finding_changes(old, row_of(b, self.ctx), b, dict(self.ctx, earlier=None)).targets.keys(),
                          ch.targets.keys())
+
+
+@unittest.skipUnless("withdrawn" in K.schema().get("properties", {}), "the installed schema admits no anchored answer")
+class Schema(unittest.TestCase):
+    """The installed schema admits an anchored answer's withdrawals and added-condition ids, and nothing more."""
+
+    def test_valid(self):
+        v = Draft202012Validator(K.schema())
+        b = again(earlier_answer())
+        b["withdrawn"] = [{"item": "obligation", "obligation": "o2", "reason": "r"},
+                          {"item": "condition", "obligation": "o1", "condition": "c3", "reason": "r"},
+                          {"item": "extra", "extra": "x2", "reason": "r"}]
+        self.assertEqual([e.message for e in v.iter_errors(b)], [])
+        self.assertEqual([e.message for e in v.iter_errors(earlier_answer())], [])
+
+    def test_rejected(self):
+        v = Draft202012Validator(K.schema())
+        for w in ({"item": "condition", "obligation": "o1", "reason": "r"}, {"item": "extra", "extra": "x1"},
+                  {"item": "obligation", "obligation": "o1", "reason": ""}, {"item": "rule", "extra": "x1", "reason": "r"},
+                  {"item": "extra", "extra": "x1", "obligation": "o1", "reason": "r"}):
+            b = dict(again(earlier_answer()), withdrawn=[w])
+            self.assertTrue(list(v.iter_errors(b)), w)
+        b = again(earlier_answer(), ids=("",))
+        self.assertTrue(list(v.iter_errors(b)))
 
 
 if __name__ == "__main__":
