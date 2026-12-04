@@ -231,4 +231,35 @@ def shadowRule (φ : Formula) : Rule := { intentRule with id := "test/shadow", a
 #guard tl (traceWith fun _ => declared true) (shadowRule (.existsRegion (.lit "intersection") "x" (.intent turn X (.var "x")))) 1
   = List.replicate 9 (.unknown [.malformed "intent: a track and a region expected"])
 
+-- Only the subject's own intention is read: an `intent` leaf, a composition of a rule that reads
+-- one and a rule-set operator over a library that reads one, each of the subject where no
+-- quantifier hides it.
+def Y : Arg := .var "y"
+def otherErr (v : String) : String := s!"declared intention `{turn}` is read of `{v}`, not the subject `x`: only the subject's own intention is declared"
+#guard Rule.check [intentRule] (shadowRule (.existsUser "y" intends)) = []
+#guard Rule.check [intentRule] (shadowRule (.existsUser "y" (atJ (.intent turn Y J)))) = [s!"test/shadow: {otherErr "y"}"]
+#guard Rule.check [intentRule] (shadowRule (inCond (.existsUser "y" (atJ (.intent turn Y J))))) = [s!"test/shadow: {otherErr "y"}"]
+#guard Rule.check [intentRule] (shadowRule (.cmp (.aggregate .count "y" (atJ (.intent turn Y J)) (.lit Q.zero .count)) .le (.lit Q.zero .count)))
+  = [s!"test/shadow: {otherErr "y"}"]
+#guard Rule.check [intentRule] (shadowRule (.existsUser "x" (atJ (.intent turn X J)))) =
+  [s!"test/shadow: declared intention `{turn}` is read of `x`, bound by a quantifier, not the subject `x`: only the subject's own intention is declared"]
+#guard (Rule.check [intentRule] (shadowRule (.existsRegion (.lit "intersection") "x" (.intent turn X (.var "x"))))).all (!·.endsWith "own intention is declared")
+def twoBinders : Rule := { intentRule with id := "test/two", binders := [⟨"x", mv "x"⟩, ⟨"y", mv "y"⟩], applicability := atJ (.intent turn Y J) }
+#guard Rule.check [twoBinders] twoBinders = [s!"test/two: {otherErr "y"}"]
+#guard Rule.check [twoBinders] { twoBinders with applicability := .tt, binders := [⟨"x", mv "x"⟩, ⟨"y", atJ (.intent turn Y J)⟩] } = [s!"test/two: {otherErr "y"}"]
+#guard Rule.check [twoBinders] { twoBinders with applicability := .tt, binders := [⟨"x", atJ (.intent turn X J)⟩, ⟨"y", mv "y"⟩] } = []
+def other (id : String) (φ : Formula) : Rule := caller id (.existsUser "z" φ)
+#guard Rule.check lib (other "test/k1" (.ruleApplies "test/intent" [("x", "x")])) = []
+#guard Rule.check lib (other "test/k2" (.ruleApplies "test/intent" [("x", "z")])) =
+  ["test/k2: `test/intent` reads a declared intention of its subject, which the composition maps to `z`, not the subject `x`"]
+#guard Rule.check lib (other "test/k3" (.rule "test/r0" [("x", "z")])) =
+  ["test/k3: `test/r0` reads a declared intention of its subject, which the composition maps to `z`, not the subject `x`"]
+#guard Rule.check (noIntentRule :: lib) (other "test/k4" (.ruleApplies "test/plain" [("x", "z")])) = []
+def setErr (id : String) : String := s!"{id}: a rule-set operator over a library a rule of which reads a declared intention names `z`, not the subject `x`"
+#guard Rule.check lib (other "test/k5" (.lawful .every "z")) = [setErr "test/k5"]
+#guard Rule.check lib (other "test/k6" (.requiredBy .halt "z")) = [setErr "test/k6"]
+#guard Rule.check lib (other "test/k7" (.lawful .every "x")) = []
+#guard Rule.check lib (other "test/k8" (.requiredBy .halt "x")) = []
+#guard Rule.check [noIntentRule] (other "test/k9" (.lawful .every "z")) = []
+
 end TrafficSpec.Tests.Intentions
