@@ -9,6 +9,7 @@ delivered reading refuses every value change, and the doctor fails when a delive
 import json
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from harness.checks import validate_a
@@ -174,6 +175,29 @@ class CandidateTuning(Base):
                 aff = txn.affected()
                 self.assertTrue({NN, NM, NQ} <= set(aff.closure))          # the reader, and the rule that composes it
                 self.assertEqual(set(aff.laws), {nodes[i]["law_refs"][0] for i in (NN, NM, NQ)})
+
+    def test_a_tuned_value_in_a_draft_is_judged_with_the_reading_apply_leaves(self):
+        concepts, nodes = self.world()
+        # the region-kind export needs the built Core: an empty table stands in for it
+        with world(concepts, nodes, reading=self.READING) as (run, _lib), \
+                mock.patch("harness.lean.surface.region_argument_kinds", lambda onto: {}):
+            with Txn(run, validator=cand.validate_records) as txn:
+                txn.tunable = True
+                rec = {**self.change().record, "applicability": "a", "obligation": "o",
+                       "scenarios": [{"name": "forbid", "expected": "violated"}, {"name": "permit", "expected": "compliant"},
+                                     {"name": "idle", "expected": "not_applicable"}, {"name": "blind", "expected": "unknown"}]}
+                bare = cand.validate_records(txn, [Node(dict(rec))], [])
+                draft = txn.validate_draft([Node(dict(rec))])
+                self.assertEqual(txn.reading.params["p.cand_window"]["value"], 3)            # the draft entered nothing
+                txn.apply([cand.Change("node", NN, rec, files("node", NN, "v2"))])
+                applied = cand.validate_records(txn, [Node(dict(txn.view.accepted_nodes[NN]))], [])
+        reasons = lambda results: [d for r in results if r.subject == NN for d in r.details]
+        stale = "is already in the catalogue as 3 s; name it"
+        self.assertTrue(any(stale in d for d in reasons(bare)), reasons(bare))         # judged on the reading before the tune
+        self.assertEqual([(r.subject, r.status) for r in draft], [(r.subject, r.status) for r in applied])
+        self.assertEqual([r.subject for r in draft], [NN])                               # the validator ran on the draft
+        self.assertEqual(reasons(draft), reasons(applied))
+        self.assertFalse(any(stale in d for d in reasons(draft)), reasons(draft))
 
     def test_another_candidate_refuses_the_value_change_with_its_reason(self):
         concepts, nodes = self.world()

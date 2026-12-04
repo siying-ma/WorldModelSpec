@@ -50,6 +50,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import threading
 import time
 import uuid
@@ -217,6 +218,17 @@ def update_callers(concepts: dict[str, dict], nid: str, old: dict | None, new: d
         callers = [c for c in cur if c != nid or cid in now] + ([nid] if cid in now and nid not in cur else [])
         if callers != cur:
             rec["callers"] = callers
+
+
+def stored(old: dict, record: dict) -> dict:
+    """A record as a candidate stores it: a copy without what the harness derives for it (`context`,
+    `fenced`, `used_by`), keeping what other records wrote onto its previous version `old`
+    (`callers`, `provenance`) where the record does not carry it."""
+    rec = copy.deepcopy({k: v for k, v in record.items() if k not in ("context", "fenced", "used_by")})
+    for k in ("callers", "provenance"):
+        if k in old and k not in rec:
+            rec[k] = old[k]
+    return rec
 
 
 def _ws(s) -> str:
@@ -788,10 +800,7 @@ class Candidate:
                     for rel, text in ch.files.items():
                         (self.library / rel).parent.mkdir(parents=True, exist_ok=True)
                         (self.library / rel).write_text(text, encoding="utf-8")
-                    rec = copy.deepcopy({k: v for k, v in ch.record.items() if k not in ("context", "fenced", "used_by")})
-                    for k in ("callers", "provenance"):        # what other records wrote onto it
-                        if k in old and k not in rec:
-                            rec[k] = old[k]
+                    rec = stored(old, ch.record)
                     records[ch.ident] = rec
                     if ch.kind == "node":
                         enter_proposed(view, view.opts, Node(rec), self.tunes, old.get("param_proposals") or [])
@@ -942,6 +951,42 @@ class Candidate:
         return Affected(changed, removed, closure, why, sorted(laws))
 
     # -- checks ----------------------------------------------------------------------------------
+    def validate_draft(self, records: list) -> list[CheckResult]:
+        """The candidate's validator on records a session proposes (nodes and concepts), before any
+        is applied: each in the form `apply` stores it, standing in for its current version, judged on
+        the candidate's view as `verify` judges it, with the reading `apply` would leave (each node's
+        new parameter proposals and declared ids entered as `apply` enters them, on scratch copies of
+        both readings). The candidate is left unchanged. It judges the records alone: a record they
+        reach without changing it, the Lean of the change, and the records a re-plan writes are
+        judged only by `verify`."""
+        from ..loop import enter_proposed
+        self._require_open()
+        view = self.view
+        nodes, concepts = [], []
+        for r in records:
+            if isinstance(r, ConceptRecord):
+                concepts.append(ConceptRecord(stored(view.accepted_concepts.get(r.id) or {}, r.raw)))
+            else:
+                nodes.append(Node(stored(view.accepted_nodes.get(r.id) or {}, r.raw)))
+        was = view._candidate_reading
+        with tempfile.TemporaryDirectory() as t:
+            trial, trial_base = Path(t) / "reading.json", Path(t) / "base_reading.json"
+            for src, dst in ((was, trial), (Path(view.opts.reading), trial_base)):
+                if src.exists():
+                    shutil.copyfile(src, dst)
+            view._candidate_reading = trial
+            try:
+                for n in nodes:
+                    try:
+                        enter_proposed(view, replace(view.opts, reading=trial_base), n, self.tunes,
+                                       (view.accepted_nodes.get(n.id) or {}).get("param_proposals") or [])
+                    except ValueError:                    # a declaration under another meaning: `apply` refuses it, the validator names it
+                        pass
+                with self.inside():
+                    return self.validator(self, nodes, concepts)
+            finally:
+                view._candidate_reading = was
+
     def verify(self) -> list[CheckResult]:
         """Every check of the closure, in the candidate: the validator on a copy of every affected
         record (a check never changes the candidate it checks); the

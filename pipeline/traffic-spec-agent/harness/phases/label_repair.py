@@ -16,7 +16,8 @@ operator gives back to a law (`grants`) raise that law's limit and the run's by 
   it may change, with its law or contract (`records/`), and writes only in its own directory;
 - writes any of: `record.jsonl` (node records with `node_id`, concept records, withdrawals with
   `node_id`), `lean.diff` (a unified diff over the files shown), `change_request.json`; an output
-  with none of them is refused, a malformed one asked again once.
+  with none of them is refused, a malformed one, or one whose revised records the candidate's validator
+  refuses (`record_defects`), asked again once with the reasons.
 Its output is applied to the candidate only; in a training run, on the label and joint lines (below), a
 node record's parameter proposal may change the value of any parameter under its name, unit and
 convention (`Candidate.tunes`), and every law whose rules read the parameter is checked again with the
@@ -487,9 +488,23 @@ def _reask_clean(d: Path, ask: str) -> str:
     return out
 
 
+def record_defects(txn, out: Output) -> list[str]:
+    """Why the candidate's validator would refuse the revised records of a readable output, each
+    record in the form the repair applies it (`catalogued`) standing in for its current version
+    (`Candidate.validate_draft`): every reason of every record it fails. Only an output whose records
+    are applied as written is judged: one that withdraws (a gap, a concept report or a re-plan
+    decides what the candidate holds), disputes, or revises no record has none. A validator that
+    could not run names no defect here; the candidate reports it."""
+    if out.dispute is not None or out.withdrawals or not out.records:
+        return []
+    records = [r if isinstance(r, ConceptRecord) else Node(catalogued(txn, r.raw)) for r in out.records]
+    return [why for r in txn.validate_draft(records) if r.status == "fail" for why in r.details]
+
+
 def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
                 to_user: list[str] | None = None, line: str = "label", row: dict | None = None, save=None) -> tuple[Path, Output]:
-    """The session for a law, with one re-ask on an unreadable output; returns its directory and output.
+    """The session for a law, with one re-ask on an unreadable output or on revised records the
+    candidate's validator refuses (`record_defects`); returns its directory and output.
     The law's active repair is taken up while what it was asked on (`input_digest`) is unchanged;
     asked on what a commit has since changed, its answer is set aside, uncharged, and a new session asked.
     The prompt's sections follow the `line` (`review_repair.line_of`) exactly: on the joint and review
@@ -534,6 +549,8 @@ def run_session(run, txn, law: corpus.Law, defs: list[dict], onto, repairs: int,
                         relaunch=lambda: [(d / n).unlink(missing_ok=True) for n in OUTPUT_FILES])
         out = read_output(d, txn.view.all_nodes(), onto, set(txn.view.all_concepts()),
                           finding_keys=None if row is None else [str(f.get("key")) for f in review_repair.findings_of(row)])
+        if not out.errors:
+            out.errors += record_defects(txn, out)
         (d / "validation.txt").write_text("\n".join(out.errors) or "accept", encoding="utf-8")
         if not out.errors or attempt:
             return d, out

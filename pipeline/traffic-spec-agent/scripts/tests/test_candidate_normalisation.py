@@ -171,6 +171,24 @@ class Normalisation(Base):
             why = [d for r in results if r.check == "validate" and r.subject == NN for d in r.details]
             self.assertTrue(any("other than the catalogue's" in d for d in why), json.dumps(why))
 
+    def test_a_draft_is_judged_as_the_candidate_judges_it_and_changes_nothing(self):
+        concepts, nodes = standard()
+        with world(concepts, nodes) as (run, lib):
+            self.catalogue(run, FACT)
+            rec = full(NN, segmentation=[{"id": "c1", "role": "condition", "text": "when together"},
+                                         {"id": "o1", "role": "obligation", "text": "proceed slowly"}],
+                       facts=[{"span": "c1", "id": FACT["id"], "true_when": "the source marks them as a convoy"}],
+                       used_by=["X"], fenced={"why": "derived"})
+            with Txn(run, validator=cand.validate_records) as txn:
+                before = (copy.deepcopy(txn.view.accepted_nodes), txn.view.reading_file.read_bytes(), dict(txn.changed))
+                draft = txn.validate_draft([cand.Node(label_repair.catalogued(txn, rec))])
+                self.assertEqual((txn.view.accepted_nodes, txn.view.reading_file.read_bytes(), dict(txn.changed)), before)
+                txn.apply([cand.Change("node", NN, label_repair.catalogued(txn, rec), files("node", NN, "v2"))])
+                applied = cand.validate_records(txn, [cand.Node(copy.deepcopy(txn.view.accepted_nodes[NN]))], [])
+            mine = lambda results: [(r.status, r.details) for r in results if r.subject == NN]
+            self.assertEqual(mine(draft), mine(applied))
+            self.assertTrue(any("other than the catalogue's" in d for d in mine(draft)[0][1]), mine(draft))
+
 
 if __name__ == "__main__":
     unittest.main()

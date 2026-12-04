@@ -179,6 +179,64 @@ class Repair(Base):
             self.assertEqual(coded[0][0], [("node", N[5])])
             self.assertNotIn("-- v2", coded[0][1])                          # the repair's Lean was not applied
 
+    def refusing_validator(self, seen: list):
+        """The candidate's validator as a stand-in: it fails a node record marked `"probe": "bad"`, and
+        records every record it was given with whether a candidate change was applied then."""
+        def validator(txn, nodes, concepts):
+            seen.append(([n.id for n in nodes], dict(txn.changed)))
+            return [cand.CheckResult("validate", n.id, "fail" if n.raw.get("probe") == "bad" else "pass",
+                                     [f"{n.id}: the probe is refused"] if n.raw.get("probe") == "bad" else [])
+                    for n in nodes] + [cand.CheckResult("validate", c.id, "pass") for c in concepts]
+        return validator
+
+    def test_a_record_the_candidates_validator_refuses_is_asked_again_with_its_reasons(self):
+        rec = {k: v for k, v in node_rec(N[5]).items() if k != "segmentation"}
+        answers = {"session": {"record.jsonl": json.dumps({**rec, "probe": "bad"}), "lean.diff": DIFF5},
+                   "session_again": {"record.jsonl": json.dumps(rec), "lean.diff": DIFF5}}
+        calls, seen = [], []
+
+        def answer(prompt, cwd=None, out_dir=None, label="session", **_k):
+            calls.append(label)
+            if "label_repair" in Path(cwd).parts:
+                for name, text in answers[label].items():
+                    (Path(cwd) / name).write_text(text, encoding="utf-8")
+        with repairing() as (run, ledger, training, by_id), mock.patch.object(session, "run", answer), \
+                mock.patch.object(cand, "validate_records", self.refusing_validator(seen)):
+            set_verdict(training, "r5a", N[5], "compliant")
+            self.assertEqual(repair(run, ledger, training, by_id), "committed")
+            d = run.dir / "iter-001" / "label_repair" / L[5] / "repair-01"
+            self.assertEqual(calls, ["session", "session_again"])
+            self.assertEqual((d / "first" / "validation.txt").read_text(), f"{N[5]}: the probe is refused")
+            self.assertIn(f"- {N[5]}: the probe is refused", (d / "prompt_again.md").read_text())
+            self.assertEqual((d / "validation.txt").read_text(), "accept")
+            self.assertEqual(seen[:2], [([N[5]], {}), ([N[5]], {})])           # both answers judged before anything was applied
+            self.assertNotIn("probe", run.all_nodes()[N[5]])
+
+    def test_a_record_the_validator_refuses_twice_is_refused_before_a_candidate_change(self):
+        rec = {k: v for k, v in node_rec(N[5]).items() if k != "segmentation"}
+        calls, seen = [], []
+        with repairing(outputs={"record.jsonl": json.dumps({**rec, "probe": "bad"}), "lean.diff": DIFF5}, calls=calls) \
+                as (run, ledger, training, by_id), mock.patch.object(cand, "validate_records", self.refusing_validator(seen)):
+            before = (label_repair.paths.LIBRARY / RULE5).read_text()
+            self.assertEqual(repair(run, ledger, training, by_id), "refused")
+            self.assertEqual([c[1] for c in calls], ["session", "session_again"])
+            self.assertEqual([s[1] for s in seen], [{}, {}])                    # no change was ever applied to the candidate
+            st = run.label_states[L[5]]
+            self.assertEqual(st["repairs"], 1)
+            self.assertIn("the probe is refused", st["last_repair"]["outcome"])
+            self.assertEqual((label_repair.paths.LIBRARY / RULE5).read_text(), before)
+
+    def test_a_withdrawal_is_not_judged_by_the_record_validator(self):
+        seen = []
+        wd = {"node_id": N[5], "withdraw": {"kind": "plan", "missing": "a new cut"}}
+        with repairing() as (run, ledger, training, by_id), mock.patch.object(cand, "validate_records", self.refusing_validator(seen)):
+            import tempfile
+            with cand.SCHEDULING.pause(timeout=5), cand.Candidate.open(run, hooks=()) as txn, tempfile.TemporaryDirectory() as t:
+                (Path(t) / "record.jsonl").write_text(json.dumps(wd) + "\n" + json.dumps({**node_rec(N[5]), "probe": "bad"}))
+                out = label_repair.read_output(Path(t), txn.view.all_nodes())
+                self.assertEqual((out.errors, label_repair.record_defects(txn, out)), ([], []))
+            self.assertEqual(seen, [])
+
     def test_a_diff_outside_the_files_shown_is_refused(self):
         other = nodeid.rule_path(N[1])
         diff = f"--- {other}\n+++ {other}\n@@ -3 +3 @@\n--- v1\n+-- v2\n"
