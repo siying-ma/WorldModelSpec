@@ -43,7 +43,10 @@ kept joint or review-line candidate need not yet be clean:
 - the old findings are read against the new answer through one correspondence
   (`s_checks.finding_changes`): each old target is covered, pending (ambiguous) or uncovered (not
   confirmed as still assessed); a new finding is the same as an old one only on the covered partner
-  of its target, with the same kind, item and distinction changed, one to one;
+  of its target, with the same kind, item and distinction changed, one to one; a new answer anchored
+  on the old row (the review hook's re-review, where the reviewer offers it) is read by item id
+  instead (`s_checks.anchored_changes`: nothing pending, the same item and dimension being the same
+  finding);
 - it regresses when the review failed, holds a new finding, or holds a new hole
   (`behaviour_review.new_repair_holes`): a hole that no hole of the old row matches, where an old
   hole matches when it has the same key, or when both are located on spans of the words (`at`:

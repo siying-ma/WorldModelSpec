@@ -12,8 +12,9 @@ it) and of the checks (`s_checks`).
 
 The three steps the review stage calls (`behaviour_review.review_law` and the candidate's review
 check), each on the library in force:
-- `prepare(view, reading, ledger, law, base)`: the rendered request (`s_render.render`), or
-  `s_render.RenderRefused` with its code;
+- `prepare(view, reading, ledger, law, base, earlier=None)`: the rendered request (`s_render.render`), or
+  `s_render.RenderRefused` with its code; with `earlier` (the items of the law's earlier answer, which
+  `anchoring()` says may be asked: `s_render.anchoring_available`) a re-review anchored on them;
 - `send(run, rendered, call_dir, label)`: one call (`session.call_once`): its exact request body kept
   compressed in `call_dir` (`session.REQUEST_FILE`) before anything is sent, its input tokens counted
   first (a count that fails sends nothing: `session.CallRefused`), reserved at the counted bound
@@ -117,9 +118,14 @@ class S:
     def refusal(self, ontology=None) -> str | None:
         return refusal(ontology)
 
-    def prepare(self, view, reading, ledger, law: str, base: dict):
+    def anchoring(self) -> bool:
+        """Whether a re-review anchored on an earlier answer can be asked (`s_render.anchoring_available`)."""
         from . import s_render
-        return s_render.render(view, reading, ledger, law, base, max_bytes=INPUT_BYTES)
+        return s_render.anchoring_available()
+
+    def prepare(self, view, reading, ledger, law: str, base: dict, earlier: dict | None = None):
+        from . import s_render
+        return s_render.render(view, reading, ledger, law, base, max_bytes=INPUT_BYTES, earlier=earlier)
 
     def send(self, run, rendered, call_dir: Path, label: str, stop_fields: dict | None = None):
         from ..agents import session
@@ -168,7 +174,10 @@ class STest(S):
     def input_bytes(self) -> int | None:
         return INPUT_BYTES or 1 << 30
 
-    def prepare(self, view, reading, ledger, law: str, base: dict):
+    def anchoring(self) -> bool:
+        return False
+
+    def prepare(self, view, reading, ledger, law: str, base: dict, earlier: dict | None = None):
         from ..loop import plan_closure
         from ..model import nodeid
         from . import behaviour_review
