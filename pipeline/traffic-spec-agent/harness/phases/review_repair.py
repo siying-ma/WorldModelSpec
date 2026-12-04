@@ -44,11 +44,16 @@ kept joint or review-line candidate need not yet be clean:
   (`s_checks.finding_changes`): each old target is covered, pending (ambiguous) or uncovered (not
   confirmed as still assessed); a new finding is the same as an old one only on the covered partner
   of its target, with the same kind, item and distinction changed, one to one;
-- it regresses when the review failed, holds a new finding, or holds a hole whose key the old row
-  did not hold, a conditional difference's hole and an inconsistent open premise's hole aside
-  (`behaviour_review.repair_holes`: the first rests on an open reading, which the operator decides,
-  the second on a contradiction in the review's own answer, which no rule change removes; neither is
-  ever shown to a repair);
+- it regresses when the review failed, holds a new finding, or holds a new hole
+  (`behaviour_review.new_repair_holes`): a hole that no hole of the old row matches, where an old
+  hole matches when it has the same key, or when both are located on spans of the words (`at`:
+  source, start, end) and the old one is of the same kind, in the same source, on an overlapping
+  span (each starts before the other ends), since the reviewer may quote the same condition with a
+  different span on each review and a hole's key includes its span; a hole without a span is matched
+  by its key only. A conditional difference's hole and an inconsistent open premise's hole are left
+  out on both rows (`behaviour_review.repair_holes`: the first rests on an open reading, which the
+  operator decides, the second on a contradiction in the review's own answer, which no rule change
+  removes; neither is ever shown to a repair);
 - it improves when an old finding is resolved and nothing regressed and no old target is pending or
   uncovered; an old finding that a new one matches is reviewed, not fixed; a candidate kept on an
   improvement short of clean commits its fresh row, still `s_finding`, as the law's review: the next
@@ -254,7 +259,7 @@ def s_progress(old: dict, new: dict, answer, ctx) -> SProgress:
     disp = new.get("disposition")
     nf, of = len(findings_of(new)), len(findings_of(old))
     ch = changes(old, new, answer, ctx)
-    new_holes = sorted(behaviour_review.repair_hole_keys(new) - behaviour_review.repair_hole_keys(old))
+    new_holes = behaviour_review.new_repair_holes(old, new)
     regressed = []
     if disp not in behaviour_review.CARRIED:
         regressed.append(f"the review is {disp}")

@@ -69,8 +69,9 @@ slot asked again on another input is failed and counted, never resent under its 
 The candidate's review check (`review_hook`). For every law a change reaches that holds a
 credential, an exemption or a finding result: an unchanged `check_key` passes; otherwise the law is
 rendered on the candidate, an unchanged input carried, a changed input reviewed again inside the candidate, and the
-row must not regress (`non_regression`: `s_clear` stays `s_clear`, `s_conditional` gains no hole key,
-an exemption stays). A failed, unknown or unsent review keeps the candidate from committing. A law
+row must not regress (`non_regression`: `s_clear` stays `s_clear`, `s_conditional` gains no new hole,
+one of the same kind on an overlapping span of the same words or with the same key being no new hole
+(`new_holes`), an exemption stays). A failed, unknown or unsent review keeps the candidate from committing. A law
 with no prior result is not reviewed there: it becomes stale with the commit and returns to the review
 stage's work.
 
@@ -1591,10 +1592,46 @@ def prior(run, ledger) -> dict[str, dict]:
             if st.get("last") and law in ledger.entries}
 
 
+def _hole_key(h) -> str:
+    """A hole's stable key (a hole without one by its content)."""
+    return str(h.get("key")) if isinstance(h, dict) and h.get("key") else json.dumps(h, sort_keys=True)
+
+
 def hole_keys(row: dict | None) -> set[str]:
     """A row's holes by their stable keys (a hole without one by its content)."""
-    return {str(h.get("key")) if isinstance(h, dict) and h.get("key") else json.dumps(h, sort_keys=True)
-            for h in ((row or {}).get("holes") or [])}
+    return {_hole_key(h) for h in ((row or {}).get("holes") or [])}
+
+
+def _hole_span(h) -> tuple | None:
+    """A hole's span of the words it is located on, `(source, start, end)` from its `at`, or None when
+    it has no such span."""
+    at = h.get("at") if isinstance(h, dict) else None
+    if isinstance(at, (list, tuple)) and len(at) == 3 \
+            and all(isinstance(x, int) and not isinstance(x, bool) for x in at[1:]):
+        return at[0], at[1], at[2]
+    return None
+
+
+def new_holes(old_row: dict | None, new_row: dict | None) -> list[str]:
+    """The sorted keys of the holes of `new_row` that `old_row` did not have. A hole located on a span
+    of words (`at`: source, start, end) is the same as an old hole of the same kind located in the same
+    source on an overlapping span (each starts before the other ends): the reviewer quotes a condition
+    with a span that may differ from one review to the next, and a hole's key includes that span, so
+    a key alone would count the same hole on the same words as new. A hole with the same key as an
+    old hole is never new; a hole without a span is new when no old hole has its key."""
+    old = list((old_row or {}).get("holes") or [])
+    keys = {_hole_key(h) for h in old}
+    spans = [(h.get("kind"), s) for h in old if isinstance(h, dict) and (s := _hole_span(h))]
+    out = set()
+    for h in ((new_row or {}).get("holes") or []):
+        k = _hole_key(h)
+        if k in keys:
+            continue
+        s = _hole_span(h)
+        if s and any(kind == h.get("kind") and o[0] == s[0] and s[1] < o[2] and o[1] < s[2] for kind, o in spans):
+            continue
+        out.add(k)
+    return sorted(out)
 
 
 def repair_holes(row: dict | None) -> list:
@@ -1614,6 +1651,13 @@ def repair_hole_keys(row: dict | None) -> set[str]:
     return hole_keys({"holes": repair_holes(row)})
 
 
+def new_repair_holes(old_row: dict | None, new_row: dict | None) -> list[str]:
+    """`new_holes` of the holes a repair is measured on (`repair_holes`): the sorted keys of the new
+    row's such holes that no such hole of the old row matches (same key, or same kind on an overlapping
+    span of the same source)."""
+    return new_holes({"holes": repair_holes(old_row)}, {"holes": repair_holes(new_row)})
+
+
 def repair_disposition(row: dict) -> str:
     """The disposition a repair is measured on: the row's own, except that a row with no problem and
     no finding whose holes are all ones a repair is not shown (`repair_holes`) counts as `s_clear`.
@@ -1629,10 +1673,12 @@ def repair_disposition(row: dict) -> str:
 
 def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tuple[bool, str]:
     """Whether a new row keeps what the law had: an `s_clear` stays `s_clear`, an `s_conditional`
-    becomes `s_clear` or stays `s_conditional` with no hole key it did not have, an exemption stays.
-    A law standing on findings, read against the new answer and its context (`assessment`; None for a
-    row carried without a new answer) through `s_checks.finding_changes`: it introduces no new
-    finding, opens no new hole a repair is measured on (`repair_hole_keys`), and every old target is covered; a target that is pending or
+    becomes `s_clear` or stays `s_conditional` with no hole it did not have (`new_holes`: a hole of the
+    same kind on an overlapping span of the same words, or with the same key, is not new), an
+    exemption stays. A law standing on findings, read against the new answer and its context
+    (`assessment`; None for a row carried without a new answer) through `s_checks.finding_changes`: it
+    introduces no new finding, opens no new hole a repair is measured on (`new_repair_holes`), and
+    every old target is covered; a target that is pending or
     uncovered is not confirmed as still assessed, so the row does not keep what the law had. No
     other uncredentialed law has a prior result to keep here."""
     now = row["disposition"]
@@ -1641,7 +1687,7 @@ def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tup
         if now not in CARRIED:
             return False, f"its review was s_finding and is now {now}"
         ch = s_checks.finding_changes(was.get("row"), row, *(assessment or (None, None)))
-        holes = sorted(repair_hole_keys(row) - repair_hole_keys(was.get("row")))
+        holes = new_repair_holes(was.get("row"), row)
         why = "; ".join(x for x in (
             f"new findings {list(ch.new[:4])}" if ch.new else "", f"new holes {holes[:4]}" if holes else "",
             f"old finding targets not confirmed as still assessed: pending {list(ch.pending[:4])}, uncovered {list(ch.uncovered[:4])}"
@@ -1655,7 +1701,7 @@ def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tup
         if now == "s_clear":
             return True, ""
         if now == "s_conditional":
-            new = sorted(hole_keys(row) - hole_keys(was.get("row")))
+            new = new_holes(was.get("row"), row)
             return not new, f"new holes {new}" if new else ""
         return False, f"its review was s_conditional and is now {now}"
     if was["class"] in EXEMPTIONS:
@@ -1665,18 +1711,20 @@ def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tup
 
 def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     """The target of a review repair: a fresh review of the whole law with no finding, `s_clear`, or
-    under `bounded` (every new run's policy) an `s_conditional` with no hole key the finding's row did
-    not have; under the retired `strict` only `s_clear`; both read as a repair is measured
-    (`repair_disposition`, `repair_hole_keys`): a conditional difference, or an open premise
-    contradicting its own difference, is neither asked of the repair nor counted against it, and the
-    row it stands in stays the operator's. A finding turned into a hole is a new hole key: no goal."""
+    under `bounded` (every new run's policy) an `s_conditional` with no hole the finding's row did
+    not have (`new_repair_holes`: a hole of the same kind on an overlapping span of the same words,
+    or with the same key, is not new); under the retired `strict` only `s_clear`; both read as a
+    repair is measured (`repair_disposition`, `repair_holes`): a conditional difference, or an open
+    premise contradicting its own difference, is neither asked of the repair nor counted against it,
+    and the row it stands in stays the operator's. A finding turned into a hole where the old row had
+    no hole of that kind is a new hole: no goal."""
     now = repair_disposition(row)
     if now == "s_clear":
         return True, ("the finding is cleared: s_clear" if now == row["disposition"] else
                       f"the finding is cleared; the review is {row['disposition']} only on holes no repair is shown, "
                       "left to the operator")
     if now == "s_conditional" and row.get("policy") == "bounded":
-        new = sorted(repair_hole_keys(row) - repair_hole_keys(was.get("row")))
+        new = new_repair_holes(was.get("row"), row)
         return (not new), (f"the repair opened new holes {new}" if new else "the finding is cleared: s_conditional")
     return False, f"the finding is not cleared: the review is now {now}"
 
