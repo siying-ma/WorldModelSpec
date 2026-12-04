@@ -882,22 +882,69 @@ class Correspondence(Base):
     def test_a_broad_quote_holding_two_old_targets_is_pending(self):
         old = answer([cond("c1"), conduct("c2", quote="shall stop", r=rating("major_deviation")),
                       conduct("c3", quote="entering the crosswalk", r=rating("major_deviation"))])
-        new = answer([cond("c1"), conduct("c2", quote="shall stop before entering the crosswalk")])
+        new = answer([cond("c1"), conduct("c4", quote="shall stop before entering the crosswalk")])
         self.assertEqual(self.states(old, new), ["pending", "pending"])
-        new_bad = answer([cond("c1"), conduct("c2", quote="shall stop before entering the crosswalk", r=rating("major_deviation"))])
+        new_bad = answer([cond("c1"), conduct("c4", quote="shall stop before entering the crosswalk", r=rating("major_deviation"))])
         ch = self.changes(old, new_bad)
         self.assertEqual((len(ch.pending), ch.new, len(ch.held), ch.resolved), (2, (), 1, ()))   # held, neither same nor new
 
+    def test_a_broad_quote_goes_to_the_one_target_whose_findings_name_it(self):
+        old = answer([cond("c1"), conduct("c2", quote="shall stop", r=rating("major_deviation")),
+                      conduct("c3", quote="entering the crosswalk", r=rating("major_deviation"))])
+        new = answer([cond("c1"), conduct("c2", quote="shall stop before entering the crosswalk")])
+        row = self.row(old)
+        named = {f["key"]: f["condition"] for f in row["findings"]}
+        got = {named[m.findings[0]]: (m.state, (m.partner or {}).get("condition")) for m in K.correspond(row, new, CTX).values()}
+        self.assertEqual(got, {"c2": ("covered", "c2"), "c3": ("pending", None)})
+        new_bad = answer([cond("c1"), conduct("c2", quote="shall stop before entering the crosswalk", r=rating("major_deviation"))])
+        ch = self.changes(old, new_bad)
+        self.assertEqual((len(ch.pending), len(ch.reviewed), ch.new, len(ch.held), ch.resolved), (1, 1, (), 1, ()))
+
     def test_two_candidates_are_pending_whatever_their_length_or_order(self):
+        """Neither candidate is at the place the old finding names, nor on its span exactly."""
         old = answer([cond("c1"), conduct("c2", quote="shall stop", r=rating("major_deviation"))])
-        short, long_ = conduct("c2", quote="shall stop"), conduct("c3", quote="A driver shall stop before entering the crosswalk")
+        short, long_ = (conduct("c4", quote="shall stop before"),
+                        conduct("c3", quote="A driver shall stop before entering the crosswalk"))
         for conds in ([cond("c1"), short, long_], [cond("c1"), long_, short]):
             new = answer(conds)
             self.run_answer(new)
             got = K.correspond(self.row(old), new, CTX)
             self.assertEqual([m.state for m in got.values()], ["pending"])
-            self.assertEqual(sorted(p["condition"] for p in next(iter(got.values())).involved), ["c2", "c3"])
+            self.assertEqual(sorted(p["condition"] for p in next(iter(got.values())).involved), ["c3", "c4"])
             self.assertFalse(K.covers(self.row(old), new, CTX))
+
+    def test_an_answer_compared_with_itself_is_the_identity(self):
+        """Two conditions quoting the same words: the old finding's own ids choose its partner."""
+        a = answer([cond("c1"), conduct("c2", r=rating("major_deviation")), conduct("c3")])
+        self.run_answer(a)
+        ch = self.changes(a, a)
+        key = self.row(a)["findings"][0]["key"]
+        self.assertEqual((ch.reviewed, ch.new, ch.resolved, ch.pending, ch.uncovered, ch.held), ((key,), (), (), (), (), ()))
+        got = K.correspond(self.row(a), a, CTX)
+        self.assertEqual([m.partner["condition"] for m in got.values()], ["c2"])
+        moved = answer([cond("c1"), conduct("c3"), conduct("c2")])                     # the order plays no part
+        self.assertEqual([m.partner["condition"] for m in K.correspond(self.row(a), moved, CTX).values()], ["c2"])
+        unrated = answer([cond("c1"), conduct("c2", r=rating("cannot_rate")), conduct("c3")])
+        self.assertEqual(self.states(a, unrated), ["uncovered"])                       # the chosen one must still rate it
+
+    def test_the_exact_span_is_chosen_over_a_wider_one(self):
+        old = answer([cond("c1"), conduct("c2", r=rating("major_deviation"))])
+        new = answer([cond("c1"), conduct("c4", quote="A driver shall stop before entering the crosswalk"), conduct("c5")])
+        self.run_answer(new)
+        got = K.correspond(self.row(old), new, CTX)
+        self.assertEqual([(m.state, m.partner["condition"]) for m in got.values()], [("covered", "c5")])
+        new = answer([cond("c1"), conduct("c2", quote="A driver shall stop before entering the crosswalk"), conduct("c5")])
+        self.assertEqual([m.partner["condition"] for m in K.correspond(self.row(old), new, CTX).values()], ["c2"])  # ids first
+
+    def test_ids_and_spans_both_ambiguous_are_pending(self):
+        old = answer([cond("c1"), conduct("c2", r=rating("major_deviation"))])
+        renumbered = answer([cond("c1"), conduct("c4"), conduct("c5")])                # same span, neither id named
+        self.run_answer(renumbered)
+        self.assertEqual(self.states(old, renumbered), ["pending"])
+        both = answer([cond("c1"), conduct("c2", r=rating("major_deviation")), conduct("c3", r=rating("major_deviation"))])
+        self.run_answer(both)
+        self.assertEqual(len(self.row(both)["findings"]), 2)                           # one target, two places named
+        self.assertEqual(self.states(both, both), ["pending"])
 
     def test_a_split_is_pending_and_no_overlap_is_uncovered(self):
         old = answer([cond("c1"), conduct(quote="shall stop before entering", r=rating("major_deviation"))])
