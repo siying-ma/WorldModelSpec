@@ -286,11 +286,13 @@ You are a one-shot session. Nothing waits for a reply.
     cannot decide it; history before the recording is not counted, so a search decides from what the
     recording holds. Other branches may still decide the verdict. If the formula language cannot
     express the required boundary, report an operator gap rather than change the meaning.
-7. **A word with no observable counterpart is never withdrawn.** Words that state that a road user
-   intends, or is preparing, to turn are carried by a declared intention (`intentions`, `int.<name>`)
-   of that road user at the region the words name, on a trigger, subject, condition or exception
-   span, read at the judged observation or in a window behind it, never by an act in a window ahead
-   nor by a signal. An imminent movement, a perception or a knowledge, a purpose, the legal status of
+7. **A word with no observable counterpart is never withdrawn.** Words that state that the rule's
+   subject intends, or is preparing, to turn are carried by a declared intention (`intentions`,
+   `int.<name>`) of the subject at the region the words name, on a trigger, subject, condition or
+   exception span, read at the judged observation or in a window behind it, never by an act in a
+   window ahead nor by a signal; a declared intention is never read of another road user, directly or
+   through a composed rule. An imminent movement, another road user's intention to turn (by the
+   signal it gives of the turn or the turn under way), a perception or a knowledge, a purpose, the legal status of
    a feature in the scene, or who or what controls a road user's motion is read through the conduct
    or feature it refers to and declared as an `observable_reading` narrowing; never assumed, never a
    gap. Words that make a trigger, subject, condition or exception turn on a role or duty a road user

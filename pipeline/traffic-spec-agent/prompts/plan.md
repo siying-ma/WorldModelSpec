@@ -267,10 +267,12 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    condition is read by the atom the ontology has for it, what the law requires by the rule it
    names, and a role or duty, a permit or privilege, an emergency and the other kinds below by a
    declared fact.
-   Where the words state that a road user intends, or is preparing, to turn, the span is carried
-   by a **declared intention** `{span, id, meaning}` in `intentions` (`int.<name>`), which the trace
-   declares for that road user at a region (the formula `intent`, with the road user and the region
-   as its arguments). It is carried only on a trigger, subject, condition or exception span; it is
+   Where the words state that the rule's subject (its first binder) intends, or is preparing, to
+   turn, the span is carried by a **declared intention** `{span, id, meaning}` in `intentions`
+   (`int.<name>`), which the trace declares for the subject at a region (the formula `intent`, with
+   the subject and the region as its arguments). A declared intention is never read of another road
+   user, directly or through a rule composed with another road user as its subject: the same words
+   about another road user have no observable counterpart (below). It is carried only on a trigger, subject, condition or exception span; it is
    read at the judged observation or in a window behind it, never in a window ahead; its id names
    the manoeuvre only, never the place or the law, since the place is its argument. The words
    naming the place the intention is declared at are cut into a span of their own, carried by the
@@ -318,10 +320,11 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    with none of its terms); a new id gives its `meaning` (and a fact its terms), and never names
    again a meaning the catalogue holds. A meaning states the fact or state the source supplies; it never cites a
    law, explains a defined word of the law, or presets whether the law applies or a duty is met.
-   Any other word with no observable counterpart is neither: an imminent movement, a
-   perception or a knowledge, a purpose, the legal status of a feature in the scene, or who or what
-   controls a road user's motion is read through the conduct or feature it refers to (an imminent
-   movement, "about to …", by the movement itself; a duty to ascertain or make sure by
+   Any other word with no observable counterpart is neither: an imminent movement, another road
+   user's intention, a perception or a knowledge, a purpose, the legal status of a feature in the
+   scene, or who or what controls a road user's motion is read through the conduct or feature it
+   refers to (an imminent movement, "about to …", by the movement itself; another road user's
+   intention to turn by the signal it gives of the turn or the turn under way; a duty to ascertain or make sure by
    the outcome it secures; a posted or official feature by its presence; "drives" and "operates", and
    the word for the one who does, by the road user's controlled motion, whether a person or an
    automated system is at the controls), as the ontology's section on what is not an atom

@@ -317,10 +317,14 @@ restriction is in effect when the sign only refers to them. These enter a formal
 Where the same category is *also* marked on the road by a sign (`dev.zone_sign`), the sign is the
 atom and the category is not.
 
-**Declared intentions** — where the words state that a road user intends, or is preparing, to
-turn, the span is carried by a declared intention of that road user at the region the words name:
-a fact the trace supplies, under an `int.*` id the plan declares with its meaning, never an act in
-a window ahead nor a signal (a signal "of intention" is the signal, `sig.turn_indicator`). The act
+**Declared intentions** — where the words state that the road user a rule judges (its subject)
+intends, or is preparing, to turn, the span is carried by a declared intention of that road user at
+the region the words name: a fact the trace supplies, under an `int.*` id the plan declares with its
+meaning, never an act in a window ahead nor a signal (a signal "of intention" is the signal,
+`sig.turn_indicator`). A declared intention is read of the subject only: a driving system knows its
+own plan and never another road user's. Where the words state that another road user intends, or is
+preparing, to turn, that intention is not observable, and the span is read through what that road
+user shows of it, as the section on purpose, perception and imminent movement says. The act
 the words also name ("is making …") is read by its manoeuvre concept, and the two are joined as the
 words join them. What an id covers (an intention to turn, a preparation for a turn) is its
 meaning; when it begins and ends is the source's declaration. A declared intention states, at each
@@ -372,9 +376,11 @@ displays stands for it: a lit lamp is never read as a duty performed or an emerg
 
 **Purpose, perception and imminent movement** — why a vehicle is stopped (loading, waiting for a
 pedestrian, receiving passengers), what a driver perceived, knew or ascertained, a movement it is
-about to make. These are not observable, and a rule is a check of conduct on a trace, so a span
-that turns on one is read through the conduct or the outcome it governs: an imminent movement
-("about to …") by the movement it leads to, a duty to perceive, ascertain or make sure by the outcome the check is there to secure
+about to make, what another road user intends. These are not observable, and a rule is a check of
+conduct on a trace, so a span that turns on one is read through the conduct or the outcome it
+governs: an imminent movement ("about to …") by the movement it leads to, another road user's
+intention to turn by the signal it gives of the turn (`sig.turn_indicator`, `sig.hand_signal`) or
+the turn under way, as the words join them, a duty to perceive, ascertain or make sure by the outcome the check is there to secure
 (the movement made with the clearances the reading sets), a purpose by the conduct it explains.
 Who or what controls a vehicle — a person at the controls, an automated driving system, no one —
 is not observable either: "drives", "operates" and "the driver" are read through the vehicle's

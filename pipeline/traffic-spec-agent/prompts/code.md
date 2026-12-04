@@ -186,8 +186,8 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
 6a. **Observable readings.** A span the node reads through conduct (`kind: "observable_reading"`
    in its narrowings) is written from its element's atoms as any span is. It is the plan's
    narrowing, already on record: you do not restate it, and you never declare one the node does not.
-   A declared intention the node carries (`intentions`) is the formula `intent` of the road user and
-   the region the element of its place's span binds, read at the judged observation or in a window
+   A declared intention the node carries (`intentions`) is the formula `intent` of the subject binder
+   and the region the element of its place's span binds, read at the judged observation or in a window
    behind it, never in a window ahead. A declared fact the node carries (`facts`) is the formula
    `.fact "<id>" [.var "<road user>"]`, `.fact "<id>" [.var "<a>", .var "<b>"]` for a pair of
    road users in the order the fact's meaning names them, `.fact "<id>" [.var "<road user>", .var
