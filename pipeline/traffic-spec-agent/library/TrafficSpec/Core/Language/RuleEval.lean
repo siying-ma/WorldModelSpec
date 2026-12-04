@@ -415,6 +415,59 @@ mutual
     | _ => []
 end
 
+/-- How a road user `v` bound to a track is named where it is not the subject: `subject` is the
+    rule's subject, if it has one. -/
+private def notSubject (subject : Option String) (v : String) : String :=
+  match subject with
+  | some s => if s == v then s!"`{v}`, bound by a quantifier, not the subject `{s}`" else s!"`{v}`, not the subject `{s}`"
+  | none => s!"`{v}`, and the rule has no subject"
+
+-- A declared intention read of a road user other than the subject: an `intent` leaf of another
+-- bound track, a composed rule that reads one with its subject mapped to another bound track, or a
+-- rule-set operator, over a library a rule of which reads one, naming another bound track. `vis` is
+-- the subject's name where the subject is in scope and no quantifier hides it; `subjectOf id` is the
+-- subject of composed rule `id` when that rule reads a declared intention.
+mutual
+  partial def ownTerm (subjectOf : String → Option String) (sets : Bool) (subject vis : Option String) (scope : Scope) : Term → List String
+    | .quantity _ _ ps => ps.flatMap (ownTerm subjectOf sets subject vis scope)
+    | .distanceWhile _ φ | .sinceRise φ => ownReads subjectOf sets subject vis scope φ
+    | .headingSince _ g ψ => ownTerm subjectOf sets subject vis scope g ++ ownReads subjectOf sets subject vis scope ψ
+    | .aggregate _ v φ t =>
+      let vis' := if vis == some v then none else vis
+      ownReads subjectOf sets subject vis' ((v, .track) :: scope) φ ++ ownTerm subjectOf sets subject vis' ((v, .track) :: scope) t
+    | .add a b | .sub a b | .mul a b | .div a b => ownTerm subjectOf sets subject vis scope a ++ ownTerm subjectOf sets subject vis scope b
+    | .neg a | .abs a => ownTerm subjectOf sets subject vis scope a
+    | .cond φ a b => ownReads subjectOf sets subject vis scope φ ++ ownTerm subjectOf sets subject vis scope a ++ ownTerm subjectOf sets subject vis scope b
+    | _ => []
+  partial def ownReads (subjectOf : String → Option String) (sets : Bool) (subject vis : Option String) (scope : Scope) : Formula → List String
+    | .intent id (.var v) _ =>
+      if scope.binds v .track && vis != some v then [s!"declared intention `{id}` is read of {notSubject subject v}: only the subject's own intention is declared"] else []
+    | .rule id map | .ruleApplies id map | .ruleCase id _ map =>
+      match (subjectOf id).bind fun s => (map.find? (·.1 == s)).map (·.2) with
+      | some o => if scope.binds o .track && vis != some o then [s!"`{id}` reads a declared intention of its subject, which the composition maps to {notSubject subject o}"] else []
+      | none => []
+    | .requiredBy _ who | .lawful _ who =>
+      if sets && scope.binds who .track && vis != some who then [s!"a rule-set operator over a library a rule of which reads a declared intention names {notSubject subject who}"] else []
+    | .atom _ _ ps | .derived _ _ ps => ps.flatMap (ownTerm subjectOf sets subject vis scope)
+    | .cmp l _ r => ownTerm subjectOf sets subject vis scope l ++ ownTerm subjectOf sets subject vis scope r
+    | .not φ | .always φ | .eventually φ | .rises φ => ownReads subjectOf sets subject vis scope φ
+    | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ | .count φ ψ _ _ =>
+      ownReads subjectOf sets subject vis scope φ ++ ownReads subjectOf sets subject vis scope ψ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => ownTerm subjectOf sets subject vis scope d ++ ownReads subjectOf sets subject vis scope φ
+    | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ =>
+      ownTerm subjectOf sets subject vis scope d ++ ownReads subjectOf sets subject vis scope φ ++ ownReads subjectOf sets subject vis scope ψ
+    | .durationWithin w g φ _ b =>
+      ownTerm subjectOf sets subject vis scope w ++ ownTerm subjectOf sets subject vis scope g ++
+      ownReads subjectOf sets subject vis scope φ ++ ownTerm subjectOf sets subject vis scope b
+    | .existsRegion _ v φ | .forallRegion _ v φ =>
+      ownReads subjectOf sets subject (if vis == some v then none else vis) ((v, .region) :: scope) φ
+    | .existsDevice _ v φ | .forallDevice _ v φ =>
+      ownReads subjectOf sets subject (if vis == some v then none else vis) ((v, .device) :: scope) φ
+    | .existsUser v φ | .forallUser v φ =>
+      ownReads subjectOf sets subject (if vis == some v then none else vis) ((v, .track) :: scope) φ
+    | _ => []
+end
+
 -- The distance travelled since the trace began (`kin_path_length`), whose zero is the start of the
 -- recording, read where it can decide a search into the past: inside an operand of `since`, of
 -- `atLast`, of `onceWithin`, of `count` or of `durationWithin`, inside the formula of `sinceRise`, the onset of
@@ -473,8 +526,11 @@ def readsPath (rules : List Rule) (r : Rule) : Bool :=
     duration's step bound that is not a literal or a reading parameter, or a literal one not
     strictly positive; a sampled duration compared by anything but `gt`, or whose bound is not a
     constant term; a
-    declared intention read ahead of the judged observation; the distance travelled since the trace began read inside a
-    search into the past; a composed rule not in the set, or a map that names a variable not
+    declared intention read ahead of the judged observation; a declared intention read of a road
+    user other than the subject (the first binder, where no quantifier hides it), in an `intent`
+    leaf, through a composed rule that reads one with its subject mapped elsewhere, or by a
+    rule-set operator naming another road user over a library a rule of which reads one; the
+    distance travelled since the trace began read inside a search into the past; a composed rule not in the set, or a map that names a variable not
     bound to a track, misses one of its binders or names one it does not have; an id beginning with
     `#`; a rule-set operator whose road user is not a bound track; a case that reads a rule-set
     operator or a case, is unnamed, ill-named or named twice; a case requiring a conduct declared
@@ -499,6 +555,11 @@ def check (rules : List Rule) (r : Rule) (regions : List String := []) : List St
   checkFormula scope s!"{r.id} applicability" r.applicability ++
   checkFormula scope s!"{r.id} obligation" r.obligation ++
   (r.formulas.flatMap (futureReads reads false) |>.eraseDups.map fun e => s!"{r.id}: {e}") ++
+  (let subjectOf (id : String) : Option String := if reads id then (rules.find? (·.id == id)).bind (·.subject) else none
+   let own := ownReads subjectOf (reads "#") r.subject
+   (r.binders.flatMap (fun b => own (if r.subject == some b.name then r.subject else none) [(b.name, .track)] b.cls) ++
+    ([r.applicability, r.obligation] ++ r.cases.flatMap fun c => [c.shown, c.when]).flatMap (own r.subject scope))
+   |>.eraseDups.map fun e => s!"{r.id}: {e}") ++
   (r.formulas.flatMap (pathReads readsP false) |>.eraseDups.map fun e => s!"{r.id}: {e}") ++
   (if r.id.startsWith "#" then [s!"{r.id}: an id beginning with `#` is reserved for the rule-set operators"] else []) ++
   (r.cases.zipIdx.flatMap fun (c, k) =>
