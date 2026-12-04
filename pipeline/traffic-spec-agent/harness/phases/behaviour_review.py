@@ -1711,18 +1711,20 @@ def non_regression(was: dict, row: dict, assessment: tuple | None = None) -> tup
 
 def repair_goal(was: dict, row: dict) -> tuple[bool, str]:
     """The target of a review repair: a fresh review of the whole law with no finding, `s_clear`, or
-    under `bounded` (every new run's policy) an `s_conditional` with no hole key the finding's row did
-    not have; under the retired `strict` only `s_clear`; both read as a repair is measured
-    (`repair_disposition`, `repair_hole_keys`): a conditional difference, or an open premise
-    contradicting its own difference, is neither asked of the repair nor counted against it, and the
-    row it stands in stays the operator's. A finding turned into a hole is a new hole key: no goal."""
+    under `bounded` (every new run's policy) an `s_conditional` with no hole the finding's row did
+    not have (`new_repair_holes`: a hole of the same kind on an overlapping span of the same words,
+    or with the same key, is not new); under the retired `strict` only `s_clear`; both read as a
+    repair is measured (`repair_disposition`, `repair_holes`): a conditional difference, or an open
+    premise contradicting its own difference, is neither asked of the repair nor counted against it,
+    and the row it stands in stays the operator's. A finding turned into a hole where the old row had
+    no hole of that kind is a new hole: no goal."""
     now = repair_disposition(row)
     if now == "s_clear":
         return True, ("the finding is cleared: s_clear" if now == row["disposition"] else
                       f"the finding is cleared; the review is {row['disposition']} only on holes no repair is shown, "
                       "left to the operator")
     if now == "s_conditional" and row.get("policy") == "bounded":
-        new = sorted(repair_hole_keys(row) - repair_hole_keys(was.get("row")))
+        new = new_repair_holes(was.get("row"), row)
         return (not new), (f"the repair opened new holes {new}" if new else "the finding is cleared: s_conditional")
     return False, f"the finding is not cleared: the review is now {now}"
 
