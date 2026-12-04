@@ -8,6 +8,8 @@ are listed for the operator's parameter review and corpus questions once for the
 differences are listed for the operator by what they depend on and never repaired, nor is the hole of
 an open premise contradicting its own difference, and the review's key follows the operator's readings entries on the laws it shows."""
 import json
+import unittest
+from unittest import mock
 
 from harness.phases import behaviour_review as br
 from harness.phases import review_repair, s_checks
@@ -489,6 +491,54 @@ class RealProducer(Base):
         self.assertEqual(br.repair_goal({"row": old}, new)[0], True)
 
 
+class NewHoles(unittest.TestCase):
+    """A hole is new only when no old hole matches it: the same key, or the same kind located in the
+    same source on an overlapping span; a hole without a span is matched by its key only; the holes
+    no repair is measured on are left out on both rows of a repair's comparison."""
+
+    @staticmethod
+    def h(key, kind="cannot_rate", at=("L-1", 41, 60)):
+        return {"key": key, "kind": kind, "item": "condition", "at": list(at) if at else None}
+
+    def row(self, disposition, *holes, findings=()):
+        return {"disposition": disposition, "policy": "bounded", "holes": list(holes), "findings": list(findings)}
+
+    def test_same_kind_overlapping_span_is_the_same_hole(self):
+        old = self.row("s_finding", self.h("k1", at=("L-1", 41, 60)))
+        for at in (("L-1", 41, 85), ("L-1", 30, 42), ("L-1", 59, 70), ("L-1", 45, 50)):
+            self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k2", at=at))), [], at)
+
+    def test_disjoint_span_other_source_or_other_kind_is_new(self):
+        old = self.row("s_finding", self.h("k1", at=("L-1", 41, 60)))
+        for h in (self.h("k2", at=("L-1", 60, 85)), self.h("k2", at=("L-1", 0, 41)), self.h("k2", at=("D-1", 41, 60)),
+                  self.h("k2", kind="ungrounded", at=("L-1", 41, 60))):
+            self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", h)), ["k2"], h)
+
+    def test_a_hole_without_a_span_is_matched_by_its_key(self):
+        old = self.row("s_finding", self.h("k1", at=None), self.h("k3"))
+        self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k1", at=None))), [])
+        self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k2", at=None))), ["k2"])
+        self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k3", at=("L-1", 90, 95)))), [])
+
+    def test_holes_no_repair_is_measured_on_are_ignored(self):
+        old = self.row("s_finding")
+        for kind in (s_checks.CONDITIONAL_HOLE, s_checks.INCONSISTENT_HOLE):
+            self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k2", kind=kind))), [], kind)
+            self.assertEqual(br.new_holes(old, self.row("s_conditional", self.h("k2", kind=kind))), ["k2"], kind)
+        # an old conditional difference matches no new hole a repair is measured on
+        old = self.row("s_finding", self.h("k1", kind=s_checks.CONDITIONAL_HOLE))
+        self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k2"))), ["k2"])
+
+    def test_the_review_side_and_the_non_regression_use_it(self):
+        old = self.row("s_finding", self.h("k1"), findings=[{"key": "f1"}])
+        drifted, moved = self.row("s_conditional", self.h("k2", at=("L-1", 41, 85))), self.row("s_conditional", self.h("k3", at=("L-1", 90, 95)))
+        with mock.patch.object(review_repair, "changes", lambda o, n, a, c: s_checks.Changes(resolved=("f1",))):
+            self.assertEqual(review_repair.s_progress(old, drifted, None, None).regressed, [])
+            self.assertEqual(review_repair.s_progress(old, moved, None, None).regressed, ["new holes ['k3']"])
+        was = {"ok": True, "class": "s_conditional", "row": self.row("s_conditional", self.h("k1"))}
+        self.assertEqual(br.non_regression(was, drifted), (True, ""))
+        self.assertEqual(br.non_regression(was, moved), (False, "new holes ['k3']"))
+
+
 if __name__ == "__main__":
-    import unittest
     unittest.main()
