@@ -1085,6 +1085,14 @@ def _partner(item):
     return {"of": item["of"], "obligation": item["ob"].get("id"), "condition": item["c"].get("id") if item["c"] else None}
 
 
+def _place_key(f):
+    """The new-answer place a finding is attached to, in the form of `_partner` (serialised): its obligation
+    id and, unless it judges an obligation's combination, its condition id."""
+    comb = f.get("item") == "combination"
+    return json.dumps({"of": "obligation" if comb else "condition", "obligation": f.get("obligation"),
+                       "condition": None if comb else f.get("condition")}, sort_keys=True)
+
+
 def _rating(item, dim):
     if dim == "combination":
         return item["ob"].get("combination")
@@ -1118,13 +1126,19 @@ def correspond(old_row, new_answer, ctx):
     `at` the harness located its quote at in its source. Its candidates are the new answer's items of
     the same kind of item, the same condition kind and the same source whose quote, at its resolved
     occurrence, spans the whole old interval (new start at or before old start, old end at or before
-    new end). Then:
-    - exactly one candidate, holding no other distinct old target of the same kind and dimension: the
-      target is covered when that candidate's rating in the dimension is given and is not cannot_rate,
-      otherwise uncovered (not assessed). A unique structural match is evidence only that the target
-      is still placed and rated; it does not show that the rating answers the old problem;
-    - two or more candidates, or one candidate that also holds another such old target: pending. The
-      correspondence is not chosen by quote length or by the order of the answer;
+    new end). The place a finding names is its obligation id and, unless it is a combination finding,
+    its condition id; a target names a place when all its findings name that one place. Then:
+    - one candidate is chosen: the only one; or, among two or more, the only one at the place the
+      target names; or, failing that, the only one whose span is the old span exactly. Two or more
+      candidates with no such choice are pending: the correspondence is never chosen by quote length
+      or by the order of the answer;
+    - a chosen candidate that also spans another distinct old target of the same kind and dimension
+      is this target's only when the target names its place and no such other target has a finding
+      naming it; otherwise the target is pending;
+    - a chosen candidate that is this target's makes it covered when its rating in the dimension is
+      given and is not cannot_rate, and uncovered (not assessed) otherwise. A structural match is
+      evidence only that the target is still placed and rated; it does not show that the rating
+      answers the old problem;
     - no candidate, but an item of the same kind and dimension whose span overlaps the old one: pending,
       since the target may have been split or merged;
     - no overlap at all, a target whose span is no longer the place of its quote, or a finding with no
@@ -1134,7 +1148,7 @@ def correspond(old_row, new_answer, ctx):
     law = old_row.get("law_id")
     if law is not None and law != ctx.get("law_id"):
         raise ValueError(f"the earlier review is of {law!r}, the context of {ctx.get('law_id')!r}")
-    targets, keys = {}, {}
+    targets, keys, places = {}, {}, {}
     for f in old_row.get("findings") or []:
         if _is_extra(f):
             continue
@@ -1142,6 +1156,7 @@ def correspond(old_row, new_answer, ctx):
         tk, parts = got if got else (json.dumps(["no target", _key(f)]), None)
         targets.setdefault(tk, parts)
         keys.setdefault(tk, []).append(_key(f))
+        places.setdefault(tk, set()).add(_place_key(f))
     items = _items(new_answer, ctx)
     out = {}
     for tk, parts in targets.items():
@@ -1159,25 +1174,37 @@ def correspond(old_row, new_answer, ctx):
             continue
         same = [x for x in items if x["of"] == of and x["kind"] == kind and x["at"] is not None and x["at"][0] == src]
         cands = [x for x in same if x["at"][1] <= at[1] and at[2] <= x["at"][2]]
-        if len(cands) == 1:
-            x = cands[0]
-            others = [o for o, p in targets.items() if o != tk and p is not None and p[:3] == (of, kind, src) and p[4] == dim
-                      and isinstance(p[3], list) and p[3] != at and x["at"][1] <= p[3][1] and p[3][2] <= x["at"][2]]
-            a = _rating(x, dim)
-            if others:
-                out[tk] = res(PENDING, "the one new item spanning it also spans another old target of the same kind and "
-                                       "dimension", involved=[_partner(x)])
-            elif isinstance(a, dict) and a.get("rating") not in (None, "cannot_rate"):
-                out[tk] = res(COVERED, partner=_partner(x))
-            else:
-                out[tk] = res(UNCOVERED, f"the one new item spanning it gives no {dim} rating, or cannot rate it")
-        elif cands:
-            out[tk] = res(PENDING, f"{len(cands)} new items span it; none is chosen", involved=[_partner(x) for x in cands])
-        else:
+        if not cands:
             part = [x for x in same if x["at"][1] < at[2] and at[1] < x["at"][2]]
             out[tk] = (res(PENDING, "new items overlap it without spanning it: it may have been split or merged",
                            involved=[_partner(x) for x in part]) if part
                        else res(UNCOVERED, "no new item of its kind and dimension overlaps its span"))
+            continue
+        named = places[tk] if len(places[tk]) == 1 else set()
+
+        def at_named(x):
+            return json.dumps(_partner(x), sort_keys=True) in named
+        x = cands[0] if len(cands) == 1 else None
+        if len(cands) > 1:
+            by_ids = [c for c in cands if at_named(c)]
+            exact = [c for c in cands if (c["at"][1], c["at"][2]) == (at[1], at[2])]
+            x = by_ids[0] if len(by_ids) == 1 else exact[0] if len(exact) == 1 else None
+        if x is None:
+            out[tk] = res(PENDING, f"{len(cands)} new items span it; neither the place its findings name nor an exact "
+                                   "span chooses one", involved=[_partner(c) for c in cands])
+            continue
+        others = [o for o, p in targets.items() if o != tk and p is not None and p[:3] == (of, kind, src) and p[4] == dim
+                  and isinstance(p[3], list) and p[3] != at and x["at"][1] <= p[3][1] and p[3][2] <= x["at"][2]]
+        claimed = any(json.dumps(_partner(x), sort_keys=True) in places[o] for o in others)
+        a = _rating(x, dim)
+        if others and not (at_named(x) and not claimed):
+            out[tk] = res(PENDING, "the new item chosen for it also spans another old target of the same kind and "
+                                   "dimension, and the places the findings name do not give it to this one alone",
+                          involved=[_partner(x)])
+        elif isinstance(a, dict) and a.get("rating") not in (None, "cannot_rate"):
+            out[tk] = res(COVERED, partner=_partner(x))
+        else:
+            out[tk] = res(UNCOVERED, f"the new item chosen for it gives no {dim} rating, or cannot rate it")
     return out
 
 
@@ -1256,9 +1283,7 @@ def finding_changes(old_row, new_row, new_answer=None, ctx=None):
     for f in news:
         if _is_extra(f):
             continue
-        p = {"of": "obligation" if f.get("item") == "combination" else "condition", "obligation": f.get("obligation"),
-             "condition": None if f.get("item") == "combination" else f.get("condition")}
-        by_place.setdefault((json.dumps(p, sort_keys=True), DIMENSION.get(f.get("item"))), []).append(f)
+        by_place.setdefault((_place_key(f), DIMENSION.get(f.get("item"))), []).append(f)
     new_keys, resolved, reviewed, pending, uncovered, held = [], [], [], [], [], set()
     old_by_key = {_key(f): f for f in olds}
     for m in corr.values():
