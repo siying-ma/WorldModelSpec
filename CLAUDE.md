@@ -454,8 +454,10 @@ exposes are fixed:
   knowledge, a purpose, the legal status of a feature on the road, who or what controls a vehicle):
   it is read through the conduct or the feature it refers to and disclosed as an
   `observable_reading` narrowing (`ontology/ATOMS.md`, the section on what is not an atom), because
-  the rules exist to check conduct on traces. Words that a road user intends, or is preparing, to
-  turn are no such exception: they are carried by a declared intention the trace supplies.
+  the rules exist to check conduct on traces. Words that the rule's subject intends, or is
+  preparing, to turn are no such exception: they are carried by a declared intention the trace
+  supplies. The same words about another road user are such an exception (a driving system never
+  knows another road user's plan): they are read through its signal or its turn under way.
   Separately, apply the operator-approved scope abstractions stated above: do not demand a new
   atom solely to restore an incidental distinction the operator has explicitly left out of scope.
 - Decompose below an obligation span, or re-plan a law the ledger has closed.
