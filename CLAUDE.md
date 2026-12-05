@@ -217,7 +217,9 @@ feature is not better for being there, and one whose use cannot be stated is rem
   A law with training data has its review findings and label mismatches addressed in one repair
   session with one attempt counter. A candidate may be kept when neither check regresses and
   at least one improves; the law is accepted only when both are clean. A clean label check
-  requires every plain label to be a decided match.
+  requires every plain label to be a decided match, apart from recordings left unknown only for
+  reasons the data or the harness must remove; a law accepted with such recordings is reported
+  `unverified`, counted apart, never as aligned.
 
   A law without training data has no label check of its own. Its review findings are repaired
   under the review-only goal. A review-only candidate may be kept when all required checks pass,

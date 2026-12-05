@@ -12,7 +12,9 @@ The lines (`line_of`), under `review: required`:
   evidence and the review findings together, with one attempt counter (the label repair's,
   `--label_repair_attempts`). A candidate is kept only when neither the review of the law nor its
   label check regresses and at least one of them improves (`keep`); the law is accepted only when
-  both are clean: a clean review (`clean`) and an aligned label check.
+  both are clean: a clean review (`clean`) and a label check that routes it accepted, `aligned`, or
+  `unverified` where every recording that is not a match is unknown only for reasons the data or
+  the harness must remove (reported `unverified`, counted apart, never as aligned).
 - `label`, a law with training data and label evidence to repair, whose review stands on no
   finding: the ordinary label repair, shown neither findings nor the joint goal, kept on its label
   goal; its candidate is reviewed by the review hook like any other (below), the target included,
