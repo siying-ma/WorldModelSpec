@@ -695,17 +695,24 @@ per byte of the request, its JSON body allowed 5.5% above the prompt, plus the b
 stays under the model's 922,000 input tokens).
 
 **The review stage.** `RUN_ID=<run id> STAGE=review scripts/run-generation.sh resume` runs it. For each
-generated law in the stage's scope, S makes one call of a second vendor's model
-(`prompts/s_review.md`, the model, effort and bounds fixed in `s_review.py`): it is shown the law,
+generated law in the stage's scope, S makes two calls of a second vendor's model
+(`prompts/s_review.md`, the model, effort, bounds and samples fixed in `s_review.py`): the first is shown the law,
 its definitions, the conventions, the atom table and the law's rules as Lean evaluates them, with
 their disclosed contracts and statuses and the operator's readings entries on the laws shown (see
 the readings record below), but no planner or coder rationale, label or other ruling; it
 decomposes the law into obligations and conditions, rates the rules against each condition and each
-obligation's combination, and lists what the rules add. The answer must validate against
+obligation's combination, and lists what the rules add. The second is shown, on the same rules, the
+first answer's obligations, conditions and added conditions by id (never its ratings: the prompt's
+anchored re-review section) and assesses each again. Each answer must validate against
 `harness/phases/review_schemas/s_review.schema.json` (the schema the prompt shows, checked by the
 doctor's `rule reviewer schema`), and its quotes, sources and rule locations are checked; the harness
-then turns its ratings into findings and holes by fixed rules (`s_checks.py`) and records one row of
-`review_evidence.jsonl` with its disposition:
+turns each answer's ratings into findings and holes by fixed rules (`s_checks.py`). The review's
+findings are the first answer's that the second flags at the same item and dimension (or the same
+added-condition id), its holes those both answers hold at the same place (`s_checks.combine_samples`);
+every other finding or hole of either answer is a `single_sample` note. A second answer that fails
+validation, or a second call not sent, leaves the review incomplete: no row, the first answer kept and
+adopted on the next attempt, the failure counted in the law's infrastructure retries. The harness
+records one row of `review_evidence.jsonl` with both calls (`samples`) and its disposition:
 - `s_clear`: no finding and no hole;
 - `s_conditional`: under the coverage policy `bounded`: no finding, at least one assessment rated
   other than `cannot_rate`, and only holes the review may leave open (`s_checks.bounded_hole`): a
@@ -796,9 +803,16 @@ attempts and the retries of calls not executed are counted in the run's state; a
 export program or the renderer is counted in the run's append-only `review_infra.jsonl`, never as a
 repair attempt; both counts survive restarts and stage switches. The operator's `review_decide
 rereview` makes a law's next review a fresh call instead of a carried judgment. Every
-repair candidate of the local stage reviews again, on the candidate, every law it reaches that holds
-a credential, an exemption or a finding: `s_clear` must stay `s_clear`, `s_conditional` must gain no
-hole, an exemption must stay, and a failed, unknown or unsent review rolls the candidate back. A
+repair candidate of the local stage re-checks, on the candidate, every law it reaches that holds a
+credential, an exemption or a finding: one call anchored on the decomposition of the law's review. The
+re-check judges only the law's listed findings (resolved when it no longer flags their item; kept on
+the list otherwise) and the rule parts the candidate changed (`s_render.changed_parts`: the indexed
+paths whose rendered subtree differs from the law's committed rendering or that are new, every path of
+a rule whose head changed or that reads a concept whose body changed, and the paths that name a
+parameter or declaration whose shown value changed or refer to a changed rule): a finding or hole
+there that the law did not hold is a regression and rolls the candidate back; anything else it reports
+is a note, and the repair list never grows from a re-check. An exemption must stay, and a failed,
+unknown or unsent review rolls the candidate back. A
 review launch needs `REVIEW_BUDGET` and `TOTAL_BUDGET`, and so does a repairing labels launch of a
 run under `review: required`, whose candidates review again.
 
@@ -815,13 +829,14 @@ only the estimate of the work left falls back without it. `summary.json` names t
 - a law with training data is label-checked once its review allows it or stands on findings; its
   review findings and label mismatches are repaired in one session (the `review_findings` and
   `joint_repair` sections of `prompts/node_repair.md`) with one attempt counter
-  (`LABEL_REPAIR_ATTEMPTS`); a candidate is kept only when neither the law's fresh review nor its
-  label check regresses and at least one improves, and the law is accepted only when both are clean;
+  (`LABEL_REPAIR_ATTEMPTS`); a candidate is kept only when neither the law's re-check nor its
+  label check regresses and at least one improves (a listed finding resolved, or the labels' goal
+  met), and the law is accepted only when both are clean (every listed finding resolved);
 - a law without training data is never label-checked: its findings go to the repair alone (the
   `review_findings` and `review_repair_goal` sections), counted against `REVIEW_REPAIR_ATTEMPTS`; a
-  candidate whose checks all pass is kept when its fresh review resolves at least one old finding,
-  every remaining old finding's target is still assessed (covered: neither pending nor uncovered),
-  it holds no new finding and no new hole, and no law it reaches loses an established review or
+  candidate whose checks all pass is kept when its re-check resolves at least one listed finding,
+  every remaining listed finding is still assessed (neither pending nor uncovered), it finds no new
+  finding or hole on a rule part the candidate changed, and no law it reaches loses an established review or
   label result. Keeping such partial progress does not accept the law: the kept review still stands
   on its remaining findings and is the one the next attempt is measured against. Only once its
   review allows it (the complete review goal met) is the law accepted as
