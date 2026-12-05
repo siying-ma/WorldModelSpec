@@ -6,7 +6,11 @@ state with no answer (`"not_executed"`, `"unknown"`, `"wrong_model"`), an outcom
 (`{"_outcome": "invalid"}` answered and invalid, `"rejected"` rejected by the API and not executed,
 `"rejected_unknown"` a rejection whose execution is not known), an exception to raise, or a callable of
 the request's marks giving one of these. It records every request it renders and every
-call it receives."""
+call it receives. Its rules block shows each rule of the closure as the renderer does (`#### Rule <id>`,
+an indexed line `app` that never changes and one `obl` carrying the rule's mark), so a rule change is a
+changed rule part; a scripted
+finding or hole that names no rule location is placed on every rule of the law's closure (`obl` of the
+first, the others its related locations), so it lies on whatever part of the law a change touches."""
 import hashlib
 import json
 from pathlib import Path
@@ -77,9 +81,10 @@ class Fake:
         if law in self.refuse:
             raise br.RenderRefused(self.refuse[law])
         prompt = json.dumps({"law": law, "marks": marks})
+        rules = "\n".join(f"#### Rule {i}\n\n```text\napp  TRUE\nobl  mark {m}\n```\n" for i, m in marks)
         return SimpleNamespace(prompt=prompt, context={"law": law, "marks": marks}, request_sha=hashlib.sha256(prompt.encode()).hexdigest(),
                                bytes=self.sizes.get(law, len(prompt.encode())), defects=list(self.defects.get(law, [])),
-                               rules=f"### The rules of {law}\n")
+                               rules=f"### The rules of {law}\n\n{rules}")
 
     def send(self, run, rendered, call_dir, label, stop_fields=None):
         law = rendered.context["law"]
@@ -130,9 +135,19 @@ class Fake:
         return SimpleNamespace(state="answered", text=text, served_model=self.model, usage={}, cost_usd=0.01, response_path=str(f),
                                response_sha=hashlib.sha256(text.encode()).hexdigest(), usage_request=None)
 
+    @staticmethod
+    def placed(x, rendered):
+        """A scripted finding or hole with a rule location: its own, else every rule of the law's closure."""
+        if not isinstance(x, dict) or isinstance(x.get("location"), dict):
+            return x
+        locs = [{"rule": i, "path": "obl"} for i, _m in (rendered.context or {}).get("marks") or []]
+        return {**x, "location": locs[0] if locs else x.get("location"), "related_locations": locs[1:]} if locs else x
+
     def judge(self, text: str, rendered, policy: str, status: str | None = None) -> dict:
         a = json.loads(text)
-        problems, findings, holes = a.get("problems") or [], a.get("findings") or [], a.get("holes") or []
+        problems = a.get("problems") or []
+        findings = [self.placed(f, rendered) for f in a.get("findings") or []]
+        holes = [self.placed(h, rendered) for h in a.get("holes") or []]
         disp = ("s_failed" if problems else "s_finding" if findings else
                 ("s_conditional" if policy == "bounded" else "s_incomplete") if holes else "s_clear")
         return {"problems": problems, "findings": findings if not problems else [], "holes": holes if not problems else [],

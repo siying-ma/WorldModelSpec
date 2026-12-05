@@ -1549,7 +1549,7 @@ class Judge(unittest.TestCase):
     them, and candidate findings only for an invalid answer."""
 
     KEYS = {"problems", "findings", "holes", "disposition", "reading_dependent", "notes",
-            "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings"}
+            "approved_minor", "parameter_disputes", "corpus_questions", "warnings", "clusters", "candidate_findings", "assessed"}
 
     def judge(self, text, status="completed", policy="strict"):
         from types import SimpleNamespace

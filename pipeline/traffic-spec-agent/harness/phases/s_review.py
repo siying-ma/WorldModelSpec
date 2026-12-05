@@ -5,7 +5,7 @@ its ratings into findings and holes by fixed rules (`s_checks`); the model autho
 
 What this module fixes, and what its implementation digest (`digest`) covers, so that a run keeps one
 reviewer for its life: the model and its effort, the output bound, the answer's byte bound, the
-input's byte bound, one sample per law, the served model names an answer may report, the prompt
+input's byte bound, the samples of a review (`SAMPLES`), the served model names an answer may report, the prompt
 (`prompts/s_review.md`), the output schema (`review_schemas/s_review.schema.json`), and the sources of
 the renderer (`s_render`: the export program's template and the approved titles by ontology are in
 it) and of the checks (`s_checks`).
@@ -23,8 +23,15 @@ check), each on the library in force:
 - `judge(text, rendered, policy)`: the answer judged by `s_checks`: its problems, findings, holes and
   disposition, with the differences that rest on an open reading (`reading_dependent`), the notes,
   approved minors, parameter disputes, corpus questions, warnings and presentation clusters
-  `s_checks.derive` gives beside them, and the candidate findings of an answer that failed its checks
-  (`s_checks.candidates`).
+  `s_checks.derive` gives beside them, its count of substantive assessments (`assessed`), and the
+  candidate findings of an answer that failed its checks (`s_checks.candidates`).
+
+A review in the review stage takes `SAMPLES` answers (two): a plain review, then a re-review anchored on
+the first answer's items on the same rules, never shown its ratings; the review's findings and holes are
+those both answers hold at the same place (`s_checks.combine_samples`, called by
+`behaviour_review.review_law`). The re-check of a candidate after a repair is one answer anchored on the
+items of the law's review. The anchored re-review must be available (`s_render.anchoring_available`)
+for the two samples: otherwise the reviewer refuses to be used.
 
 `s-test` is a stand-in for rehearsals and tests: it renders the law's words and its rules' files
 without Lean, sends nothing and answers that it found nothing; its rows carry the test credential,
@@ -46,7 +53,8 @@ MAX_OUTPUT_TOKENS = 64000
 #: The answer's bound in UTF-8 bytes, a resource bound of its own (not derived from the token bound): a
 #: longer answer is invalid as a whole. `s_checks` reads this one constant.
 ANSWER_BYTES = 262144
-SAMPLES = 1
+#: The answers a review in the review stage takes: a plain review and one re-review anchored on it.
+SAMPLES = 2
 #: The rendered prompt's bound in UTF-8 bytes, the one bound `s_render` applies: a larger prompt is not
 #: sent (`s_incomplete`, `input_too_large`). The operator's rule fixes it well above every prompt measured,
 #: as the largest prompt the model is sure to accept without counting tokens: counting one token per byte
@@ -91,8 +99,11 @@ def refusal(ontology=None) -> str | None:
         return "the reviewer S has no approved list of served model names (SERVED_MODELS is empty)"
     if INPUT_BYTES is None:
         return "the reviewer S has no fixed input bound (INPUT_BYTES is not set)"
+    from . import s_render
+    if SAMPLES > 1 and not s_render.anchoring_available():
+        return (f"the reviewer S takes {SAMPLES} samples, the second anchored on the first, and the installed prompt or schema "
+                "offers no anchored re-review")
     if ontology is not None:
-        from . import s_render
         return s_render.ontology_refusal(Path(ontology))
     return None
 
@@ -143,7 +154,8 @@ class S:
         derived, and as `candidate_findings` the findings it would give (`s_checks.candidates`), which
         are evidence only. A valid one has what `s_checks.derive` gives (its conditional rows in
         `reading_dependent`) and its disposition under the run's coverage
-        policy, which reads only the findings and the holes; `candidate_findings` is then empty."""
+        policy, which reads only the findings and the holes; `candidate_findings` is then empty. `assessed`
+        is the count of substantive assessments (0 for an invalid answer)."""
         from . import s_checks
         context = rendered.context
         answer, problems = s_checks.check_answer(text, status, context)
@@ -154,14 +166,16 @@ class S:
                 "reading_dependent": derived["reading_dependent"], "notes": derived["notes"],
                 "approved_minor": derived["approved_minor"], "parameter_disputes": derived["parameter_disputes"],
                 "corpus_questions": derived["corpus_questions"],
-                "warnings": derived["warnings"], "clusters": derived["clusters"],
+                "warnings": derived["warnings"], "clusters": derived["clusters"], "assessed": int(derived.get("assessed") or 0),
                 "candidate_findings": s_checks.candidates(text, context) if problems else []}
 
 
 class STest(S):
-    """The stand-in `s-test`: no Lean, no call; it answers that it found nothing."""
+    """The stand-in `s-test`: no Lean, no call; it answers that it found nothing, once (it offers no
+    anchored re-review, so it takes one sample)."""
 
     test_only = True
+    samples = 1
     ANSWER = json.dumps({"stand_in": NAME + "-test", "obligations": []})
 
     def digest(self) -> str:
@@ -210,7 +224,7 @@ class STest(S):
         ok = text == self.ANSWER
         return {"problems": [] if ok else ["not the stand-in's answer"], "findings": [], "holes": [],
                 "disposition": "s_clear" if ok else "s_failed", "reading_dependent": [], "notes": [], "approved_minor": [],
-                "parameter_disputes": [], "corpus_questions": [], "warnings": [], "clusters": [],
+                "parameter_disputes": [], "corpus_questions": [], "warnings": [], "clusters": [], "assessed": 0,
                 "candidate_findings": []}
 
 

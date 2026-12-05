@@ -235,11 +235,15 @@ class Policy(Base):
                 with mock.patch.object(s_review, "INPUT_BYTES", None):
                     self.assertIn("INPUT_BYTES", br.entry_refusal(br.config_of({}), "s"))
                 import sys, types                                                     # the renderer's list of approved titles
-                fake_render = types.SimpleNamespace(ontology_refusal=lambda path: None if path.name == "ok.md" else "no_approved_list")
+                fake_render = types.SimpleNamespace(ontology_refusal=lambda path: None if path.name == "ok.md" else "no_approved_list",
+                                                    anchoring_available=lambda: True)
                 with mock.patch.dict(sys.modules, {"harness.phases.s_render": fake_render}), \
                         mock.patch("harness.phases.s_render", fake_render, create=True):
                     self.assertEqual(br.entry_refusal(br.config_of({}), "s", Path("other.md")), "no_approved_list")
                     self.assertIsNone(br.entry_refusal(br.config_of({}), "s", Path("ok.md")))
+                from harness.phases import s_render
+                with mock.patch.object(s_render, "anchoring_available", lambda: False):
+                    self.assertIn("offers no anchored re-review", br.entry_refusal(br.config_of({}), "s"))   # two samples need it
         self.assertIsNone(br.entry_refusal(br.config_of({}), "s-test"))
 
 

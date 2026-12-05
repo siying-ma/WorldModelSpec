@@ -107,7 +107,7 @@ class Lists(Base):
         run, ledger, fake, persist = self.world()
         script(fake, L[1], with_lists(answer(holes=[hole("h1")]), **EXTRA))
         self.assertEqual(review(run, ledger, L[1], persist), "s_conditional")
-        self.assertEqual(br.hole_keys(br.own_status(run, ledger, L[1])["row"]), {"h1"})
+        self.assertEqual([h["key"] for h in br.own_status(run, ledger, L[1])["row"]["holes"]], ["h1"])
 
     def test_a_repair_is_shown_the_findings_alone_in_cluster_order(self):
         run, ledger, fake, persist = self.world()
@@ -166,7 +166,7 @@ class Lists(Base):
         self.assertNotIn(L[1], br.work(run, ledger)["repair"])
         self.assertIn(L[1], br.work(run, ledger)["review"])                     # the review is incomplete: asked again
         self.assertNotIn("f9", review_repair.evidence_of(run, row))
-        self.assertIn("review is s_failed", review_repair.s_progress(old, row, None, None).why)
+        self.assertIn("review is s_failed", review_repair.s_progress(old, row).why)
 
     def test_a_finding_marked_candidate_in_a_valid_judgment_is_kept_among_the_candidates(self):
         run, ledger, fake, persist = self.world()
@@ -428,21 +428,29 @@ class RealProducer(Base):
             self.assertNotIn(word, text, word)
         # the finding resolved, the conditional row left: the goal is met, the row stays s_conditional, the operator's
         self.assertEqual(new["disposition"], "s_conditional")
-        self.assertEqual(br.repair_disposition(new), "s_clear")
-        ok, why = br.repair_goal({"row": old}, new)
+        post = self.post(old, new, a["open_only"])
+        self.assertEqual((post["findings"], post["disposition"], br.repair_disposition(post)), ([], "s_conditional", "s_clear"))
+        ok, why = br.repair_goal({"row": old}, post)
         self.assertTrue(ok, why)
         self.assertIn("left to the operator", why)
-        p = review_repair.s_progress(old, new, json.loads(json.dumps(a["open_only"])), self.C.CTX2)
+        p = review_repair.s_progress(old, post)
         self.assertEqual((p.regressed, p.clean), ([], True), p.why)
-        self.assertEqual(br.non_regression({"class": "s_finding", "row": old}, new,
-                                           (json.loads(json.dumps(a["open_only"])), self.C.CTX2))[0], True)
-        # a hole a repair is measured on still counts: a new cannot_rate hole regresses and misses the goal, s_conditional or not
+        self.assertEqual(br.non_regression({"class": "s_finding", "row": old}, post)[0], True)
+        # a hole a repair is measured on still counts: a new cannot_rate hole on a changed part regresses and misses the goal
         self.assertEqual(other["disposition"], "s_conditional")
-        self.assertFalse(br.repair_goal({"row": old}, other)[0])
-        p = review_repair.s_progress(old, other, self.C.answer([self.C.cond("c1", r=self.C.rating("cannot_rate",
-                                                                                               loc=self.C.L("bind[0]"))),
-                                                                 self.C.conduct()]), self.C.CTX2)
-        self.assertTrue(any(x.startswith("new holes") for x in p.regressed), p.why)
+        post = self.post(old, other, self.C.answer([self.C.cond("c1", r=self.C.rating("cannot_rate", loc=self.C.L("bind[0]"))),
+                                                    self.C.conduct()]))
+        self.assertFalse(br.repair_goal({"row": old}, post)[0])
+        p = review_repair.s_progress(old, post)
+        self.assertTrue(any(x.startswith("new findings or holes") for x in p.regressed), p.why)
+
+    def post(self, old, fresh, answer):
+        """The candidate's row of a law re-checked by `fresh` against its row `old`, every rule part counted changed
+        (no earlier rendering is kept here)."""
+        from pathlib import Path
+        from types import SimpleNamespace
+        return br.after_recheck(SimpleNamespace(dir=Path("/nonexistent")), old, fresh, json.loads(json.dumps(answer)),
+                                SimpleNamespace(context=self.C.CTX2, rules=""), "bounded")
 
     def test_a_contradicting_open_premise_is_never_shown_to_a_repair(self):
         """The hole of an open premise whose other meaning gives the words' own verdict keeps the row
@@ -455,15 +463,16 @@ class RealProducer(Base):
             review(run, ledger, law, persist)
         old, new = (br.own_status(run, ledger, law)["row"] for law in (L[1], L[2]))
         self.assertEqual((new["disposition"], [h["kind"] for h in new["holes"]]), ("s_incomplete", ["open_premise_inconsistent"]))
-        self.assertEqual((br.repair_holes(new), br.repair_hole_keys(new), br.repair_disposition(new)), ([], set(), "s_clear"))
+        self.assertEqual((br.repair_holes(new), br.repair_disposition(new)), ([], "s_clear"))
         self.assertEqual(review_repair.render_findings(new), {"findings": [], "holes": [], "policy": "bounded"})
         text = review_repair.evidence_of(run, new)
         for word in ("open_premise_inconsistent", "near or the far", "the far crosswalk"):
             self.assertNotIn(word, text, word)
-        ok, why = br.repair_goal({"row": old}, new)
+        post = self.post(old, new, a["inconsistent_only"])
+        ok, why = br.repair_goal({"row": old}, post)
         self.assertTrue(ok, why)
         self.assertIn("left to the operator", why)
-        p = review_repair.s_progress(old, new, json.loads(json.dumps(a["inconsistent_only"])), self.C.CTX2)
+        p = review_repair.s_progress(old, post)
         self.assertEqual((p.regressed, p.clean), ([], True), p.why)
 
     def test_bounded(self):
@@ -491,53 +500,66 @@ class RealProducer(Base):
         self.assertEqual(br.repair_goal({"row": old}, new)[0], True)
 
 
-class NewHoles(unittest.TestCase):
-    """A hole is new only when no old hole matches it: the same key, or the same kind located in the
-    same source on an overlapping span; a hole without a span is matched by its key only; the holes
-    no repair is measured on are left out on both rows of a repair's comparison."""
+class SameHole(unittest.TestCase):
+    """A hole is the same as another (`s_checks.same_hole`) when it has its key, or is of the same kind located in
+    the same source on an overlapping span; a hole without a span is matched by its key only. A re-check's hole
+    the law's row does not hold is a regression only on a rule part the candidate changed, and never for the
+    holes no repair is measured on."""
 
     @staticmethod
-    def h(key, kind="cannot_rate", at=("L-1", 41, 60)):
-        return {"key": key, "kind": kind, "item": "condition", "at": list(at) if at else None}
+    def h(key, kind="cannot_rate", at=("L-1", 41, 60), loc=("N-1", "obl")):
+        return {"key": key, "kind": kind, "item": "condition", "at": list(at) if at else None,
+                "location": {"rule": loc[0], "path": loc[1]}, "related_locations": []}
 
     def row(self, disposition, *holes, findings=()):
         return {"disposition": disposition, "policy": "bounded", "holes": list(holes), "findings": list(findings)}
 
     def test_same_kind_overlapping_span_is_the_same_hole(self):
-        old = self.row("s_finding", self.h("k1", at=("L-1", 41, 60)))
         for at in (("L-1", 41, 85), ("L-1", 30, 42), ("L-1", 59, 70), ("L-1", 45, 50)):
-            self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k2", at=at))), [], at)
+            self.assertTrue(s_checks.same_hole(self.h("k1"), self.h("k2", at=at)), at)
 
-    def test_disjoint_span_other_source_or_other_kind_is_new(self):
-        old = self.row("s_finding", self.h("k1", at=("L-1", 41, 60)))
+    def test_disjoint_span_other_source_or_other_kind_is_another(self):
         for h in (self.h("k2", at=("L-1", 60, 85)), self.h("k2", at=("L-1", 0, 41)), self.h("k2", at=("D-1", 41, 60)),
                   self.h("k2", kind="ungrounded", at=("L-1", 41, 60))):
-            self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", h)), ["k2"], h)
+            self.assertFalse(s_checks.same_hole(self.h("k1"), h), h)
 
     def test_a_hole_without_a_span_is_matched_by_its_key(self):
-        old = self.row("s_finding", self.h("k1", at=None), self.h("k3"))
-        self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k1", at=None))), [])
-        self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k2", at=None))), ["k2"])
-        self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k3", at=("L-1", 90, 95)))), [])
+        self.assertTrue(s_checks.same_hole(self.h("k1", at=None), self.h("k1", at=None)))
+        self.assertFalse(s_checks.same_hole(self.h("k1", at=None), self.h("k2", at=None)))
+        self.assertTrue(s_checks.same_hole(self.h("k3"), self.h("k3", at=("L-1", 90, 95))))
 
-    def test_holes_no_repair_is_measured_on_are_ignored(self):
-        old = self.row("s_finding")
+    def test_by_item_matches_the_same_kind_on_the_same_item_only(self):
+        a = dict(self.h("k1"), obligation="O1", condition="C1")
+        self.assertTrue(s_checks.same_hole(a, dict(self.h("k2", at=("L-1", 90, 95)), obligation="O1", condition="C1"), by_item=True))
+        self.assertFalse(s_checks.same_hole(a, dict(self.h("k2", at=("L-1", 90, 95)), obligation="O1", condition="C1")))
+        self.assertFalse(s_checks.same_hole(a, dict(self.h("k2", at=("L-1", 90, 95)), obligation="O1", condition="C2"), by_item=True))
+
+    def test_a_recheck_hole_regresses_only_on_a_changed_part(self):
+        old = self.row("s_conditional", self.h("k1"))
+        changed = {"N-1": ["obl"]}
         for kind in (s_checks.CONDITIONAL_HOLE, s_checks.INCONSISTENT_HOLE):
-            self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k2", kind=kind))), [], kind)
-            self.assertEqual(br.new_holes(old, self.row("s_conditional", self.h("k2", kind=kind))), ["k2"], kind)
-        # an old conditional difference matches no new hole a repair is measured on
-        old = self.row("s_finding", self.h("k1", kind=s_checks.CONDITIONAL_HOLE))
-        self.assertEqual(br.new_repair_holes(old, self.row("s_conditional", self.h("k2"))), ["k2"])
+            rc, notes = br.recheck(old, self.row("s_conditional", self.h("k2", kind=kind, at=("L-1", 90, 95))), {}, {}, changed)
+            self.assertEqual((rc["regressions"], [n["key"] for n in notes]), ([], ["k2"]), kind)
+        drifted = self.row("s_conditional", self.h("k2", at=("L-1", 41, 85)))
+        moved = self.row("s_conditional", self.h("k3", at=("L-1", 90, 95)))
+        elsewhere = self.row("s_conditional", self.h("k4", at=("L-1", 90, 95), loc=("N-2", "obl")))
+        self.assertEqual(br.recheck(old, drifted, {}, {}, changed)[0]["regressions"], [])
+        self.assertEqual([x["key"] for x in br.recheck(old, moved, {}, {}, changed)[0]["regressions"]], ["k3"])
+        rc, notes = br.recheck(old, elsewhere, {}, {}, changed)
+        self.assertEqual((rc["regressions"], [(n["key"], n["why"]) for n in notes]), ([], [("k4", br.RECHECK_NOTE)]))
 
     def test_the_review_side_and_the_non_regression_use_it(self):
         old = self.row("s_finding", self.h("k1"), findings=[{"key": "f1"}])
-        drifted, moved = self.row("s_conditional", self.h("k2", at=("L-1", 41, 85))), self.row("s_conditional", self.h("k3", at=("L-1", 90, 95)))
-        with mock.patch.object(review_repair, "changes", lambda o, n, a, c: s_checks.Changes(resolved=("f1",))):
-            self.assertEqual(review_repair.s_progress(old, drifted, None, None).regressed, [])
-            self.assertEqual(review_repair.s_progress(old, moved, None, None).regressed, ["new holes ['k3']"])
+        reg = {"entry": "hole", **self.h("k3", at=("L-1", 90, 95))}
+        drifted = dict(self.row("s_finding", self.h("k1"), findings=[{"key": "f1"}]), recheck={"regressions": [], "reviewed": ["f1"]})
+        moved = dict(self.row("s_finding", self.h("k1"), findings=[{"key": "f1"}]), recheck={"regressions": [reg], "reviewed": ["f1"]})
+        self.assertEqual(review_repair.s_progress(old, drifted).regressed, [])
+        self.assertIn("new findings or holes on rule parts the candidate changed", review_repair.s_progress(old, moved).regressed[0])
         was = {"ok": True, "class": "s_conditional", "row": self.row("s_conditional", self.h("k1"))}
-        self.assertEqual(br.non_regression(was, drifted), (True, ""))
-        self.assertEqual(br.non_regression(was, moved), (False, "new holes ['k3']"))
+        self.assertEqual(br.non_regression(was, dict(drifted, disposition="s_conditional")), (True, ""))
+        ok, why = br.non_regression(was, dict(moved, disposition="s_conditional"))
+        self.assertFalse(ok)
+        self.assertIn("cannot_rate at N-1 obl", why)
 
 
 if __name__ == "__main__":

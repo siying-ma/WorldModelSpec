@@ -1,0 +1,411 @@
+"""The review of a law in two samples and the finite re-check after a repair.
+
+- Two samples (`s_checks.combine_samples`): the first answer's findings the second, anchored on it, flags at
+  the same item and dimension (or the same added-condition id) are the review's findings; every other
+  finding of either sample is a `single_sample` note naming its sample; a hole is kept only when both hold
+  it (same kind on the same item, same key, or the same kind on an overlapping span); the disposition is
+  computed from what is kept.
+- The review stage (`behaviour_review.review_law` with a reviewer of two samples): the first sample plain,
+  the second anchored on the first answer, both recorded in the row under the slots `|s0` and `|s1`; a
+  second sample that fails validation or is not sent leaves the review incomplete (no row, one
+  infrastructure failure) and is asked again from a new slot, the first answer adopted; both calls carry
+  the reviewer's budget role, and the run's budget reserves and counts each.
+- The re-check (`behaviour_review.recheck`, `after_recheck`): each listed finding resolved, reviewed or not
+  assessed; a finding or hole on a changed rule part that is no listed finding a regression; everything
+  else a note; the repair list never grows.
+- Changed rule parts (`s_render.changed_parts`): a rule edit, a new path, an unchanged rule, a changed head,
+  a concept body, a parameter value, a reference to a changed rule.
+- The re-check in a repair: a finding a reader's or the target's re-check reports off the changed part is a
+  note and keeps the candidate, on the label line and on the review line.
+No model, no Lean: the reviewer is the scripted stand-in (`fake_reviewer`), offering an anchored re-review
+where a test needs one."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from harness.phases import behaviour_review as br
+from harness.phases import label_repair, review_repair, s_checks, s_render
+from harness.store import budget
+from scripts.tests.fake_reviewer import CLEAR, answer, finding, hole
+from scripts.tests.test_behaviour_review_stage import labelled, live_rows, review, rworld, script
+from scripts.tests.test_candidate import Base
+from scripts.tests.test_label_repair import L, N
+from scripts.tests.test_review_only_closure import anchoring, closing, repairs, s_answer, s_finding, without_data
+
+LAW = "L-1"
+A1, A2, A3 = [LAW, 0, 10], [LAW, 20, 30], [LAW, 40, 50]
+
+
+def f(key, condition="C1", item="condition", at=A1, rule="R", path="obl", **kw):
+    return {"key": key, "kind": "deviation", "item": item, "obligation": "O1", "condition": condition, "at": at,
+            "location": {"rule": rule, "path": path}, "related_locations": [], "distinction_changed": "action", **kw}
+
+
+def x(key, xid, rule="R", path="obl"):
+    return {"key": key, "kind": "added_condition", "item": "extra", "extra": xid, "target": None, "obligation": None, "condition": None,
+            "location": {"rule": rule, "path": path}, "related_locations": [], "distinction_changed": "action", "effect": "narrows"}
+
+
+def h(key, condition="C2", at=A2, kind="cannot_rate", rule="R", path="obl"):
+    return {"key": key, "kind": kind, "item": "condition", "obligation": "O1", "condition": condition, "at": at, "reason": "open",
+            "location": {"rule": rule, "path": path}, "related_locations": []}
+
+
+def ctx(sha="A0", extras=("x1",)):
+    """A context anchored on the answer `sha`: its obligation O1 with conditions C1-C3 on fixed spans."""
+    return {"law_id": LAW, "earlier": {"answer_sha": sha, "dropped": [], "rule_extra_conditions": [{"id": i} for i in extras],
+                                       "obligations": [{"id": "O1", "at": A1, "conditions": [{"id": "C1", "at": A1}, {"id": "C2", "at": A2},
+                                                                                            {"id": "C3", "at": A3}]}]}}
+
+
+def answer2(ratings=None, withdrawn=(), extras=("x1",)):
+    """A second answer giving O1 again with the conditions rated (`ratings`: id → rating)."""
+    r = {"C1": "full_match", "C2": "full_match", "C3": "full_match", **(ratings or {})}
+    return {"obligations": [{"id": "O1", "combination": {"rating": "full_match"},
+                             "conditions": [{"id": c, "rating": v} for c, v in r.items() if c not in withdrawn]}],
+            "rule_extra_conditions": [{"id": i} for i in extras], "withdrawn": [{"item": "condition", "obligation": "O1", "condition": c,
+                                                                                "reason": "r"} for c in withdrawn]}
+
+
+class Combine(unittest.TestCase):
+
+    def first(self, findings=(), holes=()):
+        return {"answer_sha": "A0", "assessed": 3, "findings": list(findings), "holes": list(holes)}
+
+    def test_an_agreed_finding_is_kept_and_single_findings_are_notes(self):
+        first = self.first([f("a", "C1"), f("b", "C2", at=A2), x("e", "x1")])
+        second = {"findings": [f("a2", "C1"), x("e2", "x1"), f("z", "C3", at=A3)], "holes": []}
+        got = s_checks.combine_samples(first, second, answer2({"C1": "major_deviation", "C3": "major_deviation"}), ctx(), "bounded")
+        self.assertEqual([g["key"] for g in got["findings"]], ["a", "e"])           # the first's, in its form
+        self.assertEqual(sorted(got["agreed"]), ["a", "e"])
+        self.assertEqual(sorted((n["key"], n["sample"], n["entry"], n["why"]) for n in got["notes"]),
+                         [("b", 0, "finding", "single_sample"), ("z", 1, "finding", "single_sample")])
+        self.assertEqual(got["notes"][0]["location"], {"rule": "R", "path": "obl"})  # the whole row is kept
+        self.assertEqual(got["disposition"], "s_finding")
+
+    def test_an_item_the_second_withdraws_or_cannot_rate_agrees_with_nothing(self):
+        first = self.first([f("a", "C1"), f("b", "C2", at=A2)])
+        got = s_checks.combine_samples(first, {"findings": [], "holes": []}, answer2({"C1": "cannot_rate"}, withdrawn=("C2",)),
+                                       ctx(), "bounded")
+        self.assertEqual((got["findings"], sorted(n["key"] for n in got["notes"])), ([], ["a", "b"]))
+        self.assertEqual(got["disposition"], "s_clear")
+
+    def test_a_hole_is_kept_only_when_both_hold_it(self):
+        first = self.first(holes=[h("h1", "C2", A2), h("h2", "C1", A1, kind="ungrounded")])
+        second = {"findings": [], "holes": [h("k1", "C2", [LAW, 90, 95]), h("k3", "C3", A3)]}
+        got = s_checks.combine_samples(first, second, answer2(), ctx(), "bounded")
+        self.assertEqual([g["key"] for g in got["holes"]], ["h1"])                  # same kind on the same item
+        self.assertEqual(sorted((n["key"], n["sample"], n["entry"]) for n in got["notes"]), [("h2", 0, "hole"), ("k3", 1, "hole")])
+        self.assertEqual(got["disposition"], "s_conditional")
+        got = s_checks.combine_samples(first, {"findings": [], "holes": [h("k4", "C3", [LAW, 25, 35])]}, answer2(), ctx(), "bounded")
+        self.assertEqual([g["key"] for g in got["holes"]], ["h1"])                  # an overlapping span of the same kind
+
+    def test_a_second_answer_not_anchored_on_the_first_agrees_with_no_finding(self):
+        first = self.first([f("a", "C1")], [h("h1")])
+        second = {"findings": [f("a2", "C1")], "holes": [h("k1", at=[LAW, 90, 95])]}
+        got = s_checks.combine_samples(first, second, answer2({"C1": "major_deviation"}), {"law_id": LAW}, "bounded")
+        self.assertEqual((got["findings"], got["holes"], got["disposition"]), ([], [], "s_clear"))
+        self.assertEqual(len(got["notes"]), 4)
+        got = s_checks.combine_samples(first, second, answer2(), ctx(sha="another"), "bounded")
+        self.assertEqual(got["findings"], [])
+
+
+def two_samples(fake) -> list:
+    """The stand-in as a reviewer of two samples offering the anchored re-review; it counts its assessments."""
+    seen = anchoring(fake)
+    fake.samples = 2
+    judge = fake.judge
+    fake.judge = lambda text, rendered, policy, status=None: {**judge(text, rendered, policy, status), "assessed": 1}
+    return seen
+
+
+def s_hole(law, key, condition="C1"):
+    return {**hole(key), "obligation": "O1", "condition": condition, "item": "condition", "at": [law, 0, 14]}
+
+
+class Stage(Base):
+
+    def test_two_samples_the_second_anchored_both_recorded(self):
+        with rworld() as (run, ledger, fake, persist):
+            seen = two_samples(fake)
+            script(fake, L[1], s_answer(L[1], s_finding(L[1], "f1")), s_answer(L[1], s_finding(L[1], "g1")))
+            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+            row = br.own_status(run, ledger, L[1])["row"]
+            self.assertEqual([x["key"] for x in row["findings"]], ["f1"])
+            self.assertEqual([s["sample"] for s in row["samples"]], [0, 1])
+            ops = [s["operation"] for s in row["samples"]]
+            self.assertEqual((ops[0].endswith(f"|{L[1]}|s0"), ops[1], row["operation"]), (True, br.second_op(ops[0]), ops[0]))
+            self.assertEqual(seen, [(L[1], None), (L[1], row["answer_sha"])])     # the second anchored on the first answer
+            self.assertEqual(row["samples"][1]["findings"], 1)
+            self.assertEqual(len(fake.sends), 2)
+            self.assertTrue(all(budget.ROLE_BEHAVIOUR_REVIEW in label and op in label for (_l, _m, label), op in zip(fake.sends, ops)))
+
+    def test_a_finding_of_one_sample_is_a_note_and_a_hole_needs_both(self):
+        with rworld() as (run, ledger, fake, persist):
+            two_samples(fake)
+            first = {**s_answer(L[1], s_finding(L[1], "f1")), "holes": [s_hole(L[1], "h1")]}
+            script(fake, L[1], first, {**s_answer(L[1]), "holes": [s_hole(L[1], "h2")]})
+            self.assertEqual(review(run, ledger, L[1], persist), "s_conditional")
+            row = br.own_status(run, ledger, L[1])["row"]
+            self.assertEqual((row["findings"], [x["key"] for x in row["holes"]]), ([], ["h1"]))
+            self.assertEqual([(n["key"], n["sample"]) for n in row["notes"] if n.get("why") == s_checks.SINGLE_SAMPLE], [("f1", 0)])
+
+    def test_an_invalid_second_sample_leaves_the_review_incomplete_and_is_asked_again(self):
+        with rworld() as (run, ledger, fake, persist):
+            two_samples(fake)
+            script(fake, L[1], s_answer(L[1], s_finding(L[1], "f1")), answer(problems=["a quote is not in the law"]))
+            self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
+            self.assertEqual(br.own_status(run, ledger, L[1])["class"], "not_run")    # no credential, nothing of the first alone
+            self.assertEqual(br.infra_failures(run, L[1]), 1)
+            ops = br.read_ops(run)
+            s1 = next(op for op in ops if op.endswith("|s1"))
+            self.assertEqual(ops[s1]["state"], "failed")
+            self.assertIn(L[1], br.work(run, ledger)["review"])
+            sent = len(fake.sends)
+            script(fake, L[1], s_answer(L[1], s_finding(L[1], "g1")))
+            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+            self.assertEqual(len(fake.sends), sent + 1)                            # the first answer adopted, never sent again
+            row = br.own_status(run, ledger, L[1])["row"]
+            self.assertEqual(row["samples"][1]["operation"], s1 + "|r1")
+
+    def test_a_second_sample_not_sent_or_unknown(self):
+        with rworld() as (run, ledger, fake, persist):
+            two_samples(fake)
+            script(fake, L[1], s_answer(L[1]), "not_executed")
+            self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
+            self.assertEqual(br.infra_failures(run, L[1]), 1)
+            script(fake, L[1], "unknown")
+            self.assertEqual(review(run, ledger, L[1], persist), "unavailable")
+            self.assertEqual(review(run, ledger, L[1], persist), "unreconciled")   # the operator reconciles it; never resent
+
+    def test_an_invalid_first_sample_is_the_reviews_failure_with_no_second(self):
+        with rworld() as (run, ledger, fake, persist):
+            two_samples(fake)
+            script(fake, L[1], answer(problems=["not JSON"]))
+            self.assertEqual(review(run, ledger, L[1], persist), "s_failed")
+            self.assertEqual(len(fake.sends), 1)
+
+    def test_a_reviewer_of_one_sample_sends_once(self):
+        with rworld() as (run, ledger, fake, persist):
+            script(fake, L[1], answer(finding("f1")))
+            self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
+            self.assertEqual((len(fake.sends), "samples" in br.own_status(run, ledger, L[1])["row"]), (1, False))
+
+    def test_the_production_reviewer_takes_two(self):
+        from harness.phases import s_review
+        self.assertEqual((s_review.SAMPLES, s_review.S.samples, s_review.STest.samples), (2, 2, 1))
+        self.assertEqual(br.samples_of(s_review.S()), 2)
+
+
+class Budget(unittest.TestCase):
+    """Both calls of a review carry the reviewer's role in their label, so the run's budget reserves each and
+    counts both against the reviewer's limit."""
+
+    def test_both_calls_are_reserved_and_counted_under_the_role(self):
+        from scripts.tests import test_s_send as T
+        case = T.Base()
+        case.setUp()
+        try:
+            case.opts.behaviour_review_budget_usd = 1.0
+            case.transport((0, T.result(), False))
+            labels = [f"t{budget.ROLE_BEHAVIOUR_REVIEW}law:stage:R0:law:1|law|s{k}" for k in (0, 1)]
+            for k, label in enumerate(labels):
+                T.session.call_once("the law", case.d / "t" / "calls" / f"s{k}", case.opts, model="gpt-x", effort="high",
+                                    max_output_tokens=T.CAP, label=label, served_models=T.SERVED)
+            rows = case.rows()
+            self.assertEqual(sorted({r["label"] for r in rows}), labels)
+            self.assertEqual([r["state"] for r in rows].count("pending"), 2)       # one reservation each
+            b = budget.for_run(case.opts, case.d / "t")
+            self.assertAlmostEqual(b._role_spend(budget.ROLE_BEHAVIOUR_REVIEW), 2 * T.COST)
+            case.restart()
+            case.opts.behaviour_review_budget_usd = 2 * T.COST + 1e-9           # room for the two settled calls and no reservation more
+            with self.assertRaises(budget.BudgetPaused):
+                T.session.call_once("the law", case.d / "t" / "calls" / "s2", case.opts, model="gpt-x", effort="high",
+                                    max_output_tokens=T.CAP, label=labels[0] + "|r1", served_models=T.SERVED)
+        finally:
+            case.tearDown()
+
+
+class Recheck(unittest.TestCase):
+
+    def listed(self, findings=(), holes=()):
+        return {"answer_sha": "A0", "assessed": 3, "findings": list(findings), "holes": list(holes), "disposition": "s_finding",
+                "policy": "bounded", "notes": [{"why": "verdicts_equal", "key": "n0"}]}
+
+    def fresh(self, findings=(), holes=(), notes=()):
+        return {"operation": "repair:L:review:1|L|s0", "findings": list(findings), "holes": list(holes), "notes": list(notes),
+                "disposition": "s_finding" if findings else "s_clear"}
+
+    def test_listed_findings_resolved_reviewed_or_not_assessed(self):
+        old = self.listed([f("a", "C1"), f("b", "C2", at=A2), f("c", "C3", at=A3)])
+        a2 = answer2({"C2": "major_deviation", "C3": "cannot_rate"})
+        rc, notes = br.recheck(old, self.fresh([f("b2", "C2", at=A2)]), a2, ctx(), {"R": ["obl"]})
+        self.assertEqual((rc["resolved"], rc["reviewed"], rc["uncovered"], rc["pending"]), (["a"], ["b"], ["c"], []))
+        self.assertEqual((rc["regressions"], notes), ([], []))
+        self.assertTrue(rc["anchored"])
+
+    def test_a_regression_only_on_a_changed_part_and_notes_elsewhere(self):
+        old = self.listed([f("a", "C1")], [h("h1", "C2", A2)])
+        a2 = answer2({"C3": "major_deviation"})
+        fresh = self.fresh([f("z", "C3", at=A3, rule="R", path="obl"), f("y", "C3", at=A3, rule="Q", path="obl")],
+                           [h("k1", "C2", [LAW, 90, 95]), h("k2", "C3", A3, rule="Q"), h("k3", "C3", A3, rule="R")],
+                           [{"why": "verdicts_equal", "key": "n9"}])
+        changed = {"R": ["obl"]}
+        rc, notes = br.recheck(old, fresh, a2, ctx(), changed)
+        self.assertEqual(sorted((r["entry"], r["key"]) for r in rc["regressions"]), [("finding", "z"), ("hole", "k3")])
+        self.assertEqual(sorted((n["key"], n["why"]) for n in notes), [("k2", br.RECHECK_NOTE), ("n9", "verdicts_equal"), ("y", br.RECHECK_NOTE)])
+        self.assertTrue(all(n["recheck"] == fresh["operation"] for n in notes))
+        self.assertFalse(br.on_changed({"location": "missing", "related_locations": []}, changed))
+        self.assertTrue(br.on_changed({"location": "missing", "related_locations": [{"rule": "R", "path": "obl"}]}, changed))
+        self.assertTrue(br.on_changed({"location": "missing"}, {"*": ["*"]}))
+
+    def test_the_row_after_keeps_the_list_minus_the_resolved_and_never_grows(self):
+        old = {**self.listed([f("a", "C1"), f("b", "C2", at=A2)], [h("h1", "C3", A3)]), "operation": "stage:R0:L:1|L|s0",
+               "samples": [{"sample": 0}, {"sample": 1}], "rendered_rules": "x/rules.md", "s_context": "x/s_context.json"}
+        fresh = {**self.fresh([f("b2", "C2", at=A2), f("y", "C3", at=A3, rule="Q")]), "check_key": "ck2", "s_input_key": "k",
+                 "plain_input_key": "p", "rendered_rules": "y/rules.md", "s_context": "y/s_context.json"}
+        run = SimpleNamespace(dir=Path(tempfile.mkdtemp(prefix="s_rc_")))
+        (run.dir / "x").mkdir()
+        (run.dir / "x" / "rules.md").write_text("#### Rule R\n\n```text\nobl  A\n```\n")
+        (run.dir / "x" / "s_context.json").write_text("{}")
+        rendered = SimpleNamespace(context=ctx(), rules="#### Rule R\n\n```text\nobl  A\n```\n\n#### Rule Q\n\n```text\nobl  B\n```\n")
+        row = br.after_recheck(run, old, fresh, answer2({"C2": "major_deviation", "C3": "major_deviation"}), rendered, "bounded")
+        self.assertEqual([x["key"] for x in row["findings"]], ["b"])               # "a" resolved: off the list; "y" a note only
+        self.assertEqual(row["recheck"]["changed"], {"Q": ["obl"]})
+        self.assertEqual([x["key"] for x in row["holes"]], ["h1"])
+        self.assertEqual((row["operation"], row["samples"], row["rendered_rules"], row["s_context"]),
+                         (old["operation"], old["samples"], "x/rules.md", "x/s_context.json"))   # the review's anchor kept
+        self.assertEqual((row["current_rules"], row["current_context"], row["check_key"], row["plain_input_key"]),
+                         ("y/rules.md", "y/s_context.json", "ck2", "p"))
+        self.assertEqual([n["key"] for n in row["notes"]], ["n0"])                   # "y" lies on Q, which changed: a regression
+        self.assertEqual([r["key"] for r in row["recheck"]["regressions"]], ["y"])
+        self.assertEqual(row["disposition"], "s_finding")
+        self.assertFalse(br.repair_goal({"row": old}, row)[0])
+
+    def test_the_goal_is_every_listed_finding_resolved_and_no_regression(self):
+        old = self.listed([f("a", "C1")], [h("h1", "C3", A3)])
+        row = {**old, "findings": [], "disposition": "s_conditional", "recheck": {"regressions": []}}
+        self.assertEqual(br.repair_goal({"row": old}, row), (True, "the finding is cleared: s_conditional"))
+        self.assertFalse(br.repair_goal({"row": old}, {**row, "findings": [f("a")]})[0])
+        self.assertFalse(br.repair_goal({"row": old}, {**row, "recheck": {"regressions": [{"entry": "hole", **h("k")}]}})[0])
+        self.assertTrue(br.non_regression({"ok": True, "class": "s_clear"}, {**row, "disposition": "s_clear"})[0])
+        self.assertFalse(br.non_regression({"ok": True, "class": "s_clear"},
+                                           {**row, "disposition": "s_clear", "recheck": {"regressions": [{"entry": "finding", **f("z")}]}})[0])
+        self.assertTrue(br.non_regression({"ok": True, "class": "s_clear"}, {**row, "disposition": "s_clear", "recheck": None,
+                                                                          "kind": "carried"})[0])        # unchanged rules: carried
+        self.assertFalse(br.non_regression({"ok": True, "class": "s_clear"}, {"kind": "review", "disposition": "s_incomplete",
+                                                                           "findings": [], "holes": []})[0])   # no request sent
+        p = review_repair.s_progress(old, {"kind": "review", "disposition": "s_incomplete", "findings": [], "holes": []})
+        self.assertEqual((p.uncovered, p.improved), (["a"], False))
+
+
+def block(*rules, extra=""):
+    """A rules block as `s_render.rules_block` writes it: each rule (id, head lines, tree lines)."""
+    out = [s_render.RULES_HEAD, ""]
+    for rid, head, tree in rules:
+        out += ["", f"#### Rule {rid}", "", *head, "", "```text", f"Rule {rid}", *tree, "```", ""]
+    return "\n".join(out) + extra + "\n\n#### Grounding retrieved for the rules\n\nAtom contracts of every name the formula uses:\n"
+
+
+TREE = ["Binders (the first is the subject):", "- v:", "  bind[0]  ru.vehicle(v)", "", "Applicability (...):", "app  TRUE",
+        "", "Obligation (...):", "obl  and", "  obl.and[0]  st.stopped(v)", "  obl.and[1]  not",
+        "    obl.and[1].not  kin.speed(v) > param<p.limit>"]
+
+
+class ChangedParts(unittest.TestCase):
+
+    def test_unchanged_rules_change_nothing(self):
+        b = block(("R1", ["(root)"], TREE))
+        self.assertEqual(s_render.changed_parts(b, b, {}, {}), {})
+        parts = s_render.rule_parts(b)
+        self.assertEqual([p for p, _t in parts["R1"]["tree"]], ["bind[0]", "app", "obl", "obl.and[0]", "obl.and[1]", "obl.and[1].not"])
+
+    def test_a_rule_edit_changes_its_line_and_every_path_above(self):
+        new = [l.replace("st.stopped(v)", "st.halted(v)") for l in TREE]
+        got = s_render.changed_parts(block(("R1", ["(root)"], TREE)), block(("R1", ["(root)"], new)))
+        self.assertEqual(got, {"R1": ["obl", "obl.and[0]"]})
+
+    def test_a_new_path_and_a_new_rule(self):
+        new = TREE + ["  obl.and[2]  st.signal(v)"]
+        got = s_render.changed_parts(block(("R1", ["(root)"], TREE)), block(("R1", ["(root)"], new), ("R2", ["(composed)"], ["obl  TRUE"])))
+        self.assertEqual(got, {"R1": ["obl", "obl.and[2]"], "R2": ["obl"]})
+
+    def test_a_changed_head_changes_every_path_of_its_rule(self):
+        got = s_render.changed_parts(block(("R1", ["(root)"], TREE)), block(("R1", ["(root)", "declared facts read: fact.x"], TREE)))
+        self.assertEqual(got, {"R1": ["app", "bind[0]", "obl", "obl.and[0]", "obl.and[1]", "obl.and[1].not"]})
+
+    def test_a_changed_concept_body_changes_every_path_of_each_rule_reading_it(self):
+        tree = TREE[:-1] + ["    obl.and[1].not  kin.speed(v) > param<p.limit>  [body of concept c.fast]"]
+        other = ["obl  st.stopped(v)"]
+        old = block(("R1", ["(root)"], tree), ("R2", ["(composed)"], other))
+        got = s_render.changed_parts(old, old, {"concepts": {"c.fast": "a"}}, {"concepts": {"c.fast": "b"}})
+        self.assertEqual(sorted(got), ["R1"])
+        self.assertEqual(len(got["R1"]), 6)
+        self.assertEqual(s_render.changed_parts(old, old, {"concepts": {"c.fast": "a"}}, {"concepts": {"c.fast": "a"}}), {})
+
+    def test_a_changed_parameter_value_changes_the_paths_naming_it(self):
+        b = block(("R1", ["(root)"], TREE))
+        got = s_render.changed_parts(b, b, {"params": [{"name": "p.limit", "shown": "1 m/s"}]},
+                                     {"params": [{"name": "p.limit", "shown": "2 m/s"}]})
+        self.assertEqual(got, {"R1": ["obl", "obl.and[1]", "obl.and[1].not"]})
+
+    def test_a_reference_to_a_changed_rule_is_changed(self):
+        reader = ["obl  and", "  obl.and[0]  rule R2 is complied with (its binder v is v); a rule not engaged counts as complied with",
+                  "  obl.and[1]  st.stopped(v)"]
+        old = block(("R1", ["(root)"], reader), ("R2", ["(composed)"], ["obl  st.a(v)"]))
+        new = block(("R1", ["(root)"], reader), ("R2", ["(composed)"], ["obl  st.b(v)"]))
+        self.assertEqual(s_render.changed_parts(old, new), {"R1": ["obl", "obl.and[0]"], "R2": ["obl"]})
+
+    def test_a_rule_set_member_change_reaches_the_reader(self):
+        reader = ["obl  rule set #lawful:every: v complies with every member engaged for it"]
+        head = ["(root)", "Rule sets this rule reads:", "- `#lawful:every`: every rule. Members: R2"]
+        old = block(("R1", head, reader), ("R2", ["(member)"], ["obl  st.a(v)"]))
+        new = block(("R1", head, reader), ("R2", ["(member)"], ["obl  st.b(v)"]))
+        self.assertEqual(s_render.changed_parts(old, new), {"R1": ["obl"], "R2": ["obl"]})
+
+
+class InARepair(Base):
+
+    def test_a_readers_finding_off_the_changed_part_is_a_note_and_the_label_repair_is_kept(self):
+        from scripts.tests.test_label_repair_review_hook import fix_labels, repair, with_reader
+        with labelled() as (run, ledger, training, by_id, fake, persist):
+            with_reader(run, ledger, fake, persist)
+            script(fake, L[5], CLEAR)
+            script(fake, L[1], answer({**finding("y1"), "location": {"rule": N[1], "path": "obl"}}))   # N-1 is not changed
+            fix_labels(training)
+            self.assertEqual(repair(run, ledger, training, by_id), "committed")
+            row = br.own_status(run, ledger, L[1])["row"]
+            self.assertEqual((row["disposition"], row["findings"]), ("s_clear", []))
+            self.assertEqual([(n["key"], n["why"]) for n in row["notes"]], [("y1", br.RECHECK_NOTE)])
+            self.assertEqual(row["recheck"]["changed"], {N[5]: ["obl"]})
+
+    def test_a_readers_finding_on_the_changed_part_rolls_the_label_repair_back(self):
+        from scripts.tests.test_label_repair_review_hook import fix_labels, repair, with_reader
+        with labelled() as (run, ledger, training, by_id, fake, persist):
+            with_reader(run, ledger, fake, persist)
+            rows = live_rows(run)
+            script(fake, L[5], CLEAR)
+            script(fake, L[1], answer({**finding("y1"), "location": {"rule": N[5], "path": "obl"}}))
+            fix_labels(training)
+            self.assertEqual(repair(run, ledger, training, by_id), "rolled_back")
+            self.assertEqual(live_rows(run), rows)
+
+    def test_the_review_line_keeps_a_target_whose_new_finding_is_off_the_changed_part(self):
+        with closing({L[2]: s_answer(L[2], s_finding(L[2], "f1"))}) as (run, ledger, training, by_id, fake, seen, persist):
+            without_data(run, ledger, L[2])
+            elsewhere = {**s_finding(L[2], "y1", condition="C2"), "location": {"rule": N[2], "path": "app"}}
+            script(fake, L[2], s_answer(L[2], elsewhere))
+            out = repairs(run, ledger, training, by_id, [])
+            self.assertEqual(out, {L[2]: ["committed"]})
+            st = run.label_states[L[2]]
+            self.assertEqual((st["state"], ledger.entries[L[2]].state), (review_repair.WITHOUT_DATA, "accepted"))
+            row = br.own_status(run, ledger, L[2])["row"]
+            self.assertEqual((row["disposition"], row["findings"], row["recheck"]["resolved"]), ("s_clear", [], ["f1"]))
+            self.assertIn(("y1", br.RECHECK_NOTE), [(n["key"], n["why"]) for n in row["notes"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

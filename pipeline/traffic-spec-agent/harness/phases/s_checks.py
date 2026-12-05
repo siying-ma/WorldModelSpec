@@ -299,6 +299,25 @@ finding on that item in that dimension is the old finding reviewed, not fixed, w
 distinction; an old added condition is reviewed when a new added-condition finding carries its id, and
 resolved otherwise; nothing is pending. The ids decide only which item is which; whether the ratings
 answer the old problem is the reviewer's assessment, as in any review.
+
+Two samples (`combine_samples`). A review in the review stage takes two answers on the same rules: the
+first a plain review, the second a re-review anchored on the first (its context's `earlier` taken from
+the first answer). Each is judged alone as above; the review's findings and holes are then the first's
+that the second also holds at the same place, and every other finding or hole of either is a note:
+- a finding of the first is agreed when the second, read by id against it (`anchored_changes`), flags
+  the same item in the same dimension, or carries an added-condition finding with its id (the first's
+  finding reviewed, not fixed); an agreed finding is kept as the first gave it. A finding of the first
+  the second does not flag there (resolved, or its item withdrawn, dropped, unrated or cannot_rate), and
+  a finding of the second no finding of the first matches, is a note `single_sample` naming the sample
+  that gave it (0 or 1) and whether it was a finding or a hole, with the whole row;
+- a hole of the first is kept when the second holds a hole that is the same (`same_hole`): of the same
+  kind on the same item (its obligation, condition and item, where the second is anchored on the first),
+  or with the same key, or of the same kind on an overlapping span of the same source; every other hole
+  of either sample is such a note;
+- the disposition is `disposition` of the kept findings and holes, with the first answer's count of
+  assessments; the decomposition, the items and every other list are the first answer's.
+A second answer not anchored on the first (the first showed no item to assess again) agrees with no
+finding, and its holes are matched by key or span only.
 """
 from __future__ import annotations
 
@@ -346,6 +365,8 @@ NOTE_WHY = ("no_behaviour_difference", "verdicts_equal", "rule_basis_not_indexed
             "parameter_value_mismatch", "reading_not_approved", "premise_quote", "premise_approval",
             "open_premise_inconsistent", "parameter_value_without_parameter", "corpus_source_invalid",
             "distinction_none")
+#: Why a finding or a hole of one sample of a two-sample review is a note: the other sample holds none at its place.
+SINGLE_SAMPLE = "single_sample"
 #: The warnings of what `derive` handles where it occurs.
 WARNINGS = ("related_location_dropped", "approval_not_credited", "rated_as_dropped", "open_entry_unknown")
 DISPOSITIONS = ("s_clear", "s_conditional", "s_incomplete", "s_finding", "s_failed", "not_applicable_permission")
@@ -1687,3 +1708,64 @@ def anchored_changes(old_row, new_row, new_answer, ctx):
     new = [_key(f) for f in news if _key(f) not in matched]
     return Changes(new=tuple(sorted(new)), resolved=tuple(sorted(resolved)), reviewed=tuple(sorted(reviewed)),
                    uncovered=tuple(uncovered), targets={tk: m.to_dict() for tk, m in corr.items()})
+
+
+# ---------------------------------------------------------------------------------------------
+# Two samples: the first answer's findings and holes that the second holds at the same place
+# ---------------------------------------------------------------------------------------------
+def _hole_span(h):
+    at = h.get("at") if isinstance(h, dict) else None
+    if isinstance(at, (list, tuple)) and len(at) == 3 and all(isinstance(x, int) and not isinstance(x, bool) for x in at[1:]):
+        return at[0], at[1], at[2]
+    return None
+
+
+def hole_key(h) -> str:
+    """A hole's stable key (a hole without one by its content)."""
+    return str(h.get("key")) if isinstance(h, dict) and h.get("key") else json.dumps(h, sort_keys=True)
+
+
+def same_hole(a, b, by_item: bool = False) -> bool:
+    """Whether the holes `a` and `b` are the same hole: the same key; or the same kind located in the same
+    source on overlapping spans (each starts before the other ends: a reviewer may quote the same words
+    with a different span, and a hole's key includes its span); or, with `by_item` (two answers whose
+    items share their ids), the same kind on the same item (obligation, condition and item, the
+    obligation given)."""
+    if hole_key(a) == hole_key(b):
+        return True
+    if not isinstance(a, dict) or not isinstance(b, dict) or a.get("kind") != b.get("kind"):
+        return False
+    s, o = _hole_span(a), _hole_span(b)
+    if s and o and s[0] == o[0] and s[1] < o[2] and o[1] < s[2]:
+        return True
+    return by_item and a.get("obligation") is not None and \
+        (a.get("item"), a.get("obligation"), a.get("condition")) == (b.get("item"), b.get("obligation"), b.get("condition"))
+
+
+def single_note(row, sample: int, entry: str) -> dict:
+    """A finding or a hole of one sample that the other sample does not hold, as a note (`SINGLE_SAMPLE`)."""
+    return {**row, "why": SINGLE_SAMPLE, "sample": sample, "entry": entry}
+
+
+def combine_samples(first: dict, second: dict, second_answer, second_ctx, policy: str) -> dict:
+    """{"findings", "holes", "notes", "clusters", "disposition", "agreed"} of a review of two valid samples
+    (module docstring): `first` and `second` their judgments (`findings`, `holes`; the first with its
+    `answer_sha` and `assessed`), `second_answer` the second answer and `second_ctx` the context it was
+    judged on. `notes` are the `single_sample` notes only; `agreed` the keys of the first's findings kept."""
+    anchored = anchored_on(first, second_ctx)
+    f1, f2 = list(first.get("findings") or []), list(second.get("findings") or [])
+    if anchored:
+        ch = anchored_changes(first, second, second_answer, second_ctx)
+        agreed, alone = set(ch.reviewed), set(ch.new)
+    else:
+        agreed, alone = set(), {_key(f) for f in f2}
+    findings = [f for f in f1 if _key(f) in agreed]
+    notes = [single_note(f, 0, "finding") for f in f1 if _key(f) not in agreed]
+    notes += [single_note(f, 1, "finding") for f in f2 if _key(f) in alone]
+    h1, h2 = list(first.get("holes") or []), list(second.get("holes") or [])
+    holes = [h for h in h1 if any(same_hole(h, g, anchored) for g in h2)]
+    notes += [single_note(h, 0, "hole") for h in h1 if not any(h is k for k in holes)]
+    notes += [single_note(g, 1, "hole") for g in h2 if not any(same_hole(h, g, anchored) for h in h1)]
+    derived = {"findings": findings, "holes": holes, "assessed": int(first.get("assessed") or 0)}
+    return {"findings": findings, "holes": holes, "notes": notes, "clusters": clusters(findings),
+            "disposition": disposition([], derived, policy), "agreed": sorted(agreed)}
