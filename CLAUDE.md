@@ -407,14 +407,25 @@ exposes are fixed:
   defects, so they are how a change to the review is measured.
 - **When the subset is most of the corpus.** When the laws to rerun, with the nodes that compose a
   defective accepted node, cover most of the corpus, the restart is a fresh full run.
-- **How.** Launch the run with `--base_run <previous run>`: its accepted nodes and concepts are
-  reused read-only, and the library keeps that run's files, so there is no `init --fresh`. A new
-  run id starts a new `rulings.jsonl`. No ruling of a law the subset re-plans carries over; the
-  upheld obligations of a record the run inherits are carried, read-only.
-- **The subset files.** Its `laws.jsonl`, with the `definitions.jsonl` beside it, is written by a
-  script from the corpus file into `results/<run>/laws/`, never by hand and never under `laws/`.
-- **After a change to Core or the ontology.** `python -m harness verify` must pass on the base
-  run's nodes; a node that no longer builds or passes its witnesses joins the subset.
+- **How.** Launch the run's generation stage with `--copy_from <previous run>`. At its first launch
+  the run copies from the previous run, into its own state and library, every law the subset does not
+  list with its plan, its nodes and concepts and their files, fences, concept rulings, aggregate
+  admissions, declarations and reading entries; it records the previous run's identity and digests
+  once, and reads nothing of it afterwards. Only the listed laws are planned. Every law of the corpus,
+  listed or copied, is then reviewed and label-checked in the run's own stages: the previous run's
+  review and label results and its acceptances are never read or counted. A repair may change any
+  record of the run, a copied one included; the previous run's directory and committed files are
+  never written. A new run id starts a new `rulings.jsonl`. No ruling of a law the subset re-plans
+  carries over; the upheld obligations of a copied concept come with it.
+- **The deliverable.** The library a development run delivers is that of the newest run. The
+  previous run is only a source: it may be kept to compare the change's effect, rescored only in a
+  tree copy of its own, and a later subset run copies from the newest run.
+- **The subset files.** `laws.jsonl` (the previous run's corpus, with the current row of every law to
+  re-plan), `definitions.jsonl` and `replan.json` (the laws to re-plan) are written by
+  `scripts/subset_laws` into `results/<run>/laws/`, never by hand and never under `laws/`.
+- **After a change to Core or the ontology.** The run's first generation launch holds every copied
+  record to today's gates before any session; a law whose record no longer builds or passes its
+  witnesses joins the subset and is planned again in this run.
 - **A fix covers the records already accepted.** Each revision states what it means for the
   accepted nodes and concepts a later run may reuse, and for their callers, and how that is
   checked. A record confirmed defective is re-planned, repaired or fenced before it is reused;
