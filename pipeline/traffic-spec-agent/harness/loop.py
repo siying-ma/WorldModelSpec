@@ -21,7 +21,7 @@ from .phases import plan as plan_phase, review as review_phase, validate as vali
 from .phases import aggregate as aggregate_phase
 from .model import definitions as definitions_mod
 from .store.ledger import TERMINAL, JUDGE_STAGES, REPAIRED
-from .store import deferred_gaps, jsonl, stages
+from .store import copy_entry, deferred_gaps, jsonl, stages
 from .store.paths import run_is_new
 from .store.budget import BudgetPaused, RunPaused, RunStopped
 from .store import shared_failures
@@ -130,8 +130,9 @@ def mark_defective(run: Run, opts: Options, dep, task: Path, to_user: list) -> N
     if callers:
         laws = sorted({Node(run.all_nodes()[c]).law for c in callers if c in run.all_nodes()})
         to_user.append(f"concept `{dep.concept}` was found defective on a reported counterexample ({dep.line[:200]}); accepted callers "
-                       f"{callers} were judged with it — to re-run their laws: python -m scripts.subset_laws <new run> {opts.laws} "
-                       + " ".join(laws) + f" and launch with --base_run {opts.run_id}; the evidence is in {task}")
+                       f"{callers} were judged with it — to re-run their laws: python -m scripts.subset_laws <new run> {opts.run_id} "
+                       f"<corpus laws.jsonl> " + " ".join(laws) + f" and launch its generation stage with --copy_from {opts.run_id}; "
+                       f"the evidence is in {task}")
 
 
 def fenced_provider_reasons(run: Run, n: Node, fenced_used: list[str]) -> list[str]:
@@ -273,11 +274,20 @@ def refresh_inactive(run: Run) -> None:
 
 
 def subset_command(run: Run, opts: Options, node_ids: list[str]) -> str:
-    """The subset continuation that re-plans the laws of these nodes: the run to start from is this
-    one when it accepted records of its own, else its base run, whose listed laws are kept; the
-    corpus is the base chain's first run's."""
+    """The subset continuation that re-plans the laws of these nodes. From a run with a stage record:
+    a subset run copying from it (from its base run when it is a test run), its corpus the source's.
+    From a run made before stages (no stage record, which no subset run copies from): the base-run
+    continuation, the run to start from being this one when it accepted records of its own, else its
+    base run, whose listed laws are kept, the corpus the base chain's first run's."""
     from .store.state import listed_laws
     laws = {Node(run.all_nodes()[i]).law for i in node_ids if i in run.all_nodes()}
+    if (run.dir / stages.STAGES_FILE).exists():
+        source = opts.base_run if opts.mode == "test" and opts.base_run else opts.run_id
+        try:
+            corpus = copy_entry.source_corpus(source)
+        except (ValueError, KeyError):
+            corpus = "<corpus laws.jsonl>"
+        return copy_entry.subset_command(f"{opts.run_id}_fix", source, corpus, laws)
     own = bool(run.accepted_nodes or run.accepted_concepts)
     base = opts.run_id if own or not opts.base_run else opts.base_run
     if base == opts.base_run:
@@ -345,7 +355,7 @@ def admission_preflight(run: Run, opts: Options, reading, base: dict, context_ba
         return notes, ""
     split = opts.label_deferred or opts.label_stage or opts.review_stage or (run.dir / "handoff" / "manifest.json").exists()
     if split and ledger is not None:
-        return notes + split_fence_routes(run, ledger, kept), ""
+        return notes + split_fence_routes(run, ledger, kept, generation=bool(opts.label_deferred)), ""
     lines = [f"`{i}`: {run.fenced[i].get('evidence', '')[:240]}" for i in kept]
     return notes, ("accepted node(s) this run keeps are fenced (they fail today's gates, or call or compose a record that does) — "
                    + "; ".join(lines) + f". Re-plan their laws in a subset continuation: {subset_command(run, opts, kept)}")
@@ -369,18 +379,24 @@ def awaits_returned(run: Run, ident: str) -> bool:
     return False
 
 
-def split_fence_routes(run: Run, ledger: Ledger, kept: list[str]) -> list[str]:
+def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bool = False) -> list[str]:
     """In a split run, each law with a kept node a check rejected on its own (its gate, its context, or
     another reason of its own, never only for composing a fenced node) is handed to the operator on
-    `decision:<law>`, uncharged, an accepted one losing its acceptance first (`revoke_law`). The laws
-    whose nodes are fenced only through it are routed after, from their codes, which name it
-    (`revalidate_acceptance`). Returns the operator's notices."""
-    nodes, out = run.all_nodes(), []
+    `decision:<law>`, uncharged, an accepted one losing its acceptance first (`revoke_law`). In a
+    generation launch (`generation`), a law a subset run copied from its source (`inherited`) with such
+    a node joins the subset instead (`join_subset`). The laws whose nodes are fenced only through it
+    are routed after, from their codes, which name it (`revalidate_acceptance`). Returns the operator's
+    notices."""
+    nodes, out, joins = run.all_nodes(), [], {}
     for i in kept:
         f = run.fenced[i]
         if f.get("reason") == "dependency" and f.get("provider") in run.fenced:
             continue
         law = Node(nodes[i]).law
+        e = ledger.entries.get(law)
+        if generation and e is not None and e.inherited and e.state not in ("blocked", "failed"):
+            joins.setdefault(law, []).append(i)
+            continue
         if law not in ledger.entries or ledger.entries[law].state in ("blocked", "failed"):
             continue
         why = (f"`{i}` is fenced ({f.get('reason')}: {str(f.get('evidence', ''))[:240]}); a split run has no supported recovery "
@@ -389,7 +405,39 @@ def split_fence_routes(run: Run, ledger: Ledger, kept: list[str]) -> list[str]:
             revoke_law(run, ledger, law, why, [[i, i, FENCED]])
         ledger.block(law, [f"decision:{law}"], [why])
         out.append(f"`{law}` held for you: {why} (python -m harness reopen {run.opts.run_id} --laws {law})")
+    for law, ids in sorted(joins.items()):
+        out += join_subset(run, ledger, law, ids)
     return out
+
+
+def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]:
+    """A law the subset run copied, with nodes `ids` fenced for a cause of their own record (they fail
+    today's gates, their context or their obligations), joins the subset in a generation stage: it is
+    returned to its planner, uncharged, an accepted one losing its acceptance first, and leaves its copy
+    (`Ledger` moves `inherited` to `inherited_history`); each of those nodes is withdrawn from the
+    published view as a candidate withdraws one (its record, its two files, its place in the callers of
+    the concepts it calls), its law's plan still listing it, so it is planned and coded again under its
+    id, and its fence goes to the fence history: the version coded again is judged by its own gate and
+    the admission rechecks after it, never by the fence of the version withdrawn, whose record it may
+    repeat. A record composing one of them is fenced for it and waits (`awaits_returned`). The source's
+    record and files are never touched. Returns the operator's notices."""
+    from .phases.candidate import own_files, update_callers
+    src = (ledger.entries[law].inherited or {}).get("from")
+    why = ("fails today's gates: joins the subset — " + "; ".join(
+        f"`{i}` fenced ({run.fenced[i].get('reason')}: {str(run.fenced[i].get('evidence', ''))[:200]})" for i in ids) + "; no attempt counted")
+    if ledger.entries[law].state == "accepted":
+        revoke_law(run, ledger, law, why, [[i, i, FENCED] for i in ids])
+    ledger.return_uncharged(law, [why])
+    for nid in ids:
+        old = run.accepted_nodes.pop(nid, None)
+        if old is None:
+            continue
+        for rel in own_files("node", nid):
+            (paths.LIBRARY / rel).unlink(missing_ok=True)
+        update_callers(run.accepted_concepts, nid, old, None)
+        integrate_phase.lift_fence(run, nid, f"withdrawn in iteration {run.iteration}: its law joins the subset and plans it again")
+    refresh_inactive(run)
+    return [f"`{law}` (copied from `{src}`) is planned again in this run: {why}"]
 
 
 def admission_closure(run: Run, law: str, ledger: Ledger) -> tuple[list[tuple[str, str]], list[str]]:
@@ -1331,16 +1379,21 @@ def _concept_id_of_dirname(dirname: str) -> str:
     return f"drv.{fam}.{name}"
 
 
+def _strays() -> str:
+    """The dated folder under `results/` that keeps library files no run's record is known to name."""
+    import datetime
+    return "library_strays_" + datetime.datetime.now().strftime("%Y-%m-%d")
+
+
 def _owner_run(ident: str, first: str | None = None) -> str:
     """The run whose accepted records name a node or concept, `first` (the base run) tried before
     the others, else a dated strays folder."""
-    import datetime
     for d in ([paths.run_dir(first)] if first else []) + sorted(paths.RESULTS.glob("*")):
         for name, key in (("accepted_nodes.jsonl", "node_id"), ("accepted_concepts.jsonl", "concept_id")):
             f = d / name
             if f.exists() and any(json.loads(l).get(key) == ident for l in f.read_text(encoding="utf-8").splitlines() if l.strip()):
                 return d.name
-    return "library_strays_" + datetime.datetime.now().strftime("%Y-%m-%d")
+    return _strays()
 
 
 def check_library_isolation(run: Run) -> None:
@@ -1351,7 +1404,9 @@ def check_library_isolation(run: Run) -> None:
     snapshot already holds the file, a dated strays folder under `results/`). An
     accepted record whose files are gone cannot be composed or called: its files are restored from
     this run's snapshot, or from the candidates an integration kept. The run refuses to start only
-    for a file that can be neither moved nor restored."""
+    for a file that can be neither moved nor restored. A subset run (`copy_from`) moves a stray file
+    into the strays folder alone: no other run's directory is read or written for it, its source's
+    least of all (that run's committed files stay in its own freeze)."""
     on_disk_nodes, on_disk_concepts = set(index_sync.node_ids()), set(index_sync.concept_ids())
     finished = finished_tasks(run)                           # gated `OK` in an unfinished iteration, not yet accepted: the resume reviews them
     stray = sorted(((on_disk_nodes - set(run.all_nodes())) | (on_disk_concepts - set(run.all_concepts()))) - finished)
@@ -1359,11 +1414,12 @@ def check_library_isolation(run: Run) -> None:
     moved, restored, lost = [], [], []
     for ident in stray:
         kind = "concept" if ident in on_disk_concepts else "node"
-        dest = paths.RESULTS / _owner_run(ident, run.opts.base_run) / "library_snapshot"
+        copy_run = bool(getattr(run.opts, "copy_from", None))
+        dest = paths.RESULTS / (_strays() if copy_run else _owner_run(ident, run.opts.base_run)) / "library_snapshot"
         for rel in _lib_files(kind, ident):
             src = paths.LIBRARY / rel
             if src.exists() and (dest / rel).exists():                # an archived copy is never overwritten
-                dest = paths.RESULTS / _owner_run("", None) / "library_snapshot"   # no record names "": the strays folder
+                dest = paths.RESULTS / (_strays() + time.strftime("_%H%M%S") if copy_run else _owner_run("", None)) / "library_snapshot"   # no record names "": the strays folder
             if src.exists():
                 (dest / rel).parent.mkdir(parents=True, exist_ok=True); shutil.move(str(src), str(dest / rel)); moved.append(rel)
     # the copies an accepted record's files are restored from: the run's library snapshot, then the candidates an
@@ -1621,7 +1677,8 @@ def semantic_inputs(opts: Options) -> dict:
     (`deferred_gaps`, read whole: a missing or unreadable list stops), the acquisition profile a run names with the parameter it
     resolves to, the operator's readings record when its file exists (`operator_readings`, read whole: a record it
     refuses, or one whose entries on the corpus' laws do not resolve against it, stops; an absent file adds no key),
-    and a base run's accepted records. A resume against another value of any of them, or without one the run was
+    a base run's accepted records, and a subset run's entry record (`copy`, `copy_entry.file_digest`; the corpus
+    digest covers the subset's `replan.json`). A resume against another value of any of them, or without one the run was
     started with, would mix two runs, and stops before any record is rewritten.
     The digests do not cover the whole harness: the run version is what refuses a run another version
     started."""
@@ -1635,7 +1692,7 @@ def semantic_inputs(opts: Options) -> dict:
         return h.hexdigest()[:24]
     laws = Path(opts.laws)
     precedence = Path(opts.definition_precedence or definitions_mod.DEFAULT_PRECEDENCE)
-    out = {"corpus": digest([laws, laws.with_name("definitions.jsonl")]),
+    out = {"corpus": digest([laws, laws.with_name("definitions.jsonl"), laws.with_name("replan.json")]),
            "definition_precedence": digest([precedence]),
            "resolver": digest([paths.REPO / "harness" / "model" / "definitions.py"]),
            "ontology": digest([Path(opts.ontology)]),
@@ -1648,6 +1705,9 @@ def semantic_inputs(opts: Options) -> dict:
     readings = operator_readings.semantic_digest(laws=laws)
     if readings is not None:
         out["operator_readings"] = readings
+    if getattr(opts, "copy_from", None):                  # a subset run's entry record, read whole each time
+        from .store import copy_entry
+        out["copy"] = copy_entry.file_digest(paths.run_dir(opts.run_id))
     if opts.base_run:
         from .store.state import base_view
         import hashlib as _h
@@ -1795,8 +1855,10 @@ def metadata_refusal(run: Run) -> str | None:
         snap = jsonl.read_json(run.state_file, None)
     except jsonl.DataIntegrityError as e:
         return f"its snapshot state.json cannot be read ({e})"
-    if snap is None:
-        past = sorted(p.name for p in run.dir.iterdir() if p.name.startswith("iter-") or p.name in PROGRESS_FILES)
+    if snap is None:                                    # a subset run's entry writes its copied rulings before that snapshot
+        from .store.copy_entry import ENTRY_FILES
+        entry = ENTRY_FILES if o.get("copy_from") else ()
+        past = sorted(p.name for p in run.dir.iterdir() if p.name.startswith("iter-") or (p.name in PROGRESS_FILES and p.name not in entry))
         if past:
             return f"its snapshot state.json is missing, while {past} show it ran past its initialisation"
     elif snapshot_defects(snap, run.opts.run_id):
@@ -1893,6 +1955,25 @@ def input_refusal(run: Run, opts: Options) -> None:
             raise SystemExit(f"[loop] acquisition profile `{opts.acquisition_profile}`: " + "; ".join(bad))
 
 
+def copy_refusal(run: Run, opts: Options, new: bool, saved: dict | None) -> dict | None:
+    """Before anything of the run is written: a run another run copied its laws from is refused
+    (`state.copy_tenancy_refusal`); a launch's `copy_from` must stand (`copy_entry.option_refusal`);
+    and a subset run whose entry is not yet committed (no snapshot) holds its source to the entry
+    refusals, every cause named with the subset that would pass. Returns the copy plan to enter, or None."""
+    from .store.state import copy_tenancy_refusal
+    why = copy_tenancy_refusal(opts.run_id, "resumed")
+    why = why or copy_entry.option_refusal(opts, new, saved)
+    if why:
+        raise SystemExit(f"[loop] run `{opts.run_id}` cannot be resumed or started: {why} — nothing of this run was rewritten")
+    if not opts.copy_from or run.state_file.exists():
+        return None
+    bad, plan = copy_entry.examine(opts.copy_from, opts.run_id, Path(opts.laws), Path(opts.reading))
+    if bad:
+        raise SystemExit(f"[loop] run `{opts.run_id}` cannot copy from `{opts.copy_from}`:\n  - " + "\n  - ".join(bad)
+                         + "\n— nothing of this run was rewritten")
+    return plan
+
+
 def _run_loop(opts: Options) -> dict:
     from .store import owner
     run = Run(opts)
@@ -1925,6 +2006,7 @@ def _run_loop(opts: Options) -> dict:
     refusal = launch_refusal(opts)                      # the options and the environment, before anything is written
     if refusal:
         raise SystemExit(f"[loop] run `{opts.run_id}` cannot be resumed or started: {refusal} — nothing of this run was rewritten")
+    copy_plan = copy_refusal(run, opts, new, saved_first)   # a subset run's source, held to the entry refusals, read only
     normalise_options(opts)
     saved_roots = (saved_first or {}).get("repo_roots") or []
     paths.register_roots(saved_roots)                   # saved paths of a run that ran at another root read in this repository
@@ -1945,6 +2027,8 @@ def _run_loop(opts: Options) -> dict:
         if refusal:
             raise SystemExit(f"[loop] run `{opts.run_id}` cannot be started: {refusal} — nothing of this run was rewritten")
     semantic = semantic_inputs(opts)
+    if copy_plan is not None:                            # before its entry is committed, the record entry writes
+        semantic["copy"] = copy_plan["record"]["digest"]
     if saved_first is not None:                         # every resume, snapshot or not, before any recovery, rewrite or session
         was = (saved_first.get("semantic") or {}) if stage is None else (stage.get("semantic") or {})
         changed = sorted(k for k in set(was) | set(semantic) if was.get(k) != semantic.get(k))
@@ -2011,6 +2095,10 @@ def _run_loop(opts: Options) -> dict:
         record_limit_changes(run, saved_first, opts)
     # a run with a stage record keeps the semantic inputs it first recorded: its stages record their own
     write_options(run, opts, semantic if new or stage is None else saved_first.get("semantic"), saved_roots, marker)
+    if copy_plan is not None:                            # a subset run's entry, committed with its first snapshot
+        for line in copy_entry.enter(run, opts, copy_plan, corpus.load_laws(opts.laws), corpus.load_definitions(opts.laws),
+                                     ontology.load(opts.ontology)):
+            print(f"[loop] {line}")
     doctor_ok()
     snap = run.restore_state()                            # projections completed from the snapshot before anything reads them
     run.load_accepted()

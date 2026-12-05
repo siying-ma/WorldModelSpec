@@ -6,6 +6,7 @@ from pathlib import Path
 from ..model import nodeid
 from ..model.blueprint import Node, concepts_of
 from ..store import paths
+from ..store.copy_entry import origin_counts, origin_line
 from ..store.gaps import GapLedger
 from ..store.ledger import GATE_COST_BOUND, Ledger
 from ..store.state import Run
@@ -119,6 +120,9 @@ def write_feedback(run: Run, ledger: Ledger, notes: list[str], to_user: list[str
                                    f"{costs['core_panics']} panicked (a Core defect); held for you: "
                                    + (", ".join(f"`{i}`" for i in costs["held_for_operator"]) or "none")]
     to_user = list(to_user) + candidate_link_lines(run)
+    origins = origin_counts(run, ledger) if hasattr(run, "dir") else None
+    if origins is not None:
+        to_user = list(to_user) + [origin_line(origins)]
     scope = scope_report(run, ledger)
     if scope != "all":
         to_user = list(to_user) + [scope_line(scope)]
@@ -142,6 +146,8 @@ def write_feedback(run: Run, ledger: Ledger, notes: list[str], to_user: list[str
             summary["training_data"] = {"invalid": str(e)[:300]}
     if scope != "all":
         summary["scope"] = scope
+    if origins is not None:
+        summary["origins"] = origins
     (run.dir / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
@@ -177,7 +183,10 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
     accepted laws by how they stand on the labels
     (`review_repair.accepted_counts`: aligned, unverified, accepted_without_training_data, other), and
     `training_data`, the definition's name and the digest of the run's frozen training-data table (None
-    before the run's first labels launch wrote it, `invalid` when it does not verify). `awaiting_review` is a
+    before the run's first labels launch wrote it, `invalid` when it does not verify). A subset run (one
+    that copied laws from a source run) adds `origins`, its laws counted apart as listed, joined,
+    inherited and inherited_revised (`copy_entry.origin_counts`): acceptance counts of subset runs are
+    not comparable between runs. `awaiting_review` is a
     status of a stage with no work of its own while the review stage has work. `spend` is the run's
     spend with money and the Claude API equivalent apart, and each vendor's spend split into verified,
     conservative (settled at a reservation, the charge unknown) and unresolved (`spend_report`).
@@ -194,6 +203,12 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
                     "pending": pending_lists(run, ledger),
                     "generation": generation_report(run, ledger, status, stop)})
     summary["spend"] = spend_report(run.dir / "usage.jsonl")
+    try:
+        origins = origin_counts(run, ledger)
+    except Exception as e:                           # a record that cannot be read: said, never counted as no copy
+        origins = {"unreadable": f"{type(e).__name__}: {str(e)[:300]}"}
+    if origins is not None:
+        summary["origins"] = origins
     try:
         scope = scope_report(run, ledger)
     except Exception as e:                           # a stage record that cannot be read: no reading of the scope, never "all"

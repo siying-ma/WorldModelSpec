@@ -114,6 +114,11 @@
 # An option whose value is empty is not passed.
 # ACQUISITION_PROFILE (a profile of config/acquisition_profiles.json) is passed by `new` only, when set; a
 # run keeps its profile (a semantic input), so `resume` refuses it. Unset, the run may read no `heading_since`.
+# COPY_FROM (a subset run's source run) is passed by `new` only, as --copy_from, when set; `resume` refuses it (the
+# run keeps its source). Its subset files are written first with `python -m scripts.subset_laws <run> <source run>
+# <corpus laws.jsonl> <law id>...` into results/<id>/laws/, which LAWS then defaults to. The source's run directory
+# must be present here at that first launch only (untracked is enough: `git archive` it from its run branch); the
+# launcher fetches nothing for it.
 # `new` passes every one, set or defaulted. `resume` passes only those set in this invocation: every
 # other option is the run's saved one (the loop keeps a run's options), so a resume never lowers or
 # raises a budget, a model or an effort by itself. Raising a budget or a repair count is explicit: on `resume`,
@@ -613,6 +618,12 @@ given() { [ -n "${!1+x}" ]; }                          # set in this invocation'
 if [ "$ACTION" = resume ] && given ACQUISITION_PROFILE; then
   die "a run keeps the acquisition profile it started with: ACQUISITION_PROFILE is given to \`new\` only"
 fi
+if [ "$ACTION" = resume ] && given COPY_FROM; then
+  die "a subset run keeps the source it started with: COPY_FROM is given to \`new\` only"
+fi
+if [ "$ACTION" = new ] && [ -n "${COPY_FROM:-}" ] && ! given LAWS; then
+  LAWS=$RUN_DIR/laws/laws.jsonl                        # a subset run's corpus is the one scripts.subset_laws wrote
+fi
 if [ "$ACTION" = resume ] && { given CLAUDE_BUDGET || given OPENAI_BUDGET; } && ! given TOTAL_BUDGET; then
   die "on resume a budget changes only explicitly: with CLAUDE_BUDGET or OPENAI_BUDGET set, set TOTAL_BUDGET too"
 fi
@@ -676,7 +687,7 @@ git push --dry-run -q "$REMOTE" "HEAD:refs/heads/$BRANCH" >/dev/null 2>&1 || die
   || die "the OpenAI SDK (openai, which the concept review and the aggregate verifier call) does not import in $PYTHON: run setup.sh, or pip install 'openai>=1.66'"
 if [ "$ACTION" = new ]; then                            # the harness's own rule: no run directory, or only the run's law subset
   "$PYTHON" -c 'import sys; from pathlib import Path; from harness.store.paths import run_is_new; sys.exit(0 if run_is_new(Path(sys.argv[1])) else 1)' "$RUN_DIR" \
-    || die "$RUN_DIR holds more than the run's law subset (laws/laws.jsonl, laws/definitions.jsonl): a new run needs a new run id"
+    || die "$RUN_DIR holds more than the run's law subset (laws/laws.jsonl, laws/definitions.jsonl, laws/replan.json): a new run needs a new run id"
 fi
 "$PYTHON" -c 'import nrs_tools.atoms_train' 2>/dev/null \
   || die "the doctor's split tools (nrs_tools) are missing: run from a checkout of the whole WorldModelSpec repository, which carries pipeline/ontology_provenance/ beside this directory"
@@ -732,6 +743,7 @@ stage_flags() {                                        # the loop's stage option
   if [ "$ACTION" = new ]; then                         # a resume keeps the run's acceptance policy and profile
     STAGE_FLAGS=(--label_repair "${STAGE_FLAGS[@]}")
     [ -z "${ACQUISITION_PROFILE:-}" ] || STAGE_FLAGS+=(--acquisition_profile "$ACQUISITION_PROFILE")
+    [ -z "${COPY_FROM:-}" ] || STAGE_FLAGS+=(--copy_from "$COPY_FROM")
   fi
   return 0
 }

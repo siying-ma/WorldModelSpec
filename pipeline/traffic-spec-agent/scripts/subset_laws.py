@@ -1,10 +1,24 @@
-"""Write a development run's subset corpus: `results/<run>/laws/laws.jsonl`, holding the rows of the
-named laws as the corpus file has them, with the corpus's `definitions.jsonl` copied beside it.
+"""Write a subset run's corpus into `results/<run>/laws/`:
 
-    python -m scripts.subset_laws <run id> <corpus laws.jsonl> <law id> [<law id> ...]
+    python -m scripts.subset_laws <run id> <source run> <corpus laws.jsonl> <law id> [<law id> ...]
 
-The rows are copied byte for byte and in the corpus's order; a law id the corpus lacks stops the
-script, and so does a subset file already written with other contents.
+- `laws.jsonl`: every row of the source run's corpus, in its order, the row of each listed law taken
+  from the named corpus file instead; a listed law the source's corpus lacks follows, in the named
+  corpus's order (a new law enters only as a listed law);
+- `definitions.jsonl`: the named corpus's, copied beside it;
+- `replan.json`: the sorted listed ids, the laws the run plans again.
+The run is then launched in its generation stage with `--copy_from <source run>`, which copies every
+law not listed from the source at its first launch.
+
+Rows are copied byte for byte. A listed id the named corpus lacks stops the script, and so does a
+source run that has no stage record, or whose corpus file is no longer the one its active stage was
+built on (its rows could not be told); so does a law of the source that the named corpus words
+otherwise and the subset does not list (its new words would never be planned), or that the named
+corpus no longer holds. The files may be written again while the run has not started
+(its directory holds nothing but them); once it has, they are never changed.
+
+`subset(run, corpus, laws)` writes the earlier form, the listed rows alone with the definitions, read by
+a test run's or a run's `--base_run` continuation made before stages.
 """
 from __future__ import annotations
 import json, sys
@@ -14,6 +28,7 @@ from harness.store import paths
 
 
 def subset(run_id: str, corpus: Path, law_ids: list[str]) -> Path:
+    """The listed rows alone, as the corpus file has them, with its definitions; written once."""
     rows = [l for l in corpus.read_text(encoding="utf-8").splitlines() if l.strip()]
     keep = [l for l in rows if json.loads(l)["id"] in set(law_ids)]
     missing = sorted(set(law_ids) - {json.loads(l)["id"] for l in keep})
@@ -31,7 +46,52 @@ def subset(run_id: str, corpus: Path, law_ids: list[str]) -> Path:
     return out / "laws.jsonl"
 
 
+def subset_from(run_id: str, source: str, corpus: Path, law_ids: list[str]) -> Path:
+    """A subset run's three files (see the module's header); returns its `laws.jsonl`."""
+    from harness.store import copy_entry, stages
+    corpus = Path(corpus)
+    if not law_ids:
+        raise SystemExit("name at least one law to re-plan: a run that re-plans nothing is its source")
+    try:
+        stage = stages.active_stage(paths.run_dir(source))
+        scorpus = copy_entry.source_corpus(source)
+    except (ValueError, OSError, KeyError) as e:
+        raise SystemExit(f"run `{source}` cannot be read: {e}")
+    if stage is None:
+        raise SystemExit(f"run `{source}` has no stage record: a subset run copies from a staged run or another subset run")
+    if copy_entry.corpus_digest(scorpus) != (stage.get("semantic") or {}).get("corpus"):
+        raise SystemExit(f"{scorpus} is not the corpus run `{source}`'s active stage `{stage.get('stage_id')}` was built on: its rows "
+                         "cannot be told")
+    named = copy_entry.corpus_rows(corpus)
+    missing = sorted(set(law_ids) - set(named))
+    if missing:
+        raise SystemExit(f"{corpus}: no law {missing}")
+    srows = copy_entry.corpus_rows(scorpus)
+    listed = set(law_ids)
+    changed = sorted(l for l, line in srows.items() if l not in listed and l in named and named[l] != line)
+    if changed:
+        raise SystemExit(f"the words of {changed} in {corpus} differ from run `{source}`'s: list them, so they are planned again")
+    gone = sorted(l for l in srows if l not in named)
+    if gone:
+        raise SystemExit(f"{corpus} no longer holds run `{source}`'s laws {gone}: a subset run keeps its source's whole corpus, so "
+                         "name a corpus that holds them, or start a fresh run")
+    rows = [named[l] if l in listed else line for l, line in srows.items()] + [line for l, line in named.items() if l in listed and l not in srows]
+    rd = paths.run_dir(run_id)
+    out = rd / "laws"
+    files = {out / "laws.jsonl": "".join(l + "\n" for l in rows),
+             out / "definitions.jsonl": corpus.with_name("definitions.jsonl").read_text(encoding="utf-8"),
+             out / copy_entry.REPLAN_FILE: json.dumps(sorted(listed), indent=1) + "\n"}
+    if not paths.run_is_new(rd):
+        for f, text in files.items():
+            if not f.exists() or f.read_text(encoding="utf-8") != text:
+                raise SystemExit(f"run `{run_id}` has started: its subset files are never changed ({f.name} would)")
+    out.mkdir(parents=True, exist_ok=True)
+    for f, text in files.items():
+        f.write_text(text, encoding="utf-8")
+    return out / "laws.jsonl"
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 4:
+    if len(sys.argv) < 5:
         raise SystemExit(__doc__)
-    print(subset(sys.argv[1], Path(sys.argv[2]), sys.argv[3:]))
+    print(subset_from(sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4:]))

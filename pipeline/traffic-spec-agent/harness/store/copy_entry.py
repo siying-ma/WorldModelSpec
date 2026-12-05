@@ -1,0 +1,568 @@
+"""A subset run's entry: what a run launched with `copy_from` takes from its source run, once.
+
+A subset run re-plans only the laws its subset lists (`results/<run>/laws/replan.json`, written with
+the run's whole corpus by `scripts/subset_laws`). Every other law of its corpus is copied from the
+source run at the run's first launch, before its first snapshot:
+- the law's ledger entry: its plan's nodes, gaps, waits and reasons, an accepted law as `planned`, a
+  blocked or failed law in its state, every counter at zero, and `inherited` naming the source and the
+  law's state there;
+- the source's effective accepted nodes of those laws and every effective accepted concept, each
+  marked `copied_from` (a field that is not part of what the record means), with their rule and
+  witness files as the source's freeze recorded them: a file the library lacks is written from the
+  source's frozen snapshot, a present one must already be that version;
+- the fences and fence history on the copied records, the rulings rows on them (their ids and
+  supersessions kept), the aggregate admissions whose inputs are unchanged now, the mapping rows and
+  admission entries of the copied records, and the declared ids and parameters the copied records read
+  that the run's readings lack (entered `proposed`, a reviewed value of the operator's reading
+  standing).
+Nothing of the source's review or label results is copied, and nothing of its run bookkeeping.
+
+Before anything is written the source is held to the entry refusals (`refusals`). The source's
+identity, the digests of its files and of everything copied are recorded once in
+`results/<run>/copy.json`; its digest (`file_digest`) is the run's semantic input `copy`. After entry
+the run reads nothing of the source, and nothing ever writes the source's directory.
+"""
+from __future__ import annotations
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+from . import jsonl, paths
+
+COPY_FILE = "copy.json"
+REPLAN_FILE = "replan.json"
+#: The run files entry writes before the run's first snapshot that a launch otherwise reads as progress
+#: past the run's initialisation.
+ENTRY_FILES = ("rulings.jsonl",)
+#: The keys of `copy.json` outside its digest: the digest itself, when it was written, and what entry did
+#: with the items whose fate depends on the run's state at the time (the aggregates taken, the reading
+#: entries made).
+UNDIGESTED = ("digest", "written_at", "entry")
+#: The ledger states a copied law keeps, and the state it takes in the run.
+COPIED_STATES = {"accepted": "planned", "planned": "planned", "blocked": "blocked", "failed": "failed"}
+
+
+# ---------------------------------------------------------------------------------------------
+# Small readers
+# ---------------------------------------------------------------------------------------------
+def _sha(p: Path) -> str | None:
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+
+def _obj_sha(x) -> str:
+    return hashlib.sha256(json.dumps(x, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
+
+
+def replan_file(laws: Path) -> Path:
+    """Where a subset corpus `laws` keeps the ids of the laws its run re-plans."""
+    return Path(laws).with_name(REPLAN_FILE)
+
+
+def listed_of(laws: Path) -> list[str] | None:
+    """The sorted ids `replan.json` beside the corpus `laws` lists, or None when there is none or it is
+    not a list of ids."""
+    f = replan_file(laws)
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return sorted(d) if isinstance(d, list) and all(isinstance(x, str) for x in d) else None
+
+
+def corpus_digest(laws: Path) -> str:
+    """The digest of a corpus as a run's semantic input `corpus` computes it: its laws file, the
+    `definitions.jsonl` and the `replan.json` beside it (each present one, its path relative to the
+    repository and its bytes, in path order); 24 hex digits."""
+    laws = Path(laws)
+    h = hashlib.sha256()
+    for p in sorted([laws, laws.with_name("definitions.jsonl"), laws.with_name(REPLAN_FILE)]):
+        if p.is_file():
+            h.update(str(p.relative_to(paths.REPO) if p.is_relative_to(paths.REPO) else p).encode()); h.update(p.read_bytes())
+    return h.hexdigest()[:24]
+
+
+def corpus_rows(laws: Path) -> dict[str, str]:
+    """Each law of a corpus file by id, as its line stands (no trailing newline), in file order."""
+    out = {}
+    for line in Path(laws).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            out[json.loads(line)["id"]] = line
+    return out
+
+
+def source_options(source: str) -> dict:
+    """The source run's saved options, read raw; the roots it ran at are registered, so its saved paths
+    read in this repository."""
+    d = jsonl.read_json(paths.run_dir(source) / "options.json", None)
+    if not isinstance(d, dict):
+        raise ValueError(f"run `{source}` has no readable options.json under {paths.RESULTS}")
+    paths.register_roots(d.get("repo_roots"))
+    return d
+
+
+def source_corpus(source: str) -> Path:
+    """The corpus file the source run was built on, in this repository."""
+    return paths.local(source_options(source)["laws"])
+
+
+def record_file(run_dir: Path) -> Path:
+    return Path(run_dir) / COPY_FILE
+
+
+def read_record(run_dir: Path) -> dict | None:
+    """A run's entry record, or None for a run that copied nothing."""
+    return jsonl.read_json(record_file(run_dir), None)
+
+
+def digest_of(record: dict) -> str:
+    """The digest of an entry record without its undigested keys (`UNDIGESTED`); 24 hex digits."""
+    return _obj_sha({k: v for k, v in record.items() if k not in UNDIGESTED})[:24]
+
+
+def file_digest(run_dir: Path) -> str:
+    """The semantic input `copy` of a run: the digest of its entry record as it stands, computed again
+    from its content (an edited record does not match the digest its first stage recorded), `absent`
+    when it has none and `unreadable` when it cannot be read."""
+    try:
+        d = json.loads(record_file(run_dir).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return "absent"
+    except (OSError, ValueError):
+        return "unreadable"
+    return digest_of(d) if isinstance(d, dict) else "unreadable"
+
+
+def subset_command(run_id: str, source: str, corpus: Path | str, laws) -> str:
+    """The commands that write a subset run's files and launch its generation stage, re-planning `laws`."""
+    sub = paths.run_dir(run_id) / "laws" / "laws.jsonl"
+    return (f"python -m scripts.subset_laws {run_id} {source} {corpus} {' '.join(sorted(laws))} && python -m harness loop "
+            f"--run_id {run_id} --laws {sub} --label_repair --label_deferred --copy_from {source} ...")
+
+
+# ---------------------------------------------------------------------------------------------
+# What the source offers, and why it may not be copied
+# ---------------------------------------------------------------------------------------------
+def _library_files(kind: str, ident: str) -> tuple[str, str]:
+    from ..model import nodeid
+    if kind == "concept":
+        return nodeid.concept_path(ident), nodeid.concept_witness_path(ident)
+    return nodeid.rule_path(ident), nodeid.witness_path(ident)
+
+
+def _param_names(rec: dict) -> list[str]:
+    return [p if isinstance(p, str) else p.get("name") for p in rec.get("params") or []
+            if isinstance(p, str) or (isinstance(p, dict) and isinstance(p.get("name"), str))]
+
+
+def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[str], dict | None]:
+    """Hold the source run to the entry refusals and, when it passes, plan the copy; read-only, nothing
+    of the source, the run or the library written. Returns (every cause that refuses the copy, the
+    plan or None). The source must:
+    - be a stored run of a version this harness reads, not a test run, with a whole acceptance policy,
+      no base run and no budget peers;
+    - be staged (a stage record) with a whole ledger: every law of its corpus in its ledger;
+    - stand at a checkpoint: its last iteration `done`, its projections equal to its snapshot, no
+      candidate pending, no coding task without a verdict, a freeze whose recorded state and reading are
+      its present ones, no stage transition in progress, no label repair active, no concept review
+      deferred and no review call of unknown outcome;
+    - give every law it lists and the subset does not a complete plan: accepted, blocked, failed, or
+      planned with every node of its plan published and none held; an open or returned law, or a
+      planned one with a node unpublished or held, must be listed;
+    - have no kept node composing a node of a listed law;
+    - have built on the corpus file it names as it is now, and hold every law the run does not list
+      with the same row in the run's corpus, the run's corpus holding every law of the source's and
+      no new law that is not listed;
+    - record every copied record's two files in its freeze, with its frozen snapshot holding that
+      version; a file the library holds must already be that version. A file the library lacks (a fresh
+      clone holds none of the source's records) is no checkpoint failure: entry writes it from the
+      source's frozen snapshot. The source's other library files (Core, the registries, the operator's
+      readings, the records of the laws re-planned here) are not compared with its freeze: they are
+      this checkout's code, regenerated, the operator's, or planned again;
+    - have no declared id a copied record reads under another meaning than the run's base reading's,
+      and no parameter a copied record reads whose value, unit or convention there differs from an
+      unreviewed entry of the base reading (a reviewed one stands);
+    - be the source of no other run in this tree."""
+    from ..model.blueprint import Node
+    from ..model.reading import Reading, declaration_entry, declared_items, same_meaning
+    from . import stages
+    from .state import base_view, copied_by, policy_defects, saved_version_refusal, snapshot_defects
+    sd = paths.run_dir(source)
+    bad: list[str] = []
+    if source == run_id:
+        return [f"a run does not copy itself (`{source}`)"], None
+    if not (sd / "options.json").is_file():
+        return [f"no run `{source}` under {paths.RESULTS}"], None
+    why = saved_version_refusal(sd)
+    if why:
+        return [f"`{source}`: {why}"], None
+    try:
+        sopts = source_options(source)
+        stage = stages.active_stage(sd)
+    except (ValueError, jsonl.DataIntegrityError) as e:
+        return [f"`{source}`: its options or stage record cannot be read ({e})"], None
+    if sopts.get("mode") == "test" or (stage or {}).get("stage_kind") == "test":
+        bad.append(f"`{source}` is a test run: {stages.TEST_REFUSAL}")
+    bad += [f"`{source}`'s acceptance policy is not whole: {x}" for x in policy_defects(sopts)]
+    if sopts.get("base_run") or sopts.get("budget_peers"):
+        bad.append(f"`{source}` names a base run or budget peers: a subset run copies only from a self-contained run")
+    if stage is None:
+        bad.append(f"`{source}` has no stage record: only a staged run, or a subset run, is copied from (a run made before stages "
+                   "holds in its ledger only the laws it planned)")
+    if bad:
+        return bad, None
+    try:
+        snap = jsonl.read_json(sd / "state.json", None)
+    except jsonl.DataIntegrityError as e:
+        return [f"`{source}`'s snapshot state.json cannot be read ({e})"], None
+    if not isinstance(snap, dict) or snapshot_defects(snap, source):
+        return [f"`{source}`'s snapshot state.json is not whole (" + "; ".join(snapshot_defects(snap, source)[:6]) + ")"], None
+    # at a checkpoint: the handoff's own test without its freeze comparison, which follows on the files this copy needs
+    from ..tools import handoff
+    bad += [f"`{source}` is not at a checkpoint: {x}" for x in handoff.checkpoint_problems(source, for_transition=True)
+            if not x.startswith("freeze: ")]
+    man_f = sd / "frozen" / "manifest.json"
+    try:
+        manifest = json.loads(man_f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        manifest = None
+    if not isinstance(manifest, dict):
+        bad.append(f"`{source}` is not at a checkpoint: it has no readable frozen library ({man_f})")
+        manifest = {}
+    for name in ("state.json", "reading.json"):
+        if manifest and manifest.get(f"run/{name}") != _sha(sd / name):
+            bad.append(f"`{source}` is not at a checkpoint: its {name} is not the one its freeze recorded")
+    why = stages.transition_refusal(sd)
+    if why:
+        bad.append(f"`{source}` is not at a checkpoint: {why}")
+    busy = sorted(law for law, st in (snap.get("label_states") or {}).items() if isinstance(st, dict) and st.get("active"))
+    if busy:
+        bad.append(f"`{source}` is not at a checkpoint: label repair(s) active: {', '.join(busy[:8])}")
+    if snap.get("deferred_concepts"):
+        bad.append(f"`{source}` is not at a checkpoint: {len(snap['deferred_concepts'])} concept review(s) deferred")
+    from ..phases import behaviour_review
+    bad += [f"`{source}` is not at a checkpoint: {x}" for x in behaviour_review.transition_refusals(snap, sd)]
+    # the corpus: the source's as it was built on, and the run's whole over it
+    try:
+        scorpus = source_corpus(source)
+        srows = corpus_rows(scorpus)
+    except (OSError, ValueError, KeyError) as e:
+        return bad + [f"`{source}`'s corpus cannot be read ({e})"], None
+    if corpus_digest(scorpus) != (stage.get("semantic") or {}).get("corpus"):
+        bad.append(f"`{source}`'s corpus file {scorpus} is not the one its active stage `{stage.get('stage_id')}` was built on: its "
+                   "laws' rows cannot be told")
+    listed = listed_of(laws)
+    if listed is None:
+        return bad + [f"{replan_file(laws)} is missing or not a list of law ids: write the subset with scripts.subset_laws"], None
+    try:
+        rows = corpus_rows(laws)
+    except (OSError, ValueError, KeyError) as e:
+        return bad + [f"the run's corpus {laws} cannot be read ({e})"], None
+    unknown = sorted(set(listed) - set(rows))
+    if unknown:
+        bad.append(f"the laws {unknown} are listed but not in the run's corpus")
+    gone = sorted(set(srows) - set(rows))
+    if gone:
+        bad.append(f"the run's corpus lacks the source's laws {gone}: a subset run's corpus is the source's whole corpus")
+    new_laws = sorted(set(rows) - set(srows) - set(listed))
+    if new_laws:
+        bad.append(f"the laws {new_laws} are not in `{source}`'s corpus and not listed: a new law enters only as a listed law")
+    must: set[str] = set()
+    changed = sorted(l for l in rows if l in srows and l not in listed and rows[l] != srows[l])
+    if changed:
+        bad.append(f"the words of {changed} differ from `{source}`'s: list them")
+        must |= set(changed)
+    # the laws: a complete plan, or listed
+    ledger = {e.get("law"): e for e in snap.get("ledger") or [] if isinstance(e, dict)}
+    missing_laws = sorted(set(srows) - set(ledger))
+    if missing_laws:
+        bad.append(f"`{source}`'s ledger lacks laws of its corpus {missing_laws[:8]}: only a run whose ledger holds its whole corpus is "
+                   "copied from")
+    view = base_view(source)
+    held = {d.get("node_id") for d in snap.get("deferred_nodes") or [] if isinstance(d, dict)}
+    copied_laws: dict[str, dict] = {}
+    incomplete = []
+    for law, e in sorted(ledger.items()):
+        if law in listed:
+            continue
+        st = e.get("state")
+        nodes = list(e.get("nodes") or [])
+        if st not in COPIED_STATES or (st == "planned" and any(n not in view["nodes"] or n in held for n in nodes)):
+            incomplete.append(f"{law} ({st}" + (", a node unpublished or held" if st == "planned" else "") + ")")
+            must.add(law)
+            continue
+        copied_laws[law] = e
+    if incomplete:
+        bad.append("laws of the source with no complete plan must be listed: " + ", ".join(incomplete[:12]))
+    nodes = {k: d for k, d in view["nodes"].items() if Node(d).law in copied_laws}
+    dropped = {k for k in view["nodes"] if k not in nodes}
+    composes = sorted((k, c.get("rule")) for k, d in nodes.items() for c in Node(d).dependencies() if c.get("rule") in dropped)
+    if composes:
+        bad.append("a kept node composes a node of a law re-planned here: " + ", ".join(f"`{k}` → `{r}`" for k, r in composes[:8])
+                   + " — list their laws too")
+        must |= {Node(nodes[k]).law for k, _ in composes}
+    concepts = dict(view["concepts"])
+    # the library files: the source's committed version, or none
+    files: dict[str, dict] = {}
+    for kind, recs in (("node", nodes), ("concept", concepts)):
+        for ident in sorted(recs):
+            for rel in _library_files(kind, ident):
+                want = manifest.get(rel)
+                snap_f = sd / "frozen" / "snapshot" / rel
+                if not want:
+                    bad.append(f"`{ident}`'s file {rel} is not in `{source}`'s freeze")
+                    continue
+                if _sha(snap_f) != want:
+                    bad.append(f"`{source}`'s frozen snapshot does not hold the frozen version of {rel}")
+                    continue
+                live = paths.LIBRARY / rel
+                if live.exists() and _sha(live) != want:
+                    bad.append(f"the library's {rel} is not `{source}`'s committed version: restore it, or remove it so the copy "
+                               "writes it")
+                files[rel] = {"sha256": want, "kind": kind, "id": ident}
+    # the declared ids and parameters the copied records read, from the source's reading
+    sreading = jsonl.read_json(sd / "reading.json", {}) or {}
+    sparams = {p.get("name"): p for p in sreading.get("params", []) if isinstance(p, dict)}
+    sdecls = {d.get("id"): d for d in sreading.get("declarations", []) if isinstance(d, dict)}
+    pnames = sorted({n for d in nodes.values() for n in _param_names(d) if str(n).startswith("p.")})
+    params = [sparams[n] for n in pnames if n in sparams]
+    lacking = sorted(n for n in pnames if n not in sparams)
+    decls: dict[str, dict] = {}
+    for nid, d in sorted(nodes.items()):
+        for x in declared_items(d):
+            if x.get("id"):
+                decls.setdefault(x["id"], sdecls.get(x["id"]) or declaration_entry(x))
+    base_params = {p.get("name"): p for p in (jsonl.read_json(Path(reading), {}) or {}).get("params", []) if isinstance(p, dict)}
+    reviewed_differ = sorted(p["name"] for p in params if (b := base_params.get(p.get("name"))) is not None and not b.get("proposed")
+                             and any(b.get(k) != p.get(k) for k in ("value", "unit", "convention")))
+    for p in params:
+        b = base_params.get(p.get("name"))
+        if b is not None and b.get("proposed") and any(b.get(k) != p.get(k) for k in ("value", "unit", "convention")):
+            bad.append(f"parameter `{p['name']}`, which copied records read, is {p.get('value')!r} {p.get('unit')!r} in `{source}` and an "
+                       f"unreviewed {b.get('value')!r} {b.get('unit')!r} in the base reading: review it, or restore the source's value")
+    have = Reading(Path(reading)).declarations() if Path(reading).exists() else {}
+    for did, d in sorted(decls.items()):
+        if did in have and not same_meaning(have[did].get("meaning"), d.get("meaning")):
+            bad.append(f"declared id `{did}` means {d.get('meaning')!r} in `{source}` and {have[did].get('meaning')!r} in the base reading")
+    others = [r for r in copied_by(source) if r != run_id]
+    if others:
+        bad.append(f"`{source}` is already the source of {others} in this tree: one subset run per source in a tree")
+    if bad:
+        return bad + [f"a subset that would pass: {subset_command(run_id, source, scorpus, set(listed) | must)}"], None
+    # the plan
+    ids = set(nodes) | set(concepts)
+    fenced = {k: f for k, f in view["fenced"].items() if k in ids}
+    history = [f for f in view["history"] if f.get("id") in ids]
+    from ..phases import review as review_phase
+    rows_all = review_phase.rows_of(source)
+    by_id = {r.get("ruling_id"): r for r in rows_all if r.get("ruling_id")}
+    keep = {id(r) for r in rows_all if r.get("subject") in ids}
+    for r in [r for r in rows_all if id(r) in keep]:          # the rows they supersede, so every supersession holds
+        s = r.get("supersedes")
+        while s and s in by_id and id(by_id[s]) not in keep:
+            keep.add(id(by_id[s])); s = by_id[s].get("supersedes")
+    rulings = [{**r, "copied_from": source} for r in rows_all if id(r) in keep]
+    mapping = {k: v for k, v in (jsonl.read_json(sd / "mapping.json", {}) or {}).items() if isinstance(v, dict) and v.get("node") in nodes}
+    admission = {k: v for k, v in (jsonl.read_json(sd / "admission.json", {}) or {}).items() if k in ids}
+    certificates = jsonl.read_strict(sd / "aggregate_certificates.jsonl")
+    entries = {}
+    for law, e in copied_laws.items():
+        entries[law] = {"law": law, "state": COPIED_STATES[e["state"]], "nodes": list(e.get("nodes") or []),
+                        "gaps": list(e.get("gaps") or []), "own_gaps": list(e.get("own_gaps") or []),
+                        "waits_on": list(e.get("waits_on") or []), "reasons": list(e.get("reasons") or []),
+                        "inherited": {"from": source, "source_state": e["state"]}}
+    from .state import record_digest
+    record = {"schema": 1, "run_id": run_id,
+              "source": {"run_id": source, "run_version": (sopts.get("semantic") or {}).get("run_version"),
+                         "stage_id": stage.get("stage_id"),
+                         "sha256": {"stages.jsonl": _sha(sd / stages.STAGES_FILE), "state.json": _sha(sd / "state.json"),
+                                    "frozen/manifest.json": _sha(man_f), "reading.json": _sha(sd / "reading.json"),
+                                    "rulings.jsonl": _sha(sd / "rulings.jsonl"),
+                                    **{f"corpus/{p.name}": _sha(p) for p in (scorpus, scorpus.with_name("definitions.jsonl"),
+                                                                             scorpus.with_name(REPLAN_FILE)) if p.is_file()}}},
+              "listed": sorted(listed),
+              "laws": {law: {"source_state": e["state"], "entry_sha256": _obj_sha(e), "nodes": list(e.get("nodes") or [])}
+                       for law, e in sorted(copied_laws.items())},
+              "records": {i: {"kind": "node" if i in nodes else "concept", "digest": record_digest((nodes.get(i) or concepts[i])),
+                              "files": {rel: f["sha256"] for rel, f in files.items() if f["id"] == i}}
+                          for i in sorted(ids)},
+              "counts": {"rulings": len(rulings), "fences": len(fenced), "fence_history": len(history),
+                         "certificates_offered": len({r.get("aggregate_id") for r in certificates if r.get("admitted")}),
+                         "parameters": len(params), "declarations": len(decls), "admission": len(admission), "mapping": len(mapping)},
+              "parameters_not_in_source_reading": lacking,
+              "parameters_reviewed_otherwise": reviewed_differ}
+    record["digest"] = digest_of(record)
+    return [], {"source": source, "listed": sorted(listed), "entries": entries,
+                "nodes": {k: {**d, "copied_from": source} for k, d in nodes.items()},
+                "concepts": {k: {**d, "copied_from": source} for k, d in concepts.items()},
+                "fenced": fenced, "history": history, "rulings": rulings, "files": files, "params": params,
+                "declarations": list(decls.values()), "mapping": mapping, "admission": admission, "record": record}
+
+
+def refusals(source: str, run_id: str, laws: Path, reading: Path) -> list[str]:
+    """Every cause that refuses copying from `source` into the run (`examine`), with the subset that
+    would pass last; empty when the copy may be made."""
+    return examine(source, run_id, laws, reading)[0]
+
+
+def option_refusal(opts, new: bool, saved: dict | None) -> str | None:
+    """Why a launch's `copy_from` may not stand, or None: it names a source only at a training run's
+    first launch, that is a generation launch (`--label_deferred`), with the subset files of
+    `scripts.subset_laws` as its corpus; a run keeps the source its first launch named, and a run started
+    without one never takes one."""
+    src = getattr(opts, "copy_from", None)
+    if not new:
+        was = (saved or {}).get("copy_from")
+        if src != was:
+            return (f"the run's source is fixed at its first launch ({was!r}); this launch names {src!r}" if was else
+                    f"`--copy_from` names a source only at a run's first launch, and this run was started without one")
+        return None
+    if not src:
+        return None
+    if getattr(opts, "mode", "train") == "test" or getattr(opts, "base_run", None):
+        return "`--copy_from` starts a training subset run: it takes neither --mode test nor --base_run"
+    if not getattr(opts, "label_deferred", False):
+        return "`--copy_from` is given to the first launch of a run's generation stage (--label_deferred)"
+    laws = Path(opts.laws)
+    if laws.parent != paths.run_dir(opts.run_id) / "laws" or listed_of(laws) is None:
+        return (f"a run with `--copy_from` reads the subset files `scripts.subset_laws` writes into {paths.run_dir(opts.run_id) / 'laws'} "
+                f"(laws.jsonl, definitions.jsonl, replan.json) as its corpus: python -m scripts.subset_laws {opts.run_id} {src} "
+                "<corpus laws.jsonl> <law id>...")
+    return None
+
+
+# ---------------------------------------------------------------------------------------------
+# Entry
+# ---------------------------------------------------------------------------------------------
+def enter(run, opts, plan: dict, laws: list, defs: list[dict], onto) -> list[str]:
+    """Write the copy `plan` (`examine`) into the run, before its first snapshot, and commit it with
+    that snapshot; the source is only read. Each write gives the same result when repeated, so a launch
+    cut short here repeats entry from the source (its plan's digest must still be the one the run's
+    first stage recorded). Returns notes for the operator."""
+    from ..model import definitions as definitions_mod
+    from ..model.reading import Reading
+    from .ledger import ConceptLedger, Entry, Ledger, NodeLedger
+    from .state import commit_state
+    source, notes = plan["source"], []
+    sd = paths.run_dir(source)
+    for rel, f in sorted(plan["files"].items()):                 # the library: the source's committed version, or written from it
+        live = paths.LIBRARY / rel
+        if live.exists():
+            if _sha(live) != f["sha256"]:
+                raise SystemExit(f"[loop] the library's {rel} is not `{source}`'s committed version — the copy was not made")
+            continue
+        live.parent.mkdir(parents=True, exist_ok=True)
+        tmp = live.with_name(live.name + ".copying")
+        shutil.copyfile(sd / "frozen" / "snapshot" / rel, tmp)
+        if _sha(tmp) != f["sha256"]:
+            tmp.unlink()
+            raise SystemExit(f"[loop] `{source}`'s frozen snapshot of {rel} changed while it was copied — the copy was not made")
+        tmp.replace(live)
+    origin = f"copied {source}"
+    entered = {"parameters": [], "declarations": []}
+    for target in (Path(run.reading_file), Path(opts.reading)):    # a reviewed value of the operator's reading stands
+        have = jsonl.read_json(target, {}) or {}
+        names = {p.get("name") for p in have.get("params", []) if isinstance(p, dict)}
+        ids = {d.get("id") for d in have.get("declarations", []) if isinstance(d, dict)}
+        props = [{k: p.get(k) for k in ("name", "value", "unit", "convention", "source")} for p in plan["params"] if p.get("name") not in names]
+        decls = [d for d in plan["declarations"] if d.get("id") not in ids]
+        if props:
+            Reading.add_proposals(target, props, origin)
+        if decls:
+            Reading.add_declarations(target, decls, origin)
+        entered["parameters"] += [f"{target.name}:{p['name']}" for p in props]
+        entered["declarations"] += [f"{target.name}:{d['id']}" for d in decls]
+    by_id = {l.id: l for l in laws}
+    definitions_mod.write_table(run, list(by_id.values()), defs)   # rewritten at every launch; the aggregates are compared on it now
+    from ..phases import aggregate as aggregate_phase
+    a_notes, _stop = aggregate_phase.import_from(run, source, by_id, defs, onto, {})
+    notes += a_notes
+    mapping = {**(jsonl.read_json(run.mapping_file, {}) or {}), **plan["mapping"]}
+    jsonl.write_atomic(run.mapping_file, json.dumps(mapping, ensure_ascii=False, indent=1))
+    admission = {**(jsonl.read_json(run.admission_file, {}) or {}), **plan["admission"]}
+    jsonl.write_atomic(run.admission_file, json.dumps(admission, ensure_ascii=False, indent=1))
+    jsonl.write_atomic(run.rulings_file, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in plan["rulings"]))
+    import time
+    record = {**plan["record"], "written_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+              "entry": {"aggregates": a_notes, **entered}}
+    jsonl.write_atomic(record_file(run.dir), json.dumps(record, ensure_ascii=False, indent=1))
+    run.accepted_nodes, run.accepted_concepts = dict(plan["nodes"]), dict(plan["concepts"])
+    run.fenced = {k: dict(v) for k, v in plan["fenced"].items()}
+    run.fence_history = [dict(f) for f in plan["history"]]
+    ledger = Ledger(run.ledger_file, [l.id for l in laws], opts.plan_attempts)
+    for law, e in plan["entries"].items():
+        ledger.entries[law] = Entry(**e)
+    commit_state(run, ledger, ConceptLedger(run.concept_ledger_file, opts.concept_attempts),
+                 NodeLedger(run.node_ledger_file, opts.node_attempts))
+    notes.append(f"copied from `{source}`: {len(plan['entries'])} law(s), {len(plan['nodes'])} node(s), {len(plan['concepts'])} "
+                 f"concept(s), {len(plan['files'])} library file(s), {len(plan['rulings'])} ruling row(s); re-planned here: "
+                 f"{', '.join(plan['listed']) or 'none'}")
+    if plan["record"].get("parameters_reviewed_otherwise"):
+        notes.append(f"parameters the copied records read whose reviewed value in the base reading differs from `{source}`'s, the "
+                     f"reviewed value standing: {plan['record']['parameters_reviewed_otherwise']}")
+    return notes
+
+
+# ---------------------------------------------------------------------------------------------
+# Counts
+# ---------------------------------------------------------------------------------------------
+GROUPS = ("listed", "joined", "inherited", "inherited_revised")
+
+
+def origin_groups(run, ledger) -> dict[str, str] | None:
+    """Each law of a subset run by its origin: `listed` (the subset re-plans it), `joined` (copied, then
+    returned to be re-planned in this run), `inherited` (its plan and node records still the copied
+    ones) or `inherited_revised` (copied, and a node of its plan is no longer the record entry copied:
+    revised, withdrawn, or its plan's nodes changed). None for a run that copied nothing."""
+    from .state import record_digest
+    rec = read_record(run.dir)
+    if not isinstance(rec, dict):
+        return None
+    listed, laws, recs = set(rec.get("listed") or []), rec.get("laws") or {}, rec.get("records") or {}
+    out = {}
+    for law, e in ledger.entries.items():
+        if law in listed or law not in laws:
+            out[law] = "listed"
+        elif not e.inherited:
+            out[law] = "joined"
+        else:
+            same = list(e.nodes) == list(laws[law].get("nodes") or []) and all(
+                n in run.accepted_nodes and record_digest(run.accepted_nodes[n]) == (recs.get(n) or {}).get("digest") for n in e.nodes)
+            out[law] = "inherited" if same else "inherited_revised"
+    return out
+
+
+def origin_counts(run, ledger) -> dict | None:
+    """The laws of a subset run counted by origin (`origin_groups`), each group with its laws, their
+    states, their accepted laws by how they stand on the labels (`review_repair.accepted_counts`:
+    aligned, unverified, accepted_without_training_data, other) and, for the copied groups, the states
+    the laws had in the source (information only: no source acceptance counts here). None for a run
+    that copied nothing."""
+    groups = origin_groups(run, ledger)
+    if groups is None:
+        return None
+    from ..phases import review_repair
+    acc = review_repair.accepted_counts(run, ledger)
+    rec = read_record(run.dir) or {}
+    out = {"source": (rec.get("source") or {}).get("run_id")}
+    for g in GROUPS:
+        laws = sorted(l for l, x in groups.items() if x == g)
+        states: dict[str, int] = {}
+        for l in laws:
+            states[ledger.entries[l].state] = states.get(ledger.entries[l].state, 0) + 1
+        row = {"laws": laws, "states": states, "acceptance": {k: len([l for l in v if l in laws]) for k, v in acc.items()}}
+        if g != "listed":
+            src: dict[str, int] = {}
+            for l in laws:
+                s = ((rec.get("laws") or {}).get(l) or {}).get("source_state")
+                src[s] = src.get(s, 0) + 1
+            row["source_states"] = src
+        out[g] = row
+    return out
+
+
+def origin_line(counts: dict) -> str:
+    """One line of the operator's file for `origin_counts`."""
+    part = lambda g: f"{g} {len(counts[g]['laws'])} " + "(" + ", ".join(f"{k} {v}" for k, v in sorted(counts[g]["states"].items())) + ")"
+    return (f"subset run copied from `{counts['source']}`: " + "; ".join(part(g) for g in GROUPS)
+            + " — acceptance counts of subset runs are not comparable between runs")

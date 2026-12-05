@@ -539,11 +539,19 @@ def inherited_rows(run: Run) -> list[dict]:
     returned (`inherited_from` naming the run that wrote each), and a ruling of this run on the same
     identity supersedes one once. Rows of a law this run plans again are not read: its records are
     not inherited."""
-    from ..store.state import listed_laws
     prov = getattr(run, "provenance", None) or {}
     chain = list(getattr(run, "base_chain", None) or [])
     if not prov or not chain:
         return []
+    return [{**r, "supersedes": None} for r in effective_rows(_chain_rows(chain)) if r.get("subject") in prov and r.get("ruling") == "upheld"]
+
+
+def _chain_rows(chain: list[str]) -> list[dict]:
+    """The rulings of the runs of a base chain (the oldest first), folded in generation order: each
+    run's rows under ids qualified by the run (`<run>/<id>`, its supersessions qualified alike,
+    `inherited_from` naming the run), a generation that plans a law again dropping the earlier
+    generations' rows on that law's nodes. Read from the runs' files only."""
+    from ..store.state import listed_laws
     folded: list[dict] = []
     for rid in chain:
         listed = listed_laws((jsonl.read_json(paths.run_dir(rid) / "options.json", None) or {}).get("laws"))
@@ -557,10 +565,30 @@ def inherited_rows(run: Run) -> list[dict]:
         key = (str(f), st.st_mtime_ns, st.st_size)
         if key not in _INHERITED_CACHE:
             _INHERITED_CACHE[key] = jsonl.read_strict(f)
-        q = lambda x: x if not x or "/" in x else f"{rid}/{x}"
+        q = lambda x, rid=rid: x if not x or "/" in x else f"{rid}/{x}"
         folded += [{**r, "ruling_id": q(r.get("ruling_id")), "supersedes": q(r.get("supersedes")), "inherited_from": rid}
                    for r in _INHERITED_CACHE[key]]
-    return [{**r, "supersedes": None} for r in effective_rows(folded) if r.get("subject") in prov and r.get("ruling") == "upheld"]
+    return folded
+
+
+def rows_of(run_id: str) -> list[dict]:
+    """Every rulings row the stored run `run_id` reads, from its files only, nothing of it rewritten:
+    the rows of its base chain folded as `inherited_rows` folds them (a law the run lists dropped),
+    then its own `rulings.jsonl` read strictly. A run without a base chain reads its own rows alone."""
+    from ..store.state import base_view, listed_laws
+    opts = jsonl.read_json(paths.run_dir(run_id) / "options.json", None) or {}
+    folded = []
+    if opts.get("base_run"):
+        folded = _chain_rows(base_view(opts["base_run"], frozenset({run_id}))["chain"])
+        listed = listed_laws(paths.local(opts["laws"]) if opts.get("laws") else None)
+        folded = [r for r in folded if str(r.get("subject", "")).startswith("drv.")
+                  or nodeid.law_of(str(r.get("subject", "")))[0] not in listed]
+    return folded + jsonl.read_strict(paths.run_dir(run_id) / "rulings.jsonl")
+
+
+def effective_rows_of(run_id: str) -> list[dict]:
+    """The rulings rows of the stored run `run_id` (`rows_of`) that no later row supersedes."""
+    return effective_rows(rows_of(run_id))
 
 
 def effective_rows(rows: list[dict]) -> list[dict]:
