@@ -1,0 +1,276 @@
+"""A staged subset run that copies its source at entry (`--copy_from`).
+
+The source `S` is a real staged run of the scripted world of `test_recovery` (generation `G0`, stopped
+at its checkpoint `awaiting_review`): L-20 has two nodes and the concept they share with L-22, L-21's
+node composes L-20's first node, L-22 calls the concept, L-23 stands alone. The copy run `N` lists
+L-23 (`scripts.subset_laws N S <corpus> L-23`) and is launched in its generation stage with
+`--copy_from S`.
+
+- The copied records are the source's committed records with only `copied_from` added (same record
+  digest), and each copied rule, concept and witness file is byte for byte the one in the source's
+  `frozen/snapshot/`, whether the library held it or entry wrote it (a fresh clone).
+- The source's directory is never written (every file hashed before and after), and after entry the
+  copy run resumes with the source's directory gone.
+- No review or label state of the source is copied (a marker written into every such source file is
+  found in no file of the copy run); a source acceptance enters as `planned`, its counters at zero,
+  with `inherited` naming the source and its state, and is never counted.
+- Entry refuses, before anything beyond the subset files is written and without a session: a source
+  not at a checkpoint, a source law with no complete plan that is not listed, a kept node that
+  composes a listed law's node; each refusal names the cause and the `subset_laws` command.
+- A copied node that fails today's gates in the generation stage makes its law join re-planning in
+  that launch, uncharged, never held for the operator, its `inherited` moved to `inherited_history`."""
+import hashlib
+import json
+import shutil
+import unittest
+
+from harness.phases import label_check
+from harness.store import paths
+from harness.store.state import READABLE_RUN_VERSIONS, RUN_VERSION, record_digest
+from harness.model import nodeid
+from scripts.subset_laws import subset
+from scripts.tests.test_recovery import Fixture, World, concept, node
+
+A, B, C, D = "L-20", "L-21", "L-22", "L-23"
+OPT = dict(label_repair=True, max_iterations=3)
+MARK = "SOURCE-REVIEW-LABEL-MARKER-7f3a"
+#: The review and label files of a run (never copied) and its bookkeeping, each carrying the marker.
+SOURCE_ONLY_FILES = ("review_evidence.jsonl", "training_data.json", "comparison_set.json", "source_check.json",
+                     "usage.jsonl", "label_check/summary.json", "iter-002/review_operations.jsonl")
+
+
+def world() -> World:
+    w = World({A: "shall slow. shall stop.", B: "shall wait.", C: "shall keep right.", D: "shall signal."})
+    w.plans = {A: [concept("drv.motion.slow", users=["L_20_o2", "L_22"]), node("L_20_o1", "shall slow. shall stop.", A),
+                   node("L_20_o2", "shall slow. shall stop.", A, derived=["drv.motion.slow"])],
+               B: [node("L_21", "shall wait.", B, compositions=["L_20_o1"])],
+               C: [node("L_22", "shall keep right.", C, derived=["drv.motion.slow"])],
+               D: [node("L_23", "shall signal.", D)]}
+    return w
+
+
+def tree(root) -> dict:
+    """Every file under `root`, by relative path, with its sha256."""
+    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def source(f: Fixture, **over) -> dict:
+    """Run `S` to its checkpoint; returns its committed snapshot."""
+    statuses = f.drive(1, run_id="S", label_deferred=True, **over)
+    assert statuses[-1] in ("awaiting_review", "incomplete"), statuses
+    return json.loads((paths.run_dir("S") / "state.json").read_text())
+
+
+def rewrite_source(st: dict) -> None:
+    """Commit an edited snapshot of `S` as the loop would (snapshot, projections) and freeze it again,
+    so `S` stays at a checkpoint."""
+    rd = paths.run_dir("S")
+    (rd / "state.json").write_text(json.dumps(st, ensure_ascii=False))
+    (rd / "ledger.jsonl").write_text("".join(json.dumps(e) + "\n" for e in st["ledger"]))
+    label_check.freeze(rd)
+
+
+def with_review_and_labels(st: dict) -> dict:
+    """`S` as a run past review and labels: L-22 accepted with charged counters, review and label
+    states, and every review, label and bookkeeping file, each carrying the marker."""
+    for e in st["ledger"]:
+        if e["law"] == C:
+            e.update(state="accepted", attempts=1, dependency_returns=1, repeats={"x": 1})
+    st["label_states"] = {C: {"state": "accepted", "outcome": "aligned", "nodes": ["L_22"], "repairs": 0, "note": MARK}}
+    st["review_states"] = {C: {"state": "s_clear", "note": MARK}}
+    rewrite_source(st)
+    rd = paths.run_dir("S")
+    for rel in SOURCE_ONLY_FILES:
+        (rd / rel).parent.mkdir(parents=True, exist_ok=True)
+        (rd / rel).write_text(json.dumps({"law": C, "note": MARK}) + "\n")
+    return st
+
+
+def copy_laws(f: Fixture, *listed: str):
+    return subset("N", "S", f.root / "corpus" / "laws.jsonl", list(listed))
+
+
+def launch_copy(f: Fixture, laws, **over) -> list[str]:
+    return f.drive(1, run_id="N", laws=laws, label_deferred=True, copy_from="S", **over)
+
+
+def resume_copy(f: Fixture, laws, **over) -> list[str]:
+    """A resume as the launcher makes it: `--copy_from` is given on `new` only."""
+    return f.drive(1, run_id="N", laws=laws, label_deferred=True, **over)
+
+
+def copy_state() -> dict:
+    return json.loads((paths.run_dir("N") / "state.json").read_text())
+
+
+def files_of(ident: str) -> tuple[str, str]:
+    if nodeid.is_concept_id(ident):
+        return nodeid.concept_path(ident), nodeid.concept_witness_path(ident)
+    return nodeid.rule_path(ident), nodeid.witness_path(ident)
+
+
+COPIED_NODES = ["L_20_o1", "L_20_o2", "L_21", "L_22"]
+COPIED_CONCEPTS = ["drv.motion.slow"]
+
+
+class ByteIdenticalCopy(unittest.TestCase):
+
+    def check_copy(self, f: Fixture, src: dict) -> None:
+        st = copy_state()
+        for kind, ids in (("accepted_nodes", COPIED_NODES), ("accepted_concepts", COPIED_CONCEPTS)):
+            for i in ids:
+                with self.subTest(record=i):
+                    self.assertIn(i, st[kind])
+                    rec = st[kind][i]
+                    self.assertIn("copied_from", rec)
+                    self.assertEqual({k: v for k, v in rec.items() if k != "copied_from"}, src[kind][i])   # the source's record, field for field
+                    self.assertEqual(record_digest(rec), record_digest(src[kind][i]))
+                    for rel in files_of(i):
+                        committed = paths.run_dir("S") / "frozen" / "snapshot" / rel
+                        self.assertEqual((paths.LIBRARY / rel).read_bytes(), committed.read_bytes(), rel)
+        self.assertTrue((paths.run_dir("N") / "copy.json").exists())
+
+    def test_records_and_files_are_the_sources_committed_versions_and_the_source_is_untouched(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            src = source(f)
+            laws = copy_laws(f, D)
+            before = tree(paths.run_dir("S"))
+            w.calls.clear()
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            self.assertEqual(sorted({k for (kind, k, _it) in w.calls if kind == "plan"}), [D])   # only the listed law is planned
+            self.check_copy(f, src)
+            self.assertEqual(tree(paths.run_dir("S")), before)                       # the source's directory is never written
+            g0 = json.loads((paths.run_dir("N") / "stages.jsonl").read_text().splitlines()[0])
+            self.assertEqual((g0["stage_id"], g0["state_schema"], RUN_VERSION, sorted(READABLE_RUN_VERSIONS)), ("G0", 3, 3, [3]))
+            # after entry nothing of the source is read: the run resumes with the source's directory gone
+            away = f.tmp / "S-away"
+            shutil.move(str(paths.run_dir("S")), str(away))
+            try:
+                self.assertEqual(resume_copy(f, laws), ["awaiting_review"])
+            finally:
+                shutil.move(str(away), str(paths.run_dir("S")))
+            self.assertEqual(tree(paths.run_dir("S")), before)
+            self.check_copy(f, src)
+
+    def test_a_fresh_clone_gets_the_files_from_the_sources_frozen_snapshot(self):
+        """The library holds none of the source's record files (a fresh clone with the source's run
+        directory brought in): entry writes each from the source's `frozen/snapshot/`."""
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            src = source(f)
+            for i in COPIED_NODES + COPIED_CONCEPTS:
+                for rel in files_of(i):
+                    (paths.LIBRARY / rel).unlink()
+            laws = copy_laws(f, D)
+            before = tree(paths.run_dir("S"))
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            self.check_copy(f, src)
+            self.assertEqual(tree(paths.run_dir("S")), before)
+
+
+class NoReviewOrLabelState(unittest.TestCase):
+
+    def test_nothing_of_review_or_labels_is_copied_and_no_acceptance_counted(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            src = with_review_and_labels(source(f))
+            laws = copy_laws(f, D)
+            before = tree(paths.run_dir("S"))
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            self.assertEqual(tree(paths.run_dir("S")), before)
+            rd = paths.run_dir("N")
+            carrying = sorted(p.relative_to(rd).as_posix() for p in rd.rglob("*") if p.is_file() and MARK in p.read_text(errors="replace"))
+            self.assertEqual(carrying, [])                                          # no review, label or bookkeeping state of S
+            st = copy_state()
+            self.assertNotIn(C, st.get("label_states") or {})
+            self.assertNotIn(C, st.get("review_states") or {})
+            ledger = {e["law"]: e for e in st["ledger"]}
+            self.assertEqual(sorted(ledger), [A, B, C, D])
+            self.assertNotIn("accepted", {e["state"] for e in ledger.values()})       # no source acceptance counted
+            src_ledger = {e["law"]: e for e in src["ledger"]}
+            for law in (A, B, C):
+                with self.subTest(law=law):
+                    e = ledger[law]
+                    self.assertEqual(e["state"], "planned")                          # accepted -> planned, planned -> planned
+                    self.assertEqual(e["inherited"], {"from": "S", "source_state": src_ledger[law]["state"]})
+                    self.assertEqual(e["nodes"], src_ledger[law]["nodes"])
+                    self.assertEqual((e["attempts"], e["dependency_returns"], e["repeats"], e["scope_violations"],
+                                      e["cost_failures"], e["core_panics"]), (0, 0, {}, {}, {}, []))
+            self.assertEqual(ledger[C]["inherited"]["source_state"], "accepted")
+            self.assertFalse(ledger[D].get("inherited"))                             # a listed law is no copy
+            summary = json.loads((rd / "summary.json").read_text())
+            self.assertNotIn(C, json.dumps(summary.get("accepted", [])))
+
+
+class EntryRefusals(unittest.TestCase):
+
+    def refused(self, f: Fixture, w: World, laws, *words: str) -> None:
+        before_source = tree(paths.run_dir("S"))
+        subset_files = tree(paths.run_dir("N"))
+        w.calls.clear()
+        with self.assertRaises(SystemExit) as e:
+            launch_copy(f, laws)
+        msg = str(e.exception)
+        for x in words + ("subset_laws",):                    # names every cause, and the command that would pass
+            self.assertIn(x, msg)
+        self.assertEqual(tree(paths.run_dir("N")), subset_files)          # nothing beyond the subset files
+        self.assertEqual(tree(paths.run_dir("S")), before_source)
+        self.assertEqual(dict(w.calls), {})
+
+    def test_a_source_not_at_a_checkpoint(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            sf = paths.run_dir("S") / "state.json"
+            sf.write_bytes(sf.read_bytes() + b" ")             # one byte: the snapshot is no longer the frozen one
+            self.refused(f, w, copy_laws(f, D), "S")
+
+    def test_a_law_with_no_complete_plan_must_be_listed(self):
+        w = world()
+        w.gate[("L_23", 1)] = "CHECK_FAIL"                     # L-23 planned, its node unpublished, at the checkpoint
+        with Fixture(w, staged=True, **OPT) as f:
+            src = source(f, max_iterations=1)
+            l23 = {e["law"]: e for e in src["ledger"]}[D]
+            self.assertTrue(l23["state"] != "planned" or "L_23" not in src["accepted_nodes"], l23)
+            self.refused(f, w, copy_laws(f, C), D)
+
+    def test_a_kept_node_composing_a_listed_laws_node(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            self.refused(f, w, copy_laws(f, A), "L_21", B)       # L_21 composes L_20_o1: list L-21 too
+
+
+class FailingCopiedRecordJoins(unittest.TestCase):
+
+    def test_a_copied_node_failing_todays_gates_joins_re_planning_uncharged(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            laws = copy_laws(f, D)
+
+            class Once(dict):                                  # today's gates reject the copied L_22 once; its new version passes
+                def get(self, k, default=None):
+                    return self.pop(k, default)
+            w.admission = Once({"L_22": "WITNESS_FAIL"})
+            w.calls.clear()
+            statuses = launch_copy(f, laws)
+            self.assertEqual(statuses[-1], "awaiting_review", statuses)
+            planned = sorted({law for (kind, k, it) in w.calls if kind == "plan" for law in k.split(",")})
+            self.assertEqual(planned, [C, D])                   # L-22 joins the listed law in this launch
+            first_plan = min(it for (kind, k, it) in w.calls if kind == "plan" and C in k.split(","))
+            self.assertEqual(first_plan, 1)
+            e = {x["law"]: x for x in copy_state()["ledger"]}[C]
+            self.assertEqual(e["state"], "planned")             # never held for the operator
+            self.assertFalse(any(str(g).startswith("decision:") for g in e["gaps"]), e)
+            self.assertEqual(e["attempts"], 0)                  # uncharged
+            self.assertFalse(e.get("inherited"))
+            self.assertIn({"from": "S", "source_state": "planned"}, e.get("inherited_history") or [], e)
+            for law in (A, B):                                  # the other copied laws stay copied
+                self.assertEqual({x["law"]: x for x in copy_state()["ledger"]}[law]["inherited"]["from"], "S")
+
+
+if __name__ == "__main__":
+    unittest.main()
