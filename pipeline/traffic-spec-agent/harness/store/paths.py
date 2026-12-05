@@ -62,8 +62,9 @@ def run_dir(run_id: str) -> Path:
 
 
 #: What a run's directory may hold before its first launch: the law subset `scripts/subset_laws.py`
-#: writes into `results/<run>/laws/` for a run over part of the corpus.
-SUBSET_FILES = {"laws.jsonl", "definitions.jsonl"}
+#: writes into `results/<run>/laws/` for a run over part of the corpus (its laws, their definitions and,
+#: for a run that copies the laws it does not list from a source run, the listed laws to re-plan).
+SUBSET_FILES = {"laws.jsonl", "definitions.jsonl", "replan.json"}
 
 
 def run_is_new(run_dir: Path) -> bool:
