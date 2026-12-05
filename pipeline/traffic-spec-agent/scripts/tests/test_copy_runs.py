@@ -248,17 +248,17 @@ class EntryRefusals(unittest.TestCase):
 
 class FailingCopiedRecordJoins(unittest.TestCase):
 
-    def test_a_copied_node_failing_todays_gates_joins_re_planning_uncharged(self):
+    def joins(self, replan: dict) -> None:
         w = world()
         with Fixture(w, staged=True, **OPT) as f:
             source(f)
             laws = copy_laws(f, D)
 
-            class Once(dict):                                  # today's gates reject the copied L_22 once; its new version passes
+            class Once(dict):                                  # today's gates reject the copied L_22 once; its new code passes
                 def get(self, k, default=None):
                     return self.pop(k, default)
             w.admission = Once({"L_22": "WITNESS_FAIL"})
-            w.plans[(C, 1)] = [{**node("L_22", "shall keep right.", C, derived=["drv.motion.slow"]), "applicability": "a, re-planned"}]
+            w.plans[(C, 1)] = [replan]
             w.calls.clear()
             with mock.patch.object(integrate, "gate_digest", lambda: "the gate changed since the source"):   # nothing is reused
                 statuses = launch_copy(f, laws)
@@ -268,9 +268,8 @@ class FailingCopiedRecordJoins(unittest.TestCase):
             self.assertEqual(planned, [C, D])                   # L-22 joins the listed law in this launch
             first_plan = min(it for (kind, k, it) in w.calls if kind == "plan" and C in k.split(","))
             self.assertEqual(first_plan, 1)
+            self.assertIn(("code", "L_22", 1), w.calls)         # coded again under its id, and its gate passes
             e = {x["law"]: x for x in copy_state()["ledger"]}[C]
-            self.assertEqual(e["state"], "planned")             # never held for the operator
-            self.assertFalse(any(str(g).startswith("decision:") for g in e["gaps"]), e)
             self.assertEqual(e["attempts"], 0)                  # uncharged
             self.assertFalse(e.get("inherited"))
             moved = [h for h in e.get("inherited_history") or [] if (h.get("from"), h.get("source_state")) == ("S", "planned")]
@@ -278,6 +277,16 @@ class FailingCopiedRecordJoins(unittest.TestCase):
             self.assertIn("fails today's gates: joins the subset", json.dumps(moved[0]) + json.dumps(e["reasons"]))
             for law in (A, B):                                  # the other copied laws stay copied
                 self.assertEqual({x["law"]: x for x in copy_state()["ledger"]}[law]["inherited"]["from"], "S")
+            self.assertFalse(any(str(g).startswith("decision:") for g in e["gaps"]), e)   # never held for the operator
+            self.assertEqual(e["state"], "planned")
+
+    def test_a_copied_node_failing_todays_gates_joins_re_planning_uncharged(self):
+        self.joins({**node("L_22", "shall keep right.", C, derived=["drv.motion.slow"]), "applicability": "a, re-planned"})
+
+    def test_a_joined_law_whose_new_plan_repeats_the_record_is_not_held(self):
+        """The planner may plan the same record again (only its Lean had to change): its new code passed
+        the gate, so the fence on the copied version's code does not hold the law for the operator."""
+        self.joins(node("L_22", "shall keep right.", C, derived=["drv.motion.slow"]))
 
 
 if __name__ == "__main__":
