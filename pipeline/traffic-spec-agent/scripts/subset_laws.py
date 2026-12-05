@@ -12,7 +12,9 @@ law not listed from the source at its first launch.
 
 Rows are copied byte for byte. A listed id the named corpus lacks stops the script, and so does a
 source run that has no stage record, or whose corpus file is no longer the one its active stage was
-built on (its rows could not be told). The files may be written again while the run has not started
+built on (its rows could not be told); so does a law of the source that the named corpus words
+otherwise and the subset does not list (its new words would never be planned), or that the named
+corpus no longer holds. The files may be written again while the run has not started
 (its directory holds nothing but them); once it has, they are never changed.
 
 `subset(run, corpus, laws)` writes the earlier form, the listed rows alone with the definitions, read by
@@ -66,6 +68,13 @@ def subset_from(run_id: str, source: str, corpus: Path, law_ids: list[str]) -> P
         raise SystemExit(f"{corpus}: no law {missing}")
     srows = copy_entry.corpus_rows(scorpus)
     listed = set(law_ids)
+    changed = sorted(l for l, line in srows.items() if l not in listed and l in named and named[l] != line)
+    if changed:
+        raise SystemExit(f"the words of {changed} in {corpus} differ from run `{source}`'s: list them, so they are planned again")
+    gone = sorted(l for l in srows if l not in named)
+    if gone:
+        raise SystemExit(f"{corpus} no longer holds run `{source}`'s laws {gone}: a subset run keeps its source's whole corpus, so "
+                         "name a corpus that holds them, or start a fresh run")
     rows = [named[l] if l in listed else line for l, line in srows.items()] + [line for l, line in named.items() if l in listed and l not in srows]
     rd = paths.run_dir(run_id)
     out = rd / "laws"

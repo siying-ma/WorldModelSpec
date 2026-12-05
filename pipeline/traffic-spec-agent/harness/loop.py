@@ -417,7 +417,9 @@ def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]
     (`Ledger` moves `inherited` to `inherited_history`); each of those nodes is withdrawn from the
     published view as a candidate withdraws one (its record, its two files, its place in the callers of
     the concepts it calls), its law's plan still listing it, so it is planned and coded again under its
-    id. A record composing one of them is fenced for it and waits (`awaits_returned`). The source's
+    id, and its fence goes to the fence history: the version coded again is judged by its own gate and
+    the admission rechecks after it, never by the fence of the version withdrawn, whose record it may
+    repeat. A record composing one of them is fenced for it and waits (`awaits_returned`). The source's
     record and files are never touched. Returns the operator's notices."""
     from .phases.candidate import own_files, update_callers
     src = (ledger.entries[law].inherited or {}).get("from")
@@ -433,6 +435,7 @@ def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]
         for rel in own_files("node", nid):
             (paths.LIBRARY / rel).unlink(missing_ok=True)
         update_callers(run.accepted_concepts, nid, old, None)
+        integrate_phase.lift_fence(run, nid, f"withdrawn in iteration {run.iteration}: its law joins the subset and plans it again")
     refresh_inactive(run)
     return [f"`{law}` (copied from `{src}`) is planned again in this run: {why}"]
 

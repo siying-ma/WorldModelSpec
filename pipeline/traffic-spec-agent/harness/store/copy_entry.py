@@ -174,7 +174,11 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
       with the same row in the run's corpus, the run's corpus holding every law of the source's and
       no new law that is not listed;
     - record every copied record's two files in its freeze, with its frozen snapshot holding that
-      version; a file the library holds must already be that version;
+      version; a file the library holds must already be that version. A file the library lacks (a fresh
+      clone holds none of the source's records) is no checkpoint failure: entry writes it from the
+      source's frozen snapshot. The source's other library files (Core, the registries, the operator's
+      readings, the records of the laws re-planned here) are not compared with its freeze: they are
+      this checkout's code, regenerated, the operator's, or planned again;
     - have no declared id a copied record reads under another meaning than the run's base reading's,
       and no parameter a copied record reads whose value, unit or convention there differs from an
       unreviewed entry of the base reading (a reviewed one stands);
