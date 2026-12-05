@@ -193,9 +193,13 @@ feature is not better for being there, and one whose use cannot be stated is rem
   parameter the pipeline chooses) names no verdict and is not compared: such a recording is labelled
   by an independent human study, outside the simulation and formalization pipelines, and its label
   then counts as a plain label. A disputed label is the operator's to decide.
-- **The rule reviewer (S).** After generation, one call of a second vendor's model decomposes a
-  law from its words, definitions and conventions, compares the rendered rules with each condition,
-  checks their combination, and lists what the rules add. The model sees the rules; this is not a
+- **The rule reviewer (S).** After generation, a second vendor's model reviews each law in two
+  calls. The first decomposes the law from its words, definitions and conventions, compares the
+  rendered rules with each condition, checks their combination, and lists what the rules add. The
+  second assesses the first's decomposition again, item by item, without being shown its ratings.
+  A deviation both calls find on the same item is a finding of the law. A deviation only one call
+  finds is recorded as a note. The same rule applies to a hole. The findings of this review are
+  the law's repair list, and no later check adds to it. The model sees the rules; this is not a
   blind decomposition. It sees the rules' operative semantics and disclosed contracts and statuses,
   but not planner or coder rationales, labels or rulings. The harness validates the answer and
   turns ratings into findings or identified holes by fixed rules. A deviation is a finding only when the answer describes a situation that the words and the rules decide differently, with its quotes, rule locations, parameters and approved readings valid against what was shown; the review reports it as a behaviour difference S describes, never as a confirmed counterexample. A difference that a shown approved entry specifically permits, within that permission, is an approved minor deviation and no finding, even where it changes a situation's verdict; a claim the rules declare permits nothing. A suspicion S assessed without establishing a behaviour difference is recorded as a note, which neither drives repair nor blocks acceptance; necessary evidence that is missing or cannot be assessed remains a coverage hole as before. A difference that only a parameter's value decides is a parameter dispute for the operator's parameter review; a question about a posted definition or the atom table is reported once for the run. An answer that fails validation leaves the review incomplete; its findings are candidates only. Unknown or ungrounded
@@ -215,28 +219,37 @@ feature is not better for being there, and one whose use cannot be stated is rem
   and remain fixed for the run.
 
   A law with training data has its review findings and label mismatches addressed in one repair
-  session with one attempt counter. A candidate may be kept when neither check regresses and
-  at least one improves; the law is accepted only when both are clean. A clean label check
+  session with one attempt counter. A repair's review is one re-check of the law's decomposition
+  against the candidate's rules. It judges only two things:
+  - each listed finding: resolved when the re-check no longer finds it;
+  - each rule part the candidate changed: a deviation or hole found there that is not a listed
+    finding is a regression.
+
+  Anything else the re-check reports is a note. A candidate may be kept when neither check
+  regresses and at least one improves. The law is accepted only when both are clean: every listed
+  finding is resolved, and the label check is clean. A clean label check
   requires every plain label to be a decided match, apart from recordings left unknown only for
   reasons the data or the harness must remove; a law accepted with such recordings is reported
   `unverified`, counted apart, never as aligned.
 
   A law without training data has no label check of its own. Its review findings are repaired
   under the review-only goal. A review-only candidate may be kept when all required checks pass,
-  at least one prior finding is resolved, every remaining prior finding's target remains assessed,
-  and no affected law's established review or label result regresses. Keeping partial progress
+  at least one listed finding is resolved, every remaining listed finding remains assessed, and no
+  affected law's established review or label result regresses. Keeping partial progress
   does not accept the law: acceptance still requires the complete review goal and all other
   acceptance conditions. Once that goal and the other acceptance requirements are met, it is
   accepted as accepted_without_training_data, counted apart from unverified and never as
   aligned. Its review coverage status remains explicit.
 
   Every candidate must preserve the established review and label results of every affected
-  law before commit.
+  law before commit. A review is preserved when its re-check finds no deviation or hole on a rule
+  part the candidate changed.
 
   Review inputs that have not changed reuse their valid evidence; changed inputs are reviewed
   within the candidate. A dispute goes to the operator, with no added judge. Review implementation,
-  model, prompts, schemas, sampling and bounds are fixed at the first R entry. The production
-  default is one sample; the pilot's two independent samples do not change that default. Status
+  model, prompts, schemas, sampling and bounds are fixed at the first R entry. A review in the
+  review stage takes two samples, the second anchored on the first's decomposition. A re-check
+  after a repair takes one sample, anchored on the decomposition of the law's review. Status
   documentation must name the actual registered implementation and available commands: a
   prototype, a planned interface or a pending review is never described as production acceptance.
   **Status:** the harness registers the rule reviewer S as `s` (with the test stand-in `s-test`,
