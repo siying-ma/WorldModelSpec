@@ -17,18 +17,19 @@ L-23 (`scripts.subset_laws N S <corpus> L-23`) and is launched in its generation
 - Entry refuses, before anything beyond the subset files is written and without a session: a source
   not at a checkpoint, a source law with no complete plan that is not listed, a kept node that
   composes a listed law's node; each refusal names the cause and the `subset_laws` command.
-- A copied node that fails today's gates in the generation stage makes its law join re-planning in
-  that launch, uncharged, never held for the operator, its `inherited` moved to `inherited_history`."""
+- A copied node that fails today's gates in the generation stage (the gate changed, so no admission
+  verdict is reused) makes its law join re-planning in that launch, uncharged, never held for the operator, its `inherited` moved to `inherited_history`."""
 import hashlib
 import json
 import shutil
 import unittest
+from unittest import mock
 
-from harness.phases import label_check
+from harness.phases import integrate, label_check
 from harness.store import paths
 from harness.store.state import READABLE_RUN_VERSIONS, RUN_VERSION, record_digest
 from harness.model import nodeid
-from scripts.subset_laws import subset
+from scripts import subset_laws
 from scripts.tests.test_recovery import Fixture, World, concept, node
 
 A, B, C, D = "L-20", "L-21", "L-22", "L-23"
@@ -88,7 +89,8 @@ def with_review_and_labels(st: dict) -> dict:
 
 
 def copy_laws(f: Fixture, *listed: str):
-    return subset("N", "S", f.root / "corpus" / "laws.jsonl", list(listed))
+    """`python -m scripts.subset_laws N S <corpus> <law>...`: the copy run's subset files."""
+    return subset_laws.subset_from("N", "S", f.root / "corpus" / "laws.jsonl", list(listed))
 
 
 def launch_copy(f: Fixture, laws, **over) -> list[str]:
@@ -96,8 +98,9 @@ def launch_copy(f: Fixture, laws, **over) -> list[str]:
 
 
 def resume_copy(f: Fixture, laws, **over) -> list[str]:
-    """A resume as the launcher makes it: `--copy_from` is given on `new` only."""
-    return f.drive(1, run_id="N", laws=laws, label_deferred=True, **over)
+    """A resume as `harness loop` makes it: every option not given is the run's saved one, its
+    `copy_from` included."""
+    return f.drive(1, run_id="N", laws=laws, label_deferred=True, copy_from="S", **over)
 
 
 def copy_state() -> dict:
@@ -255,8 +258,11 @@ class FailingCopiedRecordJoins(unittest.TestCase):
                 def get(self, k, default=None):
                     return self.pop(k, default)
             w.admission = Once({"L_22": "WITNESS_FAIL"})
+            w.plans[(C, 1)] = [{**node("L_22", "shall keep right.", C, derived=["drv.motion.slow"]), "applicability": "a, re-planned"}]
             w.calls.clear()
-            statuses = launch_copy(f, laws)
+            with mock.patch.object(integrate, "gate_digest", lambda: "the gate changed since the source"):   # nothing is reused
+                statuses = launch_copy(f, laws)
+            self.assertIn("L_22", w.admitted)                   # the copied record was held to today's gates
             self.assertEqual(statuses[-1], "awaiting_review", statuses)
             planned = sorted({law for (kind, k, it) in w.calls if kind == "plan" for law in k.split(",")})
             self.assertEqual(planned, [C, D])                   # L-22 joins the listed law in this launch
@@ -267,7 +273,9 @@ class FailingCopiedRecordJoins(unittest.TestCase):
             self.assertFalse(any(str(g).startswith("decision:") for g in e["gaps"]), e)
             self.assertEqual(e["attempts"], 0)                  # uncharged
             self.assertFalse(e.get("inherited"))
-            self.assertIn({"from": "S", "source_state": "planned"}, e.get("inherited_history") or [], e)
+            moved = [h for h in e.get("inherited_history") or [] if (h.get("from"), h.get("source_state")) == ("S", "planned")]
+            self.assertEqual(len(moved), 1, e)                  # the `inherited` field moved to history
+            self.assertIn("fails today's gates: joins the subset", json.dumps(moved[0]) + json.dumps(e["reasons"]))
             for law in (A, B):                                  # the other copied laws stay copied
                 self.assertEqual({x["law"]: x for x in copy_state()["ledger"]}[law]["inherited"]["from"], "S")
 
