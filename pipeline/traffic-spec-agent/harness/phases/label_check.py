@@ -510,20 +510,30 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
     return LawCheck(law_id, expected, outcome_of(scored, complete), scored, [e for _, ev in out for e in ev], ds.data_version, notes)
 
 
+#: The outcomes that send a law to a label repair; every other outcome gives the law no label repair
+#: goal, whatever else it is repaired for.
+REPAIR_OUTCOMES = ("mismatch", "undecided")
+
+
 def goal_for(outcome: str) -> str:
     """The repair goal of a law's outcome: a coverage repair for an undecided law, else a semantic one."""
     return "coverage" if outcome == "undecided" else "labelled semantic"
 
 
 def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
-    """The `## Label mismatches` block for the planner: the contract, the goal, the fixed comparison
-    set, the parameters the law's rules read with their values, and each eligible recording that does
-    not match with its derivations. No trace, video or mapping."""
+    """The `## Label mismatches` block for the planner: the contract, the goal (`repair_goal`, else
+    `goal_for` of an outcome in `REPAIR_OUTCOMES`; for any other outcome, that the check gives the law
+    no label repair goal and its results are context only), the fixed comparison set, the parameters
+    the law's rules read with their values, and each eligible recording that does not match with its
+    derivations. No trace, video or mapping."""
     eligible = [s for s in chk.scored if s.label is not None]
-    repair_goal = repair_goal or goal_for(chk.outcome)
+    if repair_goal is None and chk.outcome not in REPAIR_OUTCOMES:
+        goal = " The label check gives this law no label repair goal: its results are context only."
+    else:
+        goal = f" Repair goal: {repair_goal or goal_for(chk.outcome)}."
     c = labels.CONTRACT
     out = ["## Label mismatches", "",
-           f"Law: {chk.law_id}. Rules checked together: {', '.join(chk.rules)}. Repair goal: {repair_goal}."
+           f"Law: {chk.law_id}. Rules checked together: {', '.join(chk.rules)}.{goal}"
            + (f" The rules rest on the approved abstraction(s) {', '.join(chk.abstractions)}: their verdicts are partial "
               "coverage, compared with the labels like any other." if chk.abstractions else "")
            + (" The rules read a duration from the trace's samples (`durationWithin`): their verdicts judge the time the "

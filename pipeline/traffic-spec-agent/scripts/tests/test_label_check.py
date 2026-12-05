@@ -180,6 +180,31 @@ class LabelCheckTests(_Fixture):
         c = self.check([("a", "L", "compliant", False, OK), ("b", "L", "compliant", False, BAD)])
         self.assertEqual(c.outcome, "mismatch")
 
+    def test_only_an_outcome_routed_to_label_repair_states_a_repair_goal(self):
+        from harness.loop import LABEL_ROUTES
+        self.assertEqual(set(label_check.REPAIR_OUTCOMES), {o for o, r in LABEL_ROUTES.items() if r == "awaiting_label_repair"})
+        none = "Rules checked together: R1, R2. The label check gives this law no label repair goal: its results are context only.\n"
+        blocked = {"R1": [["unknown", {"x": 1}]], "R2": [["not_applicable", {"x": 1}]]}
+        cases = {"aligned": [("a", "L", "compliant", False, OK)],
+                 "unverified": [("a", "L", "compliant", False, OK), ("b", "L", "compliant", False, blocked)],
+                 "mismatch": [("a", "L", "compliant", False, OK), ("b", "L", "compliant", False, BAD)]}
+        import shutil
+        for outcome, recs in cases.items():
+            shutil.rmtree(self.root / "ds", ignore_errors=True)
+            c = self.check(recs)
+            self.assertEqual(c.outcome, outcome)
+            block = label_check.render_evidence(c)
+            if outcome == "mismatch":
+                self.assertIn("Rules checked together: R1, R2. Repair goal: labelled semantic.\n", block)
+                self.assertNotIn("no label repair goal", block)
+            else:
+                self.assertIn(none, block)
+                self.assertNotIn("Repair goal", block)
+        c.outcome = "undecided"
+        self.assertIn("Rules checked together: R1, R2. Repair goal: coverage.\n", label_check.render_evidence(c))
+        c.outcome = "aligned"
+        self.assertIn("Repair goal: coverage.\n", label_check.render_evidence(c, "coverage"))
+
     def test_a_rule_with_two_binders_is_explained_with_its_whole_binding(self):
         two = {"R1": [["violated", {"x": 1, "other": 2}], ["compliant", {"x": 2, "other": 1}]],
                "R2": [["not_applicable", {"x": 1, "other": 3}]]}
