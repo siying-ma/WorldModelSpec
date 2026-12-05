@@ -63,7 +63,7 @@ class Slots(Base):
             o = br.read_ops(run)[row["operation"]]
             self.assertEqual(row["rendered_rules"], str(Path(o["call_dir"]) / br.RULES_FILE))
             self.assertEqual(row["s_context"], str(Path(o["call_dir"]) / br.CONTEXT_FILE))
-            self.assertEqual(review_repair.rendered_rules(run, row), f"### The rules of {L[1]}\n")
+            self.assertEqual(review_repair.rendered_rules(run, row), fake.prepare(run, None, ledger, L[1], {}).rules)
             self.assertEqual(json.loads((run.dir / row["s_context"]).read_text())["law"], L[1])
 
     def test_a_stored_answer_bound_to_another_input_is_failed_and_never_resent(self):

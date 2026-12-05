@@ -82,8 +82,10 @@ class Scope(Base):
 
 class NonRegression(Base):
 
-    def test_a_finding_laws_old_targets_must_still_be_assessed(self):
-        for narrowed, want in ((False, "pass"), (True, "fail")):
+    def test_a_finding_laws_unassessed_targets_stay_listed_and_do_not_fail_it(self):
+        """An affected law's review is preserved when its re-check finds nothing new on a changed rule part: a
+        listed finding its re-check cannot confirm as assessed stays on the law's repair list."""
+        for narrowed, want in ((False, "pass"), (True, "pass")):
             with self.subTest(narrowed=narrowed), rworld(kind="labels") as (run, ledger, fake, persist):
                 original_prepare = fake.prepare
 
@@ -107,10 +109,14 @@ class NonRegression(Base):
                 script(fake, L[1], old)
                 self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
                 script(fake, L[1], new)
-                res, _ = hb(run, ledger, [v2(1)])
+                was = br.own_status(run, ledger, L[1])["row"]
+                res, staged = hb(run, ledger, [v2(1)])
                 self.assertEqual(res[L[1]].status, want, res[L[1]].details)
-                if narrowed:
-                    self.assertIn("old finding targets", res[L[1]].details[0])
+                row, keys = staged[L[1]], [f["key"] for f in was["findings"]]
+                if narrowed:                      # the narrowed condition only overlaps the old span: not confirmed, kept
+                    self.assertEqual((row["recheck"]["pending"], [f["key"] for f in row["findings"]]), (keys, keys))
+                else:                             # rated full_match on the same words: resolved, off the list
+                    self.assertEqual((row["recheck"]["resolved"], row["findings"]), (keys, []))
 
     def test_an_affected_finding_law_cannot_swap_findings_at_equal_count(self):
         with rworld(kind="labels") as (run, ledger, fake, persist):
@@ -203,12 +209,16 @@ class Target(Base):
     """A review repair's target: reviewed whole, its goal a fresh review with no finding."""
 
     def test_the_goal(self):
-        cases = {"cleared": ("strict", CLEAR, "pass"), "still a finding": ("strict", answer(finding()), "fail"),
-                 "bounded, a new hole": ("bounded", answer(holes=[hole("h1")]), "fail"),
-                 "strict, a hole": ("strict", answer(holes=[hole("h1")]), "fail")}
+        """The target's re-check is anchored on its review's items: the listed finding resolved and nothing new on the
+        changed rule part is the goal; the finding still flagged, or a new hole on the changed part, is not."""
+        from scripts.tests.test_review_only_closure import anchoring, s_answer, s_finding
+        cases = {"cleared": ("strict", s_answer(L[1]), "pass"), "still a finding": ("strict", s_answer(L[1], s_finding(L[1], "f2")), "fail"),
+                 "bounded, a new hole": ("bounded", {**s_answer(L[1]), "holes": [hole("h1")]}, "fail"),
+                 "strict, a hole": ("strict", {**s_answer(L[1]), "holes": [hole("h1")]}, "fail")}
         for why, (cov, after, want) in cases.items():
             with self.subTest(why), rworld(kind="labels", coverage=cov) as (run, ledger, fake, persist):
-                script(fake, L[1], answer(finding()))
+                anchoring(fake)
+                script(fake, L[1], s_answer(L[1], s_finding(L[1], "f1")))
                 self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
                 script(fake, L[1], after)
                 res, _ = hb(run, ledger, [v2(1)], target=L[1], goal="finding", initiator="repair:L-1:review:1")

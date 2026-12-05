@@ -14,12 +14,12 @@ The library, the candidate, the label check, the ledger and the routing are the 
 world of the label repair's tests); the reviewer is a stand-in with the production interfaces: rows
 of schema `s_review/1` written to the run's evidence file and pointed at by `review_states` (staged
 in a candidate's view, published with its commit); `review_hook(run, ledger, prior, plans, target,
-goal, initiator)` stages the target's scripted new row and judges it by `repair_goal` when `goal` is
-`finding`, else by `non_regression`; `own_status` reads the pointers; the stored answer comes back
-through `read_ops` and `reviewer.recover`, the context from the file the row's `s_context` names (kept
-with the call; the law is never rendered again); the correspondence (`review_repair.changes`) is
-scripted by finding key (`keyed_changes`), and the real one is exercised in `RealCorrespondence`. `repair_goal`, `hole_keys`, `CARRIED` and `CERTIFIED` are the review stage's, as
-written here."""
+goal, initiator)` stages the target's row as a re-check gives it (`scripted_recheck`: the listed findings
+the re-check did not resolve, and its judgment `recheck`, the correspondence scripted by finding key,
+`keyed_changes`, every new finding or hole on the rule part the repair changed) and judges it by
+`repair_goal` when `goal` is `finding`, else by `non_regression`; `own_status` reads the pointers; the
+real re-check is exercised in `RealCorrespondence`. `repair_goal`, `hole_keys`, `CARRIED` and `CERTIFIED`
+are the review stage's, as written here."""
 import json
 import re
 import unittest
@@ -84,6 +84,21 @@ def keyed_changes(old_row, new_row, unplaced=(), pending=()):
                                                 "involved": []} for k in olds if k in pending or k in unplaced})
 
 
+def scripted_recheck(old_row, new_row, unplaced=(), pending=()):
+    """The candidate's row of a target re-checked as `new_row` scripts it, against its row `old_row`: the
+    listed findings the scripted correspondence (`keyed_changes`) does not resolve, and the re-check's
+    judgment (`recheck`), in which every new finding and every hole the old row lacks lies on the rule part
+    the repair changed (a regression)."""
+    ch = keyed_changes(old_row, new_row, unplaced, pending)
+    old_holes = hole_keys(old_row)
+    reg = [{"entry": "finding", **f} for f in (new_row or {}).get("findings") or [] if str(f["key"]) in ch.new]
+    reg += [{"entry": "hole", **h} for h in (new_row or {}).get("holes") or [] if str(h.get("key")) not in old_holes]
+    left = [f for f in (old_row or {}).get("findings") or [] if str(f["key"]) not in ch.resolved]
+    rc = {"resolved": list(ch.resolved), "reviewed": list(ch.reviewed), "uncovered": list(ch.uncovered), "pending": list(ch.pending),
+          "unconfirmed": ch.evidence(), "regressions": reg}
+    return {**new_row, "findings": left, "recheck": rc}
+
+
 #: The review stage's dispositions and goals (its interface), as the stand-in uses them.
 CARRIED = ("s_clear", "s_conditional", "s_finding", "s_incomplete")
 CERTIFIED = ("s_clear", "s_conditional", "not_applicable_permission")
@@ -142,7 +157,6 @@ class FakeS:
         self.unplaced: set[str] = set()          # old finding keys whose target the correspondence leaves uncovered
         self.pending: set[str] = set()           # old finding keys whose target it leaves pending
         self.calls: list[dict] = []
-        self.covered: list[tuple] = []
 
     def own_status(self, run, ledger, law, *a, **k) -> dict:
         ptr = ((getattr(run, "review_states", None) or {}).get(law) or {}).get("last")
@@ -169,10 +183,10 @@ class FakeS:
             ctx = Path(run.iter).relative_to(run.dir) / br.CALLS_DIR / str(initiator).replace(":", "_") / br.CONTEXT_FILE
             (run.dir / ctx).parent.mkdir(parents=True, exist_ok=True)
             (run.dir / ctx).write_text(json.dumps({"law_id": target}), encoding="utf-8")
+            was = prior.get(target) or {"ok": False, "class": "not_run"}
             row = {"schema": "s_review/1", "source": br.SOURCE, "credential": "production", "kind": "review", "where": {"candidate": txn.id},
                    "check_key": f"ck{self.n}", "operation": op, "answer_sha": f"sha:{op}", "request_sha": f"req:{target}",
-                   "s_context": str(ctx), **self.next[target]}
-            was = prior.get(target) or {"ok": False, "class": "not_run"}
+                   "s_context": str(ctx), **scripted_recheck(was.get("row"), self.next[target], self.unplaced, self.pending)}
             br.emit(txn.view.review_evidence_file, txn.view.review_states, target, row)
             txn.review_touched.add(target)
             ok, why = repair_goal(was, row) if goal == "finding" else non_regression(was, row)
@@ -195,10 +209,6 @@ class FakeS:
         def prepare(*a, **k):
             raise AssertionError("a repair never renders the law again: the context is kept with the call")
         return SimpleNamespace(recover=recover, prepare=prepare)
-
-    def changes(self, old_row, new_row, answer, ctx):
-        self.covered.append((answer, ctx))
-        return keyed_changes(old_row, new_row, self.unplaced, self.pending)
 
 
 def law_sessions(outputs: dict[str, dict[str, str]], prompts: dict[str, str] | None = None, calls: list | None = None):
@@ -234,7 +244,6 @@ def reviewed(outputs: dict[str, dict[str, str]], prompts: dict | None = None, re
             s.enter_context(mock.patch.object(br, name, f, create=True))   # the review stage's names, some not on this branch's
         for name, v in (("SCHEMA", "s_review/1"), ("CARRIED", CARRIED), ("CERTIFIED", CERTIFIED)):
             s.enter_context(mock.patch.object(br, name, v, create=True))
-        s.enter_context(mock.patch.object(review_repair, "changes", fake.changes))
         s.enter_context(mock.patch.object(session, "run", law_sessions(outputs, prompts, calls)))
         for k in L:
             fake.rows[L[k]] = s_row("s_clear", law=L[k])
@@ -281,7 +290,8 @@ class Joint(Base):
             self.assertEqual((st["repairs"], st["sessions"], st["state"]), (1, 1, "awaiting_label_repair"))
             self.assertNotIn("repairs", run.review_states.get(L[5], {}))  # one counter: the review keeps none
             self.assertEqual(fake.calls[-1], {"target": L[5], "goal": "finding", "initiator": f"repair:{L[5]}:label:1"})
-            self.assertEqual(fake.covered[-1], ({"answer_of": L[5]}, {"law_id": L[5]}))   # the stored answer, the context kept with the call
+            row = fake.rows[L[5]]                                         # the re-check's judgment, kept in the committed row
+            self.assertEqual((row["recheck"]["resolved"], [f["key"] for f in row["findings"]]), (["f1"], ["f2"]))
             self.assertEqual(ledger.entries[L[5]].state, "planned")       # both must be clean to accept
             self.assertTrue(any("repair kept" in x for x in to_user), to_user)
 
@@ -615,7 +625,7 @@ class WithoutData(Base):
             to_user = []
             out = repairs(run, ledger, training, by_id, to_user)
             self.assertEqual(out[L[2]], ["committed", "rolled_back"])       # the second resolves nothing more
-            self.assertIn("the review resolved no old finding", run.label_states[L[2]]["last_repair"]["outcome"])
+            self.assertIn("the re-check resolved no listed finding", run.label_states[L[2]]["last_repair"]["outcome"])
             self.assertEqual([f["key"] for f in fake.rows[L[2]]["findings"]], ["f2"])
             st = run.label_states[L[2]]
             self.assertEqual((st["state"], st["repairs"]), (review_repair.AWAITING, 2))
@@ -759,22 +769,21 @@ class Goal(unittest.TestCase):
 
     def test_regression_improvement_and_clean(self):
         old = s_row("s_finding", ["f1", "f2"], ["h1"], policy="bounded")
-        with mock.patch.object(review_repair, "changes", lambda o, n, a, c: keyed_changes(o, n)):
-            p = review_repair.s_progress(old, s_row("s_clear"), {}, {})
-            self.assertEqual((p.regressed, p.improved, p.clean), ([], True, True))
-            p = review_repair.s_progress(old, s_row("s_finding", ["f2"], ["h1"]), {}, {})
-            self.assertEqual((p.regressed, p.improved, p.clean), ([], True, False))
-            p = review_repair.s_progress(old, s_row("s_conditional", holes=["h1"], policy="bounded"), {}, {})
-            self.assertTrue(p.clean)
-            for new in (s_row("s_conditional", holes=["h1", "h2"], policy="bounded"), s_row("s_failed"),
-                        s_row("s_finding", ["f1", "f2", "f3"], ["h1"])):
-                p = review_repair.s_progress(old, new, {}, {})
-                self.assertTrue(p.regressed and not p.improved, new)
-        with mock.patch.object(review_repair, "changes", lambda o, n, a, c: keyed_changes(o, n, {"f2"})):
-            self.assertEqual(review_repair.s_progress(old, s_row("s_clear"), {}, {}).uncovered, ["f2"])
-        same = review_repair.s_progress(old, s_row("s_finding", ["f1", "f2"], ["h1"]), None, None)   # carried: no new answer
-        self.assertEqual((same.uncovered, same.improved), ([], False))
-        self.assertEqual(review_repair.s_progress(old, s_row("s_clear"), None, None).uncovered, ["f1", "f2"])
+        p = review_repair.s_progress(old, scripted_recheck(old, s_row("s_clear")))
+        self.assertEqual((p.regressed, p.improved, p.clean), ([], True, True))
+        p = review_repair.s_progress(old, scripted_recheck(old, s_row("s_finding", ["f2"], ["h1"])))
+        self.assertEqual((p.regressed, p.improved, p.clean), ([], True, False))
+        p = review_repair.s_progress(old, scripted_recheck(old, s_row("s_conditional", holes=["h1"], policy="bounded")))
+        self.assertTrue(p.clean)
+        for new in (s_row("s_conditional", holes=["h1", "h2"], policy="bounded"), s_row("s_failed"),
+                    s_row("s_finding", ["f1", "f2", "f3"], ["h1"])):
+            p = review_repair.s_progress(old, scripted_recheck(old, new))
+            self.assertTrue(p.regressed and not p.improved, new)
+        self.assertEqual(review_repair.s_progress(old, scripted_recheck(old, s_row("s_clear"), {"f2"})).uncovered, ["f2"])
+        same = review_repair.s_progress(old, {**s_row("s_finding", ["f1", "f2"], ["h1"]), "kind": "carried"})   # carried: no re-check
+        self.assertEqual((same.uncovered, same.improved, same.regressed), ([], False, []))
+        unsent = review_repair.s_progress(old, s_row("s_incomplete"))                     # no request sent: nothing assessed
+        self.assertEqual((unsent.uncovered, unsent.improved), (["f1", "f2"], False))
 
     def test_keep(self):
         up = review_repair.SProgress(improved=True)
@@ -805,9 +814,15 @@ class RealCorrespondence(unittest.TestCase):
                 "disposition": s_checks.disposition(s_checks.answer_problems(a, ctx), d)}
 
     def progress(self, old_a, new_a, ctx=None):
+        """The target's progress on its re-check `new_a` against its review `old_a`, every rule part counted changed
+        (no earlier rendering is kept here)."""
+        from types import SimpleNamespace
         from scripts.tests import test_s_checks as S
         ctx = ctx or S.CTX
-        return review_repair.s_progress(self.row(old_a, ctx), self.row(new_a, ctx), new_a, ctx)
+        old = self.row(old_a, ctx)
+        new = br.after_recheck(SimpleNamespace(dir=Path("/nonexistent")), old, self.row(new_a, ctx), new_a,
+                               SimpleNamespace(context=ctx, rules=""), "strict")
+        return review_repair.s_progress(old, new)
 
     def test_an_equal_count_swap_regresses_and_is_not_kept(self):
         from scripts.tests.test_s_checks import L as loc, answer, cond, conduct, rating

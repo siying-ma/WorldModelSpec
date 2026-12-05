@@ -265,9 +265,11 @@ class RepairGoal(unittest.TestCase):
         was = {"class": "s_finding", "row": self.row("s_finding", [hole()], findings=[{"key": "f1"}])}
         ok, why = br.repair_goal(was, self.row("s_conditional", [hole()]))
         self.assertTrue(ok, why)
-        ok, why = br.repair_goal(was, self.row("s_conditional", [hole(), hole("ungrounded")]))   # the finding became a hole
+        became = dict(self.row("s_conditional", [hole()]),   # the finding became a hole on the part the candidate changed
+                      recheck={"regressions": [{"entry": "hole", **hole("ungrounded"), "location": {"rule": "N", "path": "obl"}}]})
+        ok, why = br.repair_goal(was, became)
         self.assertFalse(ok)
-        self.assertIn("new holes", why)
+        self.assertIn("new findings or holes", why)
         self.assertFalse(br.repair_goal(was, self.row("s_conditional", [hole()], policy="strict"))[0])
         self.assertTrue(br.repair_goal(was, self.row("s_clear", []))[0])
 

@@ -402,7 +402,9 @@ findings. Of Label feedback, the rules on the law as the unit, on the records th
 on what is trusted and on fixing the cause where it lies hold as well.
 
 - **The evidence.** A second-vendor model decomposed the law's words and rated the law's rendered
-  rules against them in one call. Each finding gives the words and their source where applicable,
+  rules against them in two calls; each finding is a deviation both calls found on the same item,
+  and together the findings are the law's repair list. Each finding gives the words and their
+  source where applicable,
   indexed rule locations or a missing condition, the kind of deviation, the distinction changed,
   the reviewer's reason and any meaning or conditional reading it reported. An added condition
   may have no supporting law quote. The rendered rules are supplied so you can resolve the
@@ -425,15 +427,16 @@ on what is trusted and on fixing the cause where it lies hold as well.
 <!-- section:review_repair_goal -->
 The repair goals of Label feedback do not apply: a review-only repair has the goal below.
 
-- **The repair goal.** On the candidate library a fresh complete review must report no finding.
-  Existing coverage holes may remain only where their scope does not increase, and no new hole
-  may take the place of a finding. The conditions responsible for the old findings must remain
-  covered: their disappearance from a new decomposition is not a repair. A previously assessed
-  condition becoming unknown, missing from the assessment or outside its scope does not meet the
-  goal. A candidate that resolves at least one old finding, keeps every remaining old finding's
-  condition assessed, and adds no new finding or hole may be kept as progress, but the law is
-  accepted only when the complete goal is met. All affected laws must preserve their established
-  review and label results before the candidate can commit.
+- **The repair goal.** On the candidate library one re-check of the law's decomposition must no
+  longer find any listed finding, and must find no deviation or hole on a rule part the candidate
+  changed. What the re-check reports elsewhere is a note: it is neither this repair's goal nor a
+  reason to refuse it. A listed finding whose condition the re-check cannot assess (withdrawn,
+  no longer shown, or rated cannot_rate) is not resolved. A candidate that resolves at least one
+  listed finding, leaves every remaining listed finding assessed, and has nothing found on a
+  changed rule part may be kept as progress. The law is accepted only when every listed finding is
+  resolved. Every affected law must preserve its established review and label results before
+  the candidate can commit; a review is preserved when its re-check finds no deviation or hole on
+  a rule part the candidate changed.
   Improving labels is not this repair's goal.
 
 <!-- /section:review_repair_goal -->
@@ -451,13 +454,14 @@ subject to rule 5 and all required non-regression checks. A review finding alone
 authorizes a parameter-value change.
 
 A candidate may be kept before both checks are clean, but only when neither check regresses
-and at least one improves. No new review finding or coverage hole may replace an old one.
-The conditions behind the old findings must remain assessed; their disappearance from a
-new decomposition is not an improvement. Previously matched plain labels must
+and at least one improves. On the review side a regression is a deviation or hole the re-check
+finds on a rule part the candidate changed, and a listed finding whose condition the re-check
+cannot assess is not resolved. Previously matched plain labels must
 remain decided matches.
 
-The law is accepted only when its complete review has no finding and satisfies the run's
-coverage policy, and every plain label is a decided match.
+The law is accepted only when every listed finding is resolved and its review satisfies the run's
+coverage policy, and every plain label is a decided match, apart from recordings left unknown
+only for reasons the data or the harness must remove (such a law is reported `unverified`).
 
 Do not trade one kind of evidence for the other. Every candidate must preserve the
 established review and label results of every affected law before commit.

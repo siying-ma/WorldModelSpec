@@ -22,9 +22,9 @@ The lines (`line_of`), under `review: required`:
 - `review`, a law whose review stands on findings with no label evidence to repair (one without
   training data, or one whose label check is aligned or unverified): the findings go to the repair
   session alone, counted against the review configuration's `repair_attempts`. A candidate whose
-  checks all pass is kept when it resolves at least one old finding, every other old finding's target
-  stays covered, it holds no new finding and no new hole, and no law it reaches, the target included,
-  loses an established review or label result (`keep`); a kept candidate short of the complete review
+  checks all pass is kept when it resolves at least one listed finding, every other listed finding stays
+  assessed, its re-check finds no regression on a rule part it changed, and no law it reaches, the target
+  included, loses an established review or label result (`keep`); a kept candidate short of the complete review
   goal (`clean`) leaves the law standing on its remaining findings, its attempts counted as before,
   and never accepts it. A review repair never tunes a parameter: its candidate
   is not tunable, so a proposal that changes a value the operator reviewed or another law proposed is
@@ -37,38 +37,33 @@ A law with neither findings nor label evidence to repair has no repair line.
 Without `review: required` every repair is a label repair (`label`), as before.
 
 The review side of a candidate (`review_check`). The review hook (`behaviour_review.review_hook`)
-reviews every law the change reaches that holds a credential or finding result, which must not regress
-(`behaviour_review.non_regression`); a target standing on findings is reviewed whole (goal
-`finding`) and its fresh row staged in the candidate. That row is judged here against the row the
-target had when the repair began (`s_progress`), instead of by the hook's `repair_goal`, because a
-kept joint or review-line candidate need not yet be clean:
-- the old findings are read against the new answer through one correspondence
-  (`s_checks.finding_changes`): each old target is covered, pending (ambiguous) or uncovered (not
-  confirmed as still assessed); a new finding is the same as an old one only on the covered partner
-  of its target, with the same kind, item and distinction changed, one to one; a new answer anchored
-  on the old row (the review hook's re-review, where the reviewer offers it) is read by item id
-  instead (`s_checks.anchored_changes`: nothing pending, the same item and dimension being the same
-  finding);
-- it regresses when the review failed, holds a new finding, or holds a new hole
-  (`behaviour_review.new_repair_holes`): a hole that no hole of the old row matches, where an old
-  hole matches when it has the same key, or when both are located on spans of the words (`at`:
-  source, start, end) and the old one is of the same kind, in the same source, on an overlapping
-  span (each starts before the other ends), since the reviewer may quote the same condition with a
-  different span on each review and a hole's key includes its span; a hole without a span is matched
-  by its key only. A conditional difference's hole and an inconsistent open premise's hole are left
-  out on both rows (`behaviour_review.repair_holes`: the first rests on an open reading, which the
-  operator decides, the second on a contradiction in the review's own answer, which no rule change
-  removes; neither is ever shown to a repair);
-- it improves when an old finding is resolved and nothing regressed and no old target is pending or
-  uncovered; an old finding that a new one matches is reviewed, not fixed; a candidate kept on an
-  improvement short of clean commits its fresh row, still `s_finding`, as the law's review: the next
-  repair is measured against it, and it is no credential;
-- it is clean when `behaviour_review.repair_goal` holds (`s_clear`, or under the run's `bounded`
-  policy an `s_conditional` with no new hole key, conditional differences aside: a row left with
-  conditional differences only is clean for the repair and stays the operator's);
-- a pending or uncovered old target is neither progress nor regression: the candidate fails its
+re-checks every law the change reaches that holds a credential or finding result, and the target: one
+call anchored on the decomposition of the law's review (the items of its first answer), on the
+candidate's rules. A re-check judges only two things (`behaviour_review.recheck`):
+- each listed finding (the law's row's findings, its repair list): resolved when the re-check no longer
+  flags its item in its dimension (or its added condition's id), reviewed but not fixed when it still
+  does, uncovered (not assessed) when its item is withdrawn, dropped, unrated or cannot_rate, pending
+  when a re-check that is not anchored cannot be read by id and the correspondence by span cannot choose;
+- each rule part the candidate changed (`s_render.changed_parts`, from the law's committed rendering
+  and the candidate's): a finding or a hole the re-check reports there that is no listed finding and no
+  hole of the row is a regression.
+Everything else the re-check reports is a note. Every reached law's review must be preserved: no
+regression (`behaviour_review.non_regression`). The target's staged row (`behaviour_review.after_recheck`:
+the listed findings not resolved, the row's holes, the re-check's notes appended) is judged here against
+the row the target had when the repair began (`s_progress`), instead of by the hook's `repair_goal`,
+because a kept joint or review-line candidate need not yet be clean:
+- it regresses when the review failed or the re-check found a regression;
+- it improves when a listed finding is resolved, nothing regressed and no listed finding is pending or
+  uncovered; a kept candidate short of clean commits its row, still `s_finding` on the findings left, as
+  the law's review: the next repair is measured against it, the repair list never grows from a re-check,
+  and it is no credential;
+- it is clean when `behaviour_review.repair_goal` holds: every listed finding resolved, no regression,
+  and the row's holes leave it `s_clear`, or under the run's `bounded` policy `s_conditional`
+  (conditional differences aside: a row left with conditional differences only is clean for the repair
+  and stays the operator's);
+- a pending or uncovered listed finding is neither progress nor regression: the candidate fails its
   check and is rolled back, its content and staged review rows never committed as a credential; it
-  counts as one repair attempt, and the next session is shown which old targets could not be
+  counts as one repair attempt, and the next session is shown which listed findings could not be
   confirmed and why (`coverage_evidence`). No operator decision is asked for: when the attempts are
   spent the law takes the ordinary path of a law whose repairs are spent. No model rules on the
   correspondence.
@@ -234,18 +229,11 @@ def findings_of(row: dict | None) -> list[dict]:
     return list((row or {}).get("findings") or [])
 
 
-def changes(old_row: dict, new_row: dict, answer, ctx):
-    """The new row's findings against the old row's (`s_checks.finding_changes`), on the answer the new
-    row was judged from and its context; a row carried without a new answer passes None for both."""
-    from . import s_checks
-    return s_checks.finding_changes(old_row, new_row, answer, ctx)
-
-
 @dataclass
 class SProgress:
-    """A candidate's review of the target against its row when the repair began: what regressed,
-    whether it improved, whether it is clean, the old finding keys whose target is uncovered or
-    pending, and the targets not confirmed, with why (`evidence`, shown to the next session)."""
+    """A candidate's re-check of the target against its row when the repair began: what regressed,
+    whether it improved, whether it is clean, the listed finding keys that are uncovered or pending, and
+    the targets not confirmed, with why (`evidence`, shown to the next session)."""
     regressed: list[str] = field(default_factory=list)
     improved: bool = False
     clean: bool = False
@@ -255,39 +243,42 @@ class SProgress:
     why: str = ""
 
 
-def s_progress(old: dict, new: dict, answer, ctx) -> SProgress:
-    """The review side of a candidate (see the module's description): what regressed, whether it
-    improved, whether it is clean, and the old findings whose target is uncovered or pending. A
-    pending or uncovered target is neither progress nor regression; it keeps the candidate from being
-    kept."""
+def s_progress(old: dict, new: dict) -> SProgress:
+    """The review side of a candidate (see the module's description), read from the re-check the target's
+    staged row `new` records (`recheck`) against its row `old` when the repair began: what regressed, whether
+    it improved, whether it is clean, and the listed findings that are uncovered or pending. A pending or
+    uncovered listed finding is neither progress nor regression; it keeps the candidate from being kept. A
+    row carried on an unchanged input made no re-check: nothing resolved, nothing regressed; a row neither
+    carried nor re-checked (a request not sent) assesses no listed finding."""
     from . import behaviour_review
     disp = new.get("disposition")
-    nf, of = len(findings_of(new)), len(findings_of(old))
-    ch = changes(old, new, answer, ctx)
-    new_holes = behaviour_review.new_repair_holes(old, new)
+    rc = new.get("recheck") or {}
     regressed = []
     if disp not in behaviour_review.CARRIED:
         regressed.append(f"the review is {disp}")
-    if ch.new:
-        regressed.append(f"new findings {list(ch.new[:4])}")
-    if new_holes:
-        regressed.append(f"new holes {new_holes[:4]}")
+    reg = list(rc.get("regressions") or [])
+    if reg:
+        regressed.append("new findings or holes on rule parts the candidate changed: " + "; ".join(
+            f"{x.get('entry')} {x.get('kind')} at {behaviour_review._where_in_rules(x.get('location'))}" for x in reg[:4]))
     clean = behaviour_review.repair_goal({"row": old}, new)[0]
-    p = SProgress(regressed, clean=clean, uncovered=[str(k) for k in ch.uncovered], pending=[str(k) for k in ch.pending],
-                  evidence=ch.evidence())
-    p.improved = bool(ch.resolved) and not p.regressed and not p.uncovered and not p.pending
-    p.why = (f"review {old.get('disposition')} → {disp}, findings {of} → {nf}"
-             + (f"; reviewed, not fixed: {list(ch.reviewed[:4])}" if ch.reviewed else "")
+    unassessed = rc.get("uncovered") or ([] if rc or new.get("kind") == "carried" else [f.get("key") for f in findings_of(old)])
+    p = SProgress(regressed, clean=clean, uncovered=[str(k) for k in unassessed],
+                  pending=[str(k) for k in rc.get("pending") or []], evidence=list(rc.get("unconfirmed") or []))
+    resolved, reviewed = list(rc.get("resolved") or []), list(rc.get("reviewed") or [])
+    p.improved = bool(resolved) and not p.regressed and not p.uncovered and not p.pending
+    p.why = (f"review {old.get('disposition')} → {disp}, listed findings {len(findings_of(old))} → {len(findings_of(new))}"
+             + (f"; resolved: {resolved[:4]}" if resolved else "")
+             + (f"; reviewed, not fixed: {reviewed[:4]}" if reviewed else "")
              + (f"; regressed: {'; '.join(regressed)}" if regressed else "")
-             + (f"; old finding targets pending: {p.pending[:4]}" if p.pending else "")
-             + (f"; old finding targets not confirmed as still assessed: {p.uncovered[:4]}" if p.uncovered else ""))
+             + (f"; listed findings pending: {p.pending[:4]}" if p.pending else "")
+             + (f"; listed findings not confirmed as still assessed: {p.uncovered[:4]}" if p.uncovered else ""))
     return p
 
 
 def coverage_evidence(p: SProgress | None) -> dict | None:
-    """What the next repair session is shown of a candidate whose old targets were not all confirmed:
-    the old finding keys pending and uncovered and, per target, its result and why; None when every
-    old target was covered."""
+    """What the next repair session is shown of a candidate whose listed findings were not all confirmed
+    as still assessed: the listed finding keys pending and uncovered and, per target, its result and why;
+    None when every listed finding was assessed."""
     if p is None or not (p.pending or p.uncovered):
         return None
     return {"pending": list(p.pending), "uncovered": list(p.uncovered), "targets": list(p.evidence)}
@@ -300,31 +291,12 @@ def staged_row(txn, law: str) -> dict | None:
     return behaviour_review.read_rows(behaviour_review.evidence_file(txn.view)).get(ptr) if ptr else None
 
 
-def answer_and_context(run, txn, law: str, row: dict) -> tuple[object, object]:
-    """The answer a judged row adopted (its operation's stored answer, `reviewer.recover`) and the
-    context the answer was judged on (kept with the call, the row's `s_context`: the law is not
-    rendered again); (None, None) for a row that carries an earlier one or made no call."""
-    from . import behaviour_review
-    op = row.get("operation")
-    if row.get("kind") != "review" or not op:
-        return None, None
-    have = behaviour_review.read_ops(run).get(op) or {}
-    reviewer = behaviour_review.reviewer_for(run)
-    got = reviewer.recover(Path(run.dir) / str(have.get("call_dir")), run.opts) if have.get("call_dir") else None
-    if got is None or getattr(got, "response_sha", None) != row.get("answer_sha"):
-        raise behaviour_review.ReviewerUnavailable(f"the stored answer of {op} is gone or changed", executed=True)
-    f = Path(run.dir) / str(row.get("s_context") or "")
-    if not row.get("s_context") or not f.is_file():
-        raise behaviour_review.ReviewerUnavailable(f"the context {op} was judged on was not kept with its call", executed=True)
-    return json.loads(got.text), json.loads(f.read_text(encoding="utf-8"))
-
-
 def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_initiator: str, record: dict):
     """The candidate hook of a repair's review side: the review hook over every law the change reaches
-    (`behaviour_review.review_hook`, the operations under `attempt_initiator`), the target `law` reviewed
+    (`behaviour_review.review_hook`, the operations under `attempt_initiator`), the target `law` re-checked
     whole when its row `old` stands on findings, and that result judged by `s_progress` (passing when
-    nothing regressed and every old target is covered), kept in `record` (`progress`) for the keep
-    rule and the next session's evidence. A target with no finding keeps the hook's own non-regression."""
+    nothing regressed and every listed finding is still assessed), kept in `record` (`progress`) for the
+    keep rule and the next session's evidence. A target with no finding keeps the hook's own non-regression."""
     from . import behaviour_review
     from .candidate import CheckResult
     whole = old is not None and old.get("disposition") == FINDING
@@ -341,11 +313,7 @@ def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_i
         new = staged_row(txn, law)
         if new is None or new.get("disposition") == "s_failed":
             return out
-        try:
-            answer, ctx = answer_and_context(run, txn, law, new)
-        except behaviour_review.ReviewerUnavailable as e:
-            return [r for r in out if r is not mine[0]] + [CheckResult("review_non_regression", law, "unavailable", [str(e)[:300]])]
-        p = s_progress(old, new, answer, ctx)
+        p = s_progress(old, new)
         record["progress"] = p
         ok = not p.regressed and not p.uncovered and not p.pending
         return [r for r in out if r is not mine[0]] + [CheckResult("review_non_regression", law, "pass" if ok else "fail", [p.why[:300]])]
@@ -353,9 +321,9 @@ def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_i
 
 
 def keep(line: str, record: dict, label_cmp: dict | None) -> tuple[bool, str]:
-    """Whether a candidate every check passed is kept. Never when its review regressed, an old target
-    is pending or uncovered, or a label it had is lost or undecided. On the review line when the review
-    resolved an old finding with every other old target covered, no new finding and no new hole
+    """Whether a candidate every check passed is kept. Never when its review regressed, a listed finding
+    is pending or uncovered, or a label it had is lost or undecided. On the review line when the re-check
+    resolved a listed finding with every other listed finding assessed and no regression
     (`SProgress.improved`), or met its complete goal (`clean`): a kept candidate that is not clean
     leaves the law standing on its remaining findings, never accepted; on the joint line when either
     side improved, the review in the same way (`SProgress.improved`) or the labels by meeting their
@@ -374,7 +342,7 @@ def keep(line: str, record: dict, label_cmp: dict | None) -> tuple[bool, str]:
         return False, why
     if line == "review":
         ok = bool(p and (p.improved or p.clean))
-        return ok, why if ok else f"the review resolved no old finding ({why})"
+        return ok, why if ok else f"the re-check resolved no listed finding ({why})"
     if s_up or l_up:
         return True, why
     return False, f"neither the review nor the label check improved ({why})"
