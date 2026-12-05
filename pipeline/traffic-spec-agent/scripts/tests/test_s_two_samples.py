@@ -258,8 +258,12 @@ class Recheck(unittest.TestCase):
         self.assertEqual(sorted((r["entry"], r["key"]) for r in rc["regressions"]), [("finding", "z"), ("hole", "k3")])
         self.assertEqual(sorted((n["key"], n["why"]) for n in notes), [("k2", br.RECHECK_NOTE), ("n9", "verdicts_equal"), ("y", br.RECHECK_NOTE)])
         self.assertTrue(all(n["recheck"] == fresh["operation"] for n in notes))
-        self.assertFalse(br.on_changed({"location": "missing", "related_locations": []}, changed))
+        # an entry placed at no rule path (a missing condition) lies on a changed part whenever any part changed
+        self.assertTrue(br.on_changed({"location": "missing", "related_locations": []}, changed))
+        self.assertFalse(br.on_changed({"location": "missing", "related_locations": []}, {}))
+        self.assertFalse(br.on_changed({"location": "missing", "related_locations": []}, {"R": []}))
         self.assertTrue(br.on_changed({"location": "missing", "related_locations": [{"rule": "R", "path": "obl"}]}, changed))
+        self.assertFalse(br.on_changed({"location": "missing", "related_locations": [{"rule": "Q", "path": "obl"}]}, changed))
         self.assertTrue(br.on_changed({"location": "missing"}, {"*": ["*"]}))
 
     def test_the_row_after_keeps_the_list_minus_the_resolved_and_never_grows(self):

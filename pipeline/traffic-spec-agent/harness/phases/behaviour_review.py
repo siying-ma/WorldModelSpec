@@ -1835,11 +1835,16 @@ RECHECK_NOTE = "recheck_unchanged_part"
 def on_changed(entry: dict, changed: dict) -> bool:
     """Whether a finding or a hole lies on a changed rule part: its location or one of its related
     locations is a changed path of its rule (`changed`: {rule: [path]}, or {"*": ...} when every part is
-    to be counted changed: then every entry does)."""
+    to be counted changed: then every entry does). An entry located at no rule path (a missing
+    condition, which names no place in the rules) lies on a changed part whenever any part of the law's
+    rules changed, since the change may be what removed it."""
     if "*" in changed:
         return True
-    locs = [entry.get("location")] + list(entry.get("related_locations") or [])
-    return any(isinstance(l, dict) and l.get("path") in set(changed.get(l.get("rule")) or ()) for l in locs)
+    locs = [l for l in [entry.get("location")] + list(entry.get("related_locations") or [])
+            if isinstance(l, dict) and l.get("rule") and l.get("path")]
+    if not locs:
+        return any(changed.values())
+    return any(l["path"] in set(changed.get(l["rule"]) or ()) for l in locs)
 
 
 def changed_since(run, row: dict, rendered) -> dict:
