@@ -907,12 +907,17 @@ def awaiting(run, ledger) -> list[str]:
     """The planned laws with a repair to make now (`review_repair.repairable`: a law with a repair line,
     `review_repair.line_of`), in ledger order; a law whose active repair waits on a law not yet accepted (`waits_on`)
     is not one until that law is, and a law outside the active stage's scope is not one in that stage."""
-    from ..loop import in_scope, label_scope
-    from . import review_repair
+    from ..loop import label_scope
     scope = label_scope(run)
-    return [e.law for e in ledger.entries.values()
-            if e.state == "planned" and in_scope(scope, e.law) and not waits_on(run, ledger, e.law)
-            and review_repair.repairable(run, ledger, e.law)]
+    return [law for law in ledger.entries if awaits(run, ledger, law, scope)]
+
+
+def awaits(run, ledger, law: str, scope) -> bool:
+    """Whether `law` has a repair to make now (`awaiting`), under the active stage's `scope` (`loop.label_scope`)."""
+    from ..loop import in_scope
+    from . import review_repair
+    return (ledger.entries[law].state == "planned" and in_scope(scope, law) and not waits_on(run, ledger, law)
+            and review_repair.repairable(run, ledger, law))
 
 
 def used(run) -> int:
@@ -1524,53 +1529,108 @@ def file_unfiled(run) -> list[str]:
     return said
 
 
+#: The key of an iteration's progress that holds the pass of label repairs under way (`repair_pass`).
+PASS = "label_pass"
+
+
+def repair_pass(prog: dict | None) -> dict:
+    """The pass of label repairs under way in the iteration, kept in its progress (`prog`) so that a
+    resume takes it up where it stopped: `done`, the laws whose turn has come in this pass, in the order
+    they came; `turn`, the law whose turn is under way with the count of its ended sessions when the turn
+    began (`{"law", "sessions"}`), or None. A progress without it (a new iteration, or one saved before
+    the pass was kept) begins a first pass; without a progress the pass is kept in memory only."""
+    rp = prog.get(PASS) if prog is not None else None
+    if not isinstance(rp, dict) or not isinstance(rp.get("done"), list):
+        rp = {"done": [], "turn": None}
+        if prog is not None:
+            prog[PASS] = rp
+    return rp
+
+
+def next_turn(run, ledger, rp: dict, rested: set[str]) -> str | None:
+    """The law whose turn comes next in the pass `rp`, or None when every law has had its turn in it.
+    A turn under way when the run stopped goes on first while the law still holds an active repair or no
+    session of the turn has ended; a turn whose session ended at its commit is done. Then the laws of the
+    ledger whose turn has not come in this pass and that do not rest (`rested`), those holding an active
+    repair first (its answer stands on the library as it was, and another law's commit could set it
+    aside), then the others, each in ledger order."""
+    t = rp.get("turn")
+    if t:
+        st = run.label_states.get(t["law"]) or {}
+        if st.get("active") or int(st.get("sessions", 0)) == int(t["sessions"]):
+            return t["law"]
+        rp["done"].append(t["law"]); rp["turn"] = None
+    done = set(rp["done"]) | rested
+    left = [law for law in ledger.entries if law not in done]
+    active = [law for law in left if (run.label_states.get(law) or {}).get("active")]
+    return (active or left or [None])[0]
+
+
 def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_ledger, gaps_filed: list, to_user: list[str],
                 prog: dict | None = None, persist=None) -> dict[str, list[str]]:
-    """Every law with a repair to make (`awaiting`), repaired while it has one and its attempts and the
-    run's budget allow: each law has one attempt counter (`review_repair.attempt_limit`), and a law that
-    spent it is held for the operator; the run's budget spent, the laws left wait; a production tree a
-    session left changed (`code.scope_unrestored`) starts none. Under `review: required` the laws without
-    training data are routed first and again after each kept repair (`review_repair.route_without_data`:
-    accepted on a clean review, or sent to their review repair). `prog`, the loop's progress, is
-    committed with each kept repair. `persist` (the loop's) saves the run's snapshot after the routing
-    and after every repair, whatever became of it, so a later exception or stop loses no ended attempt
-    and no count (`repair_law` saves the unfinished one). Returns
-    law → the result of each repair."""
+    """Every law with a repair to make (`awaiting`), repaired in passes while its attempts and the run's
+    budget allow: in each pass every law has one turn (`next_turn`), and a law whose turn comes while it
+    has a repair to make gets one repair (one session and its candidate); a law that has none at its turn
+    (accepted, blocked, waiting, or out of the stage's scope, also because of another law's kept repair
+    earlier in the pass) is passed over until its turn in the next pass. Passes repeat while a law not
+    resting has a repair to make. Each law has one attempt counter (`review_repair.attempt_limit`), and a
+    law whose turn comes with it spent is held for the operator; the run's budget spent, the laws left
+    wait; a production tree a session left changed (`code.scope_unrestored`) starts none. A repair that
+    did not end (`unavailable`, `stale`, a scope outcome, or an active repair still held) rests its law:
+    it has no further turn in these repairs, and a later iteration or launch takes it up again. Under
+    `review: required` the laws without training data are routed first and the target again after each
+    kept repair (`review_repair.route_without_data`: accepted on a clean review, or sent to their review
+    repair). `prog`, the loop's progress, holds the pass (`repair_pass`) and is committed with each kept
+    repair. `persist` (the loop's) saves the run's snapshot after the routing and after every repair,
+    whatever became of it, so a later exception or stop loses no ended attempt, no count and no turn
+    (`repair_law` saves the unfinished one, with the turn under way). Returns law → the result of each
+    repair."""
+    from ..loop import label_scope
     from . import code as code_phase, review_repair
     out: dict[str, list[str]] = {}
     if code_phase.scope_unrestored(run):
         return out
     save = persist or (lambda: None)
+    rp, rested, scope = repair_pass(prog), set(), label_scope(run)
     review_repair.route_without_data(run, ledger, to_user)
     save()
-    for law in awaiting(run, ledger):                       # in ledger order
-        while ledger.entries[law].state == "planned" and review_repair.repairable(run, ledger, law):
-            limit = review_repair.attempt_limit(run, law)
-            if int(run.label_states[law].get("repairs", 0)) >= limit:
-                if review_repair.line_of(run, ledger, law) == "label":
-                    ledger.block(law, [f"decision:{law}"], [f"its own label repair attempts are spent (--label_repair_attempts, {limit}); "
-                                                             "the law still disagrees with its labels"])
-                    to_user.append(f"`{law}`: its label repairs are spent and it still disagrees with its labels; held for you")
-                else:
-                    ledger.block(law, [f"decision:{law}"], [f"its repair attempts are spent ({limit}); its labels or its review still "
-                                                             "disagree with its rules"])
-                    to_user.append(f"`{law}`: its repairs are spent and its labels or its review still disagree with its rules; held for you")
-                save()
-                break
-            if used(run) >= budget(run):
-                to_user.append(f"`{law}`: the run's label repair budget ({budget(run)}) is spent; the law waits")
+    while True:
+        law = next_turn(run, ledger, rp, rested)
+        if law is None:                                     # the pass is over: another while a law not resting has a repair
+            if not [x for x in awaiting(run, ledger) if x not in rested]:
                 return out
-            r = repair_law(run, ledger, training, by_id[law], defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=save)
-            out.setdefault(law, []).append(r)
-            if r == "committed":                            # its candidate is closed: the records it changed are the run's now
-                from .aggregate import write_current_view
-                write_current_view(run, closure=True)
-                review_repair.route_without_data(run, ledger, to_user, laws=[law])
+            rp["done"], rp["turn"] = [], None
+            continue
+        if not awaits(run, ledger, law, scope):
+            rp["done"].append(law); rp["turn"] = None
+            continue
+        limit = review_repair.attempt_limit(run, law)
+        if int(run.label_states[law].get("repairs", 0)) >= limit:
+            if review_repair.line_of(run, ledger, law) == "label":
+                ledger.block(law, [f"decision:{law}"], [f"its own label repair attempts are spent (--label_repair_attempts, {limit}); "
+                                                         "the law still disagrees with its labels"])
+                to_user.append(f"`{law}`: its label repairs are spent and it still disagrees with its labels; held for you")
+            else:
+                ledger.block(law, [f"decision:{law}"], [f"its repair attempts are spent ({limit}); its labels or its review still "
+                                                         "disagree with its rules"])
+                to_user.append(f"`{law}`: its repairs are spent and its labels or its review still disagree with its rules; held for you")
+            rp["done"].append(law); rp["turn"] = None
             save()
-            if code_phase.scope_unrestored(run):            # a production tree left dirty stops every law
-                return out
-            if r in ("scope", "scope_budget"):              # this pass ends here
-                break
-            if r in ("unavailable", "stale") or run.label_states.get(law, {}).get("active"):    # not ended: taken up again later
-                break
-    return out
+            continue
+        if used(run) >= budget(run):
+            to_user.append(f"`{law}`: the run's label repair budget ({budget(run)}) is spent; the law waits")
+            return out
+        if (rp.get("turn") or {}).get("law") != law:
+            rp["turn"] = {"law": law, "sessions": int(run.label_states[law].get("sessions", 0))}
+        r = repair_law(run, ledger, training, by_id[law], defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=save)
+        out.setdefault(law, []).append(r)
+        rp["done"].append(law); rp["turn"] = None
+        if r in ("unavailable", "stale", "scope", "scope_budget") or run.label_states.get(law, {}).get("active"):
+            rested.add(law)                                 # not ended: taken up again in a later launch or iteration
+        if r == "committed":                                # its candidate is closed: the records it changed are the run's now
+            from .aggregate import write_current_view
+            write_current_view(run, closure=True)
+            review_repair.route_without_data(run, ledger, to_user, laws=[law])
+        save()
+        if code_phase.scope_unrestored(run):                # a production tree left dirty stops every law
+            return out
