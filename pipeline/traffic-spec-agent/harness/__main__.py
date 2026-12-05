@@ -193,7 +193,11 @@ class Cli:
         recordings inside the loop and routed by its outcome; off, a gated node is accepted and the frozen library
         is scored by `label_check` after the run) with `label_dataset` (those recordings, by default the training
         package; several datasets, each built from its own delivery and read apart, are named joined by a comma);
-        `definition_precedence`; `acquisition_profile` (the operator's profile of the
+        `definition_precedence`; `copy_from` (a subset run's source, at the first launch of its generation stage only, its
+        `laws` the files `python -m scripts.subset_laws <run> <source run> <corpus laws.jsonl> <law id>...` wrote: every law
+        the subset does not list is copied from that run once, with its records, their files and what they read, and the
+        listed laws are planned again; a source another run copied from is not resumed, verified, reopened or label-checked
+        in the same tree); `acquisition_profile` (the operator's profile of the
         recordings in `config/acquisition_profiles.json`: its reviewed parameter is every `heading_since` step bound; without
         one no rule may read `heading_since`); `review_stage` (a review launch: each law's rules reviewed, no
         plan, code or label check), with the review configuration a new run fixes: `review_coverage` (`bounded`,
@@ -407,6 +411,7 @@ class Cli:
         from .loop import semantic_inputs
         from recorded import dataset as dataset_mod, source_check
         _refuse_stored_run(run_id, "scored")
+        _refuse_copied_source(run_id, "label-checked")
         owner.acquire_for_command("label_check")
         run = Run.load(run_id)
         moved = lc.drift(run.dir)
@@ -498,6 +503,7 @@ class Cli:
             print(("the run's saved options cannot be read" if unreadable else "unsupported run version")
                   + f"; certification not executed — `{run_id}`: {why}")
             return 1
+        _refuse_copied_source(run_id, "verified")
         owner.acquire_for_command("verify")
         run = Run.load(run_id)
         reading = Reading(run.reading_file)
@@ -550,6 +556,7 @@ class Cli:
         from .store.state import Run, commit_state
         from .model import nodeid
         _refuse_stored_run(run_id, "reopened")
+        _refuse_copied_source(run_id, "reopened")
         owner.acquire_for_command("reopen")
         run = Run.load(run_id)                    # the projections are completed from the run's snapshot first
         ledger = Ledger(run.ledger_file, [], run.opts.plan_attempts)
@@ -794,6 +801,15 @@ def _refuse_stored_run(run_id: str, what: str) -> None:
     why = stored_run_refusal(run_id)
     if why:
         raise SystemExit(f"run `{run_id}` cannot be {what} by this harness: {why} — nothing of it was read or rewritten")
+
+
+def _refuse_copied_source(run_id: str, what: str) -> None:
+    """Stop, before the library is taken or anything of the run is read, when another run of this tree
+    copied its laws from the run (`state.copy_tenancy_refusal`)."""
+    from .store.state import copy_tenancy_refusal
+    why = copy_tenancy_refusal(run_id, what)
+    if why:
+        raise SystemExit(f"{why} — nothing of it was read or rewritten")
 
 
 def _latest_blueprint(run) -> Path:

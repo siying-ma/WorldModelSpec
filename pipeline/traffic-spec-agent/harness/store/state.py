@@ -117,6 +117,7 @@ class Options:
     allow_same_vendor: bool = False        # permit a reviewer from the planner's own vendor
     mode: str = "train"            # `train`: concepts may supersede; `test`: add-only over a base run
     base_run: Optional[str] = None # a run whose accepted nodes and concepts this run starts from, read-only
+    copy_from: Optional[str] = None  # a subset run's source: at the run's first launch every law its subset does not list is copied from that run (`store.copy_entry`), which is never read again
     definition_precedence: Optional[Path] = None   # the operator's declared definition precedence (default config/definition_precedence.json)
     acquisition_profile: Optional[str] = None      # the operator's acquisition profile of the recordings (config/acquisition_profiles.json): its reviewed parameter is every `heading_since` step bound; none, and no rule may read `heading_since`
     openai_budget_usd: Optional[float] = None      # the run-wide limit on the second vendor's calls; reached, the run pauses (`paused_budget`)
@@ -778,10 +779,10 @@ def fences_of(snap: dict, run_id: str) -> dict[str, dict]:
 
 
 #: Record fields that are not what the record means: its recorded context, the accepted callers and
-#: planned users other records add to it, its fence, its inheritance, the versions of other laws'
-#: records it was planned on (`planned_on`) and the interfaces of the concepts it was planned on
-#: (`planned_on_concepts`).
-NOT_SEMANTIC = ("context", "callers", "used_by", "fenced", "provenance", "planned_on", "planned_on_concepts")
+#: planned users other records add to it, its fence, its inheritance, the run a subset run copied it
+#: from (`copied_from`), the versions of other laws' records it was planned on (`planned_on`) and the
+#: interfaces of the concepts it was planned on (`planned_on_concepts`).
+NOT_SEMANTIC = ("context", "callers", "used_by", "fenced", "provenance", "copied_from", "planned_on", "planned_on_concepts")
 
 
 def record_digest(rec: dict) -> str:
@@ -814,6 +815,42 @@ def chain_laws(run: Run) -> dict[str, "corpus.Law"]:
         if lf and paths.local(lf).exists():
             out.update({l.id: l for l in corpus.load_laws(paths.local(lf))})
     return out
+
+
+def copied_by(run_id: str) -> list[str]:
+    """The runs under `results/` whose subset entry record (`copy.json`) names `run_id` as their
+    source, sorted. Each run directory is tested by its record's presence alone, so nothing inside a
+    run without one, the source's own included, is opened. A record that cannot be read names its run
+    too: whether it copied `run_id` cannot be told, and no source is resumed on a guess."""
+    import os
+    out = []
+    if not paths.RESULTS.is_dir():
+        return out
+    with os.scandir(paths.RESULTS) as it:
+        for d in it:
+            f = Path(d.path) / "copy.json"
+            if d.name == run_id or not d.is_dir() or not f.is_file():
+                continue
+            try:
+                src = (json.loads(f.read_text(encoding="utf-8")).get("source") or {}).get("run_id")
+            except (OSError, ValueError, AttributeError):
+                src = run_id
+            if src == run_id:
+                out.append(d.name)
+    return sorted(out)
+
+
+def copy_tenancy_refusal(run_id: str, what: str) -> str | None:
+    """Why the run `run_id` may not be `what` (loop start, verify, reopen, index, label_check) in this
+    tree, or None: another run copied its laws from it (`copied_by`), and that run's records use the
+    same ids and library files, which its repairs may change; the source is continued or rescored in a
+    tree copy of its own."""
+    by = copied_by(run_id)
+    if not by:
+        return None
+    return (f"run `{run_id}` is the source of the subset run(s) {by} in this tree, which hold its copied records under the same ids "
+            f"and library files: it is not {what} here — continue or rescore it in a tree copy of its own; its recorded results "
+            "may still be read")
 
 
 def listed_laws(laws: Path | str | None) -> set[str]:

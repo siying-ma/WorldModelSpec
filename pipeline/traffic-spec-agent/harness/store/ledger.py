@@ -78,6 +78,8 @@ class Entry:
     waits_on: list[str] = field(default_factory=list)             # blocked only because it composes these laws' nodes while they wait for the operator
     scope_violations: dict[str, int] = field(default_factory=dict)  # node ↦ its coding sessions that ended SCOPE_VIOLATION; never counted as attempts
     own_gaps: list[str] = field(default_factory=list)  # the tokens of `gaps` the law was blocked on itself, never one it inherited from a law it waits on
+    inherited: dict | None = None   # a law a subset run copied from its source: {"from": <source run>, "source_state": <its state there>}; None once re-planned here
+    inherited_history: list[dict] = field(default_factory=list)   # each copy the law left to be re-planned in this run, with when and why
 
 
 class ReopenRefused(ValueError):
@@ -118,7 +120,18 @@ class Ledger:
         e.state, e.outcome_iteration = state, self.attempt
         if reasons is not None:
             e.reasons = reasons
+        if state in PLANNABLE:
+            self._joined(e, self.attempt)
         return True
+
+    @staticmethod
+    def _joined(e: Entry, iteration: int) -> None:
+        """A copied law goes back to its planner (returned or reopened): from now on it is a law this
+        run plans, so its copy (`inherited`) moves to `inherited_history` with the iteration and the
+        reasons it left on."""
+        if e.inherited:
+            e.inherited_history = e.inherited_history + [{**e.inherited, "joined_iteration": iteration, "reasons": list(e.reasons)}]
+            e.inherited = None
 
     def plannable(self) -> list[Entry]:
         return [e for e in self.entries.values() if e.state in PLANNABLE]
@@ -335,7 +348,7 @@ class Ledger:
         for e in self.entries.values():
             if (laws is None or e.law in laws) and e.state != ACCEPTED:
                 tokens |= {g for g in e.own_gaps if g.startswith("decision:")} | {f"decision:{e.law}"}
-                self._fresh(e, [])
+                self._fresh(e, [], self.attempt)
                 out.append(e.law)
         for e in self.entries.values():
             if e.state == BLOCKED and set(e.gaps) & tokens:
@@ -343,7 +356,7 @@ class Ledger:
                 if left:
                     e.gaps, e.own_gaps = left, [g for g in e.own_gaps if g in left]
                 else:
-                    self._fresh(e, [f"reopened with {sorted(tokens & set(e.gaps))}"])
+                    self._fresh(e, [f"reopened with {sorted(tokens & set(e.gaps))}"], self.attempt)
                     out.append(e.law)
         return out
 
@@ -359,11 +372,12 @@ class Ledger:
         return True
 
     @staticmethod
-    def _fresh(e: Entry, reasons: list[str]) -> None:
+    def _fresh(e: Entry, reasons: list[str], iteration: int = 0) -> None:
         e.state, e.attempts, e.reasons, e.charged_concepts, e.repeats, e.gaps, e.own_gaps = OPEN, 0, reasons, [], {}, [], []
         e.outcome_iteration, e.charged_iteration = 0, 0
         e.dependency_returns, e.dependency_iteration = 0, 0
         e.cost_failures, e.core_panics, e.waits_on, e.scope_violations = {}, [], [], {}
+        Ledger._joined(e, iteration)
 
     def reopen_for_gaps(self, decided: dict[str, tuple[str, str]]) -> list[tuple[str, list[str]]]:
         """A blocked law reopens once the operator has decided every gap it waits on: retired (the
@@ -382,6 +396,7 @@ class Ledger:
                     continue
                 e.state, e.gaps, e.own_gaps, e.reasons = OPEN, [], [], reasons
                 e.cost_failures, e.core_panics, e.waits_on, e.scope_violations = {}, [], [], {}
+                self._joined(e, self.attempt)
                 out.append((e.law, reasons))
         return out
 
