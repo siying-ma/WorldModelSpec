@@ -262,7 +262,7 @@ class Parity(Base):
             ctx = dict(self.renders[law].context)
             closure = ctx.pop("closure")
             served = {l["id"] for l in served_laws(self.world, self.renders[law])}
-            ctx.pop("aliases"), ctx.pop("params")
+            ctx.pop("aliases"), ctx.pop("params"), ctx.pop("concepts")          # fields added after the pilot
             self.assertEqual(ctx.pop("operator_entries"), {}, law)
             added = served | {i for i, k in ctx["kinds"].items() if k == "declaration"}
             ctx["sources"] = {i: t for i, t in ctx["sources"].items() if i not in added}
@@ -826,8 +826,8 @@ class Context(Base):
         conventions = {i for _n, i, _t, _x in s_render.convention_entries(onto)} | set(s_render.catalogue_rows(onto))
         for law, r in self.renders.items():
             ctx = r.context
-            self.assertEqual(sorted(ctx), ["aliases", "approved", "closure", "index", "kinds", "law_id", "operator_entries", "params",
-                                           "sources", "version"])
+            self.assertEqual(sorted(ctx), ["aliases", "approved", "closure", "concepts", "index", "kinds", "law_id", "operator_entries",
+                                           "params", "sources", "version"])
             defs = [i for i, k in ctx["kinds"].items() if k == "definition"]
             served = {"LAW-22-1a": ["LAW-23"]}.get(law, [])
             decl = {"LAW-27-2a": ["fact.conduct_required_by_emergency", "fact.emergency_vehicle_permit"]}.get(law, [])

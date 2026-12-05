@@ -70,9 +70,17 @@ rendered location), `aliases` ([{rule, alias, path}]: each quantifier or time-wr
 also named `P.<construct>`, as `P.exists_region(lane l)` or `P.holds_for`, unless that name is a
 canonical path of the rule or names two nodes), `params` ([{name, shown}] of every parameter line with a
 value, `shown` its value and unit as the line shows them), `approved` ({id: text}), `operator_entries`
-({id: {status, text, law, quote}} of every operator entry shown), `law_id`, `version` (`<law>@<run id>`)
-and `closure` (roots, the rendered nodes, the plan closure's permissions, the rule sets read with their
-members).
+({id: {status, text, law, quote}} of every operator entry shown), `law_id`, `version` (`<law>@<run id>`),
+`closure` (roots, the rendered nodes, the plan closure's permissions, the rule sets read with their
+members) and `concepts` ({concept id: digest of its body before expansion} of every concept whose
+expanded body a shown rule marks).
+
+Changed parts (`changed_parts`). What a change of the library changed of the rules a law's review is
+shown is read from two rules blocks of the law (`rule_parts`), the one rendered before the change and
+the one rendered on the candidate, with their contexts: the indexed paths of the second whose rendered
+subtree differs or that are new, every path of a rule whose head changed or that reads a concept whose
+body changed, the paths that name a parameter or a declaration whose shown value or meaning changed,
+and the paths that refer to a changed rule, directly or through a rule set.
 
 Refusals (`RenderRefused(code)`), each made before any call: `permission_exempt` for a law whose plan
 is all permissions (`loop.permission_only`: never rendered; whether it holds the exemption is the
@@ -1856,6 +1864,136 @@ def render(view, reading, ledger, law: str, base: dict | None = None, *, exporte
                "law_id": law, "version": f"{law}@{view.opts.run_id}",
                "closure": {"roots": roots, "nodes": sorted(shown), "permissions": entry["permissions"],
                            "sets": {r: dict(s) for r, s in sorted(got["sets"].items())}, "exempt": False}}
+    read = {c for part in rule_parts(rules_blk).values() for c in concepts_read(part)}
+    context["concepts"] = {c: sha(json.dumps(bodies[c], sort_keys=True, ensure_ascii=False))[:32] for c in sorted(read) if c in bodies}
     if located is not None:
         context["earlier"] = {**located, "answer_sha": earlier.get("answer_sha")}
     return Rendered(prompt, context, sha(prompt), n, [], rules_blk, sha(plain))
+
+
+# ---------------------------------------------------------------------------------------------
+# Changed rule parts: what a change of the library changed of the rules a review was shown
+# ---------------------------------------------------------------------------------------------
+#: The first step of every indexed path of a rule's formula trees.
+PATH_ROOT = re.compile(r"^(?:bind\[\d+\]|app|obl|case\[\d+\])(?:\.|$)")
+RULE_HEADING = re.compile(r"^#### Rule (\S+)$")
+CONCEPT_MARK = re.compile(r"\[body of concept ([^\[\]]+)\]$")
+SET_LINE = re.compile(r"^- `([^`]+)`: .*\. Members: (.*)$")
+
+
+def rule_parts(rules: str) -> dict[str, dict]:
+    """{rule id: {"head": [line], "tree": [(path, text)]}} of a rules block as `rules_block` writes it:
+    under each `#### Rule <id>` heading, every line of the formula trees by its path and the rest of its
+    line (the node's text and its concept mark), and every other non-empty line of the rule's section
+    (its role line, header fields, binder names, narrowings, standards and rule sets read) as its head,
+    in order. The grounding after the last rule belongs to no rule."""
+    out: dict[str, dict] = {}
+    cur = None
+    for line in (rules or "").split("\n"):
+        if line.startswith("#### "):
+            m = RULE_HEADING.match(line)
+            cur = out.setdefault(m.group(1), {"head": [], "tree": []}) if m else None
+            continue
+        s = line.strip()
+        if cur is None or not s or s.startswith("```"):
+            continue
+        p, sep, text = s.partition("  ")
+        if sep and PATH_ROOT.match(p):
+            cur["tree"].append((p, text))
+        else:
+            cur["head"].append(s)
+    return out
+
+
+def subtrees(tree: list[tuple[str, str]]) -> dict[str, tuple]:
+    """{path: its rendered subtree}: the lines of the path and of every path below it, each by its path
+    relative to the path and its text."""
+    return {p: tuple((q[len(p):], t) for q, t in tree if q == p or q.startswith(p + ".")) for p, _t in tree}
+
+
+def concepts_read(part: dict) -> set[str]:
+    """The concepts whose expanded body a rule's rendered trees mark (`concept_mark`)."""
+    out = set()
+    for _p, t in part.get("tree") or []:
+        m = CONCEPT_MARK.search(t)
+        if m:
+            out |= {c.strip() for c in m.group(1).replace("body of concept ", "").split(";") if c.strip()}
+    return out
+
+
+def _sets_read(part: dict) -> dict[str, set[str]]:
+    """{set id: member ids} of the rule sets a rule's head lists."""
+    out = {}
+    for h in part.get("head") or []:
+        m = SET_LINE.match(h)
+        if m:
+            out[m.group(1)] = {x.strip() for x in m.group(2).split(",") if x.strip() and x.strip() != "none"}
+    return out
+
+
+def _mentions(text: str, rule: str) -> bool:
+    r = re.escape(rule)
+    return bool(re.search(rf"\brule {r} is\b|\bof rule {r} holds\b", text))
+
+
+def changed_parts(old_rules: str, new_rules: str, old_ctx: dict | None = None, new_ctx: dict | None = None) -> dict[str, list[str]]:
+    """{rule id: sorted paths} of the indexed paths of the rules block `new_rules` that a change of the
+    library changed against the rules block `old_rules` of the same law (each with the context it was
+    rendered with, `old_ctx` and `new_ctx`, when known). A path is changed when:
+    - its rule is not in `old_rules`, or its rule's head differs (its role line, header fields, binder
+      names, narrowings, standards or the rule sets it reads with their members): a head qualifies every
+      part of its rule, so every path of the rule is changed;
+    - the path is new, or its rendered subtree (`subtrees`: its line and every line below it, by relative
+      path and text) differs: so every path above a changed line is changed too;
+    - its rule reads a concept (`concepts_read`, in either block) whose body digest differs between the
+      two contexts (`concepts`) or that only one context has: a concept is one meaning read wherever its
+      rule reads it, and its marks show only where its expansion aligns with the rule as written, so
+      every path of that rule is changed;
+    - its subtree names a parameter (`param<name>`) whose shown value differs between the two contexts
+      (`params`), or a declaration whose shown meaning differs (a source of kind declaration): the trees
+      show the name, the readings block the value;
+    - its subtree refers to a rule with a changed path or that left the block (`rule <id> is ...`, `case
+      ... of rule <id> holds`), or to a rule set (`rule set <id>`) one of whose members is such a rule:
+      the reference reads that rule's meaning. This is applied until nothing more changes.
+    A path that left the block is no path of `new_rules`: the path above it is changed."""
+    old, new = rule_parts(old_rules), rule_parts(new_rules)
+    out = {r: set() for r in new}
+
+    def every(r):
+        out[r] |= {p for p, _t in new[r]["tree"]}
+    for r, part in new.items():
+        if r not in old or part["head"] != old[r]["head"]:
+            every(r)
+            continue
+        was = subtrees(old[r]["tree"])
+        out[r] |= {p for p, sig in subtrees(part["tree"]).items() if was.get(p) != sig}
+    oc, nc = (old_ctx or {}).get("concepts"), (new_ctx or {}).get("concepts")
+    if isinstance(oc, dict) and isinstance(nc, dict):
+        moved = {c for c in set(oc) | set(nc) if oc.get(c) != nc.get(c)}
+        for r, part in new.items():
+            if moved & (concepts_read(part) | concepts_read(old.get(r) or {})):
+                every(r)
+    texts = {r: {p: " ".join(t for _q, t in sig) for p, sig in subtrees(part["tree"]).items()} for r, part in new.items()}
+    if old_ctx is not None and new_ctx is not None:
+        op = {p.get("name"): p.get("shown") for p in old_ctx.get("params") or [] if isinstance(p, dict)}
+        np_ = {p.get("name"): p.get("shown") for p in new_ctx.get("params") or [] if isinstance(p, dict)}
+        names = [f"param<{n}>" for n in set(op) | set(np_) if op.get(n) != np_.get(n)]
+
+        def decl(c):
+            return {i: t for i, t in (c.get("sources") or {}).items() if (c.get("kinds") or {}).get(i) == "declaration"}
+        od, nd = decl(old_ctx), decl(new_ctx)
+        pats = [re.compile(rf"\bdeclared (?:assumption|intention|fact) {re.escape(i)}\b") for i in set(od) | set(nd) if od.get(i) != nd.get(i)]
+        for r in new:
+            out[r] |= {p for p, t in texts[r].items() if any(n in t for n in names) or any(x.search(t) for x in pats)}
+    while True:
+        moved = {r for r in new if out[r]} | (set(old) - set(new))
+        grew = False
+        for r, part in new.items():
+            sets = {sid for sid, ms in _sets_read(part).items() if ms & moved}
+            got = {p for p, t in texts[r].items() if p not in out[r]
+                   and (any(x != r and _mentions(t, x) for x in moved) or any(f"rule set {sid}:" in t for sid in sets))}
+            if got:
+                out[r] |= got
+                grew = True
+        if not grew:
+            return {r: sorted(ps) for r, ps in out.items() if ps}
