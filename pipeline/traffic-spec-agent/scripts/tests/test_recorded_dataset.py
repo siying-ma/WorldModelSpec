@@ -94,6 +94,14 @@ class _Fixture(unittest.TestCase):
     def build(self, dl: Path, name="ds", **kw) -> dict:
         return dataset.build(dl, self.root / name, self.lib, jobs=kw.pop("jobs", 1), **kw)
 
+    def labels_file(self, rows, name="human.csv", header=dataset.LABEL_FIELDS) -> Path:
+        f = self.root / name
+        with f.open("w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(header)
+            w.writerows(rows)
+        return f
+
 
 class Build(_Fixture):
 
@@ -321,14 +329,6 @@ HRECS = [{"rid": J1, "law": "NRS-1", "label": "judgment call"},
 class HumanLabels(_Fixture):
     """The human study's labels replace a delivery's judgment calls and count as plain labels."""
 
-    def labels_file(self, rows, name="human.csv", header=dataset.HUMAN_FIELDS) -> Path:
-        f = self.root / name
-        with f.open("w", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(header)
-            w.writerows(rows)
-        return f
-
     def test_a_judgment_call_takes_the_human_label_and_counts_as_plain(self):
         f = self.labels_file([[J1, "compliant", "operator 2026-12-02"]])
         meta = self.build(self.delivery(HRECS), human_labels=f)
@@ -385,6 +385,76 @@ class HumanLabels(_Fixture):
         self.assertEqual(dataset.Dataset(self.root / "ds").label(J1).verdict, "violated")
 
 
+OPRECS = [*HRECS, {"rid": P1[:-1] + "4", "law": "NRS-1", "label": "compliant"}]
+C1 = P1[:-1] + "4"
+
+
+class OperatorLabels(_Fixture):
+    """The operator's rulings replace a delivery's label, whatever it is, and count as plain labels."""
+
+    def test_a_plain_compliant_label_is_replaced_by_not_applicable(self):
+        f = self.labels_file([[C1, "not_applicable", "operator ruling 2026-12-06: never arose"]], "op.csv")
+        meta = self.build(self.delivery(OPRECS), operator_labels=f)
+        ds = dataset.Dataset(self.root / "ds")
+        self.assertEqual((ds.label(C1).verdict, ds.label(C1).recorded_label),
+                         ("not_applicable", "operator ruling: not_applicable"))
+        self.assertEqual((ds.label(P1).verdict, ds.label(J1).verdict), ("violated", None))
+        self.assertEqual((meta["counts"]["labelled"], meta["counts"]["unlabelled"]), (2, 2))
+        want = {"delivery_label": "compliant", "verdict": "not_applicable", "basis": "operator ruling 2026-12-06: never arose"}
+        self.assertEqual(meta["operator_labels"], {"file_sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+                                                   "recordings": {C1: want}})
+        self.assertNotIn("human_labels", meta)
+        self.assertEqual(json.loads(ds.files(C1)["record"].read_text())["operator_label"], want)
+        self.assertNotIn("operator_label", json.loads(ds.files(P1)["record"].read_text()))
+
+    def test_a_judgment_call_is_replaced_beside_a_human_label(self):
+        meta = self.build(self.delivery(OPRECS), human_labels=self.labels_file([[J1, "compliant", "survey"]]),
+                          operator_labels=self.labels_file([[J2, "violated", "ruling"]], "op.csv"))
+        ds = dataset.Dataset(self.root / "ds")
+        self.assertEqual(ds.label(J2).recorded_label, "operator ruling: violated")
+        self.assertEqual(ds.label(J1).recorded_label, "human study: compliant")
+        self.assertEqual(meta["operator_labels"]["recordings"][J2]["delivery_label"], "Judgment_Call")
+        self.assertEqual(list(meta["human_labels"]["recordings"]), [J1])
+
+    def test_the_operator_labels_enter_the_data_version_only_when_given(self):
+        dl = self.delivery(OPRECS)
+        plain = self.build(dl, name="a")["data_version"]
+        a = self.build(dl, name="b", operator_labels=self.labels_file([[C1, "not_applicable", "x"]], "a.csv"))["data_version"]
+        b = self.build(dl, name="c", operator_labels=self.labels_file([[C1, "not_applicable", "y"]], "b.csv"))["data_version"]
+        c = self.build(dl, name="d", operator_labels=self.labels_file([[C1, "compliant", "x"]], "c.csv"))["data_version"]
+        self.assertEqual(len({plain, a, b, c}), 4)
+        # without operator labels the version is the one the builder gave before they existed
+        self.assertEqual(plain, "a0c5b10af2426a6d4a42aa5f44b61e85c507a0686718d850fe7389c7becb5b75")
+
+    def test_refused_rows(self):
+        dl = self.delivery(OPRECS)
+        cases = {"a verdict the operator does not give": ([[C1, "unknown", "x"]], "is not one of"),
+                 "a recording not listed": ([["5" * 64, "compliant", "x"]], "does not include"),
+                 "a short id": ([[C1[:12], "compliant", "x"]], "not a full recording id"),
+                 "twice": ([[C1, "compliant", "x"], [C1, "violated", "y"]], "listed twice"),
+                 "no basis": ([[C1, "compliant", ""]], "no basis"),
+                 "no row": ([], "lists no recording")}
+        for i, (what, (rows, msg)) in enumerate(cases.items()):
+            with self.subTest(what), self.assertRaisesRegex(dataset.DatasetError, msg):
+                self.build(dl, name=f"r{i}", operator_labels=self.labels_file(rows, f"r{i}.csv"))
+            self.assertFalse((self.root / f"r{i}").exists())
+        with self.assertRaisesRegex(dataset.DatasetError, "does not include"):
+            self.build(dl, name="x", exclude={C1: "left out"},
+                       operator_labels=self.labels_file([[C1, "compliant", "x"]], "x.csv"))
+        with self.assertRaisesRegex(dataset.DatasetError, "both the human and the operator"):
+            self.build(dl, name="y", human_labels=self.labels_file([[J1, "compliant", "survey"]], "h.csv"),
+                       operator_labels=self.labels_file([[J1, "not_applicable", "ruling"]], "o.csv"))
+        self.assertFalse((self.root / "x").exists() or (self.root / "y").exists())
+
+    def test_the_command_line_takes_operator_labels(self):
+        f = self.labels_file([[C1, "not_applicable", "ruling"]], "op.csv")
+        argv = ["build", str(self.delivery(OPRECS)), str(self.root / "ds"), "--library", str(self.lib), "--jobs", "1",
+                "--operator_labels", str(f)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(dataset.main(argv), 0)
+        self.assertEqual(dataset.Dataset(self.root / "ds").label(C1).verdict, "not_applicable")
+
+
 class Labels(unittest.TestCase):
 
     def test_the_normalization_table(self):
@@ -398,7 +468,12 @@ class Labels(unittest.TestCase):
         for raw, want in (("human study: compliant", "compliant"), ("Human Study: violated", "violated")):
             with self.subTest(raw=raw):
                 self.assertEqual(labels.verdict_of(raw), want)
-        for bad in ("noncompliant", "maybe", "violation?", "human study: not_applicable", "human study:"):
+        for raw, want in (("operator ruling: not_applicable", "not_applicable"), ("Operator Ruling: compliant", "compliant"),
+                          ("operator ruling: violated", "violated")):
+            with self.subTest(raw=raw):
+                self.assertEqual(labels.verdict_of(raw), want)
+        for bad in ("noncompliant", "maybe", "violation?", "human study: not_applicable", "human study:",
+                    "operator ruling: unknown", "operator ruling:"):
             with self.subTest(bad=bad), self.assertRaisesRegex(labels.LabelError, "unrecognized label"):
                 labels.verdict_of(bad)
 
@@ -417,6 +492,11 @@ class Labels(unittest.TestCase):
     def test_delivery_metadata_never_states_a_human_label(self):
         with self.assertRaisesRegex(labels.LabelError, "only through the dataset build"):
             labels.from_metadata({"law_id": "L", "expected_label": "human study: compliant"})
+        with self.assertRaisesRegex(labels.LabelError, "only through the dataset build"):
+            labels.from_metadata({"law_id": "L", "expected_label": "operator ruling: not_applicable"})
+        self.assertEqual(labels.operator("not_applicable"), "operator ruling: not_applicable")
+        with self.assertRaisesRegex(labels.LabelError, "is not one of"):
+            labels.operator("unknown")
         self.assertTrue(labels.is_judgment_call(" Judgment Call"))
         self.assertFalse(labels.is_judgment_call("unknown"))
 
