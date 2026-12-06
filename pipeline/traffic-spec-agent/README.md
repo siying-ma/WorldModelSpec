@@ -213,8 +213,8 @@ python -m harness split --use train                        # before the next tra
 
 The harness has no feedback mode: a gated node is accepted on its gate, and with `--label_repair` its
 law is accepted once the label check routes it there; `--feedback` is refused as an unknown option.
-Pass the other run options explicitly rather than relying on the defaults: `--workers` is 1 (one concept
-or node coded at a time; set it to the parallelism wanted), `--max_iterations` is 3, and
+Pass the other run options explicitly rather than relying on the defaults: `--workers` is 4 (up to four concepts
+or nodes coded, and up to four laws reviewed, at a time; set it to the parallelism wanted), `--max_iterations` is 3, and
 `--plan_batch` is 8 (`--plan_batch 1` plans each law in its own session, root laws first, so a law
 that names another is shown the other's planned nodes and composes them by id). `--model <id>` pins
 the Claude model of every planning, coding and judge session (unset, the CLI's default, which may
@@ -619,7 +619,7 @@ to evaluate is `GATE_TIMEOUT`), and the run goes on. A plan session cut off befo
 that law once uncharged. A request the API rejects as such (400, 404, 422) is a harness defect,
 reported and never sent again until the effective request (its input, model, tools, effort and
 output cap) changes. `--plan_batch` (8) is the most laws one plan
-session is given; `--workers` (1) the coding sessions run at once;
+session is given; `--workers` (4) the coding sessions run at once, and the laws the review stage reviews at once;
 `--plan_turns` (80) the turn cap of a plan or repair session; `--restart` discards an interrupted
 iteration; `--gate_budget` (6) the gate runs a coding session gets; `--concept_attempts` (3) the
 coding attempts a concept gets, its first and its repairs, separate from the laws' `--plan_attempts`
@@ -713,7 +713,7 @@ stays under the model's 922,000 input tokens).
 
 **The review stage.** `RUN_ID=<run id> STAGE=review scripts/run-generation.sh resume` runs it. For each
 law, its two samples remain sequential. Different laws overlap their model calls, up to
-`min(4, --workers)` at once (`--workers 1` keeps serial execution). Rendering, judging, operation
+`--workers` at once (`--workers 1` keeps serial execution). Rendering, judging, operation
 records and progress writes remain serialized on one read-only candidate; the transport shares the
 existing reservation and stop gates, so in-flight requests count against the same unchanged budgets.
 An interrupted launch keeps completed reviews and stored answers for recovery, without resending them.

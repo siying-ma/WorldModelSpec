@@ -92,12 +92,12 @@ class ParallelReview(Base):
             br.review_iteration(fresh, ledger, persist, [])
             self.assertEqual(len(fake.sends), 6)  # no repeated paid calls on resume
 
-    def test_concurrency_is_capped_at_four_and_serial_mode_stays_on_callers_thread(self):
+    def test_concurrency_follows_workers_and_serial_mode_stays_on_callers_thread(self):
         nodes = {f'TEST_PAR_{i}': node_rec(f'TEST_PAR_{i}') for i in range(1, 7)}
-        for workers in (1, 16):
+        for workers, peak in ((1, 1), (4, 4), (16, 6)):              # six laws: sixteen workers run all six
             with self.subTest(workers=workers), rworld(nodes) as (run, ledger, fake, persist):
                 run.opts = replace(run.opts, workers=workers)
-                barrier = threading.Barrier(4) if workers > 1 else None
+                barrier = threading.Barrier(peak) if workers > 1 else None
                 lock = threading.Lock()
                 send = fake.send
                 state = {'active': 0, 'peak': 0, 'started': 0}
@@ -109,7 +109,7 @@ class ParallelReview(Base):
                     with lock:
                         state['active'] += 1
                         state['started'] += 1
-                        first_batch = state['started'] <= 4
+                        first_batch = state['started'] <= peak
                         state['peak'] = max(state['peak'], state['active'])
                     try:
                         if barrier and first_batch:
@@ -124,7 +124,7 @@ class ParallelReview(Base):
                     script(fake, law, s_answer(law))
                 done = br.review_iteration(run, ledger, persist, [])
                 self.assertEqual(len(done['reviewed']), 6)
-                self.assertEqual(state['peak'], 1 if workers == 1 else 4)
+                self.assertEqual(state['peak'], peak)
 
     def test_budget_pause_drains_started_calls_and_leaves_queued_laws_unsent(self):
         nodes = {f'TEST_PAR_{i}': node_rec(f'TEST_PAR_{i}') for i in range(1, 7)}

@@ -106,7 +106,7 @@ class Options:
     session_retries: int = 2       # relaunches per task and attempt of a session that did not run or was cut off
     retry_wait: float = 900.0      # seconds between those relaunches
     plan_batch: int = 8            # laws per plan session; a law is planned after the laws it names are accepted or in its batch
-    workers: int = 1               # coding tasks run at once (concepts, then nodes, each once its dependencies are accepted)
+    workers: int = 4               # coding tasks run at once (concepts, then nodes, each once its dependencies are accepted), and laws reviewed at once in the review stage
     plan_turns: int = 80           # turn cap for a plan or repair session (a coding session keeps `max_turns`)
     restart: bool = False          # discard an interrupted iteration instead of resuming it
     reviewer_model: Optional[str] = None   # a second vendor's model for the concept review (required)

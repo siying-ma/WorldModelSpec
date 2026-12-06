@@ -1754,13 +1754,13 @@ class _ParallelReviewer:
 
 
 def _review_laws(run, ledger, laws, reviewer, persist, to_user, txn) -> list[str]:
-    """Overlap transport waits for at most four laws, using the coding worker limit. Each law
+    """Overlap transport waits for up to `--workers` laws at once (the coding worker limit). Each law
     keeps its sequential samples and persistent operation identities. On an exception, queued laws
     are left untouched, already running calls finish and record their outcomes, a law's later call is
     refused as a pause (its slot not executed, no attempt charged), and the first exception escapes."""
     from concurrent.futures import ThreadPoolExecutor
     import threading
-    workers = min(4, max(1, run.opts.workers))
+    workers = max(1, run.opts.workers)
     if workers == 1:
         return [f"{law}:{review_law(run, ledger, law, reviewer, persist, to_user, txn)}" for law in laws]
     lock, halted, failures = threading.Lock(), threading.Event(), []
