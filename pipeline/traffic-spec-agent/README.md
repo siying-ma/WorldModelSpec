@@ -705,6 +705,12 @@ per byte of the request, its JSON body allowed 5.5% above the prompt, plus the b
 stays under the model's 922,000 input tokens).
 
 **The review stage.** `RUN_ID=<run id> STAGE=review scripts/run-generation.sh resume` runs it. For each
+law, its two samples remain sequential. Different laws overlap their model calls, up to
+`min(4, --workers)` at once (`--workers 1` keeps serial execution). Rendering, judging, operation
+records and progress writes remain serialized on one read-only candidate; the transport shares the
+existing reservation and stop gates, so in-flight requests count against the same unchanged budgets.
+An interrupted launch keeps completed reviews and stored answers for recovery, without resending them.
+For each
 generated law in the stage's scope, S makes two calls of a second vendor's model
 (`prompts/s_review.md`, the model, effort, bounds and samples fixed in `s_review.py`): the first is shown the law,
 its definitions, the conventions, the atom table and the law's rules as Lean evaluates them, with

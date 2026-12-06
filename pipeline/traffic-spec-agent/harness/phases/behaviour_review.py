@@ -122,6 +122,7 @@ from pathlib import Path
 from typing import Callable
 
 from ..store import jsonl
+from ..store.budget import RunPaused
 
 SCHEMA = "s_review/1"
 SOURCE = "behaviour_property"
@@ -1711,6 +1712,72 @@ def exempt_law(run, ledger, law: str, reviewer, persist: Callable[[], None], to_
     return row["disposition"]
 
 
+class _Halted(RunPaused):
+    """A call refused, as a pause, because another review of the launch failed or paused."""
+
+
+class _ParallelReviewer:
+    """Release the stage's state lock only during a transport call. Rendering (which switches
+    process-wide library paths), judgment, recovery and persistence remain serialized; the original
+    reviewer still receives exactly the same request, options, directory and billing label. A call
+    that pauses or fails halts the launch at once: every later call is refused as a pause."""
+
+    def __init__(self, reviewer, lock, halted):
+        self.reviewer, self.lock, self.halted = reviewer, lock, halted
+
+    def __getattr__(self, name):
+        return getattr(self.reviewer, name)
+
+    def send(self, *args, **kwargs):
+        from ..agents import session
+        if self.halted.is_set():
+            raise _Halted("another review of this launch failed or paused; no further call is sent in it")
+        self.lock.release()
+        try:
+            return self.reviewer.send(*args, **kwargs)
+        except BaseException as e:
+            if not isinstance(e, (ReviewerUnavailable, getattr(session, "CallRefused", ReviewerUnavailable))):
+                self.halted.set()
+            raise
+        finally:
+            self.lock.acquire()
+
+
+def _review_laws(run, ledger, laws, reviewer, persist, to_user, txn) -> list[str]:
+    """Overlap transport waits for at most four laws, using the coding worker limit. Each law
+    keeps its sequential samples and persistent operation identities. On an exception, queued laws
+    are left untouched, already running calls finish and record their outcomes, a law's later call is
+    refused as a pause (its slot not executed, no attempt charged), and the first exception escapes."""
+    from concurrent.futures import ThreadPoolExecutor
+    import threading
+    workers = min(4, max(1, run.opts.workers))
+    if workers == 1:
+        return [f"{law}:{review_law(run, ledger, law, reviewer, persist, to_user, txn)}" for law in laws]
+    lock, halted, failures = threading.Lock(), threading.Event(), []
+    transport = _ParallelReviewer(reviewer, lock, halted)
+
+    def one(law):
+        with lock:
+            if halted.is_set():
+                return None
+            try:
+                result = review_law(run, ledger, law, transport, persist, to_user, txn)
+                print(f"[review] {law}: {result}", flush=True)
+                return f"{law}:{result}"
+            except BaseException as e:
+                halted.set()
+                failures.append(e)
+                raise
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        pending = [pool.submit(one, law) for law in laws]
+        for future in pending:
+            future.exception()
+    if failures:
+        raise next((e for e in failures if not isinstance(e, _Halted)), failures[0])
+    return [future.result() for future in pending]
+
+
 def review_iteration(run, ledger, persist: Callable[[], None], to_user: list[str]) -> dict[str, list[str]]:
     """A review launch's iteration: acceptances the review no longer allows are revoked; each law to
     review is reviewed and each permission-only law exempted, the checks run on one read-only
@@ -1727,8 +1794,7 @@ def review_iteration(run, ledger, persist: Callable[[], None], to_user: list[str
         with SCHEDULING.pause(timeout=600):
             txn = Candidate.open(run, hooks=())
             try:
-                for law in w["review"]:
-                    done["reviewed"].append(f"{law}:{review_law(run, ledger, law, reviewer, persist, to_user, txn)}")
+                done["reviewed"] = _review_laws(run, ledger, w["review"], reviewer, persist, to_user, txn)
                 for law in w["exempt"]:
                     done["exempted"].append(f"{law}:{exempt_law(run, ledger, law, reviewer, persist, to_user, txn)}")
             finally:
