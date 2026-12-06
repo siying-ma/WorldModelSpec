@@ -4,11 +4,13 @@ names one operation slot of the law, binds its record, settles that slot only an
 it; the decisions not implemented are refused; the summary counts the review's standing apart; a test
 stand-in `s-test` is registered beside the production reviewer and refuses nothing."""
 import contextlib
+import hashlib
 import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from harness.__main__ import Cli
@@ -18,6 +20,8 @@ from scripts.tests import test_behaviour_review_stage as stage
 from scripts.tests.fake_reviewer import CLEAR
 
 L = stage.L
+#: The reviewer model a run names.
+M = "gpt-6.1-sol"
 
 
 class Reconcile(unittest.TestCase):
@@ -151,18 +155,87 @@ class Registry(unittest.TestCase):
         self.assertIn("s", br.IMPLEMENTATIONS)
         self.assertTrue(br.is_test_only("s-test"))
         self.assertFalse(br.is_test_only("s"))
-        self.assertNotEqual(br.implementation_digest("s"), br.implementation_digest("s-test"))
-        self.assertIsNone(br.entry_refusal(br.config_of({}), "s-test"))
-        self.assertEqual(br.config_defects(br.fix_reviewer(br.config_of({}), "s-test")), [])
+        self.assertNotEqual(br.implementation_digest("s", model=M), br.implementation_digest("s-test", model=M))
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "s-test", model=None))
+        self.assertEqual(br.config_defects(br.fix_reviewer(br.config_of({}), "s-test", model=None)), [])
 
     def test_the_stand_in_reviews_a_law_with_no_call(self):
         with stage.rworld(kind="review") as (run, ledger, fake, persist):
             stage.stage(run, "review")
-            run_cfg = br.fix_reviewer(br.config_of({}), "s-test")
+            run_cfg = br.fix_reviewer(br.config_of({}), "s-test", model=br.run_model(run))
             with mock.patch.object(br, "config", lambda r: run_cfg):
-                reviewer = br.IMPLEMENTATIONS["s-test"]()
+                reviewer = br.IMPLEMENTATIONS["s-test"](br.run_model(run))
                 self.assertEqual(br.review_law(run, ledger, L[1], reviewer, persist, []), "s_clear")
                 self.assertEqual(br.own_status(run, ledger, L[1])["row"]["credential"], "test")
+
+
+class RunModel(unittest.TestCase):
+    """S is built on the run's reviewer model: the digest a run fixes is of that model, so a later entry,
+    launch or check on another model is refused; the default model's digest is the one S fixed before
+    the model came from the run."""
+
+    GW = "openai:openai/openai/gpt-6.1-sol"
+
+    def test_the_digest_is_of_the_name_requested_and_its_allow_list(self):
+        from harness.phases import s_review
+        self.assertEqual(s_review.served_models(self.GW), ("gpt-6.1-sol", "openai/openai/gpt-6.1-sol"))
+        self.assertEqual(s_review.served_models(M), ("gpt-6.1-sol",))
+        self.assertEqual(s_review.digest("openai:gpt-6.1-sol"), s_review.digest(M))         # the prefix only names the vendor
+        self.assertNotEqual(s_review.digest(self.GW), s_review.digest(M))
+        self.assertEqual(s_review.S(self.GW).model, "openai/openai/gpt-6.1-sol")
+        old = hashlib.sha256(json.dumps({"name": "s", "model": "gpt-6.1-sol", "effort": s_review.EFFORT,          # as S fixed it before
+                                         "max_output_tokens": s_review.MAX_OUTPUT_TOKENS, "answer_bytes": s_review.ANSWER_BYTES,
+                                         "samples": s_review.SAMPLES, "input_bytes": s_review.INPUT_BYTES,
+                                         "served_models": ["gpt-6.1-sol"], "label_role": s_review.LABEL_ROLE,
+                                         "files": {rel: s_review._file_sha(rel) for rel in s_review.SOURCES}},
+                                        sort_keys=True).encode()).hexdigest()[:32]
+        self.assertEqual(s_review.digest(M), old)
+
+    def test_s_refuses_a_run_without_a_second_vendor_model(self):
+        from harness.phases import s_review
+        for model in (None, "", "claude-opus-5"):
+            with self.subTest(model=model):
+                self.assertIn("second vendor's API", br.entry_refusal(br.config_of({}), "s", model=model))
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "s", model=self.GW))
+
+    def test_the_first_entry_fixes_the_runs_model_and_another_is_refused_after(self):
+        fixed = br.fix_reviewer(br.config_of({}), "s", model=self.GW)
+        from harness.phases import s_review
+        self.assertEqual(fixed["implementation"], {"s": s_review.digest(self.GW)})
+        self.assertIsNone(br.reviewer_refusal_of(fixed, model=self.GW))
+        self.assertIsNone(br.entry_refusal(fixed, "s", model=self.GW))
+        for other in (M, "openai:openai/openai/gpt-7"):
+            with self.subTest(other=other):
+                self.assertIn("another implementation than the run fixed", br.reviewer_refusal_of(fixed, model=other))
+                self.assertIn("another implementation than the run fixed", br.entry_refusal(fixed, None, model=other))
+        run = SimpleNamespace(opts=SimpleNamespace(reviewer_model=M, ontology=None))
+        with mock.patch.object(br, "config", lambda r: fixed):
+            self.assertIn("another implementation", br.reviewer_refusal(run))
+            with self.assertRaises(br.ReviewerUnavailable):
+                br.reviewer_for(run)
+            run.opts.reviewer_model = self.GW
+            self.assertEqual(br.reviewer_for(run).requested, self.GW)
+
+    def test_a_launch_on_another_reviewer_model_is_refused(self):
+        from dataclasses import replace
+        from harness import loop
+        from harness.store.state import Options
+        pol = {**stage.policy(), "review_config": br.fix_reviewer(br.config_of({"review_coverage": "bounded"}), "s", model=self.GW)}
+        opts = Options(run_id="t", laws=Path("l"), ontology=Path("o"), reading=Path("r"), label_repair=True, review_stage=True,
+                       review_coverage="bounded", reviewer_model=self.GW)
+        row = {"stage_id": "R1", "launch_kinds": ["review"], "acceptance_policy": pol}
+        self.assertIsNone(loop.stage_launch_refusal(row, opts))
+        self.assertRegex(loop.stage_launch_refusal(row, replace(opts, reviewer_model=M)) or "",
+                         "`review` launch needs the run's reviewer.*another implementation")
+        labels = replace(opts, review_stage=False, label_stage=True, label_dataset="d", behaviour_review_budget_usd=1.0,
+                         total_budget_usd=9.0)
+        self.assertIsNone(loop.stage_launch_refusal({**row, "launch_kinds": ["labels"]}, labels))
+        self.assertRegex(loop.stage_launch_refusal({**row, "launch_kinds": ["labels"]}, replace(labels, reviewer_model=M)) or "",
+                         "`labels` launch needs the run's reviewer.*another implementation")
+        generation = replace(opts, review_stage=False, label_deferred=True)          # a generation stage after a review stage
+        self.assertIsNone(loop.stage_launch_refusal({**row, "launch_kinds": ["generation"]}, generation))
+        self.assertRegex(loop.stage_launch_refusal({**row, "launch_kinds": ["generation"]}, replace(generation, reviewer_model=M)) or "",
+                         "another implementation")
 
 
 if __name__ == "__main__":

@@ -3,23 +3,26 @@ definitions and the conventions, rates the law's rendered rules against each con
 obligation's combination, and lists what the rules add. The harness validates the answer and turns
 its ratings into findings and holes by fixed rules (`s_checks`); the model authorizes nothing.
 
-What this module fixes, and what its implementation digest (`digest`) covers, so that a run keeps one
-reviewer for its life: the model and its effort, the output bound, the answer's byte bound, the
-input's byte bound, the samples of a review (`SAMPLES`), the served model names an answer may report, the prompt
-(`prompts/s_review.md`), the output schema (`review_schemas/s_review.schema.json`), and the sources of
-the renderer (`s_render`: the export program's template and the approved titles by ontology are in
-it) and of the checks (`s_checks`).
+The model is the run's reviewer model (`--reviewer_model`, the one the concept reviewer calls; a
+gateway's model is written `openai:<name>`, and `<name>` is what the request names). What this module
+fixes, and what its implementation digest (`digest`, of the run's reviewer model) covers, so that a
+run keeps one reviewer, and one model, for its life: the model the request names and its effort, the
+output bound, the answer's byte bound, the input's byte bound, the samples of a review (`SAMPLES`),
+the served model names an answer may report (`served_models`), the prompt (`prompts/s_review.md`), the
+output schema (`review_schemas/s_review.schema.json`), and the sources of the renderer (`s_render`:
+the export program's template and the approved titles by ontology are in it) and of the checks
+(`s_checks`).
 
 The three steps the review stage calls (`behaviour_review.review_law` and the candidate's review
 check), each on the library in force:
 - `prepare(view, reading, ledger, law, base, earlier=None)`: the rendered request (`s_render.render`), or
   `s_render.RenderRefused` with its code; with `earlier` (the items of the law's earlier answer, which
   `anchoring()` says may be asked: `s_render.anchoring_available`) a re-review anchored on them;
-- `send(run, rendered, call_dir, label)`: one call (`session.call_once`): its exact request body kept
-  compressed in `call_dir` (`session.REQUEST_FILE`) before anything is sent, its input tokens counted
-  first (a count that fails sends nothing: `session.CallRefused`), reserved at the counted bound
-  (`budget.Budget.reserve_counted`), sent once, never retried, its answer written to `call_dir` before
-  it is settled; the outcome's state is `answered`, `not_executed`, `unknown` or `wrong_model`;
+- `send(run, rendered, call_dir, label)`: one call (`session.call_once`) to the run's reviewer model:
+  its exact request body kept compressed in `call_dir` (`session.REQUEST_FILE`) before anything is
+  sent, reserved at the byte bound of that body (`budget.Budget.reserve_body`), sent once, never
+  retried, its answer written to `call_dir` before it is settled; the outcome's state is `answered`,
+  `not_executed`, `unknown` or `wrong_model`;
 - `judge(text, rendered, policy)`: the answer judged by `s_checks`: its problems, findings, holes and
   disposition, with the differences that rest on an open reading (`reading_dependent`), the notes,
   approved minors, parameter disputes, corpus questions, warnings and presentation clusters
@@ -46,7 +49,6 @@ from types import SimpleNamespace
 from ..store import budget, paths
 
 NAME = "s"
-MODEL = "gpt-6.1-sol"
 EFFORT = "high"
 #: The output bound of one call, reasoning tokens included; an answer cut off by it is invalid as a whole.
 MAX_OUTPUT_TOKENS = 64000
@@ -61,9 +63,10 @@ SAMPLES = 2
 #: of the request (the prompt plus its JSON body, allowed 5.5% above the prompt) and the framing tokens
 #: of the budget, the request stays under the model's 922,000 input tokens.
 INPUT_BYTES: int | None = 850_000
-#: The model names an answer may report, compared exactly (no date suffix inferred): any other name,
-#: or none, stops the run's sends (`wrong_model`). The operator's approved list; a run refuses to enter
-#: its review stage while it is empty.
+#: The model names the operator approved for an answer to report, compared exactly (no date suffix
+#: inferred); a call's allow-list is this list and the name the call requests (`served_models`), and
+#: any other reported name, or none, stops the run's sends (`wrong_model`). A run refuses to enter its
+#: review stage while this list is empty.
 SERVED_MODELS: tuple[str, ...] = ("gpt-6.1-sol",)
 #: The part of every usage label that names this reviewer's requests: the budget's reviewer role.
 LABEL_ROLE = budget.ROLE_BEHAVIOUR_REVIEW
@@ -79,19 +82,38 @@ def _file_sha(rel: str) -> str | None:
     return hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
 
 
-def digest() -> str:
-    """The implementation digest: the constants and the bytes of every file in `SOURCES` (a missing
-    file named as missing)."""
-    return hashlib.sha256(json.dumps({"name": NAME, "model": MODEL, "effort": EFFORT, "max_output_tokens": MAX_OUTPUT_TOKENS,
+def requested_name(model: str | None) -> str | None:
+    """The model name a request of the run's reviewer model `model` names: `model` less an `openai:`
+    prefix (`openai_runner.call_body`), None when the run names none."""
+    return model.split(":", 1)[1] if model and model.startswith("openai:") else model or None
+
+
+def served_models(model: str | None) -> tuple[str, ...]:
+    """The exact allow-list of the model names an answer to a request of `model` may report: the
+    operator's list (`SERVED_MODELS`) and the name the request names (`requested_name`)."""
+    name = requested_name(model)
+    return tuple(sorted(set(SERVED_MODELS) | ({name} if name else set())))
+
+
+def digest(model: str | None) -> str:
+    """The implementation digest of S on the run's reviewer model `model`: the name a request of it
+    names (`requested_name`) and the call's allow-list of served names (`served_models`), the other
+    constants and the bytes of every file in `SOURCES` (a missing file named as missing). A run fixes
+    it at its first review entry, so a later model is another implementation."""
+    return hashlib.sha256(json.dumps({"name": NAME, "model": requested_name(model), "effort": EFFORT, "max_output_tokens": MAX_OUTPUT_TOKENS,
                                       "answer_bytes": ANSWER_BYTES, "samples": SAMPLES, "input_bytes": INPUT_BYTES,
-                                      "served_models": sorted(SERVED_MODELS), "label_role": LABEL_ROLE,
+                                      "served_models": list(served_models(model)), "label_role": LABEL_ROLE,
                                       "files": {rel: _file_sha(rel) for rel in SOURCES}}, sort_keys=True).encode()).hexdigest()[:32]
 
 
-def refusal(ontology=None) -> str | None:
-    """Why this reviewer may not be used, or None: a file of `SOURCES` is missing, the served model
-    names are not fixed, the input's bound is not fixed, or (with the run's `ontology`) the renderer
-    has no approved list of titles for that ontology (`s_render.ontology_refusal`)."""
+def refusal(model: str | None, ontology=None) -> str | None:
+    """Why this reviewer may not be used on the run's reviewer model `model`, or None: the run names no
+    model of the second vendor's API (`session.vendor_of`), a file of `SOURCES` is missing, the served
+    model names are not fixed, the input's bound is not fixed, or (with the run's `ontology`) the
+    renderer has no approved list of titles for that ontology (`s_render.ontology_refusal`)."""
+    from ..agents import session
+    if not model or session.vendor_of(model) != "openai":
+        return f"the reviewer S calls the run's reviewer model on the second vendor's API, and the run names {model!r}"
     missing = [rel for rel in SOURCES if _file_sha(rel) is None]
     if missing:
         return f"the reviewer S is not installed whole: {', '.join(missing)} missing"
@@ -114,20 +136,24 @@ def size_of(rendered) -> int:
 
 
 class S:
-    """The production reviewer."""
+    """The production reviewer on the run's reviewer model `requested` (`--reviewer_model`, None when
+    the run names none); `model` is the name its requests name (`requested_name`)."""
 
     test_only = False
-    model, effort, max_output_tokens, samples, label_role = MODEL, EFFORT, MAX_OUTPUT_TOKENS, SAMPLES, LABEL_ROLE
+    effort, max_output_tokens, samples, label_role = EFFORT, MAX_OUTPUT_TOKENS, SAMPLES, LABEL_ROLE
+
+    def __init__(self, model: str | None = None):
+        self.requested, self.model = model, requested_name(model)
 
     @property
     def input_bytes(self) -> int | None:
         return INPUT_BYTES
 
     def digest(self) -> str:
-        return digest()
+        return digest(self.requested)
 
     def refusal(self, ontology=None) -> str | None:
-        return refusal(ontology)
+        return refusal(self.requested, ontology)
 
     def anchoring(self) -> bool:
         """Whether a re-review anchored on an earlier answer can be asked (`s_render.anchoring_available`)."""
@@ -140,8 +166,9 @@ class S:
 
     def send(self, run, rendered, call_dir: Path, label: str, stop_fields: dict | None = None):
         from ..agents import session
-        return session.call_once(rendered.prompt, Path(call_dir), run.opts, model=MODEL, effort=EFFORT, max_output_tokens=MAX_OUTPUT_TOKENS,
-                                 label=label, served_models=SERVED_MODELS, stop_fields=stop_fields)
+        return session.call_once(rendered.prompt, Path(call_dir), run.opts, model=self.requested, effort=EFFORT,
+                                 max_output_tokens=MAX_OUTPUT_TOKENS, label=label, served_models=served_models(self.requested),
+                                 stop_fields=stop_fields)
 
     def recover(self, call_dir: Path, opts=None):
         from ..agents import session
@@ -172,14 +199,15 @@ class S:
 
 class STest(S):
     """The stand-in `s-test`: no Lean, no call; it answers that it found nothing, once (it offers no
-    anchored re-review, so it takes one sample)."""
+    anchored re-review, so it takes one sample). Its digest is S's on the run's reviewer model, so a
+    run that names it keeps that model too."""
 
     test_only = True
     samples = 1
     ANSWER = json.dumps({"stand_in": NAME + "-test", "obligations": []})
 
     def digest(self) -> str:
-        return hashlib.sha256(json.dumps({"stand_in": "s-test/1", "s": digest()}).encode()).hexdigest()[:32]
+        return hashlib.sha256(json.dumps({"stand_in": "s-test/1", "s": digest(self.requested)}).encode()).hexdigest()[:32]
 
     def refusal(self, ontology=None) -> str | None:
         return None
@@ -229,6 +257,7 @@ class STest(S):
 
 
 def register() -> None:
+    """Register S and its stand-in by name, each built on the run's reviewer model."""
     from . import behaviour_review
     behaviour_review.register(NAME, S)
     behaviour_review.register(NAME + "-test", STest)

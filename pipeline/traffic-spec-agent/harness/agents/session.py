@@ -25,8 +25,8 @@ OpenAI client does not retry: the session's relaunch is the one retry.
 `run_tools` drives a reviewer's session with the second vendor, whose only tools are the harness's
 checks and its submission: one budget reservation per request, one deadline per session.
 `call_once` sends one tool-less call of the second vendor exactly once, with no relaunch, its request
-body kept on disk before anything is sent, its input tokens counted before it is reserved, its answer
-kept on disk before its cost is counted;
+body kept on disk before anything is sent and reserved at that body's byte bound, its answer kept on
+disk before its cost is counted;
 `recover_call` settles such a call that a stopped process left.
 """
 from __future__ import annotations
@@ -393,8 +393,6 @@ CALL_STATES = ("answered", "not_executed", "unknown", "wrong_model")
 #: A once-sent call's files in its directory: its intent, written before the transport starts, and
 #: its answer, written before its cost is counted.
 CALL_FILE, RESPONSE_FILE = "call.json", "response.json"
-#: Every count of a once-sent call's input tokens, one line per attempt, written in its directory.
-COUNT_FILE = "count.jsonl"
 #: A once-sent call's request body as it is sent (the body's bytes, no header), gzip-compressed, written in
 #: its directory before anything of the request leaves the process.
 REQUEST_FILE = "request.json.gz"
@@ -417,8 +415,7 @@ class CallOutcome:
     the reservation, and a `wrong_model` stop of the run is written). `cost_usd` is None while the cost
     is not known. `response_path` and `response_sha` (the digest of the kept file's bytes) name the
     kept answer; `usage_request` is the request's id in the run's usage file; `status` is the status
-    the kept response reports (None without one). `input_tokens_counted` is the count the call was
-    reserved at; `cost_source` says where a settled cost comes from (`provider_usage`, or
+    the kept response reports (None without one); `cost_source` says where a settled cost comes from (`provider_usage`, or
     `reservation` when the answer's charge could not be priced and the call was settled at its
     reservation, `cost_usd` then None); `tier` is the price tier of a cost priced from usage."""
     state: str
@@ -433,7 +430,6 @@ class CallOutcome:
     rejected: bool = False
     detail: str = ""
     status: Optional[str] = None
-    input_tokens_counted: Optional[int] = None
     cost_source: Optional[str] = None
     tier: Optional[str] = None
 
@@ -495,20 +491,19 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
               label: str, served_models, timeout: Optional[float] = None, stop_fields: Optional[dict] = None) -> CallOutcome:
     """Send one tool-less call of the second vendor exactly once and record what became of it, in
     order:
-    - build its one request body (`openai_runner.call_body`, service tier `default`) and the count body
-      from it (`count_body`: the same body less the fields the counting endpoint does not take);
-    - refuse, with nothing counted or sent, when the model has no price (`BudgetPaused`) or a stop
+    - build its one request body (`openai_runner.call_body`, service tier `default`; the model named
+      less an `openai:` prefix, sent to the base the environment names);
+    - refuse, with nothing reserved or sent, when the model has no price (`BudgetPaused`) or a stop
       stands (`RunStopped`);
     - keep the request body's exact bytes, compressed, in `REQUEST_FILE` (`_keep_request`: a file
       already there is reused when it holds these bytes, never written again; other bytes raise
-      `DataIntegrityError`, an integrity stop, with nothing counted or sent);
-    - count the count body's input tokens (`openai_runner.count_input_tokens`), each attempt written
-      to `count.jsonl` with both bodies' digests; a failed count sends nothing and is refused
-      (`CallRefused`): an infrastructure failure, which may be tried again;
-    - reserve at the counted bound (`Budget.reserve_counted`; `BudgetPaused` and `RunStopped`
-      propagate, with nothing sent), the pending row carrying both digests and the count;
-    - write its intent (`call.json`: the usage request, both digests, the count, the model, the
-      allow-list) in `call_dir`, and read the send gate again (`Budget.start`);
+      `DataIntegrityError`, an integrity stop, with nothing reserved or sent);
+    - reserve at the byte bound of those bytes (`Budget.reserve_body`: each byte of the body taken as
+      an input token, at the model's dearest tier, plus the output cap at that tier's output price;
+      `BudgetPaused` and `RunStopped` propagate, with nothing sent), the pending row carrying the body's
+      digest; no input token is counted with the provider before the send;
+    - write its intent (`call.json`: the usage request, the body's digest and size, the model, the
+      reservation, the allow-list) in `call_dir`, and read the send gate again (`Budget.start`);
     - read the bytes about to be sent back from `REQUEST_FILE` (missing, unreadable or changed: the
       request is settled at zero as never started and `DataIntegrityError` is raised), and compare their
       digest with the intent's: on a mismatch nothing is sent, and the request is settled at zero as
@@ -541,36 +536,23 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
     digest = openai_runner.call_digest(prompt, model=model, effort=effort, max_output_tokens=max_output_tokens)
     body = openai_runner.call_body(prompt, model=model, effort=effort, max_output_tokens=max_output_tokens)
     create = openai_runner.body_bytes(body)
-    counted_bytes = openai_runner.body_bytes(openai_runner.count_body(body))
-    bind = {"create_sha256": openai_runner.sha256(create), "count_sha256": openai_runner.sha256(counted_bytes)}
+    bind = {"create_sha256": openai_runner.sha256(create)}
     ledger = budget.for_run(opts, paths.run_dir(opts.run_id))
-    ledger.price(name)                                     # BudgetPaused: no price, nothing counted
+    ledger.price(name)                                     # BudgetPaused: no price, nothing reserved
     stopped = ledger.stops()
-    if stopped:                                            # the send gate, before the count leaves the process
+    if stopped:                                            # the send gate, before anything is written
         raise budget.RunStopped(budget._stopped_why(stopped))
     wait = timeout if timeout is not None else opts.session_timeout
     call_dir.mkdir(parents=True, exist_ok=True)
     _keep_request(call_dir, create, bind["create_sha256"])
-    at = time.strftime("%Y-%m-%dT%H:%M:%S")
-    try:
-        got = openai_runner.count_input_tokens(counted_bytes, timeout_seconds=wait)
-        n = got.get("input_tokens") if isinstance(got, dict) else None
-        if not isinstance(n, int) or isinstance(n, bool) or n <= 0:
-            raise openai_runner.CountFailed(f"the count is not a positive integer: {n!r}")
-    except openai_runner.CountFailed as e:
-        jsonl.append_atomic(call_dir / COUNT_FILE, {**bind, "label": label, "error": str(e)[:300], "at": at})
-        raise CallRefused(f"{label}: its input tokens could not be counted, nothing was sent: {str(e)[:300]}")
-    jsonl.append_atomic(call_dir / COUNT_FILE, {**bind, "label": label, "input_tokens": n, "http_status": got.get("http_status"),
-                                                "x_request_id": got.get("x_request_id"), "at": at})
-    bind["input_tokens_counted"] = n
-    token = ledger.reserve_counted(name, n, max_output_tokens, label, bind)
+    token = ledger.reserve_body(name, len(create), max_output_tokens, label, bind)
     reserved = ledger.reserved[token][1]
     jsonl.write_atomic(call_dir / CALL_FILE, json.dumps(
         {"request": token, "label": label, "model": name, "effort": effort, "max_output_tokens": max_output_tokens,
          "request_bytes": len(create), "request_digest": digest, **bind, "service_tier": openai_runner.SERVICE_TIER,
          "reserved_usd": reserved, "served_models": sorted(allowed), "stop_fields": stop_fields or {},
          "at": time.strftime("%Y-%m-%dT%H:%M:%S")}, ensure_ascii=False, indent=1))
-    row0 = {**budget.usage_row(label, "openai", name, effort, {}, 0.0), "input_tokens_counted": n}
+    row0 = budget.usage_row(label, "openai", name, effort, {}, 0.0)
     ledger.start(token, row0)                              # RunStopped: settled at zero, never started
     try:
         sending = _kept_request(call_dir, bind["create_sha256"])
@@ -582,7 +564,7 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
         why = (f"the digest of the request about to be sent ({openai_runner.sha256(sending)[:16]}) is not its intent's "
                f"({str(intent)[:16]}): nothing was sent")
         ledger.settle(token, {**row0, "not_started": why})
-        return CallOutcome("not_executed", None, None, None, 0.0, None, None, token, detail=why, input_tokens_counted=n)
+        return CallOutcome("not_executed", None, None, None, 0.0, None, None, token, detail=why)
     try:
         code, result, timed_out = openai_runner.send_call(sending, stream_path=call_dir / "stream.jsonl", timeout_seconds=wait)
     except budget.BudgetPaused:                            # the quota answered: nothing was executed
@@ -594,9 +576,9 @@ def call_once(prompt: str, call_dir: Path, opts: Options, *, model: str, effort:
         if code in (openai_runner.BAD_REQUEST, 1) and not timed_out:
             ledger.settle(token, row0)
             return CallOutcome("not_executed", None, None, None, 0.0, None, None, token,
-                               rejected=code == openai_runner.BAD_REQUEST, detail=why, input_tokens_counted=n)
+                               rejected=code == openai_runner.BAD_REQUEST, detail=why)
         ledger.unknown(token, {**row0, "cost_usd": None})
-        return CallOutcome("unknown", None, None, None, None, None, None, token, detail=why, input_tokens_counted=n)
+        return CallOutcome("unknown", None, None, None, None, None, None, token, detail=why)
     text = result.get("result") if isinstance(result.get("result"), str) else ""
     record = {"request": token, "request_digest": digest, "create_sha256": bind["create_sha256"], "text": text,
               "text_sha256": _sha(text.encode("utf-8")), "usage": result.get("usage"), "served_model": result.get("model"),
@@ -634,21 +616,20 @@ def _settle_answer(ledger, call_dir: Path, opts: Options, call: dict, record: di
       charge cannot be priced (`_unpriced`), an `unpriced` stop of every send of the run written in
       the same hold;
     - `answered` at its cost, priced whole in the tier its reported input tokens fall in
-      (`Budget.priced`); a reported input above the count is recorded (`count_deviation`), and a cost
-      above the reservation writes a `bound_violated` stop with the settlement."""
+      (`Budget.priced`); a cost above the reservation writes a `bound_violated` stop with the
+      settlement."""
     token, name, label = call["request"], call["model"], call["label"]
     served, usage = record.get("served_model"), record.get("usage")
-    counted = call.get("input_tokens_counted")
     path, sha = call_dir / RESPONSE_FILE, _sha(raw)
     row = {**budget.usage_row(label, "openai", name, call.get("effort"), usage if isinstance(usage, dict) else {}, None),
            "served_model": served, "service_tier": record.get("service_tier"), "reserved_usd": call.get("reserved_usd"),
-           **({"input_tokens_counted": counted} if counted is not None else {}), **({} if live else {"recovered": True})}
+           **({} if live else {"recovered": True})}
     rows = jsonl.read_strict(ledger.file)
     _spent, unresolved, settled, _v = budget.fold(rows)
     done = next((r for r in rows if r.get("request") == token and r.get("state") == "settled"), None)
     cost_known = None if done is None or done.get("cost_source") == "reservation" else done.get("cost_usd")
     common = dict(text=record.get("text"), served_model=served, usage=usage, response_path=path, response_sha=sha, usage_request=token,
-                  status=record.get("status"), input_tokens_counted=counted)
+                  status=record.get("status"))
     stops = budget.gate_rows(rows)[0]
     if not isinstance(served, str) or served not in set(call.get("served_models") or ()):
         why = (f"request {token}: the response reports no model" if not isinstance(served, str) or not served else
@@ -674,8 +655,6 @@ def _settle_answer(ledger, call_dir: Path, opts: Options, call: dict, record: di
         return CallOutcome("answered", cost_usd=None, invalid=invalid, cost_source="reservation",
                            detail=f"{why}: settled at its reservation, the charge unknown; every send of the run is stopped", **common)
     cost, tier = ledger.priced(name, usage)
-    if isinstance(counted, int) and usage["input_tokens"] > counted:
-        row["count_deviation"] = usage["input_tokens"] - counted
     reserved = float(call.get("reserved_usd") or unresolved.get(token) or 0.0)
     stop = _over(cost, reserved, token)
     ledger.settle(token, {**row, "cost_usd": cost, "cost_source": "provider_usage", "tier": tier}, stop=stop)
@@ -722,8 +701,7 @@ def recover_call(call_dir: Path, opts: Options) -> Optional[CallOutcome]:
     rec = row.get("reconciled")
     if isinstance(rec, dict) and rec.get("executed"):
         return CallOutcome("unknown", None, None, None, row.get("cost_usd"), None, None, token,
-                           detail="reconciled as executed; no answer was kept", input_tokens_counted=call.get("input_tokens_counted"),
-                           cost_source=row.get("cost_source"))
+                           detail="reconciled as executed; no answer was kept", cost_source=row.get("cost_source"))
     return CallOutcome("not_executed", None, None, None, row.get("cost_usd"), None, None, token,
                        detail=str(row.get("not_started") or "refused before it was executed"))
 

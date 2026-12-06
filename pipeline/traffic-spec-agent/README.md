@@ -74,7 +74,7 @@ modules the stages share sit in one folder each.
 | folder | modules | what it holds |
 |---|---|---|
 | `harness/` | `__main__.py`, `loop.py` | the CLI (`python -m harness …`) and the iteration driver: ledger transitions, dependency order, deferral, stop conditions |
-| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `s_review.py`, `s_render.py`, `s_checks.py`, `review_repair.py`, `training_data.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`behaviour_review.py` is the rule review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the rule reviewer S is `s_review.py` (its fixed model, bounds and implementation digest, registered as `s` with its stand-in `s-test`), `s_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `s_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
+| `harness/phases/` | `plan.py`, `aggregate.py`, `validate.py`, `review.py`, `behaviour_review.py`, `s_review.py`, `s_render.py`, `s_checks.py`, `review_repair.py`, `training_data.py`, `code.py`, `integrate.py`, `feedback.py` | one module per stage of the loop (`behaviour_review.py` is the rule review stage: the registry of reviewer implementations, the review rows and credentials, the operations log, the operator's reconcile and acknowledge, and the review hook of a candidate; the rule reviewer S is `s_review.py` (on the run's reviewer model; its bounds and its implementation digest of that model, registered as `s` with its stand-in `s-test`), `s_render.py` (its request: the law, its definitions, the conventions, the atom table and the law's rules as Lean exports them) and `s_checks.py` (the answer's checks and the fixed rules that turn its ratings into findings, holes and a disposition); `review_repair.py` is the labels stage's repair of review findings on the two lines `training_data.py`'s frozen table decides; `plan.py` also runs the concept and node repair sessions; `validate.py` also holds the judge sessions' launcher and the contracts table every reviewer and judge is shown; `review.py` is the second vendor's review of concepts, its adjudication, the replay of earlier rulings and the dependency-defect reports) |
 | `harness/model/` | `blueprint.py`, `corpus.py`, `definitions.py`, `mapping.py`, `nodeid.py`, `ontology.py`, `reading.py`, `units.py` | the pipeline's data: blueprint records, the corpus and its mechanically resolved definition graph, the mapping index, derived ids and paths, the closed set, the reading, the units (read from Core: factors, dimensions, spellings) and the parser of the figures a law states |
 | `harness/store/` | `paths.py`, `state.py`, `ledger.py`, `gaps.py`, `budget.py`, `owner.py`, `jsonl.py` | where things live and the run's state: options and run directories, the law, concept and node ledgers, the gap ledger, the durable spend record, the owner of the library and its processes, the append-only JSON-lines files |
 | `harness/lean/` | `lean.py`, `index_sync.py`, `skeleton.py`, `surface.py`, `render_formula.py`, `relations.py` | everything that reads or writes `library/`: lake calls, the registries, the skeletons, the Core surface, the formula renderer, the check of a trace's supplied relations against Core's computation |
@@ -689,7 +689,12 @@ nothing; its rows carry the test credential, which no production run accepts). A
 fixed when the run first enters its review stage: that `stage enter --kind review` names a registered
 implementation (`--behaviour_reviewer`; the launcher passes `BEHAVIOUR_REVIEWER`) and records its name
 and implementation digest in the new stage's policy; every later review entry keeps it, registered as
-fixed (`stage enter` refuses otherwise). A run that requires the review generates without one and
+fixed (`stage enter` refuses otherwise). S calls the run's reviewer model (`--reviewer_model`, as the
+concept reviewer does, a gateway's model written `openai:<name>`), and its digest is of that model, so
+a run never moves to another model: a later entry or launch on another reviewer model is refused. An
+answer may report the name requested (less `openai:`) or a name of S's approved list (`SERVED_MODELS`:
+`gpt-6.1-sol`), compared exactly; any other name stops the run's sends (`wrong_model`, the stop naming
+the reported model). A run that requires the review generates without one and
 then waits at its generation stage's checkpoint (`awaiting_review`). The transition that first
 enters a review stage may bring the reviewer onto a run generated on code without it: the reviewer's
 files, its billing and its wiring into the stages (`FIRST_REVIEW_FILES` of `harness/tools/stage.py`,
@@ -1261,16 +1266,16 @@ sent. `--claude_budget_usd` limits Claude's sessions the same way, each reserved
   ambiguous server error, a response without usage), kept at its reservation.
 - **Never sent:** a request refused before execution, settled at zero.
 
-A call sent once (the rule reviewer's) has its exact request's input tokens counted before it is
-sent (`POST /v1/responses/input_tokens`), the count bound to the request's digest; it is reserved at
-the counted tokens and its output limit at the model's long-context prices, with no cache discount,
-sent with `service_tier: default`, and settled from its reported usage, priced whole in the tier its
-reported `input_tokens` (cached included) fall in. Its request body, the exact bytes sent (no
-header), is kept gzip-compressed as `request.json.gz` in the call's directory before the count, its
-SHA-256 after decompression the intent's `create_sha256`; the bytes sent are read back from it, and a
-file there already is reused only when it holds those bytes, never written again, and is otherwise an
-integrity stop (`data_integrity_failure`). A count that fails sends nothing and is an
-infrastructure failure. An answer whose charge the price table cannot give (another service tier or
+A call sent once (the rule reviewer's) is reserved at its request body's byte bound, no input token
+counted with the provider: each byte of the body (plus the budget's framing tokens) as an input token
+and its output limit, at the model's dearest (long-context) prices, with no cache discount; it is sent
+with `service_tier: default`, and settled from its reported usage, priced whole in the tier its
+reported `input_tokens` (cached included) fall in, a cost above the reservation stopping the run's
+sends (`bound_violated`). Its request body, the exact bytes sent (no header), is kept
+gzip-compressed as `request.json.gz` in the call's directory before it is reserved, its SHA-256 after
+decompression the intent's `create_sha256`; the bytes sent are read back from it, and a file there
+already is reused only when it holds those bytes, never written again, and is otherwise an integrity
+stop (`data_integrity_failure`). An answer whose charge the price table cannot give (another service tier or
 none, no usage, counts that cannot be priced) is settled at its reservation (`cost_source:
 reservation`, `actual_charge: unknown`), never at zero, and writes the `unpriced` stop of every send
 of the run until the operator acknowledges it.

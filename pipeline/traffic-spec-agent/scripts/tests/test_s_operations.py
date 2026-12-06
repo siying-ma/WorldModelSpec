@@ -385,14 +385,13 @@ class Outcomes(Base):
             def unpriced(run_, rendered, call_dir, label, stop_fields=None):
                 got = real(run_, rendered, call_dir, label, stop_fields)
                 budget.write_stop(br.usage_file(run_), "unpriced", "the response reports no service tier", **(stop_fields or {}))
-                return SimpleNamespace(**{**vars(got), "cost_usd": None, "cost_source": "reservation", "tier": None,
-                                          "input_tokens_counted": 1234})
+                return SimpleNamespace(**{**vars(got), "cost_usd": None, "cost_source": "reservation", "tier": None})
             with mock.patch.object(fake, "send", unpriced):
                 self.assertEqual(review(run, ledger, L[1], persist), "s_finding")
                 self.assertEqual(review(run, ledger, L[2], persist), "stopped")
             self.assertEqual([x[0] for x in fake.sends], [L[1]])
             o = br.read_ops(run)[run.review_states[L[1]]["s_op"]]
-            self.assertEqual((o["state"], o["cost_usd"], o["cost_source"], o["input_tokens_counted"]), ("answered", None, "reservation", 1234))
+            self.assertEqual((o["state"], o["cost_usd"], o["cost_source"]), ("answered", None, "reservation"))
             self.assertNotIn("tier", o)
             self.assertEqual(br.own_status(run, ledger, L[1])["row"]["operation"], run.review_states[L[1]]["s_op"])
             self.assertEqual([x["reason"] for x in br.run_stops(run)], ["unpriced"])

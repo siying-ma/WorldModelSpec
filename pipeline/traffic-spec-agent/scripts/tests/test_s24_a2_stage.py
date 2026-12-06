@@ -470,7 +470,7 @@ class Classification(unittest.TestCase):
         missing = sorted(rel for rel in stage.FORBIDDEN_FILES - {handoff.DOCTOR_TOOL} if not (paths.REPO / rel).is_file())
         self.assertTrue(set(missing) <= set(s_review.SOURCES), missing)       # only the reviewer's own files, installed with it,
         if missing:                                                            # and while one is missing it refuses every use
-            self.assertIn("not installed whole", s_review.refusal())
+            self.assertIn("not installed whole", s_review.refusal("gpt-6.1-sol"))
         self.assertTrue(set(s_review.SOURCES) | {"harness/phases/s_review.py"} <= stage.FORBIDDEN_FILES)
 
 

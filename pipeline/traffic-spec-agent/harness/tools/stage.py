@@ -616,6 +616,15 @@ def _ontology(run_id: str):
     return paths.local(o) if o else None
 
 
+def _reviewer_model(run_id: str) -> str | None:
+    """The run's reviewer model as its saved options name it (`reviewer_model`), which the reviewer is
+    built on and its digest covers, or None."""
+    try:
+        return handoff._options(run_id).get("reviewer_model")
+    except (OSError, ValueError, SystemExit, KeyError):
+        return None
+
+
 def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | None = None,
           prompts_approved: str | None = None, source_commit: str | None = None, reviewer: str | None = None,
           coverage_authorization: str | None = None) -> dict:
@@ -638,7 +647,8 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
         except jsonl.DataIntegrityError:
             was = None
         why = None if behaviour_review.stage_required(was) else "the run's policy is not `review: required`"
-        why = why or behaviour_review.entry_refusal(_review_config(was), reviewer, _ontology(run_id) if was else None)
+        why = why or behaviour_review.entry_refusal(_review_config(was), reviewer, _ontology(run_id) if was else None,
+                                                    model=_reviewer_model(run_id) if was else None)
         if why:
             raise _refuse("stage enter", f"{stages.REVIEW_REFUSAL} ({why})")
     if not (rd / "options.json").exists():
@@ -694,11 +704,12 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
     bad += behaviour_review.transition_refusals(snap, rd)
     policy = active.get("acceptance_policy")
     if kind == "review":                                # checked again on the stage this transition closes
-        why = behaviour_review.entry_refusal(_review_config(active), reviewer, _ontology(run_id))
+        why = behaviour_review.entry_refusal(_review_config(active), reviewer, _ontology(run_id), model=_reviewer_model(run_id))
         if why:
             bad.append(f"{stages.REVIEW_REFUSAL} ({why})")
         elif _review_config(active).get("reviewer") is None:   # the run's first review entry fixes its reviewer here
-            policy = {**policy, "review_config": behaviour_review.fix_reviewer(_review_config(active), reviewer)}
+            policy = {**policy, "review_config": behaviour_review.fix_reviewer(_review_config(active), reviewer,
+                                                                               model=_reviewer_model(run_id))}
     if bad:
         raise _refuse("stage enter", bad)
     scope_v, why = new_scope(run_id, active, kind, scope)
@@ -772,9 +783,9 @@ def progress_key(snap: dict) -> str:
 
 def _ready(run_id: str, rd: Path, active: dict, to_kind: str, dataset: str | None, reviewer: str | None = None) -> list[str]:
     """Why this machine cannot run a stage of `to_kind` of the run now: a review stage needs the run's
-    policy `review: required`, a reviewer (`behaviour_review.entry_refusal`: the one the run fixed,
-    registered as fixed, or, before the run's first review entry, `reviewer`, the one the launcher
-    names, registered), and the reviewer's and the total budgets set; a labels stage needs a dataset
+    policy `review: required`, a reviewer on the run's reviewer model (`behaviour_review.entry_refusal`:
+    the one the run fixed, registered as fixed, or, before the run's first review entry, `reviewer`, the
+    one the launcher names, registered), and the reviewer's and the total budgets set; a labels stage needs a dataset
     folder that opens and, once the run fixed its comparison set, has that set's data version and index,
     and, for a run under `review: required` with label repair (its candidates review every law they
     reach), the reviewer the run fixed usable here and the reviewer's and the total budgets set. `dataset`
@@ -784,7 +795,7 @@ def _ready(run_id: str, rd: Path, active: dict, to_kind: str, dataset: str | Non
         if not behaviour_review.stage_required(active):
             return ["the run's policy is not `review: required`"]
         out = []
-        why = behaviour_review.entry_refusal(_review_config(active), reviewer, _ontology(run_id))
+        why = behaviour_review.entry_refusal(_review_config(active), reviewer, _ontology(run_id), model=_reviewer_model(run_id))
         if why:
             out.append(f"no reviewer here: {why}")
         cov = _review_config(active).get("coverage")
@@ -798,7 +809,7 @@ def _ready(run_id: str, rd: Path, active: dict, to_kind: str, dataset: str | Non
     out = []
     pol = active.get("acceptance_policy") or {}
     if pol.get("review") == "required" and pol.get("label_repair"):     # its repairs' candidates review the laws they reach
-        why = behaviour_review.reviewer_refusal_of(_review_config(active), _ontology(run_id))
+        why = behaviour_review.reviewer_refusal_of(_review_config(active), _ontology(run_id), model=_reviewer_model(run_id))
         if why:
             out.append(f"no reviewer here for the label repairs' review checks: {why}")
         o = handoff._options(run_id)

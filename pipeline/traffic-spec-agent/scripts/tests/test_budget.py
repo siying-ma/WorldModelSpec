@@ -261,27 +261,26 @@ class Tiers(unittest.TestCase):
             with self.subTest(model=model, usage=usage):
                 self.assertIsNone(self.b.priced(model, usage))
 
-    def test_a_counted_reservation_is_at_the_long_tier_with_no_cache_discount(self):
-        self.assertAlmostEqual(self.b.counted_bound("gpt-t", 100000, 64000), (100000 * 4.0 + 64000 * 15.0) / 1e6)
-        self.assertAlmostEqual(self.b.counted_bound("gpt-x", 100000, 64000), (100000 * 1.0 + 64000 * 10.0) / 1e6)
+    def test_a_body_reservation_is_at_the_long_tier_with_no_cache_discount(self):
+        self.assertAlmostEqual(self.b.body_bound("gpt-t", 100000, 64000), ((100000 + FRAMING_TOKENS) * 4.0 + 64000 * 15.0) / 1e6)
+        self.assertAlmostEqual(self.b.body_bound("gpt-x", 100000, 64000), ((100000 + FRAMING_TOKENS) * 1.0 + 64000 * 10.0) / 1e6)
+        self.assertAlmostEqual(self.b.body_bound("gpt-t", 10, 64000), ((10 + FRAMING_TOKENS) * 4.0 + 64000 * 15.0) / 1e6)  # a short body too
         for bad in ((None, 1), (-1, 1), (1.5, 1), (True, 1), (1, None)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                self.b.counted_bound("gpt-t", *bad)
+                self.b.body_bound("gpt-t", *bad)
         with self.assertRaises(BudgetPaused):
-            self.b.counted_bound("gpt-z", 1, 1)
+            self.b.body_bound("gpt-z", 1, 1)
 
     def test_the_bound_of_bytes_takes_the_long_tier_once_the_input_may_be_long(self):
         edge = 272000 - FRAMING_TOKENS
         self.assertAlmostEqual(self.b.bound("gpt-t", edge, 100), (272000 * 2.0 + 100 * 10.0) / 1e6)
         self.assertAlmostEqual(self.b.bound("gpt-t", edge + 1, 100), (272001 * 4.0 + 100 * 15.0) / 1e6)
 
-    def test_the_counted_reservation_is_recorded_with_what_binds_it(self):
-        t = self.b.reserve_counted("gpt-t", 1000, 64000, "/review/s_x",
-                                   {"create_sha256": "a" * 64, "count_sha256": "b" * 64, "input_tokens_counted": 1000})
+    def test_the_body_reservation_is_recorded_with_the_body_digest(self):
+        t = self.b.reserve_body("gpt-t", 1000, 64000, "/review/s_x", {"create_sha256": "a" * 64})
         row = jsonl.read_strict(self.b.file)[0]
-        self.assertEqual((row["request"], row["state"], row["input_tokens_counted"], row["create_sha256"], row["count_sha256"]),
-                         (t, "pending", 1000, "a" * 64, "b" * 64))
-        self.assertAlmostEqual(row["reserved_usd"], self.b.counted_bound("gpt-t", 1000, 64000))
+        self.assertEqual((row["request"], row["state"], row["create_sha256"]), (t, "pending", "a" * 64))
+        self.assertAlmostEqual(row["reserved_usd"], self.b.body_bound("gpt-t", 1000, 64000))
 
 
 class Conservative(unittest.TestCase):
@@ -296,7 +295,7 @@ class Conservative(unittest.TestCase):
 
     def test_an_unpriced_answer_occupies_its_reservation_and_stops_every_send(self):
         b = Budget(self.f, 5.0, TIERED)
-        t = b.reserve_counted("gpt-t", 1000, 64000, "/review/s_x")
+        t = b.reserve_body("gpt-t", 1000, 64000, "/review/s_x")
         held = b.reserved[t][1]
         stop = budget.stop_row("unpriced", "no service tier reported", request=t)
         self.assertAlmostEqual(b.settle_conservative(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None), "no service tier",
@@ -307,20 +306,20 @@ class Conservative(unittest.TestCase):
         for spent in (b.spent, Budget(self.f, 5.0, TIERED).spent):
             self.assertAlmostEqual(spent, held)                                  # never zero, live and reloaded
         with self.assertRaises(budget.RunStopped):
-            b.reserve_counted("gpt-t", 1, 1, "r")
+            b.reserve_body("gpt-t", 1, 1, "r")
         summary = budget.spend_summary(rows)
         self.assertAlmostEqual(summary["conservative"]["openai"], held)
         self.assertEqual((summary["verified"]["openai"], summary["conservative_requests"], summary["unresolved_requests"]), (0.0, 1, 0))
 
     def test_a_settlement_at_the_reservation_never_carries_a_missing_cost(self):
         b = Budget(self.f, 5.0, TIERED)
-        t = b.reserve_counted("gpt-t", 1000, 64000, "r")
+        t = b.reserve_body("gpt-t", 1000, 64000, "r")
         with self.assertRaises(ValueError):
             b.settle(t, {**usage_row("r", "openai", "gpt-t", None, {}, None), "cost_source": "reservation"})
         self.assertEqual([r["state"] for r in jsonl.read_strict(self.f)], ["pending"])
 
     def test_a_request_left_pending_by_a_dead_process_is_settled_conservatively_from_a_fresh_budget(self):
-        t = Budget(self.f, 5.0, TIERED).reserve_counted("gpt-t", 1000, 64000, "r")
+        t = Budget(self.f, 5.0, TIERED).reserve_body("gpt-t", 1000, 64000, "r")
         held = jsonl.read_strict(self.f)[0]["reserved_usd"]
         later = Budget(self.f, 5.0, TIERED)
         self.assertAlmostEqual(later.settle_conservative(t, usage_row("r", "openai", "gpt-t", None, {}, None), "no usage"), held)
@@ -330,10 +329,10 @@ class Conservative(unittest.TestCase):
 
     def test_a_reconciled_conservative_amount_keeps_occupying_the_budget_and_is_reported_apart(self):
         b = Budget(self.f, 1.0, TIERED)
-        t = b.reserve_counted("gpt-t", 1000, 64000, "/review/s_x")
+        t = b.reserve_body("gpt-t", 1000, 64000, "/review/s_x")
         held = b.reserved[t][1]
         b.unknown(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None))
-        done = b.reserve_counted("gpt-t", 0, 1000, "r")
+        done = b.reserve_body("gpt-t", 0, 1000, "r")
         b.settle(done, usage_row("r", "openai", "gpt-t", None, {"input_tokens": 0, "output_tokens": 1000}, 0.01))
         rec = {"executed": True, "cost_source": "reservation", "basis": "operator_conservative", "actual_charge": "unknown", "by": "operator"}
         b.settle(t, usage_row("/review/s_x", "openai", "gpt-t", None, {}, None), reconciled=rec)
@@ -343,7 +342,7 @@ class Conservative(unittest.TestCase):
         again = Budget(self.f, 1.0, TIERED)
         self.assertAlmostEqual(again.spent, held + 0.01)
         with self.assertRaises(BudgetPaused):                                    # the conservative amount still occupies the limit
-            again.reserve_counted("gpt-t", 0, int((1.0 - held - 0.01) / 15.0 * 1e6) + 10, "r")
+            again.reserve_body("gpt-t", 0, int((1.0 - held - 0.01) / 15.0 * 1e6) + 10, "r")
         s = budget.spend_summary(jsonl.read_strict(self.f))
         self.assertAlmostEqual(s["conservative"]["openai"], held)
         self.assertAlmostEqual(s["verified"]["openai"], 0.01)
@@ -352,7 +351,7 @@ class Conservative(unittest.TestCase):
 
     def test_a_reconciled_cost_from_the_reservation_is_the_reservation(self):
         b = Budget(self.f, 5.0, TIERED)
-        t = b.reserve_counted("gpt-t", 1000, 64000, "r")
+        t = b.reserve_body("gpt-t", 1000, 64000, "r")
         held = b.reserved[t][1]
         b.unknown(t, usage_row("r", "openai", "gpt-t", None, {}, None))
         before = self.f.read_text()
@@ -381,7 +380,7 @@ class Atomic(unittest.TestCase):
             with self.subTest(shared=shared), tempfile.TemporaryDirectory() as d:
                 f = Path(d) / "usage.jsonl"
                 one = Budget(f, 1000.0, TIERED)
-                first = one.reserve_counted("gpt-t", 1000, 1000, "r")
+                first = one.reserve_body("gpt-t", 1000, 1000, "r")
                 go, errors, got = threading.Event(), [], []
 
                 def worker():
@@ -389,7 +388,7 @@ class Atomic(unittest.TestCase):
                     go.wait()
                     for _ in range(40):
                         try:
-                            got.append(b.reserve_counted("gpt-t", 10, 10, "r"))
+                            got.append(b.reserve_body("gpt-t", 10, 10, "r"))
                         except budget.RunStopped:
                             return
                         except Exception as e:                       # noqa: BLE001

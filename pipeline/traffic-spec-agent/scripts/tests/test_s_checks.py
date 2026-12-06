@@ -1536,12 +1536,12 @@ class Bound(unittest.TestCase):
     def test_one_constant(self):
         from unittest import mock
         from harness.phases import s_review
-        d0 = s_review.digest()
+        d0 = s_review.digest("gpt-6.1-sol")
         with mock.patch.object(s_review, "ANSWER_BYTES", 10):
             self.assertEqual(len(K.response_problems("a" * 11, "completed")), 1)
-            self.assertNotEqual(s_review.digest(), d0)
+            self.assertNotEqual(s_review.digest("gpt-6.1-sol"), d0)
         with mock.patch.object(s_review, "MAX_OUTPUT_TOKENS", 1):
-            self.assertNotEqual(s_review.digest(), d0)
+            self.assertNotEqual(s_review.digest("gpt-6.1-sol"), d0)
 
 
 class Judge(unittest.TestCase):

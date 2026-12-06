@@ -28,9 +28,6 @@ A call sent once (`session.call_once`) goes through a transport of its own, over
 what is known of it survives an answer cut off in transit:
 - `call_body` is the one canonical request body, with `service_tier: "default"` (the one tier the price
   table prices); `body_bytes` its exact bytes, and the bytes sent;
-- `count_body` is that body less the fields the token-counting endpoint does not take (the output cap,
-  storage, the service tier, the extra outputs); `count_input_tokens` posts it to
-  `POST /v1/responses/input_tokens` and returns the count, or raises `CountFailed`;
 - `send_call` posts the body's bytes to `POST /v1/responses`. On the success and on the error branch
   alike it writes to the call's stream the HTTP status and the `x-request-id` header as soon as they
   are received, before the body is read, then the body as far as it was read: a read cut off
@@ -226,16 +223,8 @@ def request(items: list, *, model: str, tools: list[dict], tool_choice, effort: 
 
 #: The one service tier a call sent once requests: the price table prices this tier only.
 SERVICE_TIER = "default"
-#: The fields of a request body that shape no input and that the token-counting endpoint does not
-#: take: the output cap, storage, the service tier, the extra outputs and streaming.
-COUNT_DROPPED = ("max_output_tokens", "store", "service_tier", "include", "stream")
 #: Where the Responses API is reached when the environment names no other base (`OPENAI_BASE_URL`).
 API_BASE = "https://api.openai.com/v1"
-
-
-class CountFailed(RuntimeError):
-    """The input tokens of a request could not be counted (no key, a refusal, an error, a timeout, an
-    answer that is not a count): nothing was sent for an answer."""
 
 
 def call_body(prompt: str, *, model: str, effort: Optional[str], max_output_tokens: Optional[int]) -> dict:
@@ -249,11 +238,6 @@ def call_body(prompt: str, *, model: str, effort: Optional[str], max_output_toke
     if max_output_tokens:
         body["max_output_tokens"] = int(max_output_tokens)
     return body
-
-
-def count_body(body: dict) -> dict:
-    """The body the token-counting endpoint is given for `body`: the same body less `COUNT_DROPPED`."""
-    return {k: v for k, v in body.items() if k not in COUNT_DROPPED}
 
 
 def body_bytes(body: dict) -> bytes:
@@ -322,36 +306,6 @@ def _status_code(status: int) -> int:
     if status == 408 or status >= 500:
         return LOST
     return 1
-
-
-def count_input_tokens(data: bytes, *, timeout_seconds: Optional[float]) -> dict:
-    """Count the input tokens of the count body `data` (`count_body`'s bytes) with `POST
-    /v1/responses/input_tokens`: `{"input_tokens", "http_status", "x_request_id"}`. Anything other
-    than an answer `{"object": "response.input_tokens", "input_tokens": <a positive integer>}` raises
-    `CountFailed`, its message sanitized."""
-    if not available():
-        raise CountFailed("OPENAI_API_KEY is not set")
-    try:
-        r = _urlopen(_request("/responses/input_tokens", data), timeout=timeout_seconds or 120.0)
-    except urllib.error.HTTPError as e:
-        raw, _cut, _t = _read(e)
-        raise CountFailed(f"HTTP {e.code} (x-request-id {(e.headers or {}).get('x-request-id')}): "
-                          f"{sanitized(RuntimeError(raw.decode('utf-8', 'replace')))}")
-    except (OSError, http.client.HTTPException, ValueError) as e:
-        raise CountFailed(sanitized(e))
-    status, rid = getattr(r, "status", None), (r.headers or {}).get("x-request-id")
-    raw, cut, _t = _read(r)
-    if cut:
-        raise CountFailed(f"the count's answer was cut off: {cut}")
-    try:
-        d = json.loads(raw)
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        raise CountFailed(f"the count's answer is not JSON ({len(raw)} bytes)")
-    n = d.get("input_tokens") if isinstance(d, dict) else None
-    if status != 200 or not isinstance(d, dict) or d.get("object") != "response.input_tokens" \
-            or not isinstance(n, int) or isinstance(n, bool) or n <= 0:
-        raise CountFailed(f"the count's answer is not a count: status {status}, {str(d)[:200]}")
-    return {"input_tokens": n, "http_status": status, "x_request_id": rid}
 
 
 def output_text(d: dict) -> str:
