@@ -116,23 +116,35 @@ def library_summary(run: Run, pending: list[dict] | None = None) -> str:
     ledger state (`law`); every node, published or planned, with the cases it declares."""
     from ..store.state import Availability, USABLE
     from ..store.ledger import Entry, _load
+    published = run.all_nodes()
+    if not published and not pending:
+        return "(the library carries no accepted node yet)\n"
     entries = run.law_entries if run.law_entries is not None else _load(run.ledger_file, Entry, "law")
     av = Availability(run, entries=entries)
+    def cell(value):
+        return " ".join(str(value or "").split()).replace("|", "\\|")
+
+    def contract(raw):
+        n = Node(raw)
+        spans = n.spans()
+        scope = "; ".join(s.get("text", "") for s in spans.values()
+                          if s.get("role") in ("trigger", "subject", "condition", "exception"))
+        duties = "; ".join(s.get("text", "") for s in spans.values() if s.get("role") == "obligation")
+        return f"{cell(duties)} | {cell(scope)} | {cell(', '.join(n.params()))}"
     rows = []
-    for n in run.all_nodes().values():
+    for n in published.values():
         atoms = sorted(Node(n).claimed_atoms())
         code = av.code(n["node_id"], None)
         build = "composable (build)" if code == USABLE else f"not composable: {code}"
         law = (entries.get(Node(n).law).state if entries.get(Node(n).law) else "inherited")
         rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n['binders'])} | {', '.join(atoms)} | "
-                    f"{cases_cell(n)} | {build} | {law} |")
+                    f"{contract(n)} | {cases_cell(n)} | {build} | {law} |")
     for n in pending or []:
         atoms = sorted(Node(n).claimed_atoms())
         rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n.get('binders', []))} | {', '.join(atoms)} | "
-                    f"{cases_cell(n)} | not composable: planned this iteration, not yet published | planned |")
-    if not rows:
-        return "(the library carries no accepted node yet)\n"
-    return "\n".join(["| node | law | binders | atoms claimed | cases declared | build | law state |", "|---|---|---|---|---|---|---|"] + rows) + "\n"
+                    f"{contract(n)} | {cases_cell(n)} | not composable: planned this iteration, not yet published | planned |")
+    return "\n".join(["| node | law | binders | atoms claimed | duty | applicability words | parameters | cases declared | build | law state |",
+                      "|---|---|---|---|---|---|---|---|---|---|"] + rows) + "\n"
 
 
 def pending_concepts_table(pending: list[dict] | None) -> str:
@@ -736,7 +748,8 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
         "definitions": "## Definitions that apply\n\n" + corpus.render_definitions(definitions_for(run, [law]))
                        + definitions_mod.render_sources(definitions_mod.cited_sources(run, [law], [node]), definitions_mod.CITED_HEADING),
         "node": "## The node\n\n```json\n" + json.dumps(editable, ensure_ascii=False, indent=1) + "\n```\n"
-                + GapLedger.for_run(paths.GAPS_DIR, run).cited_block(node.raw) + repair_context(run, node, law, siblings),
+                + GapLedger.for_run(paths.GAPS_DIR, run).cited_block(node.raw) + repair_context(run, node, law, siblings)
+                + "\n## Library available for reuse (read-only)\n\n" + library_summary(run),
         "verdict": verdict, "evidence": NO_LABEL_EVIDENCE, "coder_narrowings": coder_block, "task_result": note,
         "final_files": "\n".join(finals) or "(no file was left)", "ontology": onto.text, "formula_language": surface.formula_language(),
         "concept_language": surface.concept_language(), "concepts": surface.concepts_table(run.all_concepts(), surface.current_callers(run)),

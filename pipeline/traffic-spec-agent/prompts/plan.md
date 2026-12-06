@@ -48,7 +48,7 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
   formal sorts (a road user, a literal spelling, a count), where a literal formal may appear, and how
   a call fills the formals. A concept you plan is written in it.
 - **Library summary** — published and currently planned nodes: id, law refs, binders, atoms claimed,
-  the cases each declares, build availability and law state. A published node need not belong to a
+  duty, applicability words, parameters, the cases each declares, build availability and law state. A published node need not belong to a
   formally accepted law. The build column states whether it is available for building now; a row marked “not composable” is not
   a usable build dependency and does not permit inlining that law’s content.
 - **Concept catalogue** — accepted concepts: id, contract, formals, parameters, the atoms each
@@ -499,6 +499,19 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    not in the corpus is a residue. A node never spans two law lines, and a condition, standard or exception is
    never split into a node of its own. When a span does not ground in the ontology, the answer is
    a gap or a residue, never a further decomposition.
+   Before mapping a span to atoms, compare its meaning with the library's duties, applicability
+   words, cases and concept contracts. Reuse an existing rule when the span requires its
+   applicability, its named case or its compliance, even without a bracketed statutory citation:
+   declare the composition and binder map, and let the coder call `.ruleApplies`, `.ruleCase` or
+   `.rule` respectively. Never copy that rule's formula, bound or operationalization into this
+   node. A shared observed predicate or quantity is a concept call, never a copy of its body;
+   this also applies inside another concept. Preserve the provider's subject, place, time,
+   parameter meanings and unknown behaviour. Sharing some atoms, or requiring the same act under
+   different conditions, does not establish a dependency on the other rule's compliance: use a
+   shared concept for the common observed content. A definition reference borrows words, not a
+   verdict; it remains subject to these concept reuse rules. A provider not yet usable is waited
+   for under the existing dependency order, never copied to avoid that wait. Cyclic duties need
+   a plan with shared concepts or a supported rule-set operator, never a circular composition.
 5a. **Words that refer to the body of the rules, not to one rule.** Words that name no rule but
    the rules of the corpus as a whole are a rule-set operator on their span (`rule_sets`), never a
    composition, a gap or a narrowing to the few rules you can think of; it waits on no node.

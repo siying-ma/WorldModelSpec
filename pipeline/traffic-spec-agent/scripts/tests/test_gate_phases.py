@@ -339,6 +339,20 @@ BOTH = ["witnesses", "adequacy"]
 @unittest.skipUnless(P.TOOLCHAIN, P.SKIP)
 class NodeHarness(unittest.TestCase):
 
+    def test_a_raw_copy_of_an_accepted_body_fails_the_real_gate(self):
+        body = {"cmp": "le", "lhs": {"measure": "kin_speed", "args": [{"var": "u"}]},
+                "rhs": {"lit": {"num": 0, "den": 1}, "unit": "metre_per_second"}}
+        accepted = {CID: {"args": [{"name": "u", "sort": "track"}], "params": [], "body_json": body}}
+        v, _out, phases = node_gate(accepted=accepted)
+        self.assertEqual((v.verdict, phases), ("CHECK_FAIL", WITNESSES_ONLY), v.details)
+        self.assertTrue(any(f"inline body of accepted `{CID}`" in d for d in v.details), v.details)
+
+    def test_parameterized_shape_alone_does_not_fail_the_real_gate(self):
+        body = {"cmp": "le", "lhs": {"measure": "kin_speed", "args": [{"var": "u"}]}, "rhs": {"param": "tol"}}
+        accepted = {CID: {"args": [{"name": "u", "sort": "track"}], "params": [{"name": "tol", "unit": "m/s"}], "body_json": body}}
+        v, _out, phases = node_gate(accepted=accepted)
+        self.assertEqual((v.verdict, phases), ("OK", BOTH), v.details)
+
     def test_the_success_path(self):
         v, out, phases = node_gate()
         self.assertEqual((v.verdict, phases), ("OK", BOTH), v.details)
@@ -458,7 +472,7 @@ class ConceptHarness(unittest.TestCase):
         v, out, phases = concept_gate()
         self.assertEqual((v.verdict, phases), ("OK", BOTH), v.details)
         scen = [t for n in ("holds", "fails", "blind") for t in ("SCEN", f"TIME\tscenario:{CID}@w/{n}")]
-        self.assertEqual(_tags(out), ["DECL", "ATOMS", "READS", "AGGREGATES", "HARDAGG", "BODY", "REGIONKINDS", "WITNESS", "OCC", "INST", "TIME\tchecks", "TIME\tlint"] + scen
+        self.assertEqual(_tags(out), ["DECL", "ATOMS", "READS", "AGGREGATES", "HARDAGG", "BODY", "RAWBODY", "REGIONKINDS", "WITNESS", "OCC", "INST", "TIME\tchecks", "TIME\tlint"] + scen
                          + ["TIME\twitnesses", "DONE_WITNESSES", "ADEQ_SIZE", "TIME\tadequacy_start", "TIME\tadequacy", "DONE"])
         self.assertIn(f"ADEQ_SIZE\t{CID}@w\t1\t2\n", out)
 

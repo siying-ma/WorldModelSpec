@@ -709,6 +709,7 @@ class RepairContext(unittest.TestCase):
     def test_the_repair_prompt_shows_the_referenced_records(self):
         blocks = {}
         m1 = rec("M_1", "ob1", law="M-1", obligation="the other law's duty")
+        m1["binders"] = [{"name": "subject", "class_elements": []}]
         o2 = rec("L_5_o2", "ob2", [("c1", "L_5_o1", "compliance"), ("c1", "M_1", "condition")])
         laws = (LAW5, corpus.Law("M-1", "", TEXT, ""))
         with world(laws) as w:
@@ -727,6 +728,7 @@ class RepairContext(unittest.TestCase):
                 reading = SimpleNamespace(data={"params": []}, params=[], pending_aggregates=False)
                 plan.run_node_repair(run, Node(o2), ["r"], last, LAW5, [], [Node(O1), Node(O3)], reading, ONTO)
         node = blocks["node"]
+        self.assertIn("## Library available for reuse", node)
         o1 = entry_of(node, "L_5_o1", "shall stop")
         self.assertIn("- state: not accepted; the record as coded in iteration 1", o1)
         self.assertIn("- obligation: L_5_o1 obligation", o1)

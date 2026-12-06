@@ -15,6 +15,7 @@ from ..model import nodeid
 from ..lean import lean, index_sync, relations
 from ..model.blueprint import Node, SCENARIOS, EXCEPTION_KINDS, standard_scenarios, unless_case_checks, no_effect_checks, normalize_verdict, NARROWING_KINDS, CONCEPT_NARROWING_KINDS, ABSTRACTION
 from ..model.reading import Reading
+from . import reuse
 
 VERDICTS = ["SCOPE_VIOLATION", "BUILD_FAIL", "UNSOUND", "CHECK_FAIL", "UNANCHORED_VARIABLE", "DECLARATION_MISMATCH",
             "SCOPE_NARROWED", "UNEXPRESSED", "UNCLAIMED_ATOM", "UNUSED_CLAIM", "BARE_LITERAL", "WITNESS_FAIL", "VACUOUS",
@@ -884,6 +885,7 @@ def run_gate(node: Node, reading: Reading, baseline: dict[str, str], work: Path,
                           + (slot_range_defects(json.loads(col("RULEJSON")[0][0]), reading, accepted_concepts) if col("RULEJSON") else [])
                           + (region_kind_defects(json.loads(col("RULEJSON")[0][0]), region_kinds_of(col("REGIONKINDS"))) if col("RULEJSON") else [])
                           + (composition_read_defects(node, json.loads(col("RULEJSON")[0][0])) if col("RULEJSON") else [])
+                          + (reuse.inline_defects(json.loads(col("RULEJSON")[0][0]), accepted_concepts or {}) if col("RULEJSON") else [])
                           + (rule_step_defects(node.id, json.loads(col("RULEXJSON")[0][0]), acquisition, reading)
                              if col("RULEXJSON") else []))
     checks += rule_set_defects(node)
@@ -2181,6 +2183,10 @@ def main (args : List String) : IO Unit := do
     | .formula φ => (Formula.toJson (Concept.expand cs φ)).compress
     | .quantity t => (Term.toJson (Concept.expandTerm cs t)).compress
   IO.println s!"BODY\\t{{bodyJson}}"
+  let rawBody := match c.body with
+    | .formula φ => Formula.toJson φ
+    | .quantity t => Term.toJson t
+  IO.println s!"RAWBODY\\t{{rawBody.compress}}"
   for ((n, i), ks) in TraceLint.regionArgKinds do
     if let some ks := ks then IO.println s!"REGIONKINDS\\t{{n}}\\t{{i}}\\t{{String.intercalate "," (ks.map (·.toString))}}"
   for sc in scs do IO.println s!"WITNESS\\t{{sc.name}}\\t{{sc.rule}}"
@@ -2474,6 +2480,14 @@ def run_concept_gate(rec, reading: Reading, baseline: dict[str, str], work: Path
     for oid, orec in accepted.items():
         if oid != rec.get("supersedes") and not orec.get("fenced") and orec.get("canonical_body") == canonical:
             return Verdict("DUPLICATE_CONCEPT", [f"the body is alpha-equivalent to accepted `{oid}`: call it instead"])
+
+    # Inspect raw syntax only: expanding a legitimate call would look like a copy.
+    # Whole-body twins retain the existing DUPLICATE_CONCEPT routing above.
+    if col("RAWBODY"):
+        defects = deep_checks(lambda: reuse.inline_defects(json.loads(col("RAWBODY")[0][0]), accepted,
+                              exclude={cid, rec.get("supersedes")}))
+        if defects:
+            return Verdict("CHECK_FAIL", defects)
 
     # 9. adequacy: the harness's second phase, run only now, within what the first left of the deadline
     adequacy = adequacy_phase(work, toolchain, hout)

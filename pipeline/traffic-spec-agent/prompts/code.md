@@ -174,7 +174,12 @@ You are a one-shot session with a budget of gate runs. Nothing waits for a reply
    span's content does not hold where that rule applies and the applicability as a whole is
    untouched. `map` binds every binder of the composed rule; a
    binder the node has no variable for is bound by `.existsUser "<var>" (…)` around the
-   composition. You never inline another rule's content. A `definition` composition is no call:
+   composition. You never inline another rule's content. A claimed concept is called through
+   `.derived` or `Term.quantity`, never reimplemented with its atoms, measurements or thresholds;
+   the gate checks raw formulas for copies of accepted concept bodies. If the record maps to
+   atoms content that an existing rule or concept must supply, report the mapping defect for
+   planning instead of silently copying it or adding an undeclared dependency.
+   A `definition` composition is no call:
    it records words borrowed from a source text, shown whole below the node, and the elements
    naming its span in `source_spans` write their meaning with their own atoms; never write
    `.rule` or `.ruleApplies` for it. A `no_effect` entry makes no call of its own: its rule is called

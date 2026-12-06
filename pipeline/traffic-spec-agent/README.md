@@ -1499,6 +1499,31 @@ not run defers the law to `open` with no attempt counted. The planner is shown o
 
 ## Conventions
 
+Before a full library is used for theorem proving, export its unexpanded `Concept.toJson` and
+`Rule.toJson` values as `CONCEPT\t<json>` and `RULE\t<json>` rows, and run from this directory:
+
+```sh
+python -m scripts.diagnostics.dependency_reuse /path/to/dump.tsv --out /path/to/audit.json
+```
+
+The audit reads the whole exported library, including binder classes and case formulas. It reports
+missing dependencies, cycles, equal bodies, instances of concept bodies and shared rule formulas,
+and gives a dependency-first proof order only when the explicit graph is complete and acyclic.
+Rule-set operators still need the run's resolved member sets. A nonzero exit means that the report
+needs review; it is not a certificate that every candidate is a redundant specification. In
+particular, a parameterized structural match must preserve the concept's contract and the meaning
+of each parameter: equal formula shapes can denote different things. Shared rule formulas require
+a composition only when the referring words require the provider's applicability, case or
+compliance; shared observed content belongs in a concept. Never replace an obligation alone with
+another rule's compliance without preserving its applicability, binder classes and unknown result.
+
+Planning and repair see the published rules' duties, applicability words, parameters and cases to
+make that decision. Coding calls declared dependencies explicitly. The gate checks raw syntax for
+copies of nontrivial accepted concept bodies; a parameterized match is enforced only when an
+explicit call in that syntax establishes the identical arguments and parameters. Other matches are
+review candidates in the whole-library audit. Existing whole-concept duplicate and composition
+checks remain in place. An audit of a historical export does not clear a future generated library.
+
 - Only `laws/**` and `library/TrafficSpec{,Witness}/**` may name a law. Core, the ontology, the
   prompts, the harness and this file are law-free; the doctor enforces it.
 - Every table an agent is shown is generated from the artifact it describes (`harness/lean/surface.py`).

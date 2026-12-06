@@ -102,6 +102,14 @@ You are a one-shot session. Nothing waits for a reply.
    words do not support. A claim no faithful rule can use is dropped or replaced by the
    atom the rule does read; a masked atom that cannot make the rule unknown is replaced
    by one that can.
+   Check the supplied library for reuse before replacing a dependency with atoms. A span
+   requiring an existing rule's applicability, named case or compliance declares a composition
+   and its binder map, even without an explicit statutory citation. Its Lean calls that rule;
+   it never copies its formula or operationalization. Observed content shared with a rule, but
+   not requiring that rule's verdict, calls a suitable concept instead. Reuse accepted concepts
+   inside both rules and concepts with the original argument and parameter meanings. A
+   provider that is unavailable never authorizes an inline copy: retain an existing dependency's
+   wait and obey the candidate's availability checks when adding a new one.
 2. **Spans are referred to by the ids shown with the law.** What changes is what each span maps
    to and how the prose states the duty; a record that needs a different cut of the text is a
    plan defect, and you withdraw it as one (`kind: "plan"`: the law goes back to the planner, no gap;
