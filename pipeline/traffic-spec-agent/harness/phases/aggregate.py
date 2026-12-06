@@ -226,22 +226,9 @@ def check_admissions(run: Run, laws: dict, defs: list[dict], onto: Ontology, cla
         if restored:
             notes.append(f"aggregate `{aid}`: restored its {' and '.join(restored)} from the certificate")
     if run.opts.base_run:
-        base = paths.run_dir(run.opts.base_run)
-        base_certs = _effective_certificates(jsonl.read_strict(base / "aggregate_certificates.jsonl"))
-        base_selection = {(r["definition"], r["term"]): r for r in jsonl.read_strict(base / "aggregate_selection.jsonl")}
-        for aid, cert in base_certs.items():
-            if Reading(run.reading_file).aggregate(aid) is not None:
-                continue
-            # the base's admission rests on the base's selection row: it is compared with that row, and taken with it
-            cur = inputs_of(run, cert["admitted"], table, defs_by_id, onto, laws, selection=base_selection)
-            if cert.get("input_digest") == checks.digest(cur):
-                selected = load_selection(run)
-                selected.update({k: r for k, r in base_selection.items() if r.get("target") == aid and k not in selected})
-                save_selection(run, selected)
-                _record_admission(run, {**cert, "imported_from": run.opts.base_run}, cur)
-                notes.append(f"aggregate `{aid}`: taken from base run `{run.opts.base_run}`'s admission, its inputs unchanged")
-            elif claimants.get(aid):
-                stop.append(f"aggregate `{aid}` of base run `{run.opts.base_run}` has changed inputs and is claimed by {claimants[aid]}")
+        n2, s2 = import_from(run, run.opts.base_run, laws, defs, onto, claimants, table=table)
+        notes += n2
+        stop += s2
     m = _load_manifest(run)
     selection = load_selection(run)
     for entry in list(Reading(run.reading_file).data.get("aggregates", [])):
@@ -265,6 +252,40 @@ def check_admissions(run: Run, laws: dict, defs: list[dict], onto: Ontology, cla
         else:
             notes.append(f"aggregate `{aid}`: stale ({', '.join(changed)} changed); invalidated, derived again")
     write_current_view(run)                                      # an invalidated certificate leaves it; a resume rebuilds it
+    return notes, stop
+
+
+def import_from(run: Run, source: str, laws: dict, defs: list[dict], onto: Ontology, claimants: dict[str, list[str]],
+                table: dict | None = None) -> tuple[list[str], list[str]]:
+    """Take the stored run `source`'s effective aggregate admissions whose inputs, computed now under
+    this run, are unchanged (each compared with the source's own selection row, and taken with it),
+    each recorded in this run as admitted from that source (`imported_from`); an aggregate the run's
+    reading already holds is left as it is. A base run's are taken at every launch of a run that
+    names it; a subset run's source's once, at the run's entry. Returns (notes, why the run must
+    stop): an admission whose inputs changed and that a node of the run claims (`claimants`)."""
+    table = definitions_mod.load_table(run) if table is None else table
+    defs_by_id = {str(d.get("id")): d for d in defs}
+    notes, stop = [], []
+    role = "base run" if source == run.opts.base_run else "source run"
+    base = paths.run_dir(source)
+    base_certs = _effective_certificates(jsonl.read_strict(base / "aggregate_certificates.jsonl"))
+    base_selection = {(r["definition"], r["term"]): r for r in jsonl.read_strict(base / "aggregate_selection.jsonl")}
+    for aid, cert in base_certs.items():
+        if Reading(run.reading_file).aggregate(aid) is not None:
+            continue
+        # the source's admission rests on the source's selection row: it is compared with that row, and taken with it
+        cur = inputs_of(run, cert["admitted"], table, defs_by_id, onto, laws, selection=base_selection)
+        if cert.get("input_digest") == checks.digest(cur):
+            selected = load_selection(run)
+            selected.update({k: r for k, r in base_selection.items() if r.get("target") == aid and k not in selected})
+            save_selection(run, selected)
+            _record_admission(run, {**cert, "imported_from": source}, cur)
+            notes.append(f"aggregate `{aid}`: taken from {role} `{source}`'s admission, its inputs unchanged")
+        elif claimants.get(aid):
+            stop.append(f"aggregate `{aid}` of {role} `{source}` has changed inputs and is claimed by {claimants[aid]}")
+        elif source != run.opts.base_run:
+            changed = sorted(k for k in cur if (cert.get("inputs") or {}).get(k) != cur[k])
+            notes.append(f"aggregate `{aid}` of {role} `{source}` not taken: its inputs changed ({', '.join(changed)})")
     return notes, stop
 
 

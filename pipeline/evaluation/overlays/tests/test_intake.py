@@ -145,23 +145,285 @@ class Conversion(_Tmp):
         exc = group["excepted"]
         for x, why in (("kin.gear", "value attribute"), ("st.grade", "value attribute"), ("st.curvature", "value attribute"),
                        ("ru.unladen_mass", "value attribute"), ("st.travel_region", "abstract kind"),
-                       ("sig.horn", "boolean state left as delivered"), ("ru.disabled", "boolean state left as delivered"),
-                       ("dev.governs_sidewalk", "boolean state left as delivered"),
-                       ("dev.governs_parking_space", "boolean state left as delivered"),
-                       ("rel.visible", "attribute beyond both lists")):
+                       ("rel.visible", "attribute beyond the lists")):
             self.assertEqual(exc[x], why, x)
         man = json.loads((Path(str(d) + "-carla") / "inputs/shared/manifest.json").read_bytes())
         for x in exc:
             self.assertEqual(man["atoms"][x], "absent", x)
-        # atoms of this tree the r9 manifest never listed are left to the builder, not declared here
-        self.assertIn("sig.hand_signal", group["unlisted"])
+        # the states not given are declared exact whether the manifest declared them absent or never listed them
+        self.assertEqual(group["not_given"]["sig.horn"], "absent")
+        for x in ("sig.hand_signal", "dev.governs_crossing"):
+            self.assertEqual(group["not_given"][x], "unlisted", x)
+        for x in group["not_given"]:
+            self.assertEqual(man["atoms"][x], "exact", x)
+            self.assertNotIn(x, exc)
+        # a kind of this tree the r9 manifest never listed is converted like one it declares absent
+        self.assertIn("st.ramp_lane", group["converted_unlisted"])
+        self.assertIn("st.ramp_lane", group["converted"])
+        self.assertEqual(man["atoms"]["st.ramp_lane"], "exact")
+        # every other atom it never listed is left to the builder, not declared here
         self.assertTrue(set(group["unlisted"]) <= set(intake.atom_ids(LIBRARY / intake.IDS)))
         self.assertFalse(set(group["unlisted"]) & set(man["atoms"]))
+        self.assertFalse(set(group["unlisted"]) & set(group["converted"]))
 
     def test_the_profile_accepts_the_overlay_s_carla_sources(self):
         want = {f"{b}+{s}" for b in (opub.SOURCE_V0, opub.SOURCE_V11) for s in opub.SOURCE_SUFFIX.values()}
         self.assertEqual(set(intake.CARLA.sources), want)
         self.assertEqual(list(intake.PROFILES), ["carla"])
+
+
+class Aliases(_Tmp):
+    def test_an_aliased_assumption_gets_its_alias_beside_it_with_the_same_value(self):
+        doc = json.loads(trace())
+        given = [[["asm.public_highway", True], ["asm.way_outside_business_district", True]],
+                 [["asm.way_within_business_or_residential_district", False]],
+                 [["asm.way_outside_business_district", False], ["asm.outside_business_district", True]],
+                 [["asm.public_highway", True]]]
+        doc["scenes"] = [dict(doc["scenes"][0], t=10 * i, assumptions=a) for i, a in enumerate(given)] \
+            + [dict(doc["scenes"][0], t=50)]
+        d = self.delivery("d", [rec("a", manifest())], json.dumps(doc).encode())
+        block = self.run_intake(d)[str(d) + "-carla"]
+        out = Path(str(d) + "-carla")
+        self.assertEqual([s.get("assumptions") for s in scenes(next(out.rglob("trace.json")))],
+                         [[["asm.public_highway", True], ["asm.way_outside_business_district", True],
+                           ["asm.outside_business_district", True]],
+                          [["asm.way_within_business_or_residential_district", False],
+                           ["asm.business_or_residential_district", False]],
+                          given[2], given[3], None])
+        self.assertEqual(next(iter(block["recordings"].values()))["aliased"],
+                         {"asm.way_outside_business_district": 1, "asm.way_within_business_or_residential_district": 1})
+        self.assertEqual(block["aliased_totals"], {"scenes": {"asm.way_outside_business_district": 1,
+                                                              "asm.way_within_business_or_residential_district": 1},
+                                                   "recordings": 1})
+        self.assertEqual(block["assumption_aliases"], dict(intake.ASSUMPTION_ALIASES))
+        # taken in again, nothing is added
+        again = self.run_intake(out)[str(out) + "-carla"]
+        self.assertEqual(again["aliased_totals"], {"scenes": {}, "recordings": 0})
+
+    def test_an_aliased_intention_gets_its_alias_beside_it_with_the_same_value(self):
+        doc = json.loads(trace())
+        given = [[{"vehicle": 1, "target": 2, "source": "authored_scenario", "values": [["int.left_turn", True]]},
+                  {"vehicle": 1, "target": 3, "source": "authored_scenario",
+                   "values": [["int.left_turn", False], ["int.turn_left", True]]}],
+                 [{"vehicle": 1, "target": 2, "source": "authored_scenario", "values": [["int.other", True]]}]]
+        doc["scenes"] = [dict(doc["scenes"][0], t=10 * i, intents=v) for i, v in enumerate(given)] \
+            + [dict(doc["scenes"][0], t=30)]
+        d = self.delivery("d", [rec("a", manifest())], json.dumps(doc).encode())
+        block = self.run_intake(d)[str(d) + "-carla"]
+        out = Path(str(d) + "-carla")
+        got = [s.get("intents") for s in scenes(next(out.rglob("trace.json")))]
+        self.assertEqual(got[0][0]["values"], [["int.left_turn", True], ["int.turn_left", True]])
+        self.assertEqual(got[0][1], given[0][1])
+        self.assertEqual(got[1:], [given[1], None])
+        self.assertEqual(block["aliased_totals"], {"scenes": {"int.left_turn": 1}, "recordings": 1})
+        self.assertEqual(block["intent_aliases"], dict(intake.INTENT_ALIASES))
+        again = self.run_intake(out)[str(out) + "-carla"]
+        self.assertEqual(again["aliased_totals"], {"scenes": {}, "recordings": 0})
+
+    def test_a_suffix_names_the_output(self):
+        d = self.delivery("d", [rec("a", manifest())])
+        intake.build(intake.CARLA, [d], LIBRARY, jobs=1, min_free_gb=0, suffix="carla3")
+        self.assertTrue(Path(str(d) + "-carla3").is_dir())
+        self.assertFalse(Path(str(d) + "-carla").exists())
+
+
+class StatesNotGiven(_Tmp):
+    def test_every_entity_that_states_none_is_given_the_value_for_none(self):
+        users = [dict(USERS[0], sig={"brake_lamp": True, "horn": True}), dict(USERS[1], sig={"hand_signal": "left"}),
+                 {"track": 3, "classes": ["motor_vehicle"], "disabled": True}, {"track": 4, "sig": None}]
+        signal = {"id": 8, "kind": "traffic_signal", "governs": [4], "governs_crossing": []}
+        d = self.delivery("d", [rec("a", manifest())], trace(users=users, devices=(SIGN, signal)))
+        block = self.run_intake(d)[str(d) + "-carla"]
+        out = Path(str(d) + "-carla")
+        group = next(iter(block["manifests"].values()))
+        written = {a for a in group["not_given"]}
+        self.assertTrue({"sig.hand_signal", "sig.horn", "ru.disabled", "dev.governs_crossing"} <= written)
+        for s in scenes(next(out.rglob("trace.json"))):
+            self.assertEqual([u["sig"]["hand_signal"] for u in s["users"]], ["no_signal", "left", "no_signal", "no_signal"])
+            self.assertEqual([u["sig"]["horn"] for u in s["users"]], [True, False, False, False])
+            self.assertEqual([u["disabled"] for u in s["users"]], [False, False, True, False])
+            self.assertEqual(s["users"][0]["sig"]["brake_lamp"], True)
+            self.assertEqual([dv["governs_crossing"] for dv in s["devices"]], [[], []])
+            # a state the manifest does not declare absent or leave unlisted is not written
+            for x, entity, path, _none in intake.NOT_GIVEN:
+                if x not in written:
+                    *outer, key = path.split(".")
+                    for e in s[intake.ENTITIES[entity]]:
+                        self.assertIsNone(((e.get(outer[0]) or {}) if outer else e).get(key), x)
+        man = json.loads(next(out.rglob("work/**/manifest.json")).read_bytes())
+        for x in written:
+            self.assertEqual(man["atoms"][x], "exact", x)
+        rec_ = next(iter(block["recordings"].values()))["not_given"]
+        self.assertEqual(rec_["sig.hand_signal"], {"given": 6, "stated": 2})
+        self.assertEqual(rec_["sig.horn"], {"given": 6, "stated": 2})
+        self.assertEqual(rec_["ru.disabled"], {"given": 6, "stated": 2})
+        self.assertEqual(rec_["dev.governs_crossing"], {"given": 2, "stated": 2})
+        self.assertEqual(block["not_given_totals"]["sig.hand_signal"], {"given": 6, "stated": 2, "recordings": 1})
+        self.assertEqual(block["not_given"]["sig.door_open"], {"field": "users[].sig.doors_open", "value": []})
+        # the output's dataset reads the atoms as observed; taken in again, nothing is given
+        dataset.build(out, self.root / "ds", LIBRARY, jobs=1)
+        again = self.run_intake(out)[str(out) + "-carla"]
+        self.assertTrue(all(c["given"] == 0 for c in again["not_given_totals"].values()))
+        self.assertEqual(next(iter(again["manifests"].values()))["not_given"], {})
+
+    def test_a_state_declared_absent_becomes_exact_and_one_observed_is_kept(self):
+        onto = intake.target(LIBRARY, intake.CARLA)
+        doc = json.loads(manifest())
+        for x in ("sig.hand_signal", "sig.siren", "dev.governs_parking_space"):
+            for state, want, group in (("absent", "exact", {x: "absent"}), ("estimate:source", "estimate:source", {}),
+                                       ("exact", "exact", {})):
+                atoms = dict(doc["atoms"], **{x: state})
+                rule = intake.classify(atoms, intake.CARLA, onto)
+                self.assertEqual({k: v for k, v in rule["not_given"].items() if k == x}, group, (x, state))
+                self.assertNotIn(x, rule["excepted"])
+                out = intake.convert_manifest(dict(doc, atoms=atoms), rule, intake.CARLA)
+                self.assertEqual(out["atoms"][x], want, (x, state))
+
+    def test_each_value_is_the_ontology_s_value_for_none_in_a_field_core_decodes(self):
+        rows = {l.split("`")[1]: l for l in (LIBRARY.parent / "ontology/ATOMS.md").read_text().splitlines()
+                if l.startswith("| `")}
+        decode = (LIBRARY / "splits/full/TrafficSpec/Core/Runtime/Decode.lean").read_text()
+        for atom, entity, path, none in intake.NOT_GIVEN:
+            self.assertIn(atom, rows, atom)
+            self.assertIn(entity, intake.ENTITIES, atom)
+            self.assertIn(f'"{path.split(".")[-1]}"', decode, atom)
+            if atom == "sig.hand_signal":
+                self.assertIn(f"∈ {{{none},", rows[atom])
+                self.assertIn("no arm signal given", rows[atom])
+            else:
+                self.assertIn(none, (False, ()), atom)
+        self.assertEqual(len({a for a, *_ in intake.NOT_GIVEN}), len(intake.NOT_GIVEN))
+
+
+def caravan_trace(positions: dict, subject: int = 26, facts: list | None = None) -> bytes:
+    """Two scenes on a road whose lanes 2 and 3 run along x: each road user (track → position at the first
+    scene) occupies the lane its y names (-2 lane 3, -6 lane 2) and the roadway 5; `facts` the first scene states."""
+    def scene(t):
+        users = [{"track": k, "classes": ["motor_vehicle"], "kin": {"position": [x + t, y], "heading": [1.0, -0.0]}}
+                 for k, (x, y) in positions.items()]
+        occ = [[k, {-2: 3, -6: 2}[y]] for k, (_x, y) in positions.items()] + [[k, 5] for k in positions]
+        out = {"t": t, "subject": subject, "users": users, "occupancy_observed": True, "occupies": occ,
+               "structures": [{"id": 2, "kind": "lane"}, {"id": 3, "kind": "lane"}, {"id": 5, "kind": "roadway"}],
+               "devices": []}
+        if facts and t == 0:
+            out["facts"] = facts
+        return out
+    return json.dumps({"scenes": [scene(t) for t in (0, 50)]}).encode()
+
+
+COLUMN = {25: (400, -2), 26: (335, -2), 27: (270, -2)}
+OUTSIDER = {28: (362, -6)}
+
+
+def caravan(outsider_becomes_member=False) -> dict:
+    value = {"members": ["front", "ego", "rear"], "ordering_front_to_rear": ["front", "ego", "rear"]}
+    if outsider_becomes_member is not None:
+        value["outsider_becomes_member"] = outsider_becomes_member
+    return {"variable_assignments": {"caravan_membership": {"kind": "world_setup", "value": value}}}
+
+
+class TravelGroup(_Tmp):
+    def taken_in(self, traces: dict, records: dict, metadata: dict | None = None):
+        """The intake of a delivery of one recording per key of `traces`, each with its case definition."""
+        rs = [rec(k, manifest()) for k in traces]
+        dl = tpub.make_pub(self.root / "d-pub", rs, sup=False, traces={r["rid"]: traces[r["rid"][0]] for r in rs})
+        mans = {sha(r["manifest"]): (json.loads(r["manifest"])["source"], opub.PRIOR) for r in rs}
+        pin = tpub.pins(dl)["src-sha"] | {"manifests": mans, "shared": sha(rs[0]["manifest"])}
+        with mock.patch.object(opub, "DELIVERIES", {"src-sha": pin}):
+            opub.build(dl, self.root / "d", r9_library.library(), jobs=1)
+        d = self.root / "d"
+        folders = {}
+        for f in (d / "work/demo-train").iterdir():
+            key = f.name.split("--")[1][0]
+            folders[key] = f
+            if records.get(key) is not None:
+                (f / "evidence/accepted_case_definition.json").write_text(json.dumps(records[key]))
+            if (metadata or {}).get(key):
+                m = json.loads((f / "metadata.json").read_bytes())
+                (f / "metadata.json").write_text(json.dumps(dict(m, **metadata[key]), indent=2) + "\n")
+        block = self.run_intake(d)[str(d) + "-carla"]
+        out = Path(str(d) + "-carla")
+        got = {}
+        for k, f in folders.items():
+            o = out / f.relative_to(d)
+            got[k] = {"scenes": scenes(o / "trace.json"), "manifest": json.loads((o / "manifest.json").read_bytes()),
+                      "record": block["recordings"][next(r for r in block["recordings"] if r.startswith(k))]["travel_group"]}
+        return out, block, got
+
+    @staticmethod
+    def facts(scene: dict, fid: str = intake.TRAVEL_GROUP_FACT) -> dict:
+        return {tuple(f["users"]): f["value"] for f in scene.get("facts") or [] if f["id"] == fid}
+
+    ALIAS = dict(intake.FACT_ALIASES)[intake.TRAVEL_GROUP_FACT]
+
+    def test_a_matched_column_is_one_group_and_an_outsider_is_outside_only_where_the_record_says_so(self):
+        tr = caravan_trace(COLUMN | OUTSIDER)
+        out, block, got = self.taken_in({"a": tr, "b": tr}, {"a": caravan(False), "b": caravan(None)})
+        members = [(x, y) for x in COLUMN for y in COLUMN if x != y]
+        false = [p for m in COLUMN for p in ((m, 28), (28, m))]
+        for s in got["a"]["scenes"]:
+            self.assertEqual(self.facts(s), {**{p: True for p in members}, **{p: False for p in false}})
+        for s in got["b"]["scenes"]:
+            self.assertEqual(self.facts(s), {p: True for p in members})
+        self.assertEqual(got["a"]["record"], {"lane": 3, "tracks": {"front": 25, "ego": 26, "rear": 27}, "outsiders": [28],
+                                              "written": {"true": 12, "false": 12}, "stated": 0,
+                                              "places": ["evidence/accepted_case_definition.json:variable_assignments"]})
+        self.assertEqual(got["b"]["record"]["written"], {"true": 12, "false": 0})
+        for k in "ab":
+            self.assertEqual(got[k]["manifest"]["facts"], [intake.TRAVEL_GROUP_FACT, self.ALIAS])
+            for s in got[k]["scenes"]:        # the alias states every pair the fact states, with its value
+                self.assertEqual(self.facts(s, self.ALIAS), self.facts(s))
+        self.assertNotIn("facts", json.loads((out / "inputs/shared/manifest.json").read_bytes()))
+        self.assertEqual(block["travel_group_totals"], {"written": {"true": 24, "false": 12, "recordings": 2},
+                                                        "not_written": {}})
+        self.assertEqual(block["travel_group"]["fact"], intake.TRAVEL_GROUP_FACT)
+        self.assertEqual(block["fact_aliases"], dict(intake.FACT_ALIASES))
+        # the output's dataset reads every digest; taken in again, nothing is added
+        dataset.build(out, self.root / "ds", LIBRARY, jobs=1)
+        again = self.run_intake(out)[str(out) + "-carla"]
+        rec_a = next(r for k, r in again["recordings"].items() if k.startswith("a"))
+        self.assertEqual(rec_a["travel_group"]["written"], {"true": 0, "false": 0})
+        self.assertEqual(rec_a["travel_group"]["stated"], 24)
+        self.assertEqual(rec_a["trace_sha256"], rec_a["trace_sha256_before"])
+        self.assertEqual(rec_a["manifest_sha256"], rec_a["manifest_sha256_before"])
+
+    def test_nothing_is_written_where_the_column_is_not_the_record_s(self):
+        wrong = {"n": caravan_trace(COLUMN | {28: (362, -2)}),     # a fourth road user in the subject's lane
+                 "s": caravan_trace(COLUMN | OUTSIDER, subject=25),  # the subject at the front
+                 "r": caravan_trace(COLUMN | OUTSIDER),              # no record
+                 "x": caravan_trace(COLUMN | OUTSIDER)}              # its records disagree
+        meta = {"x": {"published_record": {"variable_assignments": caravan(True)["variable_assignments"]}}}
+        out, block, got = self.taken_in(wrong, {"n": caravan(), "s": caravan(), "x": caravan()}, meta)
+        for k, g in got.items():
+            self.assertTrue(all(not self.facts(s) for s in g["scenes"]), k)
+            self.assertNotIn("facts", g["manifest"], k)
+        self.assertEqual(got["n"]["record"], {"reason": "4 road users occupy the subject's lane 3; the record orders 3"})
+        self.assertEqual(got["s"]["record"],
+                         {"reason": "the subject is road user 1 from the front of lane 3, not the record's ego"})
+        self.assertEqual(got["r"]["record"], {"reason": "no record"})
+        self.assertIn("differ", got["x"]["record"]["reason"])
+        self.assertEqual(block["travel_group_totals"]["written"], {"true": 0, "false": 0, "recordings": 0})
+        self.assertEqual(sum(block["travel_group_totals"]["not_written"].values()), 4)
+
+    def test_a_fact_the_trace_states_is_kept(self):
+        stated = [{"id": intake.TRAVEL_GROUP_FACT, "users": [25, 26], "value": False},
+                  {"id": "fact.other", "users": [25], "value": True}]
+        out, block, got = self.taken_in({"a": caravan_trace(COLUMN, facts=stated)}, {"a": caravan()})
+        first, second = got["a"]["scenes"]
+        self.assertEqual(first["facts"][:3], [stated[0], dict(stated[0], id=self.ALIAS), stated[1]])
+        self.assertEqual(self.facts(first, self.ALIAS), self.facts(first))
+        self.assertEqual(self.facts(first)[(25, 26)], False)
+        self.assertEqual(self.facts(first)[(26, 25)], True)
+        self.assertEqual(len(self.facts(first)), 6)
+        self.assertEqual(self.facts(second), {p: True for p in self.facts(second)})
+        self.assertEqual((got["a"]["record"]["written"], got["a"]["record"]["stated"]), ({"true": 11, "false": 0}, 1))
+
+
+class UnlistedKinds(_Tmp):
+    def test_a_kind_the_manifest_never_listed_is_refused_when_the_trace_lists_it(self):
+        ramp = {"id": 9, "kind": "ramp_lane", "boundary": [[0, 0], [1, 0], [1, 1]]}
+        d = self.delivery("d", [rec("a", manifest())], trace(structures=(LANE, ramp)))
+        self.refused([d], "lists \\['ramp_lane'\\] positively")
 
 
 class Refusals(_Tmp):

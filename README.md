@@ -34,6 +34,7 @@ checkpoint to verify the run branch and to resume after a failed push. Do not cl
 |---|---|
 | Laws | all 265 laws of the training split (`laws/example/train/laws.jsonl`) |
 | Stage | generation only; the run records that its laws need a review before any label check, and no reviewer is named here |
+| Review coverage | `bounded`, fixed when the run starts (the only policy a new run takes) |
 | Workers | 16 Claude sessions at once |
 | Claude model | `claude-opus-5-5[1m]` (planning and coding effort high, judging medium) |
 | OpenAI model | `gpt-6.1-sol` for the concept reviewer and the aggregate verifier (effort high) |
@@ -81,6 +82,23 @@ file; it cannot tell which run wrote a record, so this clone serves this run onl
 Report as well if there has been no new checkpoint for 8 hours while the spend in `watch.log` has not moved for
 2 hours. The whole run is expected to take about a day.
 
+## A code amendment (only when we send one)
+
+When a run stops on a defect of the pipeline's own machinery (not of a law), we may send a fixed code commit that
+the run takes without starting again. Its specifications are not affected: nothing that decides what a rule means
+can change this way. With nothing of the run running, in the same clone:
+
+```bash
+git fetch origin
+RUN_ID=<run id> NEW_BASE=<commit> AMENDMENT=<id> scripts/run-generation.sh amend
+```
+
+This first call refuses (exit 2) and prints the changed files and a digest. Check that both are exactly what we
+sent; then run the same command with `CODE_CHANGE_APPROVED=<that digest>` in front. It commits and pushes
+`stage <id> amended: baseline <commit>` to `runs/<run id>` (exit 0). Then `RUN_ID=<run id> bash
+launch/full221/resume.sh`. If the files or the digest differ from ours, or the second call does not exit 0, stop
+and send back its output.
+
 ## Send back
 
 The run id, `git log --oneline origin/runs/<run id> -3`, the last `.exit` file, `results/<run id>/summary.json`,
@@ -94,7 +112,8 @@ of `bash launch/full221/watch.sh --once <run id>` (the spend). Then, on a second
 - One operator works this clone, one command at a time: `resume.sh` checks for the run's processes and then
   starts, with no lock between the two, so it does not guard against two resumes typed at the same moment.
 - Never raise a budget, never force-push, never resume after exit 1 or 4 without our word.
-- Never run `harness stage`, `gap decide`, `reopen`, or a labels or review stage.
+- Never run `harness stage`, `gap decide`, `reopen`, or a labels or review stage; amend the code only with the
+  command we send, when we send it.
 - To stop the run when asked: `kill <pid>` with the pid in the newest `launch-<run id>.pid` or
   `resume-<run id>-<time>.pid` (the launcher itself; its `.exit` then reads 143), never the `harness loop`
   process; the loop finishes its iteration and stops, and `resume.sh` continues it when we ask (it waits

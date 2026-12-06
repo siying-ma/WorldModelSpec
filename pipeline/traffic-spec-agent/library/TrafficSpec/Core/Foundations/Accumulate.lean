@@ -4,18 +4,21 @@
   and its specification over Lean's `Rat`.
 
   The start at observation `i` is `Temporal.runStartAll`'s: the latest observation `j ≤ i` at which
-  the condition rose definitely (false at `j − 1`, true at `j`), with the condition known at every
-  observation of `(j, i]`. The value is Σ_{k ∈ (j, i]} rate_k · (t_k − t_{k−1}): zero at the start,
-  the rate at an observation covering the interval that ends there. It is unknown, never a value,
-  at every observation when the step bound is not positive; where the start is unknown or none is
-  observed (`windowTruncated op`, or the condition's reason); where an interval ending at an
-  observation of `[j, i]`, the one ending at the start included, is longer than the step bound
-  (`samplingGap op`); where a rate of `(j, i]` is missing (`missing`).
+  the condition rose definitely (false at `j − 1`, true at `j`), or the first observation where the
+  condition has been true from it (accumulation from the recording's start, no onset asserted
+  there), with the condition known at every observation of `(j, i]`. The value is
+  Σ_{k ∈ (j, i]} rate_k · (t_k − t_{k−1}): zero at the start, the rate at an observation covering
+  the interval that ends there. It is unknown, never a value, at every observation when the step
+  bound is not positive; where the start is unknown (the condition's reason); where the condition
+  has held at no observation so far (`undefined op`); where an interval ending at an observation of
+  `[j, i]`, the one ending at the start included, is longer than the step bound (`samplingGap op`);
+  where a rate of `(j, i]` is missing (`missing`).
 
-  Proved here: the start is exactly the latest definite rise with the condition known since; a
-  decided value comes from such a start, a positive bound, intervals within the bound, present rates,
-  and equals the discrete sum; each unknown case gives its reason; the value at `i` depends only on
-  the inputs at observations `≤ i`; the sum splits at any intermediate observation.
+  Proved here: the start is exactly the latest definite rise, or the first observation, with the
+  condition known since; a decided value comes from such a start, a positive bound, intervals
+  within the bound, present rates, and equals the discrete sum; each unknown case gives its reason;
+  the value at `i` depends only on the inputs at observations `≤ i`; the sum splits at any
+  intermediate observation.
 -/
 import TrafficSpec.Core.Foundations.Temporal
 
@@ -60,7 +63,7 @@ def valueAt (starts : Array (Except UnknownReason (Option Nat))) (rs : Array Run
     (missing : UnknownReason) (i : Nat) : QR :=
   match starts[i]! with
   | .error e => .error e
-  | .ok none => .error (.windowTruncated op)
+  | .ok none => .error (.undefined op)
   | .ok (some j) =>
     if (rs[i]!).lastWide.any (j ≤ ·) then .error (.samplingGap op)
     else if (rs[i]!).lastMissing.any (j < ·) then .error missing
@@ -88,9 +91,15 @@ def integral (times : Array Q) (rate : Array (Option Q)) (j : Nat) : Nat → Opt
 /-- ψ rises definitely at `j`: false at the observation before, true there. -/
 def RisesAt (ψ : Array R) (j : Nat) : Prop := 0 < j ∧ ψ[j - 1]!.v = .f ∧ ψ[j]!.v = .t
 
-/-- `j` is the start at `i`: a definite rise at `j ≤ i`, ψ known and rising nowhere in `(j, i]`. -/
+/-- A run of ψ starts at `j`: a definite rise there, or ψ true at the first observation. -/
+def StartsAt (ψ : Array R) (j : Nat) : Prop := RisesAt ψ j ∨ (j = 0 ∧ ψ[0]!.v = .t)
+
+/-- `j` is the start at `i`: a run starting at `j ≤ i`, ψ known and rising nowhere in `(j, i]`. -/
 def AnchorAt (ψ : Array R) (j i : Nat) : Prop :=
-  j ≤ i ∧ RisesAt ψ j ∧ ∀ k, j < k → k ≤ i → ψ[k]!.v ≠ .u ∧ ¬ RisesAt ψ k
+  j ≤ i ∧ StartsAt ψ j ∧ ∀ k, j < k → k ≤ i → ψ[k]!.v ≠ .u ∧ ¬ RisesAt ψ k
+
+theorem StartsAt.true {ψ : Array R} {j : Nat} (h : StartsAt ψ j) : ψ[j]!.v = .t := by
+  rcases h with ⟨_, _, h⟩ | ⟨rfl, h⟩ <;> exact h
 
 -- ---------------------------------------------------------------------------------------------
 -- `Q` in `Rat`
@@ -161,7 +170,7 @@ def startStep (vals : Array R) (prev : Except UnknownReason (Option Nat)) (i : N
     Except UnknownReason (Option Nat) :=
   match vals[i]!.v with
   | .t =>
-    if i = 0 then .error (.windowTruncated op)
+    if i = 0 then .ok (some 0)
     else match vals[i - 1]!.v with
       | .t => prev
       | .f => .ok (some i)
@@ -254,7 +263,8 @@ variable {op : String} {ψ : Array R}
 theorem AnchorAt.mono {j i i' : Nat} (h : AnchorAt ψ j i') (hji : j ≤ i) (hii : i ≤ i') : AnchorAt ψ j i :=
   ⟨hji, h.2.1, fun k h1 h2 => h.2.2 k h1 (Nat.le_trans h2 hii)⟩
 
-/-- T2: the start is `j` exactly where `j` is the latest definite rise with ψ known since. -/
+/-- T2: the start is `j` exactly where `j` is the latest definite rise, or the first observation,
+    with ψ known since. -/
 theorem startAt_some_iff (i j : Nat) : startAt op ψ i = .ok (some j) ↔ AnchorAt ψ j i := by
   constructor
   · intro h
@@ -262,6 +272,8 @@ theorem startAt_some_iff (i j : Nat) : startAt op ψ i = .ok (some j) ↔ Anchor
     | zero =>
       simp only [startAt, startStep] at h
       cases hv : ψ[0]!.v <;> simp [hv] at h
+      subst h
+      exact ⟨Nat.le_refl _, Or.inr ⟨rfl, hv⟩, fun k h1 h2 => absurd h2 (by omega)⟩
     | succ i ih =>
       simp only [startAt, startStep] at h
       cases hv : ψ[i + 1]!.v <;> simp only [hv, Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel] at h
@@ -273,7 +285,7 @@ theorem startAt_some_iff (i j : Nat) : startAt op ψ i = .ok (some j) ↔ Anchor
           · subst hk; refine ⟨by simp [hv], fun ⟨_, hf, _⟩ => ?_⟩
             simp [hp] at hf
         · cases h
-          exact ⟨Nat.le_refl _, ⟨by omega, by simpa using hp, hv⟩, fun k h1 h2 => absurd h2 (by omega)⟩
+          exact ⟨Nat.le_refl _, Or.inl ⟨by omega, by simpa using hp, hv⟩, fun k h1 h2 => absurd h2 (by omega)⟩
         · cases h
       · obtain ⟨h1, h2, h3⟩ := ih h
         refine ⟨by omega, h2, fun k hk1 hk2 => ?_⟩
@@ -283,7 +295,10 @@ theorem startAt_some_iff (i j : Nat) : startAt op ψ i = .ok (some j) ↔ Anchor
       · cases h
   · intro ⟨hji, hr, hk⟩
     induction i with
-    | zero => exact absurd hr.1 (by omega)
+    | zero =>
+      have hj : j = 0 := by omega
+      subst hj
+      simp [startAt, startStep, hr.true]
     | succ m ih =>
       rcases Nat.lt_succ_iff_lt_or_eq.mp (Nat.lt_succ_of_le hji) with hlt | heq
       · have ih' := ih (by omega) (fun k h1 h2 => hk k h1 (by omega))
@@ -300,10 +315,10 @@ theorem startAt_some_iff (i j : Nat) : startAt op ψ i = .ok (some j) ↔ Anchor
             | u =>
               rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hlt) with h | h
               · exact absurd hp (hk m h (by omega)).1
-              · subst h; have := hr.2.2; rw [hp] at this; cases this
+              · subst h; have := hr.true; rw [hp] at this; cases this
           simp only [hp]; exact ih'
       · subst heq
-        obtain ⟨_, hf, ht⟩ := hr
+        obtain ⟨_, hf, ht⟩ := hr.resolve_right (fun h => by omega)
         simp only [startAt, startStep, ht, Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel]
         simp only [Nat.add_sub_cancel] at hf
         simp [hf]
@@ -338,29 +353,11 @@ theorem startAt_none_iff (i : Nat) : startAt op ψ i = .ok none ↔ ∀ k, k ≤
       exact ih (fun k hk => h k (by omega))
 
 /-- A run of true values reaching the first observation, with ψ known and rising nowhere since,
-    leaves the start truncated: the onset may lie before the recording. -/
-theorem startAt_truncated (i : Nat) (h0 : ψ[0]!.v = .t)
+    starts at the first observation. -/
+theorem startAt_first (i : Nat) (h0 : ψ[0]!.v = .t)
     (h : ∀ k, 0 < k → k ≤ i → ψ[k]!.v ≠ .u ∧ ¬ RisesAt ψ k) :
-    startAt op ψ i = .error (.windowTruncated op) := by
-  induction i with
-  | zero => simp [startAt, startStep, h0]
-  | succ m ih =>
-    have ih' := ih (fun k h1 h2 => h k h1 (by omega))
-    obtain ⟨hu, hnr⟩ := h (m + 1) (by omega) (Nat.le_refl _)
-    simp only [startAt, startStep, Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel]
-    cases hv : ψ[m + 1]!.v with
-    | u => exact absurd hv hu
-    | f => exact ih'
-    | t =>
-      have hp : ψ[m]!.v = .t := by
-        cases hp : ψ[m]!.v with
-        | t => rfl
-        | f => exact absurd ⟨by omega, by simpa using hp, hv⟩ hnr
-        | u =>
-          cases m with
-          | zero => rw [h0] at hp; cases hp
-          | succ m' => exact absurd hp (h (m' + 1) (by omega) (by omega)).1
-      simp only [hp]; exact ih'
+    startAt op ψ i = .ok (some 0) :=
+  (startAt_some_iff i 0).mpr ⟨Nat.zero_le _, Or.inr ⟨rfl, h0⟩, h⟩
 
 theorem startAt_congr {ψ' : Array R} (i : Nat) (h : ∀ k, k ≤ i → ψ[k]! = ψ'[k]!) :
     startAt op ψ i = startAt op ψ' i := by
@@ -475,7 +472,7 @@ theorem get_pos (hg : Q.lt Q.zero g = true) (i : Nat) (hi : i < ψ.size) :
     (sinceRiseIntegralAll times rate g op missing ψ)[i]! =
       match startAt op ψ i with
       | .error e => .error e
-      | .ok none => .error (.windowTruncated op)
+      | .ok none => .error (.undefined op)
       | .ok (some j) =>
         if (runAt times rate g i).lastWide.any (j ≤ ·) then .error (.samplingGap op)
         else if (runAt times rate g i).lastMissing.any (j < ·) then .error missing
@@ -498,6 +495,14 @@ theorem not_positive (hg : Q.lt Q.zero g = false) (i : Nat) (hi : i < ψ.size) :
   unfold sinceRiseIntegralAll
   rw [if_neg (by simp [hg]), getElem!_pos _ _ (by simpa using hi)]
   simp
+
+/-- The interval ending at the first observation is empty, within any positive bound. -/
+private theorem first_within (hg : Q.lt Q.zero g = true) :
+    Q.le (Q.sub times[0]! times[0 - 1]!) g = true := by
+  rw [Nat.zero_sub, Q.sub_self]
+  unfold Q.lt at hg; unfold Q.le
+  simp only [Q.zero, Q.ofInt, decide_eq_true_eq] at hg ⊢
+  omega
 
 private theorem gap_of_le {j i : Nat}
     (hgap : ∀ k, j ≤ k → k ≤ i → Q.le (Q.sub times[k]! times[k - 1]!) g = true) :
@@ -570,7 +575,8 @@ theorem decided_anchored (i : Nat) (hi : i < ψ.size) (q : Q)
             simp only [hw, hm, Bool.false_eq_true, if_false, Except.ok.injEq] at h
             have hgap : ∀ k, j ≤ k → k ≤ i → Q.le (Q.sub times[k]! times[k - 1]!) g = true := by
               intro k h1 h2
-              have hk0 : k ≠ 0 := by have := ha.2.1.1; omega
+              by_cases hk0 : k = 0
+              · subst hk0; exact first_within hg
               cases hgt : Q.gt (dt times k) g with
               | false => simp only [dt, hk0, if_false] at hgt; exact (Q.le_iff_not_gt _ _).mpr hgt
               | true =>
@@ -586,16 +592,20 @@ theorem decided_anchored (i : Nat) (hi : i < ψ.size) (q : Q)
             refine ⟨j, ha, hgap, hrate, ?_⟩
             rw [integral_eq_sum j i ha.1 hrate, ← h, Q.val_sub]
 
-/-- T6: ψ false at every observation so far: unknown, truncated. -/
+/-- T6: ψ false at every observation so far: undefined. -/
 theorem none_observed (hg : Q.lt Q.zero g = true) (i : Nat) (hi : i < ψ.size) (h : ∀ k, k ≤ i → ψ[k]!.v = .f) :
-    (sinceRiseIntegralAll times rate g op missing ψ)[i]! = .error (.windowTruncated op) := by
+    (sinceRiseIntegralAll times rate g op missing ψ)[i]! = .error (.undefined op) := by
   rw [get_pos hg i hi, (startAt_none_iff i).mpr h]
 
-/-- T6: ψ true at the first observation and known with no definite rise since: unknown, truncated. -/
-theorem onset_before_recording (hg : Q.lt Q.zero g = true) (i : Nat) (hi : i < ψ.size) (h0 : ψ[0]!.v = .t)
-    (h : ∀ k, 0 < k → k ≤ i → ψ[k]!.v ≠ .u ∧ ¬ RisesAt ψ k) :
-    (sinceRiseIntegralAll times rate g op missing ψ)[i]! = .error (.windowTruncated op) := by
-  rw [get_pos hg i hi, startAt_truncated i h0 h]
+/-- T4: ψ true at the first observation and known with no definite rise since, every interval
+    within the bound and every rate present: the value is the discrete sum from the first
+    observation. -/
+theorem from_first (hg : Q.lt Q.zero g = true) (i : Nat) (hi : i < ψ.size) (h0 : ψ[0]!.v = .t)
+    (h : ∀ k, 0 < k → k ≤ i → ψ[k]!.v ≠ .u ∧ ¬ RisesAt ψ k)
+    (hgap : ∀ k, k ≤ i → Q.le (Q.sub times[k]! times[k - 1]!) g = true)
+    (hrate : ∀ k, 0 < k → k ≤ i → (rate[k]!).isSome) :
+    ∃ q, (sinceRiseIntegralAll times rate g op missing ψ)[i]! = .ok q ∧ integral times rate 0 i = some q.val :=
+  at_anchor hg i 0 hi ⟨Nat.zero_le _, Or.inr ⟨rfl, h0⟩, h⟩ (fun k _ h2 => hgap k h2) hrate
 
 /-- T6: no observed start: unknown. -/
 theorem no_anchor_unknown (i : Nat) (hi : i < ψ.size) (h : ¬ ∃ j, AnchorAt ψ j i) :
@@ -610,7 +620,10 @@ theorem wide_interval (hg : Q.lt Q.zero g = true) (i j : Nat) (hi : i < ψ.size)
     (sinceRiseIntegralAll times rate g op missing ψ)[i]! = .error (.samplingGap op) := by
   rw [get_pos hg i hi, (startAt_some_iff i j).mpr ha]
   obtain ⟨k, h1, h2, h3⟩ := hk
-  have hk0 : k ≠ 0 := by have := ha.2.1.1; omega
+  have hk0 : k ≠ 0 := by
+    intro h; subst h
+    have := (Q.le_iff_not_gt _ _).mp (first_within (times := times) hg)
+    rw [this] at h3; cases h3
   have : (runAt times rate g i).lastWide.any (j ≤ ·) = true :=
     (lastWide_any_iff i j).mpr ⟨k, h1, h2, hk0, by simpa [dt, hk0] using h3⟩
   simp only [this, if_true]

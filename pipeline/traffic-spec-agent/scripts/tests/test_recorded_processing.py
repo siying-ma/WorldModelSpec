@@ -289,18 +289,12 @@ class BlockerTests(unittest.TestCase):
         self.assertEqual({b["handling"] for b in s.blockers}, {"data", "library"})
         self.assertTrue(scoring.library_actionable(s))
 
-    def test_a_window_is_held_by_the_time_contract(self):
-        s = self.scored(["window_truncated:holdsFor"])
-        (b,) = s.blockers
-        self.assertEqual((b["class"], b["handling"], b["observations"]), ("history", "time_contract", 3))
-        self.assertFalse(scoring.library_actionable(s))
-
     def test_a_blocker_claims_no_instant_the_timeline_does_not_give_it(self):
-        # the start is unknown for a missing speed, the window truncates later: the timeline says
+        # the start is unknown for a missing signal, a window is sparsely sampled later: the timeline says
         # only when the grounding is unknown, so no reason is placed at the trace's start or end
         tl = [{"from": 0, "to": 0, "verdict": "unknown"}, {"from": 50, "to": 100, "verdict": "compliant"},
               {"from": 150, "to": 150, "verdict": "unknown"}, {"from": 200, "to": 200, "verdict": "compliant"}]
-        reasons = ["absent_atom:dev_traffic_signal_shows", "window_truncated:within"]
+        reasons = ["absent_atom:dev_traffic_signal_shows", "sampling_gap:within"]
         s = self.scored(reasons, eps=[("unknown", reasons, {t: 1 for t in reasons}, tl)])
         self.assertEqual(len(s.blockers), 2)
         for b in s.blockers:

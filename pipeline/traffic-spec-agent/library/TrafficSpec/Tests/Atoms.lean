@@ -22,7 +22,7 @@ def ped : RoadUser := { track := 4
                         kin := { position := some (metres 10, metres 3) } }
 def lane7 : Structure := { id := 7
                            kind := .lane
-                           lane := some { countInDirection := some 2, ordinalFromLeft := some 1 } }
+                           lane := some { direction := some (Q.ofInt 1, Q.ofInt 0), countInDirection := some 2, ordinalFromLeft := some 1 } }
 def sig9 : Device := { id := 9, kind := .trafficSignal, indications := some [.circularRed], governs := [7] }
 def scene0 : Scene := { t := 0
                         subject := some 1
@@ -50,6 +50,12 @@ def sceneUnobserved : Scene := { t := 0, users := [ua, ub] }
 #guard (rel_surface_gap_longitudinal scene0 1 2).map (Q.eq · (Q.mk' 155 10)) = some true  -- 20 − 2·2.25
 #guard rel_ahead_in_lane scene0 2 1 = some true          -- b is ahead of a in the shared lane
 #guard rel_ahead_in_lane scene0 1 2 = some false
+-- read along the lane's direction, never a road user's heading: back to back, only the one further along is ahead
+def ue : RoadUser := car 5 (-5) (-1) 3
+def sceneBackToBack : Scene := { scene0 with users := [ua, ue], occupancyObserved := [1, 5], occupies := [(1, 7), (5, 7)] }
+#guard rel_ahead_in_lane sceneBackToBack 1 5 = some true
+#guard rel_ahead_in_lane sceneBackToBack 5 1 = some false
+#guard rel_ahead_in_lane { scene0 with structures := [{ lane7 with lane := lane7.lane.map fun l => { l with direction := none } }] } 2 1 = none
 #guard rel_bearing_ahead scene0 1 2 = some true
 #guard rel_bearing_left scene0 1 4 = some true           -- the pedestrian is to a's left
 #guard rel_oncoming scene0 1 3 (Q.mk' 9 10) = some true  -- c heads −x toward a and closes
@@ -72,14 +78,14 @@ def sceneCtl : Scene := { scene0 with users := [ctlCar, ub, uc, ped], structures
 #guard kin_gear sceneCtl 1 = some 0
 #guard (kin_throttle sceneCtl 1).map Q.isZero = some true
 #guard kin_engine_running sceneCtl 2 = none                 -- not observed on the other car
-#guard st_lane_enters sceneCtl 7 = some 20
+#guard st_lane_enters sceneCtl 7 = some (some 20)
 #guard st_lane_enters scene0 7 = none
 -- a vehicle that has begun to turn: no longer oncoming by its heading, still on the same approach
 def turningCar : RoadUser := { ctlCar with kin := { ctlCar.kin with heading := some (Q.zero, Q.ofInt 1), velocity := some (metres 0, metresPerSecond 5) } }
 def sceneTurning : Scene := { sceneCtl with users := [turningCar, ub, uc, ped] }
 #guard rel_oncoming sceneCtl 1 3 (Q.mk' 9 10) = some true
 #guard rel_oncoming sceneTurning 1 3 (Q.mk' 9 10) = some false
-#guard (rel_occupies sceneTurning 1 7, st_lane_enters sceneTurning 7) = (some true, some 20)
+#guard (rel_occupies sceneTurning 1 7, st_lane_enters sceneTurning 7) = (some true, some (some 20))
 #guard rel_visible sceneCtl 1 3 = some false
 #guard rel_visible sceneCtl 1 2 = none                      -- never computed from kinematics
 -- region geometry: distance to a boundary is zero inside, the nearest edge outside
@@ -142,12 +148,37 @@ def apart : List Vec := [(Q.ofInt 11, Q.ofInt 4), (Q.ofInt 12, Q.ofInt 4), (Q.of
 -- a lane first from the left has no left neighbour, decidedly; its right one is not observed
 #guard st_lane_left_of scene0 7 8 = some false
 #guard st_lane_right_of scene0 7 8 = none
+-- a lane ahead or behind on the same line, or a region observed not to be a lane, is no neighbour;
+-- a lane whose place is not observed stays unknown, and a recorded neighbour decides
+def sceneLine : Scene :=
+  { t := 0, structures :=
+    [ { id := 20, kind := .lane, lane := some { leadsTo := some [21] } }
+    , { id := 21, kind := .lane, lane := some { leadsTo := some [] } }
+    , { id := 22, kind := .shoulder }
+    , { id := 23, kind := .lane }
+    , { id := 24, kind := .lane, lane := some { leadsTo := some [20] } }
+    , { id := 25, kind := .lane, lane := some { rightNeighbour := some 21, leadsTo := some [20] } }
+    , { id := 26, kind := .shoulder, unobservedKinds := [.lane] } ] }
+#guard st_lane_left_of sceneLine 20 21 = some false      -- ahead
+#guard st_lane_right_of sceneLine 20 21 = some false
+#guard st_lane_left_of sceneLine 21 20 = some false      -- behind
+#guard st_lane_right_of sceneLine 20 24 = some false     -- behind, read from the other's list
+#guard st_lane_left_of sceneLine 20 22 = some false      -- not a lane
+#guard st_lane_right_of sceneLine 22 20 = some false
+#guard st_lane_left_of sceneLine 20 23 = none            -- neither place nor relation observed
+#guard st_lane_right_of sceneLine 23 21 = none
+#guard st_lane_left_of sceneLine 20 26 = none            -- lane membership not observed
+#guard st_lane_right_of sceneLine 20 99 = none           -- region absent
+#guard st_lane_right_of sceneLine 25 21 = some true      -- the recorded neighbour decides
+#guard st_lane_right_of sceneLine 25 20 = some false
 -- a device whose governed regions the source does not observe governs none decidedly
 #guard dev_governs scene0 9 7 = some true
 #guard dev_governs { scene0 with devices := [{ sig9 with governs := [], governsObserved := false }] } 9 7 = none
 -- an indicator observed off
 #guard TurnIndicatorState.ofString "off" = some .off
 #guard sig_turn_indicator { scene0 with users := [{ ub with sig := { turnIndicator := some .off } }] } 2 = some .off
+#guard TurnIndicatorState.ofString "both" = some .both
+#guard sig_turn_indicator { scene0 with users := [{ ub with sig := { turnIndicator := some .both, hazard := some true } }] } 2 = some .both
 -- an arm observed giving no signal
 #guard HandSignal.ofString "no_signal" = some .noSignal
 #guard sig_hand_signal { scene0 with users := [{ ub with sig := { handSignal := some .noSignal } }] } 2 = some .noSignal

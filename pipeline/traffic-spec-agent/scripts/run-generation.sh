@@ -28,7 +28,13 @@
 #   RUN_ID=<id> scripts/run-generation.sh new      # a new run on a new branch runs/<id>, from the code baseline's tip
 #   RUN_ID=<id> scripts/run-generation.sh resume   # continue the run on its branch, from its persisted progress
 #   RUN_ID=<id> NEW_BASE=<commit> KIND=<kind> FROM=<stage> TRANSITION=<id> [SCOPE=<file>] [PROMPTS_APPROVED=<digest>] \
-#     [BEHAVIOUR_REVIEWER=<name>] scripts/run-generation.sh stage-enter   # the run enters a new stage on the code of NEW_BASE
+#     [BEHAVIOUR_REVIEWER=<name>] [COVERAGE_AUTHORIZATION=<basis>] scripts/run-generation.sh stage-enter
+#                                                     # the run enters a new stage on the code of NEW_BASE
+#   RUN_ID=<id> NEW_BASE=<commit> AMENDMENT=<id> [CODE_CHANGE_APPROVED=<digest>] scripts/run-generation.sh amend
+#                                                  # the run's active stage is held from now on to the code of NEW_BASE
+# COVERAGE_AUTHORIZATION (a review entry only) is the operator's basis for moving a run whose first stage fixed the
+# retired coverage policy `strict` to `bounded` at its first review entry; the harness refuses that entry without it,
+# and refuses it on any later entry. The automatic handover never gives it.
 #
 # Branches. The code baseline is the branch remote/full-train-generation (BASELINE_BRANCH). Each run has its
 # own branch runs/<id>, created by `new` from the baseline's tip; the launcher only appends checkpoint commits
@@ -47,6 +53,23 @@
 # STAGE a launch kind of the active stage, the branch descending from the stage's transition commit (the one
 # `stage confirm` recorded; a first stage without one keeps the baseline rule above) with no merge after it,
 # and the code here equal to the stage's code baseline.
+#
+# Amendments. `amend` replaces the active stage's code baseline in place with NEW_BASE's code, at any point of
+# the run, a stop inside an iteration included: no checkpoint, no export and no remote run branch are needed,
+# and the stage is neither closed nor snapshotted. It runs on the checked-out run branch, with no process of the
+# run alive (the harness's owner lock); tracked changes are allowed only in the run's checkpoint files (as
+# `resume` allows them) and in code files whose working content already is NEW_BASE's (the operator who checked
+# this launcher out of NEW_BASE by hand, once, to get this action). It replaces exactly the code files by
+# NEW_BASE's (as `stage-enter` does) and runs `python -m harness stage amend`, which refuses any change of the
+# run's semantic inputs (the run version included) and any file of a class no amendment takes, and takes every
+# other change (tool files included: the check runs on the code it takes) only with CODE_CHANGE_APPROVED equal
+# to the amendment digest over all changed code files, which its refusal prints with each file and its class.
+# A refusal puts back the code this checkout held before. Accepted, it commits only the code
+# paths and the stage record (never the iteration's other uncommitted run files) as one non-merge commit
+# `stage <id> amended: baseline <NEW_BASE>` with a `Code-Amendment: <id>` line, and pushes it, creating the run
+# branch on the remote when it is not there. Run again after a stop anywhere, it continues. A staged `resume`
+# then descends from the commit of the active stage's latest amendment, found by its `Code-Amendment:` line,
+# instead of its transition commit.
 #
 # Exit status: 0 the stage ended at a checkpoint (handed over or waiting for the next stage, complete, or the
 # launch count spent);
@@ -70,9 +93,12 @@
 # transition or confirmation stopped after it began (run the same stage-enter again); 2 refused before
 # anything changed (a refusal of the harness included: the checkpoint's code is put back); 3 a commit could
 # not be pushed (the same stage-enter pushes it first).
+# `amend`: 0 the amendment is recorded, committed and pushed (also when it already was); 2 refused (a refusal
+# of the harness included: the code held before is put back); 3 its commit could not be pushed (the same amend
+# pushes it first).
 #
 # The launcher itself: RUN_ID (required)  BRANCH (runs/$RUN_ID)  REMOTE (origin)  LAUNCHES (iterations this
-#   invocation, 20)  BASELINE_BRANCH (remote/full-train-generation)  LABEL_DATASET (STAGE=labels: the dataset folder)  OPENAI_KEY_FILE
+#   invocation, 20)  BASELINE_BRANCH (remote/full-train-generation)  LABEL_DATASET (STAGE=labels: the dataset folder, or several joined by a comma)  OPENAI_KEY_FILE
 #   (~/.config/traffic-spec/openai.env, sourced when it exists; never printed or committed)  PYTHON (python3)
 #   PUSH_RETRIES (5)  PUSH_WAIT (60 s)  SKIP_BUILD (1: no `lake build` in the preflight)
 #
@@ -83,11 +109,16 @@
 #   VERIFIER_CAP (USD over the whole run for the aggregate verifier, within OPENAI_BUDGET; no per-session reservation)
 #   CLAUDE_BUDGET OPENAI_BUDGET TOTAL_BUDGET (their sum) (USD over the whole run)
 #   LABEL_REPAIR_ATTEMPTS LABEL_REPAIR_BUDGET
-#   REVIEW_COVERAGE (strict or bounded, fixed by a new run) REVIEW_BUDGET (USD over the run for the reviewer's calls; a review launch needs it; no default)
+#   REVIEW_COVERAGE (bounded, the only policy a new run takes; strict is retired and refused) REVIEW_BUDGET (USD over the run for the reviewer's calls; a review launch needs it; no default)
 #   REVIEW_REPAIR_ATTEMPTS REVIEW_PROPERTY_ATTEMPTS REVIEW_INFRA_ATTEMPTS (per law; a resume may raise, never lower them)
 # An option whose value is empty is not passed.
 # ACQUISITION_PROFILE (a profile of config/acquisition_profiles.json) is passed by `new` only, when set; a
 # run keeps its profile (a semantic input), so `resume` refuses it. Unset, the run may read no `heading_since`.
+# COPY_FROM (a subset run's source run) is passed by `new` only, as --copy_from, when set; `resume` refuses it (the
+# run keeps its source). Its subset files are written first with `python -m scripts.subset_laws <run> <source run>
+# <corpus laws.jsonl> <law id>...` into results/<id>/laws/, which LAWS then defaults to. The source's run directory
+# must be present here at that first launch only (untracked is enough: `git archive` it from its run branch); the
+# launcher fetches nothing for it.
 # `new` passes every one, set or defaulted. `resume` passes only those set in this invocation: every
 # other option is the run's saved one (the loop keeps a run's options), so a resume never lowers or
 # raises a budget, a model or an effort by itself. Raising a budget or a repair count is explicit: on `resume`,
@@ -99,7 +130,7 @@
 set -euo pipefail
 
 ACTION=${1:-}
-case "$ACTION" in new|resume|stage-enter) ;; *) echo "usage: RUN_ID=<id> $0 new|resume|stage-enter" >&2; exit 2;; esac
+case "$ACTION" in new|resume|stage-enter|amend) ;; *) echo "usage: RUN_ID=<id> $0 new|resume|stage-enter|amend" >&2; exit 2;; esac
 cd "$(dirname "$0")/.."                                # the agent directory (pipeline/traffic-spec-agent)
 # the doctor's corpus and split tools: the run's checkout is the WorldModelSpec layout, which carries them beside this directory
 export PYTHONPATH="$(cd .. && pwd)/ontology_provenance${PYTHONPATH:+:$PYTHONPATH}"
@@ -133,7 +164,7 @@ OPENAI_BUDGET|--openai_budget_usd|25
 TOTAL_BUDGET|--total_budget_usd|
 LABEL_REPAIR_ATTEMPTS|--label_repair_attempts|2
 LABEL_REPAIR_BUDGET|--label_repair_budget|10
-REVIEW_COVERAGE|--review_coverage|strict
+REVIEW_COVERAGE|--review_coverage|bounded
 REVIEW_BUDGET|--behaviour_review_budget_usd|
 REVIEW_REPAIR_ATTEMPTS|--review_repair_attempts|2
 REVIEW_PROPERTY_ATTEMPTS|--review_property_attempts|2
@@ -235,18 +266,20 @@ f = Path(sys.argv[1])
 print((json.loads(f.read_text()) if f.is_file() else {}).get(sys.argv[2]) or "")
 PY
 }
-stage_commit() {                                       # the stage commit of a transition on this branch, by its `Stage-Transition:` line
+trailer_commit() {                                     # the commit on this branch whose message has the line `<$1>: <$2>`
   local c
-  for c in $(git log --format=%H -F --grep="Stage-Transition: $1" HEAD); do
-    if grep -qxF "Stage-Transition: $1" <<< "$(git log -1 --format=%B "$c")"; then echo "$c"; return 0; fi
+  for c in $(git log --format=%H -F --grep="$1: $2" HEAD); do
+    if grep -qxF "$1: $2" <<< "$(git log -1 --format=%B "$c")"; then echo "$c"; return 0; fi
   done
 }
+stage_commit() { trailer_commit Stage-Transition "$1"; }   # the stage commit of a transition, by its `Stage-Transition:` line
 
 # The checks of a staged run, by this checkout's harness (the stage's own code). `resume <launch kind>`: no
 # transition is short of `done`; the active stage allows the launch; the code equals the stage's code
-# baseline; prints the commit the run branch must descend from with no merge after it: the transition
-# commit `stage confirm` recorded, or nothing for a first stage (adopted, with no transition commit), which
-# keeps the manifest's baseline commit. `enter <transition>`: the active stage was opened by that transition
+# baseline (its latest amendment's); prints the commit the run branch must descend from with no merge after
+# it: the commit of the stage's latest amendment (by its `Code-Amendment:` line; refused when it is not on
+# this branch), else the transition commit `stage confirm` recorded, or nothing for a first stage (adopted or
+# new, with no transition commit), which keeps the manifest's baseline commit. `enter <transition>`: the active stage was opened by that transition
 # and its code baseline equals the code here; prints the stage id. A refusal is printed, with status 1.
 stage_check() { "$PYTHON" - "$RUN_DIR" "$1" "$2" <<'PY'
 import sys
@@ -291,7 +324,18 @@ if mode == "enter":
     print(sid)
 else:
     tr = stages.transition_state(rd) or {}
-    if tr.get("transition_id") == stage.get("transition_id") and tr.get("commit"):
+    amends = stage.get("amendments") or []
+    if amends:
+        import subprocess
+        line = f"Code-Amendment: {amends[-1]['amendment_id']}"
+        log = subprocess.run(["git", "log", "--format=%H", "-F", f"--grep={line}", "HEAD"], capture_output=True, text=True)
+        found = [c for c in log.stdout.split()
+                 if line in subprocess.run(["git", "log", "-1", "--format=%B", c], capture_output=True, text=True).stdout.splitlines()]
+        if not found:
+            refuse(f"the run's stage `{sid}` was amended by {amends[-1]['amendment_id']}, whose commit is not on this branch: "
+                   "finish it with the same amend")
+        print(found[0])
+    elif tr.get("transition_id") == stage.get("transition_id") and tr.get("commit"):
         print(tr["commit"])
     elif stage.get("previous_stage_id") is not None:
         refuse(f"the run's stage `{sid}` has no confirmed transition commit: finish its transition with stage-enter")
@@ -396,6 +440,7 @@ stage_enter() {
   if [ -n "${SCOPE:-}" ]; then [ -f "$SCOPE" ] || die "SCOPE must be a file (given '$SCOPE')"; extra+=(--scope "$SCOPE"); fi
   [ -z "${PROMPTS_APPROVED:-}" ] || extra+=(--prompts_approved "$PROMPTS_APPROVED")
   [ "$kind" != review ] || [ -z "${BEHAVIOUR_REVIEWER:-}" ] || extra+=(--behaviour_reviewer "$BEHAVIOUR_REVIEWER")   # a review entry only
+  [ "$kind" != review ] || [ -z "${COVERAGE_AUTHORIZATION:-}" ] || extra+=(--coverage_authorization "$COVERAGE_AUTHORIZATION")
   "$PYTHON" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null || die "$PYTHON is not Python 3.11 or newer"
   git config user.name >/dev/null && git config user.email >/dev/null || die "set git user.name and user.email"
   CURRENT=$(git symbolic-ref --quiet --short HEAD || true)
@@ -481,6 +526,86 @@ stage_enter() {
 }
 if [ "$ACTION" = stage-enter ]; then stage_enter; exit 0; fi   # one line: parsed whole before the code it replaces, this file included
 
+# The tracked changes an amendment starts from (the repository-relative paths `changes_outside_run` lists, one
+# per line in the plan's `kept`): each must be a code file of the plan (`replace` or `delete`) whose working content is NEW_BASE's
+# already (absent where NEW_BASE has none). Removes them from the plan's `restore` and `drop` lists, so a
+# refusal puts back the code this checkout held before, theirs included. A path that breaks this is printed,
+# with status 1.
+amend_kept() { "$PYTHON" - "$TOP" "$1" "$2" <<'PY'
+import os, subprocess, sys
+top, new, plan = sys.argv[1:4]
+read = lambda name: [os.fsdecode(x) for x in open(os.path.join(plan, name), "rb").read().split(b"\0") if x]
+code = set(read("replace")) | set(read("delete"))
+kept = [p for p in open(os.path.join(plan, "kept"), encoding="utf-8").read().splitlines() if p]
+bad = [p for p in kept if p not in code
+       or subprocess.run(["git", "-C", top, "--literal-pathspecs", "diff", "--quiet", new, "--", p]).returncode != 0]
+if bad:
+    print("the checkout has uncommitted changes to tracked files that are neither the run's checkpoint files nor code files "
+          f"already as in NEW_BASE {new}: {' '.join(bad[:10])}"); sys.exit(1)
+for name in ("restore", "drop"):
+    keep = [p for p in read(name) if p not in set(kept)]
+    with open(os.path.join(plan, name), "wb") as f:
+        f.write(b"".join(os.fsencode(p) + b"\0" for p in keep))
+PY
+}
+
+# `amend`: the active stage's code baseline is replaced in place by NEW_BASE's code (see the head of this file).
+# Every step can be run again after a stop: code files already as in NEW_BASE are taken as they are, the
+# harness reports an amendment it recorded already, and the amendment commit is found by its `Code-Amendment:`
+# line.
+stage_amend() {
+  local new amd=${AMENDMENT:-} plan="$PWD/$LOG_DIR/amend" c sid rc others
+  local -a extra=()
+  { [ -n "${NEW_BASE:-}" ] && [ -n "$amd" ]; } || die "amend needs NEW_BASE and AMENDMENT"
+  [ -z "${CODE_CHANGE_APPROVED:-}" ] || extra+=(--approved "$CODE_CHANGE_APPROVED")
+  "$PYTHON" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null || die "$PYTHON is not Python 3.11 or newer"
+  git config user.name >/dev/null && git config user.email >/dev/null || die "set git user.name and user.email"
+  CURRENT=$(git symbolic-ref --quiet --short HEAD || true)
+  [ "$CURRENT" = "$BRANCH" ] || die "amend runs on the checked-out run branch $BRANCH (now: ${CURRENT:-detached})"
+  [ -f "$RUN_DIR/stages.jsonl" ] || die "$RUN_DIR/stages.jsonl is missing: only a run with a stage record is amended"
+  git fetch -q "$REMOTE" 2>/dev/null || die "cannot fetch from $REMOTE"
+  new=$(git rev-parse -q --verify "$NEW_BASE^{commit}") || die "NEW_BASE $NEW_BASE is not a commit in this checkout (fetch it first)"
+  if [ "$(git ls-remote --heads "$REMOTE" "refs/heads/$BRANCH" | wc -l)" -gt 0 ]; then
+    BEHIND=$(git rev-list --count "HEAD..$REMOTE/$BRANCH")
+    [ "$BEHIND" -eq 0 ] || die "$REMOTE/$BRANCH has $BEHIND commit(s) this checkout lacks: another machine wrote the run; pull first"
+  fi
+  TOP=$(git rev-parse --show-toplevel); PREFIX=$(git rev-parse --show-prefix)
+  mkdir -p "$plan"
+  c=$(trailer_commit Code-Amendment "$amd")
+  if [ -z "$c" ]; then
+    code_plan "$new" "$plan" > "$plan/refusal" || die "$(cat "$plan/refusal")"
+    others=$(changes_outside_run) || die "the run's checkpoint files could not be listed (python -c \"from harness.tools.handoff import artifact_files\" failed)"
+    printf '%s\n' "$others" > "$plan/kept"
+    amend_kept "$new" "$plan" > "$plan/refusal" || die "$(cat "$plan/refusal")"
+    git_paths "$plan/replace" checkout -q "$new"
+    git_paths "$plan/delete" rm -q -f --ignore-unmatch
+    log "amend $amd: the code of $new is in place ($(tr -cd '\0' < "$plan/replace" | wc -c) file(s), $(tr -cd '\0' < "$plan/delete" | wc -c) deleted)"
+    set +e
+    "$PYTHON" -m harness stage amend "$RUN_ID" --amendment "$amd" --source_commit "$new" ${extra[@]+"${extra[@]}"} >>"$LOG_DIR/stage.log" 2>&1
+    rc=$?
+    set -e
+    if [ "$rc" -ne 0 ]; then                           # nothing recorded: the code held before comes back
+      git_paths "$plan/restore" checkout -q HEAD
+      git_paths "$plan/drop" rm -q -f --ignore-unmatch
+      die "the harness refused the amendment $amd (exit $rc); the code this checkout held before is restored. $(tail -n 5 "$LOG_DIR/stage.log")"
+    fi
+    sid=$("$PYTHON" -c 'import sys; from pathlib import Path; from harness.store import stages; print(stages.active_stage(Path(sys.argv[1]))["stage_id"])' "$RUN_DIR")
+    git add -f -- "$RUN_DIR/stages.jsonl"
+    { cat "$plan/replace" "$plan/delete"; printf '%s\0' "$PREFIX$RUN_DIR/stages.jsonl"; } > "$plan/commit"
+    git_paths "$plan/commit" commit -q -m "stage $sid amended: baseline $new" -m "$RUN_ID: code amendment $amd of stage $sid" \
+      -m "Code-Amendment: $amd"                        # the code paths and the stage record only: the run's other files stay as they are
+    c=$(git rev-parse HEAD)
+  else
+    case "$(git log -1 --format=%s "$c")" in "stage "*" amended: baseline $new") ;;
+      *) die "the amendment $amd was committed as $c on another baseline than $new";; esac
+  fi
+  if [ "$(git ls-remote --heads "$REMOTE" "refs/heads/$BRANCH" | wc -l)" -eq 0 ] || [ -n "$(git rev-list "$REMOTE/$BRANCH..HEAD")" ]; then
+    log "amend $amd: pushing $(git rev-parse --short HEAD)"; push_checkpoint
+  fi
+  log "the run's active stage is held to the code of $new by the amendment $amd (commit $c): resume with RUN_ID=$RUN_ID STAGE=<a launch kind of the stage> $0 resume"
+}
+if [ "$ACTION" = amend ]; then stage_amend; exit 0; fi   # one line: parsed whole before the code it replaces, this file included
+
 # ---------------------------------------------------------------- preflight: nothing below spends model time
 case "$STAGE" in
   generation|labels|review) ;;
@@ -492,6 +617,12 @@ fi
 given() { [ -n "${!1+x}" ]; }                          # set in this invocation's environment
 if [ "$ACTION" = resume ] && given ACQUISITION_PROFILE; then
   die "a run keeps the acquisition profile it started with: ACQUISITION_PROFILE is given to \`new\` only"
+fi
+if [ "$ACTION" = resume ] && given COPY_FROM; then
+  die "a subset run keeps the source it started with: COPY_FROM is given to \`new\` only"
+fi
+if [ "$ACTION" = new ] && [ -n "${COPY_FROM:-}" ] && ! given LAWS; then
+  LAWS=$RUN_DIR/laws/laws.jsonl                        # a subset run's corpus is the one scripts.subset_laws wrote
 fi
 if [ "$ACTION" = resume ] && { given CLAUDE_BUDGET || given OPENAI_BUDGET; } && ! given TOTAL_BUDGET; then
   die "on resume a budget changes only explicitly: with CLAUDE_BUDGET or OPENAI_BUDGET set, set TOTAL_BUDGET too"
@@ -556,7 +687,7 @@ git push --dry-run -q "$REMOTE" "HEAD:refs/heads/$BRANCH" >/dev/null 2>&1 || die
   || die "the OpenAI SDK (openai, which the concept review and the aggregate verifier call) does not import in $PYTHON: run setup.sh, or pip install 'openai>=1.66'"
 if [ "$ACTION" = new ]; then                            # the harness's own rule: no run directory, or only the run's law subset
   "$PYTHON" -c 'import sys; from pathlib import Path; from harness.store.paths import run_is_new; sys.exit(0 if run_is_new(Path(sys.argv[1])) else 1)' "$RUN_DIR" \
-    || die "$RUN_DIR holds more than the run's law subset (laws/laws.jsonl, laws/definitions.jsonl): a new run needs a new run id"
+    || die "$RUN_DIR holds more than the run's law subset (laws/laws.jsonl, laws/definitions.jsonl, laws/replan.json): a new run needs a new run id"
 fi
 "$PYTHON" -c 'import nrs_tools.atoms_train' 2>/dev/null \
   || die "the doctor's split tools (nrs_tools) are missing: run from a checkout of the whole WorldModelSpec repository, which carries pipeline/ontology_provenance/ beside this directory"
@@ -569,7 +700,11 @@ if [ -f "$OPENAI_KEY_FILE" ]; then set +x; set -a; . "$OPENAI_KEY_FILE"; set +a;
 [ -n "${OPENAI_API_KEY:-}" ] || die "OPENAI_API_KEY is not set (the concept review and the aggregate verifier); see the README"
 if [ -n "${ANTHROPIC_API_KEY:-}" ]; then log "claude: ANTHROPIC_API_KEY is set (API billing)"; else log "claude: CLI login (${CLAUDE_CONFIG_DIR:-~/.claude})"; fi
 [ "$("$PYTHON" -m harness split 2>/dev/null | grep -o 'train\|full' | head -1)" = train ] || die "the training split is not active (python -m harness split --use train)"
-if [ "$STAGE" = labels ]; then [ -n "${LABEL_DATASET:-}" ] && [ -d "$LABEL_DATASET" ] || die "STAGE=labels needs LABEL_DATASET, a dataset folder"; fi
+if [ "$STAGE" = labels ]; then
+  [ -n "${LABEL_DATASET:-}" ] || die "STAGE=labels needs LABEL_DATASET, a dataset folder (or several joined by a comma)"
+  IFS=, read -ra _datasets <<<"$LABEL_DATASET"
+  for _d in "${_datasets[@]}"; do [ -d "$_d" ] || die "STAGE=labels: LABEL_DATASET names $_d, not a dataset folder"; done
+fi
 if [ "${SKIP_BUILD:-0}" != 1 ]; then (cd library && lake build >/dev/null) || die "the library does not build"; fi
 "$PYTHON" -m harness doctor >"$LOG_DIR/doctor.log" 2>&1 || die "the doctor failed (see $LOG_DIR/doctor.log)"
 [ "$ACTION" = new ] && git switch -q -c "$BRANCH"     # a new branch from this HEAD: never a reset of an existing one
@@ -608,6 +743,7 @@ stage_flags() {                                        # the loop's stage option
   if [ "$ACTION" = new ]; then                         # a resume keeps the run's acceptance policy and profile
     STAGE_FLAGS=(--label_repair "${STAGE_FLAGS[@]}")
     [ -z "${ACQUISITION_PROFILE:-}" ] || STAGE_FLAGS+=(--acquisition_profile "$ACQUISITION_PROFILE")
+    [ -z "${COPY_FROM:-}" ] || STAGE_FLAGS+=(--copy_from "$COPY_FROM")
   fi
   return 0
 }
@@ -642,7 +778,7 @@ handover() {
     *) log "status $1: the handover check did not run (exit $rc; see $LOG_DIR/handover.log): stopped"; exit 1;;
   esac
   FROM=$("$PYTHON" -c 'import sys; from pathlib import Path; from harness.store import stages; print(stages.active_stage(Path(sys.argv[1]))["stage_id"])' "$RUN_DIR")
-  KIND=$to; NEW_BASE=$(git rev-parse HEAD); TRANSITION="auto-$FROM-$to"; SCOPE=; PROMPTS_APPROVED=
+  KIND=$to; NEW_BASE=$(git rev-parse HEAD); TRANSITION="auto-$FROM-$to"; SCOPE=; PROMPTS_APPROVED=; COVERAGE_AUTHORIZATION=
   log "status $1: entering the $to stage (RUN_ID=$RUN_ID NEW_BASE=$NEW_BASE KIND=$KIND FROM=$FROM TRANSITION=$TRANSITION $0 stage-enter; run it again if this stops)"
   stage_enter                                          # its own exit status on any stop (1, 2, 3), as `stage-enter`'s
   STAGE=$to; ACTION=resume; stage_flags

@@ -24,8 +24,7 @@ label (an explicit verdict). A law's outcome over that set:
   question, never a semantic repair; an unknown recording the library could decide is still
   counted in the summary (`library_actionable`), never hidden by the failure;
 - `undecided`: none of the above, and some recording is unknown with a blocker whose evidence points
-  at the library, or a truncated-window blocker with an eligible window diagnosis
-  (`scoring.library_actionable`): the law goes to a coverage repair, whose goal is that more
+  at the library (`scoring.library_actionable`): the law goes to a coverage repair, whose goal is that more
   recordings are decided; the recording's other blockers stay what they are. An unknown turned into
   a mismatch is that goal met, and the law then goes to a semantic repair;
 - `unverified`: none of the above with some recording not a match (unknown, whatever its blockers,
@@ -38,7 +37,8 @@ task scope (scope readings are disclosed in the rule's reading); not a word-by-w
 every qualifier of the statute.
 
 A label judges the whole recording (`recorded.labels`). The monitor runs on the whole trace with
-each grounding's reason-carrying segments (`--segments`), which the window diagnosis reads.
+each grounding's reason-carrying segments (`--segments`), recorded with the groundings the label
+judges.
 
 The evidence for an eligible recording that does not match is the Explain report of each of the
 law's rules for the groundings that judge the ego, with each grounding's whole binding, at the
@@ -47,15 +47,6 @@ decide it and come first, in report order, then the others; at most `Limits.expl
 are explained per rule, and a cut is stated with how many deciding groundings it left out. A report is pruned at structural boundaries to stay valid JSON, with every pruned list
 marked; the whole report is kept as a file when an artifact folder is given. An Explain that
 fails or passes its own deadline is a diagnostic failure and changes nothing in the score.
-
-Explain also reports, per grounding, the truncated windows its verdict carries at the unknown
-observations of the recording (`windows`). That section is taken from the whole report before
-anything is pruned and kept beside it (`Evidence.windows`), with the digests of the Explain source
-and the reading it was made on; the window diagnosis of an unknown recording
-(`scoring.diagnose_windows`) is decided on it, and rendered as its own block of facts: the located
-windows, the coverage, the eligibility, a statement when the coverage is partial and, where a window
-is eligible, that a window should be anchored to the event and how the limitation is left undecided.
-No new Explain run is made for it.
 """
 from __future__ import annotations
 
@@ -96,8 +87,6 @@ class Evidence:
     pruned: bool = False
     artifact: str = ""              # the whole report, when kept
     error: str = ""
-    windows: dict | None = None     # the report's truncated windows, whole (taken before pruning)
-    inputs: dict = field(default_factory=dict)     # the digests of the Explain source and reading it was made on
 
 
 @dataclass
@@ -150,12 +139,8 @@ class LawCheck:
 
 
 def _evidence_dict(e: Evidence) -> dict:
-    """An evidence record; the window section and its digests only where Explain reported one."""
-    d = asdict(e)
-    if d["windows"] is None:
-        d.pop("windows")
-        d.pop("inputs")
-    return d
+    """An evidence record."""
+    return asdict(e)
 
 
 class LabelsDeferred(Exception):
@@ -345,31 +330,6 @@ def prune(obj, budget: int, items: int = 3):
     return out, True
 
 
-def explain_inputs(explain: Path, reading: Path) -> dict:
-    """The digests of what an Explain report depends on beside the library it was built in: its own
-    source (`Explain.lean` of the library whose build holds the binary) and the reading."""
-    lib = explain.resolve().parents[3] if len(explain.resolve().parents) > 3 else explain.parent
-    return {"explain": _file_sha(lib / "Explain.lean"), "reading": _file_sha(reading)}
-
-
-def reading_params(reading: Path) -> dict:
-    """The reading's parameters, name → (Core unit tag, value in that unit), as the decoder scales them."""
-    from fractions import Fraction
-    from ..model import units
-    try:
-        rows = json.loads(reading.read_text(encoding="utf-8")).get("params", [])
-    except (OSError, ValueError, AttributeError):
-        return {}
-    out = {}
-    for p in rows if isinstance(rows, list) else []:
-        try:
-            core, value = units.to_core(p["value"], p["unit"])
-            out[p["name"]] = (units.json_tag(core), Fraction(value))
-        except (KeyError, TypeError, ValueError):
-            continue
-    return out
-
-
 def law_parameters(nodes: dict[str, dict], rules: list[str], reading: Path) -> dict:
     """The reading's parameters a law's rules read: every `p.*` its rules name, and the rules they
     compose name, transitively (a concept names none: its parameters are formals its callers fill),
@@ -417,16 +377,16 @@ def parameters_block(ps: dict) -> list[str]:
 
 
 def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict, reading: Path, lim: Limits,
-                artifacts: Path | None = None) -> Evidence:
-    """Explain's report of one grounding at the observations `--scan` chooses on the whole trace; the
-    report's truncated windows are taken whole, before the report is pruned."""
+                artifacts: Path | None = None, rid: str | None = None) -> Evidence:
+    """Explain's report of one grounding at the observations `--scan` chooses on the whole trace. The
+    evidence names the recording `rid` (its key among several datasets), by default the trace's folder
+    name."""
     refuse_if_deferred("Explain on a recording")
-    inputs = explain_inputs(explain, reading)
     cmd = [str(explain), "--manifest", str(files["manifest"]), "--reading", str(reading), "--rule", rule]
     for name, track in binding.items():
         cmd += ["--bind", f"{name}={track}"]
     cmd += ["--scan", "--json", str(files["trace"])]
-    rid = files["trace"].parent.name
+    rid = rid or files["trace"].parent.name
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=lim.explain_s, preexec_fn=_limit(lim.memory_gb))
     except subprocess.TimeoutExpired:
@@ -437,11 +397,6 @@ def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict,
         report = json.loads(p.stdout)
     except json.JSONDecodeError as e:
         return Evidence(rid, rule, binding, False, error=f"explain output is not JSON: {e}")
-    windows = None
-    for g in report.get("groundings", []) if isinstance(report, dict) else []:
-        w = g.pop("windows", None) if isinstance(g, dict) else None
-        if w is not None and g.get("binding") == binding:
-            windows = w
     kept = ""
     if artifacts is not None:
         artifacts.mkdir(parents=True, exist_ok=True)
@@ -449,7 +404,7 @@ def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict,
         (artifacts / name).write_text(p.stdout, encoding="utf-8")
         kept = str(artifacts / name)
     small, pruned = prune(report, lim.evidence_chars)
-    return Evidence(rid, rule, binding, True, small, pruned, kept, windows=windows, inputs=inputs)
+    return Evidence(rid, rule, binding, True, small, pruned, kept)
 
 
 def outcome_of(scored: list[scoring.Scored], complete: bool = True) -> str:
@@ -465,7 +420,33 @@ def outcome_of(scored: list[scoring.Scored], complete: bool = True) -> str:
     return "aligned" if eligible and all(s.status == "match" for s in eligible) else "unverified"
 
 
-def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset_mod.Dataset, monitor: Path,
+def short_id(key: str) -> str:
+    """How evidence names a recording: the first 12 digits of its id, or, for a recording of one of
+    several datasets (`<dataset key>:<recording id>`), its dataset key and the first 12 of its id."""
+    k, sep, rid = key.partition(":")
+    return f"{k}:{rid[:12]}" if sep else key[:12]
+
+
+def per_dataset(chk: LawCheck) -> dict[str, dict]:
+    """For a check over several datasets: per dataset key, the outcome and coverage of the law over
+    that dataset's recordings alone, as a check on that dataset by itself gives them; empty for a
+    check over one dataset."""
+    groups: dict[str, list[scoring.Scored]] = {}
+    for s in chk.scored:
+        k, sep, _ = s.recording_id.partition(":")
+        if not sep:
+            return {}
+        groups.setdefault(k, []).append(s)
+    out = {}
+    for k, ss in sorted(groups.items()):
+        eligible = [s for s in ss if s.label is not None]
+        out[k] = {"outcome": outcome_of(ss, chk.outcome != "incomplete"),
+                  "coverage": {"eligible": len(eligible), "matched": sum(s.status == "match" for s in eligible)},
+                  "counts": scoring.summary(ss)["counts"]}
+    return out
+
+
+def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset_mod.Dataset | dataset_mod.Datasets, monitor: Path,
               explain: Path | None, reading: Path, lim: Limits = Limits(), artifacts: Path | None = None,
               unavailable: dict[str, str] | None = None, incomplete: list[str] | tuple = (),
               permissions: set[str] | frozenset = frozenset()) -> LawCheck:
@@ -512,18 +493,14 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
                 deciding = [g for g in x.judged if g.verdict == x.verdict]
                 ordered = deciding + [g for g in x.judged if g.verdict != x.verdict]
                 for g in ordered[:lim.explain_groundings]:
-                    ev.append(run_explain(explain, files, r, g.binding, reading, lim, artifacts))
+                    ev.append(run_explain(explain, files, r, g.binding, reading, lim, artifacts, rid))
                 if len(ordered) > lim.explain_groundings:
                     left = max(0, len(deciding) - lim.explain_groundings)
-                    notes.append(f"{rid[:12]} {r}: {len(ordered) - lim.explain_groundings} of {len(ordered)} groundings "
+                    notes.append(f"{short_id(rid)} {r}: {len(ordered) - lim.explain_groundings} of {len(ordered)} groundings "
                                  f"judging the ego not explained ({left} of them deciding the verdict {x.verdict})")
                 if not x.judged:
-                    notes.append(f"{rid[:12]} {r}: no grounding binds the ego, so nothing to explain "
+                    notes.append(f"{short_id(rid)} {r}: no grounding binds the ego, so nothing to explain "
                                  "(the rule never engaged the subject)")
-        if explain is not None:
-            now = explain_inputs(explain, reading)
-            scoring.diagnose_windows(s, [{"rule": e.rule, "binding": e.binding, "ok": e.ok, "windows": e.windows,
-                                          "current": e.inputs == now, "error": e.error} for e in ev], reading_params(reading))
         return s, ev
 
     with ThreadPoolExecutor(max(1, lim.jobs)) as pool:
@@ -533,20 +510,30 @@ def check_law(law_id: str, rules: list[str], law_of: dict[str, str], ds: dataset
     return LawCheck(law_id, expected, outcome_of(scored, complete), scored, [e for _, ev in out for e in ev], ds.data_version, notes)
 
 
+#: The outcomes that send a law to a label repair; every other outcome gives the law no label repair
+#: goal, whatever else it is repaired for.
+REPAIR_OUTCOMES = ("mismatch", "undecided")
+
+
 def goal_for(outcome: str) -> str:
     """The repair goal of a law's outcome: a coverage repair for an undecided law, else a semantic one."""
     return "coverage" if outcome == "undecided" else "labelled semantic"
 
 
 def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
-    """The `## Label mismatches` block for the planner: the contract, the goal, the fixed comparison
-    set, the parameters the law's rules read with their values, and each eligible recording that does
-    not match with its derivations. No trace, video or mapping."""
+    """The `## Label mismatches` block for the planner: the contract, the goal (`repair_goal`, else
+    `goal_for` of an outcome in `REPAIR_OUTCOMES`; for any other outcome, that the check gives the law
+    no label repair goal and its results are context only), the fixed comparison set, the parameters
+    the law's rules read with their values, and each eligible recording that does not match with its
+    derivations. No trace, video or mapping."""
     eligible = [s for s in chk.scored if s.label is not None]
-    repair_goal = repair_goal or goal_for(chk.outcome)
+    if repair_goal is None and chk.outcome not in REPAIR_OUTCOMES:
+        goal = " The label check gives this law no label repair goal: its results are context only."
+    else:
+        goal = f" Repair goal: {repair_goal or goal_for(chk.outcome)}."
     c = labels.CONTRACT
     out = ["## Label mismatches", "",
-           f"Law: {chk.law_id}. Rules checked together: {', '.join(chk.rules)}. Repair goal: {repair_goal}."
+           f"Law: {chk.law_id}. Rules checked together: {', '.join(chk.rules)}.{goal}"
            + (f" The rules rest on the approved abstraction(s) {', '.join(chk.abstractions)}: their verdicts are partial "
               "coverage, compared with the labels like any other." if chk.abstractions else "")
            + (" The rules read a duration from the trace's samples (`durationWithin`): their verdicts judge the time the "
@@ -563,7 +550,7 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
     for s in eligible:
         if s.status == "match":
             continue
-        out += ["", f"### Recording {s.recording_id[:12]}: label {s.label}, the law's verdict {s.verdict}, status {s.status}"]
+        out += ["", f"### Recording {short_id(s.recording_id)}: label {s.label}, the law's verdict {s.verdict}, status {s.status}"]
         if s.note:
             out.append(s.note)
         if s.partial:
@@ -577,14 +564,12 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
                        + (f", absent {', '.join(x.get('absent', []))}" if x.get("absent") else ""))
         if s.blockers:
             out.append("Why it is unknown (each reason, its kind and who its evidence points at: `library` is a "
-                       "repair's to remove; `data`, `time_contract`, `harness` and `aggregate` are not removed by "
+                       "repair's to remove; `data`, `harness` and `aggregate` are not removed by "
                        "changing what the rule means; `investigate` is shown to be neither side's):")
             out += [f"  - {b['rule']}: `{b['reason'] or '(no reason)'}` — {b['class']}, {b['handling']}"
                     + (f"; {b['evidence']}" if b.get("evidence") else "")
                     + (f"; {b['observations']} observation(s)" if b.get("observations") else "")
                     for b in s.blockers]
-        if s.windows:
-            out += window_block(s)
         for e in chk.evidence:
             if e.recording_id != s.recording_id:
                 continue
@@ -598,67 +583,6 @@ def render_evidence(chk: LawCheck, repair_goal: str | None = None) -> str:
     for n in chk.notes:
         out.append(f"Note: {n}")
     return "\n".join(out) + "\n"
-
-
-def _q(x) -> str:
-    from fractions import Fraction
-    if not isinstance(x, dict) or not x.get("den"):
-        return "?"
-    q = Fraction(x["num"], x["den"])
-    return str(q.numerator) if q.denominator == 1 else f"{float(q):.3f}"
-
-
-def window_block(s: scoring.Scored) -> list[str]:
-    """The window evidence of a recording, as facts: each located window (its rule, source, call
-    chain, binding, operator, direction and measure, its length as written and as substituted with the
-    reading's value, the requested and observed window, where it was met and evaluated), whether it is
-    eligible for a diagnosis and why not, the coverage, a statement when the coverage is partial, and,
-    where a window is eligible, that a window should be anchored to the event and the request-only route
-    for leaving the limitation undecided."""
-    w = s.windows or {}
-    out = ["Window diagnosis (the truncated windows this verdict carries in the recording, located by "
-           "Explain; the attribution above is unchanged, and an eligible window authorizes a diagnosis only):"]
-    for p in w.get("pieces", []):
-        src = p.get("source") or {}
-        chain = " → ".join(f"{c['concept']} (called at {c['owner']} {c['path']}, tag {c['tag']}"
-                           + (f"; params {', '.join(f'{k}={v}' for k, v in c.get('params', {}).items())}" if c.get("params") else "")
-                           + (f"; args {', '.join(f'{k}={v}' for k, v in c.get('args', {}).items())}" if c.get("args") else "") + ")"
-                           for c in p.get("calls", []))
-        ln, ex, sc, ev = p.get("length") or {}, p.get("example") or {}, p.get("scoring") or {}, p.get("evaluated") or {}
-        line = (f"  - {p.get('rule')}: `{p.get('op')}`" + (f" ({p.get('direction')}, {p.get('measure')})" if p.get("measure") else "")
-                + f" at {src.get('owner')} {src.get('path')} [expanded {p.get('expanded_path')}]"
-                + (f", through {chain}" if chain else "")
-                + f"; binding {', '.join(f'{k}={v}' for k, v in (p.get('binding') or {}).items())}")
-        if ln.get("written") is not None:
-            line += f"; length written `{ln.get('written')}`, after substitution `{ln.get('substituted')}`"
-            if ln.get("param"):
-                line += f" = {_q(ln.get('value'))} {ln.get('unit')}"
-        rq, ob = ex.get("requested"), ex.get("observed")
-        if rq and ob:
-            line += (f"; requested [{_q(rq.get('from'))}, {_q(rq.get('to'))}] {rq.get('unit')}, observed "
-                     f"[{_q(ob.get('from'))}, {_q(ob.get('to'))}] {rq.get('unit')}, {'covered' if ob.get('covered') else 'not covered'}")
-        line += (f"; met at {sc.get('instants')} unknown observation(s), scoring t={sc.get('first_ms')}…{sc.get('last_ms')} ms, "
-                 f"evaluated at t={ev.get('first_ms')}…{ev.get('last_ms')} ms")
-        line += "; eligible for diagnosis" if p.get("eligible") else f"; not eligible: {p.get('not_eligible')}"
-        out.append(line)
-    cov = w.get("coverage") or {}
-    out.append(f"  Coverage: of {cov.get('unknown_observations', 0)} unknown observation(s) with a truncated window, "
-               f"{cov.get('with_located_source', 0)} have at least one located source and the cause search was complete at "
-               f"{cov.get('search_complete', 0)}" + (f"; {cov['groundings_not_explained']} unknown grounding(s) not explained"
-                                                     if cov.get("groundings_not_explained") else "") + ".")
-    out += [f"  Note: {n}" for n in w.get("notes", [])]
-    if w.get("partial"):
-        out.append("  Partial: this evidence does not cover every unknown observation of the recording; it permits a diagnosis "
-                   "of the located windows only.")
-    eligible = [b for b in s.blockers if (b.get("window_diagnosis") or {}).get("eligible")]
-    out.append("  Window diagnosis eligible for: " + (", ".join(f"{b['rule']} `{b['reason']}`" for b in eligible) or "none") + ".")
-    if eligible:
-        out.append("  A window should be anchored to the event itself, for example by looking back to the start of the "
-                   "action, not depend on history from before the recording began.")
-        out.append("  Where the justified meaning still needs context the recordings do not give, the window is left as it is "
-                   "and the limitation is reported as a change request alone (`change_request.json` with type `coverage`, "
-                   "object `parameter`, target the parameter), with no record and no diff.")
-    return out
 
 
 # ---------------------------------------------------------------------------------------------
@@ -684,8 +608,8 @@ def contract_version() -> str:
 
 def scoring_version() -> str:
     """The digest of the code that turns monitor reports into statuses and outcomes: the verdict joins
-    and statuses, the label reading, this module, and the Explain source whose window report decides
-    a window diagnosis and so a route."""
+    and statuses, the label reading, this module, and the Explain source whose reports are the
+    evidence of a mismatch."""
     import hashlib
     from ..store import paths
     h = hashlib.sha256()
@@ -704,14 +628,17 @@ def bound_limits(lim: Limits) -> dict:
     return {k: v for k, v in asdict(lim).items() if k != "jobs"}
 
 
-def comparison_set(ds: dataset_mod.Dataset, law_ids: set[str], lim: Limits | None = None) -> dict:
+def comparison_set(ds: dataset_mod.Dataset | dataset_mod.Datasets, law_ids: set[str], lim: Limits | None = None) -> dict:
     """What a run's label checks are fixed on, read from the files themselves: every recording of the
     dataset for each of `law_ids`, and among them the eligible ones (a plain label: an explicit
     verdict); per recording its expected verdict, the digest of its label fields in the index, of its
     trace and of its source's manifest; the digest of the index, the dataset's split and the
     library's active split; the data version, the label contract, the scoring version and the
     execution limits. A trace or manifest
-    whose digest differs from the one the dataset states is refused (`ValueError`)."""
+    whose digest differs from the one the dataset states is refused (`ValueError`). Over several
+    datasets (`Datasets`) the recordings are keyed `<dataset key>:<recording id>`, the data version and
+    the index digest are those of the whole, `datasets` holds each dataset's own data version, index
+    digest and split, and `dataset` their locations."""
     from ..store import paths
     laws: dict[str, dict] = {}
     cases: dict[str, dict] = {}
@@ -734,8 +661,10 @@ def comparison_set(ds: dataset_mod.Dataset, law_ids: set[str], lim: Limits | Non
     if bad:
         raise ValueError("the dataset's files differ from its index: " + "; ".join(bad[:6]))
     active = paths.LIBRARY / "splits" / "ACTIVE"
-    return {"data_version": ds.data_version, "dataset": str(ds.path), "label_contract": contract_version(),
-            "scoring": scoring_version(), "index": _file_sha(ds.path / "INDEX.csv"), "split": ds.meta.get("split"),
+    several = isinstance(ds, dataset_mod.Datasets)
+    return {"data_version": ds.data_version, "dataset": ds.paths if several else str(ds.path), "label_contract": contract_version(),
+            **({"datasets": ds.identities()} if several else {}),
+            "scoring": scoring_version(), "index": ds.index_sha256(), "split": ds.meta.get("split"),
             "library_split": active.read_text(encoding="utf-8").strip() if active.exists() else None,
             "limits": bound_limits(lim or Limits()), "laws": {k: laws[k] for k in sorted(laws)}, "cases": cases}
 
@@ -755,7 +684,7 @@ def jobs_for(memory_gb: float) -> int:
 class Training:
     """What an in-loop label check runs with: the dataset, the run's fixed comparison set, the budgets,
     and the files' sizes and times as this launch hashed them (`check_inputs`)."""
-    dataset: dataset_mod.Dataset
+    dataset: dataset_mod.Dataset | dataset_mod.Datasets
     fixed: dict
     limits: Limits = field(default_factory=Limits)
     seen: dict = field(default_factory=dict)
@@ -782,7 +711,7 @@ class Training:
         """Before recordings are consumed: the index that holds their labels is the one fixed (its
         digest, read again: small) and each trace and source manifest is the file this launch hashed
         (its size and modification time unchanged); else `ValueError`, nothing is scored."""
-        if _file_sha(self.dataset.path / "INDEX.csv") != self.fixed["index"]:
+        if self.dataset.index_sha256() != self.fixed["index"]:
             raise ValueError("the dataset's index (its labels) changed since the run fixed its comparison set")
         for rid in rids:
             files = self.dataset.files(rid)
@@ -792,8 +721,9 @@ class Training:
                     raise ValueError(f"{rid}: its {k} changed since this launch checked it")
 
 
-def training_context(run_dir: Path, law_ids: list[str], dataset_path: Path, limits: Limits | None = None) -> Training:
-    """The comparison set fixed when a run starts (`comparison_set.json` in the run's directory),
+def training_context(run_dir: Path, law_ids: list[str], dataset_path, limits: Limits | None = None) -> Training:
+    """The comparison set fixed when a run starts (`comparison_set.json` in the run's directory) on the
+    dataset or datasets `dataset_path` names (`recorded.dataset.open_datasets`),
     read from the files' content at every launch: the first launch writes it; a later launch whose
     labels, traces, manifests, index, splits, data version, label contract, scoring version or
     execution limits differ is refused before anything runs, and nothing of the run is rewritten.
@@ -806,7 +736,7 @@ def training_context(run_dir: Path, law_ids: list[str], dataset_path: Path, limi
     import dataclasses
     lim = limits or Limits()
     lim = dataclasses.replace(lim, jobs=min(lim.jobs, jobs_for(lim.memory_gb)))
-    ds = dataset_mod.Dataset(dataset_path)
+    ds = dataset_mod.open_datasets(dataset_path)
     try:
         now = comparison_set(ds, set(law_ids), lim)
     except ValueError as e:

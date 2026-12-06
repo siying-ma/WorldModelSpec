@@ -39,16 +39,16 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
   formula φ held in the window of length `w` behind the judged observation, as the trace's samples
   show it: each observation stands for the interval since the one before it, counted as held where
   φ is true there and the interval is at most `step`, as not held where φ is false there and the
-  interval is at most `step`, and as either otherwise, as is the part of the window before the
-  trace starts; it compares by `gt` only and is decided only where every such count agrees. Its
-  `step` is the run's reviewed acquisition step parameter, never one you propose. Core marks every
-  verdict that reads it, directly or through another rule, `sampled_duration`: a duration the
-  samples show, not one proved between them.
+  interval is at most `step`, and as either otherwise; the part of the window before the trace
+  starts counts as not held; it compares by `gt` only and is decided only where every such count
+  agrees. Its `step` is the run's reviewed acquisition step parameter, never one you propose. Core
+  marks every verdict that reads it, directly or through another rule, `sampled_duration`: a
+  duration the samples show, not one proved between them.
 - **Concept language** — what a concept record can declare and a concept body can say: the
   formal sorts (a road user, a literal spelling, a count), where a literal formal may appear, and how
   a call fills the formals. A concept you plan is written in it.
 - **Library summary** — published and currently planned nodes: id, law refs, binders, atoms claimed,
-  the cases each declares, build availability and law state. A published node need not belong to a
+  duty, applicability words, parameters, the cases each declares, build availability and law state. A published node need not belong to a
   formally accepted law. The build column states whether it is available for building now; a row marked “not composable” is not
   a usable build dependency and does not permit inlining that law’s content.
 - **Concept catalogue** — accepted concepts: id, contract, formals, parameters, the atoms each
@@ -62,17 +62,20 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
   its unit and the convention its value comes from. Values are not shown and are not yours.
 - **Feedback** — `AUTO_NOTES.md`: the last iteration's rejections, label-check results and gate
   verdicts.
-- **The evidence** — during replanning for a law-level label repair, **Label mismatches**:
-  the label contract, repair goal and cases the law's rules, checked together, did not meet
-  (rule 11b). Every changed mapping is justified by the law's span and the chosen atom's or
-  concept's contract. Otherwise no law-level label-repair evidence is supplied.
+<!-- section:repair -->
+- **The evidence** — this law is planned again because a law-level repair withdrew it (kind
+  `plan`). You are shown what that repair was shown: the law's state with its repair goal; on a
+  label or joint repair, **Label mismatches** (rule 11b); on a review or joint repair, **Review
+  findings** (rule 11c); and why the repair withdrew the law. Every changed mapping is justified
+  by the law's span and the chosen atom's or concept's contract. The candidate built from this
+  plan is checked again before commit.
+<!-- /section:repair -->
 - **Your previous record of these laws** (for a law planned again) — every node of its latest
   plan, those never coded included, with each later repaired or coded version and its recorded
   validator and gate results, accepted or not, and the nodes each composes. They are context,
-  not authority. Keep what met its cases. Restructure only where a failing case, a label mismatch,
-  a validator defect or another returned reason requires it, or where the words show an earlier
-  record wrong. During a law-level label repair, the label evidence states the law's check result
-  and repair goal; the candidate is checked again before commit.
+  not authority. Keep what met its cases. Restructure only where a failing case, a validator
+  defect, a repair's evidence or another returned reason requires it, or where the words show an
+  earlier record wrong.
 - **User hints** — `USER_HINTS.md`.
 
 {laws}
@@ -264,10 +267,12 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    condition is read by the atom the ontology has for it, what the law requires by the rule it
    names, and a role or duty, a permit or privilege, an emergency and the other kinds below by a
    declared fact.
-   Where the words state that a road user intends, or is preparing, to turn, the span is carried
-   by a **declared intention** `{span, id, meaning}` in `intentions` (`int.<name>`), which the trace
-   declares for that road user at a region (the formula `intent`, with the road user and the region
-   as its arguments). It is carried only on a trigger, subject, condition or exception span; it is
+   Where the words state that the rule's subject (its first binder) intends, or is preparing, to
+   turn, the span is carried by a **declared intention** `{span, id, meaning}` in `intentions`
+   (`int.<name>`), which the trace declares for the subject at a region (the formula `intent`, with
+   the subject and the region as its arguments). A declared intention is never read of another road
+   user, directly or through a rule composed with another road user as its subject: the same words
+   about another road user have no observable counterpart (below). It is carried only on a trigger, subject, condition or exception span; it is
    read at the judged observation or in a window behind it, never in a window ahead; its id names
    the manoeuvre only, never the place or the law, since the place is its argument. The words
    naming the place the intention is declared at are cut into a span of their own, carried by the
@@ -315,10 +320,11 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    with none of its terms); a new id gives its `meaning` (and a fact its terms), and never names
    again a meaning the catalogue holds. A meaning states the fact or state the source supplies; it never cites a
    law, explains a defined word of the law, or presets whether the law applies or a duty is met.
-   Any other word with no observable counterpart is neither: an imminent movement, a
-   perception or a knowledge, a purpose, the legal status of a feature in the scene, or who or what
-   controls a road user's motion is read through the conduct or feature it refers to (an imminent
-   movement, "about to …", by the movement itself; a duty to ascertain or make sure by
+   Any other word with no observable counterpart is neither: an imminent movement, another road
+   user's intention, a perception or a knowledge, a purpose, the legal status of a feature in the
+   scene, or who or what controls a road user's motion is read through the conduct or feature it
+   refers to (an imminent movement, "about to …", by the movement itself; another road user's
+   intention to turn by the signal it gives of the turn or the turn under way; a duty to ascertain or make sure by
    the outcome it secures; a posted or official feature by its presence; "drives" and "operates", and
    the word for the one who does, by the road user's controlled motion, whether a person or an
    automated system is at the controls), as the ontology's section on what is not an atom
@@ -441,9 +447,10 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    with their own window. A concept that carries the search states the same bound in its contract.
    For such a duty the record plans one scenario `history_boundary` beside the four standard ones: a
    trace in which the duty arises, the history the bound needs begins before the recording, the act
-   is not recorded, and no recorded act or visible end of the search decides the verdict; it expects
-   `unknown`, and its `boundary` names the history the trace lacks. A boundary only names missing
-   history; it never turns a verdict the trace decides into unknown.
+   is not recorded; its `boundary` names the history the trace lacks, and it expects the verdict the
+   recording alone decides. A boundary only names missing history; it never makes a verdict unknown.
+   A history-boundary witness checks the verdict under the recording-relative semantics; it does not
+   establish that the recording contains the complete event or the context the law requires.
 4d. **Event-relative history.** When the words relate a condition or a prior act to an event, state
     the event, its recognition point and the relevant history boundary in the record and any concept
     contract. Use an observed onset where it is the boundary the words or the disclosed reading
@@ -451,10 +458,11 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
     before the act begins when the words require prior conduct. Retain a fixed time or distance
     bound where the law requires it, or where a justified, parameterized observation or recognition
     bound is needed; state its purpose and follow the reading approval rules. Never derive a bound
-    or an event onset from a recording's length, endpoints or identifier. Missing required history
-    leaves the dependent quantity or condition unknown; other branches may still decide the verdict.
-    If the formula language cannot express the required boundary, report an operator gap rather than
-    change the meaning.
+    or an event onset from a recording's length, endpoints or identifier. Inputs missing or
+    uncertain within the recording leave the dependent quantity or condition unknown where Core
+    cannot decide it; history before the recording is not counted, so a search decides from what the
+    recording holds. Other branches may still decide the verdict. If the formula language cannot
+    express the required boundary, report an operator gap rather than change the meaning.
 5. **One node per obligation span, and nothing below it.** Two obligations in one line are two
    nodes, `…_o1` and `…_o2`, each segmenting the whole line; in each, the other's obligation span
    and the words only the other needs carry the role `sibling`. An exception or a condition that
@@ -491,6 +499,19 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
    not in the corpus is a residue. A node never spans two law lines, and a condition, standard or exception is
    never split into a node of its own. When a span does not ground in the ontology, the answer is
    a gap or a residue, never a further decomposition.
+   Before mapping a span to atoms, compare its meaning with the library's duties, applicability
+   words, cases and concept contracts. Reuse an existing rule when the span requires its
+   applicability, its named case or its compliance, even without a bracketed statutory citation:
+   declare the composition and binder map, and let the coder call `.ruleApplies`, `.ruleCase` or
+   `.rule` respectively. Never copy that rule's formula, bound or operationalization into this
+   node. A shared observed predicate or quantity is a concept call, never a copy of its body;
+   this also applies inside another concept. Preserve the provider's subject, place, time,
+   parameter meanings and unknown behaviour. Sharing some atoms, or requiring the same act under
+   different conditions, does not establish a dependency on the other rule's compliance: use a
+   shared concept for the common observed content. A definition reference borrows words, not a
+   verdict; it remains subject to these concept reuse rules. A provider not yet usable is waited
+   for under the existing dependency order, never copied to avoid that wait. Cyclic duties need
+   a plan with shared concepts or a supported rule-set operator, never a circular composition.
 5a. **Words that refer to the body of the rules, not to one rule.** Words that name no rule but
    the rules of the corpus as a whole are a rule-set operator on their span (`rule_sets`), never a
    composition, a gap or a narrowing to the few rules you can think of; it waits on no node.
@@ -634,15 +655,33 @@ reply. The operator steers asynchronously through `USER_HINTS.md`.
 11. **A returned law is fixed, not re-read.** Address the returned reason, and keep every mapping
     the reason does not concern and the words do not show wrong. An obligation span that only a
     residue can carry means the duty is not expressible: say so in `PLAN.md` and do not weaken it.
+<!-- section:repair -->
+11a. **A law planned again inside a repair needs a new cut.** Write the new segmentation and every
+    node of the law in full.
+<!-- /section:repair -->
+<!-- section:repair_labels -->
 11b. **A label mismatch is evidence of meaning, not a target.** Each shows how a label reads the
     law's words on a scene of its kind; answer it with a reading of the words that decides every
     scene of that kind the same way, and meet the repair goal the evidence states without losing a
     match. No condition singles out a recording, a scene, a source or a law, and no rule reads which
-    road user a label judges: the check applies the label contract itself. A law planned again
-    inside a repair transaction needs a new cut of its text: write the new segmentation and every
-    node of the law in full. A cause outside the records (Core, the ontology, a trace that
-    misreports the scene, a label, a parameter's value) goes under `## For the operator`, and the
-    words are planned as they read.
+    road user a label judges: the check applies the label contract itself. A cause outside the
+    records (Core, the ontology, a trace that misreports the scene, a label, a parameter's value)
+    goes under `## For the operator`, and the words are planned as they read.
+<!-- /section:repair_labels -->
+<!-- section:repair_findings -->
+11c. **A review finding is evidence of meaning, not a target.** A second-vendor model decomposed the
+    law's words and rated the law's rendered rules against them. Each finding gives the words and
+    their source, indexed rule locations or a missing condition, the distinction it changes, and a
+    behaviour difference: a situation, the verdict the words give it and the verdict the rules give
+    it. It is a model's assessment, not an executed counterexample or an operator decision. Answer
+    it by planning the law so that every situation of the finding's kind is decided as the words
+    decide it; never single out a finding's wording, location or situation. Every condition of the
+    law a finding names stays planned and assessable, whether or not you resolve that finding: a
+    condition that disappears, is merged away or is left unrated is no repair. A finding you judge
+    mistaken, or one whose outcome turns only on a parameter's value, goes under
+    `## For the operator` with the finding's key and why, and the words are planned as they read;
+    a parameter's value is never changed to remove a finding.
+<!-- /section:repair_findings -->
 12. **Decide.** No options menus, no "awaiting", no questions. Record each decision with the
     cheapest signal that would reverse it.
 
@@ -775,7 +814,8 @@ Run the validator on the finished file and fix what it names; then confirm by re
 - every node has the four scenarios (a permission node: `permit`, `idle` and `blind`); the
   `blind` one masks a claimed atom;
 - a node of rule 4c states its trigger, place and history bound in full in `obligation`, and plans
-  the `history_boundary` scenario with its `boundary` where the missing past decides the verdict;
+  the `history_boundary` scenario with its `boundary` where the history the bound needs begins
+  before the recording;
 - no value or threshold appears anywhere in your output except inside `literals`, quoted from the text.
 
 ## Finish

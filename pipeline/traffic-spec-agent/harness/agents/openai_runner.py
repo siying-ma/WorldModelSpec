@@ -19,14 +19,31 @@ request:
 - `LOST`: it may have been executed and its answer was lost (a timeout after sending, a dropped
   connection, 408, a 5xx, an unreadable response): the caller keeps its reservation as spent.
 The client never retries: the session's relaunch is the one retry. The cost is computed by the
-caller from the operator's price table. `call_digest` and `request_digest` identify the effective
-request sent, so a rejected one is recognized if it is about to be sent again.
+caller from the operator's price table. The model a response reports is passed on as it came, None
+when it reports none: it is never filled in with the name requested. `call_digest` and
+`request_digest` identify the effective request sent, so a rejected one is recognized if it is about
+to be sent again.
+
+A call sent once (`session.call_once`) goes through a transport of its own, over plain HTTP, so that
+what is known of it survives an answer cut off in transit:
+- `call_body` is the one canonical request body, with `service_tier: "default"` (the one tier the price
+  table prices); `body_bytes` its exact bytes, and the bytes sent;
+- `send_call` posts the body's bytes to `POST /v1/responses`. On the success and on the error branch
+  alike it writes to the call's stream the HTTP status and the `x-request-id` header as soon as they
+  are received, before the body is read, then the body as far as it was read: a read cut off
+  (`IncompleteRead`, a reset, a timeout) keeps its partial bytes. A body cut off after a success
+  status is a request executed whose answer was lost (`LOST`).
 """
 from __future__ import annotations
 
+import hashlib
+import http.client
 import json
 import os
+import socket
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Optional
 
@@ -147,8 +164,8 @@ def run_openai(prompt: str, *, model: str, stream_path: Path, effort: Optional[s
     usage = resp.usage.model_dump() if getattr(resp, "usage", None) is not None else {}
     result = {"type": "result", "subtype": "success", "is_error": False, "result": text, "num_turns": 1,
               "duration_ms": int((time.time() - t0) * 1000), "total_cost_usd": None, "usage": usage,
-              "vendor": "openai", "model": getattr(resp, "model", name), "response_id": getattr(resp, "id", None),
-              "status": getattr(resp, "status", None)}
+              "vendor": "openai", "model": getattr(resp, "model", None), "response_id": getattr(resp, "id", None),
+              "status": getattr(resp, "status", None), "incomplete_details": _plain(getattr(resp, "incomplete_details", None))}
     with open(stream_path, "w", encoding="utf-8") as out:
         out.write(json.dumps({"type": "request", "model": name, "effort": effort, "prompt_chars": len(prompt)}) + "\n")
         try:
@@ -201,4 +218,162 @@ def request(items: list, *, model: str, tools: list[dict], tool_choice, effort: 
     output = [o.model_dump(exclude_none=True) for o in (resp.output or [])]     # sent back as they came, no null fields
     usage = resp.usage.model_dump() if getattr(resp, "usage", None) is not None else {}
     return 0, {"id": getattr(resp, "id", None), "status": getattr(resp, "status", None), "output": output, "usage": usage,
-               "model": getattr(resp, "model", name)}, False
+               "model": getattr(resp, "model", None)}, False
+
+
+#: The one service tier a call sent once requests: the price table prices this tier only.
+SERVICE_TIER = "default"
+#: Where the Responses API is reached when the environment names no other base (`OPENAI_BASE_URL`).
+API_BASE = "https://api.openai.com/v1"
+
+
+def call_body(prompt: str, *, model: str, effort: Optional[str], max_output_tokens: Optional[int]) -> dict:
+    """The one canonical body of a tool-less call sent once: the model, the prompt as its input, no
+    storage, one JSON object as the answer's format, the reasoning effort, the output cap and the
+    service tier `SERVICE_TIER`."""
+    name = model.split(":", 1)[1] if model.startswith("openai:") else model
+    body = {"model": name, "input": prompt, "store": False, "text": {"format": {"type": "json_object"}}, "service_tier": SERVICE_TIER}
+    if effort:
+        body["reasoning"] = {"effort": EFFORT.get(effort, "high")}
+    if max_output_tokens:
+        body["max_output_tokens"] = int(max_output_tokens)
+    return body
+
+
+def body_bytes(body: dict) -> bytes:
+    """A body's exact bytes, as they are hashed and sent: canonical JSON (sorted keys, no spaces) in UTF-8."""
+    return json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _urlopen(req, timeout):
+    """The one place a request leaves this process: the tests replace it."""
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def _request(path: str, data: bytes) -> urllib.request.Request:
+    base = (os.environ.get("OPENAI_BASE_URL") or API_BASE).rstrip("/")
+    headers = {"Authorization": f"Bearer {os.environ.get('OPENAI_API_KEY', '')}", "Content-Type": "application/json"}
+    for env, header in (("OPENAI_ORG_ID", "OpenAI-Organization"), ("OPENAI_PROJECT_ID", "OpenAI-Project")):
+        if os.environ.get(env):
+            headers[header] = os.environ[env]
+    return urllib.request.Request(base + path, data=data, method="POST", headers=headers)
+
+
+def _append(stream_path: Path, row: dict) -> None:
+    """One line of a call's stream, flushed to disk before the next step."""
+    with open(stream_path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def _timed_out(e: BaseException) -> bool:
+    """Whether a transport error is a timeout, itself or by its cause (`URLError.reason` included)."""
+    seen = set()
+    while e is not None and id(e) not in seen:
+        seen.add(id(e))
+        if isinstance(e, (TimeoutError, socket.timeout)):
+            return True
+        reason = getattr(e, "reason", None)
+        e = reason if isinstance(reason, BaseException) else (e.__cause__ or e.__context__)
+    return False
+
+
+def _read(r) -> tuple[bytes, Optional[str], bool]:
+    """A response's body as far as it was read, why the read stopped short (None when whole), and
+    whether it stopped on a timeout."""
+    try:
+        return r.read(), None, False
+    except http.client.IncompleteRead as e:
+        return bytes(e.partial or b""), sanitized(e), False
+    except (OSError, http.client.HTTPException) as e:
+        return b"", sanitized(e), _timed_out(e)
+    finally:
+        try:
+            r.close()
+        except Exception:                              # noqa: BLE001 (closing a broken connection may fail; the body is read)
+            pass
+
+
+def _status_code(status: int) -> int:
+    """What an HTTP error status says of the request: `BAD_REQUEST`, 1 (not executed) or `LOST`."""
+    if status in DETERMINISTIC:
+        return BAD_REQUEST
+    if status == 408 or status >= 500:
+        return LOST
+    return 1
+
+
+def output_text(d: dict) -> str:
+    """The text of a response body: its message items' `output_text` parts, in order."""
+    return "".join(c.get("text") or "" for o in (d.get("output") or []) if isinstance(o, dict) and o.get("type") == "message"
+                   for c in (o.get("content") or []) if isinstance(c, dict) and c.get("type") == "output_text")
+
+
+def send_call(data: bytes, *, stream_path: Path, timeout_seconds: Optional[float]) -> tuple[int, Optional[dict], bool]:
+    """Send the body `data` (`body_bytes` of `call_body`) once to `POST /v1/responses`. Returns
+    `(code, result, timed_out)` as `run_openai` does, the result also carrying the reported
+    `service_tier`, the `http_status` and the `x_request_id`. The stream (`stream_path`) gets, in order
+    and each flushed to disk: the request's size and digest; on a received status, the status and the
+    `x-request-id` (before the body is read); the body as far as it was read (the whole response
+    when it was read whole), with why the read stopped short; an error, or the result. A refusal, an error status or a body cut off
+    writes an `error` line (`last_error`). An answer of exhausted quota raises `BudgetPaused`."""
+    stream_path.parent.mkdir(parents=True, exist_ok=True)
+    stream_path.write_text("", encoding="utf-8")
+    _append(stream_path, {"type": "request", "bytes": len(data), "sha256": sha256(data)})
+    if not available():
+        _append(stream_path, {"type": "error", "error": "OPENAI_API_KEY is not set"})
+        return 1, None, False
+    t0 = time.time()
+    error_branch = False
+    try:
+        r = _urlopen(_request("/responses", data), timeout=timeout_seconds or 900.0)
+    except urllib.error.HTTPError as e:
+        r, error_branch = e, True
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        timed = _timed_out(e)
+        refused = not timed and _refused(e)
+        _append(stream_path, {"type": "error", "error": ("timeout: " if timed else "") + sanitized(e)})
+        return (1 if refused else LOST), None, timed
+    status = getattr(r, "code", None) if error_branch else getattr(r, "status", None)
+    rid = (r.headers or {}).get("x-request-id") if getattr(r, "headers", None) is not None else None
+    _append(stream_path, {"type": "http", "branch": "error" if error_branch else "success", "status": status, "x_request_id": rid})
+    raw, cut, read_timeout = _read(r)
+    _append(stream_path, {"type": "body", "status": status, "x_request_id": rid, "complete": cut is None, "bytes": len(raw),
+                          "sha256": sha256(raw), "body": raw.decode("utf-8", "replace"), **({"cut": cut} if cut else {})})
+    text = raw.decode("utf-8", "replace")
+    if error_branch:
+        why = f"HTTP {status} (x-request-id {rid}): {text[:300]}" + (f" [the body was cut off: {cut}]" if cut else "")
+        _append(stream_path, {"type": "error", "error": sanitized(RuntimeError(why))})
+        if "insufficient_quota" in text:
+            from ..store.budget import BudgetPaused
+            raise BudgetPaused(f"the OpenAI account's quota is exhausted: {text[:200]}")
+        return _status_code(int(status or 500)), None, False
+    if cut is not None:
+        _append(stream_path, {"type": "error", "error": f"HTTP {status} (x-request-id {rid}): the answer was cut off after "
+                                                        f"{len(raw)} bytes: {cut}"})
+        return LOST, None, read_timeout
+    try:
+        d = json.loads(raw)
+        if not isinstance(d, dict):
+            raise ValueError("not an object")
+    except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
+        _append(stream_path, {"type": "error", "error": f"HTTP {status} (x-request-id {rid}): the answer is not a JSON object"})
+        return LOST, None, False
+    usage = d.get("usage") if isinstance(d.get("usage"), dict) else {}
+    result = {"type": "result", "subtype": "success", "is_error": False, "result": output_text(d), "num_turns": 1,
+              "duration_ms": int((time.time() - t0) * 1000), "total_cost_usd": None, "usage": usage, "vendor": "openai",
+              "model": d.get("model"), "response_id": d.get("id"), "status": d.get("status"),
+              "incomplete_details": d.get("incomplete_details"), "service_tier": d.get("service_tier"), "http_status": status,
+              "x_request_id": rid}
+    _append(stream_path, result)
+    return 0, result, False
+
+
+def _plain(x):
+    """A response field as plain data (a model object dumped), for the result record."""
+    return x.model_dump() if hasattr(x, "model_dump") else x

@@ -117,6 +117,7 @@ class Options:
     allow_same_vendor: bool = False        # permit a reviewer from the planner's own vendor
     mode: str = "train"            # `train`: concepts may supersede; `test`: add-only over a base run
     base_run: Optional[str] = None # a run whose accepted nodes and concepts this run starts from, read-only
+    copy_from: Optional[str] = None  # a subset run's source: at the run's first launch every law its subset does not list is copied from that run (`store.copy_entry`), which is never read again
     definition_precedence: Optional[Path] = None   # the operator's declared definition precedence (default config/definition_precedence.json)
     acquisition_profile: Optional[str] = None      # the operator's acquisition profile of the recordings (config/acquisition_profiles.json): its reviewed parameter is every `heading_since` step bound; none, and no rule may read `heading_since`
     openai_budget_usd: Optional[float] = None      # the run-wide limit on the second vendor's calls; reached, the run pauses (`paused_budget`)
@@ -129,16 +130,16 @@ class Options:
     review_submissions: int = 3                    # submissions of one reviewer session; the last one stands
     force_takeover: bool = False                   # end the live child process groups an earlier owner of the library left, instead of refusing
     label_repair: bool = False                     # check each law whose plan is gated on the training recordings inside the loop and route its outcome (off: a gated node is accepted, and the library is only scored after the run)
-    label_dataset: Optional[str] = None            # the training recordings the in-loop label check reads (required with `label_repair`)
+    label_dataset: Optional[str] = None            # the training recordings the in-loop label check reads (required with `label_repair`): one dataset folder, or several joined by a comma, each read apart
     label_repair_attempts: int = 2                 # label repairs per law (a re-planned law keeps its count); each session call of one, its re-ask included, is capped by `repair_budget_usd`, and its planner and coder sessions by `session_budget_usd`
     label_deferred: bool = False                   # with `label_repair`: no training recording is read on this machine; a law whose plan is gated is kept, not accepted, and recorded `awaiting_labels` for a later launch with the recordings
     label_stage: bool = False                      # with `label_repair`: this launch only checks laws on the training recordings and repairs them; it plans and codes nothing new
     label_repair_budget: int = 10                  # label repairs over the whole run, all laws together (a count, not an amount: the run's spending limits still bound every session)
     review_stage: bool = False                     # a review launch: properties drawn and checked, permission laws exempted; it plans, codes and label-checks nothing
     behaviour_reviewer: Optional[str] = None       # a review or labels launch may name the reviewer its run's first review entry fixed (none: that one); never a launch that generates
-    review_coverage: str = "strict"                # a review with holes: `strict` (waits for the operator) or `bounded` (review_unverified, carried, never counted reviewed); fixed at the run's start
+    review_coverage: str = "bounded"               # fixed at the run's start: `bounded` (no finding and only holes the review may leave open: `s_conditional`, counted apart and carried); `strict` is retired, refused for a new run and kept by a run that fixed it
     review_repair_attempts: int = 2                # review repairs rolled back per law, kept across restarts and stages
-    review_property_attempts: int = 2              # property sets asked per law (a failed one counted)
+    review_property_attempts: int = 2              # failed reviews per law (`property_failures`) before the law stops
     review_infra_attempts: int = 3                 # per law: a call refused before it was sent, or a check that did not run
     behaviour_review_budget_usd: Optional[float] = None   # the run-wide limit on the reviewer's model calls (required with a review launch that calls a model)
     dependency: str = "build_usable_v1"            # the cross-law dependency policy (`DEPENDENCY_POLICY`), declared by the code: fixed for the run's life
@@ -243,7 +244,7 @@ class Run:
     rechecked: dict[str, str] = field(default_factory=dict)   # an inherited record's id → the context it was last found sound on
     pending_notices: list[str] = field(default_factory=list)  # operator notices from a loop start, delivered by the next iteration
     label_states: dict[str, dict] = field(default_factory=dict)   # with `label_repair`: each checked law's routed outcome and the check it rests on
-    review_states: dict[str, dict] = field(default_factory=dict)  # with `review: required`: each law's property sets, active set, certificate and review counts
+    review_states: dict[str, dict] = field(default_factory=dict)  # with `review: required`: each law's last row, certificate, pending call, failure counts and the operator's decisions
     law_entries: Optional[dict] = None   # the live law ledger's entries (law ↦ entry), bound by the loop; else read from the ledger file
 
     @classmethod
@@ -778,10 +779,10 @@ def fences_of(snap: dict, run_id: str) -> dict[str, dict]:
 
 
 #: Record fields that are not what the record means: its recorded context, the accepted callers and
-#: planned users other records add to it, its fence, its inheritance, the versions of other laws'
-#: records it was planned on (`planned_on`) and the interfaces of the concepts it was planned on
-#: (`planned_on_concepts`).
-NOT_SEMANTIC = ("context", "callers", "used_by", "fenced", "provenance", "planned_on", "planned_on_concepts")
+#: planned users other records add to it, its fence, its inheritance, the run a subset run copied it
+#: from (`copied_from`), the versions of other laws' records it was planned on (`planned_on`) and the
+#: interfaces of the concepts it was planned on (`planned_on_concepts`).
+NOT_SEMANTIC = ("context", "callers", "used_by", "fenced", "provenance", "copied_from", "planned_on", "planned_on_concepts")
 
 
 def record_digest(rec: dict) -> str:
@@ -814,6 +815,42 @@ def chain_laws(run: Run) -> dict[str, "corpus.Law"]:
         if lf and paths.local(lf).exists():
             out.update({l.id: l for l in corpus.load_laws(paths.local(lf))})
     return out
+
+
+def copied_by(run_id: str) -> list[str]:
+    """The runs under `results/` whose subset entry record (`copy.json`) names `run_id` as their
+    source, sorted. Each run directory is tested by its record's presence alone, so nothing inside a
+    run without one, the source's own included, is opened. A record that cannot be read names its run
+    too: whether it copied `run_id` cannot be told, and no source is resumed on a guess."""
+    import os
+    out = []
+    if not paths.RESULTS.is_dir():
+        return out
+    with os.scandir(paths.RESULTS) as it:
+        for d in it:
+            f = Path(d.path) / "copy.json"
+            if d.name == run_id or not d.is_dir() or not f.is_file():
+                continue
+            try:
+                src = (json.loads(f.read_text(encoding="utf-8")).get("source") or {}).get("run_id")
+            except (OSError, ValueError, AttributeError):
+                src = run_id
+            if src == run_id:
+                out.append(d.name)
+    return sorted(out)
+
+
+def copy_tenancy_refusal(run_id: str, what: str) -> str | None:
+    """Why the run `run_id` may not be `what` (loop start, verify, reopen, index, label_check) in this
+    tree, or None: another run copied its laws from it (`copied_by`), and that run's records use the
+    same ids and library files, which its repairs may change; the source is continued or rescored in a
+    tree copy of its own."""
+    by = copied_by(run_id)
+    if not by:
+        return None
+    return (f"run `{run_id}` is the source of the subset run(s) {by} in this tree, which hold its copied records under the same ids "
+            f"and library files: it is not {what} here — continue or rescore it in a tree copy of its own; its recorded results "
+            "may still be read")
 
 
 def listed_laws(laws: Path | str | None) -> set[str]:

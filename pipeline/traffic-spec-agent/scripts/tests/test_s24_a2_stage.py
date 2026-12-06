@@ -466,8 +466,12 @@ class Classification(unittest.TestCase):
         self.assertEqual(stage.scoring_version_at(paths.REPO), label_check.scoring_version())
         from harness.phases import review
         self.assertTrue({f"prompts/{p}" for p in review.CONCEPT_REVIEW_PROMPTS} <= stage.FORBIDDEN_FILES)
-        for rel in stage.FORBIDDEN_FILES - {handoff.DOCTOR_TOOL}:
-            self.assertTrue((paths.REPO / rel).is_file(), rel)
+        from harness.phases import s_review
+        missing = sorted(rel for rel in stage.FORBIDDEN_FILES - {handoff.DOCTOR_TOOL} if not (paths.REPO / rel).is_file())
+        self.assertTrue(set(missing) <= set(s_review.SOURCES), missing)       # only the reviewer's own files, installed with it,
+        if missing:                                                            # and while one is missing it refuses every use
+            self.assertIn("not installed whole", s_review.refusal("gpt-6.1-sol"))
+        self.assertTrue(set(s_review.SOURCES) | {"harness/phases/s_review.py"} <= stage.FORBIDDEN_FILES)
 
 
 class Scope(unittest.TestCase):
@@ -847,16 +851,17 @@ class Commands(unittest.TestCase):
             self.assertEqual(stage.main(["enter", "r", "--kind", "review", "--from", "G0", "--transition", "t2",
                                          "--behaviour-reviewer", "fake"]), 0)
             self.assertEqual(stage.main(["enter", "r", "--kind", "review", "--from", "G0", "--transition", "t2",
-                                         "--behaviour_reviewer", "fake"]), 0)
+                                         "--behaviour_reviewer", "fake", "--coverage_authorization", "basis"]), 0)
             self.assertEqual(stage.main(["adopt", "r", "--old_checkout", "/o", "--transition", "t0"]), 0)
             self.assertEqual(stage.main(["adopt", "r", "--old-checkout", "/o", "--transition", "t0"]), 0)
             self.assertEqual(stage.main(["verify", "r", "G0"]), 1)
             self.assertEqual(stage.main(["restore", "r", "G0", "--into", "/d"]), 0)
-        self.assertEqual(calls, [("enter", ("r", "generation", "G0", "t1", "s.json", "1e5", None, None)),
+        self.assertEqual(calls, [("enter", ("r", "generation", "G0", "t1", "s.json", "1e5", None, None, None)),
                                  ("confirm", ("r", "t1", "12e4567", "up", None)),
-                                 ("enter", ("r", "generation", "G0", "t1", None, "d", "c", None)),
-                                 ("enter", ("r", "review", "G0", "t2", None, None, None, "fake")),
-                                 ("enter", ("r", "review", "G0", "t2", None, None, None, "fake")), ("adopt", ("r", "/o", "t0")),
+                                 ("enter", ("r", "generation", "G0", "t1", None, "d", "c", None, None)),
+                                 ("enter", ("r", "review", "G0", "t2", None, None, None, "fake", None)),
+                                 ("enter", ("r", "review", "G0", "t2", None, None, None, "fake", "basis")),
+                                 ("adopt", ("r", "/o", "t0")),
                                  ("adopt", ("r", "/o", "t0")),
                                  ("verify", "r", "G0"), ("restore", "r", "G0", Path("/d"))])
 

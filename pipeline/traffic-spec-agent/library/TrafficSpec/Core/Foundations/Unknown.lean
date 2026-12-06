@@ -15,7 +15,6 @@ namespace TrafficSpec
 inductive UnknownReason
   | absentAtom (name : String)            -- the source did not observe this atom for this entity
   | samplingGap (op : String)             -- observations too sparse for the window
-  | windowTruncated (op : String)         -- the window reaches past the start or end of the trace
   | identityGap (track : TrackId)         -- a bound track is not present and no link continues it
   | assumptionMissing (id : AsmId)        -- an `asm.*` the scene did not supply
   | intentionMissing (id : IntId)         -- an `int.*` the scene did not declare for the road user at the region
@@ -35,7 +34,6 @@ namespace UnknownReason
 def tag : UnknownReason → String
   | .absentAtom n => s!"absent_atom:{n}"
   | .samplingGap op => s!"sampling_gap:{op}"
-  | .windowTruncated op => s!"window_truncated:{op}"
   | .identityGap t => s!"identity_gap:{t}"
   | .assumptionMissing id => s!"assumption_missing:{id}"
   | .intentionMissing id => s!"intention_missing:{id}"
@@ -55,7 +53,7 @@ end UnknownReason
 structure R where
   v : Tri
   why : List UnknownReason := []
-  deriving Repr, Inhabited
+  deriving Repr, Inhabited, DecidableEq
 
 namespace R
 def t : R := ⟨.t, []⟩

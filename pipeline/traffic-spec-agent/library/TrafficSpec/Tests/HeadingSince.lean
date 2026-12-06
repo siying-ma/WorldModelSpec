@@ -21,14 +21,14 @@ def naiveStart (ψ : Array R) (i : Nat) : Except UnknownReason Nat := Id.run do
   for _ in [0:i + 1] do
     match ψ[k]!.v with
     | .u => return .error (ψ[k]!.why.head?.getD (.malformed OP))
-    | .f => if k = 0 then return .error (.windowTruncated OP) else k := k - 1
+    | .f => if k = 0 then return .error (.undefined OP) else k := k - 1
     | .t =>
-      if k = 0 then return .error (.windowTruncated OP)
+      if k = 0 then return .ok 0
       match ψ[k - 1]!.v with
       | .f => return .ok k
       | .u => return .error (ψ[k - 1]!.why.head?.getD (.malformed OP))
       | .t => k := k - 1
-  return .error (.windowTruncated OP)
+  return .error (.undefined OP)
 
 def naive (times : Array Q) (rate : Array (Option Q)) (g : Q) (ψ : Array R) (i : Nat) : Except UnknownReason Rat :=
   if !decide (0 < g.val) then .error (.malformed s!"{OP} step bound is not positive") else
@@ -92,7 +92,8 @@ def outcomes (seed : Nat) : List String :=
   F.size == 30 && (List.range 30).all fun i => agreeAt F (naive c.times c.rate c.g c.ψ i) i
 -- the cases reach every outcome, each many times
 def tally : List String := (List.range 500).flatMap outcomes
-#guard ["value", "sampling_gap", "absent_atom", "window_truncated", "malformed"].all fun o => tally.count o > 200
+#guard ["value", "sampling_gap", "absent_atom", "malformed"].all fun o => tally.count o > 200
+#guard tally.count "undefined" > 100
 #guard tally.count "value" > 2000
 
 -- ---------------------------------------------------------------------------------------------
@@ -131,24 +132,24 @@ def run (rows : List Row) (t : Term := hs) (step : Q := Q.ofInt 1) (β : Binding
   (evalTAll (ctxOf rows step β) t).toList.map show_
 def every (n : Nat) (f : Nat → Row) : List Row := (List.range n).map f
 def ints (xs : List Int) : List String := xs.map toString
-def TR : String := "window_truncated:heading_since"
+def UNDEF : String := "undefined:heading_since"
 def GAP : String := "sampling_gap:heading_since"
 def ABS : String := "absent_atom:kin_yaw_rate"
 def ASM : String := "assumption_missing:asm.onset"
 
 -- a left turn at +10°/s, sampled at 100 ms, onset at 100 ms: zero there, +1° per observation
 def left : List Row := every 31 fun k => { t := k * 100, on := some (k ≥ 1) }
-#guard run left = TR :: ints ((List.range 30).map Int.ofNat)
+#guard run left = UNDEF :: ints ((List.range 30).map Int.ofNat)
 -- a right turn: negative
 def right : List Row := every 31 fun k => { t := k * 100, yaw := some (-10), on := some (k ≥ 1) }
-#guard run right = TR :: ints ((List.range 30).map fun k => -Int.ofNat k)
+#guard run right = UNDEF :: ints ((List.range 30).map fun k => -Int.ofNat k)
 -- a stop mid-turn (yaw zero, ψ still true): the angle stays, then grows again
 def stop : List Row := every 21 fun k =>
   { t := k * 100, on := some (k ≥ 1), yaw := some (if k ≥ 11 && k ≤ 15 then 0 else 10), speed := if k ≥ 11 && k ≤ 15 then 0 else 5 }
-#guard run stop = TR :: ints ((List.range 20).map fun m => let k := m + 1; if k ≤ 10 then Int.ofNat k - 1 else if k ≤ 15 then 9 else Int.ofNat k - 6)
+#guard run stop = UNDEF :: ints ((List.range 20).map fun m => let k := m + 1; if k ≤ 10 then Int.ofNat k - 1 else if k ≤ 15 then 9 else Int.ofNat k - 6)
 -- ψ turns false mid-act: the start persists
 def falls : List Row := every 21 fun k => { t := k * 100, on := some (k ≥ 1 && k ≤ 5) }
-#guard run falls = TR :: ints ((List.range 20).map Int.ofNat)
+#guard run falls = UNDEF :: ints ((List.range 20).map Int.ofNat)
 -- a three-point manoeuvre: one rise gives the net angle over the legs; a rise per leg resets per leg
 def legYaw (k : Nat) : Int := if k ≤ 10 then 20 else if k ≤ 20 then -20 else 20
 def three (on : Nat → Bool) : List Row := every 31 fun k => { t := k * 100, yaw := some (legYaw k), on := some (on k) }
@@ -158,30 +159,30 @@ def perLeg (k : Nat) : Bool := k != 0 && k != 10 && k != 20
   (run (three perLeg))[30]! = "18"
 -- a repeated event: the second rise starts again from zero
 def twice : List Row := every 14 fun k => { t := k * 100, on := some ((k ≥ 1 && k ≤ 5) || k ≥ 10) }
-#guard run twice = TR :: ints [0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3]
--- ψ true at the first observation: truncated until the next rise; ψ never true: truncated
+#guard run twice = UNDEF :: ints [0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3]
+-- ψ true at the first observation: counted from it until the next rise; ψ never true: undefined
 def first : List Row := every 9 fun k => { t := k * 100, on := some (k != 5) }
-#guard run first = [TR, TR, TR, TR, TR, TR, "0", "1", "2"]
-#guard run (every 6 fun k => { t := k * 100, on := some false }) = List.replicate 6 TR
+#guard run first = ["0", "1", "2", "3", "4", "5", "0", "1", "2"]
+#guard run (every 6 fun k => { t := k * 100, on := some false }) = List.replicate 6 UNDEF
 -- ψ unknown: t,u,t; f,u,f; u,t; t,u,f (the conservative unknown)
 def onsets (xs : List (Option Bool)) : List Row := xs.zipIdx.map fun (b, k) => { t := k * 100, on := b }
-#guard run (onsets [some false, some true, none, some true, some true]) = [TR, "0", ASM, ASM, ASM]
-#guard run (onsets [some false, none, some false, some true, some true]) = [TR, ASM, ASM, "0", "1"]
+#guard run (onsets [some false, some true, none, some true, some true]) = [UNDEF, "0", ASM, ASM, ASM]
+#guard run (onsets [some false, none, some false, some true, some true]) = [UNDEF, ASM, ASM, "0", "1"]
 #guard run (onsets [none, some true, some true]) = [ASM, ASM, ASM]
-#guard run (onsets [some false, some true, none, some false, some false]) = [TR, "0", ASM, ASM, ASM]
+#guard run (onsets [some false, some true, none, some false, some false]) = [UNDEF, "0", ASM, ASM, ASM]
 -- the rate at the start covers the interval before it: missing there, still decided; missing just after: unknown
-#guard run (every 4 fun k => { t := k * 100, on := some (k ≥ 1), yaw := if k == 1 then none else some 10 }) = [TR, "0", "1", "2"]
-#guard run (every 4 fun k => { t := k * 100, on := some (k ≥ 1), yaw := if k == 2 then none else some 10 }) = [TR, "0", ABS, ABS]
+#guard run (every 4 fun k => { t := k * 100, on := some (k ≥ 1), yaw := if k == 1 then none else some 10 }) = [UNDEF, "0", "1", "2"]
+#guard run (every 4 fun k => { t := k * 100, on := some (k ≥ 1), yaw := if k == 2 then none else some 10 }) = [UNDEF, "0", ABS, ABS]
 -- intervals: a long one before the bracket has no effect; a long bracket (the onset somewhere in
 -- (0 s, 100 s]) and a long one after the start are sampling gaps; exactly the bound is within it
 def at_ (ts : List Int) (on : List Bool) : List Row := (ts.zip on).map fun (t, b) => { t, on := some b }
-#guard run (at_ [0, 2000, 2100, 2200] [false, false, true, true]) = [TR, TR, "0", "1"]
-#guard run (at_ [0, 100000, 100100] [false, true, true]) = [TR, GAP, GAP]
-#guard run (at_ [0, 100, 200, 1500, 1600] [false, true, true, true, true]) = [TR, "0", "1", GAP, GAP]
-#guard run (at_ [0, 100, 1100] [false, true, true]) = [TR, "0", "10"]
-#guard run (at_ [0, 100, 1101] [false, true, true]) = [TR, "0", GAP]
-#guard run (at_ [0, 1000, 1100] [false, true, true]) = [TR, "0", "1"]
-#guard run (at_ [0, 1001, 1100] [false, true, true]) = [TR, GAP, GAP]
+#guard run (at_ [0, 2000, 2100, 2200] [false, false, true, true]) = [UNDEF, UNDEF, "0", "1"]
+#guard run (at_ [0, 100000, 100100] [false, true, true]) = [UNDEF, GAP, GAP]
+#guard run (at_ [0, 100, 200, 1500, 1600] [false, true, true, true, true]) = [UNDEF, "0", "1", GAP, GAP]
+#guard run (at_ [0, 100, 1100] [false, true, true]) = [UNDEF, "0", "10"]
+#guard run (at_ [0, 100, 1101] [false, true, true]) = [UNDEF, "0", GAP]
+#guard run (at_ [0, 1000, 1100] [false, true, true]) = [UNDEF, "0", "1"]
+#guard run (at_ [0, 1001, 1100] [false, true, true]) = [UNDEF, GAP, GAP]
 
 -- the step bound: zero, negative, missing, a parameter not positive, arithmetic, a time; the bound's
 -- reasons hold at every observation and come before every reason of the data
@@ -258,12 +259,12 @@ def evalIn (rows : List Row) (gap : Q) (t : Term := hs) : Option (List String) :
   | .ok S => some ((evalTAll (S.ctx βx) t).toList.map show_)
   | .error _ => none
 #guard Grounding.acceptedLinks ((adjacent.map sceneOf).toArray) (seconds 1) = [(1, 5)]
-#guard evalIn adjacent (seconds 1) = some (TR :: ints ((List.range 10).map Int.ofNat))
+#guard evalIn adjacent (seconds 1) = some (UNDEF :: ints ((List.range 10).map Int.ofNat))
 def broken : List Row := every 11 fun k =>
   { t := k * 100, on := some (k ≥ 1), track := if k ≤ 5 then 1 else 5, present := k != 6 && k != 7,
     links := if k == 8 then [(1, 5)] else [] }
 #guard Grounding.acceptedLinks ((broken.map sceneOf).toArray) (seconds 1) = [(1, 5)]
-#guard evalIn broken (seconds 1) = some ([TR, "0", "1", "2", "3", "4"] ++ List.replicate 5 ABS)
+#guard evalIn broken (seconds 1) = some ([UNDEF, "0", "1", "2", "3", "4"] ++ List.replicate 5 ABS)
 def hsRule : Rule := { id := "t/hs", laws := [], binders := [{ name := "x", cls := .atom "ru_motor_vehicle" [X] [] }],
                        applicability := .tt, obligation := .cmp hs .le (.lit (degrees 1000) .degree) }
 #guard match Grounding.Setup.admit [hsRule] (broken.map sceneOf) (ρs (Q.ofInt 1)) (seconds 1) with
@@ -272,8 +273,8 @@ def hsRule : Rule := { id := "t/hs", laws := [], binders := [{ name := "x", cls 
   | .error _ => false
 -- a missing yaw rate on a present track, and the track absent before its first sighting: both the
 -- yaw rate's absence
-#guard run (every 5 fun k => { t := k * 100, on := some (k ≥ 1), yaw := if k == 3 then none else some 10 }) = [TR, "0", "1", ABS, ABS]
-#guard run (every 5 fun k => { t := k * 100, on := some (k ≥ 1), present := k ≥ 3 }) = [TR, "0", ABS, ABS, ABS]
+#guard run (every 5 fun k => { t := k * 100, on := some (k ≥ 1), yaw := if k == 3 then none else some 10 }) = [UNDEF, "0", "1", ABS, ABS]
+#guard run (every 5 fun k => { t := k * 100, on := some (k ≥ 1), present := k ≥ 3 }) = [UNDEF, "0", ABS, ABS, ABS]
 
 -- ---------------------------------------------------------------------------------------------
 -- E. Concepts: a quantity concept with a track formal and a step formal whose onset quantifies over
@@ -402,8 +403,8 @@ def hsContexts : List SemCtx :=
 #guard_msgs (whitespace := lax) in #print axioms Accumulate.decided_anchored
 /-- info: 'TrafficSpec.Accumulate.none_observed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in #print axioms Accumulate.none_observed
-/-- info: 'TrafficSpec.Accumulate.onset_before_recording' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in #print axioms Accumulate.onset_before_recording
+/-- info: 'TrafficSpec.Accumulate.from_first' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms Accumulate.from_first
 /-- info: 'TrafficSpec.Accumulate.no_anchor_unknown' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in #print axioms Accumulate.no_anchor_unknown
 /-- info: 'TrafficSpec.Accumulate.wide_interval' depends on axioms: [propext, Classical.choice, Quot.sound] -/

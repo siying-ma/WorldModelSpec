@@ -229,10 +229,11 @@ def training_citations_of_heldout(train: list[dict], held: set[str], meta: dict[
     return sorted((row["id"], ref) for row in train for ref in cited_laws(row, meta) if ref in held)
 
 
-def split_definitions(rows: list[dict], definitions: list[dict]) -> list[dict]:
-    """The posted definitions the pipeline's definition resolver reaches from `rows`."""
-    from subset import definitions_for
-    return definitions_for(rows, definitions)
+def split_definitions(rows: list[dict], definitions: list[dict], ontology: Path | None = None) -> list[dict]:
+    """The posted definitions the pipeline's definition resolver reaches from `rows`, and those the
+    road-user class contracts of `ontology` (by default the training ontology) cite."""
+    from subset import ONTOLOGY, definitions_for
+    return definitions_for(rows, definitions, ontology or ONTOLOGY)
 
 
 def update_versioned_views():
@@ -254,7 +255,7 @@ def update_versioned_views():
     dump("train/laws.jsonl", posted(train))
     dump("train/definitions.jsonl", posted(definitions))
     dump("test/laws.jsonl", posted(test))
-    dump("test/definitions.jsonl", posted(split_definitions(test, corpus_definitions)))
+    dump("test/definitions.jsonl", posted(split_definitions(test, corpus_definitions, ATOMS_MD)))
     # Use the ontology's current declarations, including atoms added upstream,
     # rather than treating the lexical scanner as the vocabulary catalogue.
     atom_ids = set(re.findall(r"^\| `((?:ru|kin|st|dev|sig|env|rel)\.[a-z_]+)` \|", ATOMS_MD.read_text(), re.M))

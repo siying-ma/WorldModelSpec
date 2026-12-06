@@ -4,7 +4,7 @@ case's label.
     python3 evaluate_cases.py PACKAGE CASES [--manifest M] [--intake PROFILE] [--case GLOB] [--law ID ...] [--rule ID ...]
                               [--explain none|violations|all] [--timeout S] [--jobs N] [--out FILE.jsonl]
 
-PACKAGE is a built verifier package (e.g. `demo38`, after its `./install.sh`). CASES is a directory
+PACKAGE is a built verifier package (e.g. `demo39`, after its `./install.sh`). CASES is a directory
 with one sub-directory per recording, holding `trace.json`, `manifest.json` (optional: without it
 every atom is taken as observed) and `label.json` (optional). A label names the law it is about
 (`law_id`) and the expected verdict (`recorded_label`: `compliant`, `violation` or `not applicable`;
@@ -25,11 +25,11 @@ Every case selected gets one status, so the denominator is fixed:
 | `mismatch` | the law's verdict is decided and differs from the label |
 | `unknown` | the law's verdict is unknown (the trace does not supply what it turns on) |
 | `undecided` | a rule of the law passed the deadline or the monitor failed |
-| `no_rule` | the package holds no rule of the labelled law |
+| `no_rule` | the package holds no rule of the labelled law (one whose rules it left out is in the report's `not_covered_laws`) |
 | `unlabelled` | the case has no label (its verdict is still reported) |
 
-A case whose law the package verifies only under an approved abstraction (the law's
-`partial_coverage`) keeps its status, and is marked `partial` in the table and its JSON line; its
+A case whose law the package verifies only under an approved abstraction, or without some of its
+obligations (the law's `partial_coverage`, with `missing_obligations`), keeps its status, and is marked `partial` in the table and its JSON line; its
 agreement is reported apart, never as full statutory compliance. A case marked `full` is complete
 within the approved task scope (scope readings are disclosed in the rule's reading); not a
 word-by-word verification of every qualifier of the statute.
@@ -80,6 +80,8 @@ def main(argv=None) -> int:
     ap.add_argument("cases", type=Path, help="a directory of case directories (trace.json, manifest.json, label.json)")
     ap.add_argument("--manifest", type=Path,
                     help="read every recording under this manifest instead of its own (e.g. one the data producer provides again)")
+    ap.add_argument("--no-focus", action="store_true",
+                    help="keep every intersection and carrier, not only those that concern the subject")
     ap.add_argument("--all-road-users", action="store_true",
                     help="judge every road user a rule can bind, not only the subject (the ego) the labels judge")
     ap.add_argument("--intake", help="take each recording in by this parser's profile first (e.g. carla)")
@@ -116,7 +118,8 @@ def main(argv=None) -> int:
             try:
                 rep = verify(case / "trace.json", manifest if manifest.exists() else None, rules=a.rules,
                              law_ids=a.law_ids, timeout=a.timeout, jobs=a.jobs, explain=explain,
-                             intake=a.intake, all_road_users=a.all_road_users)
+                             intake=a.intake, all_road_users=a.all_road_users,
+                             focus=not a.no_focus)
                 st, verdict = status(law, expected, rep["laws"])
             except (VerifierError, ValueError, OSError) as e:
                 rep, st, verdict = {"error": str(e)}, "undecided", None
@@ -132,7 +135,8 @@ def main(argv=None) -> int:
         print(f"labelled agreement: {tally['match']}/{labelled} (every labelled case counts: unknown, undecided and no_rule are not matches)")
     plabelled = sum(v for k, v in partial.items() if k != "unlabelled")
     if plabelled:
-        print(f"partial coverage, apart (an approved abstraction, not full statutory compliance): {partial['match']}/{plabelled}")
+        print(f"partial coverage, apart (an approved abstraction or an obligation left out of the package, "
+              f"not full statutory compliance): {partial['match']}/{plabelled}")
     if a.manifest:
         print(f"manifest: every recording read under {a.manifest}")
     if a.intake:

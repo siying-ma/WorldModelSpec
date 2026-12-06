@@ -837,16 +837,162 @@ class NewCases22(_Tmp):
             opub.build(up, self.root / "out", LIBRARY, jobs=1)
 
 
+class LeftOut(_Tmp):
+    """Recordings a pin leaves out: those whose case archive it names as incomplete (the 2026-11-23 package),
+    and those stating sets of no demo set (the 2026-11-21 export)."""
+    def test_an_incomplete_archive_is_left_out_and_every_other_still_required(self):
+        cases = [dict(RECNEW[0], rid="7" * 64, case="C8-NRS-7-a", law="NRS-7"),
+                 dict(RECNEW[1], rid="8" * 64, case="C8-NRS-7-b", law="NRS-7")]
+        up = make_update(self.root / "up", [], cases, {"7" * 64: per_user_trace(), "8" * 64: per_user_trace()})
+        gone = json.loads((up / "package-manifest.json").read_text())["records"][1]
+        shutil.rmtree(up / "new-cases" / gone["extracted_directory"])
+        incomplete = {gone["zip"]: gone["sha256"]}
+        with mock.patch.object(opub, "DELIVERIES", update_pin(up, incomplete=incomplete)):
+            rec = opub.build(up, self.root / "out", LIBRARY, jobs=1)["training"]
+        out = self.root / "out"
+        self.assertEqual(list(rec["recordings"]), ["7" * 64])
+        self.assertEqual(rec["built_from"]["left_out"],
+                         {"8" * 64: {"case_id": "C8-NRS-7-b", "zip": gone["zip"], "sets": None,
+                                     "reason": "not delivered: its case archive is incomplete"}})
+        self.assertFalse(rec["root_files"]["copied"])
+        self.assertFalse((out / "package-manifest.json").exists())
+        self.assertEqual(dataset.build(out, self.root / "ds", LIBRARY, jobs=1)["counts"]["recordings"], 1)
+        shutil.rmtree(out)
+        for over, pattern in (({gone["zip"]: "0" * 64}, "pinned incomplete archive"),
+                              ({"new-cases/99-x.zip": gone["sha256"]}, "pinned incomplete archive"),
+                              ({}, "does not hold exactly the package.s case folders")):
+            with mock.patch.object(opub, "DELIVERIES", update_pin(up, incomplete=over)), \
+                    self.assertRaisesRegex(o1108.OverlayError, pattern):
+                opub.build(up, self.root / "out", LIBRARY, jobs=1)
+            self.assertFalse(out.exists())
+
+    def test_a_recording_of_no_demo_set_is_left_out_where_the_pin_says_so(self):
+        full = dict(RECNEW[1], sets=["full-train"])
+        dl = make_pub(self.root / "dl", [RECNEW[0], full], sup=True, new=True, traces=PER_USER_TRACES)
+        self.refused(dl, "name no demo set")
+        rec = self.build(dl, no_demo_set_left_out=True)["training"]
+        self.assertEqual(list(rec["recordings"]), ["1" * 64])
+        self.assertEqual(rec["built_from"]["left_out"],
+                         {"2" * 64: {"case_id": "C6-NRS-5-b", "zip": f"02-C6-NRS-5-b--{'2' * 12}.zip",
+                                     "sets": ["full-train"], "reason": "in no demo set"}})
+        self.assertEqual(rec["layout"]["sets"], {"demo-train": 1, "full-train": 1})
+        self.assertNotIn("2" * 64, (self.root / "out" / "recordings.csv").read_text())
+        self.assertFalse(rec["root_files"]["copied"])
+        shutil.rmtree(self.root / "out")
+        self.refused(make_pub(self.root / "b", [RECNEW[0], dict(full, split="testing")], sup=True, new=True,
+                              traces=PER_USER_TRACES), "is not the split of its sets", no_demo_set_left_out=True)
+
+
+def make_sets_only(root: Path, recs, traces: dict, parts: int = 0) -> Path:
+    """A package of the 2026-11-25 shape: case folders under `new-cases/`, `parts` metadata archives that are
+    not placed, its source manifests and earlier exports listed, records stating sets with no split, no law
+    and no case folder, each file list keyed `<folder>/<file>`; returns its root."""
+    tmp = make_pub(root.with_name(root.name + "-staging"), recs, sup=True, traces=traces)
+    base = root / "new-cases"
+    base.mkdir(parents=True)
+    records = []
+    for r in json.loads((tmp / "package-manifest.json").read_text())["records"]:
+        dname = r["extracted_directory"]
+        (tmp / dname / "SHA256SUMS").unlink()
+        shutil.move(str(tmp / dname), str(base / dname))
+        records.append({"recording_id": r["recording_id"], "case_id": r["case_id"], "sets": r["sets"],
+                        "expected_label": r["existing_signed_outcome"], "zip": f"new-cases/{r['zip']}",
+                        "sha256": r["sha256"], "bytes": 1,
+                        "file_sha256": {f"{dname}/{f}": h for f, h in r["file_sha256"].items()}})
+    shutil.rmtree(tmp)
+    ps = [{"zip": f"metadata-updates/metadata-updates-{i:02d}.zip", "recordings": 1, "sha256": sha(bytes([i]))}
+          for i in range(1, parts + 1)]
+    pkg = {"source_manifests": [{"path": "/x/current.json", "sha256": "n4-a"}, {"path": "/x/prior.json", "sha256": "n4-b"}],
+           "previous_exports": [{"path": "/x/17.json", "sha256": "o17-sha"}, {"path": "/x/39.json", "sha256": "o39-sha"}],
+           "records": records, "metadata_zip_parts": ps}
+    (root / "package-manifest.json").write_text(json.dumps(pkg))
+    (root / "SHA256SUMS").write_text(f"{sha(b'index')}  00-INDEX.zip\n" + "".join(f"{p['sha256']}  {p['zip']}\n" for p in ps)
+                                     + "".join(f"{r['sha256']}  {r['zip']}\n" for r in records))
+    (root / "README.md").write_text("export\n")
+    return root
+
+
+NEW4_KEY = "b99bd4239053e8a24b0c6af035ebced649790be6a30d694ba642d448ce72577d"
+NEW29_KEY = "7313aeb5dac28ccb14efaf3771442f2daea66a6dffaef4e92fe04042d566486f"
+
+
+class SetsOnly25(_Tmp):
+    """The package of 2026-11-25: sets stated per record with no split, no law and no case folder in the
+    records; case folders under `new-cases/`, with metadata archives that are not placed."""
+    def build_pinned(self, dl: Path) -> dict:
+        pkg = json.loads((dl / "package-manifest.json").read_text())
+        mans = [sha((dl / "new-cases" / next(iter(r["file_sha256"])).split("/")[0] / "manifest.json").read_bytes())
+                for r in pkg["records"]]
+        pin = opub.DELIVERIES[NEW4_KEY] | {
+            "name": "n4-a", "source_manifests": opub.package_sources(pkg), "prior_exports": opub.prior_exports(pkg),
+            "root_sums_sha256": sha((dl / "SHA256SUMS").read_bytes()),
+            "manifests": {m: ("src-p", opub.PER_USER) for m in mans}, "shared": mans[0]}
+        with mock.patch.object(opub, "DELIVERIES", {"n4-a": pin}):
+            return opub.build(dl, self.root / "out", LIBRARY, jobs=1)
+
+    def test_new_cases_with_sets_alone(self):
+        recs = [dict(RECNEW[0], rid="4" * 64, case="C9-NRS-8-a", law="NRS-8"),
+                dict(RECNEW[1], rid="5" * 64, case="C9-NRS-8-b", law="NRS-8", sets=["demo-train"])]
+        dl = make_sets_only(self.root / "dl", recs, {"4" * 64: per_user_trace(), "5" * 64: per_user_trace()}, parts=2)
+        rec = self.build_pinned(dl)["training"]
+        out = self.root / "out"
+        self.assertEqual({r: (v["sets"], v["split"], v["sets_stated"]) for r, v in rec["recordings"].items()},
+                         {"4" * 64: (["demo-train", "full-train"], "training", True),
+                          "5" * 64: (["demo-train"], "training", True)})
+        self.assertEqual(rec["built_from"]["prior_export_manifest_sha256s"], ["o17-sha", "o39-sha"])
+        self.assertEqual(json.loads((out / "sets/demo-train/scope.json").read_text())["source_version"], "n4-a")
+        self.assertEqual(rec["files"]["traces_rewritten"], 0)
+        rows, _shared, _sel = dataset.read_delivery(out)
+        self.assertEqual({r["law_id"] for r in rows}, {"NRS-8"})
+        self.assertEqual(dataset.build(out, self.root / "ds", LIBRARY, jobs=1)["counts"]["recordings"], 2)
+
+    def test_a_testing_set_goes_to_the_held_out_folder(self):
+        recs = [dict(RECNEW[0], rid="4" * 64, case="C9-NRS-8-a", law="NRS-8"),
+                dict(RECNEW[1], rid="5" * 64, case="C9-NRS-8-b", law="NRS-8", sets=["demo-test", "full-test"])]
+        dl = make_sets_only(self.root / "dl", recs, {"4" * 64: per_user_trace(), "5" * 64: per_user_trace()})
+        recs_out = self.build_pinned(dl)
+        self.assertEqual({sp: sorted(r["recordings"]) for sp, r in recs_out.items()},
+                         {"training": ["4" * 64], "testing": ["5" * 64]})
+
+    def test_a_stated_split_mixed_sets_or_a_folderless_record_refused(self):
+        recs = [dict(RECNEW[0], rid="4" * 64, case="C9-NRS-8-a", law="NRS-8")]
+        dl = make_sets_only(self.root / "a", recs, {"4" * 64: per_user_trace()})
+        pkg = json.loads((dl / "package-manifest.json").read_text())
+        pkg["records"][0]["split"] = "training"
+        (dl / "package-manifest.json").write_text(json.dumps(pkg))
+        with self.assertRaisesRegex(o1108.OverlayError, "states a split"):
+            self.build_pinned(dl)
+        dl = make_sets_only(self.root / "b", [dict(recs[0], sets=["demo-train", "full-test"])], {"4" * 64: per_user_trace()})
+        with self.assertRaisesRegex(o1108.OverlayError, "is not the split of its sets"):
+            self.build_pinned(dl)
+        dl = make_sets_only(self.root / "c", recs, {"4" * 64: per_user_trace()})
+        pkg = json.loads((dl / "package-manifest.json").read_text())
+        pkg["records"][0]["file_sha256"]["elsewhere/x.json"] = "0" * 64
+        (dl / "package-manifest.json").write_text(json.dumps(pkg))
+        with self.assertRaisesRegex(o1108.OverlayError, "names no case folder"):
+            self.build_pinned(dl)
+        self.assertFalse((self.root / "out").exists())
+
+
 class Pins(unittest.TestCase):
     def test_pins_are_the_real_deliveries(self):
         self.assertEqual({p["name"] for p in opub.DELIVERIES.values()},
                          {"published39-20261117", "new26-after-original39-20261119", "new39-after-previous65-20261120",
-                          "new25-after-previous104-20261120", "new8-and-judgment-metadata91-20261122"})
+                          "new25-after-previous104-20261120", "new29-after-previous129-20261121",
+                          "new8-and-judgment-metadata91-20261122", "new17-and-judgment-metadata8-20261123",
+                          "training-only-new4-metadata94-20261125"})
         for k, p in opub.DELIVERIES.items():
             self.assertIn(p["shared"], p["manifests"])
             self.assertIn(k, p["source_manifests"])
             self.assertTrue(all(c in (opub.PRIOR, opub.PER_USER) for _s, c in p["manifests"].values()))
         self.assertEqual(o1108.target_ontology(LIBRARY)["atoms_md_sha256"], o1108.PIN_ONTOLOGY_ATOMS_MD_SHA256)
+
+    def test_a_manifest_two_deliveries_pin_has_one_source_and_contract(self):
+        seen = {}
+        for p in opub.DELIVERIES.values():
+            for m, sc in p["manifests"].items():
+                self.assertEqual(seen.setdefault(m, sc), sc, m)
+        self.assertIn(opub.MANIFESTS_NEW8[0], opub.DELIVERIES[NEW29_KEY]["manifests"])
 
 
 if __name__ == "__main__":

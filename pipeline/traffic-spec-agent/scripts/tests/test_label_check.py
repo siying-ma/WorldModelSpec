@@ -63,9 +63,7 @@ print(json.dumps({{'kind': 'subject', 'ego': spec.get('ego', [1]), 'binders': {{
 """
 # The stand-in explain refuses, as the real one does, a binding that does not name every binder of
 # the rule (the binders of its groundings in `fake.json`), and can answer with a large report. It
-# reports the grounding's truncated windows as `fake.json` gives them for the rule
-# (`"windows": {rule: section}`), echoes an interval it is given (`window`), or fails where
-# `"explain_fail"` names the rule.
+# echoes an interval it is given (`window`), or fails where `"explain_fail"` names the rule.
 FAKE_EXPLAIN = """#!{py}
 import json, sys
 args = sys.argv[1:]
@@ -78,10 +76,8 @@ if {{b.split('=')[0] for b in binds}} != names:
 if rule in spec.get('explain_fail', []):
     sys.stderr.write('explain: failed'); sys.exit(2)
 window = [int(args[args.index(o) + 1]) for o in ('--from', '--to') if o in args]
-wins = spec.get('windows', {{}}).get(rule)
-grounds = [{{'binding': {{b.split('=')[0]: int(b.split('=')[1]) for b in binds}}, 'windows': wins}}] if wins else []
 print(json.dumps({{'rule': rule, 'bind': sorted(binds), 'scan': [{{'value': 'x' * 300}}] * spec.get('big', 1),
-                  **({{'window': window}} if window else {{}}), **({{'groundings': grounds}} if grounds else {{}})}}))
+                  **({{'window': window}} if window else {{}})}}))
 """
 
 
@@ -183,6 +179,31 @@ class LabelCheckTests(_Fixture):
         shutil.rmtree(self.root / "ds")
         c = self.check([("a", "L", "compliant", False, OK), ("b", "L", "compliant", False, BAD)])
         self.assertEqual(c.outcome, "mismatch")
+
+    def test_only_an_outcome_routed_to_label_repair_states_a_repair_goal(self):
+        from harness.loop import LABEL_ROUTES
+        self.assertEqual(set(label_check.REPAIR_OUTCOMES), {o for o, r in LABEL_ROUTES.items() if r == "awaiting_label_repair"})
+        none = "Rules checked together: R1, R2. The label check gives this law no label repair goal: its results are context only.\n"
+        blocked = {"R1": [["unknown", {"x": 1}]], "R2": [["not_applicable", {"x": 1}]]}
+        cases = {"aligned": [("a", "L", "compliant", False, OK)],
+                 "unverified": [("a", "L", "compliant", False, OK), ("b", "L", "compliant", False, blocked)],
+                 "mismatch": [("a", "L", "compliant", False, OK), ("b", "L", "compliant", False, BAD)]}
+        import shutil
+        for outcome, recs in cases.items():
+            shutil.rmtree(self.root / "ds", ignore_errors=True)
+            c = self.check(recs)
+            self.assertEqual(c.outcome, outcome)
+            block = label_check.render_evidence(c)
+            if outcome == "mismatch":
+                self.assertIn("Rules checked together: R1, R2. Repair goal: labelled semantic.\n", block)
+                self.assertNotIn("no label repair goal", block)
+            else:
+                self.assertIn(none, block)
+                self.assertNotIn("Repair goal", block)
+        c.outcome = "undecided"
+        self.assertIn("Rules checked together: R1, R2. Repair goal: coverage.\n", label_check.render_evidence(c))
+        c.outcome = "aligned"
+        self.assertIn("Repair goal: coverage.\n", label_check.render_evidence(c, "coverage"))
 
     def test_a_rule_with_two_binders_is_explained_with_its_whole_binding(self):
         two = {"R1": [["violated", {"x": 1, "other": 2}], ["compliant", {"x": 2, "other": 1}]],
@@ -308,7 +329,7 @@ class SiblingsAndFreeze(_Fixture):
 # ---------------------------------------------------------------------------------------------
 # The whole recording, on the reason-carrying segments of the whole trace
 # ---------------------------------------------------------------------------------------------
-TRUNC = ["window_truncated:since"]
+GAP = ["sampling_gap:since"]
 
 
 def sg(a, z, v, reasons=()):
@@ -334,18 +355,21 @@ class WholeRecording(_Fixture):
                 self.assertEqual((s.verdict, s.status, c.outcome), ("violated", "mismatch", "mismatch"))
 
     def test_a_violation_wins_over_an_unknown(self):
-        _, s = self.one([sg(0, 3000, "unknown", TRUNC), sg(4000, 4000, "violated"), sg(5000, 9000, "compliant")], label="violation")
+        _, s = self.one([sg(0, 3000, "unknown", GAP), sg(4000, 4000, "violated"), sg(5000, 9000, "compliant")], label="violation")
         self.assertEqual((s.verdict, s.status, s.blockers), ("violated", "match", []))
 
     def test_an_unknown_anywhere_is_joined_and_every_reason_is_a_blocker(self):
-        c, s = self.one([sg(0, 2000, "unknown", ["sampling_gap:once"]), sg(3000, 4000, "unknown", TRUNC),
+        G, I = "sampling_gap:once", "identity_gap:7"
+        c, s = self.one([sg(0, 2000, "unknown", [G]), sg(3000, 4000, "unknown", [I, G]),
                          sg(5000, 6000, "compliant"), sg(7000, 8000, "unknown", ["division_by_zero:d"]),
-                         sg(9000, 9000, "unknown", ["window_truncated:eventually"])])
+                         sg(9000, 9000, "unknown", [G])])
         self.assertEqual((s.verdict, s.status), ("unknown", "unknown"))
         self.assertEqual(sorted((b["reason"], b["handling"]) for b in s.blockers),
-                         [("division_by_zero:d", "library"), ("sampling_gap:once", "data"),
-                          ("window_truncated:eventually", "time_contract"), ("window_truncated:since", "time_contract")])
+                         [("division_by_zero:d", "library"), ("identity_gap:7", "data"), ("sampling_gap:once", "data")])
         self.assertEqual(c.outcome, "undecided")                          # the library's blocker routes it
+
+    def judged(self, s, rule="R1"):
+        return s.rules[rule]["judged"][0]
 
     def test_only_the_ego_groundings_are_joined(self):
         r1 = [["", {"x": 1, "o": 2}, [], [sg(0, 9000, "compliant")]],
@@ -361,8 +385,8 @@ class WholeRecording(_Fixture):
         self.assertEqual(c.scored[0].status, "match")
 
     def test_several_rules_join_in_order(self):
-        unknown_in = [["", {"x": 1}, [], [sg(0, 9000, "unknown", TRUNC)]]]
-        _, s = self.one([sg(0, 9000, "unknown", TRUNC)], label="violation",
+        unknown_in = [["", {"x": 1}, [], [sg(0, 9000, "unknown", GAP)]]]
+        _, s = self.one([sg(0, 9000, "unknown", GAP)], label="violation",
                         r2=[["", {"x": 1}, [], [sg(0, 3000, "compliant"), sg(4000, 4000, "violated"), sg(5000, 9000, "compliant")]]])
         self.assertEqual((s.verdict, s.status), ("violated", "match"))   # a violation of one rule wins over the other's unknown
         _, s = self.one([sg(0, 9000, "compliant")], r2=unknown_in)

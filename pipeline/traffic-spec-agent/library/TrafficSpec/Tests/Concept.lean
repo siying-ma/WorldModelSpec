@@ -27,6 +27,10 @@ def both : Concept :=
 def cs : List Concept := [halted, touching, both]
 
 #guard halted.leanName = "drv_motion_halted"
+-- the kernel computes a concept's name and its expansion
+example : halted.leanName = "drv_motion_halted" := by decide
+example : (match Concept.expand [halted] (.derived "drv_motion_halted" [X] [mps 1, sec 2]) with
+    | .holdsFor .time _ "x" _ => true | _ => false) = true := by decide
 #guard halted.atoms = ["kin_time", "kin_speed"]
 def kinds : Concept :=
   { id := "drv.position.in_kind", contract := "the user occupies some region of the given kind"

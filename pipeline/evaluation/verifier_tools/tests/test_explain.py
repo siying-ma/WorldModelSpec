@@ -3,7 +3,7 @@
     PKG=<built package copy> CASES=<recorded cases dir> python3 -m unittest -v tests/test_explain.py
 
 `run_tests.sh` builds a copy of the delivered package and passes it as PKG; the delivered package
-(`DELIVERED`, default ../../verifier/demo38) is only read.
+(`DELIVERED`, default ../../verifier/demo39) is only read.
 
 Each test names the behaviour it checks. A case directory holds `trace.json` and `manifest.json`;
 CASES is a directory of them, by case name or, as in a delivery's `work/<set>/` folder, as
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,12 +25,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
-DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo38")).resolve()
+DELIVERED = Path(os.environ.get("DELIVERED", TOOLS.parent / "verifier" / "demo39")).resolve()
 PKG = Path(os.environ.get("PKG", DELIVERED)).resolve()
 BIN = PKG / "lean" / ".lake" / "build" / "bin"
 EXPLAIN, MONITOR = BIN / "explain", BIN / "monitor"
 READING = PKG / "data" / "reading.json"
-CASES = Path(os.environ.get("CASES", "/local-scratch2/sma407/deliveries/published39-r9-m2-carla/work/demo-train"))
+CASES = Path(os.environ.get("CASES", "/local-scratch2/sma407/deliveries/published39-r9-m2/work/demo-train"))
 RULE = "NRS_484B_600_1e"
 ABOVE, BELOW = "C230222-focused-600-1e-80-above", "C230222-focused-600-1e-80-below"
 
@@ -81,8 +82,11 @@ class SingleSource(unittest.TestCase):
     def test_the_template_matches_the_delivered_package(self):
         template = TOOLS.parent / "verifier" / "template"
         for f in ("README.md", "install.sh", "verify", "traffic_verifier/core.py", "traffic_verifier/cli.py",
-                  "traffic_verifier/normalize.py", "traffic_verifier/intake.py", "traffic_verifier/__init__.py", "traffic_verifier/__main__.py"):
-            self.assertEqual((template / f).read_bytes(), (DELIVERED / f).read_bytes(), f)
+                  "traffic_verifier/normalize.py", "traffic_verifier/intake.py", "traffic_verifier/focus.py", "traffic_verifier/__init__.py", "traffic_verifier/__main__.py"):
+            delivered = (DELIVERED / f).read_bytes()
+            if f == "README.md":               # a package's own note on its reduction is its own
+                delivered = re.sub(rb"\n## This delivered version is reduced\n.*?(?=\n## )", b"", delivered, flags=re.S)
+            self.assertEqual((template / f).read_bytes(), delivered, f)
 
 
 class ExplainProgram(unittest.TestCase):
@@ -244,6 +248,63 @@ class Verifier(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("relatively closest to", p.stdout)
         self.assertIn("kin_speed", p.stdout)
+
+
+class LeftOut(unittest.TestCase):
+    """The rules a package leaves out (`removed` in its rules.json): a law that keeps other rules is
+    partial coverage naming them, never full compliance; a law with none left is not covered. The
+    monitor is replaced by a stub, so only the join of rule verdicts into law verdicts is checked."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(PKG))
+        from traffic_verifier import core
+        cls.core = core
+        cls.gone = core.removed()
+        if not cls.gone:
+            raise unittest.SkipTest("the package leaves out no rule")
+
+    def verify(self, **sel):
+        core = self.core
+        stub = lambda rule, *a: ({"rule": rule, "verdict": "compliant", "abstractions": [], "groundings": []}, None)
+        saved = core._run_rule, core.MONITOR
+        core._run_rule, core.MONITOR = stub, Path(sys.executable)
+        try:
+            return core.verify("unused.json", normalize_input=False, focus=False, explain=False, **sel)
+        finally:
+            core._run_rule, core.MONITOR = saved
+
+    def test_a_law_with_rules_left_is_partial_and_names_what_is_missing(self):
+        table, rep = self.core.laws(), self.verify()
+        for law in {m["law"] for m in self.gone.values()} & set(rep["laws"]):
+            v = rep["laws"][law]
+            self.assertEqual(v["verdict"], "compliant")
+            self.assertTrue(v["partial_coverage"])
+            self.assertIn(law, rep["partial_coverage_laws"])
+            self.assertEqual({m["rule"] for m in v["missing_obligations"]},
+                             {r for r, m in self.gone.items() if m["law"] == law})
+            self.assertTrue(all(m["obligation"] for m in v["missing_obligations"]))
+            self.assertEqual({r["rule"] for r in v["rules"]}, {r for r, m in table.items() if m["law"] == law})
+        for law, v in rep["laws"].items():
+            self.assertEqual(bool(v["missing_obligations"]), law in {m["law"] for m in self.gone.values()})
+
+    def test_a_law_with_no_rule_left_is_not_covered(self):
+        kept = {m["law"] for m in self.core.laws().values()}
+        bare = sorted({m["law"] for m in self.gone.values()} - kept)
+        if not bare:
+            self.skipTest("every law with a rule left out keeps another rule")
+        for rep in (self.verify(), self.verify(law_ids=bare)):
+            self.assertEqual(rep["not_covered_laws"], bare)
+            for law in bare:
+                self.assertNotIn(law, rep["laws"])
+                self.assertNotIn(law, rep["violated_laws"])
+                self.assertTrue(rep["not_covered"][law]["missing_obligations"])
+
+    def test_the_packaged_rules_and_the_left_out_ones_are_apart(self):
+        self.assertFalse(set(self.core.laws()) & set(self.gone))
+        prov = json.loads((PKG / "PROVENANCE.json").read_text())
+        self.assertEqual(sorted(prov["rules"]), sorted(self.core.laws()))
+        self.assertFalse(set(prov["rules"]) & set(self.gone))
 
 
 class SubjectOnly(unittest.TestCase):

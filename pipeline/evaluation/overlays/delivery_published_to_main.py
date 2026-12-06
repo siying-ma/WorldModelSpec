@@ -1,9 +1,9 @@
 """Migration and layout overlay: the producer's published exports (layout
 `canonical-recording-links-v1`, one folder per case) — the 39-recording comparison delivery of
-2026-11-17, the 26-recording supplement of 2026-11-19 and the 39- and 25-recording exports of
-2026-11-20 — each rewritten on its own so that it decodes under main's ontology and is read by
-`recorded.dataset build`, with no observation added and none removed but the grade and curvature a
-prior-contract source wrote per region.
+2026-11-17, the 26-recording supplement of 2026-11-19, the 39- and 25-recording exports of
+2026-11-20 and the 29-recording export of 2026-11-21 — each rewritten on its own so that it decodes
+under main's ontology and is read by `recorded.dataset build`, with no observation added and none
+removed but the grade and curvature a prior-contract source wrote per region.
 
     python pipeline/evaluation/overlays/delivery_published_to_main.py <delivery> <out> [--library DIR] [--jobs N]
 
@@ -79,6 +79,14 @@ takes from it. The package of 2026-11-22 holds its case folders under `new-cases
 `SHA256SUMS`: the package's file list, keyed `<folder>/<file>`, is checked instead), states no law in
 its records (each metadata states it) and no sets: a recording its pinned judgment-metadata index
 lists has the sets the index states, any other is a demo-train member, and each record says which.
+The package of 2026-11-25 is checked the same way, but states each record's sets with no split (the
+sets' split is taken) and names no case folder (a record's is the one folder its file list names); it
+holds its case folders under `new-cases/`, and its metadata archives are not placed. Where the pin
+says so, a recording is left out of every output and listed with its case, sets and reason in
+`OVERLAY.json`'s `built_from.left_out`: one whose case archive the pin names as incomplete (its folder
+absent, every other archive still required; the 2026-11-23 package) and one stating sets of no demo set
+(the 2026-11-21 export's full-train-only recordings). The root files then list recordings no output
+holds, and are not copied.
 
     python pipeline/evaluation/overlays/delivery_published_to_main.py update <overlaid> <original> <update> <out>
 
@@ -166,8 +174,9 @@ PACKAGE_39 = "595b51ceb93568072974e2d41c87da53752fe941f481cf90f7cb4574b4351461"
 PACKAGE_26 = "5741a329d4174b7bce4c62ef72f474f9dc59587c3a3095a048a8413ef9ab9d2a"
 PACKAGE_NEW39 = "e0511df88a50c7715c9499b433cfeb09b791fcd33cdeb3b98b685a29f3dd7da2"
 PACKAGE_NEW25 = "8b5496af460ef5a8b10fbab6a8739bba0b16c8351641ccad70293fead811d447"
-#: an export of 2026-11-21 the 2026-11-22 package names, never delivered here
 PACKAGE_NEW29 = "9b5acaaf2459c07b2b716054734d8fb113cc551dce10e35e1df24051119dfe42"
+PACKAGE_NEW8 = "d86ae5c33e4826ec234eeb3bd39592588653c06bf80aedf4ca3b5e5d6f458928"
+PACKAGE_NEW17 = "09b973bde1111f0115cfd5f7d26e992512fe709b963a0cee4675b041443d137f"
 SOURCE_MANIFEST_V77 = "2fdb59c7d74e389e4845c64a4f317428608be20e5f675ac285ab98869fd4eaf6"
 #: the 2026-11-22 package's eight recording manifests, each main's per-user contract
 MANIFESTS_NEW8 = ["514c8adf0977134d93f4734eb5a68497547c9cdee0bfd8362aea6908b066d0d3",
@@ -178,6 +187,53 @@ MANIFESTS_NEW8 = ["514c8adf0977134d93f4734eb5a68497547c9cdee0bfd8362aea6908b066d
                   "df40cae83cd13f3d9d774fa513eeb2d2c4f6002f7be308c28217fbeacd56c7f8",
                   "e80a158e020217ef5f668d41855a5bdfc5eedd663d474adad911a3355d2e552e",
                   "d12077f46387833cd31259f0a4c9a1865d0938a031be3dabc0ff3907f25d27ba"]
+#: the 2026-11-25 package's four recording manifests, each main's per-user contract
+MANIFESTS_NEW4 = ["e913920eb6781c449da89037134c4ac9bdb1844239f3cfef9c1a7457da7fbaf6",
+                  "24a367d8cf8139af2beb42991ff6cdbdc36cc9034218a75928ce94af2f3d8772",
+                  "e3331f2949264e6208df028060d212702fc15f33095171f679b8c9df939be91c",
+                  "6e438a32f2ab55af531853a339d7544e6287b0cae781a48344b3878e8325aaca"]
+#: the 2026-11-21 package's recording manifests but the one it shares with the 2026-11-22 package, each
+#: main's per-user contract
+MANIFESTS_NEW29 = ["0fb5b3390b7e95595d8cff866cbde2a05568f4466b1a5516b391658494f509b1",
+                   "0bc6454f275487c87e912da508ce0f24d43e322a05db5c6fb2fd913ae92cc68d",
+                   "f29faeecc2f97d0b27bd0dfef4ca51ce5d7f86bca43246bfa975fc14fbbb9b0c",
+                   "cb10cbdc128cc2e07f1b4cdc3ab425dd819704b9b2933ac68ced1ee0fc8e4bb2",
+                   "76df5107395bf7cab4a26cfdd197c1c41fcf3c6f7ee2557d40d3a46262a1e255",
+                   "9b054d2ebfe8ee2dc52689e522234597b382308374ab6d5ec4247f31b08e4fda",
+                   "a934547ccc64e57c4c84e428404d21bcf2fecc0af2fd3b85915f65bffd55dfa6",
+                   "ab770e6a2505bb1e105f25cd839e5030f4e7c10377921c335906a99868a5aec1",
+                   "d90da0df3d6222b55871e51a69ebcb5ee8b2b14d2cdeb14b4aa94809b85c8733",
+                   "3d85d9a0390076c7fb56eda3bcd729a721c14ecbd6cf411ddb520df5934f3b3d",
+                   "26163bf2352b18a6c1b0190ca318037ca0e33bb557aa5265dfeb457799348dd7",
+                   "df3050247266fbd82d02ee4b2b3fe8edb6724fc0d6acbe017cabffc8fabe93a3",
+                   "ff1be3ca52d2dc1823ae0ea034b6aac35627780843e154a1ba236aec706682dc",
+                   "c4275808907a68a53eba258b08012ecee6a0b98f9ef30a91486664b0e66648ae",
+                   "e07a4ac0893fbf56ed845059fa9310f1c404d50f2238a8e463574fd15a9d7216",
+                   "3d87b0991d0da1bf2ec029bd58c056188791aefe2566509eb741d6cbf24612f8",
+                   "17308dd6a114eaa40bbb95af25f85293d1aee5b36c40df2c549bdd21d73ac03d",
+                   "16f6be7d76fd9d7e535c7dd9ed9fadef489cb0f56e9bf1a51476f608280906e6",
+                   "bb64070076a270ab6dac7e452672635c71ee9d6bf5263c3937f36ebb395175fa",
+                   "91c88bed81ebeaa5fa5ff5b6130f199951fc720ce1e7970871f6424976c97b9b",
+                   "51372baa78f8d0e1222386ac2200d6466dc3c420bb2f624ec7e277385eba1769",
+                   "ddf3439eed0787b347feb9de208189983952254b18c9be56739420e268d8d083",
+                   "b1d562165a3b9a06bf67b4f84f85675a9c8a3811bab513685f24a4946c67b177",
+                   "237833d254437212eb824bb6e5d98c9f371978dd770c8e5b3998b203b5fc8153",
+                   "d767fbe8e7583c558d60cf67f8c3d8a43609e03fe03f16a9d696814844f9f12a",
+                   "827e9049577755db431dee3e7920c74a0a3bc013ea5f5fad8ec798155e853d79"]
+#: the 2026-11-23 package's recording manifests in its delivered archives but the one it shares with the
+#: 2026-11-20 exports, each main's per-user contract
+MANIFESTS_NEW17 = ["48f5d1bd23bd9323c1ec3d094a879c9199c14c8f38d0388efa25a787a526ec4a",
+                   "f9cac526364f29643adf10b205dc096e2f40784298811d865a8b188b00169380",
+                   "934478f095a3e87b53d3c6e93b1d72d41535e9e35568eb93330fec620492aedc",
+                   "f12f4bf6716e595800085624cb490263693ea4e752fe8d4f187953bb0425a9ba",
+                   "59ad8b33f79b8be702d6aa23ae8342019ced32aee962a97e12aebe9a88d4ef37",
+                   "12853b3d58ab7c013d467456f97a25ea90f70e44d5c82693cb3726110f234521",
+                   "4723106ee12cbdbd2dd509e7245b7a5d1c9e4a70cb178c728a861de0974c13f9",
+                   "ea316de8a1c1972859cae743ef32591438ed00f785beb8322e280d5f6191c081",
+                   "4ecddf3b6c68cb05b4428e6714aded1feca4c51634a05e460d9083990aa49da9",
+                   "2341c4065871ce17c7b7f5bc62c9937a390dd7b0c79684d6d4737ef77c4a89ca",
+                   "851ae64b0b2e736b89296be878b0699e032f8078faf7897888c18ff53e8355d0",
+                   "e687c594abf17003958daa3ca99e8047fbe2e1351b4f2ee783cd0d135941cbb2"]
 #: the 2026-11-22 package's index of its judgment-call metadata, and the one-entry list beside it
 UPDATE_INDEX, UPDATE_INDEX_LIST = "judgment-metadata/index.json", "judgment-metadata/INDEX.json"
 #: the label fields of a recording's metadata, compared field by field when an update replaces it
@@ -205,9 +261,13 @@ ATOM_UPDATE_FIELDS = ("judgment_measurements", "judgment_measurement_windows", "
 #: package names, in its order (one `source_manifest_sha256`, or the list `source_manifests`);
 #: `prior_exports`: the sha256 of every earlier export's package manifest it names; `manifests`: the
 #: recording manifests each may hold (sha256 → (source, contract)); `shared`: the one written as the
-#: shared manifest; `sets`: "record" where each package record states its sets and split, None where
-#: the package states none (every recording demo-train); `label`: the package record's label key;
-#: `contract`: the package record's key stating its contract, None where the package states none.
+#: shared manifest; `sets`: "record" where each package record states its sets and split, "record_sets"
+#: where it states its sets alone (the split is theirs), None where the package states none (every
+#: recording demo-train); `label`: the package record's label key;
+#: `contract`: the package record's key stating its contract, None where the package states none;
+#: `incomplete`: the case archives (zip → the sha256 the package states) whose copy is incomplete, their
+#: recordings not delivered; `no_demo_set_left_out`: a recording stating sets of no demo set is left out.
+#: A recording left out is not read, and `OVERLAY.json` lists it with its case, sets and reason.
 DELIVERIES = {
     "5e1d041ab99cef7ebf0246a6e34d03b94de5ebc3addb2dd26179b272abf1c538": {
         "name": "published39-20261117",
@@ -242,6 +302,16 @@ DELIVERIES = {
         "manifests": {m: (SOURCE_V0, PER_USER) for m in MANIFESTS_PER_USER[:3] + MANIFESTS_PER_USER[6:]},
         "shared": MANIFESTS_PER_USER[0], "sets": "record", "label": "existing_signed_outcome",
         "contract": "export_contract_generation", "prior_exports": [PACKAGE_39, PACKAGE_26, PACKAGE_NEW39]},
+    "7313aeb5dac28ccb14efaf3771442f2daea66a6dffaef4e92fe04042d566486f": {
+        "name": "new29-after-previous129-20261121",
+        "source_manifests": [SOURCE_MANIFEST_V77, "7313aeb5dac28ccb14efaf3771442f2daea66a6dffaef4e92fe04042d566486f",
+                             "ed65e2c922585b6594fb4ac6327361a2bea4ab7c209c18a10de3c89f172f2bda"],
+        "root_sums_sha256": "4595fdb1b5c70a030331ca18a4b576ea2ea8ec15aa08d6507eb81c678505e220",
+        "index_zip": "00-INDEX-new29.zip", "root_files": [PACKAGE, SUMS, "README.md"],
+        "manifests": {m: (SOURCE_V0, PER_USER) for m in MANIFESTS_NEW29 + MANIFESTS_NEW8[:1]},
+        "shared": MANIFESTS_NEW8[0], "sets": "record", "label": "existing_signed_outcome",
+        "contract": "export_contract_generation", "no_demo_set_left_out": True,
+        "prior_exports": [PACKAGE_39, PACKAGE_26, PACKAGE_NEW25, PACKAGE_NEW39]},
     # the 2026-11-22 package: its case folders under `new-cases/` (no per-case SHA256SUMS, the
     # package's file list keyed `<folder>/<file>`), beside `judgment-metadata/`, which the update
     # mode reads; sets stated only by the pinned index, for the recordings it lists; its records
@@ -255,9 +325,42 @@ DELIVERIES = {
         "manifests": {m: (SOURCE_V0, PER_USER) for m in MANIFESTS_NEW8}, "shared": MANIFESTS_NEW8[0],
         "sets": "index", "label": "expected_label", "contract": None, "law_from_metadata": True,
         "prior_exports": [PACKAGE_39, PACKAGE_26, PACKAGE_NEW25, PACKAGE_NEW39, PACKAGE_NEW29],
-        "update": {"package_manifest_sha256": "d86ae5c33e4826ec234eeb3bd39592588653c06bf80aedf4ca3b5e5d6f458928",
+        "update": {"package_manifest_sha256": PACKAGE_NEW8,
                    "files": {UPDATE_INDEX: "fed95f16518bab97f65612630c1093cdc1083ac0f59ae7d9d2f385bc997ee52b",
                              UPDATE_INDEX_LIST: "a305956548ae5d48e824207f672aeadb5b817a2fa34934c8e96ca568427a39c6"}}},
+    # the 2026-11-23 package, laid out as the 2026-11-22 one; the producer's copy of two of its case archives is
+    # incomplete (one truncated, one missing): those recordings are not delivered, and their manifests not pinned
+    "c138d9f296cc501cf0d1fc502770a0f521654d5095eb6ffe9b6c5ab8f6b1d376": {
+        "name": "new17-and-judgment-metadata8-20261123",
+        "source_manifests": ["c138d9f296cc501cf0d1fc502770a0f521654d5095eb6ffe9b6c5ab8f6b1d376"],
+        "root_sums_sha256": "1fe3960092eb73abc90598fd912f64f0ec3080482c78a7ad0c02da953be98e3e",
+        "index_zip": "00-INDEX.zip", "root_files": [PACKAGE, SUMS, "README.md"],
+        "root_dirs": ["judgment-metadata"], "cases_dir": "new-cases", "case_sums": False, "part_zips": True,
+        "manifests": {m: (SOURCE_V0, PER_USER) for m in MANIFESTS_PER_USER[2:3] + MANIFESTS_NEW17},
+        "shared": MANIFESTS_PER_USER[2], "sets": "index", "label": "expected_label", "contract": None,
+        "law_from_metadata": True,
+        "prior_exports": [PACKAGE_39, PACKAGE_26, PACKAGE_NEW25, PACKAGE_NEW8, PACKAGE_NEW39, PACKAGE_NEW29],
+        "incomplete": {
+            "new-cases/182-C111325-257-2-stopping-reference-v1-0002--a8592378c324.zip":
+                "db7ca86cb704ffbe4df3be2184a41061f935a723633b7b9df91d0e5033cad249",
+            "new-cases/183-C111325-257-2-stopping-reference-v1-0003--eb9284556c8f.zip":
+                "001cd46029f799bc037efe0502b23e9ab675fd8b1ab45b4777de04db5e78365e"},
+        "update": {"package_manifest_sha256": PACKAGE_NEW17,
+                   "files": {UPDATE_INDEX: "e16e8b6b9b9a7ff6ae07f5bcb10625555cc01e7c1a214aba3177dafdfcad6244"}}},
+    # the 2026-11-25 package: its case folders under `new-cases/` as the 2026-11-22 package's, records
+    # naming no folder (the one folder of its file list), its metadata archives (`metadata-updates/`)
+    # not placed; sets stated per record, without a split
+    "b99bd4239053e8a24b0c6af035ebced649790be6a30d694ba642d448ce72577d": {
+        "name": "training-only-new4-metadata94-20261125",
+        "source_manifests": ["b99bd4239053e8a24b0c6af035ebced649790be6a30d694ba642d448ce72577d",
+                             "56ffa22a5e781bcef19f42ae6453d3cd1a7970cf613a5c486c835cc36e86f9f7"],
+        "root_sums_sha256": "850d99a2a8e75a341325c659e0e6ce17e50dd5de18e8cc56316495bbfab902d1",
+        "index_zip": "00-INDEX.zip", "root_files": [PACKAGE, SUMS, "README.md"],
+        "cases_dir": "new-cases", "case_sums": False, "part_zips": True,
+        "manifests": {m: (SOURCE_V0, PER_USER) for m in MANIFESTS_NEW4}, "shared": MANIFESTS_NEW4[0],
+        "sets": "record_sets", "label": "expected_label", "contract": None, "law_from_metadata": True,
+        "prior_exports": [PACKAGE_NEW17, PACKAGE_NEW25, PACKAGE_26, PACKAGE_NEW29, PACKAGE_NEW39, PACKAGE_NEW8,
+                          PACKAGE_39]},
 }
 
 
@@ -304,16 +407,18 @@ def prior_exports(pkg: dict) -> list[str]:
     """The sha256 of every earlier export's package manifest the package names, in its order."""
     if "original39_manifest_sha256" in pkg:
         return [pkg["original39_manifest_sha256"]]
-    return [m.get("sha256") for m in pkg.get("prior_export_manifests") or pkg.get("prior_exports") or []]
+    return [m.get("sha256") for m in
+            pkg.get("prior_export_manifests") or pkg.get("prior_exports") or pkg.get("previous_exports") or []]
 
 
-def _check_sets(rid: str, sets, sp) -> None:
-    """Refuse sets that are not distinct known sets of one split `sp` with exactly one demo set."""
+def _check_sets(rid: str, sets, sp, demo: bool = True) -> None:
+    """Refuse sets that are not distinct known sets of one split `sp` with exactly one demo set (with
+    none, where `demo` is false)."""
     if not isinstance(sets, list) or not sets or len(set(sets)) != len(sets) or any(s not in SET_SPLIT for s in sets):
         raise OverlayError(f"recording {rid}: sets {sets!r} are not distinct known sets {sorted(SET_SPLIT)}")
     if {SET_SPLIT[s] for s in sets} != {sp}:
         raise OverlayError(f"recording {rid}: split {sp!r} is not the split of its sets {sets}")
-    if len([s for s in sets if s in DEMO_SETS]) != 1:
+    if len([s for s in sets if s in DEMO_SETS]) != (1 if demo else 0):
         raise OverlayError(f"recording {rid}: sets {sets} name no demo set, or both")
 
 
@@ -339,7 +444,8 @@ def label_contract(meta: dict) -> str | None:
 
 def sets_of(record: dict, pin: dict) -> tuple[list[str], str]:
     """The sets a package record belongs to and their split, as the package states them; a delivery
-    whose package states none puts every recording in demo-train. Where the pin reads them from the
+    whose package states none puts every recording in demo-train, and one stating sets alone (`sets`
+    "record_sets") has their split. Where the pin reads them from the
     package's index (`sets` "index"), a recording the index lists has the sets it states, and one it
     does not list is a demo-train member, as in a delivery that states none."""
     rid = record["recording_id"]
@@ -353,8 +459,25 @@ def sets_of(record: dict, pin: dict) -> tuple[list[str], str]:
         _check_sets(rid, stated, sp)
         return list(stated), sp
     sets, sp = record.get("sets"), record.get("split")
+    if pin["sets"] == "record_sets":
+        if "split" in record:
+            raise OverlayError(f"recording {rid}: the package states a split this delivery's pin says it does not")
+        sp = SET_SPLIT.get(sets[0]) if isinstance(sets, list) and sets else None
     _check_sets(rid, sets, sp)
     return list(sets), sp
+
+
+def left_out(record: dict, pin: dict) -> str | None:
+    """Why a package record is left out of every output, or None: its case archive is one the pin
+    names as incomplete (`incomplete`), so it was not delivered; or the pin leaves out a recording of
+    no demo set (`no_demo_set_left_out`) and the record states sets of one split, none of them a demo set."""
+    if record["zip"] in pin.get("incomplete", {}):
+        return "not delivered: its case archive is incomplete"
+    sets = record.get("sets")
+    if pin.get("no_demo_set_left_out") and isinstance(sets, list) and not set(sets) & set(DEMO_SETS):
+        _check_sets(record["recording_id"], sets, record.get("split"), demo=False)
+        return "in no demo set"
+    return None
 
 
 def sets_stated(record: dict, pin: dict) -> bool:
@@ -399,7 +522,9 @@ def check_package(delivery: Path) -> tuple[dict, dict]:
     """The delivery's pin (with its key) and its package manifest, refused unless the package is one of
     `DELIVERIES`, its root `SHA256SUMS` is the pinned one and lists exactly the package's archives (its
     case archives, its index archive and, where the pin says so, its metadata archives) with the sha256
-    the package states, and it names the pinned earlier exports. Reads no recording."""
+    the package states, and it names the pinned earlier exports. A record naming no case folder, in a
+    package whose file list is keyed `<folder>/<file>`, has the one folder of its file list. Reads no
+    recording."""
     pkg = json.loads((delivery / PACKAGE).read_bytes())
     srcs = package_sources(pkg)
     keys = [k for k, p in DELIVERIES.items() if p["source_manifests"] == srcs]
@@ -413,24 +538,37 @@ def check_package(delivery: Path) -> tuple[dict, dict]:
         raise OverlayError(f"{delivery}: names the earlier exports' packages {prior_exports(pkg)}, not the pinned "
                            f"{pin['prior_exports']}")
     records = pkg.get("records") or []
-    parts = pkg.get("metadata_parts") or [] if pin.get("part_zips") else []
+    parts = pkg.get("metadata_parts") or pkg.get("metadata_zip_parts") or [] if pin.get("part_zips") else []
     root = _sums(delivery / SUMS)
     want = {r["zip"]: r["sha256"] for r in records} | {p["zip"]: p["sha256"] for p in parts} \
         | {pin["index_zip"]: root.get(pin["index_zip"])}
     if root != want or len(want) != len(records) + len(parts) + 1:
         raise OverlayError(f"{delivery}/{SUMS}: does not list exactly the package's archives with their sha256")
+    for z, h in pin.get("incomplete", {}).items():
+        if z not in {r["zip"] for r in records} or want[z] != h:
+            raise OverlayError(f"{delivery}: the pinned incomplete archive {z} is not a case archive the package "
+                               f"lists with {h}")
+    for r in records if not pin.get("case_sums", True) else []:
+        if "extracted_directory" not in r:
+            tops = {k.split("/", 1)[0] for k in r.get("file_sha256") or {}}
+            if len(tops) != 1:
+                raise OverlayError(f"recording {r.get('recording_id')}: names no case folder, and its file list names "
+                                   f"{sorted(tops)}")
+            r["extracted_directory"] = tops.pop()
     return pin, pkg
 
 
 def check_pins(delivery: Path) -> tuple[dict, dict, list[dict], dict[str, dict]]:
     """The delivery's pin, its package manifest, the package's records and each recording's metadata,
-    refused unless every pin holds; nothing is written."""
+    refused unless every pin holds; nothing is written. The records `left_out` leaves out are set
+    aside (in `pin["left_out"]`) and not read; the folders of all but the undelivered ones must be present."""
     pin, pkg = check_package(delivery)
-    records = pkg.get("records") or []
-    dirs = [r["extracted_directory"] for r in records]
-    ids = [r["recording_id"] for r in records]
+    every = pkg.get("records") or []
+    dirs = [r["extracted_directory"] for r in every]
+    ids = [r["recording_id"] for r in every]
     if len(set(dirs)) != len(dirs) or len(set(ids)) != len(ids):
         raise OverlayError(f"{delivery}: a case folder or recording is listed twice")
+    dirs = [r["extracted_directory"] for r in every if r["zip"] not in pin.get("incomplete", {})]
     cases_dir = pin.get("cases_dir")
     base = delivery / cases_dir if cases_dir else delivery
     top = set(pin["root_files"]) | set(pin.get("root_dirs", [])) | ({cases_dir} if cases_dir else set(dirs))
@@ -445,6 +583,10 @@ def check_pins(delivery: Path) -> tuple[dict, dict, list[dict], dict[str, dict]]
         ix = load_update_index(delivery, pin)
         index_entries = {e["recording_id"]: e for e in ix["completed_cases"] + ix["incomplete_cases"]}
         pin["index_sets"] = {rid: index_entries[rid]["sets"] for rid in ids if rid in index_entries}
+    pin["left_out"] = {r["recording_id"]: {"case_id": r["case_id"], "zip": r["zip"], "reason": why,
+                                           "sets": r.get("sets") or pin.get("index_sets", {}).get(r["recording_id"])}
+                       for r in every if (why := left_out(r, pin))}
+    records = [r for r in every if r["recording_id"] not in pin["left_out"]]
     metas = {}
     for r in records:
         d, rid = base / r["extracted_directory"], r["recording_id"]
@@ -662,6 +804,8 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, jobs: int 
               "ontology": {k: ontology[k] for k in ("atoms_md_sha256", "atom_ids_sha256")}}
     if pin["prior_exports"]:
         common["prior_export_manifest_sha256s"] = pin["prior_exports"]
+    if pin["left_out"]:
+        common["left_out"] = pin["left_out"]
     migrated, sources = {}, {}
     for msha in sorted({m["manifest_sha256"] for m in metas.values()}):
         rid = next(rid for rid, m in metas.items() if m["manifest_sha256"] == msha)
@@ -687,8 +831,9 @@ def build(delivery: str | Path, out: str | Path, library: str | Path, jobs: int 
     try:
         result = {}
         for sp, o in written.items():
-            result[sp] = _write_output(o, sp, groups[sp], len(groups[sp]) == len(records), delivery, pin, pkg, metas,
-                                       migrated, sources, common, jobs)
+            whole = len(groups[sp]) == len(pkg["records"])
+            result[sp] = _write_output(o, sp, groups[sp], whole, delivery, pin, pkg, metas, migrated, sources, common,
+                                       jobs)
         for o in written.values():
             o.with_name(o.name + ".partial").rename(o)
             done_outs.append(o)

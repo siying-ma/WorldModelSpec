@@ -18,22 +18,9 @@ from ..store.state import Run
 
 
 
-#: The evidence of a planning or node repair session that is no law-level label repair. A run's
-#: `label_repair` option gives such a session no label scope.
+#: The evidence of a planning or node repair session that is no re-plan of a law-level repair. A
+#: run's `label_repair` option gives such a session no label scope.
 NO_LABEL_EVIDENCE = "## Repair evidence\n\nNo law-level label-repair evidence is supplied for this session.\n"
-
-
-def evidence_block(run: Run, laws: list[corpus.Law], label_repair: bool = False) -> str:
-    """The evidence a planning session is shown. A law-level label repair's re-plan (`label_repair`,
-    set by that entry point only) is shown the label evidence of each of these laws that awaits its
-    label repair, the `## Label mismatches` block its last committed label check rendered with the
-    label contract and the repair goal; every other planning session `NO_LABEL_EVIDENCE`."""
-    if not label_repair:
-        return NO_LABEL_EVIDENCE
-    states = getattr(run, "label_states", {}) or {}
-    blocks = [(run.dir / states[l.id]["evidence"]).read_text(encoding="utf-8") for l in laws
-              if states.get(l.id, {}).get("state") == "awaiting_label_repair" and (run.dir / states[l.id].get("evidence", "")).is_file()]
-    return "\n".join(blocks) or NO_LABEL_EVIDENCE
 
 
 def parameter_catalogue(reading: Reading) -> str:
@@ -129,23 +116,35 @@ def library_summary(run: Run, pending: list[dict] | None = None) -> str:
     ledger state (`law`); every node, published or planned, with the cases it declares."""
     from ..store.state import Availability, USABLE
     from ..store.ledger import Entry, _load
+    published = run.all_nodes()
+    if not published and not pending:
+        return "(the library carries no accepted node yet)\n"
     entries = run.law_entries if run.law_entries is not None else _load(run.ledger_file, Entry, "law")
     av = Availability(run, entries=entries)
+    def cell(value):
+        return " ".join(str(value or "").split()).replace("|", "\\|")
+
+    def contract(raw):
+        n = Node(raw)
+        spans = n.spans()
+        scope = "; ".join(s.get("text", "") for s in spans.values()
+                          if s.get("role") in ("trigger", "subject", "condition", "exception"))
+        duties = "; ".join(s.get("text", "") for s in spans.values() if s.get("role") == "obligation")
+        return f"{cell(duties)} | {cell(scope)} | {cell(', '.join(n.params()))}"
     rows = []
-    for n in run.all_nodes().values():
+    for n in published.values():
         atoms = sorted(Node(n).claimed_atoms())
         code = av.code(n["node_id"], None)
         build = "composable (build)" if code == USABLE else f"not composable: {code}"
         law = (entries.get(Node(n).law).state if entries.get(Node(n).law) else "inherited")
         rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n['binders'])} | {', '.join(atoms)} | "
-                    f"{cases_cell(n)} | {build} | {law} |")
+                    f"{contract(n)} | {cases_cell(n)} | {build} | {law} |")
     for n in pending or []:
         atoms = sorted(Node(n).claimed_atoms())
         rows.append(f"| `{n['node_id']}` | {', '.join(n['law_refs'])} | {', '.join(b['name'] for b in n.get('binders', []))} | {', '.join(atoms)} | "
-                    f"{cases_cell(n)} | not composable: planned this iteration, not yet published | planned |")
-    if not rows:
-        return "(the library carries no accepted node yet)\n"
-    return "\n".join(["| node | law | binders | atoms claimed | cases declared | build | law state |", "|---|---|---|---|---|---|---|"] + rows) + "\n"
+                    f"{contract(n)} | {cases_cell(n)} | not composable: planned this iteration, not yet published | planned |")
+    return "\n".join(["| node | law | binders | atoms claimed | duty | applicability words | parameters | cases declared | build | law state |",
+                      "|---|---|---|---|---|---|---|---|---|---|"] + rows) + "\n"
 
 
 def pending_concepts_table(pending: list[dict] | None) -> str:
@@ -547,12 +546,17 @@ def repair_context(run: Run, node, law: corpus.Law, siblings: list) -> str:
 
 
 def run_plan(run: Run, laws: list[corpus.Law], defs: list[dict], tag: str = "", pending: list[dict] | None = None,
-             label_repair: bool = False) -> Path:
+             evidence: str | None = None, line: str | None = None) -> Path:
     """One plan session over `laws`. With a `tag` the session writes under `iter/plan/<tag>/` (one
     batch of several); `pending` lists the nodes and concept records earlier batches of this
     iteration planned, so a law that names one of their laws can compose the node by its id and
-    reuse the concept by its id. `label_repair` marks the re-plan of a law-level label repair, the
-    one planning session shown label evidence (`evidence_block`). A batch directory that already holds a session result and a
+    reuse the concept by its id. `evidence` is given only to the re-plan of a law that its law-level
+    repair withdrew with kind `plan` (`label_repair.replan_evidence`: what that repair was shown, its
+    findings and label evidence among it); every other planning session is shown `NO_LABEL_EVIDENCE`,
+    never a label mismatch or a review finding. `line` is that repair's line (`label`, `joint` or
+    `review`): the template's repair rules are rendered only for it (`repair` with any evidence,
+    `repair_labels` on the label and joint lines, `repair_findings` on the review and joint lines),
+    so no other planning session is shown them. A batch directory that already holds a session result and a
     blueprint is a finished batch: it is returned as it is, without a session."""
     plan_dir = run.iter / "plan" / tag if tag else run.iter / "plan"
     plan_dir.mkdir(parents=True, exist_ok=True)
@@ -573,13 +577,15 @@ def run_plan(run: Run, laws: list[corpus.Law], defs: list[dict], tag: str = "", 
                       + declaration_catalogue(Reading(run.reading_file), pending),
         "gaps": GapLedger.for_run(paths.GAPS_DIR, run).render({l.id for l in corpus.load_laws(run.opts.laws)}, run.opts.base_run),
         "feedback": run.read_notes(),
-        "evidence": evidence_block(run, laws, label_repair),
+        "evidence": evidence or NO_LABEL_EVIDENCE,
         "previous_records": previous_records(run, laws),
         "user_hints": run.read_hints(),
         "anchors": ontology.anchors_text(onto),
         "aggregate_atom": ontology.AGGREGATE,
     }
-    prompt = render.render("plan.md", values)
+    prompt = render.render("plan.md", values, sections={"repair": evidence is not None,
+                                                         "repair_labels": evidence is not None and line in ("label", "joint"),
+                                                         "repair_findings": evidence is not None and line in ("review", "joint")})
     validate_cmd = f"python -m harness validate --run_id {run.opts.run_id} --blueprint_file {(plan_dir / 'blueprint.jsonl').resolve()}"
     prompt += (f"\n\n## Where to write\n\nWorking directory: `{plan_dir.resolve()}`. Write `aggregates.jsonl`, `blueprint.jsonl` and "
                "`PLAN.md` there with the Write tool, as files, by hand. Everything you need is in this prompt: you read no "
@@ -742,7 +748,8 @@ def run_node_repair(run: Run, node, reasons: list[str], last_task: Path, law: co
         "definitions": "## Definitions that apply\n\n" + corpus.render_definitions(definitions_for(run, [law]))
                        + definitions_mod.render_sources(definitions_mod.cited_sources(run, [law], [node]), definitions_mod.CITED_HEADING),
         "node": "## The node\n\n```json\n" + json.dumps(editable, ensure_ascii=False, indent=1) + "\n```\n"
-                + GapLedger.for_run(paths.GAPS_DIR, run).cited_block(node.raw) + repair_context(run, node, law, siblings),
+                + GapLedger.for_run(paths.GAPS_DIR, run).cited_block(node.raw) + repair_context(run, node, law, siblings)
+                + "\n## Library available for reuse (read-only)\n\n" + library_summary(run),
         "verdict": verdict, "evidence": NO_LABEL_EVIDENCE, "coder_narrowings": coder_block, "task_result": note,
         "final_files": "\n".join(finals) or "(no file was left)", "ontology": onto.text, "formula_language": surface.formula_language(),
         "concept_language": surface.concept_language(), "concepts": surface.concepts_table(run.all_concepts(), surface.current_callers(run)),

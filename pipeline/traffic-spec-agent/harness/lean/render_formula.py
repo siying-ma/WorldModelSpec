@@ -144,9 +144,9 @@ def formula(f, glosses: dict[str, str], depth: int = 0) -> str:
     if "duration_within" in f:
         return (f"the time ({formula(f['duration_within'], glosses, depth)}) held in the last {term(f['length'], glosses)} of time, "
                 f"as the samples show it (an interval of at most {term(f['step'], glosses)} ending at an observation counts as "
-                "held where that holds there and as not held where it fails; a longer interval, an unknown value and time before "
-                f"the trace count as either) {_CMP[f['op']]} {term(f['bound'], glosses)}, decided only where every such count "
-                "agrees")
+                "held where that holds there and as not held where it fails; a longer interval or an unknown value counts as "
+                f"either and time before the trace as not held) {_CMP[f['op']]} {term(f['bound'], glosses)}, decided only "
+                "where every such count agrees")
     if "count" in f:
         return (f"the number of times ({formula(f['count'], glosses, depth)}) became true since "
                 f"({formula(f['since'], glosses, depth)}) last became true {_CMP[f['op']]} {f['n']}")
@@ -160,6 +160,9 @@ def formula(f, glosses: dict[str, str], depth: int = 0) -> str:
         return f"at some later observation: ({formula(f['eventually'], glosses, depth)})"
     if "holds_for" in f:
         return (f"at every observation of the last {term(f['length'], glosses)} of {f['holds_for']} of `{f['subject']}`: "
+                f"({formula(f['body'], glosses, depth)})")
+    if "once_within" in f:
+        return (f"at some observation of the last {term(f['length'], glosses)} of {f['once_within']} of `{f['subject']}`: "
                 f"({formula(f['body'], glosses, depth)})")
     if "within" in f:
         return (f"at some observation within the next {term(f['length'], glosses)} of {f['within']} of `{f['subject']}`: "
@@ -259,8 +262,12 @@ def canonical(body, arg_names: list[str], param_names: list[str]) -> str:
                 out[k] = ren(v)
             elif k == "param":
                 out[k] = params.get(v, v)
-            elif k in ("subject", "distance_while", "heading_since"):
+            elif k in ("subject", "distance_while", "heading_since", "who"):
                 out[k] = ren(v)
+            elif k == "map" and isinstance(v, dict):
+                # Map keys name the provider's binders; only values are in the
+                # caller's scope and participate in its alpha-renaming.
+                out[k] = {inner: ren(outer) for inner, outer in v.items()}
             else:
                 out[k] = walk(v)
         return out

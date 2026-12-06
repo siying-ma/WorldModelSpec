@@ -7,7 +7,8 @@ same wherever a recording is scored.
 The label contract: a label judges the subject's conduct (the trace's `subject`, which the monitor
 reports after identity merging) over the whole recording; `violated` means at least one occurrence
 of the law's situation was violated, `compliant` that every occurrence complied, `not_applicable`
-that the situation never arose for the subject.
+that the situation never arose for the subject. Core reads every observation of the recording, its
+start and end included.
 
 Joins: a rule's verdict joins the episode verdicts of the groundings that bind its subject binder
 (its first binder) to the subject; the other groundings are kept and reported, never joined. A
@@ -49,43 +50,23 @@ a blocker: the reason, its class (the kind of reason, never by itself who is at 
 and its handling. A handling names the party the evidence decides, and only then: `library` (a
 repair can make the recording decided), `data` (the source does not deliver what the rule reads,
 which is no proof that the rule reads the right thing), `harness` (a check that should have stopped
-it did not), `aggregate` (the aggregate review path), `time_contract` (a window reaching past the
-recording), `investigate` (neither side is shown). A recording can carry blockers of several
+it did not), `aggregate` (the aggregate review path), `investigate` (neither side is shown). A recording can carry blockers of several
 handlings; each is kept.
-
-Window diagnosis. A truncated window keeps its blocker's class and handling (`history`,
-`time_contract`); a plain-labelled unknown recording may in addition carry pieces of window evidence
-(`diagnose_windows`), each a window operator Explain located, from its full structured report, as
-carrying the truncation the verdict holds at unknown observations of the recording (the whole
-recording is the range a label judges). A piece is eligible only when all of these hold: its Explain
-ran on the current library and reading and its source map was built; it is located (its source, the
-chain of concept calls and the binding traced); its operator is a metric window (`holdsFor`,
-`atLast` behind, `within`, `untilWithin` ahead) reported in that direction; its length after
-substitution is exactly a reading parameter `p.*` whose value and unit Explain read equal the
-reading's, the unit the one of the window's measure and the value positive; its window was observed
-not covered; and it is relevant: its grounding is one the label judges, and the grounding's segment
-at its scoring observation is unknown with that window's reason, a reason the recording's blockers
-carry. A blocker of that rule and reason with an eligible piece is `window_diagnosis` eligible: a
-reason for a diagnostic repair, never proof that the library is wrong. The coverage says how many
-unknown observations the located pieces explain; a partial coverage leaves an eligible piece
-eligible for the positions it locates only; it never names the causes complete.
 """
 from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
-from fractions import Fraction
 from typing import Iterable
 
 ORDER = ("violated", "unknown", "compliant", "not_applicable")
 STATUSES = ("match", "mismatch", "unknown", "deadline", "crash", "no_rule", "incomplete", "contract_failed",
             "unlabelled")
-HANDLINGS = ("library", "data", "harness", "aggregate", "time_contract", "investigate")
+HANDLINGS = ("library", "data", "harness", "aggregate", "investigate")
 
 # The monitor's reason tags (`UnknownReason.tag`) by their constructor: the blocker class and handling.
 REASONS = {
-    "window_truncated": ("history", "time_contract"),
     "sampling_gap": ("source_sampling", "data"),
     "identity_gap": ("source_identity", "data"),
     "intention_missing": ("declaration", "data"),
@@ -101,10 +82,6 @@ REASONS = {
     "aggregate_unresolved": ("aggregate", "aggregate"),
 }
 FAILURES = ("deadline", "crash")
-#: The metric window operators whose length a parameter bounds, each with its direction.
-WINDOW_OPS = {"holdsFor": "look-back", "atLast": "look-back", "within": "look-ahead", "untilWithin": "look-ahead"}
-#: The Core unit a window's length is read in, by the window's measure.
-WINDOW_UNITS = {"time": "second", "path": "metre"}
 
 
 def join(verdicts: Iterable[str]) -> str:
@@ -218,7 +195,6 @@ class Scored:
     failed: list = field(default_factory=list)     # the expected rules that did not finish: [{node, failure}]
     partial: bool = False           # some expected rule failed and some finished: `rules` holds the finished ones, no verdict
     found_violation: dict | None = None     # on a failed recording, the finished rules that proved a violation: {nodes, complete, status}
-    windows: dict | None = None     # the window evidence of an unknown recording (`diagnose_windows`)
     abstractions: list = field(default_factory=list)   # the approved abstractions the rules with a result rest on: partial coverage
     sampled_duration: bool = False     # a rule with a result rests on a duration read from the samples
 
@@ -227,10 +203,7 @@ class Scored:
         return bool(self.abstractions)
 
     def to_dict(self) -> dict:
-        d = asdict(self)
-        if d["windows"] is None:
-            d.pop("windows")
-        return d
+        return asdict(self)
 
 
 def atom_of(tag: str, declared: dict[str, str]) -> str | None:
@@ -346,120 +319,8 @@ def score(recording_id: str, law_id: str, label: str | None, results: dict[str, 
 
 
 def library_actionable(s: Scored) -> bool:
-    """A plain-labelled unknown recording with a blocker whose evidence points at the library, or a
-    blocker with an eligible window diagnosis."""
-    return (s.status == "unknown" and s.label is not None
-            and any(b["handling"] == "library" or (b.get("window_diagnosis") or {}).get("eligible") for b in s.blockers))
-
-
-def _q(x) -> Fraction | None:
-    return Fraction(x["num"], x["den"]) if isinstance(x, dict) and "num" in x and x.get("den") else None
-
-
-def _segment_at(g: dict, t: int) -> dict | None:
-    return next((x for x in g.get("segments") or [] if x["from"] <= t <= x["to"]), None)
-
-
-def window_piece(s: Scored, rule: str, binding: dict, piece: dict, params: dict[str, tuple[str, Fraction]]) -> str:
-    """Why a located window piece of `rule`'s Explain for `binding` is not eligible ("" when it is):
-    the conditions of the module's window diagnosis, checked on the structured report and on the
-    recording's own segments."""
-    op, tag = piece.get("op"), f"window_truncated:{piece.get('op')}"
-    if not piece.get("located"):
-        return f"source not located: {piece.get('not_located') or 'no source'}"
-    if op not in WINDOW_OPS:
-        return f"`{op}` is no metric window with a length of its own"
-    if piece.get("direction") != WINDOW_OPS[op]:
-        return f"`{op}` reads {WINDOW_OPS[op]}, the piece says {piece.get('direction')}"
-    measure = piece.get("measure")
-    if measure not in WINDOW_UNITS:
-        return f"unknown measure {measure!r}"
-    ln = piece.get("length") or {}
-    name = ln.get("param")
-    if not isinstance(name, str) or not name.startswith("p.") or ln.get("substituted") != name:
-        return f"its length after substitution is `{ln.get('substituted')}`, not a reading parameter"
-    value, unit = _q(ln.get("value")), ln.get("unit")
-    if value is None or unit is None:
-        return f"{name} has no value or unit in the reading Explain read"
-    if unit != WINDOW_UNITS[measure]:
-        return f"{name} is in {unit}, not the {WINDOW_UNITS[measure]} a {measure} window reads"
-    if value <= 0:
-        return f"{name} is not positive"
-    if params.get(name) != (unit, value):
-        return f"{name} as Explain read it differs from the current reading"
-    ex = piece.get("example") or {}
-    if not ex.get("requested") or not ex.get("observed") or ex["observed"].get("covered") is not False:
-        return "its window is not shown truncated (requested and observed bounds, not covered)"
-    sc = piece.get("scoring") or {}
-    a, z = sc.get("first_ms"), sc.get("last_ms")
-    if a is None or z is None or a > z:
-        return "its scoring observations are not stated"
-    judged = [g for g in (s.rules.get(rule) or {}).get("judged", []) if g.get("binding") == binding]
-    seg = _segment_at(judged[0], a) if judged else None
-    if seg is None or seg.get("verdict") != "unknown" or tag not in seg.get("reasons", []):
-        return "the grounding the label judges is not unknown with this window's reason at its scoring observation"
-    if not any(b["rule"] == rule and b["reason"] == tag for b in s.blockers):
-        return f"no blocker of {rule} carries `{tag}`"
-    return ""
-
-
-def diagnose_windows(s: Scored, explained: list[dict], params: dict[str, tuple[str, Fraction]]) -> None:
-    """The window diagnosis of an unknown recording: every piece of window evidence
-    in the full structured Explain reports (`explained`: each {rule, binding, ok, windows, current,
-    error}, `current` false when it was not made on the current library and reading), checked by
-    `window_piece`; `s.windows` the pieces with their eligibility, the coverage and whether it is
-    partial, and each `window_truncated` blocker its `window_diagnosis` (eligible, the pieces). A
-    recording not unknown, or not plain-labelled, gets nothing; an Explain that
-    failed or is stale gives no piece. The coverage counts the unknown observations, those with at
-    least one located source (`with_located_source`), and those at which the cause search was
-    complete (`search_complete`: nothing the Core reads was left unexamined, and every source found
-    was located); it is partial unless every unknown observation's search was complete, every
-    unknown grounding was explained and every piece and blocker is eligible. `params` are the
-    reading's parameters, name → (Core unit tag, value in it)."""
-    if s.status != "unknown" or s.label is None:
-        return
-    trunc = [b for b in s.blockers if b["reason"].startswith("window_truncated:")]
-    if not trunc:
-        return
-    pieces, notes = [], []
-    seen: dict[str, dict] = {}
-    rules = sorted({b["rule"] for b in trunc})
-    for e in (e for e in explained if e["rule"] in rules):
-        rule, bind = e["rule"], e["binding"]
-        w = e.get("windows")
-        if not e.get("ok"):
-            notes.append(f"{rule} for {bind}: Explain failed ({(e.get('error') or '')[:120]}); no piece")
-            continue
-        if not e.get("current"):
-            notes.append(f"{rule} for {bind}: Explain was not made on the current library and reading; no piece")
-            continue
-        if not isinstance(w, dict):
-            notes.append(f"{rule} for {bind}: Explain reported no windows; no piece")
-            continue
-        cov = seen.setdefault(rule, {"unknown": 0, "located": 0, "complete": 0, "groundings": 0})
-        cov["unknown"] += int(w.get("unknown_instants", 0))
-        cov["located"] += int(w.get("with_located_source", 0))
-        cov["complete"] += int(w.get("search_complete", 0))
-        cov["groundings"] += 1
-        if w.get("source_map") != "ok":
-            notes.append(f"{rule} for {bind}: source map not available ({w.get('source_map')})")
-        notes += [f"{rule} for {bind}: walk cut: {c}" for c in w.get("cut", [])]
-        for p in w.get("pieces", []):
-            why = window_piece(s, rule, bind, p, params) if w.get("source_map") == "ok" else "source map not available"
-            pieces.append({**p, "binding": p.get("binding", bind), "grounding": bind, "eligible": not why, "not_eligible": why})
-    judged_unknown = {r: sum(1 for g in (x.get("judged") or []) if g.get("verdict") == "unknown") for r, x in s.rules.items()}
-    for b in trunc:
-        mine = [i for i, p in enumerate(pieces) if p["rule"] == b["rule"] and f"window_truncated:{p['op']}" == b["reason"] and p["eligible"]]
-        b["window_diagnosis"] = {"eligible": bool(mine), "pieces": mine}
-    unexplained_groundings = sum(max(0, judged_unknown.get(r, 0) - seen.get(r, {}).get("groundings", 0)) for r in rules)
-    total = sum(seen.get(r, {}).get("unknown", 0) for r in rules)
-    located = sum(seen.get(r, {}).get("located", 0) for r in rules)
-    complete = sum(seen.get(r, {}).get("complete", 0) for r in rules)
-    partial = bool(unexplained_groundings or complete < total or notes or any(not p["eligible"] for p in pieces)
-                   or any(not b["window_diagnosis"]["eligible"] for b in trunc))
-    s.windows = {"pieces": pieces, "partial": partial, "notes": notes,
-                 "coverage": {"unknown_observations": total, "with_located_source": located, "search_complete": complete,
-                              "groundings_not_explained": unexplained_groundings}}
+    """A plain-labelled unknown recording with a blocker whose evidence points at the library."""
+    return s.status == "unknown" and s.label is not None and any(b["handling"] == "library" for b in s.blockers)
 
 
 #: What the `sampled_duration` figures of a summary are, stated with them.

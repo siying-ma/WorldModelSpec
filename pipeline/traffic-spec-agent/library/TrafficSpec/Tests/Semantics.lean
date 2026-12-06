@@ -33,7 +33,7 @@ def blocker : RoadUser :=
              velocity := some (Q.zero, Q.zero)
              speed := some Q.zero
              extent := some (Q.mk' 225 100, Q.mk' 9 10, Q.mk' 3 4) } }
-def lane7 : Structure := { id := 7, kind := .lane, lane := some { countInDirection := some 2, ordinalFromLeft := some 1 } }
+def lane7 : Structure := { id := 7, kind := .lane, lane := some { direction := some (Q.ofInt 1, Q.ofInt 0), countInDirection := some 2, ordinalFromLeft := some 1 } }
 def sig9 (ind : SignalIndication) : Device := { id := 9, kind := .trafficSignal, indications := some [ind], governs := [7] }
 
 def speeds : List Int := [10, 8, 6, 4, 2, 0, 0, 0, 0]
@@ -269,6 +269,27 @@ def mps (n : Int) : Term := .lit (metresPerSecond n) .metrePerSecond
 #guard v 0 (.atom "st_lane_adjacency" [.nat 7, .lit "left", .nat 8] []) = .f          -- first from the left: none there
 #guard v 0 (.atom "st_lane_adjacency" [.nat 7, .lit "right", .nat 8] []) = .u         -- neighbour not observed
 #guard v 0 (.cmp (.measure "st_lane_adjacency" [.nat 7, .lit "count"]) .eq (.lit (Q.ofInt 2) .count)) = .t
+
+-- Connectivity relates lane endpoints. Other observed kinds do not need a successor list.
+def connectivityScene : Scene :=
+  { t := 0, structures :=
+    [ { id := 100, kind := .lane, lane := some { leadsTo := some [101] } }
+    , { id := 101, kind := .lane, lane := some { leadsTo := some [] } }
+    , { id := 102, kind := .lane }
+    , { id := 103, kind := .shoulder }
+    , { id := 104, kind := .bicycleLaneOrPath }
+    , { id := 105, kind := .shoulder, unobservedKinds := [.lane] } ] }
+def connectivityValue (s : Scene) (a b : Nat) : Tri :=
+  evalTri (SemCtx.mk' [s] {}) 0 (.atom "st_lane_connectivity" [.nat a, .nat b] [])
+#guard connectivityValue connectivityScene 100 101 == .t
+#guard connectivityValue connectivityScene 101 100 == .f
+#guard connectivityValue connectivityScene 102 100 == .u
+#guard connectivityValue connectivityScene 100 103 == .f
+#guard connectivityValue connectivityScene 103 100 == .f
+#guard connectivityValue connectivityScene 104 100 == .f
+#guard connectivityValue connectivityScene 105 100 == .u
+#guard connectivityValue connectivityScene 999 100 == .u
+#guard connectivityValue connectivityScene 102 999 == .u
 #guard v 0 (.atom "ru_rider_posture" [X, .lit "on_seat"] []) = .u
 #guard why 0 (.atom "dev_traffic_signal_shows" [.nat 9, .lit "purple"] []) = [.malformed "purple"]
 
@@ -308,13 +329,13 @@ def following (g : Term) : Formula :=
 #guard v 1 (.cmp (.measure "kin_accel_longitudinal" [X]) .le (.lit (metresPerSecondSq (-3)) .metrePerSecondSq)) = .u  -- no accel observed
 #guard v 8 (.existsRegion (.lit "lane") "r" (.and (.atom "rel_occupies" [X, .var "r"] []) (.cmp (.measure "st_lane_adjacency" [.var "r", .lit "count"]) .ge (.lit (Q.ofInt 2) .count)))) = .t
 
--- the last observation at which a condition held: φ there; false in a covered window without one; unknown off the trace
+-- the last observation at which a condition held: φ there; false in a window without one, also where it reaches before the trace
 def fast4 : Formula := .cmp (.measure "kin_speed" [X]) .ge (mps 4)
 def pathGe (m : Int) : Formula := .cmp (.measure "kin_path_length" [X]) .ge (.lit (metres m) .metre)
 #guard v 8 (.atLast .time (sec 3) "x" fast4 (pathGe 12)) = .t      -- speed ≥ 4 last held at k = 3, where the path is 12 m
 #guard v 8 (.atLast .time (sec 3) "x" fast4 (pathGe 13)) = .f
 #guard v 8 (.atLast .time (sec 2) "x" fast4 (pathGe 0)) = .f       -- the window k = 4..8 has no observation with speed ≥ 4
-#guard why 1 (.atLast .time (sec 3) "x" (.cmp (.measure "kin_speed" [X]) .ge (mps 20)) (pathGe 0)) = [.windowTruncated "atLast"]
+#guard eval c 1 (.atLast .time (sec 3) "x" (.cmp (.measure "kin_speed" [X]) .ge (mps 20)) (pathGe 0)) = R.f
 -- a 900 ms window over scenes 500 ms apart is not adequately sampled: unknown even where ψ held in it
 #guard v 3 (.atLast .time (ms 900) "x" fast4 (pathGe 0)) = .u
 #guard why 3 (.atLast .time (ms 900) "x" fast4 (pathGe 0)) = [.samplingGap "atLast"]
@@ -323,7 +344,7 @@ def pathGe (m : Int) : Formula := .cmp (.measure "kin_path_length" [X]) .ge (.li
 #guard v 8 (.atLast .path (m 3) "y" .tt .tt) = .u                    -- the window has no path length to measure
 #guard v 8 (.atLast .time (sec 3) "x" (.atom "sig_brake_lamp" [X] []) (pathGe 0)) = .u   -- ψ unknown at the last observation
 
--- metric windows: adequacy and truncation
+-- metric windows: adequacy, and the recording's ends
 def slow : Formula := .cmp (.measure "kin_speed" [X]) .le (mps 2)
 #guard v 8 (.holdsFor .time (sec 2) "x" slow) = .t
 #guard v 4 (.holdsFor .time (sec 2) "x" slow) = .f
@@ -335,29 +356,63 @@ def slow : Formula := .cmp (.measure "kin_speed" [X]) .le (mps 2)
 def fast : Formula := .cmp (.measure "kin_speed" [X]) .ge (mps 9)
 #guard v 0 (.within .time (sec 1) "x" slow) = .f                                     -- window covered, no witness
 #guard v 2 (.within .time (sec 1) "x" slow) = .t                                     -- speed 2 at 2000 ms
-#guard v 8 (.within .time (sec 1) "x" fast) = .u                                     -- the trace ends inside the window
-#guard why 8 (.within .time (sec 1) "x" fast) = [.windowTruncated "within"]
+#guard eval c 8 (.within .time (sec 1) "x" fast) = R.f                               -- the trace ends inside the window, no witness before it
 #guard v 3 (.untilWithin .time (sec 2) "x" (.not fast) slow) = .t
 #guard v 0 (.untilWithin .time (sec 1) "x" fast slow) = .f                           -- covered, no witness
 #guard why 0 (.untilWithin .time (ms 500) "x" fast slow) = [.samplingGap "untilWithin"]
-#guard v 7 (.untilWithin .time (sec 2) "x" .tt fast) = .u                            -- truncated, φ never failed
+#guard v 7 (.untilWithin .time (sec 2) "x" .tt fast) = .f                            -- no witness up to the trace's end
 
--- unbounded operators never certify the unobserved future
-#guard v 5 (.always slow) = .u
+-- unbounded operators range over the recording
+#guard v 5 (.always slow) = .t                                                       -- slow at every remaining observation
 #guard v 0 (.always slow) = .f
 #guard v 0 (.eventually slow) = .t
 #guard v 0 (.eventually fast) = .t
-#guard v 1 (.eventually fast) = .u
+#guard v 1 (.eventually fast) = .f
 #guard v 0 (.until (.not slow) slow) = .t
-#guard v 6 (.until slow fast) = .u
+#guard v 6 (.until slow fast) = .f
 #guard v 0 (.until slow fast) = .t                                                   -- ψ at once
 #guard v 8 (.since slow (.cmp (.measure "kin_speed" [X]) .eq (mps 2))) = .t          -- slow ever since speed 2
 def never : Formula := .cmp (.measure "kin_speed" [X]) .eq (mps 99)
-#guard v 3 (.since .tt never) = .u                                                    -- never witnessed: the unobserved past decides
-#guard why 3 (.since .tt never) = [.windowTruncated "since"]
+#guard eval c 3 (.since .tt never) = R.f                                              -- never witnessed in the recording
 #guard v 3 (.since slow never) = .f                                                   -- φ failed inside the trace
 #guard v 8 (.since (.cmp (.measure "kin_speed" [X]) .eq (mps 0)) (.cmp (.measure "kin_speed" [X]) .eq (mps 2))) = .t
 #guard v 8 (.since (.cmp (.measure "kin_speed" [X]) .eq (mps 2)) (.cmp (.measure "kin_speed" [X]) .eq (mps 4))) = .f
+
+-- the recording's boundary: evaluation ranges over the recorded observations only
+def vAll (φ : Formula) : List Tri := (evalAll c φ).toList.map (·.v)
+def anySpeed : Formula := .cmp (.measure "kin_speed" [X]) .le (mps 100)
+def brake : Formula := .atom "sig_brake_lamp" [X] []
+-- no event anywhere: no window produces one, no edge rises at the first observation
+#guard vAll (.rises never) = List.replicate 9 .f
+#guard vAll (.rises anySpeed) = List.replicate 9 .f                                  -- true from the first observation: no observed rise
+#guard vAll (.within .time (sec 1) "x" never) = List.replicate 9 .f
+#guard vAll (.since .tt never) = List.replicate 9 .f
+#guard vAll (.eventually never) = List.replicate 9 .f
+#guard vAll (.atLast .time (sec 2) "x" never .tt) = List.replicate 9 .f
+-- "some observation of the window fails ¬φ" written by negating a window: true while the window has
+-- not elapsed, although φ never holds
+#guard vAll (.not (.holdsFor .time (sec 2) "x" (.not never))) = [.t, .t, .t, .t, .f, .f, .f, .f, .f]
+-- the same search written with `onceWithin`: false where φ never holds, the windows clipped at the
+-- start included; true where it does; and its negation over an act (`throughout`) is true where no
+-- counterexample is observed
+#guard vAll (.onceWithin .time (sec 2) "x" never) = List.replicate 9 .f
+#guard vAll (.onceWithin .time (sec 1) "x" fast) = [.t, .t, .t, .f, .f, .f, .f, .f, .f]
+#guard vAll (.not (.onceWithin .time (sec 2) "x" (.and slow fast))) = List.replicate 9 .t
+#guard why 8 (.onceWithin .time (sec 1) "x" brake) = [.absentAtom "sig_brake_lamp"]
+-- an inadequately sampled window: a true observation in it decides; with none, unknown
+#guard v 8 (.onceWithin .time (ms 500) "x" slow) = .t
+#guard why 8 (.onceWithin .time (ms 500) "x" fast) = [.samplingGap "onceWithin"]
+-- a condition true at every observation: `always` true, `holdsFor` true once its length has elapsed
+#guard vAll (.always anySpeed) = List.replicate 9 .t
+#guard vAll (.holdsFor .time (sec 2) "x" anySpeed) = [.f, .f, .f, .f, .t, .t, .t, .t, .t]
+-- the window ahead: false where no witness occurs up to the last observation, true on one
+#guard vAll (.within .time (sec 1) "x" fast) = .t :: List.replicate 8 .f
+-- missing atoms inside the recording keep their uncertainty
+#guard why 8 (.holdsFor .time (sec 1) "x" brake) = [.absentAtom "sig_brake_lamp"]
+#guard v 0 (.holdsFor .time (sec 1) "x" brake) = .f                                   -- the window has not elapsed
+#guard why 8 (.within .time (sec 1) "x" brake) = [.absentAtom "sig_brake_lamp"]
+#guard why 0 (.eventually brake) = [.absentAtom "sig_brake_lamp"]
+#guard why 8 (.atLast .time (sec 2) "x" brake .tt) = [.absentAtom "sig_brake_lamp"]
 
 -- decided-false sites: the lane change is seen while straddling; the night window wraps midnight
 def lane8 : Structure := { id := 8, kind := .lane, lane := some { leftNeighbour := some 7 } }
@@ -375,10 +430,10 @@ def green : Formula := .atom "dev_traffic_signal_shows" [.nat 9, .lit "circular_
 def halted : Formula := .cmp (.measure "kin_speed" [X]) .eq (mps 0)
 #guard v 8 (.count green halted .eq 1) = .t        -- the halt's run began at 5; one red→green edge (at 7) after it
 #guard v 6 (.count green halted .eq 0) = .t
-#guard why 8 (.count green (.cmp (.measure "kin_speed" [X]) .eq (mps 10)) .eq 2) = [.windowTruncated "count"]   -- the run holds at the first instant: it may have begun earlier
+#guard v 8 (.count green (.cmp (.measure "kin_speed" [X]) .eq (mps 10)) .eq 2) = .t   -- the run holds at the first instant: counted from it, edges at 3 and 7
 #guard v 8 (.count green (.cmp (.measure "kin_speed" [X]) .eq (mps 8)) .eq 2) = .t     -- since speed 8 at instant 1: edges at 3 and 7
 #guard why 8 (.count green (.atom "sig_brake_lamp" [X] []) .eq 1) = [.absentAtom "sig_brake_lamp"]
-#guard why 4 (.count green halted .eq 0) = [.windowTruncated "count"]
+#guard v 4 (.count green halted .eq 0) = .t                                           -- no halt so far: zero edges
 
 -- bounded quantifiers bind regions and devices
 #guard v 0 (.existsDevice (.lit "traffic_signal") "d" (.atom "dev_traffic_signal_shows" [.var "d", .lit "circular_red"] [])) = .t
@@ -391,9 +446,10 @@ def halted : Formula := .cmp (.measure "kin_speed" [X]) .eq (mps 0)
 -- rule composition goes through the callback; the default knows no rules
 #guard why 0 (.rule "some/rule" []) = [.compositionUnknown "some/rule"]
 
--- runs that reach the trace start are unknown, not measured from the recording
-#guard why 2 (.cmp (.distanceWhile "x" (.cmp (.measure "kin_speed" [X]) .ge (mps 6))) .ge (.lit (metres 1) .metre)) = [.windowTruncated "distance_while"]
-#guard why 0 (.holdsFor .time (ms 500) "y" (.cmp (.measure "kin_speed" [Y]) .le (.param "p.stop_speed"))) = [.windowTruncated "holdsFor"]
+-- runs that reach the trace start are measured from the recording's first observation; a window
+-- longer than the recording behind an instant is false
+#guard v 2 (.cmp (.distanceWhile "x" (.cmp (.measure "kin_speed" [X]) .ge (mps 6))) .eq (.lit (metres 9) .metre)) = .t
+#guard eval c 0 (.holdsFor .time (ms 500) "y" (.cmp (.measure "kin_speed" [Y]) .le (.param "p.stop_speed"))) = R.f
 -- strong until with the witness at the first instant and φ false there
 #guard v 0 (.untilWithin .time (sec 1) "x" .ff fast) = .t
 #guard v 0 (.until .ff fast) = .t
@@ -478,5 +534,17 @@ private def touches : Formula := .atom "rel_contact_structure" [X, .var "r"] []
 #guard evalTri (contactCtx none) 0 touches = .u
 #guard atomArgSorts "rel_contact_structure" = some [some .track, some .region]
 #guard atomArgSorts "rel_contact" = some [some .track, some .track]
+
+-- the kernel computes a class atom's name split, a coded literal, a case id and a formula's collectors
+def kernelProbe : Formula := .holdsFor .time (.param "d") "x"
+  (.and (.atom "ru_motorcycle" [.var "x"] []) (.cmp (.measure "kin_speed" [.var "x"]) .lt (.param "v")))
+example : (stripPrefix? "ru_" "ru_motorcycle").bind RoadUserClass.ofString = some .motorcycle := by decide
+example : stripPrefix? "st_" "ru_motorcycle" = none := by decide
+example : SignalIndication.ofString "green_arrow(left)" = some (.greenArrow .left) := by decide
+example : RuleSet.ofCaseId "#case:r1:c" = some ("r1", "c") := by decide
+example : Formula.atoms kernelProbe = ["kin_time", "ru_motorcycle", "kin_speed"] := by decide
+example : Formula.params kernelProbe = ["d", "v"] := by decide
+example : Formula.leafCount kernelProbe = 2 := by decide
+example : Formula.composed (.and (.rule "r1" []) (.ruleCase "r2" "c" [])) = ["r1", "r2"] := by decide
 
 end TrafficSpec.Tests.Semantics

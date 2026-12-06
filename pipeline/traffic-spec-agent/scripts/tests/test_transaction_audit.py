@@ -72,7 +72,7 @@ class FullPlan(Base):
         from harness.phases import label_repair, plan
         from scripts.tests.test_label_repair_session import repair, repairing
 
-        def empty_plan(view, laws, defs, tag="", pending=None, label_repair=False):
+        def empty_plan(view, laws, defs, tag="", pending=None, evidence=None, line=None):
             d = view.iter / "plan" / tag
             d.mkdir(parents=True, exist_ok=True)
             (d / "blueprint.jsonl").write_text("")

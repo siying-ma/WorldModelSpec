@@ -64,6 +64,10 @@ Users: {users}
    can; a formal the body cannot honour is retyped where rule 3 allows it, and the record is
    replaced where it does not. Every change is a change to the record's
    words, and every element keeps a justification that quotes a contract.
+   Reuse accepted concepts for any subexpression their contracts already supply: claim the
+   concept and call it with the required arguments and parameter meanings, never copy its
+   formula or quantity body. A concept never calls a rule; content requiring a rule's verdict
+   belongs in the node's declared composition instead.
 2. **A definition-born contract keeps its quotation of the definition** (at least three
    consecutive words, verbatim, in double quotation marks). The words around the quote state the
    notion as the atoms observe it and name every tolerance and window as a parameter; they may be
@@ -98,10 +102,11 @@ Users: {users}
    before the act begins when the words require prior conduct. Retain a fixed time or distance bound
    where the law requires it, or where a justified, parameterized observation or recognition bound
    is needed; state its purpose and follow the reading approval rules. Never derive a bound or an
-   event onset from a recording's length, endpoints or identifier. Missing required history leaves
-   the dependent quantity or condition unknown; other branches may still decide the verdict. If the
-   formula language cannot express the required boundary, report an operator gap rather than change
-   the meaning.
+   event onset from a recording's length, endpoints or identifier. Inputs missing or uncertain
+   within the recording leave the dependent quantity or condition unknown where Core cannot decide
+   it; history before the recording is not counted, so a search decides from what the recording
+   holds. Other branches may still decide the verdict. If the formula language cannot express the
+   required boundary, report an operator gap rather than change the meaning.
 8. Decide; do not ask.
 
 ## Output

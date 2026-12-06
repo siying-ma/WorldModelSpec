@@ -96,7 +96,10 @@ scopes' `source_version`:
 | `new26-after-original39-20261119T065524Z` (26) | `40431737…` | `044f3360…` | `458078ed…`, `d87f9f1f…` (`…-v11`), prior | `595b51ce…` | per record (`sets`, `split`) |
 | `new39-after-previous65-20261120T052322Z` (39) | `2e4793ac…` (with `2fdb59c7…`, `4f0f76af…`) | `55068202…` | prior: `458078ed…`, `ef7693f6…`; per-user: `f60591a6…`, `fa29fcbd…`, `7b9b1f06…`, `134d056f…`, `513fe917…`, `809c310c…` | `595b51ce…`, `5741a329…` | per record |
 | `new25-after-previous104-20261120T184314Z` (25) | `7b6ce538…` (with `2fdb59c7…`, `a8b0ce41…`) | `9430c26a…` | per-user: `f60591a6…`, `fa29fcbd…`, `7b9b1f06…`, `4e640530…`, `9f92becf…` | `595b51ce…`, `5741a329…`, `e0511df8…` | per record |
+| `new29-after-previous129-20261121T181202Z` (29) | `7313aeb5…` (with `2fdb59c7…`, `ed65e2c9…`) | `4595fdb1…` | per-user: `514c8adf…` (shared, as in the 2026-11-22 package) and 26 others (`MANIFESTS_NEW29`) | `595b51ce…`, `5741a329…`, `8b5496af…`, `e0511df8…` | per record |
+| `new17-and-judgment-metadata8-20261123T193455Z` (17 new cases, 15 delivered) | `source_accepted_manifest` `c138d9f2…` | `1fe39600…` | per-user: `7b9b1f06…` (shared) and 12 others (`MANIFESTS_NEW17`) | `595b51ce…`, `5741a329…`, `8b5496af…`, `d86ae5c3…`, `e0511df8…`, `9b5acaaf…` (`prior_exports`) | the pinned index's, for the recordings it lists; otherwise `demo-train` |
 | `new8-and-judgment-metadata91-20261122T213323Z` (8 new cases) | `source_accepted_manifest` `4f4335db…` | `89c6c20d…` | per-user: `514c8adf…` (shared), `65621884…`, `1279c6aa…`, `9d693605…`, `47e7f6f5…`, `df40cae8…`, `e80a158e…`, `d12077f4…` | `595b51ce…`, `5741a329…`, `8b5496af…`, `e0511df8…`, `9b5acaaf…` (`prior_exports`) | the pinned index's, for the recordings it lists; otherwise `demo-train` |
+| `training-only-new4-metadata94-20261125T222556Z` (4 new cases) | `b99bd423…` (with `56ffa22a…`) | `850d99a2…` | per-user: `e913920e…` (shared), `24a367d8…`, `e3331f29…`, `6e438a32…` | `09b973bd…`, `8b5496af…`, `5741a329…`, `9b5acaaf…`, `e0511df8…`, `d86ae5c3…`, `595b51ce…` (`previous_exports`) | per record (`sets`, no split) |
 
 The 2026-11-22 package is laid out differently, and its pin says so: its case folders are under
 `new-cases/` beside `judgment-metadata/` (not copied), they hold no `SHA256SUMS` (the package's
@@ -105,6 +108,20 @@ metadata archives, its records state no law (each recording's metadata states it
 sets are those `judgment-metadata/index.json` (pinned) states for the recordings it lists, the
 others are `demo-train` members as in the comparison delivery, and each recording's record says
 whether its sets were stated.
+
+The package of 2026-11-25 is read the same way (file list `<folder>/<file>`, law from each metadata),
+with two differences: each record states its sets but no split (the split is the sets' one), and names
+no case folder (its folder is the one its file list names). It keeps its case folders under
+`new-cases/`; its `metadata-updates/` archives (94 metadata-only updates of earlier recordings) are not
+placed and not applied.
+
+**Recordings left out.** Two pins leave recordings out of every output, each listed with its case, sets
+and reason in `OVERLAY.json` (`built_from.left_out`), never read: the 2026-11-23 package's two case
+archives that the producer's copy holds incomplete (`182-…-0002` truncated, `183-…-0003` missing; pinned
+by zip name and the sha256 its `SHA256SUMS` states, every other archive still required and checked; the
+two manifests only they hold are not pinned), and the 2026-11-21 export's 17 recordings whose sets name
+no demo set (`full-train` only; `no_demo_set_left_out`), which no dataset reads. Its judgment metadata
+(`judgment-metadata/metadata-01.zip`) is not placed; only its `index.json` is, for the sets.
 
 The contract is pinned per recording manifest, never per delivery: a prior-contract manifest lists
 the 129 atoms before c42 (the removed classes, the per-region grade and curvature); a per-user one
@@ -196,17 +213,18 @@ the update superseded).
 ## `intake.py`: per-parser post-processing
 
 ```
-python pipeline/evaluation/overlays/intake.py --profile carla <delivery>... [--library DIR] [--jobs N] [--min_free_gb 40]
+python pipeline/evaluation/overlays/intake.py --profile carla <delivery>... [--library DIR] [--jobs N] [--min_free_gb 40] [--suffix S]
 cd pipeline/traffic-spec-agent && python -m recorded.dataset build <delivery>-carla <dataset>
 ```
 
 **What it is.** Our own post-processing of a parser's training deliveries, decided by the operator once
 per parser and never asked of the data producer. Unlike the overlays above it adds knowledge. A parser
-is a named profile (`Profile` in `PROFILES`): its name (the output's suffix), its version (the suffix its
-manifests' `source` gets), the manifest `source` strings it accepts and its rule. A later parser (a
+is a named profile (`Profile` in `PROFILES`): its name (the output's suffix unless `--suffix` names
+another), its version (the suffix its manifests' `source` gets), the manifest `source` strings it
+accepts, its rule, the signals its drivers never give and its scene assumption aliases. A later parser (a
 real-world source) gets a profile of its own; CARLA is the only one now.
 
-**The CARLA profile** (`carla`, version `carla-intake-v2`; operator, 2026-11-24). Post-processing follows
+**The CARLA profile** (`carla`, version `carla-intake-v7`; operator, 2026-11-24 and 2026-12-01). Post-processing follows
 each recording's own manifest, with no audit of the data and no evidence pooled across recordings or
 deliveries. Of the atoms a manifest declares `absent`:
 
@@ -214,30 +232,92 @@ deliveries. Of the atoms a manifest declares `absent`:
 |---|---|---|
 | membership atom | a road-user class (`ru.<class>`), structure kind (`st.<kind>`) or device kind (`dev.<kind>`) of this tree's ontology, not abstract | `exact`; removed from every road user's `unobserved_classes` and every structure's and device's `unobserved_kinds` in the traces read under that manifest |
 | value attribute | `kin.gear`, `kin.engine_running`, `env.civil_time`, `ru.occupant_count`, `ru.unladen_mass`, `ru.rider_posture`, `st.curvature`, `st.grade`, `st.sight_distance`, `st.sight_along_way` | kept `absent`: "not modelled" gives no value |
-| boolean state | `sig.horn`, `sig.siren`, `sig.door_open`, `sig.warning_lamp`, `sig.compression_brake`, `ru.disabled`, `dev.governs_sidewalk`, `dev.governs_parking_space` | kept as the manifest has them: not written `false` for now |
 | abstract kind | `st.travel_region` | kept |
-| other | any other atom that is not a membership atom | kept, listed as beyond both lists |
+| state not given | see below | `exact`, the value for none written |
+| other | any other atom that is not a membership atom | kept, listed as beyond the lists |
 
-An atom of this tree's ontology that the manifest does not list is not touched (the dataset builder
+A kind newer than the CARLA manifests (`UNLISTED_ABSENT`: `st.ramp_lane`) that a manifest does not list
+is converted like a membership atom it declares absent, and listed apart (`converted_unlisted`). Any
+other atom of this tree's ontology that the manifest does not list is not touched (the dataset builder
 declares it absent, so it reads unknown) and is listed as unlisted. Our CARLA data declares what CARLA
 does not produce as not present even if a later CARLA could produce it.
+
+**States not given** (operator, 2026-12-01; `NOT_GIVEN`). A CARLA road user never gives a hand signal,
+sounds a horn or a siren, applies a compression brake, opens a door or lights a warning lamp, and is
+never disabled; a CARLA device governs no sidewalk, parking space or crosswalk by a record of its own.
+Where a manifest declares such an atom `absent` or does not list it (no r9 manifest lists
+`sig.hand_signal` or `dev.governs_crossing`), it is declared `exact` (added at the end of the atoms when
+unlisted), and every road user (or device) of every scene that does not state the field is given the
+ontology's value for none:
+
+| atom | field written | value |
+|---|---|---|
+| `sig.hand_signal` | `users[].sig.hand_signal` | `no_signal` ("no arm signal given") |
+| `sig.horn`, `sig.siren`, `sig.compression_brake` | `users[].sig.horn`, `.siren`, `.compression_brake` | `false` |
+| `sig.door_open`, `sig.warning_lamp` | `users[].sig.doors_open`, `.warning_lamps` | `[]` |
+| `ru.disabled` | `users[].disabled` | `false` |
+| `dev.governs_sidewalk`, `dev.governs_parking_space`, `dev.governs_crossing` | `devices[].governs_sidewalk`, `.governs_parking_space`, `.governs_crossing` | `[]` |
+
+A value the trace states is kept, and a manifest that observes the atom keeps its status and gets no
+field written. The verifier's intake does the same.
+
+**Assumption aliases** (operator, 2026-12-01; `ASSUMPTION_ALIASES`). The generator states a scene's
+assumptions under its own catalogue ids; two of them mean, with the same polarity, what ids the rules
+read mean: `asm.way_within_business_or_residential_district` is `asm.business_or_residential_district`,
+and `asm.way_outside_business_district` is `asm.outside_business_district`. Every scene whose
+`assumptions` list holds a generator id and not its alias gets the alias right after the generator's
+entry, with the same value; the generator's entry is kept, an alias already stated is left as it is,
+and a scene that does not state the generator id is not touched. The verifier's intake applies the
+same aliases, and its tests check that the two profiles agree.
+
+**Intention and fact aliases** (operator, 2026-12-03; `INTENT_ALIASES`, `FACT_ALIASES`), kept with the
+assumption aliases. The generator's declared intention `int.left_turn` is `int.turn_left`: in every
+intent record whose `values` hold the generator id and not its alias, the alias is added right after
+the generator's value, with the same value. The travel group's fact `fact.same_travel_group` is
+`fact.travelling_in_same_organized_group`: after every record of it (written by the intake or stated by
+the trace) whose subjects the scene states no record of the alias for, a record of the alias with the
+same subjects and value is added, after the travel group is written; and every manifest whose `facts`
+lists the generator id lists the alias too. The generator's entries are kept, and the verifier's intake
+applies the same aliases.
+
+**Travel group** (operator, 2026-12-01; `GROUP_RECORDS`, pipeline side only). The declared fact
+`fact.same_travel_group` of two road users is that they are members of one organized group travelling
+together (a caravan, a motorcade, a convoy). The generator records such a group in the variable
+assignment `caravan_membership` (kind `world_setup`: `members` by role, `ordering_front_to_rear`,
+`outsider_becomes_member`), in `evidence/accepted_case_definition.json` and in `metadata.json` (under
+`published_record` or `acceptance.definition`); every copy present must agree, or nothing is written.
+At the trace's first scene the road users occupying the subject's lane (a lane or a kind refining it;
+the subject occupying exactly one, every road user's occupancy observed) are ordered front to rear
+along the subject's heading and matched in order to the roles; the fact is written only when their
+count is the record's and the subject is at the role `ego`, and otherwise the intake record names the
+reason. Every scene then gets, for each ordered pair of distinct road users present,
+`{"id": "fact.same_travel_group", "users": [a, b], "value": ...}`: true for two members, and, only
+when the record says an outsider does not become a member, false for a member and any other road user.
+A pair the scene already states is left as it is, and the recording's manifest lists the fact in its
+`facts` (Core drops a fact the manifest does not list). The verifier's intake gets no metadata and does
+not derive it.
 
 **Input.** The pipeline's delivery layout as the published-delivery overlay writes its training output
 (`OVERLAY.json` with split `training`), every recording an accepted `demo-train` member under
 `work/demo-train/`. Every manifest's `source` must be one of the CARLA generator's capability manifests
 as the overlay writes them (`traffic-spec-source-capabilities` or `traffic-spec-source-capabilities-v11`,
-then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v2` (its own
+then `+c42-class-split-v5-r9` or `+c42-per-user-v1-r9`), or one of them with `+carla-intake-v7` (its own
 output, left unchanged); any other source, a real-world one included, is refused before anything is
 written. Each delivery named is processed on its own.
 
-**What it writes.** `<delivery>-carla`: every manifest (each recording's, the shared one, each set's)
-converted by its own rule, `source` + `+carla-intake-v2`; every trace with the classes and kinds its own
-manifest converts out of the unobserved lists and nothing else changed (numbers keep their text; written
+**What it writes.** `<delivery>-carla` (or `<delivery>-<suffix>`): every manifest (each recording's, the
+shared one, each set's) converted by its own rule, `source` + `+carla-intake-v7`; every trace with the
+classes and kinds its own manifest converts out of the unobserved lists, the assumption aliases added
+the value for none given to every road user and device stating no state not given, and the travel
+group's facts added, nothing else changed (numbers keep their text; written
 compact); each `metadata.json` with its `trace_sha256` and `manifest_sha256` naming the written files;
 videos hard-linked, every other file copied; `OVERLAY.json` the input's with an `intake` block (the
 profile and its lists, the tool and its sha256, the ontology's digests, the input's `OVERLAY.json`
-sha256, per manifest group the converted, excepted and unlisted atoms, per recording its digests before
-and after and the entries removed from each list, and the totals).
+sha256, per manifest group the converted (unlisted ones apart), excepted and unlisted atoms and the states declared not given,
+per recording its digests before and after, the entries removed from each list, the scenes given each
+alias, the entity entries given and already stating each state not given, the travel group (its lane,
+tracks by role, the road users given false, entries written and already stated, or why none), and the
+totals).
 
 **When it stops.** A profile whose lists name a membership atom or an atom the ontology lacks; a source
 outside the profile; a recording outside `demo-train`; a trace or manifest whose sha256 is not its

@@ -109,8 +109,9 @@ structure RoadUser where
 
 /-- The kinds that carry an entrance into an intersection (`lane.enters_intersection`, an
     `entrance_of` entry): these and every kind refining them. A roadway, one-way roadway, shoulder or
-    bicycle lane or path that carries one is a directed approach segment entering that one
-    intersection. -/
+    bicycle lane or path that carries `lane.enters_intersection`, an intersection or the record that
+    it enters none, is a directed approach segment; a whole two-way roadway or bicycle path carries
+    no record. -/
 def StructureKind.entranceCarriers : List StructureKind := [.lane, .roadway, .shoulder, .bicycleLaneOrPath]
 
 /-- The kinds of a way along which a road user's sight is given (`sight_along_way`): these and every
@@ -129,11 +130,22 @@ structure LaneInfo where
   ordinalFromLeft : Option Nat := none
   countInDirection : Option Nat := none
   leadsTo : Option (List RegionId) := none
-  entersIntersection : Option RegionId := none   -- the intersection this carrier is an approach to
+  /-- The intersection this carrier is an approach to; `none` where the source names none. -/
+  entersIntersection : Option RegionId := none
+  /-- The source records that this carrier enters no intersection; never set beside
+      `entersIntersection`. -/
+  entersNoIntersection : Bool := false
   markingLeft : Option (MarkingType × MarkingColour) := none
   markingRight : Option (MarkingType × MarkingColour) := none
   width : Option Q := none
   deriving Repr, Inhabited
+
+/-- A carrier's recorded entrance: `some (some i)` where it enters intersection `i`, `some none` where
+    it enters no intersection, `none` where the source records neither. -/
+def LaneInfo.entrance (l : LaneInfo) : Option (Option RegionId) :=
+  match l.entersIntersection with
+  | some i => some (some i)
+  | none => if l.entersNoIntersection then some none else none
 
 /-- A piece of road structure. `kind` says which structure atom it is; the typed attributes
     are those ATOMS.md lists for that kind, `none` when not observed. -/

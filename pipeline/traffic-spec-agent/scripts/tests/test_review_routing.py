@@ -281,14 +281,6 @@ class QuantityDivergence(unittest.TestCase):
         self.assertTrue(any("exceeds" in e for e in self.defects(self.div(contract_value={"lo": [12, "m"], "hi": [10, "m"]}))))
 
 
-class TruncationRemedy(unittest.TestCase):
-    """A trace whose look-back is cut short is returned with the history the verdict reads."""
-
-    def test_the_truncation_message_states_the_history(self):
-        msg = review._trace_remedy("window_truncated:prim_heading_change", "", "the verdict at `at` reads up to 12 s before the observation before `at`")
-        self.assertIn("observation before `at`", msg)
-
-
 class RegionPlaces(unittest.TestCase):
     """A record claims, for every region argument of each atom it claims, a kind that can bind it:
     one whose regions include a kind Core admits there, or any kind where Core admits any. How the

@@ -1,8 +1,8 @@
 /-
   TrafficSpec.Core.Runtime.Decode
   Traces, readings and manifests from JSON: the adapter's output format, typed strictly. An absent
-  or null key is `none`; a malformed value is a decode error, never `false`. This is the only
-  place a string from outside becomes a typed value.
+  or null key is `none` (but a lane's `enters_intersection`, below); a malformed value is a decode
+  error, never `false`. This is the only place a string from outside becomes a typed value.
 
   Numbers decode exactly: a JSON number's mantissa and exponent become a rational, so a value
   written as `13.5` is 27/2 and not a float. Enumeration values are spelled as ATOMS.md spells them
@@ -22,8 +22,11 @@
   `governs_parking_space` and `governs_crossing` are read the same way. A sign's `legend_angle` is a number or `"none"`
   (the legend states no angle); absent or null, it is not recorded. A structure's `entrance_of`
   is read the same way: absent or null, which carriers it marks is not observed (`entranceObserved`
-  false); `[]` is observed and marks none. An intent record has exactly its four keys, and a
-  non-empty `source`, which names where the declaration comes from and is not kept in the scene.
+  false); `[]` is observed and marks none. A lane's `enters_intersection` is the one key where null
+  is a value: an intersection id, or null where the source records that the carrier enters no
+  intersection (`entersNoIntersection`); absent, it is not recorded. An intent record has exactly its
+  four keys, and a non-empty `source`, which names where the declaration comes from and is not kept
+  in the scene.
   A declared-fact record has its `id` and `value` and no key but `users` and `regions` besides; a fact
   the source does not decide for those subjects is left out, never written false.
   A road user's `road_grade` (the roadway's slope at its position along its heading, a ratio, positive
@@ -181,6 +184,7 @@ def laneInfo (path : String) (j : Json) : D LaneInfo := do
          countInDirection := ← opt j path "count" nat
          leadsTo := ← optList j path "leads_to" nat
          entersIntersection := ← opt j path "enters_intersection" nat
+         entersNoIntersection := j.getObjVal? "enters_intersection" matches .ok .null
          markingLeft := ← opt j path "marking_left" marking
          markingRight := ← opt j path "marking_right" marking
          width := ← opt j path "width" num }
@@ -577,6 +581,8 @@ mutual
       return .holdsFor (← win "holds_for") (← len ()) (← s "subject") (← sub "body")
     if keyed ks ["within", "length", "subject", "body"] then
       return .within (← win "within") (← len ()) (← s "subject") (← sub "body")
+    if keyed ks ["once_within", "length", "subject", "body"] then
+      return .onceWithin (← win "once_within") (← len ()) (← s "subject") (← sub "body")
     if keyed ks ["until_within", "length", "subject", "hold", "reach"] then
       return .untilWithin (← win "until_within") (← len ()) (← s "subject") (← sub "hold") (← sub "reach")
     if keyed ks ["at_last", "length", "subject", "when", "body"] then

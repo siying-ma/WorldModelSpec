@@ -425,29 +425,20 @@ def strip_computed_relations(trace: dict, fields: list) -> dict:
     return out
 
 
-def _trace_defect(reason: str, kind: str | None, bounded_history: bool = True) -> bool:
-    """Whether an unknown reason is missing evidence a trace can supply. A window behind `at` the
-    trace does not cover is missing evidence when the history is bounded (a covering trace exists);
-    when it is unbounded no finite trace covers it, and for a claim that the rule is undecided it is
-    the claim itself."""
-    if reason.startswith(("absent_atom:", "sampling_gap:", "identity_gap:")):
-        return True
-    return reason.startswith("window_truncated:") and (bounded_history or kind != "rule_undecided")
+def _trace_defect(reason: str) -> bool:
+    """Whether an unknown reason is missing evidence a trace can supply."""
+    return reason.startswith(("absent_atom:", "sampling_gap:", "identity_gap:"))
 
 
-def _trace_remedy(reason: str, windows: str = "", history: str = "") -> str:
+def _trace_remedy(reason: str, windows: str = "") -> str:
     """What the reviewer writes so the reason no longer arises; `windows` names the rule's
-    parameters that can set a look-back, with their values, and `history` the history the verdict
-    at `at` reads."""
+    parameters that can set a look-back, with their values."""
     what = reason.split(":", 1)[1] if ":" in reason else reason
     sizes = f" (this rule's look-backs are set by {windows})" if windows else ""
     if reason == "absent_atom:rel_occupies":
         return "occupancy is unknown — list the track in `occupancy_observed` (or set it to `true`)"
     if reason.startswith("absent_atom:"):
         return f"`{what}` is not written — in the trace: {trace_place(what)}; write it in every scene the rule reads it"
-    if reason.startswith("window_truncated:"):
-        return (f"the look-back of `{what}` reaches before the first scene — {history}" if history else
-                f"the look-back of `{what}` reaches before the first scene — add scenes covering its full length before `at`{sizes}")
     if reason.startswith("identity_gap:"):
         return f"track {what} is missing inside its own span — keep it in every scene between its first and last appearance"
     return (f"the look-back of `{what}` is sampled too sparsely: within the window behind `at`, consecutive scenes may be at "
@@ -548,11 +539,19 @@ def inherited_rows(run: Run) -> list[dict]:
     returned (`inherited_from` naming the run that wrote each), and a ruling of this run on the same
     identity supersedes one once. Rows of a law this run plans again are not read: its records are
     not inherited."""
-    from ..store.state import listed_laws
     prov = getattr(run, "provenance", None) or {}
     chain = list(getattr(run, "base_chain", None) or [])
     if not prov or not chain:
         return []
+    return [{**r, "supersedes": None} for r in effective_rows(_chain_rows(chain)) if r.get("subject") in prov and r.get("ruling") == "upheld"]
+
+
+def _chain_rows(chain: list[str]) -> list[dict]:
+    """The rulings of the runs of a base chain (the oldest first), folded in generation order: each
+    run's rows under ids qualified by the run (`<run>/<id>`, its supersessions qualified alike,
+    `inherited_from` naming the run), a generation that plans a law again dropping the earlier
+    generations' rows on that law's nodes. Read from the runs' files only."""
+    from ..store.state import listed_laws
     folded: list[dict] = []
     for rid in chain:
         listed = listed_laws((jsonl.read_json(paths.run_dir(rid) / "options.json", None) or {}).get("laws"))
@@ -566,10 +565,30 @@ def inherited_rows(run: Run) -> list[dict]:
         key = (str(f), st.st_mtime_ns, st.st_size)
         if key not in _INHERITED_CACHE:
             _INHERITED_CACHE[key] = jsonl.read_strict(f)
-        q = lambda x: x if not x or "/" in x else f"{rid}/{x}"
+        q = lambda x, rid=rid: x if not x or "/" in x else f"{rid}/{x}"
         folded += [{**r, "ruling_id": q(r.get("ruling_id")), "supersedes": q(r.get("supersedes")), "inherited_from": rid}
                    for r in _INHERITED_CACHE[key]]
-    return [{**r, "supersedes": None} for r in effective_rows(folded) if r.get("subject") in prov and r.get("ruling") == "upheld"]
+    return folded
+
+
+def rows_of(run_id: str) -> list[dict]:
+    """Every rulings row the stored run `run_id` reads, from its files only, nothing of it rewritten:
+    the rows of its base chain folded as `inherited_rows` folds them (a law the run lists dropped),
+    then its own `rulings.jsonl` read strictly. A run without a base chain reads its own rows alone."""
+    from ..store.state import base_view, listed_laws
+    opts = jsonl.read_json(paths.run_dir(run_id) / "options.json", None) or {}
+    folded = []
+    if opts.get("base_run"):
+        folded = _chain_rows(base_view(opts["base_run"], frozenset({run_id}))["chain"])
+        listed = listed_laws(paths.local(opts["laws"]) if opts.get("laws") else None)
+        folded = [r for r in folded if str(r.get("subject", "")).startswith("drv.")
+                  or nodeid.law_of(str(r.get("subject", "")))[0] not in listed]
+    return folded + jsonl.read_strict(paths.run_dir(run_id) / "rulings.jsonl")
+
+
+def effective_rows_of(run_id: str) -> list[dict]:
+    """The rulings rows of the stored run `run_id` (`rows_of`) that no later row supersedes."""
+    return effective_rows(rows_of(run_id))
 
 
 def effective_rows(rows: list[dict]) -> list[dict]:
@@ -1407,7 +1426,7 @@ def execute_concept_divergences(rec, answer: dict, out_dir: Path, result_dim: tu
             incomplete.append(f"divergence {k}: trace check: " + "; ".join(lint[k][:8]))
         elif tag == claimed:
             unconfirmed.append(lines["shown"][0] + CONCEPT_AGREES)
-        elif tag == "unknown" and why and all(_trace_defect(r, "rule_undecided" if d.get("kind") == "undecided" else None) for r in why.split(",")):
+        elif tag == "unknown" and why and all(_trace_defect(r) for r in why.split(",")):
             reason = "history"
             incomplete.append(f"divergence {k}: {surface.shorten(_ws(d.get('situation')), 120)} — the body's verdict on the trace is unknown only because the "
                               "trace is incomplete: " + "; ".join(sorted({_trace_remedy(r) for r in why.split(",")})))

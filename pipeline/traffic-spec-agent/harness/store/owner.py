@@ -37,6 +37,9 @@ LIB_ENV = "TRAFFIC_SPEC_LIBRARY"
 #: owner's record), between registry builds (the inactive records) or at a candidate's commit (its
 #: pointer to the journal), never by a session.
 HARNESS_FILES = (".run.owner.json", ".inactive.json", ".candidate_pending.json")
+#: The live owner's own files in the library, its lock and its record: they mark the process that
+#: owns the library, so a copy of the library never carries them.
+OWNER_FILES = (".run.lock", ".run.owner.json")
 #: The library's pointer to a committed candidate transaction not yet applied: completed by the next owner.
 PENDING_FILE = ".candidate_pending.json"
 _FD = None

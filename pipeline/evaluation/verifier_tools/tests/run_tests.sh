@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests of the explain program and its use by the verifier, on a delivered package (default:
-# ../../verifier/demo38).
+# ../../verifier/demo39).
 #
 #   tests/run_tests.sh            # Lean checks, then the Python checks
 #
@@ -14,14 +14,14 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$(dirname "$HERE")"
 EVAL="$(dirname "$TOOLS")"
-DELIVERED="${DELIVERED:-$EVAL/verifier/demo38}"
+DELIVERED="${DELIVERED:-$EVAL/verifier/demo39}"
 # The pipeline tree that holds the package's run: the one its PROVENANCE names, else this tree.
 PIPELINE="${PIPELINE:-$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('pipeline') or '')" "$DELIVERED/PROVENANCE.json")}"
 PIPELINE="${PIPELINE:-$(cd "$EVAL/../traffic-spec-agent" && pwd)}"
 RUN="${RUN:-$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['run'])" "$DELIVERED/PROVENANCE.json")}"
 WORK="${WORK:-/local-scratch2/sma407/scratch_recorded/explain_test}"
 LAKE_CACHE="${LAKE_CACHE:-/local-scratch2/sma407/scratch_recorded/verifier_build_cache/lake}"
-export CASES="${CASES:-/local-scratch2/sma407/deliveries/published39-r9-m2-carla/work/demo-train}"
+export CASES="${CASES:-/local-scratch2/sma407/deliveries/published39-r9-m2/work/demo-train}"
 
 echo "== copy the delivered package $DELIVERED to $WORK/pkg and build it there"
 rm -rf "$WORK"; mkdir -p "$WORK"
@@ -60,4 +60,7 @@ EOF
 "$WORK/lean/.lake/build/bin/explaintest" "$PKG/data/reading.json"
 
 echo "== Python checks (cases in $CASES)"
-[ "${SKIP_PY:-}" ] || PKG="$PKG" DELIVERED="$DELIVERED" python3 -B -m unittest -v "$HERE/test_explain.py" "$HERE/test_intake.py"
+# two processes: the intake and focus checks import `traffic_verifier` from the delivered package, the
+# explain checks from the built copy, and one process would keep whichever it imported first
+[ "${SKIP_PY:-}" ] || PKG="$PKG" DELIVERED="$DELIVERED" python3 -B -m unittest -v "$HERE/test_explain.py"
+[ "${SKIP_PY:-}" ] || PKG="$PKG" DELIVERED="$DELIVERED" python3 -B -m unittest -v "$HERE/test_intake.py" "$HERE/test_focus.py"

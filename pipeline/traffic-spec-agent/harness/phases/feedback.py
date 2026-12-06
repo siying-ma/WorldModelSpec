@@ -6,6 +6,7 @@ from pathlib import Path
 from ..model import nodeid
 from ..model.blueprint import Node, concepts_of
 from ..store import paths
+from ..store.copy_entry import origin_counts, origin_line
 from ..store.gaps import GapLedger
 from ..store.ledger import GATE_COST_BOUND, Ledger
 from ..store.state import Run
@@ -119,6 +120,9 @@ def write_feedback(run: Run, ledger: Ledger, notes: list[str], to_user: list[str
                                    f"{costs['core_panics']} panicked (a Core defect); held for you: "
                                    + (", ".join(f"`{i}`" for i in costs["held_for_operator"]) or "none")]
     to_user = list(to_user) + candidate_link_lines(run)
+    origins = origin_counts(run, ledger) if hasattr(run, "dir") else None
+    if origins is not None:
+        to_user = list(to_user) + [origin_line(origins)]
     scope = scope_report(run, ledger)
     if scope != "all":
         to_user = list(to_user) + [scope_line(scope)]
@@ -133,8 +137,17 @@ def write_feedback(run: Run, ledger: Ledger, notes: list[str], to_user: list[str
     from . import behaviour_review                   # the review's standing, counted apart from the label acceptances
     if hasattr(run, "dir") and behaviour_review.required(run):
         summary["review"] = behaviour_review.counts(run, ledger)
+        from . import review_repair                  # accepted without training data, apart from `unverified`
+        summary["acceptance"] = review_repair.accepted_counts(run, ledger)
+        from . import training_data                  # the frozen table the lines and the acceptances stand on
+        try:
+            summary["training_data"] = training_data.identity(run.dir)
+        except training_data.TableError as e:
+            summary["training_data"] = {"invalid": str(e)[:300]}
     if scope != "all":
         summary["scope"] = scope
+    if origins is not None:
+        summary["origins"] = origins
     (run.dir / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
@@ -161,10 +174,22 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
     stage is limited to a scope (`scope_report`) has `scope` with `n/N` and the laws out of it, and
     its reason begins `scope n/N`; its `complete` is the scope's (`complete_for: "scope"`), never the run's.
     A run under `review: required` adds `review`, its laws by review standing (`behaviour_review.counts`):
-    strictly reviewed, under a review condition, permission laws generated and not reviewed, awaiting
-    review, a finding to repair, held, and a test stand-in's acceptances apart. `awaiting_review` is a
+    `s_clear`, `s_conditional` (counted apart, never as clear), permission laws generated and not
+    reviewed, awaiting review, a finding to repair, held, reviews incomplete or failed, and a test
+    stand-in's acceptances apart, with the operator's lists of the current review rows:
+    `parameter_disputes` (each with its law, item, location, parameters and reason, for the parameter
+    review) and `corpus_questions` (each posted definition or atom question once for the run, with the
+    laws it touches and how often it was raised), neither driving a repair; and `acceptance`, the
+    accepted laws by how they stand on the labels
+    (`review_repair.accepted_counts`: aligned, unverified, accepted_without_training_data, other), and
+    `training_data`, the definition's name and the digest of the run's frozen training-data table (None
+    before the run's first labels launch wrote it, `invalid` when it does not verify). A subset run (one
+    that copied laws from a source run) adds `origins`, its laws counted apart as listed, joined,
+    inherited and inherited_revised (`copy_entry.origin_counts`): acceptance counts of subset runs are
+    not comparable between runs. `awaiting_review` is a
     status of a stage with no work of its own while the review stage has work. `spend` is the run's
-    spend with money and the Claude API equivalent apart (`spend_report`).
+    spend with money and the Claude API equivalent apart, and each vendor's spend split into verified,
+    conservative (settled at a reservation, the charge unknown) and unresolved (`spend_report`).
     This is the one point where a launch's status is said: `status` names what ended the launch (the
     launcher's exit status follows it), and `stops` lists every stop still active, that one included,
     each from its own record with its own clearing condition (`active_stops`); the operator's file
@@ -178,6 +203,12 @@ def write_status(run: Run, ledger: Ledger, status: str, reason: str, stop: str =
                     "pending": pending_lists(run, ledger),
                     "generation": generation_report(run, ledger, status, stop)})
     summary["spend"] = spend_report(run.dir / "usage.jsonl")
+    try:
+        origins = origin_counts(run, ledger)
+    except Exception as e:                           # a record that cannot be read: said, never counted as no copy
+        origins = {"unreadable": f"{type(e).__name__}: {str(e)[:300]}"}
+    if origins is not None:
+        summary["origins"] = origins
     try:
         scope = scope_report(run, ledger)
     except Exception as e:                           # a stage record that cannot be read: no reading of the scope, never "all"
@@ -202,11 +233,13 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
       (`shared_failures.unanswered`); a resume answers it, nothing else does;
     - `budget`: the limit this launch paused on (`status` `paused_budget`, its `reason`), else every
       limit the run's spend has reached; only raising the named limit lifts it;
-    - `wrong_model`, `wrong_channel`, `bound_violated`, `response_missing`: a stop row of the run's
-      usage file without its acknowledgement; every real send of the run is refused until the operator
-      acknowledges that stop, and that acknowledgement clears it alone;
-    - `unknown_execution`: a review call whose execution is not known; `reconcile` of its law settles
-      the property call, a settlement row settles a request; never an acknowledgement;
+    - `wrong_model`, `wrong_channel`, `bound_violated`, `response_missing`, `api_rejected` (a review
+      request the API rejected as such), `unpriced` (an answer whose charge the price table cannot
+      give, settled at its reservation): a stop row of the run's usage file without its
+      acknowledgement; every real send of the run is refused until the operator acknowledges that
+      stop, and that acknowledgement clears it alone;
+    - `unknown_execution`: a review call whose execution is not known; `reconcile` of its operation
+      slot settles it, a settlement row settles a request; never an acknowledgement;
     - `integrity`: this launch's damaged audit file (`status` `data_integrity_failure`), or the review's
       kept evidence lost or changed; only restoring it clears it.
     A record that cannot be read is itself listed as an `integrity` stop, never read as no stop."""
@@ -248,14 +281,21 @@ def active_stops(run: Run, status: str = "", reason: str = "") -> list[dict]:
             states = (jsonl.read_json(run.dir / "state.json", None) or {}).get("review_states") or {}
         except (OSError, jsonl.DataIntegrityError, ValueError) as e:
             unreadable("state.json", e)
-    for c in behaviour_review.unknown_calls(states, rows):
-        out.append({"id": f"unknown-{c['law']}" if "law" in c else f"unknown-{c['request']}", "kind": "unknown_execution", "cause": c["text"],
-                    "clears": f"python -m harness review_decide {rid} {c['law']} reconcile --record <record.json>" if "law" in c
-                    else f"a settlement of request {c['request']} in usage.jsonl; it is never sent again"})
+    try:
+        ops = behaviour_review.read_ops(run.dir)
+    except (OSError, jsonl.DataIntegrityError) as e:
+        ops = {}
+        unreadable(f"iter-*/{behaviour_review.OPERATIONS_FILE}", e)
+    for c in behaviour_review.unknown_calls(states, rows, ops=ops):
+        out.append({"id": (f"unknown-{c['op'] or c['law']}" if "law" in c else f"unknown-{c['request']}"), "kind": "unknown_execution",
+                    "cause": c["text"],
+                    "clears": (f"python -m harness review_decide {rid} {c['law']} reconcile --record <record.json> (naming `op` {c['op']})"
+                               if c.get("op") else f"python -m harness review_decide {rid} {c['law']} reconcile --record <record.json>")
+                    if "law" in c else f"a settlement of request {c['request']} in usage.jsonl; it is never sent again"})
     if status == "data_integrity_failure":
         out.append({"id": "integrity", "kind": "integrity", "cause": reason,
                     "clears": "restore the named file from the run's checkpoint (it is left as it is), then resume"})
-    if states:
+    if states or ops:
         try:
             lost = behaviour_review.integrity_defects(SimpleNamespace(dir=run.dir, review_states=states))
         except (OSError, jsonl.DataIntegrityError) as e:
@@ -295,7 +335,11 @@ def spend_report(usage_file: Path) -> dict:
     `claude_api_equivalent` (the cost the Claude CLI reports for sessions of an account login: no
     money spent per call), `claude_billing_not_recorded` (Claude rows that do not say how they were
     paid) and `unsettled_requests` (requests whose cost is not known, each counted above at its
-    reservation, never as zero). Each request is counted once, as `budget.fold` counts it."""
+    reservation, never as zero). Each request is counted once, as `budget.fold` counts it. `by_basis`
+    splits each vendor's spend by what it rests on (`budget.spend_summary`): `verified` (a known cost),
+    `conservative` (settled at the reservation because the charge is not known: still spent, never read
+    as a charge the provider confirmed), `unresolved` (pending or unknown, at the reservation), and
+    `conservative_requests`, the number of requests settled conservatively."""
     from ..store import budget, jsonl
     try:
         rows = jsonl.read_strict(usage_file)
@@ -316,7 +360,12 @@ def spend_report(usage_file: Path) -> dict:
     return {"cash": {"openai": round(spent.get("openai", 0.0), 4), "claude_api_key": round(spent.get("claude_api_key", 0.0), 4)},
             "claude_api_equivalent": round(spent.get("claude_account", 0.0), 4),
             "claude_billing_not_recorded": round(spent.get("claude_not_recorded", 0.0), 4),
-            "unsettled_requests": len(budget.fold(rows)[1])}
+            "unsettled_requests": len(budget.fold(rows)[1]), "by_basis": _by_basis(budget.spend_summary(rows))}
+
+
+def _by_basis(s: dict) -> dict:
+    return {**{k: {v: round(x, 4) for v, x in s[k].items()} for k in ("verified", "conservative", "unresolved")},
+            "conservative_requests": s["conservative_requests"]}
 
 
 def generation_report(run: Run, ledger: Ledger, status: str = "", stop: str = "") -> dict:

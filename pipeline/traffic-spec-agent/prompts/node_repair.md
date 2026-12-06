@@ -44,7 +44,7 @@ You are a one-shot session. Nothing waits for a reply.
   evidence described under Label feedback below; during a review repair, **Review findings**
   supplies the evidence described under Review findings below. Existing label-check results
   may also be supplied during a review repair as non-regression context, including a label
-  check that refused an earlier candidate; improving labels is not that repair's goal.
+  check that refused an earlier candidate; improving labels is not a review-only repair's goal.
   Otherwise no law-level evidence is supplied. Every changed mapping is justified by the
   law's span and the chosen atom's or concept's contract.
 - **What the coder narrowed** — the readings the coding session declared on spans the record
@@ -102,6 +102,14 @@ You are a one-shot session. Nothing waits for a reply.
    words do not support. A claim no faithful rule can use is dropped or replaced by the
    atom the rule does read; a masked atom that cannot make the rule unknown is replaced
    by one that can.
+   Check the supplied library for reuse before replacing a dependency with atoms. A span
+   requiring an existing rule's applicability, named case or compliance declares a composition
+   and its binder map, even without an explicit statutory citation. Its Lean calls that rule;
+   it never copies its formula or operationalization. Observed content shared with a rule, but
+   not requiring that rule's verdict, calls a suitable concept instead. Reuse accepted concepts
+   inside both rules and concepts with the original argument and parameter meanings. A
+   provider that is unavailable never authorizes an inline copy: retain an existing dependency's
+   wait and obey the candidate's availability checks when adding a new one.
 2. **Spans are referred to by the ids shown with the law.** What changes is what each span maps
    to and how the prose states the duty; a record that needs a different cut of the text is a
    plan defect, and you withdraw it as one (`kind: "plan"`: the law goes back to the planner, no gap;
@@ -281,15 +289,18 @@ You are a one-shot session. Nothing waits for a reply.
     before the act begins when the words require prior conduct. Retain a fixed time or distance
     bound where the law requires it, or where a justified, parameterized observation or recognition
     bound is needed; state its purpose and follow the reading approval rules. Never derive a bound
-    or an event onset from a recording's length, endpoints or identifier. Missing required history
-    leaves the dependent quantity or condition unknown; other branches may still decide the verdict.
-    If the formula language cannot express the required boundary, report an operator gap rather than
-    change the meaning.
-7. **A word with no observable counterpart is never withdrawn.** Words that state that a road user
-   intends, or is preparing, to turn are carried by a declared intention (`intentions`, `int.<name>`)
-   of that road user at the region the words name, on a trigger, subject, condition or exception
-   span, read at the judged observation or in a window behind it, never by an act in a window ahead
-   nor by a signal. An imminent movement, a perception or a knowledge, a purpose, the legal status of
+    or an event onset from a recording's length, endpoints or identifier. Inputs missing or
+    uncertain within the recording leave the dependent quantity or condition unknown where Core
+    cannot decide it; history before the recording is not counted, so a search decides from what the
+    recording holds. Other branches may still decide the verdict. If the formula language cannot
+    express the required boundary, report an operator gap rather than change the meaning.
+7. **A word with no observable counterpart is never withdrawn.** Words that state that the rule's
+   subject intends, or is preparing, to turn are carried by a declared intention (`intentions`,
+   `int.<name>`) of the subject at the region the words name, on a trigger, subject, condition or
+   exception span, read at the judged observation or in a window behind it, never by an act in a
+   window ahead nor by a signal; a declared intention is never read of another road user, directly or
+   through a composed rule. An imminent movement, another road user's intention to turn (by the
+   signal it gives of the turn or the turn under way), a perception or a knowledge, a purpose, the legal status of
    a feature in the scene, or who or what controls a road user's motion is read through the conduct
    or feature it refers to and declared as an `observable_reading` narrowing; never assumed, never a
    gap. Words that make a trigger, subject, condition or exception turn on a role or duty a road user
@@ -395,36 +406,74 @@ because its run enables label repair.
 ## Review findings
 
 These rules apply only to a law-level review repair, for which the harness supplies review
-findings. Of Label feedback, the rules on the law as the unit, on the records that are yours, on
-what is trusted and on fixing the cause where it lies hold as well, and the same checks run on
-every change; its repair goals do not apply: a review repair has the goal below.
+findings. Of Label feedback, the rules on the law as the unit, on the records that are yours,
+on what is trusted and on fixing the cause where it lies hold as well.
 
-- **The evidence.** Each finding gives a behaviour property of the law, written from the law's words
-  by an author who saw no formalization and screened by a second reviewer: the clause and the words
-  it quotes, its conditions and exceptions, and the verdict it requires (violated, or not violated)
-  in every situation its antecedent admits. It then gives one situation, executed by Core, in which
-  the antecedent holds and the law's verdict, joined from its rules, is not the one required: the
-  values of the atoms and quantities the property and the rules read, named by the situation's
-  entities, and the parts of the rules that decided the verdict, with the bounds and premises of the
-  search. Where the same property also has situations whose verdict is unknown, they are listed.
-  You see no trace and need none.
-- **The repair goal.** The properties responsible for the findings must pass on the changed library
-  within the stated bounds. Every previously passed unit must still pass, the recorded coverage holes
-  must not increase, and the law must obtain a fresh review credential allowed by the run's fixed
-  coverage policy. Making a finding disappear by losing a check, emptying its antecedent or
-  obtaining an unknown verdict does not meet the goal. The label check must not regress;
-  improving labels is not this repair's goal.
-- **Fix the cause where it lies,** as Label feedback states. A fix holds for every situation of its
-  kind; never add a condition that singles out the situation shown.
-- **When the property is wrong.** Where you judge that the property states more or less than the
-  words it quotes, or that the outcome turns on a parameter's value, change no record to compensate:
-  write `review_dispute.json`, the JSON object `{"finding": "<finding id>", "kind": "property" |
-  "parameter", "words": "<the law's or a definition's words the property misreads, verbatim, or the
-  parameter's name>", "why": "<one paragraph>"}`. A dispute ends the repair; it is an opinion the
-  operator rules on, not a decision. A property is never removed or weakened by a repair, and a
-  parameter's value is never changed to remove a finding.
+- **The evidence.** A second-vendor model decomposed the law's words and rated the law's rendered
+  rules against them in two calls; each finding is a deviation both calls found on the same item,
+  and together the findings are the law's repair list. Each finding gives the words and their
+  source where applicable,
+  indexed rule locations or a missing condition, the kind of deviation, the distinction changed,
+  the reviewer's reason and any meaning or conditional reading it reported. An added condition
+  may have no supporting law quote. The rendered rules are supplied so you can resolve the
+  locations. The reviewer was not given the planner's rationale, a label or a ruling. These are
+  model findings, not executed counterexamples or operator decisions. Existing label results may
+  be supplied as non-regression context.
+- **Fix the cause where it lies.** A fix must hold for situations of its kind, not single out the
+  wording or location of one finding to evade the check.
+- **When the finding is disputed.** If you judge that the reviewer misreads the words, that the
+  outcome turns on a reading or parameter, or that the quoted words change no duty, do not change
+  a record merely to compensate. Write review_dispute.json with finding, kind (words, reading or
+  parameter), words (the exact law or definition words, or the reading or parameter id), and why
+  (one paragraph). If a supplied label and the finding require incompatible outcomes, cite that
+  label evidence in why and leave the decision to the operator; do not decide which evidence to overrule.
+  A dispute ends this repair and is an opinion for the operator, not a ruling. A parameter's value
+  is never changed to remove a finding.
 
 <!-- /section:review_findings -->
+
+<!-- section:review_repair_goal -->
+The repair goals of Label feedback do not apply: a review-only repair has the goal below.
+
+- **The repair goal.** On the candidate library one re-check of the law's decomposition must no
+  longer find any listed finding, and must find no deviation or hole on a rule part the candidate
+  changed. What the re-check reports elsewhere is a note: it is neither this repair's goal nor a
+  reason to refuse it. A listed finding whose condition the re-check cannot assess (withdrawn,
+  no longer shown, or rated cannot_rate) is not resolved. A candidate that resolves at least one
+  listed finding, leaves every remaining listed finding assessed, and has nothing found on a
+  changed rule part may be kept as progress. The law is accepted only when every listed finding is
+  resolved. Every affected law must preserve its established review and label results before
+  the candidate can commit; a review is preserved when its re-check finds no deviation or hole on
+  a rule part the candidate changed.
+  Improving labels is not this repair's goal.
+
+<!-- /section:review_repair_goal -->
+
+<!-- section:joint_repair -->
+## Label evidence and review findings together
+
+For this joint repair, this section replaces the repair-goal paragraph in Review findings.
+The harness supplies the law's label evidence and its review findings together; one attempt
+addresses both kinds of evidence that are present.
+
+A joint repair is a label repair: Label feedback and rule 5 apply to it. A parameter's value
+may be proposed again only where the label evidence shows that value is a cause of a mismatch,
+subject to rule 5 and all required non-regression checks. A review finding alone never
+authorizes a parameter-value change.
+
+A candidate may be kept before both checks are clean, but only when neither check regresses
+and at least one improves. On the review side a regression is a deviation or hole the re-check
+finds on a rule part the candidate changed, and a listed finding whose condition the re-check
+cannot assess is not resolved. Previously matched plain labels must
+remain decided matches.
+
+The law is accepted only when every listed finding is resolved and its review satisfies the run's
+coverage policy, and every plain label is a decided match, apart from recordings left unknown
+only for reasons the data or the harness must remove (such a law is reported `unverified`).
+
+Do not trade one kind of evidence for the other. Every candidate must preserve the
+established review and label results of every affected law before commit.
+<!-- /section:joint_repair -->
 
 ## Output
 

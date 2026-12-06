@@ -1,5 +1,5 @@
-"""The stage transitions of a run: the only way a run's code baseline changes, and the commands that
-read and restore a closed stage.
+"""The stage transitions of a run and the amendment of its active stage: the only ways a run's code
+baseline changes, and the commands that read and restore a closed stage.
 
 `enter` closes the active stage and opens the next one on the code of this checkout. It refuses,
 before it writes anything, unless the transition is allowed (`stages.ALLOWED_TRANSITIONS`; a review
@@ -11,13 +11,17 @@ handoff manifest's stage are the stage named as `--from`, the files on disk are 
 export (`handoff.verify` for a transition), no label repair is active, no concept review deferred and
 no review call of unknown outcome stands, no other transition is in progress or has left the same
 stage, generation is complete for the laws the new stage covers when
-a generation stage closes, and every code file that changed since the closing stage's baseline
-belongs to an allowed class:
+a generation stage closes, and every code file that changed since the closing stage's baseline (its
+latest amendment's, if it was amended) belongs to an allowed class:
 
 - forbidden: Core, the ontology, the definition precedence and its resolver, the Lean toolchain and
   build files, the region-kind exporter, the split tools, the ontology generator, and the concept
-  review, the aggregate verifier and the behaviour reviewer with their prompts; with the run's
+  review, the aggregate verifier and the rule reviewer with their prompts; with the run's
   comparison set fixed (`comparison_set.json`), any file that changes the scoring digest (`label_check.scoring_version`);
+- first review entry: the reviewer's files, its billing and its wiring (`FIRST_REVIEW_FILES`), only in
+  the transition that first enters a review stage while nothing of the review exists and the gate,
+  scoring and generated prompt digests, Core and the ontology are unchanged (`first_entry_refusals`);
+  a prompt among them still needs `--prompts-approved`;
 - generated text: `prompts/*.md`, or any harness module while the generated prompt text the code
   renders changed; allowed only with `--prompts-approved` equal to `prompts_digest` of the new
   semantic inputs;
@@ -25,6 +29,14 @@ belongs to an allowed class:
   launch;
 - scoring: the scoring files while the comparison set is not fixed yet;
 - tool: the launcher, the stage commands and record, the handoff and the doctor.
+
+The coverage policy `strict` is retired. A run whose stages fixed it enters review only as follows:
+once anything of its review exists (a reviewer fixed, a review row, operation or state) it keeps
+`strict` for its life; at its first review entry (`first_entry_refusals` empty) it enters only with
+the operator's authorization (`--coverage-authorization`), which moves the new stage's policy to
+`bounded` and records the move (`coverage_migration`: the policy left, the policy entered, the
+authorization) in the new stage's review configuration and in the transition record; the closing
+stage's record is not changed. A run under `bounded` takes no authorization.
 
 What a file does decides its class before where it lies: a gate or tool module counts as generated
 text while the generated prompt text changed, and a scoring file is forbidden while the comparison set
@@ -47,6 +59,32 @@ reports success only after the stage record, the manifest and (once confirmed) t
 checking the old checkout independently: its own code's `handoff verify`, every code file of the old
 manifest hashed again under it, and its git history from the run's source commit. The G0 manifest is
 the old one with the stage's id, the stage record's digest and the record among its artifacts.
+
+`amend` replaces the active stage's code baseline in place with the code of this checkout, at any
+point of the run (inside an iteration too: no checkpoint is required, no stage is closed and nothing
+is snapshotted), as an explicit operator step. It refuses, before it writes anything, unless no
+transition of any run is in progress, this process owns the library (no other process of the run
+alive), the semantic inputs of the run's saved options on this code are the stage's, `run_version`
+included, the saved options' policy is the stage's, the code here is the commit it names
+(`baseline_refusal`), every code file that changed since the stage's code baseline (its latest
+amendment's, classified as a transition that is not a run's first review entry classifies them) is
+of a class an amendment takes, and the operator approved the change as a whole:
+
+- forbidden, scoring and generated text: never taken; they need a new run id, or (the prompts) a
+  `stage enter` at a checkpoint. A reviewer file is in its own class, never `first_review`: only the
+  run's first review entry takes that class;
+- tool, gate and unclassified (any other harness module: loop routing, evidence rendering,
+  integration): taken only with `--approved` equal to the amendment digest (`amendment_digest`: the
+  sha256 of the sorted `[path, old sha256, new sha256]` of every changed code file), which the refusal
+  prints with every file and its class. A tool file is approved like any other, since the amendment's
+  own check runs on the code it takes, and a changed stage command or handoff could weaken that check
+  or the run's pins; a gate change re-gates the records it affects through their admission keys, as
+  after a transition.
+
+The `amend` row (`stages.read_stages`) is appended by one atomic replacement of `stages.jsonl`; from
+then on every reader of the active stage (`stages.active_stage`) holds the run to the amended code.
+Running the same amendment id again with the same stage, source commit and approval, on its code,
+reports the row already written; the same id with anything else is refused.
 
 `handover` says whether the launcher may itself enter the next stage on the same code (generation
 to review, review to labels, labels to review) at the run's last checkpoint, or why the run waits
@@ -79,8 +117,19 @@ FORBIDDEN_FILES = frozenset({
     "harness/tools/split.py", "scripts/gen_ontology.py", handoff.DOCTOR_TOOL,
     "harness/phases/review.py", "prompts/review_concept.md", "prompts/adjudicate_concept.md", "prompts/recheck_concept.md",
     "harness/phases/aggregate.py", "harness/checks/aggregates.py", "prompts/verify_aggregate.md",
-    "harness/phases/behaviour_review.py"})
+    "harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/phases/s_render.py", "harness/phases/s_checks.py",
+    "harness/phases/review_schemas/s_review.schema.json", "prompts/s_review.md", "harness/model/operator_readings.py"})
 FORBIDDEN_DIRS = ("library/TrafficSpec/Core/", "ontology/")
+#: The reviewer's files, its billing and its wiring into the stages: changed by the transition that
+#: first enters a review stage only while nothing of the review exists (`first_entry_refusals`), so a
+#: run generated before its reviewer was registered enters its review on the registered code.
+FIRST_REVIEW_FILES = frozenset({
+    "harness/phases/behaviour_review.py", "harness/phases/s_review.py", "harness/phases/s_render.py", "harness/phases/s_checks.py",
+    "harness/phases/review_repair.py", "harness/phases/review_schema.py", "harness/phases/label_repair.py",
+    "harness/model/operator_readings.py",
+    "harness/phases/training_data.py", "harness/phases/feedback.py", "harness/loop.py", "harness/__main__.py", "prompts/s_review.md",
+    "harness/store/budget.py", "harness/agents/session.py", "harness/agents/openai_runner.py"})
+FIRST_REVIEW_DIRS = ("harness/phases/review_schemas/",)
 #: The files `label_check.scoring_version` digests, by name and content, in its order.
 SCORING_FILES = ("recorded/scoring.py", "recorded/labels.py", "harness/phases/label_check.py", "library/Explain.lean")
 #: The launcher, the stage commands and record, the handoff and the doctor: recorded file by file. The
@@ -148,17 +197,92 @@ def _in(path: str, files, dirs) -> bool:
     return path in files or any(path.startswith(d) for d in dirs)
 
 
-def classify(was_files: dict, now_files: dict, was: dict, now: dict, comparison_fixed: bool) -> list[dict]:
+def review_held(rd: Path, active: dict) -> list[str]:
+    """What of the run's review exists: a reviewer the closing stage `active` fixed, review rows,
+    review operations, review states in the run's snapshot; [] when nothing does."""
+    out = []
+    if _review_config(active).get("reviewer") is not None:
+        out.append(f"the closing stage fixed the reviewer `{_review_config(active).get('reviewer')}` already")
+    from ..phases import behaviour_review
+    for f, what in [(rd / behaviour_review.EVIDENCE_FILE, "review rows")] + [(f, "review operations")
+                                                                             for f in behaviour_review.operations_files(rd)]:
+        if f.is_file() and f.read_bytes().strip():
+            out.append(f"the run holds {what} ({f.relative_to(rd)})")
+    snap = jsonl.read_json(rd / "state.json", {}) or {}
+    held = sorted(law for law, st in (snap.get("review_states") or {}).items() if st)
+    if held:
+        out.append(f"the run's snapshot holds review states ({', '.join(held[:6])})")
+    return out
+
+
+def coverage_entry(policy: dict, kind: str, held: list[str], first: list[str], authorization: str | None) -> tuple[dict, dict | None, list[str]]:
+    """The new stage's policy under the coverage rule of a transition into a stage of `kind`, from
+    the closing stage's `policy`: `held`, what of the run's review exists (`review_held`); `first`, why
+    the transition is not the run's first review entry (`first_entry_refusals`); `authorization`, the
+    operator's basis for moving a retired coverage policy. Returns the policy, the migration it records
+    (None when none) and the refusals: a retired policy keeps its run once its review exists, and an
+    authorization is then refused; before that, its first review entry needs the authorization and
+    moves it (`behaviour_review.migrate_coverage`); an authorization is refused for any other entry."""
+    from ..phases import behaviour_review
+    cfg = (policy or {}).get("review_config") or {}
+    cov = cfg.get("coverage")
+    retired = kind == "review" and cov in behaviour_review.RETIRED_COVERAGE
+    if not retired:
+        if authorization:
+            return policy, None, [f"--coverage-authorization moves a run under a retired coverage policy at its first review entry; "
+                                  f"this run's coverage is {cov!r}" + ("" if kind == "review" else " and this is no review entry")]
+        return policy, None, []
+    if held:
+        if authorization:
+            return policy, None, [f"the run's coverage `{cov}` is moved only at its first review entry, and its review exists: "
+                                  + "; ".join(held) + " — it keeps its coverage for its life"]
+        return policy, None, []
+    if not authorization or not authorization.strip():
+        return policy, None, [f"the run's coverage policy `{cov}` is retired: its first review entry moves it to "
+                              f"`{behaviour_review.DEFAULT_COVERAGE}` only with the operator's authorization — give "
+                              "--coverage-authorization \"<basis>\""]
+    if first:
+        return policy, None, [f"the run's coverage `{cov}` is moved only at its first review entry, and this transition is not one: "
+                              + "; ".join(first)]
+    new = behaviour_review.migrate_coverage(cfg, authorization)
+    return {**policy, "review_config": new}, new["coverage_migration"], []
+
+
+def first_entry_refusals(rd: Path, active: dict, kind: str, was_eff: dict, now_eff: dict, was_sem: dict, now_sem: dict) -> list[str]:
+    """Why the transition is not a run's first review entry, the one change class that may change the
+    reviewer's files (`FIRST_REVIEW_FILES`), or nothing when it is: it enters a review stage; the
+    closing stage fixed no reviewer; the run holds no review row, no review operation and no review
+    state; and the gate digest, the scoring digest, the generated prompt digest, Core and the ontology
+    are those of the closing stage."""
+    out = []
+    if kind != "review":
+        out.append("it does not enter a review stage")
+    out += review_held(rd, active)
+    for k, name in (("gate", "the gate digest"), ("scoring", "the scoring digest"), ("generated_prompts", "the generated prompt digest")):
+        if (was_eff or {}).get(k) != (now_eff or {}).get(k):
+            out.append(f"{name} changed")
+    for k in ("core", "ontology"):
+        if (was_sem or {}).get(k) != (now_sem or {}).get(k):
+            out.append(f"the semantic input `{k}` changed")
+    return out
+
+
+def classify(was_files: dict, now_files: dict, was: dict, now: dict, comparison_fixed: bool, first_entry: bool = False) -> list[dict]:
     """Every code file that differs between two baselines (`{path: sha256}`, a file present on one
     side only included) with its class: `forbidden`, `unclassified` (refused by default),
-    `generated_text`, `gate`, `scoring` or `tool`. `was` and `now` are the two baselines' effects."""
+    `generated_text`, `gate`, `scoring`, `tool`, or `first_review` (a reviewer file of
+    `FIRST_REVIEW_FILES`, with `first_entry`: the transition is the run's first review entry, see
+    `first_entry_refusals`; a prompt of them still needs the operator's approval of the prompts). `was`
+    and `now` are the two baselines' effects."""
     from ..phases import integrate
     gate_dirs = tuple(g.rstrip("/") + "/" for g in integrate.GATE_SOURCES)
     scoring_moved = was.get("scoring") != now.get("scoring")
     generated_moved = was.get("generated_prompts") != now.get("generated_prompts")
     out = []
     for p in sorted(k for k in set(was_files) | set(now_files) if was_files.get(k) != now_files.get(k)):
-        if _in(p, FORBIDDEN_FILES, FORBIDDEN_DIRS):
+        if first_entry and _in(p, FIRST_REVIEW_FILES, FIRST_REVIEW_DIRS):
+            cls = "first_review"
+        elif _in(p, FORBIDDEN_FILES, FORBIDDEN_DIRS):
             cls = "forbidden"
         elif p in SCORING_FILES:
             cls = "forbidden" if comparison_fixed and scoring_moved else "scoring"
@@ -483,11 +607,32 @@ def _review_config(stage: dict | None) -> dict:
     return ((stage or {}).get("acceptance_policy") or {}).get("review_config") or {}
 
 
+def _ontology(run_id: str):
+    """The run's ontology as its saved options name it, for the reviewer's own refusal, or None."""
+    try:
+        o = handoff._options(run_id).get("ontology")
+    except (OSError, ValueError, SystemExit, KeyError):
+        return None
+    return paths.local(o) if o else None
+
+
+def _reviewer_model(run_id: str) -> str | None:
+    """The run's reviewer model as its saved options name it (`reviewer_model`), which the reviewer is
+    built on and its digest covers, or None."""
+    try:
+        return handoff._options(run_id).get("reviewer_model")
+    except (OSError, ValueError, SystemExit, KeyError):
+        return None
+
+
 def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | None = None,
-          prompts_approved: str | None = None, source_commit: str | None = None, reviewer: str | None = None) -> dict:
+          prompts_approved: str | None = None, source_commit: str | None = None, reviewer: str | None = None,
+          coverage_authorization: str | None = None) -> dict:
     """Close the active stage `from_id` and open a stage of `kind` on this checkout's code (see the
     module's description). A review entry may name the reviewer (`reviewer`): the run's first must,
-    and fixes it in the new stage's policy; a later one names it or none. Returns the transition record."""
+    and fixes it in the new stage's policy; a later one names it or none. The first review entry of a
+    run under a retired coverage policy gives `coverage_authorization` (`coverage_entry`). Returns the
+    transition record."""
     if kind not in stages.KINDS:
         raise _refuse("stage enter", f"unknown stage kind {kind!r}")
     if not transition:
@@ -502,7 +647,8 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
         except jsonl.DataIntegrityError:
             was = None
         why = None if behaviour_review.stage_required(was) else "the run's policy is not `review: required`"
-        why = why or behaviour_review.entry_refusal(_review_config(was), reviewer)
+        why = why or behaviour_review.entry_refusal(_review_config(was), reviewer, _ontology(run_id) if was else None,
+                                                    model=_reviewer_model(run_id) if was else None)
         if why:
             raise _refuse("stage enter", f"{stages.REVIEW_REFUSAL} ({why})")
     if not (rd / "options.json").exists():
@@ -517,6 +663,8 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
     owner.acquire_for_transition(run_id, transition)
     _finish_journal(rd)
     named = {"reviewer": reviewer} if kind == "review" else {}
+    if coverage_authorization:
+        named["coverage_authorization"] = coverage_authorization
     record = _begun(rd, transition, "enter", **{"from": from_id, "to_kind": kind, **named})
     if record is not None:
         return _report(_continue(run_id, rd, record))
@@ -529,7 +677,7 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
         raise _refuse("stage enter", f"the transition `{transition}` was completed earlier and another followed it")
     if not rows:
         raise _refuse("stage enter", f"`{run_id}` has no stage record: register it with `stage adopt` first")
-    active = rows and next(r for r in reversed(rows) if r.get("event") == "open")
+    active = stages.active_of(rows)
     left = [r for r in rows if r.get("event") == "close" and r.get("stage_id") == from_id]
     if left:
         raise _refuse("stage enter", f"the stage `{from_id}` was already left by the transition `{left[0].get('transition_id')}`")
@@ -556,11 +704,12 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
     bad += behaviour_review.transition_refusals(snap, rd)
     policy = active.get("acceptance_policy")
     if kind == "review":                                # checked again on the stage this transition closes
-        why = behaviour_review.entry_refusal(_review_config(active), reviewer)
+        why = behaviour_review.entry_refusal(_review_config(active), reviewer, _ontology(run_id), model=_reviewer_model(run_id))
         if why:
             bad.append(f"{stages.REVIEW_REFUSAL} ({why})")
         elif _review_config(active).get("reviewer") is None:   # the run's first review entry fixes its reviewer here
-            policy = {**policy, "review_config": behaviour_review.fix_reviewer(_review_config(active), reviewer)}
+            policy = {**policy, "review_config": behaviour_review.fix_reviewer(_review_config(active), reviewer,
+                                                                               model=_reviewer_model(run_id))}
     if bad:
         raise _refuse("stage enter", bad)
     scope_v, why = new_scope(run_id, active, kind, scope)
@@ -571,13 +720,22 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
     code = handoff.code_digest()
     now_eff = effects_at(paths.REPO, sem)
     was_eff = active.get("effects")
+    migration = None
     if not was_eff:
         bad.append(f"the stage `{from_id}` records no effects to compare with")
         changed = []
     else:
+        first = first_entry_refusals(rd, active, kind, was_eff, now_eff, active.get("semantic") or {}, sem)
+        policy, migration, why = coverage_entry(policy, kind, review_held(rd, active), first, coverage_authorization)
+        bad += why
         changed = classify(active["code_baseline"]["code"]["files"], code["files"], was_eff, now_eff,
-                           (rd / "comparison_set.json").exists())
+                           (rd / "comparison_set.json").exists(), first_entry=not first)
         bad += change_refusals(changed, active.get("semantic") or {}, sem, prompts_approved)
+        listed = [c["path"] for c in changed if c["class"] in ("forbidden", "unclassified")
+                  and _in(c["path"], FIRST_REVIEW_FILES, FIRST_REVIEW_DIRS)]
+        if first and listed:
+            bad.append(f"the reviewer's files ({', '.join(listed[:6])}) change only at a run's first review entry, and this "
+                       f"transition is not one: {'; '.join(first)}")
     refusals, _warnings = handoff.verify(run_id, artifacts=True, for_transition=True)
     bad += refusals
     source_commit = source_commit or _head(paths.REPO)
@@ -602,7 +760,7 @@ def enter(run_id: str, kind: str, from_id: str, transition: str, scope: str | No
               "semantic": sem, "acceptance_policy": policy, "scope": scope_v, "changed_files": changed,
               "effects": now_eff, "prompts_approved": prompts_approved, "opened_at": _now()}
     record = {"transition_id": transition, "action": "enter", "run_id": run_id, "from": from_id, "to": to, "to_kind": kind,
-              **named, "rows": [close, opened]}
+              **named, **({"coverage_migration": migration} if migration else {}), "rows": [close, opened]}
     record = _set_status(rd, record, "prepared")
     _commit(rd, record)
     return _report(_export(run_id, rd, stages.transition_state(rd)))
@@ -625,36 +783,51 @@ def progress_key(snap: dict) -> str:
 
 def _ready(run_id: str, rd: Path, active: dict, to_kind: str, dataset: str | None, reviewer: str | None = None) -> list[str]:
     """Why this machine cannot run a stage of `to_kind` of the run now: a review stage needs the run's
-    policy `review: required`, a reviewer (`behaviour_review.entry_refusal`: the one the run fixed,
-    registered as fixed, or, before the run's first review entry, `reviewer`, the one the launcher
-    names, registered), and the reviewer's and the total budgets set; a labels stage needs a dataset
-    folder that opens and, once the run fixed its comparison set, has that set's data version and index."""
+    policy `review: required`, a reviewer on the run's reviewer model (`behaviour_review.entry_refusal`:
+    the one the run fixed, registered as fixed, or, before the run's first review entry, `reviewer`, the
+    one the launcher names, registered), and the reviewer's and the total budgets set; a labels stage needs a dataset
+    folder that opens and, once the run fixed its comparison set, has that set's data version and index,
+    and, for a run under `review: required` with label repair (its candidates review every law they
+    reach), the reviewer the run fixed usable here and the reviewer's and the total budgets set. `dataset`
+    names one dataset folder or several joined by a comma (`recorded.dataset.open_datasets`)."""
     from ..phases import behaviour_review
     if to_kind == "review":
         if not behaviour_review.stage_required(active):
             return ["the run's policy is not `review: required`"]
         out = []
-        why = behaviour_review.entry_refusal(_review_config(active), reviewer)
+        why = behaviour_review.entry_refusal(_review_config(active), reviewer, _ontology(run_id), model=_reviewer_model(run_id))
         if why:
             out.append(f"no reviewer here: {why}")
+        cov = _review_config(active).get("coverage")
+        if cov in behaviour_review.RETIRED_COVERAGE and not review_held(rd, active):
+            out.append(f"the run's coverage policy `{cov}` is retired: its first review entry is the operator's stage-enter, "
+                       "with --coverage-authorization")
         o = handoff._options(run_id)
         out += [f"the run has no `{k}`: a review launch needs it (set it explicitly on a review resume)"
                 for k in ("behaviour_review_budget_usd", "total_budget_usd") if o.get(k) is None]
         return out
+    out = []
+    pol = active.get("acceptance_policy") or {}
+    if pol.get("review") == "required" and pol.get("label_repair"):     # its repairs' candidates review the laws they reach
+        why = behaviour_review.reviewer_refusal_of(_review_config(active), _ontology(run_id), model=_reviewer_model(run_id))
+        if why:
+            out.append(f"no reviewer here for the label repairs' review checks: {why}")
+        o = handoff._options(run_id)
+        out += [f"the run has no `{k}`: a labels launch that repairs reviews the laws its candidates reach (set it explicitly)"
+                for k in ("behaviour_review_budget_usd", "total_budget_usd") if o.get(k) is None]
     if not dataset:
-        return ["no training dataset on this machine (LABEL_DATASET)"]
+        return out + ["no training dataset on this machine (LABEL_DATASET)"]
     from recorded import dataset as dataset_mod
     try:
-        ds = dataset_mod.Dataset(dataset)
+        ds = dataset_mod.open_datasets(dataset)
     except (OSError, ValueError) as e:
-        return [f"the dataset {dataset} does not open ({e})"]
+        return out + [f"the dataset {dataset} does not open ({e})"]
     fixed = jsonl.read_json(rd / "comparison_set.json", None)
     if fixed is None:
-        return []
-    out = []
+        return out
     if fixed.get("data_version") != ds.data_version:
         out.append(f"the dataset {dataset} is data version {ds.data_version}, the run fixed {fixed.get('data_version')}")
-    if fixed.get("index") != _sha(Path(dataset) / "INDEX.csv"):
+    if fixed.get("index") != ds.index_sha256():
         out.append(f"the dataset {dataset} has another index than the run's comparison set")
     return out
 
@@ -681,7 +854,7 @@ def handover(run_id: str, to_kind: str, dataset: str | None = None, reviewer: st
         rows = stages.read_stages(rd)
     except jsonl.DataIntegrityError as e:
         return "wait", [f"the stage record cannot be read ({e})"]
-    active = next((r for r in reversed(rows) if r.get("event") == "open"), None)
+    active = stages.active_of(rows)
     if active is None:
         return "wait", ["the run has no stage record: its stages are handed over by hand"]
     if (active["stage_kind"], to_kind) not in AUTO_TRANSITIONS:
@@ -930,6 +1103,113 @@ def adopt(run_id: str, old_checkout: str, transition: str) -> dict:
     return _report(_continue(run_id, rd, stages.transition_state(rd)))
 
 
+# -- amend -------------------------------------------------------------------------------------------
+
+#: The classes of a changed file no amendment takes; every other changed file it takes only with the
+#: operator's approval of the amendment digest.
+AMEND_REFUSED = ("forbidden", "scoring", "generated_text")
+
+
+def amendment_digest(changed: list[dict], was_files: dict, now_files: dict) -> str:
+    """The digest an operator approves for an amendment: the sha256 of the JSON of `[path, old sha256,
+    new sha256]` (None for a file absent on that side) of every changed code file, sorted by path."""
+    rows = sorted([c["path"], was_files.get(c["path"]), now_files.get(c["path"])] for c in changed)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+def amend_refusals(changed: list[dict], was_files: dict, now_files: dict, approved: str | None) -> list[str]:
+    """Why a classified change may not amend a stage: a file of a class no amendment takes
+    (`AMEND_REFUSED`), or `approved` not equal to the amendment digest. A refusal for approval names
+    the digest and every changed file with its class and its old and new sha256."""
+    bad = []
+    hard = [c for c in changed if c["class"] in AMEND_REFUSED]
+    if hard:
+        bad.append(f"{len(hard)} changed file(s) an amendment may not change: "
+                   + ", ".join(f"{c['path']} ({c['class']})" for c in hard)
+                   + " — they change what the run's specs are built or scored against: start a new run id, or for the prompts "
+                     "enter a new stage at a checkpoint (stage enter)")
+    want = amendment_digest(changed, was_files, now_files)
+    if approved != want:
+        files = ", ".join(f"{c['path']} ({c['class']}, {(was_files.get(c['path']) or 'absent')[:12]} → "
+                          f"{(now_files.get(c['path']) or 'absent')[:12]})" for c in changed) or "no file"
+        bad.append((f"--approved {approved} is not the digest of this amendment" if approved else
+                    "the change needs the operator's approval") + f": review the change of {files}, then give --approved {want}")
+    return bad
+
+
+def amend(run_id: str, amendment_id: str, source_commit: str | None, approved: str | None = None) -> dict:
+    """Replace the active stage's code baseline in place with this checkout's code, the commit
+    `source_commit` (see the module's description). Returns the `amend` row, written now or, for the
+    same amendment run again, earlier."""
+    if not amendment_id:
+        raise _refuse("stage amend", "give --amendment")
+    rd = paths.run_dir(run_id)
+    if not (rd / "options.json").exists():
+        raise _refuse("stage amend", f"no run `{run_id}` under {paths.RESULTS}")
+    owner.acquire_for_command(f"stage amend {run_id} {amendment_id}")   # refused while any run's transition is unfinished
+    why = stages.transition_refusal(rd)
+    if why:
+        raise _refuse("stage amend", why)
+    try:
+        rows = stages.read_stages(rd)
+    except jsonl.DataIntegrityError as e:
+        raise _refuse("stage amend", f"the stage record cannot be read ({e})")
+    active, why = handoff.active_stage(rd)
+    if why:
+        raise _refuse("stage amend", f"the run {why}")
+    if active is None:
+        raise _refuse("stage amend", f"`{run_id}` has no stage record: its code changes only with a new run id")
+    sid = active["stage_id"]
+    code = handoff.code_digest()
+    same = next((r for r in rows if r.get("event") == "amend" and r.get("amendment_id") == amendment_id), None)
+    if same is not None:
+        args = (same.get("stage_id"), same["code_baseline"].get("source_commit"), same.get("approved"))
+        if args != (sid, source_commit, approved):
+            raise _refuse("stage amend", f"the amendment `{amendment_id}` was recorded with other arguments (stage, source commit, "
+                                         f"approval: {args})")
+        if same["code_baseline"]["code"]["digest"] != code["digest"]:
+            raise _refuse("stage amend", f"the amendment `{amendment_id}` is recorded, and the code here is not its code: check out "
+                                         f"{source_commit}'s code files")
+        print(f"stage {sid}: the amendment {amendment_id} (baseline {source_commit}) is recorded already")
+        return same
+    opts = _options(run_id)
+    from ..loop import semantic_inputs
+    from ..store.state import stage_policy_refusal
+    sem = semantic_inputs(opts)
+    bad = []
+    was_sem = active.get("semantic") or {}
+    moved = sorted(k for k in set(was_sem) | set(sem) if was_sem.get(k) != sem.get(k))
+    if moved:
+        bad.append(f"the semantic inputs differ from the stage's ({', '.join(moved)}): an amendment changes no input of the run's "
+                   "specs — start a new run id, or enter a new stage at a checkpoint (stage enter)")
+    why = stage_policy_refusal(active, handoff._options(run_id))
+    if why:
+        bad.append(why)
+    was_files = active["code_baseline"]["code"]["files"]
+    now_eff = effects_at(paths.REPO, sem)
+    changed = []
+    if not active.get("effects"):
+        bad.append(f"the stage `{sid}` records no effects to compare with")
+    else:
+        changed = classify(was_files, code["files"], active["effects"], now_eff, (rd / "comparison_set.json").exists())
+        if not changed:
+            bad.append(f"the code here is the code baseline of the stage `{sid}`: nothing to amend")
+        bad += amend_refusals(changed, was_files, code["files"], approved)
+    why = baseline_refusal(paths.REPO, source_commit, code["files"])
+    if why:
+        bad.append(why)
+    if bad:
+        raise _refuse("stage amend", bad)
+    row = {"event": "amend", "stage_id": sid, "amendment_id": amendment_id,
+           "code_baseline": {"source_commit": source_commit, "code": code}, "effects": now_eff, "changed_files": changed,
+           "approved": approved, "amended_at": _now()}
+    f = rd / stages.STAGES_FILE
+    was = f.read_text(encoding="utf-8")
+    jsonl.write_atomic(f, (was if not was or was.endswith("\n") else was + "\n") + _rows_text([row]))
+    print(f"stage {sid} amended ({amendment_id}): baseline {source_commit}, {len(changed)} changed file(s)")
+    return row
+
+
 # -- show, verify, restore ---------------------------------------------------------------------------
 
 def show(run_id: str) -> int:
@@ -945,6 +1225,9 @@ def show(run_id: str) -> int:
                   f"baseline {(r.get('code_baseline') or {}).get('source_commit') or '-'}  "
                   f"scope {sc}  "
                   f"changed {len(r.get('changed_files') or [])} file(s)  ({r.get('transition_id')}, {r.get('opened_at')})")
+        elif r["event"] == "amend":
+            print(f"amend  {r['stage_id']:4s} {r['amendment_id']}  baseline {r['code_baseline'].get('source_commit') or '-'}  "
+                  f"changed {len(r.get('changed_files') or [])} file(s)  approved {r.get('approved') or '-'}  ({r.get('amended_at')})")
         else:
             print(f"close  {r['stage_id']:4s} ({r.get('transition_id')}, {r.get('closed_at')})")
     active = stages.active_stage(rd)
@@ -966,6 +1249,7 @@ def main(argv: list[str]) -> int:
     e.add_argument("--prompts-approved", "--prompts_approved", dest="prompts_approved")
     e.add_argument("--source-commit", "--source_commit", dest="source_commit")
     e.add_argument("--behaviour-reviewer", "--behaviour_reviewer", dest="reviewer")
+    e.add_argument("--coverage-authorization", "--coverage_authorization", dest="coverage_authorization")
     a = sub.add_parser("adopt"); a.add_argument("run")
     a.add_argument("--old-checkout", "--old_checkout", dest="old_checkout", required=True); a.add_argument("--transition", required=True)
     c = sub.add_parser("confirm"); c.add_argument("run")
@@ -974,6 +1258,8 @@ def main(argv: list[str]) -> int:
     v = sub.add_parser("verify"); v.add_argument("run"); v.add_argument("stage_id", nargs="?")
     r = sub.add_parser("restore"); r.add_argument("run"); r.add_argument("stage_id"); r.add_argument("--into", required=True)
     s = sub.add_parser("show"); s.add_argument("run")
+    am = sub.add_parser("amend"); am.add_argument("run"); am.add_argument("--amendment", required=True)
+    am.add_argument("--source-commit", "--source_commit", dest="source_commit", required=True); am.add_argument("--approved")
     h = sub.add_parser("handover"); h.add_argument("run")
     h.add_argument("--to", required=True, choices=("review", "labels")); h.add_argument("--dataset")
     h.add_argument("--behaviour-reviewer", "--behaviour_reviewer", dest="reviewer")
@@ -985,9 +1271,12 @@ def main(argv: list[str]) -> int:
             print(f"- {x}")
         return {"enter": 0, "wait": 1, "operator": 4}[verdict]
     if o.action == "enter":
-        enter(o.run, o.kind, o.from_id, o.transition, o.scope, o.prompts_approved, o.source_commit, o.reviewer); return 0
+        enter(o.run, o.kind, o.from_id, o.transition, o.scope, o.prompts_approved, o.source_commit, o.reviewer,
+              o.coverage_authorization); return 0
     if o.action == "adopt":
         adopt(o.run, o.old_checkout, o.transition); return 0
+    if o.action == "amend":
+        amend(o.run, o.amendment, o.source_commit, o.approved); return 0
     if o.action == "confirm":
         confirm(o.run, o.transition, o.commit, o.remote, o.branch); return 0
     if o.action == "verify":

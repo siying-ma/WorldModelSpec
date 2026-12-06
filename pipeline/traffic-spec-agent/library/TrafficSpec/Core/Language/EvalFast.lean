@@ -8,21 +8,43 @@
   its variable names have in the binding (the whole binding where it composes another rule, whose
   evaluation reads every variable). A later visit with the same key reads the stored value.
 
+  A sub-formula is evaluated at the observations its caller reads (its demand) and nowhere else:
+  - a conjunction evaluates its light conjuncts (no quantifier, composition or temporal operator)
+    first, each conjunct where no conjunct computed before it is false; a disjunction evaluates its
+    right side where the left is not true, an implication its consequent where the antecedent is
+    not false; a comparison does its arithmetic at the demanded observations;
+  - a quantifier first evaluates its guards that read none of the variables it binds: conjuncts,
+    composing no rule, that make its body false (`∃`) or true (`∀`); where one is false the
+    quantifier is false (`∃`) or true (`∀`) without visiting a member. Each member's own guards
+    narrow its demand before its body is evaluated, and a member whose atomic guards are false at
+    every observation is not visited: a table keyed by the quantifier and the values its guards read
+    records which members are;
+  - every other node is computed at every observation.
+  A value at an observation outside the demand is one no caller reads. A value computed on part of
+  the observations is stored with the observations it holds, unless the formula is a tree of
+  connectives over nodes computed whole, which is cheaper computed again; a later demand it does
+  not cover computes the observations it lacks.
+
   What is proved here:
   - `Formula.enc_inj`, `Term.enc_inj`: two sub-expressions with the same tokens are the same;
   - `evalAll_congr`, `evalTAll_congr`: a formula or term that composes no rule has one value for
     every two bindings that agree on its variable names;
-  - `Cache.hit`, `Cache.hitT`: in a cache whose every entry is the value `evalAll` gives its key,
-    a read returns the value `evalAll` gives the formula under the binding read with;
+  - `Cache.hit`, `Cache.hitT`, `Cache.hitP`: in a cache whose every entry is the value `evalAll`
+    gives its key (a partial entry: at every observation it holds), a read returns the value
+    `evalAll` gives the formula under the binding read with;
   - `regionArm_eq`: a region quantifier read through the context's region tables
     (`RegionTable`) is, for any evaluator of its body, the same state program as the direct one:
     the same regions in the same order, the same kind rows and presence, the same calls.
   That the values the cached evaluator stores are those of `evalAll` is checked on executions
   (`Tests/EvalFast.lean` and the monitor's differential runs), not proved.
 
-  A cache lives for one call of `evalFastAll`: one trace, one reading, one rule set and composition
-  depth, one set of aggregate overrides. It holds at most `cells` per-observation values; a value
-  that would pass the bound empties it first, and an emptied entry is computed again.
+  A cache lives for one call of `evalFastAll`, or of `evalFastMany` (a rule's formulas in order):
+  one trace, one reading, one rule set and composition depth, one set of aggregate overrides. A stored key shares the token list of an equal key stored
+  before, and a stored formula value equal to one already shared, or the same at every observation,
+  is stored as one shared array. The cache charges a shared array one cell and any other array its
+  per-observation values, and holds at most `cells` charged cells; a value that would pass the bound
+  empties the stored values first (the shared token lists and arrays are kept), and an emptied entry
+  is computed again.
 -/
 import TrafficSpec.Core.Language.Semantics
 import Std.Data.HashMap
@@ -100,7 +122,7 @@ mutual
   def Term.encL : List Term → List Tok
     | [] => [endTok]
     | t :: ts => Term.enc t ++ Term.encL ts
-  /-- A formula as tokens: its constructor's tag (1–36), then its fields in order. -/
+  /-- A formula as tokens: its constructor's tag (1–37), then its fields in order. -/
   def Formula.enc : Formula → List Tok
     | .tt => [.n 1]
     | .ff => [.n 2]
@@ -138,6 +160,7 @@ mutual
     | .ruleCase id n map => .n 34 :: .s id :: .s n :: encMap map
     | .fact id xs => .n 35 :: .s id :: Arg.encL xs
     | .durationWithin w g φ op b => .n 36 :: .n op.code :: (Term.enc w ++ (Term.enc g ++ (Formula.enc φ ++ Term.enc b)))
+    | .onceWithin m d s φ => .n 37 :: .n m.code :: .s s :: (Term.enc d ++ Formula.enc φ)
 end
 
 theorem Arg.enc_inj : ∀ (a b : Arg) (r₁ r₂ : List Tok), a.enc ++ r₁ = b.enc ++ r₂ → a = b ∧ r₁ = r₂ := by
@@ -370,6 +393,13 @@ mutual
         obtain ⟨rfl, hb⟩ := Term.enc_inj d d' _ _ ha
         obtain ⟨rfl, rfl⟩ := Formula.enc_inj φ φ' r₁ r₂ hb
         exact ⟨by rw [Measure.code_inj hm], rfl⟩
+    | .onceWithin m d s φ, b, r₁, r₂, h => by
+      cases b <;> simp [Formula.enc] at h
+      case onceWithin m' d' s' φ' =>
+        obtain ⟨hm, rfl, ha⟩ := h
+        obtain ⟨rfl, hb⟩ := Term.enc_inj d d' _ _ ha
+        obtain ⟨rfl, rfl⟩ := Formula.enc_inj φ φ' r₁ r₂ hb
+        exact ⟨by rw [Measure.code_inj hm], rfl⟩
     | .untilWithin m d s φ ψ, b, r₁, r₂, h => by
       cases b <;> simp [Formula.enc] at h
       case untilWithin m' d' s' φ' ψ' =>
@@ -534,7 +564,7 @@ mutual
     | .not φ | .always φ | .eventually φ | .rises φ => Formula.names φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ
     | .count φ ψ _ _ => Formula.names φ ++ Formula.names ψ
-    | .holdsFor _ d s φ | .within _ d s φ => s :: (Term.names d ++ Formula.names φ)
+    | .holdsFor _ d s φ | .within _ d s φ | .onceWithin _ d s φ => s :: (Term.names d ++ Formula.names φ)
     | .untilWithin _ d s φ ψ | .atLast _ d s φ ψ => s :: (Term.names d ++ (Formula.names φ ++ Formula.names ψ))
     | .existsUser v φ | .forallUser v φ | .existsRegion _ v φ | .forallRegion _ v φ
     | .existsDevice _ v φ | .forallDevice _ v φ => (Formula.names φ).filter (· != v)
@@ -564,7 +594,7 @@ mutual
     | .not φ | .always φ | .eventually φ | .rises φ => Formula.composes φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ
     | .count φ ψ _ _ => Formula.composes φ || Formula.composes ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => Term.composes d || Formula.composes φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => Term.composes d || Formula.composes φ
     | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ => Term.composes d || (Formula.composes φ || Formula.composes ψ)
     | .existsUser _ φ | .forallUser _ φ | .existsRegion _ _ φ | .forallRegion _ _ φ
     | .existsDevice _ _ φ | .forallDevice _ _ φ => Formula.composes φ
@@ -803,6 +833,10 @@ mutual
       simp only [Formula.names] at ha; simp only [Formula.composes, Bool.or_eq_false_iff] at hc
       rw [evalAll, evalAll, subjectFor_congr m ha.head, evalTAll_congr d k t β₁ β₂ hc.1 ha.tail.left,
         evalAll_congr d k φ β₁ β₂ hc.2 ha.tail.right] <;> rfl
+    | .onceWithin m t _ φ, β₁, β₂, hc, ha => by
+      simp only [Formula.names] at ha; simp only [Formula.composes, Bool.or_eq_false_iff] at hc
+      rw [evalAll, evalAll, subjectFor_congr m ha.head, evalTAll_congr d k t β₁ β₂ hc.1 ha.tail.left,
+        evalAll_congr d k φ β₁ β₂ hc.2 ha.tail.right] <;> rfl
     | .untilWithin m t _ φ ψ, β₁, β₂, hc, ha => by
       simp only [Formula.names] at ha; simp only [Formula.composes, Bool.or_eq_false_iff] at hc
       rw [evalAll, evalAll, subjectFor_congr m ha.head, evalTAll_congr d k t β₁ β₂ hc.1 ha.tail.left,
@@ -933,11 +967,16 @@ theorem Key.ofT_sound (d : Primitives.Ctx) (k : String → List (String × Strin
   · simp only [Key.mk.injEq, true_and, and_true] at h
     exact evalTAll_congr d k t₁ β₁ β₂ (by simpa using ‹¬t₁.composes = true›) (agree_of_map h)
 
-/-- Stored values of formulas and terms, with the number of per-observation values held, the
-    bound on it, and counts of reads, misses and emptyings. -/
+/-- Stored values of formulas and terms, the token lists keys share (`encs`, each list stored under
+    itself), the arrays values share (`consts`), the cells charged, the bound on them, and counts of
+    reads, misses and emptyings. -/
 structure Cache where
   f : Std.HashMap Key (Array R) := {}
   t : Std.HashMap Key (Array QR) := {}
+  encs : Std.HashMap (List Tok) (List Tok) := {}
+  consts : List (Array R) := []
+  part : Std.HashMap Key (Array R × Array Bool) := {}
+  act : Std.HashMap Key (Array Bool) := {}
   cells : Nat := 0
   cap : Nat
   hits : Nat := 0
@@ -947,10 +986,14 @@ structure Cache where
 namespace Cache
 
 /-- Every stored value is the value `evalAll`/`evalTAll` gives some sub-expression and binding
-    with that key, over one trace and reading (`d`) and one composition (`k`). -/
+    with that key, over one trace and reading (`d`) and one composition (`k`); a partial value is
+    that value at every observation its domain marks. -/
 def Valid (d : Primitives.Ctx) (k : String → List (String × String) → Binding → Bool → Array R) (c : Cache) : Prop :=
   (∀ key v, c.f[key]? = some v → ∃ φ β, Key.ofF φ β = key ∧ v = evalAll (ctxWith d k β) φ) ∧
-  (∀ key v, c.t[key]? = some v → ∃ t β, Key.ofT t β = key ∧ v = evalTAll (ctxWith d k β) t)
+  (∀ key v, c.t[key]? = some v → ∃ t β, Key.ofT t β = key ∧ v = evalTAll (ctxWith d k β) t) ∧
+  (∀ (e e' : List Tok), c.encs[e]? = some e' → e' = e) ∧
+  (∀ key v dom, c.part[key]? = some (v, dom) → ∃ φ β, Key.ofF φ β = key ∧
+    ∀ i : Nat, dom[i]? = some true → v[i]? = (evalAll (ctxWith d k β) φ)[i]?)
 
 /-- A read from a valid cache is the value `evalAll` gives the formula under the binding read with. -/
 theorem hit {d k} {c : Cache} (hv : Valid d k c) {φ : Formula} {β : Binding} {v : Array R}
@@ -961,27 +1004,107 @@ theorem hit {d k} {c : Cache} (hv : Valid d k c) {φ : Formula} {β : Binding} {
 /-- A read from a valid cache is the value `evalTAll` gives the term under the binding read with. -/
 theorem hitT {d k} {c : Cache} (hv : Valid d k c) {t : Term} {β : Binding} {v : Array QR}
     (h : c.t[Key.ofT t β]? = some v) : v = evalTAll (ctxWith d k β) t := by
-  obtain ⟨t', β', hk, rfl⟩ := hv.2 _ _ h
+  obtain ⟨t', β', hk, rfl⟩ := hv.2.1 _ _ h
   exact Key.ofT_sound d k hk
 
-/-- Store a formula's value, emptying the cache first when it would pass its bound. -/
+/-- A partial value read from a valid cache is the value `evalAll` gives the formula under the
+    binding read with, at every observation its domain marks. -/
+theorem hitP {d k} {c : Cache} (hv : Valid d k c) {φ : Formula} {β : Binding} {v : Array R} {dom : Array Bool}
+    (h : c.part[Key.ofF φ β]? = some (v, dom)) {i : Nat} (hi : dom[i]? = some true) :
+    v[i]? = (evalAll (ctxWith d k β) φ)[i]? := by
+  obtain ⟨φ', β', hk, hagree⟩ := hv.2.2.2 _ _ _ h
+  rw [hagree i hi, Key.ofF_sound d k hk]
+
+/-- Record a key's token list for sharing, where no equal list is recorded. -/
+def noteKey (c : Cache) (key : Key) : Cache :=
+  if c.encs.contains key.expr then c else { c with encs := c.encs.insert key.expr key.expr }
+
+/-- A key with the token list recorded for it, where one is. -/
+def canonKey (c : Cache) (key : Key) : Key :=
+  match c.encs[key.expr]? with
+  | some e => { key with expr := e }
+  | none => key
+
+/-- Whether a formula value is the same at every observation. -/
+def constant (v : Array R) : Bool := if h : 0 < v.size then v.all (· == v[0]) else false
+
+/-- Record a formula value for sharing, where it is the same at every observation and no equal
+    array is recorded. -/
+def noteVal (c : Cache) (v : Array R) : Cache :=
+  if c.consts.any (· == v) then c else if constant v then { c with consts := v :: c.consts } else c
+
+/-- A formula value as the recorded array equal to it, where one is. -/
+def canonVal (c : Cache) (v : Array R) : Array R :=
+  match c.consts.find? (· == v) with
+  | some a => a
+  | none => v
+
+/-- The cells a stored formula value is charged: one for a recorded array, else its size. -/
+def charge (c : Cache) (v : Array R) : Nat := if c.consts.any (· == v) then 1 else v.size
+
+theorem canonKey_eq {c : Cache} (h : ∀ (e e' : List Tok), c.encs[e]? = some e' → e' = e) (key : Key) : c.canonKey key = key := by
+  unfold canonKey
+  split
+  · rename_i e he; rw [h _ _ he]
+  · rfl
+
+theorem canonVal_eq (c : Cache) (v : Array R) : c.canonVal v = v := by
+  unfold canonVal
+  split
+  · rename_i a ha
+    have h := List.find?_some ha
+    exact eq_of_beq h
+  · rfl
+
+theorem noteKey_encs {c : Cache} (h : ∀ (e e' : List Tok), c.encs[e]? = some e' → e' = e) (key : Key) :
+    ∀ (e e' : List Tok), (c.noteKey key).encs[e]? = some e' → e' = e := by
+  unfold noteKey
+  split
+  · exact h
+  · intro e e' he
+    rw [Std.HashMap.getElem?_insert] at he
+    split at he
+    · rename_i hb; cases he; exact eq_of_beq hb
+    · exact h e e' he
+
+/-- Store a formula's value under its shared key and as its shared array where it has one,
+    emptying the stored values first when the charge would pass the bound. -/
 def putF (c : Cache) (key : Key) (v : Array R) : Cache :=
-  if c.cells + v.size ≤ c.cap then { c with f := c.f.insert key v, cells := c.cells + v.size }
-  else { c with f := ({} : Std.HashMap Key (Array R)).insert key v, t := {}, cells := v.size, evictions := c.evictions + 1 }
-/-- Store a term's value, emptying the cache first when it would pass its bound. -/
+  let c := (c.noteKey key).noteVal v
+  let w := c.charge v
+  if c.cells + w ≤ c.cap then { c with f := c.f.insert (c.canonKey key) (c.canonVal v), cells := c.cells + w }
+  else { c with f := ({} : Std.HashMap Key (Array R)).insert (c.canonKey key) (c.canonVal v), t := {}, part := {},
+                cells := w, evictions := c.evictions + 1 }
+/-- Store a term's value under its shared key, emptying the stored values first when it would pass
+    the bound. -/
 def putT (c : Cache) (key : Key) (v : Array QR) : Cache :=
-  if c.cells + v.size ≤ c.cap then { c with t := c.t.insert key v, cells := c.cells + v.size }
-  else { c with f := {}, t := ({} : Std.HashMap Key (Array QR)).insert key v, cells := v.size, evictions := c.evictions + 1 }
+  let c := c.noteKey key
+  if c.cells + v.size ≤ c.cap then { c with t := c.t.insert (c.canonKey key) v, cells := c.cells + v.size }
+  else { c with f := {}, t := ({} : Std.HashMap Key (Array QR)).insert (c.canonKey key) v, part := {}, cells := v.size,
+                evictions := c.evictions + 1 }
 
 /-- Storing the value `evalAll` gives a formula keeps the cache valid, whether or not it empties it. -/
 theorem putF_valid {d k} {c : Cache} (hv : Valid d k c) (φ : Formula) (β : Binding) :
     Valid d k (c.putF (Key.ofF φ β) (evalAll (ctxWith d k β) φ)) := by
-  unfold putF; split
-  · refine ⟨fun key v h => ?_, hv.2⟩
+  have he := noteKey_encs hv.2.2.1 (Key.ofF φ β)
+  have he' : ∀ (e e' : List Tok), ((c.noteKey (Key.ofF φ β)).noteVal (evalAll (ctxWith d k β) φ)).encs[e]? = some e' → e' = e := by
+    unfold noteVal; split
+    · exact he
+    · split <;> exact he
+  have hf : ((c.noteKey (Key.ofF φ β)).noteVal (evalAll (ctxWith d k β) φ)).f = c.f := by
+    unfold noteVal noteKey; split <;> split <;> (try split) <;> rfl
+  have ht : ((c.noteKey (Key.ofF φ β)).noteVal (evalAll (ctxWith d k β) φ)).t = c.t := by
+    unfold noteVal noteKey; split <;> split <;> (try split) <;> rfl
+  have hp : ((c.noteKey (Key.ofF φ β)).noteVal (evalAll (ctxWith d k β) φ)).part = c.part := by
+    unfold noteVal noteKey; split <;> split <;> (try split) <;> rfl
+  unfold putF
+  simp only [canonKey_eq he', canonVal_eq]
+  split
+  · refine ⟨fun key v h => ?_, by rw [ht]; exact hv.2.1, he', by rw [hp]; exact hv.2.2.2⟩
     rw [Std.HashMap.getElem?_insert] at h; split at h
     · rename_i e; cases h; exact ⟨φ, β, by simpa using e, rfl⟩
-    · exact hv.1 key v h
-  · refine ⟨fun key v h => ?_, fun key v h => by simp at h⟩
+    · rw [hf] at h; exact hv.1 key v h
+  · refine ⟨fun key v h => ?_, fun key v h => by simp at h, he', fun key v dom h => by simp at h⟩
     rw [Std.HashMap.getElem?_insert] at h; split at h
     · rename_i e; cases h; exact ⟨φ, β, by simpa using e, rfl⟩
     · simp at h
@@ -989,18 +1112,52 @@ theorem putF_valid {d k} {c : Cache} (hv : Valid d k c) (φ : Formula) (β : Bin
 /-- Storing the value `evalTAll` gives a term keeps the cache valid, whether or not it empties it. -/
 theorem putT_valid {d k} {c : Cache} (hv : Valid d k c) (t : Term) (β : Binding) :
     Valid d k (c.putT (Key.ofT t β) (evalTAll (ctxWith d k β) t)) := by
-  unfold putT; split
-  · refine ⟨hv.1, fun key v h => ?_⟩
+  have he := noteKey_encs hv.2.2.1 (Key.ofT t β)
+  have hf : (c.noteKey (Key.ofT t β)).f = c.f := by unfold noteKey; split <;> rfl
+  have ht : (c.noteKey (Key.ofT t β)).t = c.t := by unfold noteKey; split <;> rfl
+  have hp : (c.noteKey (Key.ofT t β)).part = c.part := by unfold noteKey; split <;> rfl
+  unfold putT
+  simp only [canonKey_eq he]
+  split
+  · refine ⟨by rw [hf]; exact hv.1, fun key v h => ?_, he, by rw [hp]; exact hv.2.2.2⟩
     rw [Std.HashMap.getElem?_insert] at h; split at h
     · rename_i e; cases h; exact ⟨t, β, by simpa using e, rfl⟩
-    · exact hv.2 key v h
-  · refine ⟨fun key v h => by simp at h, fun key v h => ?_⟩
+    · rw [ht] at h; exact hv.2.1 key v h
+  · refine ⟨fun key v h => by simp at h, fun key v h => ?_, he, fun key v dom h => by simp at h⟩
     rw [Std.HashMap.getElem?_insert] at h; split at h
     · rename_i e; cases h; exact ⟨t, β, by simpa using e, rfl⟩
     · simp at h
 
+/-- Store a value known on the observations `dom` only, charged its size; emptying as `putF` does. -/
+def putP (c : Cache) (key : Key) (v : Array R) (dom : Array Bool) : Cache :=
+  let c := c.noteKey key
+  if c.cells + v.size ≤ c.cap then { c with part := c.part.insert (c.canonKey key) (v, dom), cells := c.cells + v.size }
+  else { c with f := {}, t := {}, part := ({} : Std.HashMap Key (Array R × Array Bool)).insert (c.canonKey key) (v, dom),
+                cells := v.size, evictions := c.evictions + 1 }
+
+/-- Storing a value that agrees with `evalAll` on its domain keeps the cache valid, whether or not
+    it empties it. -/
+theorem putP_valid {d k} {c : Cache} (hv : Valid d k c) (φ : Formula) (β : Binding) (v : Array R) (dom : Array Bool)
+    (hvd : ∀ i : Nat, dom[i]? = some true → v[i]? = (evalAll (ctxWith d k β) φ)[i]?) :
+    Valid d k (c.putP (Key.ofF φ β) v dom) := by
+  have he := noteKey_encs hv.2.2.1 (Key.ofF φ β)
+  have hf : (c.noteKey (Key.ofF φ β)).f = c.f := by unfold noteKey; split <;> rfl
+  have ht : (c.noteKey (Key.ofF φ β)).t = c.t := by unfold noteKey; split <;> rfl
+  have hp : (c.noteKey (Key.ofF φ β)).part = c.part := by unfold noteKey; split <;> rfl
+  unfold putP
+  simp only [canonKey_eq he]
+  split
+  · refine ⟨by rw [hf]; exact hv.1, by rw [ht]; exact hv.2.1, he, fun key v' dom' h => ?_⟩
+    rw [Std.HashMap.getElem?_insert] at h; split at h
+    · rename_i e; cases h; exact ⟨φ, β, by simpa using e, hvd⟩
+    · rw [hp] at h; exact hv.2.2.2 key v' dom' h
+  · refine ⟨fun key v h => by simp at h, fun key v h => by simp at h, he, fun key v' dom' h => ?_⟩
+    rw [Std.HashMap.getElem?_insert] at h; split at h
+    · rename_i e; cases h; exact ⟨φ, β, by simpa using e, hvd⟩
+    · simp at h
+
 theorem empty_valid (d k) (cap : Nat) : Valid d k { cap := cap } :=
-  ⟨fun _ _ h => by simp at h, fun _ _ h => by simp at h⟩
+  ⟨fun _ _ h => by simp at h, fun _ _ h => by simp at h, fun _ _ h => by simp at h, fun _ _ _ h => by simp at h⟩
 
 end Cache
 
@@ -1012,12 +1169,85 @@ namespace Semantics
 
 open Temporal
 
+/-- The conjuncts of a chain of `.and`, left to right. -/
+def conjuncts : Formula → List Formula
+  | .and φ ψ => conjuncts φ ++ conjuncts ψ
+  | φ => [φ]
+
+/-- A formula with no quantifier, rule composition or temporal operator at its top levels. -/
+def light : Formula → Bool
+  | .atom .. | .derived .. | .cmp .. | .same .. | .intent .. | .fact .. | .asm _ | .tt | .ff => true
+  | .not φ => light φ
+  | .or φ ψ | .and φ ψ | .implies φ ψ => light φ && light ψ
+  | _ => false
+
+/-- A formula of atoms, identities, intentions and facts only (no measure, primitive or temporal
+    operator). -/
+def atomic : Formula → Bool
+  | .atom _ _ [] | .same .. | .intent .. | .fact .. | .asm _ | .tt | .ff => true
+  | .not φ => atomic φ
+  | .or φ ψ | .and φ ψ | .implies φ ψ => atomic φ && atomic ψ
+  | _ => false
+
+/-- A tree of connectives over nodes that are computed whole (no quantifier or composition at its
+    top levels): its partial values are not stored, being cheap to compute again from its parts. -/
+def flat : Formula → Bool
+  | .not φ => flat φ
+  | .and φ ψ | .or φ ψ | .implies φ ψ => flat φ && flat ψ
+  | .existsUser .. | .forallUser .. | .existsRegion .. | .forallRegion .. | .existsDevice .. | .forallDevice .. => false
+  | φ => !φ.composes
+
+/-- Guards in evaluation order: the atomic ones first, then the others in the formula's order. -/
+def atomicFirst (gs : List Formula) : List Formula := gs.filter atomic ++ gs.filter (!atomic ·)
+
+/-- The formulas of `xs` that `ys` also holds (same tokens). -/
+def commonF (xs ys : List Formula) : List Formula := xs.filter fun x => ys.any fun y => y.enc == x.enc
+
+mutual
+  /-- Formulas `g` composing no rule such that the formula is false wherever a `g` is false,
+      reading no name of `bound` (the variables of the quantifiers between). A decided value
+      carries no reason, so false there is `R.f`. -/
+  partial def fGuards (bound : List String) : Formula → List Formula
+    | .and a b => fSide bound a ++ fSide bound b
+    | .or a b => commonF (fSide bound a) (fSide bound b)
+    | .existsUser y ψ | .existsRegion _ y ψ | .existsDevice _ y ψ => fSide (y :: bound) ψ
+    | _ => []
+  /-- A formula as its own false-guard where it reads no name of `bound` and composes no rule (a
+      composition reads the whole binding), else its false-guards. -/
+  partial def fSide (bound : List String) (φ : Formula) : List Formula :=
+    if !φ.composes && !φ.names.any bound.contains then [φ]
+    else if light φ then [] else fGuards bound φ
+  /-- Formulas `g` composing no rule such that the formula is true wherever a `g` is false. -/
+  partial def tGuards (bound : List String) : Formula → List Formula
+    | .implies a _ => fSide bound a
+    | .and a b => commonF (tGuards bound a) (tGuards bound b)
+    | .or a b => tGuards bound a ++ tGuards bound b
+    | .forallUser y ψ | .forallRegion _ y ψ | .forallDevice _ y ψ => tGuards (y :: bound) ψ
+    | _ => []
+end
+
+/-- `f` applied pointwise where `D` marks an observation; the not-demanded value elsewhere. -/
+@[inline] def zipD (D : Array Bool) (f : R → R → R) (a b : Array R) : Array R :=
+  (Array.range D.size).map fun i => if D[i]! = true then f a[i]! b[i]! else R.u (.malformed "not_demanded")
+
+/-- A chain of `.and` combined from its conjuncts' values (`vals`, left to right from index `k`),
+    with the index after its last conjunct, where `D` marks an observation. -/
+def combineAnd (D : Array Bool) : Formula → Array (Array R) → Nat → Array R × Nat
+  | .and φ ψ, vals, k =>
+    let (a, k) := combineAnd D φ vals k
+    let (b, k) := combineAnd D ψ vals k
+    (zipD D R.and a b, k)
+  | _, vals, k => (vals[k]!, k + 1)
+
+/-- The value written at an observation no caller reads. -/
+def notDemanded : R := R.u (.malformed "not_demanded")
+
 -- ---------------------------------------------------------------------------------------------
 -- The cached evaluator
 -- ---------------------------------------------------------------------------------------------
 
 /-- The default bound on the per-observation values a cache holds. -/
-def defaultCells : Nat := 4000000
+def defaultCells : Nat := 20000000
 
 abbrev FastM := StateM Cache
 
@@ -1135,15 +1365,210 @@ mutual
         condAt (g[i]?.getD (R.u .outOfRange)) (x[i]?.getD (.error .outOfRange)) (y[i]?.getD (.error .outOfRange))
     | t => pure (evalTAll c t)
 
-  /-- `evalAll c φ`, read from the cache when its key is stored there. -/
-  partial def fastF (c : SemCtx) (φ : Formula) : FastM (Array R) := do
-    let key := Key.ofF φ c.β
-    match (← get).f[key]? with
+  /-- `evalTAll c t` at every observation `D` marks; any value elsewhere. Arithmetic is done at the
+      marked observations only, uncached; any other term, and any term whose whole value is
+      stored, is read whole through the cache. -/
+  partial def fastTD (c : SemCtx) (t : Term) (D : Array Bool) : FastM (Array QR) := do
+    if D.all id then return (← fastT c t)
+    match (← get).t[Key.ofT t c.β]? with
     | some v => modify (fun s => { s with hits := s.hits + 1 }); pure v
     | none =>
-      let v ← fastFBody c φ
-      modify (fun s => Cache.putF { s with misses := s.misses + 1 } key v)
-      pure v
+    let at2 (f : QR → QR → QR) (a b : Array QR) : Array QR :=
+      (Array.range c.n).map fun i => if D[i]! = true then f a[i]! b[i]! else .error (.malformed "not_demanded")
+    let at1 (f : QR → QR) (a : Array QR) : Array QR :=
+      (Array.range c.n).map fun i => if D[i]! = true then f a[i]! else .error (.malformed "not_demanded")
+    match t with
+    | .add a b => return at2 (fun x y => do pure (Q.add (← x) (← y))) (← fastTD c a D) (← fastTD c b D)
+    | .sub a b => return at2 (fun x y => do pure (Q.sub (← x) (← y))) (← fastTD c a D) (← fastTD c b D)
+    | .mul a b => return at2 (fun x y => do pure (Q.mul (← x) (← y))) (← fastTD c a D) (← fastTD c b D)
+    | .div a b => return at2 (fun x y => do
+        let d ← y
+        if Q.isZero d then .error (.divisionByZero "div") else pure (Q.div (← x) d)) (← fastTD c a D) (← fastTD c b D)
+    | .neg a => return at1 (·.map Q.neg) (← fastTD c a D)
+    | .abs a => return at1 (·.map Q.abs) (← fastTD c a D)
+    | t => fastT c t
+
+  /-- `evalAll c φ` on every observation. -/
+  partial def fastF (c : SemCtx) (φ : Formula) : FastM (Array R) :=
+    fastFD c φ (Array.replicate c.n true)
+
+  /-- `evalAll c φ` at every observation `D` marks; any value elsewhere. Read from the cache where
+      a stored value is known on all of `D`; otherwise the observations it lacks are computed and
+      merged into it. -/
+  partial def fastFD (c : SemCtx) (φ : Formula) (D : Array Bool) : FastM (Array R) := do
+    if !(D.any id) then return Array.replicate c.n notDemanded
+    let key := Key.ofF φ c.β
+    let st ← get
+    match st.f[key]? with
+    | some v => modify (fun s => { s with hits := s.hits + 1 }); pure v
+    | none =>
+    let known : Option (Array R × Array Bool) := st.part[key]?
+    let need : Array Bool := match known with
+      | some (_, dom) => Array.zipWith (fun d k => d && !k) D dom
+      | none => D
+    if !(need.any id) then
+      modify (fun s => { s with hits := s.hits + 1 })
+      pure (match known with | some (vals, _) => vals | none => Array.replicate c.n notDemanded)
+    else
+      let (v, whole) ← fastFBodyD c φ need
+      if whole then
+        modify (fun s => Cache.putF { s with misses := s.misses + 1, part := s.part.erase key } key v)
+        pure v
+      else
+        let (merged, dom) := match known with
+          | some (vals, dom) =>
+            ((Array.range c.n).map (fun i => if need[i]! = true then v[i]! else vals[i]!), Array.zipWith (· || ·) dom need)
+          | none => (v, need)
+        if dom.all id then
+          modify (fun s => Cache.putF { s with misses := s.misses + 1, part := s.part.erase key } key merged)
+        else if flat φ then
+          modify (fun s => { s with misses := s.misses + 1 })
+        else
+          modify (fun s => Cache.putP { s with misses := s.misses + 1 } key merged dom)
+        pure merged
+
+  /-- A quantifier's left fold under a demand: the members in order, each body evaluated only where
+      the observation is demanded, the member is present, its kind row is not false and the fold
+      has not settled (true for `∃`, false for `∀`); the value at every demanded observation is the
+      fold `perSceneAt` makes there. -/
+  partial def foldMembers (c : SemCtx) (D : Array Bool) (q : Formula) (v : String) (φ : Formula)
+      (members : List (Val × Option (Array R))) (present : Nat → Val → Bool)
+      (comb : R → R → R) (step : R → R → R) (init : R) (settled : Tri) : FastM (Array R) := do
+    -- the body is `init` (false for ∃, true for ∀) wherever one of these guards is false
+    let guards := atomicFirst (if settled == .t then fSide [] φ else tGuards [] φ)
+    -- the members whose own atomic guards are false at no observation; any other member's body is `init`
+    -- at every observation, and folding `init` into the settled accumulator changes nothing; the
+    -- table is keyed by the quantifier `q`, whose sort and kind fix the member list
+    let own := guards.filter fun g => atomic g && g.names.contains v
+    let outer := ((own.flatMap Formula.names).filter (· != v)).eraseDups
+    let akey : Key := { expr := Tok.s "#active" :: (Formula.enc q ++ own.flatMap Formula.enc),
+                        vals := outer.map c.β.lookup, whole := [] }
+    let active ← match (← get).act[akey]? with
+      | some a => pure a
+      | none => do
+        let mut a : Array Bool := #[]
+        for (x, _) in members do
+          -- each guard where none before it is false
+          let mut live := Array.replicate c.n true
+          for g in own do
+            if live.any id then
+              let r ← fastFD (c.bindVar v x) g live
+              live := Array.zipWith (fun d r => d && r.v != .f) live r
+          a := a.push (live.any id)
+        modify (fun s => { s with act := s.act.insert akey a })
+        pure a
+    let mut acc := Array.replicate c.n init
+    for ((x, kind), j) in members.zipIdx do
+      if !active[j]! then continue
+      let dm := (Array.range c.n).map fun i =>
+        D[i]! && present i x && acc[i]!.v != settled && (match kind with | some k => k[i]!.v != .f | none => true)
+      let mut dm2 := dm
+      for g in guards do
+        if dm2.any id then
+          let a ← fastFD (c.bindVar v x) g dm2
+          dm2 := Array.zipWith (fun d r => d && r.v != .f) dm2 a
+      let inner ← if dm2.any id then fastFD (c.bindVar v x) φ dm2 else pure (Array.replicate c.n notDemanded)
+      let body := (Array.range c.n).map fun i => if dm2[i]! = true then inner[i]! else init
+      acc := (Array.range c.n).map fun i =>
+        if D[i]! && present i x then
+          step acc[i]! (match kind with | some k => comb k[i]! body[i]! | none => body[i]!)
+        else acc[i]!
+    return acc
+
+  /-- A quantifier over `v` with body `ψ` under a demand: its guards that read no variable it binds
+      are evaluated first, and where one is false the quantifier is `init` (false for ∃, true for
+      ∀) without visiting any member; elsewhere `run` folds the members. -/
+  partial def hoisted (c : SemCtx) (D : Array Bool) (v : String) (ψ : Formula) (init : R) (exist : Bool)
+      (run : Array Bool → FastM (Array R)) : FastM (Array R × Bool) := do
+    let guards := atomicFirst (if exist then fSide [v] ψ else tGuards [v] ψ)
+    let mut d := D
+    for g in guards do
+      if d.any id then
+        let a ← fastFD c g d
+        d := Array.zipWith (fun x r => x && r.v != .f) d a
+    let r ← if d.any id then run d else pure (Array.replicate c.n init)
+    return ((Array.range c.n).map (fun i => if d[i]! = true then r[i]! else init), D.all id)
+
+  /-- One step of `evalAll` under a demand, with whether the result holds at every observation. -/
+  partial def fastFBodyD (c : SemCtx) (φ : Formula) (D : Array Bool) : FastM (Array R × Bool) :=
+    let whole : FastM (Array R) → FastM (Array R × Bool) := fun m => do return ((← m), true)
+    match φ with
+    | .cmp l op r =>
+      if D.all id then whole (fastFBody c φ) else do
+      let a ← fastTD c l D
+      let b ← fastTD c r D
+      return ((Array.range c.n).map (fun i => if D[i]! = true then
+        (match a[i]!, b[i]! with
+          | .ok a, .ok b => R.ofBool (op.apply a b)
+          | .error w, _ | _, .error w => R.u w) else notDemanded), false)
+    | .not ψ => do
+      let a ← fastFD c ψ D
+      return ((Array.range c.n).map (fun i => if D[i]! = true then R.not a[i]! else notDemanded), D.all id)
+    | .and φ ψ => do
+      -- the conjuncts of the chain, light ones (no quantifier, composition or temporal operator)
+      -- first; each where no conjunct computed before it is false; combined in the chain's order
+      let cs := conjuncts (.and φ ψ)
+      let order := (cs.zipIdx.filter fun (x, _) => light x) ++ (cs.zipIdx.filter fun (x, _) => !light x)
+      let mut vals : Array (Array R) := Array.replicate cs.length #[]
+      let mut dm := D
+      for (x, j) in order do
+        let a ← fastFD c x dm
+        vals := vals.set! j a
+        dm := Array.zipWith (fun d r => d && r.v != .f) dm a
+      return ((combineAnd D (.and φ ψ) vals 0).1, D.all id)
+    | .or φ ψ => do
+      let a ← fastFD c φ D
+      let b ← fastFD c ψ (Array.zipWith (fun d x => d && x.v != .t) D a)
+      return (zipD D R.or a b, D.all id)
+    | .implies φ ψ => do
+      let a ← fastFD c φ D
+      let b ← fastFD c ψ (Array.zipWith (fun d x => d && x.v != .f) D a)
+      return (zipD D R.implies a b, D.all id)
+    | .existsUser v ψ =>
+      let ms := (usersOf c).map fun t => (Val.track t, (none : Option (Array R)))
+      hoisted c D v ψ R.f true fun d =>
+        foldMembers c d φ v ψ ms (fun i x => match x with | .track t => c.scenes[i]!.tracks.contains t | _ => false)
+          R.and R.or R.f .t
+    | .forallUser v ψ =>
+      let ms := (usersOf c).map fun t => (Val.track t, (none : Option (Array R)))
+      hoisted c D v ψ R.t false fun d =>
+        foldMembers c d φ v ψ ms (fun i x => match x with | .track t => c.scenes[i]!.tracks.contains t | _ => false)
+          R.implies R.and R.t .f
+    | .existsRegion k v ψ =>
+      match regionKindOf k with
+      | .error w => pure (constU c.n w, true)
+      | .ok kd => do
+        let rows := c.d.regions.rowsOf kd
+        let ms := (rows.ids.toList.zip rows.isKind.toList).map fun (r, isK) => (Val.region r, some isK)
+        hoisted c D v ψ R.f true fun d =>
+          foldMembers c d φ v ψ ms (fun i x => match x with | .region r => (c.d.regions.indexAt i).contains r | _ => false)
+            R.and R.or R.f .t
+    | .forallRegion k v ψ =>
+      match regionKindOf k with
+      | .error w => pure (constU c.n w, true)
+      | .ok kd => do
+        let rows := c.d.regions.rowsOf kd
+        let ms := (rows.ids.toList.zip rows.isKind.toList).map fun (r, isK) => (Val.region r, some isK)
+        hoisted c D v ψ R.t false fun d =>
+          foldMembers c d φ v ψ ms (fun i x => match x with | .region r => (c.d.regions.indexAt i).contains r | _ => false)
+            R.implies R.and R.t .f
+    | .existsDevice k v ψ =>
+      match deviceKindOf k with
+      | .error w => pure (constU c.n w, true)
+      | .ok kd => do
+        let ms := (devicesOf c kd).map fun x => (Val.device x, some (deviceIsKind c x kd))
+        hoisted c D v ψ R.f true fun d =>
+          foldMembers c d φ v ψ ms (fun i x => match x with | .device d => (c.scenes[i]!.device d).isSome | _ => false)
+            R.and R.or R.f .t
+    | .forallDevice k v ψ =>
+      match deviceKindOf k with
+      | .error w => pure (constU c.n w, true)
+      | .ok kd => do
+        let ms := (devicesOf c kd).map fun x => (Val.device x, some (deviceIsKind c x kd))
+        hoisted c D v ψ R.t false fun d =>
+          foldMembers c d φ v ψ ms (fun i x => match x with | .device d => (c.scenes[i]!.device d).isSome | _ => false)
+            R.implies R.and R.t .f
+    | φ => whole (fastFBody c φ)
 
   /-- One step of `evalAll`, with the sub-expressions read through the cache. A formula with no
       sub-formula is evaluated by `evalAll`. -/
@@ -1180,6 +1605,10 @@ mutual
       match windowOf c m d subj with
       | .error w => pure (constU c.n w)
       | .ok (x, dv) => return withinAll (Primitives.positions c.d m x) dv "within" (Primitives.missingPos m) (← fastF c φ)
+    | .onceWithin m d subj φ =>
+      match windowOf c m d subj with
+      | .error w => pure (constU c.n w)
+      | .ok (x, dv) => return onceWithinAll (Primitives.positions c.d m x) dv "onceWithin" (Primitives.missingPos m) (← fastF c φ)
     | .untilWithin m d subj φ ψ =>
       match windowOf c m d subj with
       | .error w => pure (constU c.n w)
@@ -1249,6 +1678,10 @@ def evalFastWith (cells : Nat) (c : SemCtx) (φ : Formula) : Array R × Cache :=
 
 /-- `evalAll c φ` through a fresh cache. -/
 def evalFastAll (c : SemCtx) (φ : Formula) : Array R := (evalFastWith defaultCells c φ).1
+
+/-- Formulas of one context evaluated in order through one fresh cache, each as `evalAll` does. -/
+def evalFastMany (c : SemCtx) (φs : List Formula) : List (Array R) :=
+  (φs.mapM (fastF c)).run' { cap := defaultCells }
 
 /-- `evalTAll c t` through a fresh cache bounded at `cells` values. -/
 def evalFastTWith (cells : Nat) (c : SemCtx) (t : Term) : Array QR × Cache :=

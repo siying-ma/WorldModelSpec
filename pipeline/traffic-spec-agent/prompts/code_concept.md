@@ -60,6 +60,10 @@ Run mode: `{mode}`.
   with one of the admissible values, and the gate checks the body on each of them.
 - A body may call an accepted concept of the catalogue (`.derived "drv_<family>_<name>" …`,
   `Term.quantity …`) but never itself, and never a rule.
+  A subexpression an accepted concept already supplies is such a call with the record's actual
+  arguments and parameters, never a copy of its body. The gate checks the raw body for these
+  copies; expanding legitimate calls for evaluation does not count as copying. If the record
+  fails to claim the needed concept, report that mapping defect instead of inlining it.
 - The body is expanded into the caller's formula before evaluation. Its atoms are the caller's;
   its unknowns are the caller's. Unobserved is unknown, never false.
 
@@ -72,8 +76,12 @@ Run mode: `{mode}`.
   interval by `bounds`. The scenarios name `inst.name` as their rule and ground the track formals.
 - `holds` expects `compliant`: the body true at every instant of the window; `fails` expects
   `violated`: false at some instant; `blind` expects `unknown` with the masked atoms absent.
-- A lookback (`holdsFor`, `since`) is truncated at the trace start: pad the trace (`Build.pad`) or
-  set `window`.
+- A lookback reaches no further than the trace's first observation (`holdsFor` is false until its
+  length has passed since it, for a `.path` window until the subject has travelled that distance;
+  `since` and `onceWithin` read only the trace): pad the trace (`Build.pad`) or set `window`.
+- The time or heading change since a condition that has never held is undefined, not zero. Where a
+  rule requires such a start, its formula checks that the start exists before relying on the
+  quantity.
 
 ## Hard rules
 

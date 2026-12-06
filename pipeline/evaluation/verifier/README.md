@@ -6,7 +6,7 @@ formalized, and says, for every law, whether the trace violates it and why.
 
 | path | what it is |
 |---|---|
-| `demo38/` | The package built from pipeline run `demo38-1124-1747` (main 3176faa2): 28 rules of the 22 demo laws, 13 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run's laws await their review: the rules are generated and gated, not yet reviewed or label-aligned. Its own `README.md` is the reference for the package. |
+| `demo39/` | The package built from pipeline run `demo39-1129-0109` (copy A, after its review stage, before its label stage), reduced on 2026-12-02 to 26 of its 29 rules: `NRS_484A_450_2`, `NRS_484B_257_1_o1` and `NRS_484B_257_2_o1` are left out until a later package (demo40) replaces it, so NRS-484A-450-2 is not covered and NRS-484B-257-1 and NRS-484B-257-2 are partial (its README, "This delivered version is reduced"). It holds rules of 21 of the 22 demo laws, 12 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The rules are generated, gated and reviewed by the rule reviewer; the label repairs are not applied yet. Its Core is the run's, with the evaluator of main e448756f (`EvalFast.lean`, `RuleEval.lean`, `Grounding.lean`, `Unknown.lean`), which changes run time only: on the 109 labelled training recordings of the joint check its output is byte-identical to the run's own evaluator. Its own `README.md` is the reference for the package. |
 | `template/` | The package's command, Python API, `install.sh` and README, copied into every package that is built. Edit here, not in a package. |
 | `evaluate_cases.py` | Runs a package on every recorded case of a dataset and compares each law verdict with the case's label. |
 
@@ -19,7 +19,7 @@ Building packages and testing the explainer live next door, in `../verifier_tool
 Requirements: Linux or macOS, `bash`, `curl`, `git`, Python 3.8+, about 2 GB of disk.
 
 ```bash
-cd demo38
+cd demo39
 ./install.sh
 ```
 
@@ -85,6 +85,13 @@ The first verdict of this list that occurs wins:
 | `compliant` | the rule applied and its obligation held throughout |
 | `not_applicable` | the rule never applied |
 
+### 1.2a Focus on the subject (default)
+
+Before monitoring, the verifier keeps of a trace's intersections and lanes only those that concern
+its subject (the ones it occupies or enters, the lanes into and through them, the lanes anyone
+occupies and their neighbours), where occupancy is observed; elsewhere the trace is left whole. The
+package README (Focus) states the rule; `--no-focus` turns it off.
+
 ### 1.3 Data from a limited parser: the intake (optional)
 
 The full specification needs every atom of the vocabulary, and the verifier reads data as delivered
@@ -95,25 +102,34 @@ by the parser's profile first:
 
 ```bash
 ./verify TRACE.json --manifest MANIFEST.json --intake carla
-python3 evaluate_cases.py demo38 /path/to/delivery/work/demo-train --intake carla
-python3 evaluate_cases.py demo38 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
+python3 evaluate_cases.py demo39 /path/to/delivery/work/demo-train --intake carla
+python3 evaluate_cases.py demo39 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
 ```
 
 The profile is not tied to one version of the manifest. It reads the manifest it is given: each
 recording's own, or, with `--manifest`, one the data producer provides again, whatever its version
 or `source`. The rule depends on that manifest's atom statuses alone. An `absent` road-user class, structure kind or
 device kind becomes `exact`, meaning not produced, hence not present, and the trace drops it from
-its `unobserved_classes` and `unobserved_kinds` lists. Value attributes (curvature, grade, gear,
-civil time, ...), the boolean states the profile leaves as delivered, and the abstract
-`st.travel_region` stay absent, so rules reading them stay `unknown`.
+its `unobserved_classes` and `unobserved_kinds` lists; `st.ramp_lane`, newer than the CARLA manifests,
+is treated so where a manifest does not list it. Value attributes (curvature, grade, gear,
+civil time, ...) and the abstract `st.travel_region` stay absent, so rules reading them stay `unknown`. A scene that states one of the
+generator's assumption ids the profile aliases (`asm.way_within_business_or_residential_district`,
+`asm.way_outside_business_district`) and not the id of the same meaning the rules read
+(`asm.business_or_residential_district`, `asm.outside_business_district`) gets that id beside it with
+the same value. The states CARLA never gives are declared `exact` where the manifest declares them
+absent or does not list them (operator, 2026-12-01): every road user that states none is given
+`sig.hand_signal` `no_signal`, `false` for horn, siren, compression brake and `disabled`, and no open
+door or lit warning lamp; every device is given no sidewalks, parking spaces or crosswalks of its own.
 
 Choosing the profile is the caller's statement that the data comes from that parser. A trace that
 lists positively a class its manifest declares absent is refused. The report's `intake` block names
 the manifest's `source`, what was converted, and what stayed absent and why. The package's README
-lists the profiles: `carla` is the operator's ruling of 2026-11-24 for the CARLA generator. Its rule
-and lists are those of the pipeline's delivery intake (`../overlays/intake.py`), which in addition
-admits only the manifest sources of the training deliveries it was written for; where both are in
-the tree, the verifier's tests check that the rule and lists agree. A verdict reached through an
+lists the profiles: `carla` is the operator's ruling of 2026-11-24 for the CARLA generator, with the
+decisions of 2026-12-01 (the states not given, `st.ramp_lane`, the aliases). Its rule, lists, signals and aliases are those of the pipeline's delivery intake (`../overlays/intake.py`), which in addition
+admits only the manifest sources of the training deliveries it was written for and derives the
+declared fact `fact.same_travel_group` from each recording's metadata, which the verifier does not
+receive; where both are in
+the tree, the verifier's tests check that the rule, lists, signals and aliases agree. A verdict reached through an
 intake rests on the profile's ruling as well as on the trace.
 
 ### 1.4 Evaluate a dataset against its labels
@@ -128,8 +144,8 @@ A dataset is a directory with one sub-directory per recording. Each recording ho
 | `metadata.json` | read when there is no `label.json`, as in a delivery's `work/<set>/` folder: `law_id` and `expected_label` |
 
 ```bash
-python3 evaluate_cases.py demo38 /path/to/cases --law NRS-484B-600-1e
-python3 evaluate_cases.py demo38 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
+python3 evaluate_cases.py demo39 /path/to/cases --law NRS-484B-600-1e
+python3 evaluate_cases.py demo39 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
 ```
 
 Every selected case gets exactly one status, so the denominator never shrinks:
@@ -140,7 +156,7 @@ Every selected case gets exactly one status, so the denominator never shrinks:
 | `mismatch` | the law's verdict is decided and differs from the label |
 | `unknown` | the law's verdict is unknown (the trace does not supply what it turns on) |
 | `undecided` | the deadline passed or the monitor failed |
-| `no_rule` | the package holds no rule of the labelled law |
+| `no_rule` | the package holds no rule of the labelled law (one whose rules it left out is in the report's `not_covered_laws`) |
 | `unlabelled` | the case has no label; its verdict is still reported |
 
 Only `match` counts as agreement. Real output (from the earlier smoke25 package) on four recordings:
@@ -165,6 +181,7 @@ Options:
 | `--manifest M` | read every recording under this manifest instead of its own (e.g. one the data producer provides again) |
 | `--intake PROFILE` | take each recording in by this parser's profile first (section 1.3) |
 | `--all-road-users` | judge every road user a rule can bind, not only the subject the labels judge |
+| `--no-focus` | keep every intersection and carrier, not only those that concern the subject (the package README, Focus) |
 | `--case GLOB` | select case directories by name |
 | `--law ID`, `--rule ID` | restrict the laws or rules checked |
 | `--explain none\|violations\|all` | what to explain; the default is `violations` |
@@ -174,7 +191,7 @@ Options:
 ### 1.5 From Python
 
 ```python
-import sys; sys.path.insert(0, "/path/to/demo38")
+import sys; sys.path.insert(0, "/path/to/demo39")
 from traffic_verifier import verify
 rep = verify("trace.json", "manifest.json", law_ids=["NRS-484B-600-1e"], timeout=600, jobs=2,
              explain="all",              # True: violations only (default); "all": every grounding; False: none
@@ -187,21 +204,27 @@ rep["laws"]["NRS-484B-600-1e"]["rules"][0]["groundings"][0]["scan"]   # the expl
 
 ```bash
 python3 ../verifier_tools/make_package.py <run> --out <dir>        # then <dir>/install.sh
-python3 ../verifier_tools/make_package.py demo38-1124-1747 --pipeline /local-scratch2/sma407/demo38-local/pipeline/traffic-spec-agent --out demo38
+python3 ../verifier_tools/make_package.py demo39-1129-0109 --pipeline /local-scratch2/sma407/scratch_core/s113-lc-i6/pipeline/traffic-spec-agent --out demo39
 ```
 
 `--pipeline` names the pipeline tree that holds the run, when the run was made in its own clone.
 
 The package takes the run's accepted rules and concepts, its reading, the full split's Core,
 the monitor and the explainer from the pipeline library, and `template/`.
+For `demo39/`, the evaluator files of main e448756f (`Core/Language/EvalFast.lean`,
+`Core/Language/RuleEval.lean`, `Core/Runtime/Grounding.lean` of the full split, `Core/Foundations/Unknown.lean`)
+were then copied over the run's, and recorded in its `PROVENANCE.json` (`evaluator`). The
+reduction of 2026-12-02 (three rules left out, `reduced` in `PROVENANCE.json`) was made on the
+delivered package and is not part of the builder: rebuilt from the run, the package holds all 29
+rules again.
 
 ### 1.7 Time and memory
 
 - **Run time depends on the rule, not only on the trace.**
   - A speed cap takes about 16 ms per observation.
-  - A rule that nests quantifiers over many regions can take far longer. NRS-484A-450-2 on a
-    recording with 34 regions takes 22 minutes for 300 observations and 42 minutes for 408; two
-    other recordings of it did not finish in an hour.
+  - A rule that nests quantifiers over many regions can take far longer. NRS-484A-450-2 (in the
+    package before its reduction) on a recording with 34 regions took 22 minutes for 300
+    observations and 42 minutes for 408; two other recordings of it did not finish in an hour.
   - Use `--timeout`: such a rule reports `undecided`, which is not a match.
 - **Memory grows with the trace.** Each rule's process holds the decoded trace: about 2 GB for
   1,600 observations, and 11 GB for 4,500. Lower `--jobs` for long traces.

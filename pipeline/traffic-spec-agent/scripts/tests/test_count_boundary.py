@@ -66,8 +66,8 @@ def main : IO Unit := do
 
 @unittest.skipUnless(P.TOOLCHAIN, P.SKIP)
 class CountExcludesTheEdgeAtJ(unittest.TestCase):
-    """`countEdgesAll` per observation i: edges counted at k in (j, i], never at j; `window_truncated`
-    before any run and where the run reaches the trace start."""
+    """`countEdgesAll` per observation i: edges counted at k in (j, i], never at j; zero before any
+    run; a run that reaches the trace start counted from the first observation."""
 
     @classmethod
     def setUpClass(cls):
@@ -80,26 +80,26 @@ class CountExcludesTheEdgeAtJ(unittest.TestCase):
 
     def test_an_edge_at_j_is_not_counted(self):
         # the run starts at 1 and the act rises at 1: never counted, however long the run lasts
-        self.assertEqual(self.rows["AT_J"], ["window_truncated:count", "0", "0", "0", "0"])
+        self.assertEqual(self.rows["AT_J"], ["0", "0", "0", "0", "0"])
 
     def test_an_edge_after_j_is_counted(self):
-        self.assertEqual(self.rows["AFTER_J"], ["window_truncated:count", "0", "1", "1", "1"])
+        self.assertEqual(self.rows["AFTER_J"], ["0", "0", "1", "1", "1"])
 
     def test_only_the_edges_in_the_half_open_interval(self):
         # edges at 1 (= j) and at 4: one counted
-        self.assertEqual(self.rows["AT_AND_AFTER"], ["window_truncated:count", "0", "0", "0", "1"])
+        self.assertEqual(self.rows["AT_AND_AFTER"], ["0", "0", "0", "0", "1"])
 
     def test_a_new_run_moves_j_onto_the_edge(self):
         # since-runs start at 1 and at 3; the act rises at 3, the start of the latest run
-        self.assertEqual(self.rows["NEW_RUN_AT_J"], ["window_truncated:count", "0", "0", "0", "0"])
+        self.assertEqual(self.rows["NEW_RUN_AT_J"], ["0", "0", "0", "0", "0"])
 
     def test_an_edge_of_an_earlier_run_is_not_counted(self):
         # the edge at 2 lies in the run starting at 1; at 3 the condition is false and the run kept,
         # at 4 a new run starts and the edge at 2 no longer counts
-        self.assertEqual(self.rows["OLD_RUN"], ["window_truncated:count", "0", "1", "1", "0"])
+        self.assertEqual(self.rows["OLD_RUN"], ["0", "0", "1", "1", "0"])
 
-    def test_a_run_from_the_trace_start_is_truncated(self):
-        self.assertEqual(self.rows["AT_START"], ["window_truncated:count"] * 3)
+    def test_a_run_from_the_trace_start_is_counted_from_it(self):
+        self.assertEqual(self.rows["AT_START"], ["0", "1", "1"])
 
 
 # --------------------------------------------------------------------------------------------------
@@ -233,9 +233,9 @@ class Rule257_1_o1(_OnTraces):
         self.assertEqual(v["frames"].index("V"), len(v["frames"]) - 1)        # at the entry, and only there
 
     def test_insufficient_history(self):
+        # the search reaches the trace start: decided by the recording alone, with no act in it
         v = self.verdict("insufficient_history")
-        self.assertEqual(v["episode"], "unknown")
-        self.assertEqual(v["reasons"], ["window_truncated:count"])
+        self.assertEqual((v["episode"], v["reasons"]), ("violated", []))
 
     def test_previous_round_act_not_counted(self):
         """Round 1 halts at the line and enters; round 2 re-enters the lane already in the band and
@@ -294,7 +294,7 @@ class SinceSketch(_OnTraces):
 
     def test_insufficient_history(self):
         v = self.verdict("insufficient_history")
-        self.assertEqual((v["episode"], v["reasons"]), ("unknown", ["window_truncated:since"]))
+        self.assertEqual((v["episode"], v["reasons"]), ("violated", []))
 
     def test_previous_round(self):
         v = self.verdict("previous_round_act_not_counted")

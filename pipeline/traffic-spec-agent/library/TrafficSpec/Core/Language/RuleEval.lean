@@ -48,7 +48,7 @@ def requires (k : Conduct) (c : RuleCase) : Bool := match c.kind with
     are no surrogate and no permission, and use no rule-set operator. A rule that uses one is never
     among them, so no rule is in its own set and no set reaches back to a rule that reads it. -/
 def caseMembers (lib : List Rule) (k : Conduct) : List Rule :=
-  lib.filter fun r => !r.surrogate && !r.permission && !r.id.startsWith "#" && r.cases.any (requires k) && !usesSets lib r
+  lib.filter fun r => !r.surrogate && !r.permission && !hasPrefix "#" r.id && r.cases.any (requires k) && !usesSets lib r
 
 /-- Whether a rule is in a scope: every rule; one whose subject binder's class names the aggregate;
     one that declares the purpose; or both. -/
@@ -65,7 +65,7 @@ def inScope (r : Rule) : RuleScope → Bool
 /-- The rules a `lawful s` ranges over: every rule of `lib` in the scope that is no surrogate, no
     permission and has no reserved id, those that use `lawful` themselves (its readers) included. -/
 def lawfulMembers (lib : List Rule) (s : RuleScope) : List Rule :=
-  lib.filter fun r => !r.surrogate && !r.permission && !r.id.startsWith "#" && inScope r s
+  lib.filter fun r => !r.surrogate && !r.permission && !hasPrefix "#" r.id && inScope r s
 
 /-- The rules a rule-set leaf ranges over in `lib`; none for any other formula. -/
 def membersOf (lib : List Rule) : Formula → List Rule
@@ -181,13 +181,22 @@ open Semantics
     sub-expression cache (`evalFastAll`, whose every stored value is the one `evalAll` gives). -/
 def evalRuleFormula (c : SemCtx) (φ : Formula) : Array R := evalFastAll c (Formula.elimCond φ)
 
+/-- Formulas of one context as evaluated, in order, through one cache. -/
+def evalRuleFormulas (c : SemCtx) (φs : List Formula) : List (Array R) := evalFastMany c (φs.map Formula.elimCond)
+
 /-- Every binder's class holds for its bound track and the applicability holds, per instant. -/
 def engagedAll (r : Rule) (c : SemCtx) : Array R :=
-  Temporal.allOf c.n (r.binders.map (fun b => evalRuleFormula c b.cls) ++ [evalRuleFormula c r.applicability])
+  Temporal.allOf c.n (evalRuleFormulas c (r.binders.map (·.cls) ++ [r.applicability]))
+
+/-- `engagedAll` and the obligation's value per instant, through one cache. -/
+def engagedObligation (r : Rule) (c : SemCtx) : Array R × Array R :=
+  let vs := evalRuleFormulas c (r.binders.map (·.cls) ++ [r.applicability, r.obligation])
+  (Temporal.allOf c.n vs.dropLast, vs.getLastD (Array.replicate c.n (R.u .outOfRange)))
 
 /-- The verdict at every instant. -/
 def verdicts (r : Rule) (c : SemCtx) : Array Verdict :=
-  Array.zipWith verdictAt (r.engagedAll c) (evalRuleFormula c r.obligation)
+  let (e, o) := r.engagedObligation c
+  Array.zipWith verdictAt e o
 
 /-- The rule as a three-valued statement per instant: complied with (true), violated (false), or
     unknown. Not engaged counts as complied with — a rule that does not apply is not broken. -/
@@ -335,7 +344,7 @@ mutual
     | .cmp l _ r => checkTerm scope where_ l ++ checkTerm scope where_ r
     | .not φ | .always φ | .eventually φ => checkFormula scope where_ φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ => checkFormula scope where_ φ ++ checkFormula scope where_ ψ
-    | .holdsFor m d subj φ | .within m d subj φ =>
+    | .holdsFor m d subj φ | .within m d subj φ | .onceWithin m d subj φ =>
       windowErrors scope where_ m d subj ++ checkTerm scope where_ d ++ checkFormula scope where_ φ
     | .untilWithin m d subj φ ψ =>
       windowErrors scope where_ m d subj ++ checkTerm scope where_ d ++ checkFormula scope where_ φ ++ checkFormula scope where_ ψ
@@ -397,7 +406,7 @@ mutual
     | .untilWithin _ d _ φ ψ => futureTerm reads fut d ++ futureReads reads true φ ++ futureReads reads true ψ
     | .not φ | .rises φ => futureReads reads fut φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .since φ ψ | .definedWhen φ ψ => futureReads reads fut φ ++ futureReads reads fut ψ
-    | .holdsFor _ d _ φ => futureTerm reads fut d ++ futureReads reads fut φ
+    | .holdsFor _ d _ φ | .onceWithin _ d _ φ => futureTerm reads fut d ++ futureReads reads fut φ
     | .atLast _ d _ ψ φ => futureTerm reads fut d ++ futureReads reads fut ψ ++ futureReads reads fut φ
     | .count e sφ _ _ => futureReads reads fut e ++ futureReads reads fut sφ
     | .durationWithin w g φ _ b => futureTerm reads fut w ++ futureTerm reads fut g ++ futureReads reads fut φ ++ futureTerm reads fut b
@@ -406,15 +415,68 @@ mutual
     | _ => []
 end
 
+/-- How a road user `v` bound to a track is named where it is not the subject: `subject` is the
+    rule's subject, if it has one. -/
+private def notSubject (subject : Option String) (v : String) : String :=
+  match subject with
+  | some s => if s == v then s!"`{v}`, bound by a quantifier, not the subject `{s}`" else s!"`{v}`, not the subject `{s}`"
+  | none => s!"`{v}`, and the rule has no subject"
+
+-- A declared intention read of a road user other than the subject: an `intent` leaf of another
+-- bound track, a composed rule that reads one with its subject mapped to another bound track, or a
+-- rule-set operator, over a library a rule of which reads one, naming another bound track. `vis` is
+-- the subject's name where the subject is in scope and no quantifier hides it; `subjectOf id` is the
+-- subject of composed rule `id` when that rule reads a declared intention.
+mutual
+  partial def ownTerm (subjectOf : String → Option String) (sets : Bool) (subject vis : Option String) (scope : Scope) : Term → List String
+    | .quantity _ _ ps => ps.flatMap (ownTerm subjectOf sets subject vis scope)
+    | .distanceWhile _ φ | .sinceRise φ => ownReads subjectOf sets subject vis scope φ
+    | .headingSince _ g ψ => ownTerm subjectOf sets subject vis scope g ++ ownReads subjectOf sets subject vis scope ψ
+    | .aggregate _ v φ t =>
+      let vis' := if vis == some v then none else vis
+      ownReads subjectOf sets subject vis' ((v, .track) :: scope) φ ++ ownTerm subjectOf sets subject vis' ((v, .track) :: scope) t
+    | .add a b | .sub a b | .mul a b | .div a b => ownTerm subjectOf sets subject vis scope a ++ ownTerm subjectOf sets subject vis scope b
+    | .neg a | .abs a => ownTerm subjectOf sets subject vis scope a
+    | .cond φ a b => ownReads subjectOf sets subject vis scope φ ++ ownTerm subjectOf sets subject vis scope a ++ ownTerm subjectOf sets subject vis scope b
+    | _ => []
+  partial def ownReads (subjectOf : String → Option String) (sets : Bool) (subject vis : Option String) (scope : Scope) : Formula → List String
+    | .intent id (.var v) _ =>
+      if scope.binds v .track && vis != some v then [s!"declared intention `{id}` is read of {notSubject subject v}: only the subject's own intention is declared"] else []
+    | .rule id map | .ruleApplies id map | .ruleCase id _ map =>
+      match (subjectOf id).bind fun s => (map.find? (·.1 == s)).map (·.2) with
+      | some o => if scope.binds o .track && vis != some o then [s!"`{id}` reads a declared intention of its subject, which the composition maps to {notSubject subject o}"] else []
+      | none => []
+    | .requiredBy _ who | .lawful _ who =>
+      if sets && scope.binds who .track && vis != some who then [s!"a rule-set operator over a library a rule of which reads a declared intention names {notSubject subject who}"] else []
+    | .atom _ _ ps | .derived _ _ ps => ps.flatMap (ownTerm subjectOf sets subject vis scope)
+    | .cmp l _ r => ownTerm subjectOf sets subject vis scope l ++ ownTerm subjectOf sets subject vis scope r
+    | .not φ | .always φ | .eventually φ | .rises φ => ownReads subjectOf sets subject vis scope φ
+    | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ | .count φ ψ _ _ =>
+      ownReads subjectOf sets subject vis scope φ ++ ownReads subjectOf sets subject vis scope ψ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => ownTerm subjectOf sets subject vis scope d ++ ownReads subjectOf sets subject vis scope φ
+    | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ =>
+      ownTerm subjectOf sets subject vis scope d ++ ownReads subjectOf sets subject vis scope φ ++ ownReads subjectOf sets subject vis scope ψ
+    | .durationWithin w g φ _ b =>
+      ownTerm subjectOf sets subject vis scope w ++ ownTerm subjectOf sets subject vis scope g ++
+      ownReads subjectOf sets subject vis scope φ ++ ownTerm subjectOf sets subject vis scope b
+    | .existsRegion _ v φ | .forallRegion _ v φ =>
+      ownReads subjectOf sets subject (if vis == some v then none else vis) ((v, .region) :: scope) φ
+    | .existsDevice _ v φ | .forallDevice _ v φ =>
+      ownReads subjectOf sets subject (if vis == some v then none else vis) ((v, .device) :: scope) φ
+    | .existsUser v φ | .forallUser v φ =>
+      ownReads subjectOf sets subject (if vis == some v then none else vis) ((v, .track) :: scope) φ
+    | _ => []
+end
+
 -- The distance travelled since the trace began (`kin_path_length`), whose zero is the start of the
 -- recording, read where it can decide a search into the past: inside an operand of `since`, of
--- `atLast`, of `count` or of `durationWithin`, inside the formula of `sinceRise`, the onset of
+-- `atLast`, of `onceWithin`, of `count` or of `durationWithin`, inside the formula of `sinceRise`, the onset of
 -- `headingSince` or the formula of `rises`, directly or through a composed rule that reads it. Everywhere else it is
 -- ordinary arithmetic; path windows and `distanceWhile` measure differences and are never this.
 mutual
   partial def pathTerm (reads : String → Bool) (back : Bool) : Term → List String
     | .measure "kin_path_length" _ =>
-      if back then ["the distance travelled since the trace began (`kin_path_length`) is read inside a search into the past (`since`, `sinceRise`, `atLast`, `count` or `rises`); the start of a recording is no event of a road user's history"] else []
+      if back then ["the distance travelled since the trace began (`kin_path_length`) is read inside a search into the past (`since`, `sinceRise`, `atLast`, `onceWithin`, `count` or `rises`); the start of a recording is no event of a road user's history"] else []
     | .quantity _ _ ps => ps.flatMap (pathTerm reads back)
     | .distanceWhile _ φ => pathReads reads back φ
     | .sinceRise φ => pathReads reads true φ
@@ -433,6 +495,7 @@ mutual
     | .cmp l _ r => pathTerm reads back l ++ pathTerm reads back r
     | .since φ ψ => pathReads reads true φ ++ pathReads reads true ψ
     | .atLast _ d _ ψ φ => pathTerm reads back d ++ pathReads reads true ψ ++ pathReads reads true φ
+    | .onceWithin _ d _ φ => pathTerm reads back d ++ pathReads reads true φ
     | .count e sφ _ _ => pathReads reads true e ++ pathReads reads true sφ
     | .durationWithin w g φ _ b => pathTerm reads back w ++ pathTerm reads back g ++ pathReads reads true φ ++ pathTerm reads back b
     | .rises φ => pathReads reads true φ
@@ -463,8 +526,11 @@ def readsPath (rules : List Rule) (r : Rule) : Bool :=
     duration's step bound that is not a literal or a reading parameter, or a literal one not
     strictly positive; a sampled duration compared by anything but `gt`, or whose bound is not a
     constant term; a
-    declared intention read ahead of the judged observation; the distance travelled since the trace began read inside a
-    search into the past; a composed rule not in the set, or a map that names a variable not
+    declared intention read ahead of the judged observation; a declared intention read of a road
+    user other than the subject (the first binder, where no quantifier hides it), in an `intent`
+    leaf, through a composed rule that reads one with its subject mapped elsewhere, or by a
+    rule-set operator naming another road user over a library a rule of which reads one; the
+    distance travelled since the trace began read inside a search into the past; a composed rule not in the set, or a map that names a variable not
     bound to a track, misses one of its binders or names one it does not have; an id beginning with
     `#`; a rule-set operator whose road user is not a bound track; a case that reads a rule-set
     operator or a case, is unnamed, ill-named or named twice; a case requiring a conduct declared
@@ -489,6 +555,11 @@ def check (rules : List Rule) (r : Rule) (regions : List String := []) : List St
   checkFormula scope s!"{r.id} applicability" r.applicability ++
   checkFormula scope s!"{r.id} obligation" r.obligation ++
   (r.formulas.flatMap (futureReads reads false) |>.eraseDups.map fun e => s!"{r.id}: {e}") ++
+  (let subjectOf (id : String) : Option String := if reads id then (rules.find? (·.id == id)).bind (·.subject) else none
+   let own := ownReads subjectOf (reads "#") r.subject
+   (r.binders.flatMap (fun b => own (if r.subject == some b.name then r.subject else none) [(b.name, .track)] b.cls) ++
+    ([r.applicability, r.obligation] ++ r.cases.flatMap fun c => [c.shown, c.when]).flatMap (own r.subject scope))
+   |>.eraseDups.map fun e => s!"{r.id}: {e}") ++
   (r.formulas.flatMap (pathReads readsP false) |>.eraseDups.map fun e => s!"{r.id}: {e}") ++
   (if r.id.startsWith "#" then [s!"{r.id}: an id beginning with `#` is reserved for the rule-set operators"] else []) ++
   (r.cases.zipIdx.flatMap fun (c, k) =>
@@ -555,9 +626,27 @@ def setEval (rules : List Rule) (sets : Option (List Rule)) (d : Primitives.Ctx)
     and a `lawful` never true there, unknown instead; elsewhere the value itself. -/
 def setMask (incomplete : List String) (id : String) (v : Array R) : Array R :=
   -- an incomplete set may lack the rule that would require the conduct, or that is broken
-  let undecidable : Tri := if id.startsWith "#requiredBy:" then .f else .t
+  let undecidable : Tri := if hasPrefix "#requiredBy:" id then .f else .t
   if incomplete.contains id then v.map fun x => if x.v == undecidable then R.u (.compositionUnknown s!"{id}: the run declares this set incomplete") else x
   else v
+
+/-- The binding a composition gives the composed rule: each mapped binder takes the value its
+    caller variable has in `β`; a binder whose caller variable is unbound is left out. -/
+def composedBinding (map : List (String × String)) (β : Binding) : Binding :=
+  ⟨map.filterMap fun (inner, outer) => (β.lookup outer).map fun v => (inner, v)⟩
+
+/-- The values a composition's caller variables have in `β`, in the map's order. -/
+def callerValues (map : List (String × String)) (β : Binding) : List (Option Val) :=
+  map.map fun p => β.lookup p.2
+
+theorem composedBinding_congr {β₁ β₂ : Binding} : ∀ (map : List (String × String)),
+    callerValues map β₁ = callerValues map β₂ → composedBinding map β₁ = composedBinding map β₂
+  | [], _ => rfl
+  | (i, o) :: ps, h => by
+    simp only [callerValues, List.map_cons, List.cons.injEq] at h
+    have ih := composedBinding_congr ps h.2
+    simp only [composedBinding, Binding.mk.injEq] at ih ⊢
+    simp only [List.filterMap_cons, h.1, ih]
 
 /-- Rule composition over a library, with fuel bounding the nesting depth. The composed rule's
     binders are bound through `map` (inner binder ↦ caller variable); an unmapped binder is an
@@ -569,8 +658,8 @@ def composeWith (rules : List Rule) (sets : Option (List Rule)) (incomplete : Li
     Nat → String → List (String × String) → Binding → Bool → Array R
   | 0, id, _, _, _ => Array.replicate d.n (R.u (.compositionUnknown id))
   | fuel + 1, id, map, β, engaged =>
-    let β' : Binding := ⟨map.filterMap fun (inner, outer) => (β.lookup outer).map fun v => (inner, v)⟩
-    if id.startsWith "#unknown:" then Array.replicate d.n (R.u (.compositionUnknown (id.drop 9).toString)) else
+    let β' := composedBinding map β
+    if let some why := stripPrefix? "#unknown:" id then Array.replicate d.n (R.u (.compositionUnknown why)) else
     match RuleSet.ofCaseId id with
     | some (rid, n) =>
       match rules.find? (·.id == rid) with
@@ -582,8 +671,8 @@ def composeWith (rules : List Rule) (sets : Option (List Rule)) (incomplete : Li
           let c : Semantics.SemCtx := { d := d, β := β', compose := composeWith rules sets incomplete lv d fuel }
           (RuleSet.caseRule r cs).engagedAll c
     | none =>
-    if id.startsWith "#" && !(rules.any (·.id == id)) then
-      match if id.startsWith "#lawful:" then (β'.track "who").bind fun w => lv.get.get? (id, w) else none with
+    if hasPrefix "#" id && !(rules.any (·.id == id)) then
+      match if hasPrefix "#lawful:" id then (β'.track "who").bind fun w => lv.get.get? (id, w) else none with
       | some v => v
       | none => setMask incomplete id (setEval rules sets d (fun rs => composeWith rs sets incomplete lv d fuel) id β' false)
     else
@@ -648,6 +737,118 @@ def lawfulFix (rules : List Rule) (sets : Option (List Rule)) (incomplete : List
       if moved then go b lv' else lv'
   if hasReaders then go (rounds.getD (2 * keys.length * d.n + 1)) lv0 else lv0
 
+/-- A composition depends on the caller's binding only through its caller variables' values. -/
+theorem composeWith_congr (rules : List Rule) (sets : Option (List Rule)) (incomplete : List String)
+    (lv : Thunk LawfulValues) (d : Primitives.Ctx) : ∀ (fuel : Nat) (id : String) (map : List (String × String))
+    (β₁ β₂ : Binding) (e : Bool), callerValues map β₁ = callerValues map β₂ →
+    composeWith rules sets incomplete lv d fuel id map β₁ e = composeWith rules sets incomplete lv d fuel id map β₂ e
+  | 0, _, _, _, _, _, _ => rfl
+  | _ + 1, _, map, _, _, _, h => by
+    simp only [composeWith, composedBinding_congr map h]
+
+/-- The binding the memo table gives a composition for caller values `vals`: each caller variable
+    with a value bound to it. -/
+def callerBinding (map : List (String × String)) (vals : List (Option Val)) : Binding :=
+  ⟨(map.zip vals).filterMap fun (p, v) => v.map (p.2, ·)⟩
+
+theorem Binding.lookup_mk (l : List (String × Val)) (o : String) :
+    (Binding.mk l).lookup o = (l.find? (·.1 == o)).map (·.2) := rfl
+
+theorem callerBinding_lookup (β : Binding) (o : String) : ∀ (map : List (String × String)),
+    (callerBinding map (callerValues map β)).lookup o = if o ∈ map.map Prod.snd then β.lookup o else none
+  | [] => by simp [callerBinding, callerValues, Binding.lookup_mk]
+  | (i, o') :: ps => by
+    have ih := callerBinding_lookup β o ps
+    simp only [callerBinding, callerValues, Binding.lookup_mk] at ih ⊢
+    simp only [List.map_cons, List.zip_cons_cons, List.filterMap_cons, List.mem_cons]
+    cases hv : β.lookup o' with
+    | none =>
+      simp only [Option.map_none]
+      rw [ih]
+      by_cases ho : o = o'
+      · subst ho; simp [hv]
+      · by_cases hm : o ∈ List.map Prod.snd ps
+        · rw [if_pos hm, if_pos (Or.inr hm)]
+        · rw [if_neg hm, if_neg (by rintro (h | h) <;> contradiction)]
+    | some v =>
+      simp only [Option.map_some, List.find?_cons]
+      by_cases ho : o' = o
+      · subst ho; simp [hv]
+      · have h1 : (o' == o) = false := by simpa using ho
+        have h2 : o ≠ o' := Ne.symm ho
+        simp only [h1]
+        rw [ih]
+        by_cases hm : o ∈ List.map Prod.snd ps
+        · rw [if_pos hm, if_pos (Or.inr hm)]
+        · rw [if_neg hm, if_neg (by rintro (h | h) <;> contradiction)]
+
+theorem callerValues_callerBinding (β : Binding) (map : List (String × String)) :
+    callerValues map (callerBinding map (callerValues map β)) = callerValues map β := by
+  show List.map _ map = List.map _ map
+  apply List.map_congr_left
+  intro p hp
+  rw [callerBinding_lookup β p.2 map, if_pos (List.mem_map_of_mem hp)]
+
+/-- The memo table of `base` over `rules` and a trace: for every composition `(id, map)` the formulas
+    of `rules` make, both `engaged` values, and every assignment of the trace's road users (or none)
+    to the map's caller variables, the value of `base` under `callerBinding`, computed when first
+    read. -/
+@[noinline] def composeTable (rules : List Rule) (d : Primitives.Ctx)
+    (base : String → List (String × String) → Binding → Bool → Array R) :
+    List ((String × Bool × List (String × String)) × List (List (Option Val) × Thunk (Array R))) :=
+  let users : List (Option Val) := none :: (d.scenes.toList.flatMap (·.tracks)).eraseDups.map (some ∘ Val.track)
+  let assignments (map : List (String × String)) : List (List (Option Val)) :=
+    map.foldr (fun _ acc => users.flatMap fun u => acc.map (u :: ·)) [[]]
+  ((rules.flatMap fun r => r.formulas.flatMap Formula.compositions).eraseDups).flatMap fun (id, map) =>
+    [false, true].map fun e =>
+      ((id, e, map), (assignments map).map fun vals => (vals, Thunk.mk fun _ => base id map (callerBinding map vals) e))
+
+/-- `base` read through a table: a call whose composition and caller values the table holds takes
+    the table's value; any other call is `base` itself. -/
+def composeMemo (table : List ((String × Bool × List (String × String)) × List (List (Option Val) × Thunk (Array R))))
+    (base : String → List (String × String) → Binding → Bool → Array R) :
+    String → List (String × String) → Binding → Bool → Array R :=
+  fun id map β e =>
+    match table.find? (·.1 == (id, e, map)) with
+    | some (_, vs) =>
+      match vs.find? (·.1 == callerValues map β) with
+      | some (_, th) => th.get
+      | none => base id map β e
+    | none => base id map β e
+
+/-- Reading `base` through its table changes no value, where `base` depends on a caller's binding
+    only through its caller variables' values. -/
+theorem composeMemo_composeTable (rules : List Rule) (d : Primitives.Ctx)
+    (base : String → List (String × String) → Binding → Bool → Array R)
+    (hb : ∀ id map β₁ β₂ e, callerValues map β₁ = callerValues map β₂ → base id map β₁ e = base id map β₂ e) :
+    composeMemo (composeTable rules d base) base = base := by
+  funext id map β e
+  unfold composeMemo
+  split
+  · rename_i key vs hk
+    split
+    · rename_i vals th hv
+      have hkey := List.find?_some hk
+      have hval := List.find?_some hv
+      simp only [beq_iff_eq] at hkey hval
+      obtain ⟨⟨id', e', map'⟩, vs'⟩ := (⟨key, vs⟩ : _ × _)
+      have hmem := List.mem_of_find?_eq_some hk
+      simp only [composeTable, List.mem_flatMap, List.mem_map] at hmem
+      obtain ⟨⟨cid, cmap⟩, _, e₀, _, hentry⟩ := hmem
+      simp only [Prod.mk.injEq] at hentry hkey
+      obtain ⟨⟨rfl, rfl, rfl⟩, rfl⟩ := hentry
+      obtain ⟨rfl, rfl, rfl⟩ := hkey
+      have hvm := List.mem_of_find?_eq_some hv
+      simp only [List.mem_map] at hvm
+      obtain ⟨vals', _, hvals⟩ := hvm
+      simp only [Prod.mk.injEq] at hvals
+      obtain ⟨rfl, rfl⟩ := hvals
+      show base _ _ (callerBinding _ _) _ = _
+      apply hb
+      rw [hval, callerValues_callerBinding]
+    · rfl
+  · rfl
+
 /-- The evaluation context for a rule set over an indexed trace: composition resolves against
     `rules`, nested at most `contextFuel` deep; the rule-set operators range over `sets` where a
     witness names them, else over `rules`; a `lawful` leaf takes its value from `lv`, computed
@@ -655,7 +856,16 @@ def lawfulFix (rules : List Rule) (sets : Option (List Rule)) (incomplete : List
 def Rule.context (rules : List Rule) (d : Primitives.Ctx) (β : Binding) (sets : Option (List Rule) := none)
     (incomplete : List String := []) (lv : Option (Thunk LawfulValues) := none) : Semantics.SemCtx :=
   let lv := lv.getD (Thunk.mk fun _ => lawfulFix rules sets incomplete d)
-  { d := d, β := β, compose := composeWith rules sets incomplete lv d (contextFuel rules sets) }
+  let base := composeWith rules sets incomplete lv d (contextFuel rules sets)
+  { d := d, β := β, compose := composeMemo (composeTable rules d base) base }
+
+/-- The context composes exactly as `composeWith` does: the memo table changes no value. -/
+theorem Rule.context_compose (rules : List Rule) (d : Primitives.Ctx) (β : Binding) (sets : Option (List Rule))
+    (incomplete : List String) (lv : Option (Thunk LawfulValues)) :
+    (Rule.context rules d β sets incomplete lv).compose =
+      composeWith rules sets incomplete (lv.getD (Thunk.mk fun _ => lawfulFix rules sets incomplete d)) d
+        (contextFuel rules sets) :=
+  composeMemo_composeTable rules d _ fun id map _ _ e h => composeWith_congr rules sets incomplete _ d _ id map _ _ e h
 
 namespace Concept
 open Semantics
@@ -680,7 +890,7 @@ mutual
     | .not φ | .always φ | .eventually φ | .rises φ => callDefects cs scope where_ φ
     | .and φ ψ | .or φ ψ | .implies φ ψ | .until φ ψ | .since φ ψ | .definedWhen φ ψ | .count φ ψ _ _ =>
       callDefects cs scope where_ φ ++ callDefects cs scope where_ ψ
-    | .holdsFor _ d _ φ | .within _ d _ φ => termCallDefects cs scope where_ d ++ callDefects cs scope where_ φ
+    | .holdsFor _ d _ φ | .within _ d _ φ | .onceWithin _ d _ φ => termCallDefects cs scope where_ d ++ callDefects cs scope where_ φ
     | .untilWithin _ d _ φ ψ | .atLast _ d _ φ ψ =>
       termCallDefects cs scope where_ d ++ callDefects cs scope where_ φ ++ callDefects cs scope where_ ψ
     | .durationWithin w g φ _ b =>

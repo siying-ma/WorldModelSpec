@@ -194,13 +194,12 @@ def render_codec(name, vals, param_types, extra: str = ""):
     for v in plain:
         lines.append(f'  | "{v}" => some .{camel(v)}')
     if pars:
-        lines.append("  | s =>")
-        conds = []
+        # on the characters, so the kernel reduces it: the text before the closing parenthesis, then the constructor's prefix
+        lines += ["  | s =>", "    let a := s.toList.dropLast", "    if s.toList.getLast? != some ')' then Option.none"]
         for ctor, par in pars:
             ptype = param_types.get(par, "ArrowDir")
-            conds.append(f'    if s.startsWith "{ctor}(" && s.endsWith ")" then\n'
-                         f'      ({ptype}.ofString ((s.drop {len(ctor)+1}).dropEnd 1).toString).map .{camel(ctor)}\n    else')
-        lines.append("\n".join(conds) + " Option.none")
+            lines.append(f'    else if let some x := "{ctor}(".toList.isPrefixOf? a then ({ptype}.ofString (String.ofList x)).map .{camel(ctor)}')
+        lines.append("    else Option.none")
     else:
         lines.append("  | _ => Option.none")
     lines.append(f"def toString : {name} → String")

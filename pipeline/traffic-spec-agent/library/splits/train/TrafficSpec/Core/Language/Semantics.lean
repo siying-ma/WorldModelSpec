@@ -15,14 +15,18 @@
   Primitives.lean; a name the tables do not know, a wrong arity, a literal that spells no
   enumeration value or a variable of the wrong sort is `unknown (malformed …)`. The static check
   (RuleEval.check) finds every such defect from the syntax before any trace is read, so a checked
-  rule reports at evaluation time only source absence, truncation, sampling gaps, undefined
+  rule reports at evaluation time only source absence, sampling gaps, undefined
   concept preconditions, division by zero and unknown compositions.
 
-  Finite-trace policy — unobserved is unknown, never compliance:
-  - `holdsFor` needs its whole window observed at adequate density, else unknown;
-  - `within`/`untilWithin` are true on a witness, false only when the window is covered;
-  - `eventually`/`until` carry the unobserved future, `since` the unobserved past, and `always`
-    the unobserved future as unknown: on a finite trace `always φ` is false or unknown, never true.
+  Finite-trace policy — evaluation ranges over the recording, whose boundary alone makes nothing
+  unknown:
+  - `holdsFor` is false until its window has elapsed within the recording, and needs the window
+    adequately sampled;
+  - `within`/`untilWithin` are true on a witness, false where none occurs up to the last
+    observation;
+  - `eventually`/`until` read the observations up to the last one, `since` those from the first
+    one, `rises` is false at the first observation, and `always φ` is true where φ holds at every
+    remaining observation.
     A rule's obligation is written for an instant; the sweep over instants (Grounding) is the
     "always".
 
@@ -157,8 +161,12 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
     | _ => .error (.malformed "side")
   | "st_lane_adjacency_left", [r, r'] => pure (b (st_lane_left_of s (← ent r) (← ent r')) name)
   | "st_lane_adjacency_right", [r, r'] => pure (b (st_lane_right_of s (← ent r) (← ent r')) name)
-  | "st_lane_connectivity", [r, r'] => pure (b ((st_lane_connectivity s (← ent r)).map (·.contains (← ent r'))) name)
-  | "st_lane_enters", [r, i] => pure (b ((st_lane_enters s (← ent r)).map (· == (← ent i))) name)
+  | "st_lane_connectivity", [r, r'] =>
+    let src ← ent r
+    let dst ← ent r'
+    if st_lane s src == some false || st_lane s dst == some false then pure R.f
+    else pure (b ((st_lane_connectivity s src).map (·.contains dst)) name)
+  | "st_lane_enters", [r, i] => pure (b ((st_lane_enters s (← ent r)).map (· == some (← ent i))) name)
   | "st_on_way", [r, w] => pure (b ((st_on_way s (← ent r)).map (·.contains (← ent w))) name)
   | "st_entrance_of", [l, a] => pure (b (st_entrance_of s (← ent l) (← ent a)) name)
   | "st_lane_marking", [r, sd, t] =>
@@ -244,24 +252,24 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "rel_visible", [a, a'] => pure (b (rel_visible s (← ent a) (← ent a')) name)
   -- class atoms through the generated codecs
   | n, [x] =>
-    if n.startsWith "ru_" then
-      match RoadUserClass.ofString (n.drop 3).toString with
+    if let some c := stripPrefix? "ru_" n then
+      match RoadUserClass.ofString c with
       | some k => pure (b ((s.user (← ent x)).bind fun u =>
           if u.unobservedClasses.contains k then none else u.classes.map (·.contains k)) n)
       | none => .error (unknownAtom n)
-    else if n.startsWith "st_" then
-      match StructureKind.ofString (n.drop 3).toString with
+    else if let some c := stripPrefix? "st_" n then
+      match StructureKind.ofString c with
       | some k => pure (b (isKind s (← ent x) k) n)
       | none => .error (unknownAtom n)
-    else if n.startsWith "dev_" then
-      match DeviceKind.ofString (n.drop 4).toString with
+    else if let some c := stripPrefix? "dev_" n then
+      match DeviceKind.ofString c with
       | some k => pure (b (devKind s (← ent x) k) n)
       | none => .error (unknownAtom n)
     else .error (unknownAtom n)
   | n, _ =>
-    if n.startsWith "ru_" && (RoadUserClass.ofString (n.drop 3).toString).isSome then .error (arity n)
-    else if n.startsWith "st_" && (StructureKind.ofString (n.drop 3).toString).isSome then .error (arity n)
-    else if n.startsWith "dev_" && (DeviceKind.ofString (n.drop 4).toString).isSome then .error (arity n)
+    if ((stripPrefix? "ru_" n).bind RoadUserClass.ofString).isSome then .error (arity n)
+    else if ((stripPrefix? "st_" n).bind StructureKind.ofString).isSome then .error (arity n)
+    else if ((stripPrefix? "dev_" n).bind DeviceKind.ofString).isSome then .error (arity n)
     else if boolAtomNames.contains n then .error (arity n)
     else .error (unknownAtom n)
 where
@@ -430,7 +438,7 @@ def qzip (f : Q → Q → Q) (a b : Array QR) : Array QR :=
 
 /-- A term that names no instant: a literal, a parameter or arithmetic over those. Only such a
     term may parametrize an atom or a derived concept. -/
-partial def Term.isConstant : Term → Bool
+def Term.isConstant : Term → Bool
   | .lit _ _ | .param _ => true
   | .add a b | .sub a b | .mul a b | .div a b => Term.isConstant a && Term.isConstant b
   | .neg a | .abs a => Term.isConstant a
@@ -556,7 +564,7 @@ def aggregateAt (op : AggOp) (xs : List (R × QR)) : QR :=
     carry is unobserved; unknown as `aggregateUnresolved` when it carries a class the definition
     leaves unresolved; false otherwise. -/
 def aggregateMembership (s : Scene) (t : TrackId) (a : LegalAggregate) : R :=
-  let classes := fun (ids : List String) => ids.filterMap fun i => RoadUserClass.ofString (i.drop 3).toString
+  let classes := fun (ids : List String) => ids.filterMap fun i => RoadUserClass.ofString (String.ofList (i.toList.drop 3))
   match ru_aggregate s t (classes a.included) with
   | some true => R.t
   | none => R.u (.absentAtom "ru_aggregate")
@@ -689,6 +697,11 @@ mutual
         let x ← subjectFor c.β m subj
         let dv ← constOf d (evalTAll c d)
         pure (withinAll (Primitives.positions c.d m x) dv "within" (Primitives.missingPos m) (evalAll c φ))
+    | .onceWithin m d subj φ =>
+      liftA c.n do
+        let x ← subjectFor c.β m subj
+        let dv ← constOf d (evalTAll c d)
+        pure (onceWithinAll (Primitives.positions c.d m x) dv "onceWithin" (Primitives.missingPos m) (evalAll c φ))
     | .untilWithin m d subj φ ψ =>
       liftA c.n do
         let x ← subjectFor c.β m subj
@@ -877,6 +890,11 @@ mutual
         cases hx : subjectFor c.β m s <;> cases hd : constOf d (evalTAll c d) <;>
           simp only [hx, hd, bind, Except.bind, pure, Except.pure] at h <;> try contradiction
         cases h; rw [Temporal.size_withinAll]; exact size_evalAll c φ
+    | .onceWithin m d s φ => by
+        rw [evalAll]; apply size_liftA; intro a h
+        cases hx : subjectFor c.β m s <;> cases hd : constOf d (evalTAll c d) <;>
+          simp only [hx, hd, bind, Except.bind, pure, Except.pure] at h <;> try contradiction
+        cases h; rw [Temporal.size_onceWithinAll]; exact size_evalAll c φ
     | .untilWithin m d s φ ψ => by
         rw [evalAll]; apply size_liftA; intro a h
         cases hx : subjectFor c.β m s <;> cases hd : constOf d (evalTAll c d) <;>
@@ -993,8 +1011,8 @@ theorem evalAll_durationWithin (w g bd : Term) (op : CmpOp) (wv gv bv : Q)
 /-- Soundness of `durationWithin`: for observation times in order, where its verdict at an
     observation is decided, every completion of the samples (`SampledDuration.Completion`: on each
     interval the time the body held, all of it where the body is true there and the interval is
-    within the step, none where it is false there and within the step, anything otherwise and
-    before the first observation) holds, in the window behind that observation, a time that
+    within the step, none where it is false there and within the step, anything otherwise, and
+    nothing before the first observation) holds, in the window behind that observation, a time that
     satisfies the comparison where the verdict is true and fails it where it is false. -/
 theorem durationWithin_sound (w g bd : Term) (op : CmpOp) (wv gv bv : Q)
     (hw : constOf w (evalTAll c w) = .ok wv) (hg : stepOf g (evalTAll c g) "duration_within" = .ok gv)

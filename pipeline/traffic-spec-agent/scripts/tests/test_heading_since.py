@@ -2,9 +2,8 @@
 surfaces: the renderer, the case language, case renaming and units, the gate's variable
 connectivity, and Explain, which reports every occurrence of the term in a comparison with its path,
 binding, step bound and onset, locates only those reached through arithmetic and selections, shows
-the observations around the onset, tells the absences of the subject apart, and gives the window
-diagnosis no eligible piece for the term. The Lean-backed tests are skipped only where Lake is not
-installed or the working library is not built."""
+the observations around the onset and tells the absences of the subject apart. The Lean-backed tests
+are skipped only where Lake is not installed or the working library is not built."""
 import json
 import shutil
 import subprocess
@@ -14,9 +13,9 @@ from pathlib import Path
 
 from harness.checks import gate
 from harness.lean import render_formula, surface
-from harness.phases import label_check, review
+from harness.phases import review
 from harness.store import paths
-from recorded import projection, scoring
+from recorded import projection
 from scripts.tests.test_monitor_segments import WORKING, own_library
 
 STEP = {"param": "p.step"}
@@ -202,27 +201,6 @@ class ExplainHeadingSince(unittest.TestCase):
         h = self.at("h/direct", self.trace("joined", joined), 700)["heading_since"][0]
         self.assertEqual(h["exact"], {"num": 6, "den": 1})
         self.assertEqual(h["track"], 1)
-
-    def test_the_window_diagnosis_gets_no_eligible_piece(self):
-        trace = self.trace("open", [scene(t, on=True) for t in range(0, 1001, 100)])
-        p = subprocess.run([str(self.explain), "--manifest", str(self.manifest), "--reading", str(self.reading), "--rule", "h/direct",
-                            "--bind", "v=1", "--scan", "--json", str(trace)], capture_output=True, text=True)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        w = json.loads(p.stdout)["groundings"][0]["windows"]
-        self.assertTrue(w["pieces"])
-        piece = w["pieces"][0]
-        self.assertEqual((piece["op"], piece["located"]), ("quantity heading_since", True))
-        self.assertEqual(piece["heading_since"]["path"], "lhs")
-        m = subprocess.run([str(self.monitor), "--manifest", str(self.manifest), "--reading", str(self.reading), "--rules", "h/direct",
-                            "--json", "--segments", str(trace)], capture_output=True, text=True)
-        self.assertEqual(m.returncode, 0, m.stderr)
-        s = scoring.score("rec", "L", "compliant", scoring.rule_results(m.stdout.splitlines()), {"h/direct": "L"})
-        scoring.diagnose_windows(s, [{"rule": "h/direct", "binding": {"v": 1}, "ok": True, "windows": w, "current": True, "error": ""}],
-                                 label_check.reading_params(self.reading))
-        self.assertTrue(s.windows["pieces"])
-        self.assertFalse(any(p["eligible"] for p in s.windows["pieces"]))
-        self.assertTrue(s.windows["partial"])
-        self.assertIn("no metric window", s.windows["pieces"][0]["not_eligible"])
 
 
 if __name__ == "__main__":

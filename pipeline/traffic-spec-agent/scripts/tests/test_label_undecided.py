@@ -55,16 +55,16 @@ class Outcome(Base):
         self.assertIn("rule_semantic, library", evidence)
 
     def test_an_unknown_only_data_or_a_window_can_remove_leaves_the_law_unverified(self):
-        for reasons in (["absent_atom:st_highway"], ["window_truncated:holdsFor"], ["parameter_missing:p.x"],
+        for reasons in (["absent_atom:st_highway"], ["sampling_gap:holdsFor"], ["parameter_missing:p.x"],
                         ["undefined:prim_region_offset_along"], []):
             with self.subTest(reasons=reasons):
                 st, evidence = self.route(with_r5a("unknown", reasons))
                 self.assertEqual((st["outcome"], st["state"]), ("unverified", "accepted"))
 
     def test_mixed_reasons_go_to_the_repair_and_keep_their_data_side(self):
-        st, evidence = self.route(with_r5a("unknown", LIBRARY_REASON + ["window_truncated:holdsFor"]))
+        st, evidence = self.route(with_r5a("unknown", LIBRARY_REASON + ["sampling_gap:holdsFor"]))
         self.assertEqual(st["outcome"], "undecided")
-        self.assertIn("history, time_contract", evidence)
+        self.assertIn("source_sampling, data", evidence)
 
     def test_a_judgment_call_label_never_makes_a_law_undecided(self):
         st, _ = self.route(with_r5a("unknown", LIBRARY_REASON, jc=True, label="violation"))

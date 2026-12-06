@@ -174,8 +174,7 @@ class Doctor:
                   "recheck_concept.md": ("harness.phases.review", "PLACEHOLDERS_RECHECK_CONCEPT"),
                   "plan_aggregates.md": ("harness.phases.aggregate", "PLACEHOLDERS_PLAN_AGGREGATES"),
                   "verify_aggregate.md": ("harness.phases.aggregate", "PLACEHOLDERS_VERIFY_AGGREGATE"),
-                  "bp_draft.md": ("harness.phases.review_schema", "PLACEHOLDERS_BP_DRAFT"),
-                  "bp_screen.md": ("harness.phases.review_schema", "PLACEHOLDERS_BP_SCREEN")}
+                  "s_review.md": ("harness.phases.s_render", "PLACEHOLDERS")}
         src = ("prompts/*.md → {placeholders}", "harness/phases/*.py → PLACEHOLDERS tables")
         bad, n = [], 0
         for tmpl, (mod, attr) in owners.items():
@@ -314,11 +313,7 @@ class Doctor:
         """Everything project-specific reaches an agent through injected context, never through
         the template: no atom, primitive or concept id, no Lean atom name, no reading parameter,
         no enumeration spelling as a literal, and no term the corpus defines (the two compounds
-        the pipeline owns, "road user" and "stand-in", excepted, also when a line break splits them).
-        The behaviour-property language (`bp_property_language.md`) is itself injected context, a
-        language contract that names the measures whose frames it states; it may name Lean measure
-        and atom names, and each one it names must be a measure or an atom of the ontology, so it
-        cannot go stale."""
+        the pipeline owns, "road user" and "stand-in", excepted, also when a line break splits them)."""
         import itertools
         sys.path.insert(0, str(self.repo))
         from harness.model import ontology as onto_mod
@@ -353,21 +348,12 @@ class Doctor:
                         t = t.strip(" ,;:.").lower()
                         if len(t) > 3 and " / " not in t:
                             terms.add(t)
-        from harness.phases import review_schema
-        measures = set(review_schema.measure_table(onto.text))
         bad = []
         for path in self.prompts:
             text = path.read_text(encoding="utf-8", errors="replace")
-            language = path.name == review_schema.PROPERTY_LANGUAGE
             for label, pat in patterns.items():
-                if language and label in ("vocabulary id", "Lean atom name"):
-                    continue
                 for m in itertools.islice(re.finditer(pat, text), 3):
                     bad.append(f"{path.name}:{text[:m.start()].count(chr(10)) + 1} {label} {m.group(0)!r}")
-            if language:
-                for m in re.finditer(r"\b(?:ru|kin|st|dev|sig|env|rel)_[a-z_]+\b", text):
-                    if m.group(0) not in measures and m.group(0) not in lean:
-                        bad.append(f"{path.name}:{text[:m.start()].count(chr(10)) + 1} a name the ontology lacks {m.group(0)!r}")
             low = re.sub(r"\broad\s+users?\b|\bstand-in\b", " ", text.lower())
             for t in sorted(terms):
                 m = re.search(r"\b" + re.escape(t) + r"\b", low)
@@ -765,23 +751,142 @@ class Doctor:
         return Result("deferred gap declarations", OK, f"{len(rows)} declaration(s), each matching its training law; no decided live "
                       "gap is still declared", listed + src)
 
-    def review_schemas_consistent(self) -> Result:
-        """The behaviour-property review's schema files, its adoption gate and its two prompt
-        templates agree (`review_schema.startup_defects`), and every measure the gate gives a frame
-        is a measure of the ontology."""
+    def operator_readings_record(self) -> Result:
+        """The operator's readings record (`config/operator_readings.json`), when present: it loads
+        without a refusal (schema, ids, an approved entry's basis and date, a pending entry with no
+        answer, supersessions, conflicting rulings), and every effective entry's scope resolves against
+        the corpus (`operator_readings.corpus_refusals`): its law is a posted law, its source a posted law
+        or definition, the source text's digest the entry's, and the quote found at its occurrence. An
+        absent record has no entries."""
         sys.path.insert(0, str(self.repo))
-        from harness.phases import review_schema
-        src = ("harness/phases/review_schemas/*.json, prompts/bp_*.md", "harness/phases/review_schema.py")
-        bad = list(review_schema.startup_defects())
-        for active in ("ontology/ATOMS.md", "ontology/ATOMS_train.md"):
-            known = set(review_schema.measure_table((self.repo / active).read_text(encoding="utf-8")))
-            lost = sorted((set(review_schema.WORLD_VECTORS) | {review_schema.USER_FRAME}) - known)
-            if lost:
-                bad.append(f"{active} lacks the measures the property language gives a frame: {lost}")
+        from harness.model import corpus, operator_readings as orr
+        f = self.repo / "config" / "operator_readings.json"
+        laws_file = self.repo / "laws" / "full_list" / "laws.jsonl"
+        src = ("config/operator_readings.json", "laws/full_list/{laws,definitions}.jsonl")
+        if not f.exists():
+            return Result("operator readings record", OK, "absent: no entries", src)
+        try:
+            record = orr.load(f)
+        except orr.Refused as e:
+            return Result("operator readings record", FAIL, str(e), src)
+        laws = {l.id: l.text for l in corpus.load_laws(laws_file)}
+        defs = {str(d.get("id")): str(d.get("text", "")) for d in corpus.load_definitions(laws_file)}
+        bad = orr.corpus_refusals(record, laws, defs)
+        listed = tuple(f"{e.id} ({e.status}): `{e.law}` {e.source} \u201c{orr.flat(e.quote)[:80]}\u201d" for e in record.effective())
         if bad:
-            return Result("review schemas", FAIL, "; ".join(bad[:5]), src)
-        return Result("review schemas", OK, f"{len(review_schema.FILES)} schemas closed and valid; the gate, the limits and the two "
-                                            "templates agree", src)
+            return Result("operator readings record", FAIL, f"{len(bad)} entr(y/ies) whose scope does not resolve: " + "; ".join(bad[:4]),
+                          tuple(bad) + listed + src)
+        pending = sum(e.status == "pending" for e in record.effective())
+        return Result("operator readings record", OK, f"{len(record.effective())} effective entr(y/ies) ({pending} pending) of "
+                      f"{len(record.entries)}, each resolving against the corpus", listed + src)
+
+    def s_schema_consistent(self) -> Result:
+        """The rule reviewer's output schema is one object for what S is shown and what its answer is
+        validated against: a valid Draft 2020-12 schema; every object in it closed, by
+        `additionalProperties: false` or `unevaluatedProperties: false` on itself or on a schema that
+        applies it in place (`allOf`, `anyOf`, `oneOf`, `not`, `if`/`then`/`else`, `$ref`), every
+        definition reached through such a closed schema or closed itself; the schema text the rendered
+        prompt shows parses to the validator's own schema object; and the answer check's bound on
+        conditions (`s_checks.MAX_CONDITIONS`) is reachable within the schema's bounds and bites below
+        them."""
+        sys.path.insert(0, str(self.repo))
+        from jsonschema import Draft202012Validator
+        from jsonschema.exceptions import SchemaError
+        from harness.phases import s_checks, s_render
+        src = ("harness/phases/review_schemas/s_review.schema.json", "harness/phases/s_checks.py → schema(), MAX_CONDITIONS",
+               "harness/phases/s_render.py → SCHEMA, schema_block, assemble; prompts/s_review.md → {output_schema}")
+        bad = []
+        if Path(s_render.SCHEMA).resolve() != Path(s_checks.SCHEMA_PATH).resolve():
+            bad.append(f"the schema shown ({s_render.SCHEMA}) is not the file validated against ({s_checks.SCHEMA_PATH})")
+        text = Path(s_checks.SCHEMA_PATH).read_text(encoding="utf-8")
+        schema = json.loads(text)
+        validator = s_checks._validator()
+        if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+            bad.append(f"`$schema` is {schema.get('$schema')!r}, not Draft 2020-12")
+        if type(validator) is not Draft202012Validator:
+            bad.append(f"the answer is validated by {type(validator).__name__}, not Draft202012Validator")
+        try:
+            Draft202012Validator.check_schema(schema)
+        except SchemaError as e:
+            bad.append(f"not a valid Draft 2020-12 schema: {e.message}")
+        if validator.schema != schema:
+            bad.append("the validator's schema object is not the schema file's")
+
+        in_place = ("allOf", "anyOf", "oneOf")
+        defs = schema.get("$defs", {})
+        open_, reached, seen = [], set(), set()
+
+        def objectish(n: dict) -> bool:
+            t = n.get("type")
+            return t == "object" or (isinstance(t, list) and "object" in t) or any(
+                k in n for k in ("properties", "patternProperties", "required", "dependentRequired"))
+
+        def walk(n, where: str, closed: bool) -> None:
+            if not isinstance(n, dict) or (where, closed) in seen:
+                return
+            seen.add((where, closed))
+            closed = closed or n.get("additionalProperties") is False or n.get("unevaluatedProperties") is False
+            if objectish(n) and not closed:
+                open_.append(where)
+            ref = n.get("$ref")
+            if isinstance(ref, str):
+                if not ref.startswith("#/$defs/") or ref[len("#/$defs/"):] not in defs:
+                    bad.append(f"{where}: `$ref` {ref!r} is not a definition of this schema")
+                else:
+                    name = ref[len("#/$defs/"):]
+                    reached.add(name)
+                    walk(defs[name], f"#/$defs/{name}", closed)
+            for k in in_place:
+                for i, sub in enumerate(n.get(k) or []):
+                    walk(sub, f"{where}/{k}/{i}", closed)
+            for k in ("not", "if", "then", "else"):
+                walk(n.get(k), f"{where}/{k}", closed)
+            for k in ("properties", "patternProperties", "dependentSchemas"):
+                for name, sub in (n.get(k) or {}).items():
+                    walk(sub, f"{where}/{k}/{name}", closed if k == "dependentSchemas" else False)
+            for k in ("items", "additionalProperties", "unevaluatedProperties", "contains", "propertyNames",
+                      "unevaluatedItems"):
+                walk(n.get(k), f"{where}/{k}", False)
+            for i, sub in enumerate(n.get("prefixItems") or []):
+                walk(sub, f"{where}/prefixItems/{i}", False)
+
+        walk(schema, "#", False)
+        for name in sorted(set(defs) - reached):
+            walk(defs[name], f"#/$defs/{name}", False)
+        if open_:
+            bad.append(f"{len(open_)} open object schema(s): {', '.join(sorted(set(open_))[:6])}")
+
+        others = {k: f"<{k}>" for k in s_render.PLACEHOLDERS if k != "output_schema"}
+        template = Path(s_render.TEMPLATE).read_text(encoding="utf-8")
+        shown_file = Path(s_render.SCHEMA)
+        shown_text = shown_file.read_text(encoding="utf-8") if shown_file.is_file() else ""
+        shown = s_render.assemble(template, {**others, "output_schema": s_render.schema_block(shown_text)})
+        blocks = re.findall(r"```json\n(.*?)\n```", shown, flags=re.S)
+        if len(blocks) != 1:
+            bad.append(f"the rendered prompt shows {len(blocks)} JSON blocks, not the one schema")
+        elif blocks[0] != text.strip():
+            bad.append("the schema text the prompt shows is not the schema file's text")
+        elif json.loads(blocks[0]) != validator.schema:
+            bad.append("the schema the prompt shows does not parse to the validator's schema object")
+
+        obs = schema.get("properties", {}).get("obligations", {})
+        per = obs.get("items", {}).get("properties", {}).get("conditions", {})
+        bounds = (obs.get("minItems"), obs.get("maxItems"), per.get("minItems"), per.get("maxItems"))
+        if not all(isinstance(b, int) for b in bounds):
+            bad.append(f"obligations or their conditions lack an item bound: {bounds}")
+        else:
+            o_min, o_max, c_min, c_max = bounds
+            m = s_checks.MAX_CONDITIONS
+            if o_min < 1 or c_min < 1:
+                bad.append(f"an answer may hold no obligation or an obligation no condition (minItems {o_min}, {c_min})")
+            if not c_max <= m < o_max * c_max:
+                bad.append(f"MAX_CONDITIONS {m} does not lie in [{c_max}, {o_max} × {c_max}): the schema's bound on one "
+                           "obligation's conditions or the answer check's bound would never bite")
+        if bad:
+            return Result("rule reviewer schema", FAIL, "; ".join(bad[:5]), src)
+        return Result("rule reviewer schema", OK, f"Draft 2020-12, {len(seen)} schema positions walked, every object closed; the "
+                                                  f"prompt shows the validator's schema; MAX_CONDITIONS {s_checks.MAX_CONDITIONS} within "
+                                                  "the schema's bounds", src)
 
     def checks(self) -> list[Callable[[], Result]]:
         return self.v2.checks() + [self.core_matches_active_split, self.held_out_rows_frozen, self.catalogue_covers,
@@ -789,12 +894,12 @@ class Doctor:
                                    self.definition_resolution_report,
                                    self.placeholders_supplied, self.skeleton_tokens,
                                    self.sessions_are_isolated, self.prompts_are_law_free, self.prompts_are_vocabulary_free,
-                                   self.review_schemas_consistent,
+                                   self.s_schema_consistent,
                                    self.frozen_artifacts_are_law_free, self.ontology_is_neutral,
                                    self.rule_files_carry_only_posted_law_ids, self.code_cites_no_document,
                                    self.captures_stay_out_of_the_rule_tree, self.repo_paths_resolve,
                                    self.reading_figures_reviewed, self.reading_proposals_reviewed, self.delivered_readings_unchanged,
-                                   self.deferred_gap_declarations]
+                                   self.deferred_gap_declarations, self.operator_readings_record]
 
     def run(self, verbose: bool = False) -> int:
         results: list[Result] = []

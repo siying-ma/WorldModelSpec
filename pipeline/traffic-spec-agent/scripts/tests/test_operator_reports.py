@@ -171,17 +171,17 @@ class OperatorNotes(unittest.TestCase):
         def inside():
             yield
 
-        txn = SimpleNamespace(view=view, inside=inside, write_scope=lambda: None)
+        txn = SimpleNamespace(view=view, inside=inside, write_scope=lambda: None, reading=SimpleNamespace(declarations=lambda: {}))
 
-        def run_plan(v, laws, defs, tag="", label_repair=False, **_kw):
+        def run_plan(v, laws, defs, tag="", evidence=None, **_kw):
             d = write_plan(v.iter / "plan" / tag, note_section("the re-plan's note"))
             (d / "blueprint.jsonl").write_text(json.dumps({"node_id": "TST_900B_100_o1", "law_refs": [law.id]}) + "\n")
             return d
 
         to_user = []
         with mock.patch.object(plan, "run_plan", run_plan):
-            label_repair.replan(self.run, txn, law, [], to_user)
-            label_repair.replan(self.run, txn, law, [], to_user)          # taken up again from the same session's answer
+            label_repair.replan(self.run, txn, law, [], to_user, "evidence", "review")
+            label_repair.replan(self.run, txn, law, [], to_user, "evidence", "review")          # taken up again from the same session's answer
         self.assertEqual(len(to_user), 1)
         self.assertIn("`iter-001/candidate/c1/iter-candidate/plan/label-TST-900B-100`, note 1", to_user[0])
         self.assertTrue(to_user[0].endswith("the re-plan's note"))
@@ -440,7 +440,9 @@ class CurrentView(unittest.TestCase):
             effect()
             run.label_states[law]["state"] = "accepted"
             return "committed"
-        with mock.patch.object(label_repair, "awaiting", lambda run, led: [law]), \
+        pending = lambda run, *_a: run.label_states[law]["state"] == "awaiting_label_repair"
+        with mock.patch.object(label_repair, "awaiting", lambda run, led: [law] if pending(run) else []), \
+                mock.patch.object(label_repair, "awaits", pending), \
                 mock.patch.object(label_repair, "repair_law", repair_law), \
                 mock.patch("harness.phases.code.scope_unrestored", lambda run: {}):
             label_repair.run_repairs(self.run, ledger, None, {law: SimpleNamespace(id=law)}, [], ONTO, None, [], [])
