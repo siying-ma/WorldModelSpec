@@ -17,6 +17,9 @@ L-23 (`scripts.subset_laws N S <corpus> L-23`) and is launched in its generation
 - Entry refuses, before anything beyond the subset files is written and without a session: a source
   not at a checkpoint, a source law with no complete plan that is not listed, a kept node that
   composes a listed law's node; each refusal names the cause and the `subset_laws` command.
+- A concept the subset lists (`--concepts`) is not copied, with its files, fences and rulings, and is
+  planned again by the listed laws that use it; entry refuses a listed concept that a kept node or a
+  kept concept still reaches, or that is no accepted concept of the source, naming the subset that passes.
 - A copied node that fails today's gates in the generation stage (the gate changed, so no admission
   verdict is reused) makes its law join re-planning in that launch, uncharged, never held for the operator, its `inherited` moved to `inherited_history`."""
 import hashlib
@@ -88,9 +91,9 @@ def with_review_and_labels(st: dict) -> dict:
     return st
 
 
-def copy_laws(f: Fixture, *listed: str):
-    """`python -m scripts.subset_laws N S <corpus> <law>...`: the copy run's subset files."""
-    return subset_laws.subset_from("N", "S", f.root / "corpus" / "laws.jsonl", list(listed))
+def copy_laws(f: Fixture, *listed: str, concepts=()):
+    """`python -m scripts.subset_laws N S <corpus> <law>... [--concepts <id>...]`: the copy run's subset files."""
+    return subset_laws.subset_from("N", "S", f.root / "corpus" / "laws.jsonl", list(listed), list(concepts))
 
 
 def launch_copy(f: Fixture, laws, **over) -> list[str]:
@@ -244,6 +247,47 @@ class EntryRefusals(unittest.TestCase):
         with Fixture(w, staged=True, **OPT) as f:
             source(f)
             self.refused(f, w, copy_laws(f, A), "L_21", B)       # L_21 composes L_20_o1: list L-21 too
+
+
+class ListedConcepts(unittest.TestCase):
+
+    def test_a_listed_concept_whose_callers_are_kept_is_refused(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            EntryRefusals.refused(self, f, w, copy_laws(f, D, concepts=COPIED_CONCEPTS), "`L_20_o2` → `drv.motion.slow`",
+                                  "`L_22` → `drv.motion.slow`", "--concepts drv.motion.slow", A, C)
+
+    def test_a_concept_the_source_lacks_is_refused(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            EntryRefusals.refused(self, f, w, copy_laws(f, D, concepts=["drv.motion.none"]), "drv.motion.none")
+
+    def test_a_listed_concept_is_not_copied_and_is_planned_again(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            src = source(f)
+            self.assertIn("drv.motion.slow", src["accepted_concepts"])
+            laws = copy_laws(f, A, B, C, concepts=COPIED_CONCEPTS)
+            self.assertEqual(json.loads((paths.run_dir("N") / "laws" / "replan.json").read_text()),
+                             {"laws": [A, B, C], "concepts": ["drv.motion.slow"]})
+            launch_copy(f, laws)
+            record = json.loads((paths.run_dir("N") / "copy.json").read_text())
+            self.assertEqual(record["listed_concepts"], ["drv.motion.slow"])
+            self.assertNotIn("drv.motion.slow", record["records"])
+            self.assertEqual(sorted(record["records"]), ["L_23"])
+            st = copy_state()
+            self.assertIn("drv.motion.slow", st["accepted_concepts"])                       # planned and accepted here
+            self.assertNotIn("copied_from", st["accepted_concepts"]["drv.motion.slow"])
+            self.assertIn("L_23", st["accepted_nodes"])
+
+    def test_a_laws_only_subset_writes_the_list_form(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            copy_laws(f, D)
+            self.assertEqual(json.loads((paths.run_dir("N") / "laws" / "replan.json").read_text()), [D])
 
 
 class FailingCopiedRecordJoins(unittest.TestCase):

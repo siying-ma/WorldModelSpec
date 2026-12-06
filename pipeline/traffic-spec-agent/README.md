@@ -566,10 +566,12 @@ run's snapshot, and the run refuses to start only when it cannot be.
 **Subset runs.** A development run that re-formalizes part of a corpus takes its files from
 `python -m scripts.subset_laws <run> <source run> <corpus laws.jsonl> <law id>…`, which writes
 `results/<run>/laws/laws.jsonl` (the source's corpus with each listed law's current row),
-`definitions.jsonl` and `replan.json` (the listed laws), and is launched in its generation stage with
+`definitions.jsonl` and `replan.json` (the listed laws; with `--concepts <id>…`, also the source's accepted
+concepts an audit found defective, which are planned again rather than copied), and is launched in its generation stage with
 `--copy_from <source run>` (the launcher's `new` with `COPY_FROM`). Before anything is written the
 launch refuses a source that is not a staged run at a checkpoint, a source law with no complete plan
-that is not listed, a source node that composes a listed law's node, a source law whose words changed,
+that is not listed, a source node that composes a listed law's node, a kept node or concept that reaches a listed concept, a
+listed concept the source has not accepted, a source law whose words changed,
 and a library file that is not the source's committed version, printing the command that passes. At
 its first launch the run copies, into its own state and library, every law not listed (an accepted one
 as `planned`), with its records and their files, the fences, the concept rulings, the aggregate

@@ -1,12 +1,15 @@
 """Write a subset run's corpus into `results/<run>/laws/`:
 
-    python -m scripts.subset_laws <run id> <source run> <corpus laws.jsonl> <law id> [<law id> ...]
+    python -m scripts.subset_laws <run id> <source run> <corpus laws.jsonl> <law id> [<law id> ...] [--concepts <concept id> ...]
 
 - `laws.jsonl`: every row of the source run's corpus, in its order, the row of each listed law taken
   from the named corpus file instead; a listed law the source's corpus lacks follows, in the named
   corpus's order (a new law enters only as a listed law);
 - `definitions.jsonl`: the named corpus's, copied beside it;
-- `replan.json`: the sorted listed ids, the laws the run plans again.
+- `replan.json`: the sorted listed ids, the laws the run plans again; with `--concepts`, an object
+  `{"laws": [...], "concepts": [...]}` that also names the source's accepted concepts the run plans
+  again (a concept an audit found defective): they are not copied, and the launch refuses a subset
+  that copies a node or a concept reaching one of them.
 The run is then launched in its generation stage with `--copy_from <source run>`, which copies every
 law not listed from the source at its first launch.
 
@@ -46,7 +49,7 @@ def subset(run_id: str, corpus: Path, law_ids: list[str]) -> Path:
     return out / "laws.jsonl"
 
 
-def subset_from(run_id: str, source: str, corpus: Path, law_ids: list[str]) -> Path:
+def subset_from(run_id: str, source: str, corpus: Path, law_ids: list[str], concept_ids: list[str] = ()) -> Path:
     """A subset run's three files (see the module's header); returns its `laws.jsonl`."""
     from harness.store import copy_entry, stages
     corpus = Path(corpus)
@@ -80,7 +83,8 @@ def subset_from(run_id: str, source: str, corpus: Path, law_ids: list[str]) -> P
     out = rd / "laws"
     files = {out / "laws.jsonl": "".join(l + "\n" for l in rows),
              out / "definitions.jsonl": corpus.with_name("definitions.jsonl").read_text(encoding="utf-8"),
-             out / copy_entry.REPLAN_FILE: json.dumps(sorted(listed), indent=1) + "\n"}
+             out / copy_entry.REPLAN_FILE: json.dumps({"laws": sorted(listed), "concepts": sorted(set(concept_ids))} if concept_ids
+                                                      else sorted(listed), indent=1) + "\n"}
     if not paths.run_is_new(rd):
         for f, text in files.items():
             if not f.exists() or f.read_text(encoding="utf-8") != text:
@@ -92,6 +96,9 @@ def subset_from(run_id: str, source: str, corpus: Path, law_ids: list[str]) -> P
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 5:
+    args = sys.argv[1:]
+    concepts = args[args.index("--concepts") + 1:] if "--concepts" in args else []
+    args = args[:args.index("--concepts")] if "--concepts" in args else args
+    if len(args) < 4 or ("--concepts" in sys.argv and not concepts):
         raise SystemExit(__doc__)
-    print(subset_from(sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4:]))
+    print(subset_from(args[0], args[1], Path(args[2]), args[3:], concepts))

@@ -6,7 +6,8 @@ source run at the run's first launch, before its first snapshot:
 - the law's ledger entry: its plan's nodes, gaps, waits and reasons, an accepted law as `planned`, a
   blocked or failed law in its state, every counter at zero, and `inherited` naming the source and the
   law's state there;
-- the source's effective accepted nodes of those laws and every effective accepted concept, each
+- the source's effective accepted nodes of those laws and every effective accepted concept the subset
+  does not list (a concept an audit found defective is listed, so that it is planned again), each
   marked `copied_from` (a field that is not part of what the record means), with their rule and
   witness files as the source's freeze recorded them: a file the library lacks is written from the
   source's frozen snapshot, a present one must already be that version;
@@ -59,15 +60,33 @@ def replan_file(laws: Path) -> Path:
     return Path(laws).with_name(REPLAN_FILE)
 
 
-def listed_of(laws: Path) -> list[str] | None:
-    """The sorted ids `replan.json` beside the corpus `laws` lists, or None when there is none or it is
-    not a list of ids."""
-    f = replan_file(laws)
+def _replan(laws: Path) -> tuple[list[str], list[str]] | None:
+    """The sorted law ids and concept ids `replan.json` beside the corpus `laws` lists: a list of law ids,
+    or `{"laws": [...], "concepts": [...]}`; None when there is none or it is neither."""
     try:
-        d = json.loads(f.read_text(encoding="utf-8"))
+        d = json.loads(replan_file(laws).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    return sorted(d) if isinstance(d, list) and all(isinstance(x, str) for x in d) else None
+    if isinstance(d, dict) and set(d) == {"laws", "concepts"}:
+        ls, cs = d["laws"], d["concepts"]
+    else:
+        ls, cs = d, []
+    ok = all(isinstance(x, list) and all(isinstance(i, str) for i in x) for x in (ls, cs))
+    return (sorted(ls), sorted(cs)) if ok else None
+
+
+def listed_of(laws: Path) -> list[str] | None:
+    """The sorted law ids `replan.json` beside the corpus `laws` lists, or None when it is missing or
+    malformed."""
+    r = _replan(laws)
+    return r[0] if r else None
+
+
+def listed_concepts_of(laws: Path) -> list[str]:
+    """The sorted concept ids `replan.json` beside the corpus `laws` lists to plan again; none where it
+    lists laws only."""
+    r = _replan(laws)
+    return r[1] if r else []
 
 
 def corpus_digest(laws: Path) -> str:
@@ -133,10 +152,12 @@ def file_digest(run_dir: Path) -> str:
     return digest_of(d) if isinstance(d, dict) else "unreadable"
 
 
-def subset_command(run_id: str, source: str, corpus: Path | str, laws) -> str:
-    """The commands that write a subset run's files and launch its generation stage, re-planning `laws`."""
+def subset_command(run_id: str, source: str, corpus: Path | str, laws, concepts=()) -> str:
+    """The commands that write a subset run's files and launch its generation stage, re-planning `laws`
+    and the concepts `concepts`."""
     sub = paths.run_dir(run_id) / "laws" / "laws.jsonl"
-    return (f"python -m scripts.subset_laws {run_id} {source} {corpus} {' '.join(sorted(laws))} && python -m harness loop "
+    cs = f" --concepts {' '.join(sorted(concepts))}" if concepts else ""
+    return (f"python -m scripts.subset_laws {run_id} {source} {corpus} {' '.join(sorted(laws))}{cs} && python -m harness loop "
             f"--run_id {run_id} --laws {sub} --label_repair --label_deferred --copy_from {source} ...")
 
 
@@ -155,6 +176,19 @@ def _param_names(rec: dict) -> list[str]:
             if isinstance(p, str) or (isinstance(p, dict) and isinstance(p.get("name"), str))]
 
 
+def _reaches(c: str, refs: dict[str, set[str]], targets: set[str]) -> bool:
+    """Whether concept `c` is one of `targets` or calls one of them, directly or through the concepts it
+    calls (as far as `refs` knows)."""
+    seen, todo = set(), [c]
+    while todo:
+        x = todo.pop()
+        if x in targets:
+            return True
+        if x not in seen:
+            seen.add(x); todo += sorted(refs.get(x, ()))
+    return False
+
+
 def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[str], dict | None]:
     """Hold the source run to the entry refusals and, when it passes, plan the copy; read-only, nothing
     of the source, the run or the library written. Returns (every cause that refuses the copy, the
@@ -170,6 +204,9 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
       planned with every node of its plan published and none held; an open or returned law, or a
       planned one with a node unpublished or held, must be listed;
     - have no kept node composing a node of a listed law;
+    - have every concept the subset lists among its accepted concepts, and no kept node or kept concept
+      reaching a listed concept (directly or through the concepts it calls): their laws, or they, are
+      listed too;
     - have built on the corpus file it names as it is now, and hold every law the run does not list
       with the same row in the run's corpus, the run's corpus holding every law of the source's and
       no new law that is not listed;
@@ -183,7 +220,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
       and no parameter a copied record reads whose value, unit or convention there differs from an
       unreviewed entry of the base reading (a reviewed one stands);
     - be the source of no other run in this tree."""
-    from ..model.blueprint import Node
+    from ..model.blueprint import ConceptRecord, Node
     from ..model.reading import Reading, declaration_entry, declared_items, same_meaning
     from . import stages
     from .state import base_view, copied_by, policy_defects, saved_version_refusal, snapshot_defects
@@ -302,6 +339,26 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                    + " — list their laws too")
         must |= {Node(nodes[k]).law for k, _ in composes}
     concepts = dict(view["concepts"])
+    # the concepts listed to plan again: not copied, and nothing kept may reach them
+    listed_concepts = listed_concepts_of(laws)
+    must_concepts: set[str] = set()
+    unknown_c = sorted(set(listed_concepts) - set(concepts))
+    if unknown_c:
+        bad.append(f"the concepts {unknown_c} are listed but are no accepted concept of `{source}`")
+    if listed_concepts:
+        refs = {c: set(ConceptRecord(r).refs()) for c, r in concepts.items()}
+        gone = set(listed_concepts)
+        reaching = {c for c in concepts if c not in gone and _reaches(c, refs, gone)}
+        if reaching:
+            bad.append("a kept concept reaches a concept listed to plan again: " + ", ".join(f"`{c}`" for c in sorted(reaching))
+                       + " — list them too")
+            must_concepts |= reaching
+        callers = sorted((k, c) for k, d in nodes.items() for c in Node(d).claimed_concepts() if _reaches(c, refs, gone))
+        if callers:
+            bad.append("a kept node reaches a concept listed to plan again: " + ", ".join(f"`{k}` → `{c}`" for k, c in callers[:8])
+                       + " — list their laws too")
+            must |= {Node(nodes[k]).law for k, _ in callers}
+        concepts = {c: r for c, r in concepts.items() if c not in gone}
     # the library files: the source's committed version, or none
     files: dict[str, dict] = {}
     for kind, recs in (("node", nodes), ("concept", concepts)):
@@ -348,7 +405,8 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
     if others:
         bad.append(f"`{source}` is already the source of {others} in this tree: one subset run per source in a tree")
     if bad:
-        return bad + [f"a subset that would pass: {subset_command(run_id, source, scorpus, set(listed) | must)}"], None
+        pass_concepts = (set(listed_concepts) - set(unknown_c)) | must_concepts
+        return bad + [f"a subset that would pass: {subset_command(run_id, source, scorpus, set(listed) | must, pass_concepts)}"], None
     # the plan
     ids = set(nodes) | set(concepts)
     fenced = {k: f for k, f in view["fenced"].items() if k in ids}
@@ -381,6 +439,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                                     **{f"corpus/{p.name}": _sha(p) for p in (scorpus, scorpus.with_name("definitions.jsonl"),
                                                                              scorpus.with_name(REPLAN_FILE)) if p.is_file()}}},
               "listed": sorted(listed),
+              **({"listed_concepts": sorted(listed_concepts)} if listed_concepts else {}),
               "laws": {law: {"source_state": e["state"], "entry_sha256": _obj_sha(e), "nodes": list(e.get("nodes") or [])}
                        for law, e in sorted(copied_laws.items())},
               "records": {i: {"kind": "node" if i in nodes else "concept", "digest": record_digest((nodes.get(i) or concepts[i])),
