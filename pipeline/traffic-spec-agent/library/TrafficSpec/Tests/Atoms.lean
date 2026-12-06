@@ -148,6 +148,29 @@ def apart : List Vec := [(Q.ofInt 11, Q.ofInt 4), (Q.ofInt 12, Q.ofInt 4), (Q.of
 -- a lane first from the left has no left neighbour, decidedly; its right one is not observed
 #guard st_lane_left_of scene0 7 8 = some false
 #guard st_lane_right_of scene0 7 8 = none
+-- a lane ahead or behind on the same line, or a region observed not to be a lane, is no neighbour;
+-- a lane whose place is not observed stays unknown, and a recorded neighbour decides
+def sceneLine : Scene :=
+  { t := 0, structures :=
+    [ { id := 20, kind := .lane, lane := some { leadsTo := some [21] } }
+    , { id := 21, kind := .lane, lane := some { leadsTo := some [] } }
+    , { id := 22, kind := .shoulder }
+    , { id := 23, kind := .lane }
+    , { id := 24, kind := .lane, lane := some { leadsTo := some [20] } }
+    , { id := 25, kind := .lane, lane := some { rightNeighbour := some 21, leadsTo := some [20] } }
+    , { id := 26, kind := .shoulder, unobservedKinds := [.lane] } ] }
+#guard st_lane_left_of sceneLine 20 21 = some false      -- ahead
+#guard st_lane_right_of sceneLine 20 21 = some false
+#guard st_lane_left_of sceneLine 21 20 = some false      -- behind
+#guard st_lane_right_of sceneLine 20 24 = some false     -- behind, read from the other's list
+#guard st_lane_left_of sceneLine 20 22 = some false      -- not a lane
+#guard st_lane_right_of sceneLine 22 20 = some false
+#guard st_lane_left_of sceneLine 20 23 = none            -- neither place nor relation observed
+#guard st_lane_right_of sceneLine 23 21 = none
+#guard st_lane_left_of sceneLine 20 26 = none            -- lane membership not observed
+#guard st_lane_right_of sceneLine 20 99 = none           -- region absent
+#guard st_lane_right_of sceneLine 25 21 = some true      -- the recorded neighbour decides
+#guard st_lane_right_of sceneLine 25 20 = some false
 -- a device whose governed regions the source does not observe governs none decidedly
 #guard dev_governs scene0 9 7 = some true
 #guard dev_governs { scene0 with devices := [{ sig9 with governs := [], governsObserved := false }] } 9 7 = none

@@ -322,23 +322,31 @@ def st_lane_adjacency_left (s : Scene) (r : RegionId) : Option RegionId := (st_l
 def st_lane_adjacency_right (s : Scene) (r : RegionId) : Option RegionId := (st_lane_adjacency s r).bind (·.rightNeighbour)
 def st_lane_adjacency_ordinal (s : Scene) (r : RegionId) : Option Nat := (st_lane_adjacency s r).bind (·.ordinalFromLeft)
 def st_lane_adjacency_count (s : Scene) (r : RegionId) : Option Nat := (st_lane_adjacency s r).bind (·.countInDirection)
-/-- Whether `r'` is lane `r`'s neighbour of the same direction on its left: decided false for every
-    `r'` where `r` is first from the left, unknown where neither the neighbour nor the lane's place
-    is observed. -/
+def st_lane_connectivity (s : Scene) (r : RegionId) : Option (List RegionId) := (st_lane_adjacency s r).bind (·.leadsTo)
+/-- Whether `r` and `r'` are observed not to lie side by side: one of them is observed not to be a
+    lane, or the recorded successor list of one of them holds the other (a lane ahead or behind on
+    the same line). -/
+def st_lane_not_beside (s : Scene) (r r' : RegionId) : Bool :=
+  st_lane s r == some false || st_lane s r' == some false ||
+  (st_lane_connectivity s r).any (·.contains r') || (st_lane_connectivity s r').any (·.contains r)
+/-- Whether `r'` is lane `r`'s neighbour of the same direction on its left: the recorded left
+    neighbour where there is one; otherwise false where the two are observed not to lie side by side
+    or `r` is first from the left, unknown where none of these is observed. -/
 def st_lane_left_of (s : Scene) (r r' : RegionId) : Option Bool :=
   match st_lane_adjacency_left s r with
   | some n => some (n == r')
-  | none => if st_lane_adjacency_ordinal s r == some 1 then some false else none
-/-- Whether `r'` is lane `r`'s neighbour of the same direction on its right: decided false for every
-    `r'` where `r` is last of the lanes in its direction. -/
+  | none => if st_lane_not_beside s r r' || st_lane_adjacency_ordinal s r == some 1 then some false else none
+/-- Whether `r'` is lane `r`'s neighbour of the same direction on its right: the recorded right
+    neighbour where there is one; otherwise false where the two are observed not to lie side by side
+    or `r` is last of the lanes in its direction, unknown where none of these is observed. -/
 def st_lane_right_of (s : Scene) (r r' : RegionId) : Option Bool :=
   match st_lane_adjacency_right s r with
   | some n => some (n == r')
   | none =>
+    if st_lane_not_beside s r r' then some false else
     match st_lane_adjacency_ordinal s r, st_lane_adjacency_count s r with
     | some o, some n => if o == n then some false else none
     | _, _ => none
-def st_lane_connectivity (s : Scene) (r : RegionId) : Option (List RegionId) := (st_lane_adjacency s r).bind (·.leadsTo)
 /-- The intersection carrier `r` enters: `some none` where it is recorded to enter none. -/
 def st_lane_enters (s : Scene) (r : RegionId) : Option (Option RegionId) := (st_lane_adjacency s r).bind (·.entrance)
 def st_on_way (s : Scene) (r : RegionId) : Option (List RegionId) := (s.structure? r).bind (·.ways)
