@@ -6,7 +6,7 @@ formalized, and says, for every law, whether the trace violates it and why.
 
 | path | what it is |
 |---|---|
-| `demo39/` | The package built from pipeline run `demo39-1129-0109` (copy A, after its review stage, before its label stage), reduced on 2026-12-02 to 26 of its 29 rules: `NRS_484A_450_2`, `NRS_484B_257_1_o1` and `NRS_484B_257_2_o1` are left out until a later package (demo40) replaces it, so NRS-484A-450-2 is not covered and NRS-484B-257-1 and NRS-484B-257-2 are partial (its README, "This delivered version is reduced"). It holds rules of 21 of the 22 demo laws, 12 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The rules are generated, gated and reviewed by the rule reviewer; the label repairs are not applied yet. Its Core is the run's, with the evaluator of main e448756f (`EvalFast.lean`, `RuleEval.lean`, `Grounding.lean`, `Unknown.lean`), which changes run time only: on the 109 labelled training recordings of the joint check its output is byte-identical to the run's own evaluator. Its own `README.md` is the reference for the package. |
+| `demo43d/` | The package built from pipeline run `demo43d-1206-1005` after its review stage, before its label stage: 28 rules of the 22 demo laws, 13 concepts, the monitor, the explainer, the `verify` command with its optional intake, and its Python API. The run copied 20 laws from `demo42-1205-2234` (where NRS-484B-250-1, 250-2 and 253 were re-planned so that only the subject's own intention is declared: another road user's intention to turn is read through its turn signal or its turn under way) and re-planned NRS-484B-223-1b on the lane-change definition of section 2, with NRS-484B-227-1, which joined because one of its rules called a concept that no longer passed today's gates (`drv.motion.heading_left_or_reversed_from_carrier`, fenced). The rules are generated, gated and reviewed by the rule reviewer; the label repairs are not applied yet. Its Core is that of main 79ac9208. Its own `README.md` is the reference for the package. |
 | `template/` | The package's command, Python API, `install.sh` and README, copied into every package that is built. Edit here, not in a package. |
 | `evaluate_cases.py` | Runs a package on every recorded case of a dataset and compares each law verdict with the case's label. |
 
@@ -19,7 +19,7 @@ Building packages and testing the explainer live next door, in `../verifier_tool
 Requirements: Linux or macOS, `bash`, `curl`, `git`, Python 3.8+, about 2 GB of disk.
 
 ```bash
-cd demo39
+cd demo43d
 ./install.sh
 ```
 
@@ -102,8 +102,8 @@ by the parser's profile first:
 
 ```bash
 ./verify TRACE.json --manifest MANIFEST.json --intake carla
-python3 evaluate_cases.py demo39 /path/to/delivery/work/demo-train --intake carla
-python3 evaluate_cases.py demo39 /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
+python3 evaluate_cases.py demo43d /path/to/delivery/work/demo-train --intake carla
+python3 evaluate_cases.py demo43d /path/to/delivery/work/demo-train --manifest NEW_MANIFEST.json --intake carla
 ```
 
 The profile is not tied to one version of the manifest. It reads the manifest it is given: each
@@ -144,8 +144,8 @@ A dataset is a directory with one sub-directory per recording. Each recording ho
 | `metadata.json` | read when there is no `label.json`, as in a delivery's `work/<set>/` folder: `law_id` and `expected_label` |
 
 ```bash
-python3 evaluate_cases.py demo39 /path/to/cases --law NRS-484B-600-1e
-python3 evaluate_cases.py demo39 /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
+python3 evaluate_cases.py demo43d /path/to/cases --law NRS-484B-600-1e
+python3 evaluate_cases.py demo43d /path/to/cases --case 'C230222-*' --explain all --out results.jsonl
 ```
 
 Every selected case gets exactly one status, so the denominator never shrinks:
@@ -191,7 +191,7 @@ Options:
 ### 1.5 From Python
 
 ```python
-import sys; sys.path.insert(0, "/path/to/demo39")
+import sys; sys.path.insert(0, "/path/to/demo43d")
 from traffic_verifier import verify
 rep = verify("trace.json", "manifest.json", law_ids=["NRS-484B-600-1e"], timeout=600, jobs=2,
              explain="all",              # True: violations only (default); "all": every grounding; False: none
@@ -204,26 +204,21 @@ rep["laws"]["NRS-484B-600-1e"]["rules"][0]["groundings"][0]["scan"]   # the expl
 
 ```bash
 python3 ../verifier_tools/make_package.py <run> --out <dir>        # then <dir>/install.sh
-python3 ../verifier_tools/make_package.py demo39-1129-0109 --pipeline /local-scratch2/sma407/scratch_core/s113-lc-i6/pipeline/traffic-spec-agent --out demo39
+python3 ../verifier_tools/make_package.py demo43d-1206-1005 --pipeline /local-scratch2/sma407/demo43d-local/pipeline/traffic-spec-agent --out demo43d
 ```
 
 `--pipeline` names the pipeline tree that holds the run, when the run was made in its own clone.
 
 The package takes the run's accepted rules and concepts, its reading, the full split's Core,
 the monitor and the explainer from the pipeline library, and `template/`.
-For `demo39/`, the evaluator files of main e448756f (`Core/Language/EvalFast.lean`,
-`Core/Language/RuleEval.lean`, `Core/Runtime/Grounding.lean` of the full split, `Core/Foundations/Unknown.lean`)
-were then copied over the run's, and recorded in its `PROVENANCE.json` (`evaluator`). The
-reduction of 2026-12-02 (three rules left out, `reduced` in `PROVENANCE.json`) was made on the
-delivered package and is not part of the builder: rebuilt from the run, the package holds all 29
-rules again.
+`demo43d/` is the builder's output as is: nothing was changed or left out after it was built.
 
 ### 1.7 Time and memory
 
 - **Run time depends on the rule, not only on the trace.**
   - A speed cap takes about 16 ms per observation.
-  - A rule that nests quantifiers over many regions can take far longer. NRS-484A-450-2 (in the
-    package before its reduction) on a recording with 34 regions took 22 minutes for 300
+  - A rule that nests quantifiers over many regions can take far longer. NRS-484A-450-2 (the rule
+    of the earlier demo39 package) on a recording with 34 regions took 22 minutes for 300
     observations and 42 minutes for 408; two other recordings of it did not finish in an hour.
   - Use `--timeout`: such a rule reports `undecided`, which is not a match.
 - **Memory grows with the trace.** Each rule's process holds the decoded trace: about 2 GB for
@@ -232,3 +227,46 @@ rules again.
   it does not finish, the report says so, and the verdict is unchanged.
 
 
+
+## 2. Lane adjacency and lane changes (demo43d)
+
+Only NRS-484B-223-1b (and the safety gap of its move) reads a lane change. NRS-484B-413-2 does not:
+its trigger is a change of the vehicle's course measured against the lane's or the roadway's
+designated direction (`drv.motion.heading_across_carrier`), so lane adjacency does not reach it.
+
+**Which lanes are neighbours (`st.lane_adjacency`).** A neighbour recorded in the trace decides the
+pair. Where none is recorded on that side, the pair is
+- false where either region is observed not to be a lane;
+- false where the recorded successor list of either lane holds the other: a lane ahead or behind on
+  the same line is no neighbour;
+- false on the left of a lane of ordinal 1 and on the right of a lane whose ordinal is its count;
+- unknown otherwise.
+
+**What a lane change is.** A road user changes lane at the observation at which its footprint
+begins to overlap lane `m` while it still overlaps lane `l`, where `m` is the left or right neighbour
+of `l` of the same direction (`drv.lane.entering_adjacent_lane`), and only when
+- its footprint overlaps no intersection, and
+- it travels along `l`: the cosine of the angle between its heading and `l`'s designated direction
+  exceeds `p.turn_heading_cos` (0.707 in the package's reading, about 45°).
+
+It is therefore not a lane change to move into the next lane piece on the same line (a successor in
+`st.lane_connectivity`) or across a junction, to turn or cross the lanes of a way (heading at about
+90° to them), to pass through an intersection, or to move onto a shoulder, a bicycle lane or a lane
+of the opposite direction. The move is judged once, at the observation the overlap with `m` begins,
+not again while the vehicle straddles the two lanes. NRS-484B-223-1b then requires the turn signal of
+that side (`sig.turn_indicator` or `sig.hand_signal`) to be on at that observation and to have been
+on before it.
+
+**A known limit of this package.** When a vehicle already straddles two lanes and drives on into
+the next piece of the lane it already overlaps, the overlap with that piece begins at that
+observation, so it is taken as a new lane change toward that piece's side. On the training
+recordings of NRS-484B-600-1e this happened 12 times; in 9 of them the vehicle's right indicator
+was on and the move was read as a change to the left, for which NRS-484B-223-1b asks for the
+left signal. The next package reads entering the next piece of a lane the vehicle already overlaps
+as no lane change.
+
+**What the trace must carry.** The rule reads the data as given, so it still needs, for every lane
+the vehicle uses: the recorded left and right neighbours, the lane's ordinal and count, its
+successor list (an omitted list is not an observed empty one), its designated direction, the
+intersections' regions, and the vehicle's footprint occupancy and heading. Where one of these is
+missing, the lane change and the rule's verdict are `unknown`, never `compliant`.
