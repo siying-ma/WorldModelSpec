@@ -14,10 +14,10 @@ below is priced whole in the short tier, the entry's own prices.
 
 Every request is reserved before it is sent, under one lock shared by every worker of the run, and
 written to `usage.jsonl` as a `pending` row naming its vendor and its reservation:
-- an OpenAI call whose input tokens were counted before it is sent reserves its counted bound
-  (`counted_bound`): the counted tokens at the input price of the model's dearest tier (the long one
-  when it has one), with no cache discount, plus the call's output-token limit at that tier's output
-  price;
+- an OpenAI call sent once (`session.call_once`) reserves its body bound (`body_bound`): its request
+  body's bytes plus `FRAMING_TOKENS`, as tokens at the input price of the model's dearest tier (the
+  long one when it has one), with no cache discount, plus the call's output-token limit at that tier's
+  output price;
 - any other OpenAI call reserves its bound (`bound`): its request's UTF-8 bytes plus
   `FRAMING_TOKENS`, as tokens at the higher of the input and cached-input prices, plus the call's
   output-token limit at the output price. The tokenizer is byte-level, so a text never has more
@@ -301,17 +301,19 @@ class Budget:
         return ((inp - cached) * t["input_usd_per_million"] + cached * t["cached_input_usd_per_million"]
                 + out * t["output_usd_per_million"]) / 1e6, tier
 
-    def counted_bound(self, model: str, input_tokens: int, max_output_tokens: int) -> float:
-        """The most an OpenAI call can cost whose input was counted at `input_tokens` before it is sent,
-        with an output cap of `max_output_tokens`: the counted tokens at the input price of `model`'s
-        dearest tier (its long tier when it has one; the higher of its input and cached-input prices,
-        so no cache discount) plus the cap at that tier's output price, per million."""
-        if not _count(input_tokens) or not _count(max_output_tokens):
-            raise ValueError(f"a counted reservation takes whole token counts, not {input_tokens!r} and {max_output_tokens!r}")
+    def body_bound(self, model: str, body_bytes: int, max_output_tokens: int) -> float:
+        """The most an OpenAI call can cost whose request body is `body_bytes` bytes, with an output cap
+        of `max_output_tokens`: the body's bytes plus `FRAMING_TOKENS` as input tokens (the tokenizer is
+        byte-level, so the text in the body has no more tokens than the body has bytes) at the input
+        price of `model`'s dearest tier (its long tier when it has one; the higher of its input and
+        cached-input prices, so no cache discount) plus the cap at that tier's output price, per
+        million."""
+        if not _count(body_bytes) or not _count(max_output_tokens):
+            raise ValueError(f"a body reservation takes whole byte and token counts, not {body_bytes!r} and {max_output_tokens!r}")
         p = self.price(model)
         t = p.get("long_context") or p
         inp = max(t["input_usd_per_million"], t["cached_input_usd_per_million"])
-        return (int(input_tokens) * inp + int(max_output_tokens) * t["output_usd_per_million"]) / 1e6
+        return ((int(body_bytes) + FRAMING_TOKENS) * inp + int(max_output_tokens) * t["output_usd_per_million"]) / 1e6
 
     def bound(self, model: str, request_bytes: int, max_output_tokens: int) -> float:
         """The most an OpenAI call of `request_bytes` (the UTF-8 bytes of its text) and an output cap of
@@ -409,12 +411,12 @@ class Budget:
     #: the same reservation under its earlier name: the second argument is the request's bytes
     reserve = reserve_bound
 
-    def reserve_counted(self, model: str, input_tokens: int, max_output_tokens: int, label: str = "",
-                        fields: dict | None = None) -> str:
-        """Reserve an OpenAI call at its counted bound (`counted_bound`) and record it as pending, the
-        pending row carrying `fields` (what binds the count to the request); raises `BudgetPaused`
-        when it does not fit, `RunStopped` while a stop stands."""
-        return self._reserve("openai", model, self.counted_bound(model, input_tokens, max_output_tokens), label, fields)
+    def reserve_body(self, model: str, body_bytes: int, max_output_tokens: int, label: str = "",
+                     fields: dict | None = None) -> str:
+        """Reserve an OpenAI call at its body bound (`body_bound`) and record it as pending, the pending
+        row carrying `fields` (the request body's digest); raises `BudgetPaused` when it does not fit,
+        `RunStopped` while a stop stands."""
+        return self._reserve("openai", model, self.body_bound(model, body_bytes, max_output_tokens), label, fields)
 
     def reserve_session(self, model: str, cap_usd: float | None, label: str = "") -> str:
         """Reserve a Claude session at its own cap (zero when uncapped) and record it as pending; raises

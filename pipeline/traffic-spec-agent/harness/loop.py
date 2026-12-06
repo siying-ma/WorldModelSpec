@@ -1900,9 +1900,11 @@ def launch_kind(opts: Options) -> str | None:
 def stage_launch_refusal(stage: dict, opts: Options) -> str | None:
     """Why a launch with options `opts` may not run in the active stage `stage` (its `open` row), or
     None: it must be one of the split launches, of a kind the stage allows, and its acceptance policy
-    the stage's; a labels launch that repairs under `review: required` needs the reviewer the run
+    the stage's; under `review: required`, a labels launch that repairs needs the reviewer the run
     fixed, usable here, and the reviewer's and the total budgets (its candidates review every law they
-    reach)."""
+    reach), and any launch of a run whose reviewer is fixed needs it registered as it was fixed on the
+    launch's reviewer model (`behaviour_review.reviewer_refusal_of`: another model is another
+    implementation, under which every review would be unavailable and every acceptance revoked)."""
     kind = launch_kind(opts)
     if kind is None:
         return stages.UNSPLIT_REFUSAL
@@ -1912,15 +1914,19 @@ def stage_launch_refusal(stage: dict, opts: Options) -> str | None:
                 f"is a `{kind}` launch: another kind of launch runs only in a stage entered by a transition")
     why = stage_policy_refusal(stage, opts)
     pol = stage.get("acceptance_policy") or {}
-    if why is None and kind == "labels" and opts.label_repair and pol.get("review") == "required" and not opts.dry_run:
-        if opts.mode != "test" and (opts.behaviour_review_budget_usd is None or opts.total_budget_usd is None):
-            return ("a labels launch with --label_repair under `review: required` reviews every law its repairs reach again, inside "
-                    "their candidates: give --behaviour_review_budget_usd and --total_budget_usd (no global default is an unlimited one)")
+    if why is not None or pol.get("review") != "required" or opts.dry_run:
+        return why
+    repairs = kind == "labels" and opts.label_repair
+    if repairs and opts.mode != "test" and (opts.behaviour_review_budget_usd is None or opts.total_budget_usd is None):
+        return ("a labels launch with --label_repair under `review: required` reviews every law its repairs reach again, inside "
+                "their candidates: give --behaviour_review_budget_usd and --total_budget_usd (no global default is an unlimited one)")
+    cfg = pol.get("review_config") or {}
+    if repairs or cfg.get("reviewer") is not None:
         from .phases import behaviour_review
-        r = behaviour_review.reviewer_refusal_of(pol.get("review_config") or {})
+        r = behaviour_review.reviewer_refusal_of(cfg, model=opts.reviewer_model)
         if r:
-            return f"in the active stage `{stage.get('stage_id')}`, a labels launch that repairs needs the run's reviewer: {r}"
-    return why
+            return f"in the active stage `{stage.get('stage_id')}`, a `{kind}` launch needs the run's reviewer: {r}"
+    return None
 
 
 def input_refusal(run: Run, opts: Options) -> None:

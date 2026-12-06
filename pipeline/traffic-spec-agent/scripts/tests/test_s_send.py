@@ -1,7 +1,7 @@
 """Development regression tests for a call sent once (`session.call_once`, `session.recover_call`):
-its input tokens counted before it is reserved, the count bound to the request's digest, one
-reservation at the counted bound, one send with no retry and no resend of exactly the bytes counted,
-the answer kept on disk before its cost is counted and priced in the tier its input falls in, an
+no input token counted with the provider, one reservation at the byte bound of the request body, one
+send with no retry and no resend of exactly the bytes reserved for, the answer kept on disk before its
+cost is counted and priced in the tier its input falls in, an
 answer whose charge cannot be priced (another service tier, none, no usage) settled at its
 reservation with a stop, an answer from a model the allow-list does not name (or from none reported)
 kept but stopped and left at its reservation, an answer not completed billed and marked, the HTTP
@@ -9,7 +9,7 @@ status, request id and body as far as it was read kept on either branch, a call 
 process left settled from its kept answer or held for the operator's reconciliation, and the exact
 request body kept compressed before anything is sent, never written again and never sent again on a
 resume, its loss or change an integrity stop. No network:
-the count and the transport are fakes, and the HTTP opener refuses."""
+the transport is a fake, and the HTTP opener refuses."""
 import gzip
 import hashlib
 import http.client
@@ -35,8 +35,7 @@ CAP = 1000
 SERVED = ("gpt-x", "gpt-x-2026-01-01")
 USAGE = {"input_tokens": 100, "input_tokens_details": {"cached_tokens": 0}, "output_tokens": 50}
 COST = (100 * 2.0 + 50 * 10.0) / 1e6
-#: The input tokens the fake count gives.
-COUNTED = 120
+PROMPT = "the law and its rules"
 
 
 def result(text='{"ok": true}', model="gpt-x-2026-01-01", usage=USAGE, status="completed", incomplete=None, tier="default"):
@@ -79,8 +78,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.d = Path(self.tmp.name)
-        self.saved = (paths.RESULTS, openai_runner.send_call, openai_runner.count_input_tokens, openai_runner._urlopen,
-                      dict(budget._BUDGETS), owner._RECORD)
+        self.saved = (paths.RESULTS, openai_runner.send_call, openai_runner._urlopen, dict(budget._BUDGETS), owner._RECORD)
         openai_runner._urlopen = no_network
         paths.RESULTS = self.d
         (self.d / "t").mkdir()
@@ -91,23 +89,13 @@ class Base(unittest.TestCase):
         budget._BUDGETS.clear()
         owner.STOP.clear()
         owner._RECORD = {"nonce": "gen-1"}
-        self.sends, self.sent, self.counted = 0, [], []
+        self.sends, self.sent = 0, []
         self.call_dir = self.d / "t" / "review" / "law" / "op-1"
-        self.count(COUNTED)
 
     def tearDown(self):
-        paths.RESULTS, openai_runner.send_call, openai_runner.count_input_tokens, openai_runner._urlopen, b, owner._RECORD = self.saved
+        paths.RESULTS, openai_runner.send_call, openai_runner._urlopen, b, owner._RECORD = self.saved
         budget._BUDGETS.clear(); budget._BUDGETS.update(b)
         self.tmp.cleanup()
-
-    def count(self, answer):
-        """The fake count: `answer` is the input tokens it gives, or an exception it raises."""
-        def fake(data, *, timeout_seconds):
-            self.counted.append(data)
-            if isinstance(answer, BaseException):
-                raise answer
-            return {"input_tokens": answer, "http_status": 200, "x_request_id": "req_count"}
-        openai_runner.count_input_tokens = fake
 
     def transport(self, answer):
         """The fake transport: `answer` is (code, result, timed_out), or an exception it raises."""
@@ -122,7 +110,7 @@ class Base(unittest.TestCase):
             return answer
         openai_runner.send_call = fake
 
-    def send(self, prompt="the law and its rules", call_dir=None, **kw):
+    def send(self, prompt=PROMPT, call_dir=None, **kw):
         return session.call_once(prompt, call_dir or self.call_dir, self.opts, model="gpt-x", effort="high",
                                  max_output_tokens=CAP, label="/review/s_law:op-1", served_models=kw.pop("served", SERVED), **kw)
 
@@ -132,8 +120,10 @@ class Base(unittest.TestCase):
     def states(self):
         return [r["state"] for r in self.rows()]
 
-    def bound(self, counted=COUNTED):
-        return budget.for_run(self.opts, self.d / "t").counted_bound("gpt-x", counted, CAP)
+    def bound(self, prompt=PROMPT):
+        """The reservation of a call of `prompt`: the byte bound of its request body."""
+        body = openai_runner.body_bytes(openai_runner.call_body(prompt, model="gpt-x", effort="high", max_output_tokens=CAP))
+        return budget.for_run(self.opts, self.d / "t").body_bound("gpt-x", len(body), CAP)
 
     def restart(self):
         """A new process: the run's budget is read again from its usage file."""
@@ -223,28 +213,44 @@ class Answered(Base):
         self.assertEqual(self.sends, 1)
 
 
-class Counted(Base):
-    """The input is counted before the reservation, on the same body as the one sent, less the fields
-    the counting endpoint does not take; the reservation is at the count."""
+class Reserved(Base):
+    """No input token is counted with the provider: the call is reserved at the byte bound of the body
+    it sends (each byte, plus the framing tokens, as an input token at the dearest tier, and the output
+    cap at that tier's output price), bound to the body's digest."""
 
-    def test_the_count_is_bound_to_the_bytes_sent_and_reserves_the_call(self):
+    def test_the_reservation_is_the_byte_bound_of_the_bytes_sent(self):
         self.transport((0, result(), False))
         out = self.send()
-        self.assertEqual((len(self.counted), self.sends, out.input_tokens_counted), (1, 1, COUNTED))
-        sent, counted = json.loads(self.sent[0]), json.loads(self.counted[0])
-        self.assertEqual((sent["service_tier"], sent["max_output_tokens"], sent["store"], sent["input"]),
-                         ("default", CAP, False, "the law and its rules"))
-        self.assertEqual(counted, {k: v for k, v in sent.items() if k not in ("max_output_tokens", "store", "service_tier")})
+        self.assertEqual(self.sends, 1)
+        sent = json.loads(self.sent[0])
+        self.assertEqual((sent["service_tier"], sent["max_output_tokens"], sent["store"], sent["input"]), ("default", CAP, False, PROMPT))
         intent, pending = json.loads((self.call_dir / "call.json").read_text()), self.rows()[0]
         for rec in (intent, pending):
-            self.assertEqual((rec["create_sha256"], rec["count_sha256"], rec["input_tokens_counted"]),
-                             (hashlib.sha256(self.sent[0]).hexdigest(), hashlib.sha256(self.counted[0]).hexdigest(), COUNTED))
-        self.assertAlmostEqual(pending["reserved_usd"], (COUNTED * 4.0 + CAP * 15.0) / 1e6)   # the long tier, no cache discount
-        self.assertEqual(intent["service_tier"], "default")
-        count = [json.loads(x) for x in (self.call_dir / "count.jsonl").read_text().splitlines()]
-        self.assertEqual([(c["input_tokens"], c["x_request_id"], c["create_sha256"]) for c in count],
-                         [(COUNTED, "req_count", intent["create_sha256"])])
+            self.assertEqual(rec["create_sha256"], hashlib.sha256(self.sent[0]).hexdigest())
+            self.assertFalse({"count_sha256", "input_tokens_counted"} & set(rec))
+        want = ((len(self.sent[0]) + budget.FRAMING_TOKENS) * 4.0 + CAP * 15.0) / 1e6     # the long tier, no cache discount
+        self.assertAlmostEqual(pending["reserved_usd"], want)
+        self.assertAlmostEqual(intent["reserved_usd"], want)
+        self.assertEqual((intent["service_tier"], intent["request_bytes"]), ("default", len(self.sent[0])))
+        self.assertEqual(sorted(x.name for x in self.call_dir.iterdir()), ["call.json", "request.json.gz", "response.json", "stream.jsonl"])
         self.assertEqual((out.cost_source, out.tier), ("provider_usage", "short"))
+        self.assertNotIn("count_deviation", self.rows()[-1])
+
+    def test_no_count_request_reaches_the_api(self):
+        """Through the real transport, the one request that leaves the process is the send to `/responses`."""
+        asked = []
+
+        def opener(req, timeout):
+            asked.append(req.full_url)
+            return Reply(200, json.dumps({"id": "resp_1", "model": "gpt-x", "status": "completed", "service_tier": "default",
+                                          "usage": USAGE, "output": [{"type": "message", "content": [
+                                              {"type": "output_text", "text": "{}"}]}]}).encode())
+        openai_runner.send_call = self.saved[1]
+        openai_runner._urlopen = opener
+        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test", "OPENAI_BASE_URL": "https://gateway.invalid/v1"}):
+            out = self.send()
+        self.assertEqual((out.state, out.text), ("answered", "{}"))
+        self.assertEqual(asked, ["https://gateway.invalid/v1/responses"])
 
     def test_a_digest_that_no_longer_matches_its_intent_is_never_sent(self):
         self.transport((0, result(), False))
@@ -264,48 +270,32 @@ class Counted(Base):
         self.assertAlmostEqual(self.spent(), 0.0)
         self.assertEqual(session.recover_call(self.call_dir, self.opts).state, "not_executed")
 
-    def test_a_count_that_fails_sends_and_reserves_nothing(self):
-        self.transport((0, result(), False))
-        for i, failure in enumerate((openai_runner.CountFailed("HTTP 500"), 0, -3, True, None)):
-            with self.subTest(failure=failure):
-                self.count(failure)
-                d = self.d / "t" / f"op-c{i}"
-                with self.assertRaises(session.CallRefused) as e:
-                    self.send(call_dir=d)
-                self.assertIn("could not be counted, nothing was sent", str(e.exception))
-                self.assertFalse((d / "call.json").exists())
-                self.assertIn("error", json.loads((d / "count.jsonl").read_text().splitlines()[-1]))
-        self.assertEqual((self.sends, self.rows()), (0, []))
-
-    def test_a_stop_or_a_missing_price_counts_nothing(self):
+    def test_a_stop_or_a_missing_price_reserves_and_sends_nothing(self):
         self.transport((0, result(), False))
         budget.write_stop(self.d / "t" / "usage.jsonl", "wrong_channel", "another session")
         with self.assertRaises(budget.RunStopped):
             self.send()
-        self.assertEqual((self.counted, self.sends), ([], 0))
+        self.assertEqual((self.sends, self.states()), (0, ["stop"]))
+        self.assertFalse(self.call_dir.exists())
         with self.assertRaises(budget.BudgetPaused):
             session.call_once("p", self.d / "t" / "op-z", self.opts, model="gpt-z", effort="high", max_output_tokens=CAP, label="l",
                               served_models=SERVED)
-        self.assertEqual(self.counted, [])
+        self.assertEqual((self.sends, self.states()), (0, ["stop"]))
 
     def test_the_tier_is_chosen_by_the_reported_input_and_prices_the_whole_request(self):
+        self.opts = Options(**{**self.opts.__dict__, "openai_budget_usd": 50.0})
+        budget._BUDGETS.clear()
         for i, (inp, cached, tier, cost) in enumerate(((272000, 0, "short", (272000 * 2.0 + 50 * 10.0) / 1e6),
                                                         (272001, 0, "long", (272001 * 4.0 + 50 * 15.0) / 1e6),
                                                         (272001, 100000, "long", (172001 * 4.0 + 100000 * 0.2 + 50 * 15.0) / 1e6))):
             with self.subTest(inp=inp, cached=cached):
-                self.count(272001)
                 usage = {"input_tokens": inp, "input_tokens_details": {"cached_tokens": cached}, "output_tokens": 50}
                 self.transport((0, result(usage=usage), False))
-                out = self.send(call_dir=self.d / "t" / f"op-t{i}")
+                out = self.send(prompt="x" * 272001, call_dir=self.d / "t" / f"op-t{i}")
                 self.assertEqual((out.state, out.tier, out.cost_source), ("answered", tier, "provider_usage"))
                 self.assertAlmostEqual(out.cost_usd, cost)
                 self.assertEqual((self.rows()[-1]["tier"], self.rows()[-1]["state"]), (tier, "settled"))
         self.assertEqual(budget.open_stops(self.rows()), [])
-
-    def test_an_input_above_the_count_is_recorded(self):
-        self.transport((0, result(usage={"input_tokens": COUNTED + 7, "output_tokens": 1}), False))
-        self.send()
-        self.assertEqual(self.rows()[-1]["count_deviation"], 7)
 
 
 class Unpriced(Base):
@@ -548,57 +538,59 @@ class Evidence(Base):
             self.assertNotIn(secret, kept)
 
 
-class Count(unittest.TestCase):
-    """The counting endpoint is asked once and its answer is checked; nothing reaches the network."""
-
-    def setUp(self):
-        self.saved = openai_runner._urlopen
-        self.env = mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"})
-        self.env.start()
-
-    def tearDown(self):
-        openai_runner._urlopen = self.saved
-        self.env.stop()
-
-    def answer(self, reply):
-        asked = []
-
-        def fake(req, timeout):
-            asked.append((req.full_url, req.data))
-            if isinstance(reply, BaseException):
-                raise reply
-            return reply
-        openai_runner._urlopen = fake
-        return asked
-
-    def test_a_count_is_read_from_its_answer(self):
-        asked = self.answer(Reply(200, json.dumps({"object": "response.input_tokens", "input_tokens": 4321}).encode()))
-        got = openai_runner.count_input_tokens(b'{"model": "m"}', timeout_seconds=1)
-        self.assertEqual(got, {"input_tokens": 4321, "http_status": 200, "x_request_id": "req_1"})
-        self.assertEqual(asked, [("https://api.openai.com/v1/responses/input_tokens", b'{"model": "m"}')])
-
-    def test_anything_else_is_a_failed_count(self):
-        for reply in (Reply(200, b'{"object": "response", "input_tokens": 5}'), Reply(200, b'{"object": "response.input_tokens"}'),
-                      Reply(200, b'{"object": "response.input_tokens", "input_tokens": 0}'), Reply(200, b"not json"),
-                      Reply(200, b'{"object": "response.input_tokens", "input_tokens": 5}', cut=4),
-                      http_error(400, b'{"error": "unknown parameter"}'), urllib.error.URLError(TimeoutError("timed out"))):
-            with self.subTest(reply=reply), self.assertRaises(openai_runner.CountFailed):
-                self.answer(reply)
-                openai_runner.count_input_tokens(b"{}", timeout_seconds=1)
-
-    def test_no_key_no_count(self):
-        asked = self.answer(Reply(200, b"{}"))
-        with mock.patch.dict(os.environ, {}, clear=True), self.assertRaises(openai_runner.CountFailed):
-            openai_runner.count_input_tokens(b"{}", timeout_seconds=1)
-        self.assertEqual(asked, [])
-
-    def test_the_count_body_is_the_request_body_less_what_the_endpoint_does_not_take(self):
+class Body(unittest.TestCase):
+    def test_the_body_is_canonical_and_names_the_model_less_its_prefix(self):
         body = openai_runner.call_body("p", model="openai:gpt-x", effort="xhigh", max_output_tokens=64000)
         self.assertEqual(body, {"model": "gpt-x", "input": "p", "store": False, "text": {"format": {"type": "json_object"}},
                                 "service_tier": "default", "reasoning": {"effort": "high"}, "max_output_tokens": 64000})
-        self.assertEqual(openai_runner.count_body(body), {"model": "gpt-x", "input": "p", "text": {"format": {"type": "json_object"}},
-                                                          "reasoning": {"effort": "high"}})
         self.assertEqual(openai_runner.body_bytes(body), openai_runner.body_bytes(dict(reversed(list(body.items())))))
+        self.assertFalse(hasattr(openai_runner, "count_input_tokens"))
+
+
+class Gateway(Base):
+    """S sends to the run's reviewer model: a gateway's model written `openai:<name>` is sent as `<name>`
+    and priced under it; an answer may report that name or `gpt-6.1-sol`, compared exactly, and any
+    other name stops the run's sends with a `wrong_model` stop naming it."""
+
+    GW = "openai:openai/openai/gpt-6.1-sol"
+
+    def setUp(self):
+        super().setUp()
+        table = json.loads((REPO / "config" / "model_prices.json").read_text())
+        (self.d / "prices.json").write_text(json.dumps({k: v for k, v in table.items() if not k.startswith("_")}))
+        self.opts = Options(**{**self.opts.__dict__, "reviewer_model": self.GW, "openai_budget_usd": 50.0})
+        budget._BUDGETS.clear()
+
+    def s_send(self, call_dir=None):
+        from types import SimpleNamespace
+        from harness.phases import s_review
+        reviewer = s_review.S(self.opts.reviewer_model)
+        return reviewer.send(SimpleNamespace(opts=self.opts), SimpleNamespace(prompt=PROMPT), call_dir or self.call_dir,
+                             "/review/s_law:op-1", stop_fields={"law": "law"})
+
+    def test_the_gateway_name_is_what_s_sends_and_prices(self):
+        self.transport((0, result(model="openai/openai/gpt-6.1-sol"), False))
+        out = self.s_send()
+        self.assertEqual((out.state, out.served_model), ("answered", "openai/openai/gpt-6.1-sol"))
+        sent = json.loads(self.sent[0])
+        self.assertEqual((sent["model"], sent["max_output_tokens"], sent["reasoning"]), ("openai/openai/gpt-6.1-sol", 64000, {"effort": "high"}))
+        intent = json.loads((self.call_dir / "call.json").read_text())
+        self.assertEqual((intent["model"], intent["served_models"]), ("openai/openai/gpt-6.1-sol", ["gpt-6.1-sol", "openai/openai/gpt-6.1-sol"]))
+        want = ((len(self.sent[0]) + budget.FRAMING_TOKENS) * 4.0 + 64000 * 15.0) / 1e6
+        self.assertAlmostEqual(self.rows()[0]["reserved_usd"], want)
+        self.assertEqual(self.rows()[0]["model"], "openai/openai/gpt-6.1-sol")
+
+    def test_the_base_name_is_accepted_and_any_other_stops_naming_it(self):
+        self.transport((0, result(model="gpt-6.1-sol"), False))
+        self.assertEqual(self.s_send(self.d / "t" / "op-base").state, "answered")
+        self.transport((0, result(model="gpt-6.1-sol-2026-11-01"), False))
+        out = self.s_send(self.d / "t" / "op-dated")
+        self.assertEqual(out.state, "wrong_model")
+        stop, = budget.open_stops(self.rows())
+        self.assertEqual((stop["reason"], stop["served_model"], stop["law"]), ("wrong_model", "gpt-6.1-sol-2026-11-01", "law"))
+        self.assertIn("gpt-6.1-sol-2026-11-01", stop["why"])
+        with self.assertRaises(budget.RunStopped):
+            self.s_send(self.d / "t" / "op-next")
 
 
 class Archive(Base):
@@ -609,14 +601,13 @@ class Archive(Base):
     def kept(self, d=None):
         return (d or self.call_dir) / session.REQUEST_FILE
 
-    def test_the_body_is_kept_before_the_count_and_the_send_and_survives_a_failed_send(self):
+    def test_the_body_is_kept_before_the_reservation_and_the_send_and_survives_a_failed_send(self):
         seen = {}
-        counting = openai_runner.count_input_tokens
+        reserving = budget.Budget.reserve_body
 
-        def count(data, *, timeout_seconds):
-            seen["at_count"] = gzip.decompress(self.kept().read_bytes())
-            return counting(data, timeout_seconds=timeout_seconds)
-        openai_runner.count_input_tokens = count
+        def reserve(b, *a, **k):
+            seen["at_reserve"] = gzip.decompress(self.kept().read_bytes())
+            return reserving(b, *a, **k)
 
         def send(data, *, stream_path, timeout_seconds):
             self.sends += 1
@@ -624,11 +615,11 @@ class Archive(Base):
             seen["sent"] = data
             raise ConnectionResetError("the connection dropped after the request was written")
         openai_runner.send_call = send
-        with self.assertRaises(ConnectionResetError):
+        with mock.patch.object(budget.Budget, "reserve_body", reserve), self.assertRaises(ConnectionResetError):
             self.send()
         intent = json.loads((self.call_dir / "call.json").read_text())
         body = gzip.decompress(self.kept().read_bytes())
-        self.assertEqual(seen["at_count"], body)
+        self.assertEqual(seen["at_reserve"], body)
         self.assertEqual(seen["at_send"], body)
         self.assertEqual(seen["sent"], body)                                         # the bytes sent are the kept bytes
         self.assertEqual(hashlib.sha256(body).hexdigest(), intent["create_sha256"])
@@ -656,16 +647,16 @@ class Archive(Base):
         with self.assertRaises(session.CallRefused):
             self.send()
         self.assertEqual((self.kept().read_bytes(), self.kept().stat().st_mtime_ns, self.kept().stat().st_ino), before)
-        self.assertEqual((self.sends, len(self.counted)), (1, 1))
+        self.assertEqual(self.sends, 1)
 
-    def test_a_resume_after_a_stop_during_the_count_reuses_the_kept_body(self):
-        self.count(KeyboardInterrupt())
-        with self.assertRaises(KeyboardInterrupt):
+    def test_a_resume_after_a_stop_during_the_reservation_reuses_the_kept_body(self):
+        def interrupted(b, *a, **k):
+            raise KeyboardInterrupt()
+        with mock.patch.object(budget.Budget, "reserve_body", interrupted), self.assertRaises(KeyboardInterrupt):
             self.send()
         self.assertFalse((self.call_dir / "call.json").exists())
         before = (self.kept().read_bytes(), self.kept().stat().st_mtime_ns, self.kept().stat().st_ino)
         self.restart()
-        self.count(COUNTED)
         self.transport((0, result(), False))
         out = self.send()
         self.assertEqual((out.state, self.sends), ("answered", 1))
@@ -681,7 +672,7 @@ class Archive(Base):
                 with self.assertRaises(jsonl.DataIntegrityError):
                     self.send()
                 self.assertEqual(self.kept().read_bytes(), content)
-                self.assertEqual((self.counted, self.sends, self.rows()), ([], 0, []))
+                self.assertEqual((self.sends, self.rows()), (0, []))
                 self.assertFalse((self.call_dir / "call.json").exists())
 
     def test_a_kept_body_lost_or_changed_before_the_send_stops_with_nothing_sent(self):

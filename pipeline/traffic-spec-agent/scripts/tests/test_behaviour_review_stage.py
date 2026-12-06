@@ -49,7 +49,7 @@ class Crash(BaseException):
 def policy(review: str = "required", **cfg) -> dict:
     p = {"label_repair": True, "dependency": DEPENDENCY_POLICY, "review": review}
     if review == "required":
-        p["review_config"] = {**br.fix_reviewer(br.config_of({}), fake_reviewer.NAME), **cfg}   # the reviewer already fixed
+        p["review_config"] = {**br.fix_reviewer(br.config_of({}), fake_reviewer.NAME, model=None), **cfg}   # the reviewer already fixed
     return p
 
 
@@ -149,7 +149,7 @@ class Policy(Base):
             self.assertEqual((g0["acceptance_policy"]["review"], cfg["reviewer"], cfg["implementation"], cfg["coverage"],
                               cfg["test_only"]), ("required", None, None, "bounded", False))
             self.assertEqual(br.config_defects(cfg), [])
-            fixed = br.fix_reviewer(cfg, "fake")                                     # what the first review entry writes
+            fixed = br.fix_reviewer(cfg, "fake", model=None)                          # what the first review entry writes
             self.assertEqual((fixed["reviewer"], fixed["implementation"], fixed["test_only"]),
                              ("fake", {"s": fake_reviewer.FAKE.digest()}, True))
             self.assertEqual(br.config_defects(fixed), [])
@@ -226,25 +226,25 @@ class Policy(Base):
     def test_the_production_reviewer_refuses_entry_until_its_list_is_fixed(self):
         from harness.phases import s_review
         self.assertEqual(s_review.SERVED_MODELS, ("gpt-6.1-sol",))                     # the operator's list, exact names
-        self.assertIsNone(br.entry_refusal(br.config_of({}), "s"))                     # installed whole: S may be fixed
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))   # installed whole: S may be fixed
         with mock.patch.object(s_review, "_file_sha", lambda rel: "x"):
             with mock.patch.object(s_review, "SERVED_MODELS", ()):
-                self.assertIn("SERVED_MODELS is empty", br.entry_refusal(br.config_of({}), "s"))
+                self.assertIn("SERVED_MODELS is empty", br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
             with mock.patch.object(s_review, "SERVED_MODELS", ("gpt-6.1-sol",)):
-                self.assertIsNone(br.entry_refusal(br.config_of({}), "s"))
+                self.assertIsNone(br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
                 with mock.patch.object(s_review, "INPUT_BYTES", None):
-                    self.assertIn("INPUT_BYTES", br.entry_refusal(br.config_of({}), "s"))
+                    self.assertIn("INPUT_BYTES", br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))
                 import sys, types                                                     # the renderer's list of approved titles
                 fake_render = types.SimpleNamespace(ontology_refusal=lambda path: None if path.name == "ok.md" else "no_approved_list",
                                                     anchoring_available=lambda: True)
                 with mock.patch.dict(sys.modules, {"harness.phases.s_render": fake_render}), \
                         mock.patch("harness.phases.s_render", fake_render, create=True):
-                    self.assertEqual(br.entry_refusal(br.config_of({}), "s", Path("other.md")), "no_approved_list")
-                    self.assertIsNone(br.entry_refusal(br.config_of({}), "s", Path("ok.md")))
+                    self.assertEqual(br.entry_refusal(br.config_of({}), "s", Path("other.md"), model="gpt-6.1-sol"), "no_approved_list")
+                    self.assertIsNone(br.entry_refusal(br.config_of({}), "s", Path("ok.md"), model="gpt-6.1-sol"))
                 from harness.phases import s_render
                 with mock.patch.object(s_render, "anchoring_available", lambda: False):
-                    self.assertIn("offers no anchored re-review", br.entry_refusal(br.config_of({}), "s"))   # two samples need it
-        self.assertIsNone(br.entry_refusal(br.config_of({}), "s-test"))
+                    self.assertIn("offers no anchored re-review", br.entry_refusal(br.config_of({}), "s", model="gpt-6.1-sol"))   # two samples need it
+        self.assertIsNone(br.entry_refusal(br.config_of({}), "s-test", model=None))
 
 
 class Staged(Base):

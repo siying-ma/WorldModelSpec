@@ -279,7 +279,7 @@ class AmendInLabels(unittest.TestCase):
         g0 = dict(w.g0)
         strict = {"label_repair": True, "dependency": "build_usable_v1", "review": "required",
                   "review_config": br.config_of({"review_coverage": "strict"})}
-        fixed = br.migrate_coverage(br.fix_reviewer(strict["review_config"], fake_reviewer.NAME), self.BASIS)
+        fixed = br.migrate_coverage(br.fix_reviewer(strict["review_config"], fake_reviewer.NAME, model=None), self.BASIS)
         moved = {**strict, "review_config": fixed}
         r0 = {**g0, "stage_id": "R0", "stage_kind": "review", "launch_kinds": list(stages.LAUNCH_KINDS["review"]),
               "previous_stage_id": "G0", "transition_id": "t-R0", "acceptance_policy": moved}

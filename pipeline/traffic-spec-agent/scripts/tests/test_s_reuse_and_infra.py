@@ -26,6 +26,8 @@ from scripts.tests.test_behaviour_review_stage import persist_of, reload, review
 from scripts.tests.test_candidate import Base, files, node_rec
 from scripts.tests.test_label_repair import L, N
 from scripts.tests.test_s_hb import COMPOSES_1, hb, v2
+#: The reviewer model a run names.
+M = "gpt-6.1-sol"
 
 
 def record_only(k: int) -> cand.Change:
@@ -112,15 +114,16 @@ class InputKey(Base):
         self.assertEqual(len({k, *changed}), 8)
 
     def test_the_implementation_digest_binds_the_prompt_the_schema_and_the_constants(self):
-        d = s_review.digest()
+        d = s_review.digest(M)
         for rel in ("prompts/s_review.md", "harness/phases/review_schemas/s_review.schema.json", "harness/phases/s_render.py",
                     "harness/phases/s_checks.py"):
             real = s_review._file_sha
             with self.subTest(rel), mock.patch.object(s_review, "_file_sha", lambda r, rel=rel, real=real: "x" if r == rel else real(r)):
-                self.assertNotEqual(s_review.digest(), d)
-        for name, v in (("MODEL", "other"), ("EFFORT", "low"), ("MAX_OUTPUT_TOKENS", 1)):
+                self.assertNotEqual(s_review.digest(M), d)
+        for name, v in (("EFFORT", "low"), ("MAX_OUTPUT_TOKENS", 1), ("SERVED_MODELS", ("gpt-6.1-sol", "other"))):
             with self.subTest(name), mock.patch.object(s_review, name, v):
-                self.assertNotEqual(s_review.digest(), d)
+                self.assertNotEqual(s_review.digest(M), d)
+        self.assertNotEqual(s_review.digest("gpt-other"), d)                       # the run's model
 
     def test_the_request_digest_is_of_the_whole_prompt_sent(self):
         from harness.phases import s_render

@@ -180,7 +180,7 @@ class Launches(unittest.TestCase):
         b = budget.Budget(self.d / "u.jsonl", None, {k: v for k, v in table.items() if not k.startswith("_")})
         self.assertEqual(b.priced("gpt-6.1-sol", {"input_tokens": 272000, "output_tokens": 0}), (0.544, "short"))
         self.assertEqual(b.priced("gpt-6.1-sol", {"input_tokens": 272001, "output_tokens": 0})[1], "long")
-        self.assertAlmostEqual(b.counted_bound("gpt-6.1-sol", 100000, 64000), 0.4 + 0.96)     # long rates, no cache discount
+        self.assertAlmostEqual(b.body_bound("gpt-6.1-sol", 100000, 64000), (100000 + budget.FRAMING_TOKENS) * 4e-6 + 0.96)   # long rates, no cache discount
 
     def test_a_routed_name_without_a_price_launches_nothing(self):
         self.opts = dataclasses.replace(self.opts, model_prices=Path(__file__).resolve().parents[2] / "config" / "model_prices.json")

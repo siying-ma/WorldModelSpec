@@ -39,7 +39,7 @@ from scripts.tests.test_label_repair import L
 def required_policy() -> dict:
     fake_reviewer.install()
     return {"label_repair": True, "dependency": "build_usable_v1", "review": "required",
-            "review_config": br.fix_reviewer(br.config_of({}), fake_reviewer.NAME)}
+            "review_config": br.fix_reviewer(br.config_of({}), fake_reviewer.NAME, model=None)}
 
 
 class Handover(unittest.TestCase):
@@ -138,7 +138,7 @@ class Handover(unittest.TestCase):
             self.setup(w)
             self.assert_waits("stage-enter with SCOPE")                              # never a partial scope by itself
         with a2.world() as w:
-            self.setup(w, pol={**required_policy(), "review_config": br.fix_reviewer(br.config_of({}), "nobody")})
+            self.setup(w, pol={**required_policy(), "review_config": br.fix_reviewer(br.config_of({}), "nobody", model=None)})
             self.assert_waits("no reviewer here")
         with a2.world() as w:
             self.setup(w, budgets=False)
@@ -257,7 +257,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             self.assertEqual((g0["reviewer"], g0["implementation"], g0["test_only"]), (None, None, False))
             l1 = self.step(w, "labels", r1, "t2")["to"]
             self.assertEqual(self.config(w, l1), fixed)
-            br.register("other", lambda: fake_reviewer.Fake("other-v1"))
+            br.register("other", lambda model=None: fake_reviewer.Fake("other-v1"))
             self.refused(w, "keeps its reviewer once its review stage fixed it", "review", l1, "t3", reviewer="other")
             r2 = self.step(w, "review", l1, "t3", reviewer="fake")["to"]                # the same one named
             self.assertEqual(self.config(w, r2), fixed)
@@ -294,7 +294,7 @@ class ReviewerFixedAtReview(unittest.TestCase):
             Handover.setup(self, w, pol=required_policy())
             self.assertEqual(stage.handover("r", "review"), ("enter", []))
             self.assertEqual(stage.handover("r", "review", reviewer="fake"), ("enter", []))
-            br.register("other", lambda: fake_reviewer.Fake("other-v1"))
+            br.register("other", lambda model=None: fake_reviewer.Fake("other-v1"))
             verdict, reasons = stage.handover("r", "review", reviewer="other")
             self.assertEqual(verdict, "wait")
             self.assertTrue(any("keeps its reviewer" in r for r in reasons), reasons)
