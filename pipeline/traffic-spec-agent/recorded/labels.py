@@ -16,8 +16,12 @@ A recorded label is read by `verdict_of`: `violation`, `violated` and `non_compl
 unlabelled); so do `judgment call` and `judgment_call`: such a recording awaits its label from the
 independent human study. A label the human study gave is recorded as `human study: compliant` or
 `human study: violated` and from then on is a plain label; it enters only through the dataset build's
-human labels (`recorded.dataset`), so delivery metadata stating it is refused. Any other label is an
-error, never dropped silently.
+human labels (`recorded.dataset`), so delivery metadata stating it is refused. A disputed label is the
+operator's to decide: the operator's ruling on a recording is recorded as `operator ruling: compliant`,
+`operator ruling: violated` or `operator ruling: not_applicable`, replaces whatever label the delivery
+gave, and from then on is a plain label; it too enters only through the dataset build (its operator
+labels), and delivery metadata stating it is refused. Any other label is an error, never dropped
+silently.
 """
 from __future__ import annotations
 
@@ -32,6 +36,10 @@ NO_VERDICT = {"unknown", "inconclusive", "judgment call", "judgment_call"}
 #: The prefix of a label the independent human study gave, and the verdicts it may give.
 HUMAN = "human study: "
 HUMAN_VERDICTS = ("compliant", "violated")
+
+#: The prefix of a label the operator gave by ruling on a recording, and the verdicts it may give.
+OPERATOR = "operator ruling: "
+OPERATOR_VERDICTS = ("compliant", "violated", "not_applicable")
 
 #: The label contract, confirmed by the operator.
 CONTRACT = {"subject": "ego", "scope": "whole recording", "provisional": False}
@@ -68,6 +76,8 @@ def verdict_of(recorded_label: str | None) -> str | None:
     key = str(recorded_label or "").strip().lower()
     if key.startswith(HUMAN) and key[len(HUMAN):] in HUMAN_VERDICTS:
         return key[len(HUMAN):]
+    if key.startswith(OPERATOR) and key[len(OPERATOR):] in OPERATOR_VERDICTS:
+        return key[len(OPERATOR):]
     if key in VERDICTS:
         return VERDICTS[key]
     if not key or key in NO_VERDICT or key.startswith("unresolved"):
@@ -87,6 +97,13 @@ def human(verdict: str) -> str:
     return HUMAN + verdict
 
 
+def operator(verdict: str) -> str:
+    """The recorded label of a verdict the operator gave by ruling; `LabelError` for any other verdict."""
+    if verdict not in OPERATOR_VERDICTS:
+        raise LabelError(f"operator verdict {verdict!r} is not one of {list(OPERATOR_VERDICTS)}")
+    return OPERATOR + verdict
+
+
 def from_metadata(meta: dict, where: str = "metadata") -> Label:
     """A recording's label from its delivery metadata: `expected_label` (a string or null). A
     contract other than v1 or an unrecognized label is refused (`LabelError`)."""
@@ -94,9 +111,13 @@ def from_metadata(meta: dict, where: str = "metadata") -> Label:
     raw = meta.get("expected_label")
     if raw is not None and not isinstance(raw, str):
         raise LabelError(f"{where}: expected_label {raw!r} is not a string or null")
-    if str(raw or "").strip().lower().startswith(HUMAN):
+    key = str(raw or "").strip().lower()
+    if key.startswith(HUMAN):
         raise LabelError(f"{where}: expected_label {raw!r}: a human-study label enters only through the dataset "
                          "build's human labels, never from delivery metadata")
+    if key.startswith(OPERATOR):
+        raise LabelError(f"{where}: expected_label {raw!r}: an operator ruling enters only through the dataset "
+                         "build's operator labels, never from delivery metadata")
     try:
         verdict = verdict_of(raw)
     except LabelError as e:
