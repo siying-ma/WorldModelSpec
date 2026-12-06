@@ -990,7 +990,7 @@ class PromptScope(unittest.TestCase):
             self.assertEqual(text.count("**Library summary** — published and currently planned nodes"), 1, name)
             self.assertIn("“not composable” is not\n  a usable build dependency", text, name)
             self.assertNotIn("**Library summary** — accepted nodes", text, name)
-            self.assertIn("| node | law | binders | atoms claimed | cases declared | build | law state |", text, name)
+            self.assertIn("| node | law | binders | atoms claimed | duty | applicability words | parameters | cases declared | build | law state |", text, name)
 
     def test_no_prompt_of_a_labels_run_carries_the_old_node_review_wording(self):
         with self.labels_run() as (run, _ledger, _training, by_id):

@@ -269,6 +269,27 @@ def mps (n : Int) : Term := .lit (metresPerSecond n) .metrePerSecond
 #guard v 0 (.atom "st_lane_adjacency" [.nat 7, .lit "left", .nat 8] []) = .f          -- first from the left: none there
 #guard v 0 (.atom "st_lane_adjacency" [.nat 7, .lit "right", .nat 8] []) = .u         -- neighbour not observed
 #guard v 0 (.cmp (.measure "st_lane_adjacency" [.nat 7, .lit "count"]) .eq (.lit (Q.ofInt 2) .count)) = .t
+
+-- Connectivity relates lane endpoints. Other observed kinds do not need a successor list.
+def connectivityScene : Scene :=
+  { t := 0, structures :=
+    [ { id := 100, kind := .lane, lane := some { leadsTo := some [101] } }
+    , { id := 101, kind := .lane, lane := some { leadsTo := some [] } }
+    , { id := 102, kind := .lane }
+    , { id := 103, kind := .shoulder }
+    , { id := 104, kind := .bicycleLaneOrPath }
+    , { id := 105, kind := .shoulder, unobservedKinds := [.lane] } ] }
+def connectivityValue (s : Scene) (a b : Nat) : Tri :=
+  evalTri (SemCtx.mk' [s] {}) 0 (.atom "st_lane_connectivity" [.nat a, .nat b] [])
+#guard connectivityValue connectivityScene 100 101 == .t
+#guard connectivityValue connectivityScene 101 100 == .f
+#guard connectivityValue connectivityScene 102 100 == .u
+#guard connectivityValue connectivityScene 100 103 == .f
+#guard connectivityValue connectivityScene 103 100 == .f
+#guard connectivityValue connectivityScene 104 100 == .f
+#guard connectivityValue connectivityScene 105 100 == .u
+#guard connectivityValue connectivityScene 999 100 == .u
+#guard connectivityValue connectivityScene 102 999 == .u
 #guard v 0 (.atom "ru_rider_posture" [X, .lit "on_seat"] []) = .u
 #guard why 0 (.atom "dev_traffic_signal_shows" [.nat 9, .lit "purple"] []) = [.malformed "purple"]
 

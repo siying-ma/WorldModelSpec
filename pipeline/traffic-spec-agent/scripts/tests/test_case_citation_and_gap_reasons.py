@@ -92,6 +92,16 @@ class CaseCitation(unittest.TestCase):
 
 
 class LibrarySummaryCases(unittest.TestCase):
+    def test_reuse_catalogue_exposes_duty_scope_and_parameters(self):
+        accepted = {**copy.deepcopy(TARGET), "params": ["p.bound"], "elements": [],
+                    "segmentation": [{"id": "a", "role": "condition", "text": "within the area"},
+                                     {"id": "b", "role": "obligation", "text": "keep | clear"}]}
+        run = SimpleNamespace(law_entries={}, all_nodes=lambda: {accepted["node_id"]: accepted})
+        with mock.patch("harness.store.state.Availability") as av:
+            av.return_value.code.return_value = "usable"
+            text = plan.library_summary(run)
+        self.assertIn("keep \\| clear | within the area | p.bound", text)
+
     def test_published_and_planned_nodes_show_their_cases(self):
         accepted = {**copy.deepcopy(TARGET), "elements": []}
         pending = {**copy.deepcopy(PLAIN), "node_id": "TST_9_d", "elements": [],

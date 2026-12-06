@@ -60,6 +60,10 @@ Run mode: `{mode}`.
   with one of the admissible values, and the gate checks the body on each of them.
 - A body may call an accepted concept of the catalogue (`.derived "drv_<family>_<name>" …`,
   `Term.quantity …`) but never itself, and never a rule.
+  A subexpression an accepted concept already supplies is such a call with the record's actual
+  arguments and parameters, never a copy of its body. The gate checks the raw body for these
+  copies; expanding legitimate calls for evaluation does not count as copying. If the record
+  fails to claim the needed concept, report that mapping defect instead of inlining it.
 - The body is expanded into the caller's formula before evaluation. Its atoms are the caller's;
   its unknowns are the caller's. Unobserved is unknown, never false.
 

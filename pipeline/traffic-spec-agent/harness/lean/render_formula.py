@@ -262,8 +262,12 @@ def canonical(body, arg_names: list[str], param_names: list[str]) -> str:
                 out[k] = ren(v)
             elif k == "param":
                 out[k] = params.get(v, v)
-            elif k in ("subject", "distance_while", "heading_since"):
+            elif k in ("subject", "distance_while", "heading_since", "who"):
                 out[k] = ren(v)
+            elif k == "map" and isinstance(v, dict):
+                # Map keys name the provider's binders; only values are in the
+                # caller's scope and participate in its alpha-renaming.
+                out[k] = {inner: ren(outer) for inner, outer in v.items()}
             else:
                 out[k] = walk(v)
         return out
