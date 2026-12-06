@@ -384,17 +384,21 @@ def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bo
     another reason of its own, never only for composing a fenced node) is handed to the operator on
     `decision:<law>`, uncharged, an accepted one losing its acceptance first (`revoke_law`). In a
     generation launch (`generation`), a law a subset run copied from its source (`inherited`) with such
-    a node joins the subset instead (`join_subset`). The laws whose nodes are fenced only through it
-    are routed after, from their codes, which name it (`revalidate_acceptance`). Returns the operator's
-    notices."""
+    a node joins the subset instead (`join_subset`), and so does one whose node is fenced only through a
+    concept fenced for a cause of its own (its planner writes that concept's successor). The other laws
+    whose nodes are fenced only through a fenced record are routed after, from their codes, which name it
+    (`revalidate_acceptance`). Returns the operator's notices."""
     nodes, out, joins = run.all_nodes(), [], {}
     for i in kept:
         f = run.fenced[i]
-        if f.get("reason") == "dependency" and f.get("provider") in run.fenced:
-            continue
         law = Node(nodes[i]).law
         e = ledger.entries.get(law)
-        if generation and e is not None and e.inherited and e.state not in ("blocked", "failed"):
+        inherited = generation and e is not None and e.inherited and e.state not in ("blocked", "failed")
+        if f.get("reason") == "dependency" and f.get("provider") in run.fenced:
+            if inherited and fence_root(run, i) in run.all_concepts():
+                joins.setdefault(law, []).append(i)
+            continue
+        if inherited:
             joins.setdefault(law, []).append(i)
             continue
         if law not in ledger.entries or ledger.entries[law].state in ("blocked", "failed"):
@@ -408,6 +412,16 @@ def split_fence_routes(run: Run, ledger: Ledger, kept: list[str], generation: bo
     for law, ids in sorted(joins.items()):
         out += join_subset(run, ledger, law, ids)
     return out
+
+
+def fence_root(run: Run, ident: str) -> str:
+    """The record a dependency fence of `ident` rests on: its provider, followed through providers
+    fenced for dependency in turn, up to one fenced for a cause of its own (or no longer fenced)."""
+    seen = set()
+    while ident not in seen and (run.fenced.get(ident) or {}).get("reason") == "dependency" and run.fenced[ident].get("provider"):
+        seen.add(ident)
+        ident = run.fenced[ident]["provider"]
+    return ident
 
 
 def join_subset(run: Run, ledger: Ledger, law: str, ids: list[str]) -> list[str]:

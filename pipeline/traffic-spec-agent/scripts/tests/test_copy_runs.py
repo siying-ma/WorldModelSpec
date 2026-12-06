@@ -332,6 +332,34 @@ class FailingCopiedRecordJoins(unittest.TestCase):
         the gate, so the fence on the copied version's code does not hold the law for the operator."""
         self.joins(node("L_22", "shall keep right.", C, derived=["drv.motion.slow"]))
 
+    def test_laws_whose_nodes_are_fenced_through_a_failing_copied_concept_join(self):
+        """A copied concept that fails today's gates fences the copied nodes calling it: their laws join
+        the subset, uncharged, and plan the concept's successor; none is held for the operator."""
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            source(f)
+            laws = copy_laws(f, D)
+
+            class Once(dict):
+                def get(self, k, default=None):
+                    return self.pop(k, default)
+            w.admission = Once({"drv.motion.slow": "CHECK_FAIL"})
+            w.calls.clear()
+            with mock.patch.object(integrate, "gate_digest", lambda: "the gate changed since the source"):
+                statuses = launch_copy(f, laws)
+            self.assertEqual(statuses[-1], "awaiting_review", statuses)
+            planned = sorted({law for (kind, k, it) in w.calls if kind == "plan" for law in k.split(",")})
+            self.assertIn(A, planned)
+            self.assertIn(C, planned)
+            ledger = {x["law"]: x for x in copy_state()["ledger"]}
+            for law in (A, C):
+                with self.subTest(law=law):
+                    e = ledger[law]
+                    self.assertFalse(any(str(g).startswith("decision:") for g in e["gaps"]), e)   # never held
+                    self.assertEqual(e["attempts"], 0)
+                    self.assertFalse(e.get("inherited"))
+            self.assertNotIn("copied_from", copy_state()["accepted_concepts"].get("drv.motion.slow", {}))
+
 
 if __name__ == "__main__":
     unittest.main()
