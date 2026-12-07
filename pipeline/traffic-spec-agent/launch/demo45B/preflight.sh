@@ -77,6 +77,14 @@ if [ ! -f "$OPENAI_KEY_FILE" ]; then fail "the OpenAI key file $OPENAI_KEY_FILE 
 elif [ "$(stat -c %a "$OPENAI_KEY_FILE")" != 600 ]; then fail "$OPENAI_KEY_FILE has mode $(stat -c %a "$OPENAI_KEY_FILE"): chmod 600 it"
 elif grep -qE '^(export )?OPENAI_API_KEY=.+' "$OPENAI_KEY_FILE"; then pass "the OpenAI key file is present, mode 600, with OPENAI_API_KEY (not printed)"
 else fail "$OPENAI_KEY_FILE has no OPENAI_API_KEY=... line"; fi
+# OpenAI is called directly under gpt-6.1-sol (launch.sh): a gateway base url or another model name would make the
+# copied aggregate admissions stale, and the laws that claim them would be planned again
+if [ -n "${OPENAI_BASE_URL:-}" ] || grep -qE '^(export )?OPENAI_BASE_URL=' "$OPENAI_KEY_FILE" 2>/dev/null; then
+  fail "OPENAI_BASE_URL is set (in the shell or in $OPENAI_KEY_FILE): this run calls OpenAI directly; remove it and use a direct OpenAI key"
+else pass "no OPENAI_BASE_URL: OpenAI is called directly"; fi
+[ "${REVIEWER_MODEL:-}" = gpt-6.1-sol ] && [ "${VERIFIER_MODEL:-}" = gpt-6.1-sol ] \
+  && pass "reviewer and verifier model: gpt-6.1-sol" \
+  || fail "the reviewer and verifier model must be gpt-6.1-sol (now ${REVIEWER_MODEL:-unset} / ${VERIFIER_MODEL:-unset}); start with launch.sh"
 
 # ---------------------------------------------------------------- tools
 if command -v claude >/dev/null; then

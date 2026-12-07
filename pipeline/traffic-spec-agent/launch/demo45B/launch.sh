@@ -7,10 +7,10 @@
 # (scripts/run-generation.sh, `stage handover`); it ends on a budget pause or any other stop, and never raises a limit.
 # It first runs launch/demo45B/preflight.sh (nothing is spent unless every check passes), then writes the run's
 # subset files (scripts.subset_laws, no law listed) and starts the launcher in the background and returns. The
-# run's settings are written below and kept by every resume; none is taken from the shell except REVIEWER_MODEL and
-# VERIFIER_MODEL, which an environment value overrides at this launch only. A model named through a gateway carries
-# the `openai:` prefix (the default below), which routes it to the OpenAI runner at OPENAI_BASE_URL; its price is
-# the row of config/model_prices.json for the name without the prefix. The rule reviewer S calls the same model
+# run's settings are written below and kept by every resume; none is taken from the shell. OpenAI is called directly
+# (OPENAI_API_KEY, no OPENAI_BASE_URL) under the model name gpt-6.1-sol: the copied run admitted its aggregates under
+# that name, and an admission's inputs include the model names, so any other name (a gateway's included) would make
+# them stale and send every law that claims an aggregate back to planning. The rule reviewer S calls the same model
 # (the run's reviewer model).
 # Run from pipeline/traffic-spec-agent:  bash launch/demo45B/launch.sh      (RUN_ID may be set; default demo45B-<MMDD-HHMM>)
 set -euo pipefail
@@ -29,9 +29,9 @@ export BEHAVIOUR_REVIEWER=s                            # fixed at the run's firs
 export LABEL_DATASET="$(cd .. && pwd)/datasets/demo-none-train"   # no law has training data: review-only repair for every law
 export WORKERS=16 PLAN_BATCH=8 GATE_BUDGET=6           # 16 Claude sessions at once
 export MODEL='claude-opus-5-5[1m]' PLAN_EFFORT=high CODE_EFFORT=high JUDGE_EFFORT=medium         # planning, coding, judging
-export REVIEWER_MODEL="${REVIEWER_MODEL:-openai:openai/openai/gpt-6.1-sol}"                       # concept reviewer and rule reviewer S
+export REVIEWER_MODEL=gpt-6.1-sol                    # concept reviewer and rule reviewer S, direct OpenAI (see above)
 export REVIEW_EFFORT=high
-export VERIFIER_MODEL="${VERIFIER_MODEL:-openai:openai/openai/gpt-6.1-sol}"                       # aggregate verifier
+export VERIFIER_MODEL=gpt-6.1-sol                    # aggregate verifier, direct OpenAI
 export VERIFIER_EFFORT=high
 export CLAUDE_BUDGET=200 OPENAI_BUDGET=45 TOTAL_BUDGET=245 VERIFIER_CAP=20 REVIEW_BUDGET=40      # run-wide limits, USD
 export SESSION_CAP=8 REPAIR_CAP=8 JUDGE_CAP=2          # per-session Claude limits, USD
