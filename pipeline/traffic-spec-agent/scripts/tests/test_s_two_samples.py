@@ -17,6 +17,11 @@
   a concept body, a parameter value, a reference to a changed rule.
 - The re-check in a repair: a finding a reader's or the target's re-check reports off the changed part is a
   note and keeps the candidate, on the label line and on the review line.
+- A regression confirmed (`behaviour_review.recheck_second`, `confirm_regressions`): with a reviewer of two
+  samples, a re-check whose first sample reports a regression asks a second sample of the same request under
+  the slot `|s1`; a regression both hold rolls the candidate back, one only the first holds is a note and the
+  candidate is kept; no regression, no second call; a resumed repair adopts the stored second answer; a
+  second answer that fails validation fails the re-check and rolls the candidate back.
 No model, no Lean: the reviewer is the scripted stand-in (`fake_reviewer`), offering an anchored re-review
 where a test needs one."""
 import json
@@ -410,6 +415,111 @@ class InARepair(Base):
             self.assertEqual((row["disposition"], row["findings"], row["recheck"]["resolved"]), ("s_clear", [], ["f1"]))
             self.assertIn(("y1", br.RECHECK_NOTE), [(n["key"], n["why"]) for n in row["notes"]])
 
+
+def two_conditions(law: str, *findings) -> dict:
+    """An S-shaped answer: the law's one obligation with two conditions on the stand-in's span, and `findings`."""
+    from scripts.tests.test_review_only_closure import QUOTE
+    return {"obligations": [{"id": "O1", "quote": QUOTE, "quote_source": law,
+                             "conditions": [{"id": c, "kind": "required_conduct", "quote": QUOTE, "quote_source": law,
+                                             "rating": "match"} for c in ("C1", "C2")]}],
+            "rule_extra_conditions": [], "findings": list(findings), "holes": [], "problems": []}
+
+
+class RegressionConfirmed(Base):
+    """The review line's repair of L-2 (no training data, listed finding f1 on C1): its candidate's re-check
+    resolves f1 and reports r1 on C2, a part the candidate changed."""
+
+    @staticmethod
+    def world():
+        from scripts.tests.test_review_only_closure import closing, s_finding, without_data
+        cm = closing({L[2]: two_conditions(L[2], s_finding(L[2], "f1"))}, repair_attempts=1)
+        run, ledger, training, by_id, fake, seen, persist = cm.__enter__()
+        without_data(run, ledger, L[2])
+        fake.samples = 2
+        return cm, (run, ledger, training, by_id, fake, s_finding)
+
+    def run_world(self, first, second, **kw):
+        from scripts.tests.test_review_only_closure import repairs
+        cm, (run, ledger, training, by_id, fake, s_finding) = self.world()
+        self.addCleanup(cm.__exit__, None, None, None)
+        script(fake, L[2], *[a for a in (first, second) if a is not None])
+        sent = len(fake.sends)
+        to_user = []
+        out = repairs(run, ledger, training, by_id, to_user)
+        return run, ledger, fake, out, fake.sends[sent:], to_user
+
+    def regress(self):
+        from scripts.tests.test_review_only_closure import s_finding
+        return two_conditions(L[2], s_finding(L[2], "r1", condition="C2"))
+
+    def ops(self, run):
+        mine = br.op_id(f"repair:{L[2]}:review:1", L[2])
+        return {op: o for op, o in br.read_ops(run).items() if op.startswith(mine[:-len("|s0")])}
+
+    def test_a_regression_both_samples_hold_rolls_the_candidate_back(self):
+        from scripts.tests.test_review_only_closure import s_finding
+        run, ledger, fake, out, sends, _ = self.run_world(self.regress(), two_conditions(L[2], s_finding(L[2], "g1", condition="C2")))
+        self.assertEqual(out, {L[2]: ["rolled_back"]})
+        self.assertEqual(len(sends), 2)
+        first = br.op_id(f"repair:{L[2]}:review:1", L[2])
+        self.assertEqual(sorted(self.ops(run)), [first, br.second_op(first)])
+        self.assertEqual({o["request_sha"] for o in self.ops(run).values()}.__len__(), 1)       # the same request, two calls
+        outcome = run.label_states[L[2]]["last_repair"]["outcome"]
+        self.assertIn("held by both re-check samples", outcome)
+        self.assertLess(outcome.index("regressed"), outcome.index("resolved"))                 # the regression is said first
+        self.assertEqual(br.own_status(run, ledger, L[2])["row"]["findings"][0]["key"], "f1")  # nothing published
+
+    def test_a_regression_of_the_first_sample_only_is_a_note_and_the_candidate_is_kept(self):
+        run, ledger, fake, out, sends, _ = self.run_world(self.regress(), two_conditions(L[2]))
+        self.assertEqual(out, {L[2]: ["committed"]})
+        self.assertEqual(len(sends), 2)
+        row = br.own_status(run, ledger, L[2])["row"]
+        rc = row["recheck"]
+        self.assertEqual((rc["resolved"], rc["regressions"], [x["key"] for x in rc["single_sample_regressions"]]), (["f1"], [], ["r1"]))
+        self.assertEqual([s["sample"] for s in rc["samples"]], [0, 1])
+        self.assertEqual(rc["samples"][1]["operation"], br.second_op(rc["operation"]))
+        self.assertIn(("r1", s_checks.SINGLE_SAMPLE, 0), [(n["key"], n["why"], n.get("sample")) for n in row["notes"]])
+        self.assertEqual((row["disposition"], row["findings"]), ("s_clear", []))
+
+    def test_no_regression_asks_no_second_sample(self):
+        run, ledger, fake, out, sends, _ = self.run_world(two_conditions(L[2]), None)
+        self.assertEqual(out, {L[2]: ["committed"]})
+        self.assertEqual(len(sends), 1)
+        self.assertEqual(len(self.ops(run)), 1)
+        self.assertNotIn("samples", br.own_status(run, ledger, L[2])["row"]["recheck"])
+
+    def test_a_resumed_repair_adopts_the_stored_second_answer(self):
+        from scripts.tests.test_review_only_closure import repairs
+        cm, (run, ledger, training, by_id, fake, s_finding) = self.world()
+        self.addCleanup(cm.__exit__, None, None, None)
+        script(fake, L[2], self.regress(), two_conditions(L[2]))
+        sent, real, calls = len(fake.sends), br.confirm_regressions, []
+
+        def stop_once(*a, **kw):
+            calls.append(1)
+            if len(calls) == 1:
+                raise KeyboardInterrupt("stopped after the second answer was stored")
+            return real(*a, **kw)
+        with mock.patch.object(br, "confirm_regressions", stop_once):
+            with self.assertRaises(KeyboardInterrupt):
+                repairs(run, ledger, training, by_id, [])
+            self.assertEqual(len(fake.sends), sent + 2)
+            self.assertEqual({o["state"] for o in self.ops(run).values()}, {"answered"})
+            out = repairs(run, ledger, training, by_id, [])
+        self.assertEqual(out, {L[2]: ["committed"]})
+        self.assertEqual(len(fake.sends), sent + 2)                                          # neither answer asked again
+        rc = br.own_status(run, ledger, L[2])["row"]["recheck"]
+        self.assertEqual((rc["samples"][1]["operation"], [x["key"] for x in rc["single_sample_regressions"]]),
+                         (br.second_op(rc["operation"]), ["r1"]))
+
+    def test_an_invalid_second_sample_fails_the_re_check_as_an_invalid_first_does(self):
+        run, ledger, fake, out, sends, to_user = self.run_world(self.regress(), answer(problems=["a quote is not in the law"]))
+        self.assertEqual(out, {L[2]: ["rolled_back"]}, to_user)
+        self.assertEqual(len(sends), 2)
+        self.assertEqual(br.infra_failures(run, L[2]), 0)
+        last = run.label_states[L[2]]["last_repair"]
+        self.assertIn("second sample", last["outcome"])
+        self.assertEqual(br.own_status(run, ledger, L[2])["row"]["findings"][0]["key"], "f1")  # nothing published
 
 if __name__ == "__main__":
     unittest.main()

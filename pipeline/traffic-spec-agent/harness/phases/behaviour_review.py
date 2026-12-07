@@ -76,14 +76,23 @@ slot asked again on another input is failed and counted, never resent under its 
 The candidate's review check (`review_hook`). For every law a change reaches that holds a
 credential, an exemption or a finding result: an unchanged `check_key` passes; otherwise the law is
 rendered on the candidate, an unchanged input carried, a changed input re-checked inside the candidate
-by one call, and the law's review must be preserved. Where the reviewer offers it (`anchoring`), the
-re-check is anchored on the law's committed row: the reviewer is shown the items of that row's answer
+by one call, and by a second call of the same request when the first reports a regression and the
+reviewer takes two samples (`recheck_second`), and the law's review must be preserved. Where the
+reviewer offers it (`anchoring`), the re-check is anchored on the law's committed row: the reviewer is shown the items of that row's answer
 (`earlier_for`: the first answer of the law's review) and assesses them again under their ids; whether the
 input changed is decided on the request without those items (`plain_input_key`), which an anchored row
 records beside its own key (`plain_input_key`, read by `input_key_of`). The first sample of a review in
 the review stage is never anchored. The re-check judges only the row's findings (the law's repair list) and the rule
 parts the candidate changed (`recheck`, `changed_since`): a finding or a hole it reports on a changed part
-that the law did not hold is a regression (`non_regression`), anything else it reports a note. The
+that the law did not hold is a regression (`non_regression`), anything else it reports a note. A regression
+must be confirmed as a review's finding is: the second sample, asked on the same request anchored on the same
+row, must hold a finding or a hole at its place (`s_checks.combine_samples`, `confirm_regressions`); one the
+first sample alone holds is a note. The listed findings are resolved by the first sample alone, and no second
+sample is asked when the first reports no regression. The second sample's operation is the slot beside the
+first's (`second_op`), its answer stored and adopted like any call's, and the row's re-check records both
+samples (`recheck.samples`) and the regressions of the first sample only (`single_sample_regressions`); a
+second answer that fails validation fails the re-check, as an invalid first answer does, and a second call
+that did not run is handled as the first's (`recheck_second`). The
 candidate's row of the law (`after_recheck`) keeps the listed findings the re-check did not resolve and
 the law's holes, and appends the re-check's notes: the repair list never grows from a re-check. An
 exemption stays. A failed, unknown or unsent review keeps the candidate from committing. A law
@@ -93,8 +102,8 @@ stage's work.
 Limits (persistent): `property_failures` (answers judged `s_failed`, or an answered operation failed
 on a changed input: `property_attempts`), in `review_states`; the infrastructure count (a call not
 executed or of unknown outcome, a stored answer lost, a request the export or the renderer's
-infrastructure could not build, a second sample that could not be asked or whose answer failed
-validation: `infra_attempts` beyond the first), `review_states`' `infra_failures`
+infrastructure could not build, a second sample of a review that could not be asked or whose answer
+failed validation: `infra_attempts` beyond the first), `review_states`' `infra_failures`
 plus the law's rows of the run's append-only infrastructure log (`review_infra.jsonl`), which no
 resume, candidate or rollback resets (`infra_failures`). A render defect or an input beyond the bound
 is no infrastructure failure: it is the row `s_incomplete`. An answer from another model, and a
@@ -1855,8 +1864,9 @@ def non_regression(was: dict, row: dict) -> tuple[bool, str]:
     """Whether a candidate's row of a law keeps what the law had (its review is preserved): an exemption
     stays; a law with a credential or standing on findings keeps a disposition that may be carried, and its
     re-check (`recheck`, kept in the row) finds no finding and no hole on a rule part the candidate changed
-    that the law did not hold (`regressions`); what the re-check reports elsewhere is a note. A row carried
-    on an unchanged input made no re-check: the rules it was shown did not change, so nothing regressed. A
+    that the law did not hold (`regressions`), confirmed by its second sample when the reviewer takes two
+    (`confirm_regressions`); what the re-check reports elsewhere, or its first sample alone, is a note. A row
+    carried on an unchanged input made no re-check: the rules it was shown did not change, so nothing regressed. A
     row that is neither carried nor re-checked (a request not sent: `s_incomplete`) preserves nothing. No
     other uncredentialed law has a prior result to keep here."""
     now = row["disposition"]
@@ -1874,9 +1884,12 @@ def non_regression(was: dict, row: dict) -> tuple[bool, str]:
 
 def regressed(row: dict) -> str:
     """What a candidate's row's re-check found on rule parts the candidate changed that the law did not hold
-    (`recheck`'s `regressions`), as one line; empty when nothing."""
-    reg = list((row.get("recheck") or {}).get("regressions") or [])
-    return (f"its re-check finds {len(reg)} new findings or holes on rule parts the candidate changed: "
+    (`recheck`'s `regressions`: with a second sample, those both samples hold, `confirm_regressions`), as one
+    line; empty when nothing."""
+    rc = row.get("recheck") or {}
+    reg = list(rc.get("regressions") or [])
+    both = ", held by both re-check samples" if rc.get("samples") else ""
+    return (f"its re-check finds {len(reg)} new findings or holes on rule parts the candidate changed{both}: "
             + "; ".join(f"{x.get('entry')} {x.get('kind')} at {_where_in_rules(x.get('location'))}" for x in reg[:4])) if reg else ""
 
 
@@ -2023,6 +2036,78 @@ def after_recheck(run, listed: dict, fresh: dict, answer, rendered, policy: str)
                     f"{len(rc['regressions'])} regression(s) on changed rule parts, {len(notes)} note(s)")}
 
 
+def confirm_regressions(row: dict, first: dict, second: dict, second_answer, ctx) -> dict:
+    """The candidate's row `row` of a re-checked law (`after_recheck`, from the re-check's first sample, judged
+    into the row `first`) once its regressions are read against the re-check's second sample (`second`, its
+    judgment, from the answer `second_answer`), asked on the same request, whose context is `ctx`. A regression
+    stands only when the second sample holds a finding or a hole at its place, by the rule of a review's two
+    samples (`s_checks.combine_samples`). Both samples are anchored on the same earlier answer, the one named by
+    `ctx`'s earlier items, so they share the ids of its items: the regressions are read as the findings and holes
+    of an answer with those ids, and an added condition is matched by its id only when that id is one of the
+    earlier added conditions' (an id an answer gives a condition of its own names nothing in the other sample);
+    otherwise by its node, distinction and effect. A finding on an item neither sample was shown agrees with
+    nothing, and a re-check not anchored (no earlier items) confirms no finding. Each regression the second
+    sample does not hold is a note of the first sample only (`s_checks.single_note`). Resolution of the listed
+    findings is the first sample's and is not read again. The row's re-check (`recheck`) keeps the confirmed
+    regressions (`regressions`), the others (`single_sample_regressions`) and both samples (`samples`); the
+    row's notes gain the unconfirmed ones."""
+    from . import s_checks
+    rc = dict(row["recheck"])
+    reg = list(rc.get("regressions") or [])
+    shared = set(s_checks.earlier_extra_ids(ctx))
+    views = [(x, {**x, "extra": None} if x.get("entry") == "finding" and x.get("extra") and x["extra"] not in shared else x)
+             for x in reg]
+    anchor = ((ctx or {}).get("earlier") or {}).get("answer_sha") if isinstance(ctx, dict) else None
+    one = {"answer_sha": anchor, "assessed": 0, "findings": [v for x, v in views if x.get("entry") == "finding"],
+           "holes": [v for x, v in views if x.get("entry") == "hole"]}
+    comb = s_checks.combine_samples(one, second, second_answer, ctx, row.get("policy") or DEFAULT_COVERAGE)
+    held = comb["findings"] + comb["holes"]
+    confirmed = [x for x, v in views if any(v is k for k in held)]
+    alone = [x for x, v in views if not any(v is k for k in held)]
+    notes = [{**s_checks.single_note(x, 0, x.get("entry")), "recheck": rc.get("operation")} for x in alone]
+    rc.update(regressions=confirmed, single_sample_regressions=alone, samples=[sample_record(0, first), sample_record(1, second)])
+    return {**row, "recheck": rc, "notes": list(row.get("notes") or []) + notes,
+            "why": f"{row.get('why')}; a second sample holds {len(confirmed)} of the {len(reg)} regression(s), "
+                   f"{len(alone)} of the first sample only kept as notes"}
+
+
+def recheck_second(run, reviewer, law: str, rendered, key: str, op: str, cfg: dict, where: dict) -> tuple[str, tuple | None, str]:
+    """The second sample of a re-check whose first, asked on `rendered` (input key `key`) under the slot `op`,
+    reports a regression: the same request, anchored on the same earlier answer, sent once as an independent
+    call under the slot beside the first's (`second_op`, a new slot after one that ended with no answer to
+    adopt: `SAMPLE_ENDED`), or its stored answer adopted (a resumed re-check never pays for it twice), then
+    judged. Returns ("answered", (slot, outcome, judgment), "") for an answer, valid or not (an invalid one is
+    the re-check's failure, as an invalid first sample is), or (status, None, why) when no answer can be
+    judged, handled as the first sample's call is: nothing of the candidate is judged on its first sample
+    alone, so the candidate is not kept. A call not sent counts in the law's infrastructure count
+    (`note_infra`) and is `unavailable`; a slot bound to another input is failed, never resent, and its
+    successor asked once; a call of unknown outcome, or whose stored answer is lost, is `unavailable` (the
+    operator reconciles an unknown one); an answer from another model and a request the API rejected stop
+    every send of the run."""
+    slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
+    state, got = call(run, reviewer, law, rendered, key, slot)
+    if state == "failed":                       # a stored answer of another input: never resent; its successor is asked
+        slot = fresh_slot(run, second_op(op), SAMPLE_ENDED)
+        state, got = call(run, reviewer, law, rendered, key, slot)
+    if state == "answered":
+        return "answered", (slot, got, judge_answer(reviewer, got, rendered, cfg["coverage"])), ""
+    if state == "wrong_model":
+        stop = stop_for(run, law, slot, got)
+        return "unavailable", None, f"its re-check's second sample {slot} was answered by another model: stop `{stop['stop']}`"
+    if state == "rejected":
+        stop = rejection_stop(run, law, slot, got)
+        return "unavailable", None, (f"the API rejected its re-check's second sample {slot} as such: every send of the run is "
+                                     f"stopped (stop `{stop['stop']}`) until the operator acknowledges it")
+    if state == "failed":
+        return "fail", None, f"its re-check's second sample {slot} was bound to another input: failed, never resent"
+    if state == "not_executed":
+        n = note_infra(run, law, "not_executed", f"its re-check's second sample {slot} was not sent", where)
+        return "unavailable", None, (f"its re-check's second sample {slot} was not sent: nothing judged (an infrastructure "
+                                     f"failure, {n} of {cfg.get('infra_attempts')} retries beyond the first)")
+    return "unavailable", None, (f"its re-check's second sample {slot} {state}: nothing judged"
+                                 + (", reconcile it, it is never sent again" if state in ("held", "unknown") else ""))
+
+
 def fresh_slot(run, op: str, ended: tuple = UNSENT) -> str:
     """The slot an initiator's next call of a law takes: `op` itself, unless it ended in a state of `ended`
     (by default `UNSENT`: not executed, or rejected by the API), when the first of its numbered successors
@@ -2048,8 +2133,13 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
     is rendered on the candidate, an unchanged input carried, a changed one reviewed again under the operation
     `initiator` (its stored answer adopted on a resume, a changed input failed, never resent), and the
     row staged in the candidate's copies, published only with the commit. A changed input is re-checked
-    against the law's committed row (`after_recheck`), and the law's review must be preserved: no regression
-    on a rule part the candidate changed (`non_regression`). With `goal` `finding` the target is re-checked
+    against the law's committed row (`after_recheck`); when that sample reports a regression and the reviewer
+    takes two samples (`samples_of`), a second sample of the same request is asked (`recheck_second`, under
+    the slot beside the first's) and a regression stands only when both hold it (`confirm_regressions`); a
+    second sample whose answer fails validation is the re-check's failure (`fail`, its row `s_failed`, as an
+    invalid first sample's), one that did not run is handled as the first's call is. The law's review
+    must be preserved: no regression on a rule part the candidate changed (`non_regression`). With `goal`
+    `finding` the target is re-checked
     whole and must meet `repair_goal`. Other laws without a prior result are not reviewed: they become stale with the commit. A
     review that did not run (not sent, unknown, another model, rejected by the API) is `unavailable`, a
     failed one `fail`: neither commits. A request the export could not build, and a call not sent, count
@@ -2151,7 +2241,21 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                         if plain != key:
                             row["plain_input_key"] = plain
                         if row["disposition"] != "s_failed" and was.get("row"):
-                            row = after_recheck(run, was["row"], row, json.loads(got.text), rendered, cfg["coverage"])
+                            first = row
+                            row = after_recheck(run, was["row"], first, json.loads(got.text), rendered, cfg["coverage"])
+                            if row["recheck"]["regressions"] and samples_of(reviewer) > 1:
+                                state, two, why = recheck_second(run, reviewer, law, rendered, key, op, cfg, where)
+                                if two is None:
+                                    res(law, state, why)
+                                    continue
+                                slot, got1, judged1 = two
+                                second = _judged_row(*common, rendered, key, slot, got1, judged1, call_files(run, slot))
+                                if second["disposition"] == "s_failed":
+                                    row = {**second, "why": f"the re-check's second sample {slot} failed validation "
+                                                            f"({second['why'][:200]}): its first sample's regressions are "
+                                                            "neither confirmed nor dismissed"}
+                                else:
+                                    row = confirm_regressions(row, first, second, json.loads(got1.text), rendered.context)
             emit(view.review_evidence_file, view.review_states, law, row)
             if row["kind"] != "carried":
                 consume_rereview(view.review_states, law, row)

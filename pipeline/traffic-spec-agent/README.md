@@ -827,15 +827,19 @@ export program or the renderer is counted in the run's append-only `review_infra
 repair attempt; both counts survive restarts and stage switches. The operator's `review_decide
 rereview` makes a law's next review a fresh call instead of a carried judgment. Every
 repair candidate of the local stage re-checks, on the candidate, every law it reaches that holds a
-credential, an exemption or a finding: one call anchored on the decomposition of the law's review. The
-re-check judges only the law's listed findings (resolved when it no longer flags their item; kept on
-the list otherwise) and the rule parts the candidate changed (`s_render.changed_parts`: the indexed
+credential, an exemption or a finding: one call anchored on the decomposition of the law's review, and,
+when that call reports a regression, a second call of the same request under its own operation, budget
+reservation and stored answer (none when the first reports no regression). The re-check judges
+only the law's listed findings (resolved when its first call no longer flags their item; kept on the
+list otherwise) and the rule parts the candidate changed (`s_render.changed_parts`: the indexed
 paths whose rendered subtree differs from the law's committed rendering or that are new, every path of
 a rule whose head changed or that reads a concept whose body changed, and the paths that name a
 parameter or declaration whose shown value changed or refer to a changed rule): a finding or hole
-there that the law did not hold is a regression and rolls the candidate back; anything else it reports
-is a note, and the repair list never grows from a re-check. An exemption must stay, and a failed,
-unknown or unsent review rolls the candidate back. A
+there that the law did not hold, and that the second call also holds at the same place (the agreement
+rule of a review's two samples), is a regression and rolls the candidate back; one only the first call
+holds, and anything else it reports, is a note, and the repair list never grows from a re-check. An
+exemption must stay, and a failed, unknown or unsent review, the second call's included, rolls the
+candidate back. A
 review launch needs `REVIEW_BUDGET` and `TOTAL_BUDGET`, and so does a repairing labels launch of a
 run under `review: required`, whose candidates review again.
 
@@ -858,9 +862,9 @@ only the estimate of the work left falls back without it. `summary.json` names t
 - a law without training data is never label-checked: its findings go to the repair alone (the
   `review_findings` and `review_repair_goal` sections), counted against `REVIEW_REPAIR_ATTEMPTS`; a
   candidate whose checks all pass is kept when its re-check resolves at least one listed finding,
-  every remaining listed finding is still assessed (neither pending nor uncovered), it finds no new
-  finding or hole on a rule part the candidate changed, and no law it reaches loses an established review or
-  label result. Keeping such partial progress does not accept the law: the kept review still stands
+  every remaining listed finding is still assessed (neither pending nor uncovered), it finds no
+  regression (a new finding or hole on a rule part the candidate changed, held by both re-check
+  calls), and no law it reaches loses an established review or label result. Keeping such partial progress does not accept the law: the kept review still stands
   on its remaining findings and is the one the next attempt is measured against. Only once its
   review allows it (the complete review goal met) is the law accepted as
   `accepted_without_training_data`, counted apart from `unverified` and never as aligned. A law with

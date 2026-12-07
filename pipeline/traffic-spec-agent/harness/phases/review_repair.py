@@ -39,14 +39,16 @@ Without `review: required` every repair is a label repair (`label`), as before.
 The review side of a candidate (`review_check`). The review hook (`behaviour_review.review_hook`)
 re-checks every law the change reaches that holds a credential or finding result, and the target: one
 call anchored on the decomposition of the law's review (the items of its first answer), on the
-candidate's rules. A re-check judges only two things (`behaviour_review.recheck`):
+candidate's rules, and, when that call reports a regression, a second call of the same request
+(`behaviour_review.recheck_second`). A re-check judges only two things (`behaviour_review.recheck`):
 - each listed finding (the law's row's findings, its repair list): resolved when the re-check no longer
   flags its item in its dimension (or its added condition's id), reviewed but not fixed when it still
   does, uncovered (not assessed) when its item is withdrawn, dropped, unrated or cannot_rate, pending
   when a re-check that is not anchored cannot be read by id and the correspondence by span cannot choose;
 - each rule part the candidate changed (`s_render.changed_parts`, from the law's committed rendering
   and the candidate's): a finding or a hole the re-check reports there that is no listed finding and no
-  hole of the row is a regression.
+  hole of the row is a regression when the second sample holds a finding or a hole at the same place
+  (`behaviour_review.confirm_regressions`); one the first sample alone holds is a note.
 Everything else the re-check reports is a note. Every reached law's review must be preserved: no
 regression (`behaviour_review.non_regression`). The target's staged row (`behaviour_review.after_recheck`:
 the listed findings not resolved, the row's holes, the re-check's notes appended) is judged here against
@@ -257,9 +259,11 @@ def s_progress(old: dict, new: dict) -> SProgress:
     if disp not in behaviour_review.CARRIED:
         regressed.append(f"the review is {disp}")
     reg = list(rc.get("regressions") or [])
+    both = ", held by both re-check samples" if rc.get("samples") else ""
     if reg:
-        regressed.append("new findings or holes on rule parts the candidate changed: " + "; ".join(
+        regressed.append(f"new findings or holes on rule parts the candidate changed{both}: " + "; ".join(
             f"{x.get('entry')} {x.get('kind')} at {behaviour_review._where_in_rules(x.get('location'))}" for x in reg[:4]))
+    alone = len(rc.get("single_sample_regressions") or [])
     clean = behaviour_review.repair_goal({"row": old}, new)[0]
     unassessed = rc.get("uncovered") or ([] if rc or new.get("kind") == "carried" else [f.get("key") for f in findings_of(old)])
     p = SProgress(regressed, clean=clean, uncovered=[str(k) for k in unassessed],
@@ -267,9 +271,10 @@ def s_progress(old: dict, new: dict) -> SProgress:
     resolved, reviewed = list(rc.get("resolved") or []), list(rc.get("reviewed") or [])
     p.improved = bool(resolved) and not p.regressed and not p.uncovered and not p.pending
     p.why = (f"review {old.get('disposition')} → {disp}, listed findings {len(findings_of(old))} → {len(findings_of(new))}"
+             + (f"; regressed: {'; '.join(regressed)}" if regressed else "")
+             + (f"; {alone} regression(s) of the first re-check sample only, not held by the second: notes" if alone else "")
              + (f"; resolved: {resolved[:4]}" if resolved else "")
              + (f"; reviewed, not fixed: {reviewed[:4]}" if reviewed else "")
-             + (f"; regressed: {'; '.join(regressed)}" if regressed else "")
              + (f"; listed findings pending: {p.pending[:4]}" if p.pending else "")
              + (f"; listed findings not confirmed as still assessed: {p.uncovered[:4]}" if p.uncovered else ""))
     return p

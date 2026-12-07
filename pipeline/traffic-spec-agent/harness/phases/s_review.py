@@ -33,8 +33,10 @@ A review in the review stage takes `SAMPLES` answers (two): a plain review, then
 the first answer's items on the same rules, never shown its ratings; the review's findings and holes are
 those both answers hold at the same place (`s_checks.combine_samples`, called by
 `behaviour_review.review_law`). The re-check of a candidate after a repair is one answer anchored on the
-items of the law's review. The anchored re-review must be available (`s_render.anchoring_available`)
-for the two samples: otherwise the reviewer refuses to be used.
+items of the law's review, and a second answer to the same request when the first reports a regression,
+which stands only when both answers hold it at the same place (`behaviour_review.confirm_regressions`).
+The anchored re-review must be available (`s_render.anchoring_available`) for the two samples: otherwise
+the reviewer refuses to be used.
 
 `s-test` is a stand-in for rehearsals and tests: it renders the law's words and its rules' files
 without Lean, sends nothing and answers that it found nothing; its rows carry the test credential,
