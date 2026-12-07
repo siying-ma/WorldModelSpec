@@ -6,7 +6,7 @@
 # that every law is repaired on its review findings only. The launcher hands the run from stage to stage by itself
 # (scripts/run-generation.sh, `stage handover`); it ends on a budget pause or any other stop, and never raises a limit.
 # It first runs launch/demo45B/preflight.sh (nothing is spent unless every check passes), then writes the run's
-# subset files (scripts.subset_laws, no law listed) and starts the launcher in the background and returns. The
+# subset files (scripts.subset_laws, no law listed, one unused concept dropped) and starts the launcher in the background and returns. The
 # run's settings are written below and kept by every resume; none is taken from the shell. OpenAI is called directly
 # (OPENAI_API_KEY, no OPENAI_BASE_URL) under the model name gpt-6.1-sol: the copied run admitted its aggregates under
 # that name, and an admission's inputs include the model names, so any other name (a gateway's included) would make
@@ -18,6 +18,8 @@ export RUN_ID=${RUN_ID:-demo45B-$(date +%m%d-%H%M)}
 export BASELINE_BRANCH=remote/demo45-B                 # the code baseline a new run starts from (its tip)
 SOURCE_RUN=demo43d-1206-1005                           # committed on this branch under results/, as its stage G0 left it
 CORPUS=laws/example/demo/laws.jsonl                    # the 22 demo laws: the source's corpus, row for row
+DROP_CONCEPTS=drv.motion.heading_left_or_reversed_from_carrier   # an accepted concept of the source no rule calls (it fails
+                                                       # today's reuse gate); listed, it is not copied
 
 # ---------------------------------------------------------------- the run's settings
 export COPY_FROM=$SOURCE_RUN                           # every law copied, none planned again
@@ -43,7 +45,7 @@ SOURCE_RUN=$SOURCE_RUN CORPUS=$CORPUS bash launch/demo45B/preflight.sh 2>&1 | te
 set -e
 [ "$PRE" -eq 0 ] || { echo "preflight failed: nothing was started (send preflight-$RUN_ID.txt)" >&2; exit 2; }
 export PYTHONPATH="$(cd .. && pwd)/ontology_provenance${PYTHONPATH:+:$PYTHONPATH}"
-PYTHONDONTWRITEBYTECODE=1 "${PYTHON:-python3}" -m scripts.subset_laws "$RUN_ID" "$SOURCE_RUN" "$CORPUS" \
+PYTHONDONTWRITEBYTECODE=1 "${PYTHON:-python3}" -m scripts.subset_laws "$RUN_ID" "$SOURCE_RUN" "$CORPUS" --concepts $DROP_CONCEPTS \
   || { echo "the subset files of $RUN_ID could not be written from $SOURCE_RUN: nothing was started" >&2; exit 2; }
 source launch/demo45B/detach.sh
 echo "run $RUN_ID at $(git rev-parse --short HEAD), copied from $SOURCE_RUN: Claude \$$CLAUDE_BUDGET, OpenAI \$$OPENAI_BUDGET" \

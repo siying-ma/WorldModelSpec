@@ -45,7 +45,8 @@ OPENAI_API_KEY=<a direct OpenAI API key>
 `launch.sh` first runs `launch/demo45B/preflight.sh` (clone at the branch tip and clean, accounts and keys, tools,
 disk, the 22 laws, the source run and the dataset present, TMPDIR outside the clone, the Lean build, the doctor). If
 any check fails, nothing starts: send `preflight-<run id>.txt`. It then writes the run's law files
-(`python -m scripts.subset_laws <run id> demo43d-1206-1005 laws/example/demo/laws.jsonl`, no law listed: every
+(`python -m scripts.subset_laws <run id> demo43d-1206-1005 laws/example/demo/laws.jsonl --concepts drv.motion.heading_left_or_reversed_from_carrier`:
+no law listed, and that one concept, which no rule calls, is not copied; every
 law is copied) and starts the launcher in the background. Keep the clone's normal all-branch fetch configuration:
 do not clone with `--single-branch`.
 
