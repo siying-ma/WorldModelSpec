@@ -1,0 +1,240 @@
+{
+ "node_id": "LVMC_11_12_070_B",
+ "law_refs": [
+  "LVMC-11-12-070-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s0",
+   "text": "(B)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "Said driver having so yielded",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "may proceed",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s4",
+   "text": "the drivers of all other vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "approaching the intersection on the through highway",
+   "role": "trigger"
+  },
+  {
+   "id": "s6",
+   "text": "shall yield right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "to the vehicle about to enter or cross the through highway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicles\" is the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"); ru.aggregate is \"membership of a legal aggregate\", not a role. \"the drivers\" (DEF-NRS-484A-080) are read through their vehicles' controlled motion; \"all other\" is the subject's universality: every such vehicle is judged."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection",
+    "st.lane_enters",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.road.priority_way_at"
+   ],
+   "justification": "\"approaching the intersection on the through highway\": s occupies a travel region c (rel.occupies) whose entrance end is the intersection x (st.lane_enters, \"the intersection region a directed approach carrier runs into at its entrance end\") and which lies on a highway h (st.on_way, \"the public way (a highway region) a structure region lies on\"; st.highway) that is the priority way at x (drv.road.priority_way_at), the through highway of DEF-NRS-484A-275 (\"on which vehicular traffic is given the right-of-way\") read from its devices. The yield is owed at the entry the approach leads to: s enters x (drv.position.enters_region) from c (s occupies x since s occupied c)."
+  },
+  {
+   "span": "s6",
+   "atoms": [],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "\"Right-of-way\" (DEF-NRS-484A-210) is \"the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another vehicle or pedestrian approaching\"; yielding it is not entering x (drv.position.enters_region) while the vehicle owed precedence is crossing it."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "\"the vehicle\": a road user v other than s of the admitted aggregate DEF-NRS-484A-320::vehicle. \"about to enter or cross the through highway\" is an imminent movement, read through the movement it leads to: v has entered x (drv.position.enters_region v x) and still occupies it (rel.occupies), x lying on the through highway h, so that its entering or crossing is under way."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "s1",
+   "rule": "LVMC_11_12_070_A_o2",
+   "map": {
+    "s": "v"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s2",
+   "why": "\"may proceed\" grants the yielding driver permission to go on; it imposes nothing on the through-highway driver this node judges, and its duty is the same whether or not the words hold.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, of the vehicle aggregate, approaching an intersection x on the through highway, enters x at this observation (drv.position.enters_region s x) from a travel region c it occupied up to the entry (s occupies x since s occupied c), where c enters x (st.lane_enters c x) and lies on a highway h (st.on_way c h) that is the priority way at x (drv.road.priority_way_at x h).",
+ "obligation": "Re-binding x as the intersection s enters here: no road user v other than s, of the vehicle aggregate, occupies x here having occupied it continuously since an observation at which v entered x (drv.position.enters_region v x) and at which LVMC_11_12_070_A_o2, with its subject mapped to v, both applied (Formula.ruleApplies) and was complied with (Formula.rule) [Formula.since]: v came to x from an entrance to the through highway and entered having so yielded. Unknown where that history is unknown for some v.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s4",
+   "why": "\"the drivers\" are read through their vehicles' controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s5",
+   "why": "The through highway's designation is read from the devices that display it (drv.road.priority_way_at).",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s7",
+   "why": "\"about to enter or cross\" is an imminent movement, read through the movement it leads to: the vehicle has entered the intersection and is still in it.",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "s6",
+   "why": "Yielding the right-of-way is read as not entering the intersection while the vehicle owed precedence is in it; a conflict after s has entered is not judged by this node.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "v halted at the stop-controlled side street and entered x while s was far up the main street (v complied with LVMC_11_12_070_A_o2); v is still crossing when s, on a main-street lane, enters x."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same scene, s waiting short of x until v has left it, then entering."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s enters x from a stop-controlled side-street lane, not from the through highway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The forbid scene, but which regions the side street's stop sign governs is unobserved, so whether s's way is the priority way at x is unknown.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s enters x from the main street with no other road user in the scene."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "The forbid scene, except that v entered x while s was so close as to be an immediate hazard: v did not so yield, and s owes it no precedence under this node."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "LVMC_11_12_070_A_o2": "6f5a24c2b7dbe59da79ea8580c991d079efb9f6dbe1a8327561d6f6035f44740"
+ },
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

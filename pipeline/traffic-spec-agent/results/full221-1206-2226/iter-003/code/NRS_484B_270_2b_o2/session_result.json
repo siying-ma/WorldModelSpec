@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "cae6f7266ad04a47b5dff441f015d185",
+ "result": {
+  "duration_api_ms": 225845,
+  "stop_reason": "end_turn",
+  "session_id": "f95b5c5c-f73c-4f0d-8005-7ff9d854c702",
+  "total_cost_usd": 1.8130305600000003,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 117566,
+   "cache_read_input_tokens": 859308,
+   "output_tokens": 26787,
+   "output_tokens_details": {
+    "thinking_tokens": 14993
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 117566,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 963,
+     "cache_read_input_tokens": 119501,
+     "cache_creation_input_tokens": 2776,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2776
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 26787,
+    "cacheReadInputTokens": 859308,
+    "cacheCreationInputTokens": 117566,
+    "webSearchRequests": 0,
+    "costUSD": 1.8130305600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14993,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 117566,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_270_2b_o2 passed the gate with **OK** on the first of six runs (12 witnesses). Afterwards I only added a comment block to the rule file's header explaining how each span is written; the harness's own re-run will cover that version.\n\n**The rule** (written as the node maps it; I declared no narrowings):\n- **Who it binds:** s must be a motor vehicle.\n- **When it applies:** some road user b other than s is a bicycle, electric bicycle or electric scooter. b is moving the same way as s, and s is passing alongside it. The lane b is in has only one lane in its direction; if b is in no lane, the lane s is in is used instead.\n- **What it requires:** for every such b, b is on s's right, so s passes on its left. The gap between the two bodies must be at least the larger of 3 ft and s's speed × `p.bicycle_passing_clearance_per_speed`.\n- **Permits case `pass_rider_left_of_centre_or_in_no_passing_zone`:**\n  - **It holds when:** such a b is on s's right at that safe distance, and no other road user comes within `p.conflict_clearance` of s within `p.passing_completion_time`. s must also comply with NRS 484B.213 (subsections 1, 2a, 2b, 2c) and 484B.217(2).\n  - **The permitted act:** s drives against the direction of a lane it is in, or in a region governed by a no-passing zone sign.\n  - It does not relieve s of the duty.\n\n**One choice the node left open:** the literal \"one\" lane is written `.lit (Q.ofInt 1) .count`, because `Units` has no count constructor. The gate accepted it.\n\n**Witnesses:** the six planned scenarios plus six more:\n- **branch_3 and branch_4** (violated): the rider is on an electric bicycle, then an electric scooter.\n- **branch_5** (violated): the rider is on the shoulder, in no lane, which tests the \"lane s is in\" fallback.\n- **branch_6** (not applicable): there are two lanes in the rider's direction.\n- **branch_7** (compliant): a no-passing zone sign is present, which tests the second form of the permitted act.\n- **branch_8** (compliant): an oncoming car makes the pass unsafe, so the case does not hold, but the duty is still met.\n\nThe test road has no highway, intersection, crest or elevated structure, and s's road curvature is set to zero. The five composed rules therefore don't apply, and the case can be shown to hold in the permit scenario.\n\nI wrote no `node_report.json` because no doubt about the node's mapping was left open.\n\nFiles are in the working directory and the library:\n- task_result.md\n- library/TrafficSpec/Rules/NRS_484B/NRS_484B_270_2b_o2.lean\n- library/TrafficSpecWitness/NRS_484B/NRS_484B_270_2b_o2.lean",
+  "ttft_ms": 88887,
+  "type": "result",
+  "duration_ms": 310251,
+  "uuid": "4812daaf-0fca-48e0-92e5-e89c5e3f2f5c",
+  "ttft_stream_ms": 33251,
+  "time_to_request_ms": 32661,
+  "first_content_frame_ms": 33251,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 26787,
+    "cacheReadInputTokens": 859308,
+    "cacheCreationInputTokens": 117566,
+    "webSearchRequests": 0,
+    "costUSD": 1.8130305600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14993,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 117566,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T23:20:04.893Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

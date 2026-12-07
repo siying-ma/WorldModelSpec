@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "cae6f7266ad04a47b5dff441f015d185",
+ "result": {
+  "duration_api_ms": 41023,
+  "stop_reason": "end_turn",
+  "session_id": "34c6ffe6-7822-4618-b096-d0e1c674995f",
+  "total_cost_usd": 1.9129327800000002,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 199807,
+   "cache_read_input_tokens": 199789,
+   "output_tokens": 5030,
+   "output_tokens_details": {
+    "thinking_tokens": 1969
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 199807,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 684,
+     "cache_read_input_tokens": 197535,
+     "cache_creation_input_tokens": 4526,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4526
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5030,
+    "cacheReadInputTokens": 199789,
+    "cacheCreationInputTokens": 199807,
+    "webSearchRequests": 0,
+    "costUSD": 1.9129327800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1969,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 199807,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written a revised record for `LVMC_11_30_070_A` to `record.jsonl`. The only real change is to the `blind` scenario; it hasn't been through the gate yet.\n\n**Why it failed:** `blind` masked `dev.governs`. With that masked, the concept `drv.control.stop_go_signal_operating` also reports `st.lane_enters` as unknown. The coder's finding is that the concept looks up which intersection an intersection \"enters\", which no source ever records. So in any scene with an intersection, masking `dev.governs` alone can never produce a clean unknown.\n\n**The fix:**\n- **`blind` now masks `st.lane_enters` instead.** Which regions each head governs is still observed: the lanes, and no intersection. Only which intersection each lane enters is hidden. The intersection lookup that caused the trouble is then false, because no head governs an intersection. The heads govern lanes 3 and 4, and whether those lanes enter x1 and x2 is unknown. So whether the signals are in operation at x1 and x2 can't be decided, and the rule reports unknown for the masked atom alone. That is the reading the scenario was meant to test.\n- **Added `branch_2`, expected not applicable.** An unsignalled intersection x3 lies between x1 and x2, so they aren't adjacent. This is the extra witness the coder already wrote.\n- **Nothing else changed:** the span mappings, applicability, obligation, parameters and the disclosed reading of crossing and adjacency are as before.\n- **Proposals and scenario wording:** I dropped `param_proposals`, because both parameters are already in the catalogue. I also reworded the `forbid` and `d2` text to say the heads govern lanes rather than intersections.\n\n**Still open:** I didn't withdraw the node over the concept defect, because this rule can be judged without it. The defect itself is real: a head that governs only x2 makes the concept answer unknown for x1, where its contract says false. The coder's `dependency_defect.json` should still go to the concept owner.",
+  "ttft_ms": 19868,
+  "type": "result",
+  "duration_ms": 42275,
+  "uuid": "33939b76-8e0e-4c04-a40c-f85676b7628b",
+  "ttft_stream_ms": 2089,
+  "time_to_request_ms": 1169,
+  "first_content_frame_ms": 2089,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5030,
+    "cacheReadInputTokens": 199789,
+    "cacheCreationInputTokens": 199807,
+    "webSearchRequests": 0,
+    "costUSD": 1.9129327800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1969,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 199807,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T22:49:07.470Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

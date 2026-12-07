@@ -1,0 +1,198 @@
+{
+ "verdict": "OK",
+ "details": [
+  "28 witnesses, 9 names, composes NRS_484B_287_1b",
+  "no_effect 1 of `NRS_484B_287_1a` checked on no_effect_1_target and no_effect_1_node",
+  "no_effect 2 of `NRS_484B_287_1c` checked on no_effect_2_complied and no_effect_2_broken",
+  "no_effect 3 of `NRS_484B_287_1d` checked on no_effect_3_complied and no_effect_3_broken",
+  "no_effect 4 of `NRS_484B_287_1e` checked on no_effect_4_complied and no_effect_4_broken",
+  "no_effect 5 of `NRS_484B_290_o1` checked on no_effect_5_complied and no_effect_5_broken",
+  "no_effect 6 of `NRS_484B_290_o2` checked on no_effect_6_complied and no_effect_6_broken",
+  "no_effect 7 of `NRS_484B_290_o3` checked on no_effect_7_complied and no_effect_7_broken",
+  "no_effect 8 of `NRS_484B_350_1a` checked on no_effect_8_complied and no_effect_8_broken",
+  "no_effect 9 of `NRS_484B_350_1b` checked on no_effect_9_complied and no_effect_9_broken"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "p"
+          },
+          {
+           "var": "c"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "h"
+             },
+             {
+              "var": "c"
+             }
+            ],
+            "atom": "dev_governs_crossing",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "h"
+             },
+             {
+              "lit": "walk"
+             }
+            ],
+            "atom": "dev_pedestrian_signal_state",
+            "params": []
+           }
+          ]
+         },
+         "exists_device": {
+          "lit": "pedestrian_signal"
+         },
+         "var": "h"
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "crosswalk"
+      },
+      "var": "c"
+     },
+     {
+      "not": {
+       "case": "conflict_with_vehicle_on_highway",
+       "map": {
+        "s": "p"
+       },
+       "rule_case": "NRS_484B_287_1b"
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    },
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "p"
+       },
+       {
+        "lit": "DEF-NRS-484A-165::pedestrian"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "p"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_283_1d1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-283-1d1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     {
+      "or": [
+       {
+        "not": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "p"
+          }
+         ],
+         "derived": "prim_closest_approach_within",
+         "params": [
+          {
+           "param": "p.pedestrian_crossing_conflict_horizon"
+          }
+         ]
+        }
+       },
+       {
+        "cmp": "ge",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "p"
+          }
+         ],
+         "params": [
+          {
+           "param": "p.pedestrian_crossing_conflict_horizon"
+          }
+         ],
+         "quantity": "prim_closest_approach_distance"
+        },
+        "rhs": {
+         "param": "p.pedestrian_crossing_conflict_clearance"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "4f2086c670f0ea9485de36d5",
+  "candidate_digest": "4026480d1bd601da0a4e9729f9602542b29ef358a5799dcf3fe3518f95ed1413"
+ }
+}

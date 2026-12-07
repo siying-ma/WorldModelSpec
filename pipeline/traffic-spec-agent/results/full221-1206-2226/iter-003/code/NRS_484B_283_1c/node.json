@@ -1,0 +1,454 @@
+{
+ "node_id": "NRS_484B_283_1c",
+ "law_refs": [
+  "NRS-484B-283-1c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "Except as otherwise provided in NRS 484B.287 [NRS-484B-287-1a, NRS-484B-287-1b, NRS-484B-287-1c, NRS-484B-287-1d, NRS-484B-287-1e], 484B.290 [NRS-484B-290] and 484B.350 [NRS-484B-350-1a, NRS-484B-350-1b]:",
+   "role": "reference"
+  },
+  {
+   "id": "s3",
+   "text": "(c)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s4",
+   "text": "Whenever a vehicle is stopped at a marked crosswalk or at an unmarked crosswalk at an intersection,",
+   "role": "trigger"
+  },
+  {
+   "id": "s5",
+   "text": "the driver of any other vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "approaching from the rear shall not overtake and pass the stopped vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "until the driver has determined that the vehicle being overtaken was not stopped for the purpose of permitting a pedestrian to cross the highway.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.crosswalk",
+    "st.region_geometry"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Same words as the index's 'Whenever any vehicle is stopped at a marked crosswalk ...', same atoms. 'a vehicle' (binder v) is admitted DEF-NRS-484A-320::vehicle. 'is stopped' is drv.motion.at_rest 'The road user is at rest at the observation'. 'at a ... crosswalk' anchors v to a crosswalk c by st.region_geometry 'the ground distance from a road user's body outline to it (zero when they overlap)' within p.stop_point_tolerance; st.crosswalk 'marked crossing, or the unmarked prolongation of sidewalks at an intersection (st.intersection)' carries both 'a marked crosswalk' and 'an unmarked crosswalk at an intersection', so no intersection relation is needed; its 'not a stand-in for a stop line' clause is respected, c being the crosswalk itself."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is admitted DEF-NRS-484A-320::vehicle (binder s, distinct from v: 'any other vehicle'). 'the driver' is a relational role, read through the vehicle's controlled motion (narrowing, agency)."
+  },
+  {
+   "span": "s6",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_from_behind",
+    "drv.interaction.wholly_behind"
+   ],
+   "justification": "Same words as the index's 'approaching from the rear shall not overtake and pass such stopped vehicle' → drv.interaction.passes_from_behind 'Road user a passes road user b from behind at the observation: a draws wholly ahead of b ... having come up from wholly behind b', which carries 'approaching from the rear' as its history. drv.interaction.wholly_behind 'Road user a lies wholly behind road user b at the observation' marks the start of the overtaking, so that the conditions of s4 and s7 are read over the overtaking from its start, not only at its completion."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "rel.occupies",
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "What a driver determined and why v stopped are not observable; the span is read through the outcome it secures (observable_reading perception and purpose): v was not stopped to let a pedestrian cross where no pedestrian (admitted DEF-NRS-484A-165::pedestrian) has its footprint on the crosswalk c at which v stands (rel.occupies 'a road user's footprint overlaps a lane / region'; st.crosswalk) at any observation of the overtaking. 'the highway' is the way c crosses, which c's occupancy already places the pedestrian on."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1a",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1a binds a pedestrian crossing outside every crosswalk to yield; a pedestrian's duty relieves the overtaking driver of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1b",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1b binds a pedestrian crossing where a tunnel or overpass is provided to yield; it relieves the overtaking driver of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1c",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1c confines a pedestrian's crossing between signalled intersections to a marked crosswalk; it relieves the overtaking driver of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1d",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1d forbids a pedestrian an unauthorized diagonal crossing; it relieves the overtaking driver of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1e",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1e binds a pedestrian's authorized diagonal crossing to the devices; it relieves the overtaking driver of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o1 binds the same driver to yield to a blind pedestrian; it adds a duty and lifts this node's nowhere."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o2 binds the same driver to stop for a blind pedestrian in its path; it adds a duty and lifts this node's nowhere."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o3",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o3 binds the same driver to take precautions before proceeding past a blind pedestrian; it lifts this node's duty nowhere."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_350_1a",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_350_1a binds the same driver to stop at a school crossing guard's direction; it adds a duty and lifts this node's nowhere."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_350_1b",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_350_1b binds the same driver not to proceed until the highway is clear of all persons; it adds a duty and lifts this node's nowhere."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  },
+  {
+   "name": "v",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s and v are vehicles; s passes v from behind at the observation (drv.interaction.passes_from_behind(s, v, p.following_heading_tolerance)); and at some observation from the last observation at which s lay wholly behind v (drv.interaction.wholly_behind(s, v)) up to this one, v was at rest (drv.motion.at_rest(v, p.halt_speed_tolerance)) with the ground distance between its body and a crosswalk c (st.region_geometry) at most p.stop_point_tolerance.",
+ "obligation": "Violated where, at some observation from the last observation at which s lay wholly behind v up to the pass, some pedestrian's footprint overlapped that crosswalk c (rel.occupies): v is then read as stopped to permit a pedestrian to cross, and s overtook and passed it. Compliant where no pedestrian overlapped c at any observation of that interval (the driver is read as having determined that v was not stopped for a pedestrian).",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s5",
+   "why": "'the driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s7",
+   "why": "'has determined' is read through the outcome the determination secures: the pass is made only where no pedestrian is on the crosswalk during the overtaking; the driver's knowledge is not checked.",
+   "kind": "observable_reading",
+   "category": "perception"
+  },
+  {
+   "span": "s7",
+   "why": "'the stopped vehicle was stopped for the purpose of permitting a pedestrian to cross' is read through the conduct it explains: a pedestrian on the crosswalk at which v stands while s overtakes; a pedestrian waiting off the crosswalk at its end is not read.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "v halts with its front 1 m short of crosswalk c while a pedestrian walks across c; s, in the adjacent same-direction lane, comes up from wholly behind v and passes it while the pedestrian is still on c."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "v halts 1 m short of crosswalk c; no pedestrian is in the scene; s comes up from wholly behind v in the adjacent lane and passes it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "v travels at a constant 8 m/s past crosswalk c, never at rest; s comes up from behind and passes it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but whether the pedestrian's footprint overlaps c is not recorded.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "v halted at c while a pedestrian crossed; the pedestrian left c before s, still wholly behind v, began to overtake; s then passes v with c empty throughout the overtaking."
+  },
+  {
+   "name": "no_effect_1_complied",
+   "expected": "compliant",
+   "narrative": "A pedestrian crossing mid-block outside every crosswalk halts for an approaching vehicle; later v halts 1 m short of crosswalk c with no pedestrian on c, and s passes it from behind."
+  },
+  {
+   "name": "no_effect_1_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the mid-block pedestrian walks on in front of an approaching vehicle, which brakes."
+  },
+  {
+   "name": "no_effect_2_complied",
+   "expected": "compliant",
+   "narrative": "A pedestrian crossing at the point of an overpass halts for an approaching vehicle; later v halts at an empty crosswalk c and s passes it from behind."
+  },
+  {
+   "name": "no_effect_2_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the pedestrian at the overpass point walks on in front of the approaching vehicle."
+  },
+  {
+   "name": "no_effect_3_complied",
+   "expected": "compliant",
+   "narrative": "Between two signalled intersections a pedestrian crosses within the marked crosswalk and leaves it; later v halts at that empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_3_broken",
+   "expected": "compliant",
+   "narrative": "Between the same intersections a pedestrian crosses outside the marked crosswalk; v halts at the empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_4_complied",
+   "expected": "compliant",
+   "narrative": "A pedestrian crosses an intersection along a crosswalk and leaves it; later v halts at another, empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_4_broken",
+   "expected": "compliant",
+   "narrative": "A pedestrian crosses the intersection diagonally without authorization, on no crosswalk; v halts at an empty crosswalk c and s passes it from behind."
+  },
+  {
+   "name": "no_effect_5_complied",
+   "expected": "compliant",
+   "narrative": "At a scramble intersection a pedestrian crosses diagonally within the diagonal crossing under walk and leaves it; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_5_broken",
+   "expected": "compliant",
+   "narrative": "At the same intersection a pedestrian walks a diagonal path outside the marked crossing; v halts at an empty crosswalk c and s passes it from behind."
+  },
+  {
+   "name": "no_effect_6_complied",
+   "expected": "compliant",
+   "narrative": "s yields to a pedestrian with a white cane walking on the shoulder; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_6_broken",
+   "expected": "compliant",
+   "narrative": "s drives on toward a pedestrian with a white cane walking on the shoulder without yielding; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_7_complied",
+   "expected": "compliant",
+   "narrative": "s halts for a pedestrian with a white cane in its path on the shoulder; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_7_broken",
+   "expected": "compliant",
+   "narrative": "s does not halt for a pedestrian with a white cane in its path on the shoulder; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_8_complied",
+   "expected": "compliant",
+   "narrative": "After halting for a pedestrian with a white cane, s waits until it is clear; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_8_broken",
+   "expected": "compliant",
+   "narrative": "After halting for a pedestrian with a white cane, s proceeds while it is still ahead; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_9_complied",
+   "expected": "compliant",
+   "narrative": "A school crossing guard governing s's lane directs stop and s halts; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_9_broken",
+   "expected": "compliant",
+   "narrative": "s drives on against a school crossing guard's stop; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_10_complied",
+   "expected": "compliant",
+   "narrative": "After the guard's stop s stays at rest until the highway is clear; later v halts at an empty crosswalk and s passes it from behind."
+  },
+  {
+   "name": "no_effect_10_broken",
+   "expected": "compliant",
+   "narrative": "After the guard's stop s proceeds while a person is still on the highway; later v halts at an empty crosswalk and s passes it from behind."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviation in naturalistic driving"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floors of tracked road users"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "passenger-car design length"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_287_1a": "da3e4c672694fe4cf39ce1db5072eff3af1fce551c66b8746a6bb85139b6b76c",
+  "NRS_484B_287_1b": "9cdc2f342bacd9371987c005717346f609999a38b882562ff164e64d01d6650c",
+  "NRS_484B_287_1c": "24ed5d9fcd521941c335f239d449f4a3ce37e2044d35fff1f0e319c4e37278a6",
+  "NRS_484B_287_1d": "2376ce05767044d1864f473d1adaa97b6e7769868a79c7b462d2bb7b90b405a4",
+  "NRS_484B_287_1e": "84d1eb7897c3b49189427ff49da25b02f47c13fbce424bf4c713d17b8c4d6e38",
+  "NRS_484B_290_o1": "35d0c080d16c36a8d251bd176186a714de9aae27603e721778b0d7e967e59ac4",
+  "NRS_484B_290_o2": "1e9a970cf2a3ef0376afbebefcd52ac28fd8769c14f8bfbc28e74f321c53f26d",
+  "NRS_484B_290_o3": "66248d407ce3bd9a5ea8fa367e89d9397eede3f19b8d33e9776aebc70ce836da",
+  "NRS_484B_350_1a": "ea5c6ae44999ada62e395bc701cb8c9793fdd19ffe299075753520667ec395f5",
+  "NRS_484B_350_1b": "ff25b7cb5518233cd9e91119447aa19a43b5a42a99fb0831e32a7d96d259d6b7"
+ },
+ "planned_on_concepts": {
+  "drv.interaction.passes_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.wholly_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,516 @@
+{
+ "node_id": "NRS_484B_283_1d4_o2",
+ "law_refs": [
+  "NRS-484B-283-1d4"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "Except as otherwise provided in NRS 484B.287 [NRS-484B-287-1a, NRS-484B-287-1b, NRS-484B-287-1c, NRS-484B-287-1d, NRS-484B-287-1e], 484B.290 [NRS-484B-290] and 484B.350 [NRS-484B-350-1a, NRS-484B-350-1b]:",
+   "role": "reference"
+  },
+  {
+   "id": "s3",
+   "text": "(d)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s4",
+   "text": "Whenever signals exhibiting the words “Walk,” “Don’t Walk,” “Wait” or similar symbols are in place,",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "such signals indicate as follows:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s6",
+   "text": "(4)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s7",
+   "text": "While the “Don’t Walk” or “Wait” indication or an upraised hand symbol is illuminated and steady",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "a pedestrian",
+   "role": "sibling"
+  },
+  {
+   "id": "s9",
+   "text": "may not proceed to cross the highway,",
+   "role": "sibling"
+  },
+  {
+   "id": "s10",
+   "text": "but a pedestrian who entered the highway lawfully pursuant to",
+   "role": "subject"
+  },
+  {
+   "id": "s11",
+   "text": "subparagraph (1) or (2) [NRS-484B-283-1d1, NRS-484B-283-1d2]",
+   "role": "reference"
+  },
+  {
+   "id": "s12",
+   "text": "may continue to cross the highway",
+   "role": "condition"
+  },
+  {
+   "id": "s13",
+   "text": "but must proceed to a curb, sidewalk, safety zone if one is provided or other place of safety",
+   "role": "obligation"
+  },
+  {
+   "id": "s14",
+   "text": "as soon as possible.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s4",
+   "atoms": [
+    "dev.pedestrian_signal",
+    "dev.governs_crossing",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "Signals exhibiting 'Walk', 'Don't Walk', 'Wait' or similar symbols are dev.pedestrian_signal 'a pedestrian head'; 'in place' at a crossing is dev.governs_crossing 'the crosswalks (st.crosswalk) whose pedestrian crossing a signal head directs', the source's record, not nearness."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.pedestrian_signal"
+   ],
+   "derived": [],
+   "justification": "'Don't Walk or Wait indication or an upraised hand symbol is illuminated and steady' is the dev.pedestrian_signal state dont_walk_steady, read at the judged observation ('While')."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "rel.occupies",
+    "st.crosswalk",
+    "dev.pedestrian_signal",
+    "dev.governs_crossing"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "source_spans": [
+    "s11"
+   ],
+   "justification": "'pedestrian' is admitted DEF-NRS-484A-165::pedestrian. 'entered the highway lawfully pursuant to subparagraph (1) or (2)' borrows from NRS-484B-283-1d1 'While the “Walk” indication or walking person symbol is illuminated, pedestrians facing the signal may proceed across the highway in the direction of the signal' and from NRS-484B-283-1d2 'While the “Don’t Walk” or “Wait” indication or an upraised hand symbol is illuminated, is flashing and is accompanied by a countdown timer, a pedestrian may proceed across the highway in the direction of the signal': s's latest entry onto the crosswalk c the head h directs (drv.position.enters_region; rel.occupies; st.crosswalk; dev.governs_crossing 'whose pedestrian crossing a signal head directs') occurred at an observation at which h showed walk, or dont_walk_flashing with its countdown attribute (dev.pedestrian_signal). An entry before the recording is not counted."
+  },
+  {
+   "span": "s12",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "'may continue to cross the highway': s's footprint still overlaps c (rel.occupies 'a road user's footprint overlaps a lane / region') at the observation; the permission forbids nothing and names the pedestrians the duty binds."
+  },
+  {
+   "span": "s13",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.safety_zone"
+   ],
+   "derived": [],
+   "justification": "'proceed to a curb, sidewalk, safety zone if one is provided or other place of safety': the place of safety is reached once s's footprint overlaps no st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder', or overlaps a st.safety_zone 'an area within the highway marked off for pedestrians only' (rel.occupies); the duty runs while s overlaps a roadway and no safety zone."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s14",
+   "standard": "as soon as possible",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "concepts": [
+    "drv.motion.at_rest"
+   ],
+   "reading": "'as soon as possible' is a standard: a pedestrian still on the roadway under the steady indication keeps going and does not stand still there longer than a hesitation of a step or two. While s's footprint overlaps c and a roadway and no safety zone under dont_walk_steady, s has not been at rest (drv.motion.at_rest 'speed within p.halt_speed_tolerance of zero', kin.speed) at every observation of the last p.pedestrian_crossing_pause_time (holdsFor).",
+   "params": [
+    "p.halt_speed_tolerance",
+    "p.pedestrian_crossing_pause_time"
+   ]
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "s11",
+   "as": "definition",
+   "source": "NRS-484B-283-1d1",
+   "quote": "While the “Walk” indication or walking person symbol is illuminated, pedestrians facing the signal may proceed across the highway in the direction of the signal",
+   "why": "Borrows only the qualifier of a lawful entry under walk: the head directing the crosswalk showed walk when the pedestrian stepped onto it. Subparagraph (1)'s own rule, the drivers' duty to give such pedestrians the right-of-way, binds drivers, not this pedestrian, and need not apply or be complied with for this duty to bind."
+  },
+  {
+   "span": "s11",
+   "as": "definition",
+   "source": "NRS-484B-283-1d2",
+   "quote": "While the “Don’t Walk” or “Wait” indication or an upraised hand symbol is illuminated, is flashing and is accompanied by a countdown timer, a pedestrian may proceed across the highway in the direction of the signal",
+   "why": "Borrows only the qualifier of a lawful entry under the countdown: the head directing the crosswalk showed flashing don't walk with its countdown when the pedestrian stepped onto it. Subparagraph (2)'s own rule, completing the crossing before the countdown reaches zero, is a separate duty judged by its own node; whether it was complied with does not decide whether this pedestrian entered lawfully, so it need not hold here."
+  }
+ ],
+ "no_effect": [
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1a",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1a binds this pedestrian, when it crosses outside every crosswalk, to yield to vehicles; it adds that duty and relieves the pedestrian nowhere of what this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1b",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1b binds this pedestrian, where a pedestrian tunnel or overpass has been provided, to yield to vehicles; it relieves the pedestrian nowhere of what this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1c",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1c confines this pedestrian's crossing between adjacent signalled intersections to a marked crosswalk; it relieves the pedestrian nowhere of what this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1d",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1d forbids this pedestrian an unauthorized diagonal crossing; it relieves the pedestrian nowhere of what this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1e",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1e binds this pedestrian's authorized diagonal crossing to the devices; it relieves the pedestrian nowhere of what this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o1",
+   "map": {
+    "p": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o1 binds the driver who approaches this pedestrian, when blind, to yield; a duty of the driver relieves the pedestrian of nothing this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o2",
+   "map": {
+    "p": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o2 binds the driver who comes upon this pedestrian, when blind, to come to a full stop; it relieves the pedestrian of nothing this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o3",
+   "map": {
+    "p": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o3 binds the driver to take precautions before proceeding past this pedestrian, when blind; it relieves the pedestrian of nothing this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_350_1a",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_350_1a binds drivers to stop at a school crossing guard's direction; it relieves the pedestrian of nothing this node requires."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_350_1b",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_350_1b binds drivers not to proceed until the highway is clear of all persons; it relieves the pedestrian of nothing this node requires."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "s4",
+   "why": "The paragraph states what a pedestrian signal head directing a crosswalk indicates to pedestrians: 'such signals indicate as follows'."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "s is a pedestrian; a pedestrian signal head h directs crossing on crosswalk c (dev.governs_crossing(h, c)) and shows dont_walk_steady at the observation; s's footprint overlaps c and some roadway and no safety zone (rel.occupies, st.crosswalk, st.roadway, st.safety_zone); and s's latest entry onto c (drv.position.enters_region(s, c)) occurred at an observation at which h showed walk, or dont_walk_flashing with its countdown attribute. Entries before the recording are not counted.",
+ "obligation": "s is proceeding to a place of safety as soon as possible: it has not been at rest (drv.motion.at_rest) at every observation of the last p.pedestrian_crossing_pause_time ending here (holdsFor). Violated where s has stood still on the roadway throughout that time.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_crossing_pause_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s14",
+   "why": "'as soon as possible' is read as not standing still on the roadway under the steady indication for longer than p.pedestrian_crossing_pause_time; the direction of travel and walking speed are not read, so a pedestrian who keeps moving, even back toward the near curb, complies.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Head h directs crosswalk c; s steps onto c under walk; h turns steady while s is mid-roadway; s then stands still on the roadway, outside any safety zone, for 4 s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but after h turns steady s keeps walking without stopping and reaches the far sidewalk."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s steps onto c while h already shows steady don't walk and stands still on the roadway for 4 s."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's speed is not recorded.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s steps onto c while h flashes with its countdown; h turns steady while s is mid-roadway; s then stands still on the roadway, outside any safety zone, for 4 s."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s steps onto c under walk; h turns steady while s is mid-roadway; s walks into a safety zone in the median and stands there for 10 s."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "s steps onto c under walk; after h turns steady s halts on the roadway for 1 s to let a turning vehicle by, then walks on to the far sidewalk."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The forbid trace: h directs c, s entered under walk and stands still on the roadway for 4 s after h turns steady."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scene and motion without the pedestrian signal head h."
+  },
+  {
+   "name": "no_effect_1_complied",
+   "expected": "compliant",
+   "narrative": "Earlier s crosses mid-block outside every crosswalk and halts while a vehicle passes; later s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_1_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but earlier s walks on in front of an approaching vehicle, which brakes hard."
+  },
+  {
+   "name": "no_effect_2_complied",
+   "expected": "compliant",
+   "narrative": "Earlier s crosses at the point of an overpass and halts while a vehicle passes; later s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_2_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but at the overpass point s walks on in front of the approaching vehicle."
+  },
+  {
+   "name": "no_effect_3_complied",
+   "expected": "compliant",
+   "narrative": "Between two adjacent signalled intersections s steps onto the marked crosswalk c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_3_broken",
+   "expected": "compliant",
+   "narrative": "Earlier s crosses between those intersections outside the marked crosswalk; later s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_4_complied",
+   "expected": "compliant",
+   "narrative": "Earlier s crosses the intersection along its crosswalks; later s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_4_broken",
+   "expected": "compliant",
+   "narrative": "Earlier, under walk, s crosses the intersection diagonally with no device authorizing it; later s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_5_complied",
+   "expected": "compliant",
+   "narrative": "At a scramble intersection s crosses diagonally within the diagonal crossing under walk; later s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_5_broken",
+   "expected": "compliant",
+   "narrative": "Earlier s walks a diagonal path outside the diagonal crossing the devices mark; later s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_6_complied",
+   "expected": "compliant",
+   "narrative": "s, carrying a white cane, steps onto c under walk; a vehicle approaching it yields; when h turns steady mid-roadway s walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_6_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the approaching vehicle drives on toward s without slowing."
+  },
+  {
+   "name": "no_effect_7_complied",
+   "expected": "compliant",
+   "narrative": "s, carrying a white cane, steps onto c under walk; a vehicle coming upon it in its path halts; when h turns steady mid-roadway s walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_7_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the vehicle does not halt."
+  },
+  {
+   "name": "no_effect_8_complied",
+   "expected": "compliant",
+   "narrative": "s, carrying a white cane, steps onto c under walk; a vehicle halted for it waits until s is clear; when h turns steady mid-roadway s walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_8_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the halted vehicle proceeds while s is still in front of it."
+  },
+  {
+   "name": "no_effect_9_complied",
+   "expected": "compliant",
+   "narrative": "A school crossing guard directs stop and the vehicle on the lane it governs halts; s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_9_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the vehicle drives on against the guard's stop."
+  },
+  {
+   "name": "no_effect_10_complied",
+   "expected": "compliant",
+   "narrative": "After a guard's stop a vehicle stays at rest while persons are on the highway; s steps onto c under walk and, when h turns steady mid-roadway, walks on to the far sidewalk."
+  },
+  {
+   "name": "no_effect_10_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the vehicle proceeds while a person is still on the highway."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "value": 0.1,
+   "unit": "m/s",
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of vehicle and pedestrian tracking"
+  },
+  {
+   "name": "p.pedestrian_crossing_pause_time",
+   "value": 2.0,
+   "unit": "s",
+   "convention": "longest halt of a pedestrian on the roadway within a crossing still counted as proceeding without delay: a hesitation of a step or two, as to let a turning vehicle by",
+   "source": "pedestrian crossing behaviour observations"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_287_1a": "da3e4c672694fe4cf39ce1db5072eff3af1fce551c66b8746a6bb85139b6b76c",
+  "NRS_484B_287_1b": "9cdc2f342bacd9371987c005717346f609999a38b882562ff164e64d01d6650c",
+  "NRS_484B_287_1c": "24ed5d9fcd521941c335f239d449f4a3ce37e2044d35fff1f0e319c4e37278a6",
+  "NRS_484B_287_1d": "2376ce05767044d1864f473d1adaa97b6e7769868a79c7b462d2bb7b90b405a4",
+  "NRS_484B_287_1e": "84d1eb7897c3b49189427ff49da25b02f47c13fbce424bf4c713d17b8c4d6e38",
+  "NRS_484B_290_o1": "35d0c080d16c36a8d251bd176186a714de9aae27603e721778b0d7e967e59ac4",
+  "NRS_484B_290_o2": "1e9a970cf2a3ef0376afbebefcd52ac28fd8769c14f8bfbc28e74f321c53f26d",
+  "NRS_484B_290_o3": "66248d407ce3bd9a5ea8fa367e89d9397eede3f19b8d33e9776aebc70ce836da",
+  "NRS_484B_350_1a": "ea5c6ae44999ada62e395bc701cb8c9793fdd19ffe299075753520667ec395f5",
+  "NRS_484B_350_1b": "ff25b7cb5518233cd9e91119447aa19a43b5a42a99fb0831e32a7d96d259d6b7"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

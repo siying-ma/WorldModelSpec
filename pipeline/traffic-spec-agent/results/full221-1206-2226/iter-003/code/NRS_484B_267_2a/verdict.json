@@ -1,0 +1,383 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 17 names, composes NRS_484B_600_1a"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [
+    "equipment_specification_of_observed_use"
+   ],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "e"
+           },
+           {
+            "var": "s"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "e"
+              },
+              {
+               "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "e"
+                }
+               ],
+               "atom": "ru_official_vehicle",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "e"
+                },
+                {
+                 "lit": "regulatory_agency"
+                }
+               ],
+               "atom": "ru_official_vehicle_kind",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "e"
+              },
+              {
+               "lit": "red"
+              },
+              {
+               "lit": "flashing"
+              },
+              {
+               "lit": "front"
+              }
+             ],
+             "atom": "sig_warning_lamp",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "or": [
+                {
+                 "not": {
+                  "args": [
+                   {
+                    "var": "e"
+                   }
+                  ],
+                  "derived": "drv_motion_at_rest",
+                  "params": [
+                   {
+                    "param": "p.halt_speed_tolerance"
+                   }
+                  ]
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "e"
+                    }
+                   ],
+                   "atom": "rel_visible",
+                   "params": []
+                  },
+                  {
+                   "or": [
+                    {
+                     "not": {
+                      "args": [
+                       {
+                        "var": "e"
+                       },
+                       {
+                        "lit": "no_signal"
+                       }
+                      ],
+                      "atom": "sig_hand_signal",
+                      "params": []
+                     }
+                    },
+                    {
+                     "or": [
+                      {
+                       "args": [
+                        {
+                         "var": "e"
+                        },
+                        {
+                         "lit": "left"
+                        }
+                       ],
+                       "atom": "sig_turn_indicator",
+                       "params": []
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "e"
+                        },
+                        {
+                         "lit": "right"
+                        }
+                       ],
+                       "atom": "sig_turn_indicator",
+                       "params": []
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "e"
+                  }
+                 ],
+                 "derived": "prim_closest_approach_within",
+                 "params": [
+                  {
+                   "param": "p.siren_warning_horizon"
+                  }
+                 ]
+                },
+                {
+                 "cmp": "le",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "e"
+                   }
+                  ],
+                  "params": [
+                   {
+                    "param": "p.siren_warning_horizon"
+                   }
+                  ],
+                  "quantity": "prim_closest_approach_distance"
+                 },
+                 "rhs": {
+                  "param": "p.siren_warning_clearance"
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "exists_user": "e"
+     },
+     {
+      "not": {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "d"
+           },
+           {
+            "lit": "police_officer"
+           }
+          ],
+          "atom": "dev_human_direction_role",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "d"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "dev_governs",
+               "params": []
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "travel_region"
+            },
+            "var": "r"
+           },
+           {
+            "not": {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "d"
+                },
+                {
+                 "lit": "stop"
+                }
+               ],
+               "atom": "dev_human_direction_indication",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "d"
+                },
+                {
+                 "lit": "slow"
+                }
+               ],
+               "atom": "dev_human_direction_indication",
+               "params": []
+              }
+             ]
+            }
+           }
+          ]
+         }
+        ]
+       },
+       "exists_device": {
+        "lit": "human_direction"
+       },
+       "var": "d"
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_267_2a",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-267-2a"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "map": {
+       "s": "s"
+      },
+      "rule": "NRS_484B_600_1a"
+     },
+     {
+      "cmp": "le",
+      "lhs": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "measure": "kin_accel_longitudinal"
+      },
+      "rhs": {
+       "neg": {
+        "param": "p.deceleration_resolution"
+       }
+      }
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The words are examples ('including, without limitation') of an emergency vehicle moving or preparing to move: arriving at or leaving a scene is moving, so the duty is the same whether or not they hold."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "239feba16d65b1dc7c251814",
+  "candidate_digest": "d4584d77a405d99aac417e1078b4f08b473ee1413466ee29918e0fb80248cc06"
+ }
+}

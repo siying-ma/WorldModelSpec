@@ -1,0 +1,78 @@
+'TrafficSpec.Rules.LVMC_11_12_070_B.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_12_070_B.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_12_070_B","intentions":[],"laws":["LVMC-11-12-070-B"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["\"may proceed\" grants the yielding driver permission to go on; it imposes nothing on the through-highway driver this node judges, and its duty is the same whether or not the words hold."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"body":{"body":{"and":[{"not":{"args":[{"var":"c"}],"atom":"st_intersection","params":[]}},{"and":[{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"args":[{"var":"x"},{"var":"h"}],"derived":"drv_road_priority_way_at","params":[]}]}]}]}]},"exists_region":{"lit":"highway"},"var":"h"},"exists_region":{"lit":"travel_region"},"var":"c"}]},"exists_region":{"lit":"intersection"},"var":"x"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_12_070_B","intentions":[],"laws":["LVMC-11-12-070-B"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"body":{"body":{"and":[{"not":{"args":[{"var":"c"}],"atom":"st_intersection","params":[]}},{"and":[{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"args":[{"var":"x"},{"var":"h"}],"derived":"drv_road_priority_way_at","params":[]}]}]}]}]},"exists_region":{"lit":"highway"},"var":"h"},"exists_region":{"lit":"travel_region"},"var":"c"}]},{"not":{"body":{"and":[{"not":{"same":[{"var":"v"},{"var":"s"}]}},{"and":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"v"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"v"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"args":[{"var":"v"},{"var":"x"}],"derived":"drv_position_enters_region","params":[]},{"at_last":"time","body":{"map":{"s":"v"},"rule":"LVMC_11_12_070_A_o2"},"length":{"lit":{"den":1,"num":0},"unit":"second"},"subject":"v","when":{"map":{"s":"v"},"rule_applies":"LVMC_11_12_070_A_o2"}}]}]}]}]}]},"exists_user":"v"}}]},"forall_region":{"lit":"intersection"},"var":"x"},"permission":false,"purposes":[],"residues":["\"may proceed\" grants the yielding driver permission to go on; it imposes nothing on the through-highway driver this node judges, and its duty is the same whether or not the words hold."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"body":{"body":{"and":[{"not":{"args":[{"var":"c"}],"atom":"st_intersection","params":[]}},{"and":[{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"and":[{"args":[{"var":"x"}],"atom":"st_intersection","params":[]},{"and":[{"args":[{"var":"h"}],"atom":"st_highway","params":[]},{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]}]}]},{"and":[{"body":{"and":[{"and":[{"args":[{"var":"a#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"a#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"a#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"args":[{"var":"a#1"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"a#1"},{"and":[{"body":{"implies":[{"and":[{"and":[{"args":[{"var":"b#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"b#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"b#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"args":[{"var":"b#1"},{"var":"h"}],"atom":"st_on_way","params":[]}]},{"not":{"and":[{"body":{"same":[{"var":"r#2"},{"var":"b#1"}]},"exists_region":{"lit":"travel_region"},"var":"r#2"},{"or":[{"body":{"args":[{"var":"d#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#2"},{"or":[{"body":{"args":[{"var":"e#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#2"},{"body":{"and":[{"args":[{"var":"h#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#2"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#2"}]}]}]}}]},"forall_region":{"lit":"travel_region"},"var":"b#1"},{"body":{"and":[{"and":[{"args":[{"var":"o#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"o#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"o#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"and":[{"not":{"args":[{"var":"o#1"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"and":[{"body":{"same":[{"var":"r#3"},{"var":"o#1"}]},"exists_region":{"lit":"travel_region"},"var":"r#3"},{"or":[{"body":{"args":[{"var":"d#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#3"},{"or":[{"body":{"args":[{"var":"e#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#3"},{"body":{"and":[{"args":[{"var":"h#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#3"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#3"}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"o#1"}]}]}]}]}]}]}]},"exists_region":{"lit":"highway"},"var":"h"},"exists_region":{"lit":"travel_region"},"var":"c"}]},"exists_region":{"lit":"intersection"},"var":"x"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_12_070_B","intentions":[],"laws":["LVMC-11-12-070-B"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"rises":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"body":{"body":{"and":[{"not":{"args":[{"var":"c"}],"atom":"st_intersection","params":[]}},{"and":[{"since":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"and":[{"args":[{"var":"x"}],"atom":"st_intersection","params":[]},{"and":[{"args":[{"var":"h"}],"atom":"st_highway","params":[]},{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]}]}]},{"and":[{"body":{"and":[{"and":[{"args":[{"var":"a#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"a#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"a#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"args":[{"var":"a#1"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"a#1"},{"and":[{"body":{"implies":[{"and":[{"and":[{"args":[{"var":"b#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"b#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"b#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"args":[{"var":"b#1"},{"var":"h"}],"atom":"st_on_way","params":[]}]},{"not":{"and":[{"body":{"same":[{"var":"r#2"},{"var":"b#1"}]},"exists_region":{"lit":"travel_region"},"var":"r#2"},{"or":[{"body":{"args":[{"var":"d#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#2"},{"or":[{"body":{"args":[{"var":"e#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#2"},{"body":{"and":[{"args":[{"var":"h#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#2"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#2"}]}]}]}}]},"forall_region":{"lit":"travel_region"},"var":"b#1"},{"body":{"and":[{"and":[{"args":[{"var":"o#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"o#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"o#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"and":[{"not":{"args":[{"var":"o#1"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"and":[{"body":{"same":[{"var":"r#3"},{"var":"o#1"}]},"exists_region":{"lit":"travel_region"},"var":"r#3"},{"or":[{"body":{"args":[{"var":"d#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#3"},{"or":[{"body":{"args":[{"var":"e#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#3"},{"body":{"and":[{"args":[{"var":"h#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#3"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#3"}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"o#1"}]}]}]}]}]}]}]},"exists_region":{"lit":"highway"},"var":"h"},"exists_region":{"lit":"travel_region"},"var":"c"}]},{"not":{"body":{"and":[{"not":{"same":[{"var":"v"},{"var":"s"}]}},{"and":[{"args":[{"var":"v"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"v"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"since":[{"args":[{"var":"v"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"rises":{"args":[{"var":"v"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"at_last":"time","body":{"map":{"s":"v"},"rule":"LVMC_11_12_070_A_o2"},"length":{"lit":{"den":1,"num":0},"unit":"second"},"subject":"v","when":{"map":{"s":"v"},"rule_applies":"LVMC_11_12_070_A_o2"}}]}]}]}]}]},"exists_user":"v"}}]},"forall_region":{"lit":"intersection"},"var":"x"},"permission":false,"purposes":[],"residues":["\"may proceed\" grants the yielding driver permission to go on; it imposes nothing on the through-highway driver this node judges, and its duty is the same whether or not the words hold."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_intersection,drv_position_enters_region,st_travel_region,st_highway,rel_occupies,st_lane_enters,st_on_way,drv_road_priority_way_at,kin_time
+COMPOSES	LVMC_11_12_070_A_o2
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	dev.governs
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+OCC	s	class s
+OCC	?x	applicability
+OCC	s,x	applicability
+OCC	?c	applicability
+OCC	?h	applicability
+OCC	c	applicability
+OCC	s,x	applicability
+OCC	s,c	applicability
+OCC	c,x	applicability
+OCC	c,h	applicability
+OCC	x,h	applicability
+OCC	?x	obligation
+OCC	s,x	obligation
+OCC	?c	obligation
+OCC	?h	obligation
+OCC	c	obligation
+OCC	s,x	obligation
+OCC	s,c	obligation
+OCC	c,x	obligation
+OCC	c,h	obligation
+OCC	x,h	obligation
+OCC	?v	obligation
+OCC	v	obligation
+OCC	v,x	obligation
+OCC	v,x	obligation
+OCC	v,x	obligation
+OCC	v	obligation
+OCC	$,v	obligation
+OCC	$,v	obligation
+TIME	occurrences	1
+TIME	checks	165
+TIME	lint	126
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	259
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	199
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	186
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	280
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	191
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	244
+TIME	witnesses	1359
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_12_070_B.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_12_070_B.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_12_070_B	20	5
+TIME	adequacy_start	162
+TIME	adequacy	21638
+DONE

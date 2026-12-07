@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "cae6f7266ad04a47b5dff441f015d185",
+ "result": {
+  "duration_api_ms": 670679,
+  "stop_reason": "end_turn",
+  "session_id": "4816c5aa-f7c8-402d-9747-80cb4d20bae1",
+  "total_cost_usd": 4.355201400000001,
+  "usage": {
+   "input_tokens": 56,
+   "cache_creation_input_tokens": 208704,
+   "cache_read_input_tokens": 3969890,
+   "output_tokens": 74772,
+   "output_tokens_details": {
+    "thinking_tokens": 51240
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 208704,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 975,
+     "cache_read_input_tokens": 210684,
+     "cache_creation_input_tokens": 2731,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2731
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 56,
+    "outputTokens": 74772,
+    "cacheReadInputTokens": 3969890,
+    "cacheCreationInputTokens": 208704,
+    "webSearchRequests": 0,
+    "costUSD": 4.355201400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 51240,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 208704,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_019aPGfsYQCymeoZf82w8K4D",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_253_o1 --help 2>&1 | head -0; echo",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 33,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I finished NRS_484B_253_o1 and the gate returned **OK** on the final files: 10 witnesses, composing NRS_484B_413_2. Three of the six counted runs were used. I also ran the gate three times by mistake while exploring; those ran on the untouched skeletons and weren't counted.\n\n**The rule** (`NRS_484B_253_o1.lean`):\n- **Applies when:** the vehicle `s` is within an intersection `x`, the source declares it intends a left turn at `x`, and `s` is moving.\n- **Duty:** at the moment judged, no \"opposing hazard\" is in conflict with `s`.\n  - An opposing hazard is another vehicle on an approach lane into `x` whose direction is opposite to the lane `s` came in on. It must be inside `x`, or outside within its speed × `p.yield_critical_gap` of it.\n  - A conflict means the two centres close to below `p.conflict_clearance` within `p.conflict_horizon`.\n- **Exception, written beside the duty:**\n  - There was an earlier moment when `s` was inside `x`, moving, with no opposing hazard, and had shown a left signal (indicator or arm) since coming onto its approach lane.\n  - `s` has stayed inside `x` and kept moving since then.\n  - It has complied with NRS_484B_413_2 at every observation since it entered `x`.\n- **Permits case** `left_turn_after_yielding`: holds where the exception holds; the permitted act is moving within the intersection.\n- **Narrowings:** none declared.\n\n**Witnesses:** the eight planned ones plus two I added. `branch_5` covers the arm-signal-only route (compliant). `branch_6` covers a signalling vehicle that never had a hazard-free moment (violated).\n\n**One fix was needed.** The first counted run failed: `branch_1`, `branch_3` and `branch_5` came out unknown. NRS_484B_413_2's heading-change measure couldn't be computed because the run's step limit is shorter than the 0.1 s scene spacing I used. Core doesn't show the value, so I resampled every witness at 20 ms. That passed, which means the limit is between 20 ms and 100 ms.\n\n**Two things to know:**\n- **Forbid witness:** in my witness `s` drives straight rather than starting its turn as the narrative says. The conflict is head-on with a 2 m sideways offset, and the duty doesn't depend on the turn.\n- **Open doubt (in `node_report.json`):** for the signal condition, I accept a signal given on *any* lane `s` entered the intersection from. If `s` straddled two approach lanes, that could favour the driver, which the lane-entry contract forbids. The duty itself checks every lane. All witnesses have a single approach lane, so they can't tell the two readings apart; a reviewer needs to decide.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 12323,
+  "type": "result",
+  "duration_ms": 1056808,
+  "uuid": "fe9efda1-c398-4c5e-ba92-7533a46b8777",
+  "ttft_stream_ms": 11813,
+  "time_to_request_ms": 10854,
+  "first_content_frame_ms": 11813,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 56,
+    "outputTokens": 74772,
+    "cacheReadInputTokens": 3969890,
+    "cacheCreationInputTokens": 208704,
+    "webSearchRequests": 0,
+    "costUSD": 4.355201400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 51240,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 208704,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T23:28:43.047Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,14 @@
+{
+  "doubts": [
+    {
+      "span": "s5",
+      "why": "\"approaching the intersection on the through highway\": the record reads it as s entering x from a travel region c it occupied up to the entry (s occupies x since s occupied c), c entering x (st.lane_enters c x), lying on a highway h that is the priority way at x. Written literally, c ranges over every travel region, intersections included. Under the st.lane_enters contract only a carrier (lane, roadway, shoulder, bicycle lane or path) enters an intersection, and the trace adapter refuses that relation on an intersection, so for c = x it is always unknown. Because s occupies x at its own entry, the c = x disjunct makes every entry into a priority-controlled intersection unknown, never not_applicable: an entry from the side street (the planned idle) cannot be decided. The written rule adds `not (st_intersection c)` (a claimed atom) to c's selection, in both the applicability and the obligation's re-selection. This removes only regions the relation can never hold of, the same way drv.road.priority_way_at defines an approach ('a travel region other than an intersection that enters x'). It is still a conjunct the record does not state.",
+      "check": "Decide whether the record's c should be stated as a travel region that is no intersection (an approach carrier), so the rule's added conjunct matches the record, or whether c should be bound some other way (for example, through the carrier kinds or a concept) that the planner should record."
+    },
+    {
+      "span": "s1",
+      "why": "\"Said driver having so yielded\": the record's obligation needs an observation at which v entered x and at which LVMC_11_12_070_A_o2, with its s mapped to v, both applied (Formula.ruleApplies) and was complied with (Formula.rule). The gate refuses a bare `.ruleApplies` in the obligation for a compliance composition. It admits `.ruleApplies` only as the `when` of an `atLast` whose body is the `.rule`. The written rule reads `.atLast .time 0 v (ruleApplies A_o2 {s->v}) (rule A_o2 {s->v})`. Per Time.backWindows and Temporal.atLastAll, a window of length zero holds only the judged observation and is covered and adequate there, so this is compliance where A_o2 applies at that observation, false where it does not apply, and unknown where its engagement is unknown. That is the record's 'both applied and complied with' at that observation. A plain `.rule` would also count observations where A_o2 is not engaged, which would widen the duty to vehicles that entered x from the through highway itself.",
+      "check": "Confirm that a zero-length atLast window is an acceptable way to state 'applied and complied with at this observation' for a compliance composition. Otherwise, decide whether the record should place the composition differently."
+    }
+  ]
+}

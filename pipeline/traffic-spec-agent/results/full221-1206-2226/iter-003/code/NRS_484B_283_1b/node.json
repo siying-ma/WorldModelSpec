@@ -1,0 +1,467 @@
+{
+ "node_id": "NRS_484B_283_1b",
+ "law_refs": [
+  "NRS-484B-283-1b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "Except as otherwise provided in NRS 484B.287 [NRS-484B-287-1a, NRS-484B-287-1b, NRS-484B-287-1c, NRS-484B-287-1d, NRS-484B-287-1e], 484B.290 [NRS-484B-290] and 484B.350 [NRS-484B-350-1a, NRS-484B-350-1b]:",
+   "role": "reference"
+  },
+  {
+   "id": "s3",
+   "text": "(b)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s4",
+   "text": "A pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "shall not suddenly leave a curb or other place of safety and walk or run into the path of a vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "s6",
+   "text": "which is so close that it is impossible for the driver to yield.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is admitted as DEF-NRS-484A-165::pedestrian; ru.aggregate is 'membership of a legal aggregate: the atom's literal argument is an aggregate id'."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.safety_zone",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.position.leaves_region",
+    "drv.motion.at_rest"
+   ],
+   "justification": "Same words as the index's 'leave a curb or other place of safety and walk or run into the path of a vehicle', same atoms. Leaving a curb is the event drv.position.enters_region 'The road user enters the region at the observation' on a st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder' (stepping off the curb onto it); leaving another place of safety is drv.position.leaves_region 'The road user leaves the region at the observation' of a st.safety_zone 'an area within the highway marked off for pedestrians only', the footprint then on a roadway (rel.occupies 'a road user's footprint overlaps a lane / region'). 'suddenly' is read through drv.motion.at_rest 'The road user is at rest at the observation': the pedestrian was at rest at no observation of the departure window behind the departure. 'a vehicle' is admitted DEF-NRS-484A-320::vehicle. 'into the path' is read as a predicted conflict: prim.closest_approach_within 'the centres of two road users approach each other at some time between the observation and the horizon' and prim.closest_approach_distance 'the centre distance at that closest approach' below the pedestrian conflict clearance; their 'not a stand-in for contact' clause is met, the path being the bound set on them."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s6",
+   "standard": "so close that it is impossible for the driver to yield",
+   "concepts": [
+    "kin.speed",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.perception_reaction_time",
+    "p.emergency_braking_deceleration"
+   ],
+   "convention": "stopping-distance model: the vehicle cannot yield where its stopping distance, speed times the perception-reaction time plus the square of its speed over twice the full-braking deceleration, exceeds the gap between its body and the pedestrian's (rel.surface_gap 'distance between the nearest points of two bodies'; kin.speed 'magnitude of velocity')",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1a",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1a binds this pedestrian, when it crosses outside every crosswalk, to yield to vehicles; it adds that duty and relieves the pedestrian nowhere of what this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1b",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1b binds this pedestrian, where a pedestrian tunnel or overpass has been provided, to yield to vehicles; it relieves the pedestrian nowhere of what this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1c",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1c confines this pedestrian's crossing between adjacent signalled intersections to a marked crosswalk; it relieves the pedestrian nowhere of what this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1d",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1d forbids this pedestrian an unauthorized diagonal crossing; it relieves the pedestrian nowhere of what this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1e",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1e binds this pedestrian's authorized diagonal crossing to the devices; it relieves the pedestrian nowhere of what this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o1",
+   "map": {
+    "p": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o1 binds the driver who approaches this pedestrian, when blind, to yield; a duty of the driver relieves the pedestrian of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o2",
+   "map": {
+    "p": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o2 binds the driver who comes upon this pedestrian, when blind, to come to a full stop; it relieves the pedestrian of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o3",
+   "map": {
+    "p": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o3 binds the driver to take precautions before proceeding past this pedestrian, when blind; it relieves the pedestrian of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_350_1a",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_350_1a binds drivers to stop at a school crossing guard's direction; it relieves the pedestrian of nothing this node forbids."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_350_1b",
+   "map": {},
+   "reason": "cumulative",
+   "why": "NRS_484B_350_1b binds drivers not to proceed until the highway is clear of all persons; it relieves the pedestrian of nothing this node forbids."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "s is a pedestrian departing a place of safety at the observation: s enters a roadway (drv.position.enters_region(s, r), r a st.roadway: it steps off the curb onto the roadway), or s leaves a safety zone (drv.position.leaves_region(s, z), z a st.safety_zone) with its footprint then overlapping a roadway (rel.occupies).",
+ "obligation": "Violated at the departure where it is sudden and into the path of a vehicle too close to yield: s was at rest (drv.motion.at_rest(s, p.halt_speed_tolerance)) at no observation of the window of length p.pedestrian_sudden_departure_window behind the observation, and some road user v of the vehicle aggregate (ru.aggregate=DEF-NRS-484A-320::vehicle) approaches s within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance) while v's stopping distance, its speed (kin.speed) times p.perception_reaction_time plus the square of its speed over twice p.emergency_braking_deceleration, exceeds the gap between the bodies of v and s (rel.surface_gap); the comparison is written as a product, without a division. Compliant at a departure where any of these fails.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_sudden_departure_window",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.perception_reaction_time",
+  "p.emergency_braking_deceleration"
+ ],
+ "narrowings": [
+  {
+   "span": "s5",
+   "why": "'suddenly' is read as a departure made without a halt at the edge within the departure window (the last driver perception-reaction time), a halt within it being a cue an approaching driver can act on; 'the path of a vehicle' is read as a predicted conflict of the two centres under constant velocities.",
+   "kind": "reading"
+  },
+  {
+   "span": "s6",
+   "why": "'the driver' is read through the vehicle's controlled motion: whether the vehicle can halt short of the pedestrian, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s walks along the sidewalk at 1.4 m/s and, without halting, steps onto the roadway; vehicle v approaches in the near lane at 14 m/s with 15 m between their bodies, closest approach below the clearance within the horizon."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s walks along the sidewalk and steps onto the roadway without halting; no vehicle is in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s walks along the sidewalk and never enters a roadway or leaves a safety zone."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but v's speed and velocity are not recorded.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but s halts at the curb for 3 s before stepping onto the roadway: the departure is not sudden."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s steps off the curb without halting while v approaches at 10 m/s with 60 m between their bodies, more than its stopping distance."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "s walks out of a safety zone in the middle of the roadway without halting into the lane of v, which approaches at 14 m/s with 12 m between their bodies on a conflict course."
+  },
+  {
+   "name": "no_effect_1_complied",
+   "expected": "compliant",
+   "narrative": "s halts at the curb for 3 s, steps onto the roadway mid-block outside every crosswalk with no vehicle within its stopping distance, and halts while an approaching vehicle passes."
+  },
+  {
+   "name": "no_effect_1_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but after stepping off s walks on in front of a vehicle that approaches later and brakes hard."
+  },
+  {
+   "name": "no_effect_2_complied",
+   "expected": "compliant",
+   "narrative": "At the point of a pedestrian overpass s halts at the curb for 3 s, steps onto the roadway with no vehicle within its stopping distance and halts while an approaching vehicle passes."
+  },
+  {
+   "name": "no_effect_2_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but s walks on in front of the approaching vehicle, which brakes hard."
+  },
+  {
+   "name": "no_effect_3_complied",
+   "expected": "compliant",
+   "narrative": "Between two adjacent signalled intersections s halts at the curb, then crosses within the marked crosswalk with no vehicle within its stopping distance."
+  },
+  {
+   "name": "no_effect_3_broken",
+   "expected": "compliant",
+   "narrative": "Between the same intersections s halts at the curb, then crosses outside the marked crosswalk with no vehicle within its stopping distance."
+  },
+  {
+   "name": "no_effect_4_complied",
+   "expected": "compliant",
+   "narrative": "s halts at the corner, then crosses the intersection along its crosswalk with no vehicle within its stopping distance."
+  },
+  {
+   "name": "no_effect_4_broken",
+   "expected": "compliant",
+   "narrative": "s halts at the corner, then crosses the intersection diagonally with no device authorizing it and no vehicle within its stopping distance."
+  },
+  {
+   "name": "no_effect_5_complied",
+   "expected": "compliant",
+   "narrative": "At an intersection whose pedestrian heads authorize diagonal crossing, s halts at the corner, then crosses diagonally within the diagonal crossing under walk."
+  },
+  {
+   "name": "no_effect_5_broken",
+   "expected": "compliant",
+   "narrative": "At the same intersection s halts at the corner, then walks a diagonal path outside the crossing the devices mark, with no vehicle within its stopping distance."
+  },
+  {
+   "name": "no_effect_6_complied",
+   "expected": "compliant",
+   "narrative": "s, carrying a white cane, halts at the curb, steps onto the roadway with no vehicle within its stopping distance, and a vehicle approaching it later yields."
+  },
+  {
+   "name": "no_effect_6_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the vehicle approaching it later drives on toward s without slowing."
+  },
+  {
+   "name": "no_effect_7_complied",
+   "expected": "compliant",
+   "narrative": "s, carrying a white cane, halts at the curb, steps onto the roadway, and a vehicle that comes upon it in its path halts."
+  },
+  {
+   "name": "no_effect_7_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the vehicle coming upon s in its path does not halt."
+  },
+  {
+   "name": "no_effect_8_complied",
+   "expected": "compliant",
+   "narrative": "s, carrying a white cane, halts at the curb, steps onto the roadway, and a vehicle halted for it waits until s is clear."
+  },
+  {
+   "name": "no_effect_8_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the halted vehicle proceeds while s is still in front of it."
+  },
+  {
+   "name": "no_effect_9_complied",
+   "expected": "compliant",
+   "narrative": "A school crossing guard directs stop and the vehicle on the lane it governs halts; s halts at the curb, then steps onto the roadway."
+  },
+  {
+   "name": "no_effect_9_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the vehicle drives on against the guard's stop while s is still on the sidewalk; s later halts at the curb and steps off with no vehicle within its stopping distance."
+  },
+  {
+   "name": "no_effect_10_complied",
+   "expected": "compliant",
+   "narrative": "After halting at a guard's stop, a vehicle stays at rest while persons are on the highway; s halts at the curb, then steps onto the roadway."
+  },
+  {
+   "name": "no_effect_10_broken",
+   "expected": "compliant",
+   "narrative": "As complied, but the vehicle proceeds while a person is still on the highway beyond it; s, still on the sidewalk, later halts at the curb and steps off with no vehicle within its stopping distance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floors of tracked road users"
+  },
+  {
+   "name": "p.pedestrian_sudden_departure_window",
+   "unit": "s",
+   "value": 1.5,
+   "convention": "a departure from the place of safety is sudden where the pedestrian was moving throughout the last driver perception-reaction time before it: a halt at the edge within that time is a cue an approaching driver can act on",
+   "source": "driver perception-reaction time studies"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic-conflict technique time-to-collision thresholds"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "passenger-car design dimensions and pedestrian personal space"
+  },
+  {
+   "name": "p.perception_reaction_time",
+   "unit": "s",
+   "value": 1.5,
+   "convention": "driver perception-reaction time to an unexpected hazard in the roadway, such as a pedestrian stepping out: the time before braking begins, during which the vehicle travels at its speed",
+   "source": "stopping sight distance design practice"
+  },
+  {
+   "name": "p.emergency_braking_deceleration",
+   "unit": "m/s^2",
+   "value": 7.0,
+   "convention": "the hardest deceleration a passenger car reaches under full braking on dry pavement: a vehicle that cannot halt within its gap to a pedestrian at this deceleration, after the perception-reaction time, cannot yield to it",
+   "source": "passenger-car full-braking tests on dry pavement"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_287_1a": "da3e4c672694fe4cf39ce1db5072eff3af1fce551c66b8746a6bb85139b6b76c",
+  "NRS_484B_287_1b": "9cdc2f342bacd9371987c005717346f609999a38b882562ff164e64d01d6650c",
+  "NRS_484B_287_1c": "24ed5d9fcd521941c335f239d449f4a3ce37e2044d35fff1f0e319c4e37278a6",
+  "NRS_484B_287_1d": "2376ce05767044d1864f473d1adaa97b6e7769868a79c7b462d2bb7b90b405a4",
+  "NRS_484B_287_1e": "84d1eb7897c3b49189427ff49da25b02f47c13fbce424bf4c713d17b8c4d6e38",
+  "NRS_484B_290_o1": "35d0c080d16c36a8d251bd176186a714de9aae27603e721778b0d7e967e59ac4",
+  "NRS_484B_290_o2": "1e9a970cf2a3ef0376afbebefcd52ac28fd8769c14f8bfbc28e74f321c53f26d",
+  "NRS_484B_290_o3": "66248d407ce3bd9a5ea8fa367e89d9397eede3f19b8d33e9776aebc70ce836da",
+  "NRS_484B_350_1a": "ea5c6ae44999ada62e395bc701cb8c9793fdd19ffe299075753520667ec395f5",
+  "NRS_484B_350_1b": "ff25b7cb5518233cd9e91119447aa19a43b5a42a99fb0831e32a7d96d259d6b7"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

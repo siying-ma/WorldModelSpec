@@ -1,14 +1,14 @@
 {
  "run": "full221-1206-2226",
- "iteration": 2,
+ "iteration": 3,
  "status": "incomplete",
- "stop_reason": "the iteration bound (2) was reached",
+ "stop_reason": "the iteration bound (3) was reached",
  "laws": {
-  "planned": 238,
-  "returned": 4,
+  "planned": 240,
+  "returned": 2,
   "blocked": 23
  },
- "accepted_nodes": 273,
+ "accepted_nodes": 287,
  "accepted_concepts": 25,
  "concepts": {
   "accepted": 25
@@ -29,6 +29,7 @@
   "via_readers": [],
   "awaiting_review": [
    "LVMC-11-12-070-A",
+   "LVMC-11-12-070-B",
    "LVMC-11-12-080-A",
    "LVMC-11-12-080-B",
    "LVMC-11-16-030",
@@ -46,10 +47,12 @@
    "LVMC-11-22-100",
    "LVMC-11-27-010-A",
    "LVMC-11-30-020",
+   "LVMC-11-30-030",
    "LVMC-11-30-040",
    "LVMC-11-30-050",
    "LVMC-11-30-060-A",
    "LVMC-11-30-060-B",
+   "LVMC-11-30-070-A",
    "LVMC-11-30-070-B",
    "LVMC-11-30-090",
    "LVMC-11-30-100",
@@ -75,6 +78,7 @@
    "LVMC-11-48-050",
    "LVMC-11-48-060",
    "LVMC-11-52-030-A",
+   "LVMC-11-52-030-B",
    "LVMC-11-52-040-A",
    "LVMC-11-52-040-B",
    "LVMC-11-52-050",
@@ -136,22 +140,30 @@
    "NRS-484B-250-1",
    "NRS-484B-250-2",
    "NRS-484B-250-4",
+   "NRS-484B-253",
    "NRS-484B-257-1",
    "NRS-484B-260",
    "NRS-484B-263",
    "NRS-484B-267-1a",
    "NRS-484B-267-1b",
    "NRS-484B-267-1c",
+   "NRS-484B-267-2a",
    "NRS-484B-267-2b",
    "NRS-484B-267-2c",
    "NRS-484B-267-2d",
    "NRS-484B-270-2a",
+   "NRS-484B-270-2b",
    "NRS-484B-270-3",
+   "NRS-484B-270-4",
    "NRS-484B-270-5a",
    "NRS-484B-270-7a",
    "NRS-484B-270-7b",
    "NRS-484B-280-1a",
    "NRS-484B-280-1c",
+   "NRS-484B-283-1a",
+   "NRS-484B-283-1b",
+   "NRS-484B-283-1c",
+   "NRS-484B-283-1d1",
    "NRS-484B-287-1a",
    "NRS-484B-287-1b",
    "NRS-484B-287-1c",
@@ -189,9 +201,6 @@
    "NRS-484B-413-2",
    "NRS-484B-413-3",
    "NRS-484B-440-1",
-   "NRS-484B-450-1h",
-   "NRS-484B-450-1l",
-   "NRS-484B-450-1n",
    "NRS-484B-450-1o",
    "NRS-484B-457-1",
    "NRS-484B-460",
@@ -261,30 +270,18 @@
   "awaiting_labels": [],
   "awaiting_label_repair": [],
   "generating": [
-   "LVMC-11-12-070-B",
-   "LVMC-11-30-070-A",
-   "NRS-484B-253",
-   "NRS-484B-257-2",
    "NRS-484B-267-2f",
-   "NRS-484B-270-4",
-   "NRS-484B-283-1a",
-   "NRS-484B-283-1b",
-   "NRS-484B-283-1c",
-   "NRS-484B-283-1d1",
    "NRS-484B-283-1d2",
    "NRS-484B-283-1d3",
    "NRS-484B-283-1d4",
    "NRS-484B-307-2b",
    "NRS-484B-307-4b",
    "NRS-484B-307-8b",
-   "NRS-484B-307-9c",
-   "NRS-484D-100-1"
+   "NRS-484B-307-9c"
   ],
   "to_plan": [
-   "LVMC-11-30-030",
-   "LVMC-11-52-030-B",
-   "NRS-484B-267-2a",
-   "NRS-484B-270-2b"
+   "NRS-484B-257-2",
+   "NRS-484D-100-1"
   ],
   "blocked": [
    "LVMC-11-16-020",
@@ -314,6 +311,7 @@
   "failed": [],
   "awaiting_review": [
    "LVMC-11-12-070-A",
+   "LVMC-11-12-070-B",
    "LVMC-11-12-080-A",
    "LVMC-11-12-080-B",
    "LVMC-11-16-030",
@@ -331,10 +329,12 @@
    "LVMC-11-22-100",
    "LVMC-11-27-010-A",
    "LVMC-11-30-020",
+   "LVMC-11-30-030",
    "LVMC-11-30-040",
    "LVMC-11-30-050",
    "LVMC-11-30-060-A",
    "LVMC-11-30-060-B",
+   "LVMC-11-30-070-A",
    "LVMC-11-30-070-B",
    "LVMC-11-30-090",
    "LVMC-11-30-100",
@@ -360,6 +360,7 @@
    "LVMC-11-48-050",
    "LVMC-11-48-060",
    "LVMC-11-52-030-A",
+   "LVMC-11-52-030-B",
    "LVMC-11-52-040-A",
    "LVMC-11-52-040-B",
    "LVMC-11-52-050",
@@ -421,22 +422,30 @@
    "NRS-484B-250-1",
    "NRS-484B-250-2",
    "NRS-484B-250-4",
+   "NRS-484B-253",
    "NRS-484B-257-1",
    "NRS-484B-260",
    "NRS-484B-263",
    "NRS-484B-267-1a",
    "NRS-484B-267-1b",
    "NRS-484B-267-1c",
+   "NRS-484B-267-2a",
    "NRS-484B-267-2b",
    "NRS-484B-267-2c",
    "NRS-484B-267-2d",
    "NRS-484B-270-2a",
+   "NRS-484B-270-2b",
    "NRS-484B-270-3",
+   "NRS-484B-270-4",
    "NRS-484B-270-5a",
    "NRS-484B-270-7a",
    "NRS-484B-270-7b",
    "NRS-484B-280-1a",
    "NRS-484B-280-1c",
+   "NRS-484B-283-1a",
+   "NRS-484B-283-1b",
+   "NRS-484B-283-1c",
+   "NRS-484B-283-1d1",
    "NRS-484B-287-1a",
    "NRS-484B-287-1b",
    "NRS-484B-287-1c",
@@ -574,22 +583,30 @@
     "NRS-484B-250-1",
     "NRS-484B-250-2",
     "NRS-484B-250-4",
+    "NRS-484B-253",
     "NRS-484B-257-1",
     "NRS-484B-260",
     "NRS-484B-263",
     "NRS-484B-267-1a",
     "NRS-484B-267-1b",
     "NRS-484B-267-1c",
+    "NRS-484B-267-2a",
     "NRS-484B-267-2b",
     "NRS-484B-267-2c",
     "NRS-484B-267-2d",
     "NRS-484B-270-2a",
+    "NRS-484B-270-2b",
     "NRS-484B-270-3",
+    "NRS-484B-270-4",
     "NRS-484B-270-5a",
     "NRS-484B-270-7a",
     "NRS-484B-270-7b",
     "NRS-484B-280-1a",
     "NRS-484B-280-1c",
+    "NRS-484B-283-1a",
+    "NRS-484B-283-1b",
+    "NRS-484B-283-1c",
+    "NRS-484B-283-1d1",
     "NRS-484B-287-1a",
     "NRS-484B-287-1b",
     "NRS-484B-287-1c",
@@ -627,10 +644,7 @@
     "NRS-484B-413-2",
     "NRS-484B-413-3",
     "NRS-484B-440-1",
-    "NRS-484B-450-1h",
-    "NRS-484B-450-1l",
     "NRS-484B-450-1o",
-    "NRS-484B-450-1n",
     "NRS-484B-457-1",
     "NRS-484B-460",
     "NRS-484B-477-1a",
@@ -675,6 +689,7 @@
     "NRS-486-351-1",
     "NRS-486-351-2",
     "LVMC-11-12-070-A",
+    "LVMC-11-12-070-B",
     "LVMC-11-12-080-A",
     "LVMC-11-12-080-B",
     "LVMC-11-16-030",
@@ -692,10 +707,12 @@
     "LVMC-11-22-100",
     "LVMC-11-27-010-A",
     "LVMC-11-30-020",
+    "LVMC-11-30-030",
     "LVMC-11-30-040",
     "LVMC-11-30-050",
     "LVMC-11-30-060-A",
     "LVMC-11-30-060-B",
+    "LVMC-11-30-070-A",
     "LVMC-11-30-070-B",
     "LVMC-11-30-090",
     "LVMC-11-30-100",
@@ -721,6 +738,7 @@
     "LVMC-11-48-050",
     "LVMC-11-48-060",
     "LVMC-11-52-030-A",
+    "LVMC-11-52-030-B",
     "LVMC-11-52-040-A",
     "LVMC-11-52-040-B",
     "LVMC-11-52-050",
@@ -751,24 +769,14 @@
     "LVMC-11-60-090"
    ],
    "generating": [
-    "NRS-484B-253",
-    "NRS-484B-257-2",
     "NRS-484B-267-2f",
-    "NRS-484B-270-4",
-    "NRS-484B-283-1a",
-    "NRS-484B-283-1b",
-    "NRS-484B-283-1c",
-    "NRS-484B-283-1d1",
     "NRS-484B-283-1d2",
     "NRS-484B-283-1d3",
     "NRS-484B-283-1d4",
     "NRS-484B-307-2b",
     "NRS-484B-307-4b",
     "NRS-484B-307-8b",
-    "NRS-484B-307-9c",
-    "NRS-484D-100-1",
-    "LVMC-11-12-070-B",
-    "LVMC-11-30-070-A"
+    "NRS-484B-307-9c"
    ],
    "waiting_provider": {
     "NRS-484B-450-1b": [
@@ -813,6 +821,13 @@
       "reads a rule-set operator: waits until every other law has settled"
      ]
     ],
+    "NRS-484B-450-1h": [
+     [
+      "NRS-484B-450-1h",
+      "library",
+      "reads a rule-set operator: waits until every other law has settled"
+     ]
+    ],
     "NRS-484B-450-1i": [
      [
       "NRS-484B-450-1i",
@@ -834,6 +849,13 @@
       "reads a rule-set operator: waits until every other law has settled"
      ]
     ],
+    "NRS-484B-450-1l": [
+     [
+      "NRS-484B-450-1l",
+      "library",
+      "reads a rule-set operator: waits until every other law has settled"
+     ]
+    ],
     "NRS-484B-450-1m": [
      [
       "NRS-484B-450-1m",
@@ -848,6 +870,13 @@
       "reads a rule-set operator: waits until every other law has settled"
      ]
     ],
+    "NRS-484B-450-1n": [
+     [
+      "NRS-484B-450-1n",
+      "library",
+      "reads a rule-set operator: waits until every other law has settled"
+     ]
+    ],
     "NRS-484B-473-2": [
      [
       "NRS-484B-473-2",
@@ -857,10 +886,8 @@
     ]
    },
    "to_plan": {
-    "NRS-484B-267-2a": "`NRS_484B_267_2a` was planned on another version of `NRS_484B_600_1a`: the record of `NRS_484B_600_1a` it was planned on (version 7425588f3d91) was revised; its record now is version dbac6b6bb700; plan the law again with the record as it is now; no attempt counted",
-    "NRS-484B-270-2b": "`NRS_484B_270_2b_o2` was planned on another version of `NRS_484B_213_1`: the record of `NRS_484B_213_1` it was planned on (version 773ec4c988a8) was revised; its record now is version 7752966522be; plan the law again with the record as it is now; no attempt counted; `NRS_484B_270_2b_o2` was planned on another version of `NRS_484B_213_2a`: the record of `NRS_484B_213_2a` it was planned on (version ffb0fe645e10) was revised; its record now is version 3c24edae317f; plan the law again with the record as it is now; no attempt counted",
-    "LVMC-11-30-030": "gate WITNESS_FAIL; blind: unknown for [absent_atom:st_region_geometry_distance], not for an atom the manifest masks; the manifest masks kin.position, rel.longitudinal_overlap, rel.bearing",
-    "LVMC-11-52-030-B": "gate VACUOUS; obligation leaf 2: derived drv_motion_at_rest [TrafficSpec.Arg.var \"s\"]"
+    "NRS-484B-257-2": "`NRS_484B_257_2_o1` was planned on another version of `NRS_484B_257_1_o1`: the record of `NRS_484B_257_1_o1` it was planned on (version 583f31a8c4eb) was revised; its record now is version 68d980138cee; plan the law again with the record as it is now; no attempt counted",
+    "NRS-484D-100-1": "`NRS_484D_100_1` was planned on another version of `NRS_484D_165_3`: the record of `NRS_484D_165_3` it was planned on (version 1b1a2f4ff387) was revised; its record now is version ac0eb6972d01; plan the law again with the record as it is now; no attempt counted"
    },
    "blocked": {
     "NRS-484B-267-2e": [
@@ -1069,13 +1096,13 @@
    "openai": 4.1256,
    "claude_api_key": 0.0
   },
-  "claude_api_equivalent": 812.195,
+  "claude_api_equivalent": 862.5465,
   "claude_billing_not_recorded": 0.0,
   "unsettled_requests": 1,
   "by_basis": {
    "verified": {
     "openai": 4.1256,
-    "anthropic": 792.195
+    "anthropic": 842.5465
    },
    "conservative": {
     "openai": 0.0,

@@ -1,0 +1,239 @@
+'TrafficSpec.Rules.NRS_484B_283_1d4_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_283_1d4_o1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_283_1d4_o1","intentions":[],"laws":["NRS-484B-283-1d4"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["device_instruction"],"residues":["This node forbids only the step onto the crosswalk while the head shows steady don't walk; a pedestrian who entered under walk or the countdown flashing and continues across makes no such step, so the permission to continue changes no verdict of this node."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"body":{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs_crossing","params":[]},{"args":[{"var":"h"},{"lit":"dont_walk_steady"}],"atom":"dev_pedestrian_signal_state","params":[]}]},"exists_region":{"lit":"crosswalk"},"var":"c"},"exists_device":{"lit":"pedestrian_signal"},"var":"h"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_283_1d4_o1","intentions":[],"laws":["NRS-484B-283-1d4"],"narrowings":[],"obligation":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs_crossing","params":[]},{"args":[{"var":"h"},{"lit":"dont_walk_steady"}],"atom":"dev_pedestrian_signal_state","params":[]}]},{"not":{"args":[{"var":"s"},{"var":"c"}],"derived":"drv_position_enters_region","params":[]}}]},"forall_region":{"lit":"crosswalk"},"var":"c"},"forall_device":{"lit":"pedestrian_signal"},"var":"h"},"permission":false,"purposes":["device_instruction"],"residues":["This node forbids only the step onto the crosswalk while the head shows steady don't walk; a pedestrian who entered under walk or the countdown flashing and continues across makes no such step, so the permission to continue changes no verdict of this node."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"body":{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs_crossing","params":[]},{"args":[{"var":"h"},{"lit":"dont_walk_steady"}],"atom":"dev_pedestrian_signal_state","params":[]}]},"exists_region":{"lit":"crosswalk"},"var":"c"},"exists_device":{"lit":"pedestrian_signal"},"var":"h"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_283_1d4_o1","intentions":[],"laws":["NRS-484B-283-1d4"],"narrowings":[],"obligation":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs_crossing","params":[]},{"args":[{"var":"h"},{"lit":"dont_walk_steady"}],"atom":"dev_pedestrian_signal_state","params":[]}]},{"not":{"rises":{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]}}}]},"forall_region":{"lit":"crosswalk"},"var":"c"},"forall_device":{"lit":"pedestrian_signal"},"var":"h"},"permission":false,"purposes":["device_instruction"],"residues":["This node forbids only the step onto the crosswalk while the head shows steady don't walk; a pedestrian who entered under walk or the countdown flashing and continues across makes no such step, so the permission to continue changes no verdict of this node."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,dev_pedestrian_signal,st_crosswalk,dev_governs_crossing,dev_pedestrian_signal_state,drv_position_enters_region
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-165::pedestrian
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	dev.pedestrian_signal
+MANIFEST	branch_1	
+MANIFEST	purpose_device_instruction_on	
+MANIFEST	purpose_device_instruction_off	
+MANIFEST	no_effect_1_complied	
+MANIFEST	no_effect_1_broken	
+MANIFEST	no_effect_2_complied	
+MANIFEST	no_effect_2_broken	
+MANIFEST	no_effect_3_complied	
+MANIFEST	no_effect_3_broken	
+MANIFEST	no_effect_4_complied	
+MANIFEST	no_effect_4_broken	
+MANIFEST	no_effect_5_complied	
+MANIFEST	no_effect_5_broken	
+MANIFEST	no_effect_6_complied	
+MANIFEST	no_effect_6_broken	
+MANIFEST	no_effect_7_complied	
+MANIFEST	no_effect_7_broken	
+MANIFEST	no_effect_8_complied	
+MANIFEST	no_effect_8_broken	
+MANIFEST	no_effect_9_complied	
+MANIFEST	no_effect_9_broken	
+MANIFEST	no_effect_10_complied	
+MANIFEST	no_effect_10_broken	
+OCC	s	class s
+OCC	?h	applicability
+OCC	?c	applicability
+OCC	h,c	applicability
+OCC	h	applicability
+OCC	?h	obligation
+OCC	?c	obligation
+OCC	h,c	obligation
+OCC	h	obligation
+OCC	s,c	obligation
+TIME	occurrences	0
+TIME	checks	161
+REF	forbid	scene t=0: subject names track 1, which is not in this scene
+REF	forbid	scene t=1000: subject names track 1, which is not in this scene
+REF	forbid	scene t=2000: subject names track 1, which is not in this scene
+REF	permit	scene t=0: subject names track 1, which is not in this scene
+REF	permit	scene t=1000: subject names track 1, which is not in this scene
+REF	permit	scene t=2000: subject names track 1, which is not in this scene
+REF	idle	scene t=0: subject names track 1, which is not in this scene
+REF	idle	scene t=1000: subject names track 1, which is not in this scene
+REF	idle	scene t=2000: subject names track 1, which is not in this scene
+REF	blind	scene t=0: subject names track 1, which is not in this scene
+REF	blind	scene t=1000: subject names track 1, which is not in this scene
+REF	blind	scene t=2000: subject names track 1, which is not in this scene
+REF	branch_1	scene t=0: subject names track 1, which is not in this scene
+REF	branch_1	scene t=1000: subject names track 1, which is not in this scene
+REF	branch_1	scene t=2000: subject names track 1, which is not in this scene
+REF	purpose_device_instruction_on	scene t=0: subject names track 1, which is not in this scene
+REF	purpose_device_instruction_on	scene t=1000: subject names track 1, which is not in this scene
+REF	purpose_device_instruction_on	scene t=2000: subject names track 1, which is not in this scene
+REF	purpose_device_instruction_off	scene t=0: subject names track 1, which is not in this scene
+REF	purpose_device_instruction_off	scene t=1000: subject names track 1, which is not in this scene
+REF	purpose_device_instruction_off	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_1_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_1_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_1_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_1_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_1_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_1_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_2_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_2_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_2_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_2_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_2_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_2_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_3_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_3_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_3_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_3_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_3_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_3_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_4_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_4_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_4_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_4_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_4_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_4_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_5_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_5_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_5_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_5_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_5_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_5_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_6_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_6_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_6_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_6_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_6_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_6_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_7_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_7_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_7_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_7_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_7_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_7_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_8_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_8_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_8_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_8_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_8_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_8_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_9_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_9_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_9_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_9_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_9_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_9_broken	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_10_complied	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_10_complied	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_10_complied	scene t=2000: subject names track 1, which is not in this scene
+REF	no_effect_10_broken	scene t=0: subject names track 1, which is not in this scene
+REF	no_effect_10_broken	scene t=1000: subject names track 1, which is not in this scene
+REF	no_effect_10_broken	scene t=2000: subject names track 1, which is not in this scene
+TIME	lint	1
+SCEN	forbid	violated	?	forbid: expected violated, got not_applicable []
+TIME	scenario:forbid	171
+SCEN	permit	compliant	?	permit: expected compliant, got not_applicable []
+TIME	scenario:permit	169
+SCEN	idle	not_applicable	?	idle: not applicable, but no instant has every bound track present
+TIME	scenario:idle	169
+SCEN	blind	unknown	?	blind: expected unknown, got not_applicable []
+TIME	scenario:blind	170
+SCEN	branch_1	compliant	?	branch_1: expected compliant, got not_applicable []
+TIME	scenario:branch_1	169
+SCEN	purpose_device_instruction_on	violated	?	purpose_device_instruction_on: expected violated, got not_applicable []
+TIME	scenario:purpose_device_instruction_on	169
+SCEN	purpose_device_instruction_off	not_applicable	?	purpose_device_instruction_off: not applicable, but no instant has every bound track present
+TIME	scenario:purpose_device_instruction_off	169
+SCEN	no_effect_1_complied	compliant	?	no_effect_1_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_1_complied	169
+SCEN	no_effect_1_broken	compliant	?	no_effect_1_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_1_broken	169
+SCEN	no_effect_2_complied	compliant	?	no_effect_2_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_2_complied	168
+SCEN	no_effect_2_broken	compliant	?	no_effect_2_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_2_broken	169
+SCEN	no_effect_3_complied	compliant	?	no_effect_3_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_3_complied	169
+SCEN	no_effect_3_broken	compliant	?	no_effect_3_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_3_broken	168
+SCEN	no_effect_4_complied	compliant	?	no_effect_4_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_4_complied	169
+SCEN	no_effect_4_broken	compliant	?	no_effect_4_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_4_broken	169
+SCEN	no_effect_5_complied	compliant	?	no_effect_5_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_5_complied	168
+SCEN	no_effect_5_broken	compliant	?	no_effect_5_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_5_broken	169
+SCEN	no_effect_6_complied	compliant	?	no_effect_6_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_6_complied	168
+SCEN	no_effect_6_broken	compliant	?	no_effect_6_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_6_broken	169
+SCEN	no_effect_7_complied	compliant	?	no_effect_7_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_7_complied	169
+SCEN	no_effect_7_broken	compliant	?	no_effect_7_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_7_broken	168
+SCEN	no_effect_8_complied	compliant	?	no_effect_8_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_8_complied	169
+SCEN	no_effect_8_broken	compliant	?	no_effect_8_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_8_broken	168
+SCEN	no_effect_9_complied	compliant	?	no_effect_9_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_9_complied	168
+SCEN	no_effect_9_broken	compliant	?	no_effect_9_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_9_broken	169
+SCEN	no_effect_10_complied	compliant	?	no_effect_10_complied: expected compliant, got not_applicable []
+TIME	scenario:no_effect_10_complied	168
+SCEN	no_effect_10_broken	compliant	?	no_effect_10_broken: expected compliant, got not_applicable []
+TIME	scenario:no_effect_10_broken	168
+PAIRDEFECT	purpose device_instruction	the first witness holds no device
+PAIRDEFECT	purpose device_instruction	the first witness is not_applicable, not violated: the duty does not turn on device_instruction
+PAIRDEFECT	no_effect 1	in no_effect_1_complied `NRS_484B_287_1a` does not apply to the road users the entry maps, or is not complied with (or is unknown) at some observation
+PAIRDEFECT	no_effect 1	in no_effect_1_broken `NRS_484B_287_1a` is violated at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 1	this rule applies at no observation of no_effect_1_complied or no_effect_1_broken: its situation never meets that of `NRS_484B_287_1a` there, which is the disjoint reason
+NOEFFECT	1	NRS_484B_287_1a	no_effect_1_complied	no_effect_1_broken
+PAIRDEFECT	no_effect 2	in no_effect_2_complied `NRS_484B_287_1b` does not apply to the road users the entry maps, or is not complied with (or is unknown) at some observation
+PAIRDEFECT	no_effect 2	in no_effect_2_broken `NRS_484B_287_1b` is violated at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 2	this rule applies at no observation of no_effect_2_complied or no_effect_2_broken: its situation never meets that of `NRS_484B_287_1b` there, which is the disjoint reason
+NOEFFECT	2	NRS_484B_287_1b	no_effect_2_complied	no_effect_2_broken
+PAIRDEFECT	no_effect 3	in no_effect_3_complied `NRS_484B_287_1c` does not apply to the road users the entry maps, or is not complied with (or is unknown) at some observation
+PAIRDEFECT	no_effect 3	in no_effect_3_broken `NRS_484B_287_1c` is violated at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 3	this rule applies at no observation of no_effect_3_complied or no_effect_3_broken: its situation never meets that of `NRS_484B_287_1c` there, which is the disjoint reason
+NOEFFECT	3	NRS_484B_287_1c	no_effect_3_complied	no_effect_3_broken
+PAIRDEFECT	no_effect 4	in no_effect_4_complied `NRS_484B_287_1d` does not apply to the road users the entry maps, or is not complied with (or is unknown) at some observation
+PAIRDEFECT	no_effect 4	in no_effect_4_broken `NRS_484B_287_1d` is violated at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 4	this rule applies at no observation of no_effect_4_complied or no_effect_4_broken: its situation never meets that of `NRS_484B_287_1d` there, which is the disjoint reason
+NOEFFECT	4	NRS_484B_287_1d	no_effect_4_complied	no_effect_4_broken
+PAIRDEFECT	no_effect 5	in no_effect_5_complied `NRS_484B_287_1e` does not apply to the road users the entry maps, or is not complied with (or is unknown) at some observation
+PAIRDEFECT	no_effect 5	in no_effect_5_broken `NRS_484B_287_1e` is violated at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 5	this rule applies at no observation of no_effect_5_complied or no_effect_5_broken: its situation never meets that of `NRS_484B_287_1e` there, which is the disjoint reason
+NOEFFECT	5	NRS_484B_287_1e	no_effect_5_complied	no_effect_5_broken
+PAIRDEFECT	no_effect 6	in no_effect_6_complied `NRS_484B_290_o1` does not apply to the road users the entry maps and some other road user as `s` of `NRS_484B_290_o1`, or is not complied with for every other road user as `s` of `NRS_484B_290_o1` (or is unknown) at some observation
+PAIRDEFECT	no_effect 6	in no_effect_6_broken `NRS_484B_290_o1` is violated for some other road user as `s` of `NRS_484B_290_o1` at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 6	this rule applies at no observation of no_effect_6_complied or no_effect_6_broken: its situation never meets that of `NRS_484B_290_o1` there, which is the disjoint reason
+NOEFFECT	6	NRS_484B_290_o1	no_effect_6_complied	no_effect_6_broken
+PAIRDEFECT	no_effect 7	in no_effect_7_complied `NRS_484B_290_o2` does not apply to the road users the entry maps and some other road user as `s` of `NRS_484B_290_o2`, or is not complied with for every other road user as `s` of `NRS_484B_290_o2` (or is unknown) at some observation
+PAIRDEFECT	no_effect 7	in no_effect_7_broken `NRS_484B_290_o2` is violated for some other road user as `s` of `NRS_484B_290_o2` at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 7	this rule applies at no observation of no_effect_7_complied or no_effect_7_broken: its situation never meets that of `NRS_484B_290_o2` there, which is the disjoint reason
+NOEFFECT	7	NRS_484B_290_o2	no_effect_7_complied	no_effect_7_broken
+PAIRDEFECT	no_effect 8	in no_effect_8_complied `NRS_484B_290_o3` does not apply to the road users the entry maps and some other road user as `s` of `NRS_484B_290_o3`, or is not complied with for every other road user as `s` of `NRS_484B_290_o3` (or is unknown) at some observation
+PAIRDEFECT	no_effect 8	in no_effect_8_broken `NRS_484B_290_o3` is violated for some other road user as `s` of `NRS_484B_290_o3` at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 8	this rule applies at no observation of no_effect_8_complied or no_effect_8_broken: its situation never meets that of `NRS_484B_290_o3` there, which is the disjoint reason
+NOEFFECT	8	NRS_484B_290_o3	no_effect_8_complied	no_effect_8_broken
+PAIRDEFECT	no_effect 9	in no_effect_9_complied `NRS_484B_350_1a` does not apply to the road users the entry maps and some other road user as `s` of `NRS_484B_350_1a`, or is not complied with for every other road user as `s` of `NRS_484B_350_1a` (or is unknown) at some observation
+PAIRDEFECT	no_effect 9	in no_effect_9_broken `NRS_484B_350_1a` is violated for some other road user as `s` of `NRS_484B_350_1a` at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 9	this rule applies at no observation of no_effect_9_complied or no_effect_9_broken: its situation never meets that of `NRS_484B_350_1a` there, which is the disjoint reason
+NOEFFECT	9	NRS_484B_350_1a	no_effect_9_complied	no_effect_9_broken
+PAIRDEFECT	no_effect 10	in no_effect_10_complied `NRS_484B_350_1b` does not apply to the road users the entry maps and some other road user as `s` of `NRS_484B_350_1b`, or is not complied with for every other road user as `s` of `NRS_484B_350_1b` (or is unknown) at some observation
+PAIRDEFECT	no_effect 10	in no_effect_10_broken `NRS_484B_350_1b` is violated for some other road user as `s` of `NRS_484B_350_1b` at no observation at which it applies to the road users the entry maps
+PAIRDEFECT	no_effect 10	this rule applies at no observation of no_effect_10_complied or no_effect_10_broken: its situation never meets that of `NRS_484B_350_1b` there, which is the disjoint reason
+NOEFFECT	10	NRS_484B_350_1b	no_effect_10_complied	no_effect_10_broken
+TIME	witnesses	8377
+DONE_WITNESSES

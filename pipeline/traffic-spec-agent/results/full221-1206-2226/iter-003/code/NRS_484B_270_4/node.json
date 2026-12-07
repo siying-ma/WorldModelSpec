@@ -1,0 +1,288 @@
+{
+ "node_id": "NRS_484B_270_4",
+ "law_refs": [
+  "NRS-484B-270-4"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "4.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c2",
+   "text": "Except as otherwise provided in subsection 3 [NRS-484B-270-3]",
+   "role": "reference"
+  },
+  {
+   "id": "c3",
+   "text": "the driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "c4",
+   "text": "shall not enter or proceed through an intersection",
+   "role": "obligation"
+  },
+  {
+   "id": "c5",
+   "text": "while driving within a pathway or lane provided for bicycles, electric bicycles or electric scooters",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as the aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails'); ru.aggregate 'membership of a legal aggregate'. 'the driver of' is a relational role, read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.motion.at_rest"
+   ],
+   "justification": "st.intersection 'the region where two roadways meet, bounded by the prolongation of their edges' is the intersection (DEF-NRS-484A-105; a junction of an alley is no intersection, as the atom's contract states). To enter it is drv.position.enters_region ('its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'); to proceed through it is moving while its footprint overlaps it (rel.occupies), not at rest (drv.motion.at_rest with p.halt_speed_tolerance). The atom is 'Not a stand-in for: a crosswalk or a stop line': neither is read."
+  },
+  {
+   "span": "c5",
+   "atoms": [
+    "rel.occupies",
+    "st.bicycle_lane_or_path"
+   ],
+   "derived": [],
+   "justification": "st.bicycle_lane_or_path 'lane or separate path reserved for bicycles and the devices a jurisdiction groups with them' is a pathway or lane provided for bicycles, electric bicycles or electric scooters (the words name the lane's kind, not road users the duty turns on); 'driving within' it is the vehicle's footprint overlapping it (rel.occupies), its motion read by the obligation."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "c2",
+   "rule": "NRS_484B_270_3_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "entering_or_exiting_alley_or_driveway",
+   "reads": "case"
+  },
+  {
+   "span": "c2",
+   "rule": "NRS_484B_270_3_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "disabled_vehicle",
+   "reads": "case"
+  },
+  {
+   "span": "c2",
+   "rule": "NRS_484B_270_3_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "avoiding_conflict",
+   "reads": "case"
+  },
+  {
+   "span": "c2",
+   "rule": "NRS_484B_270_3_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "official_duties",
+   "reads": "case"
+  },
+  {
+   "span": "c2",
+   "rule": "NRS_484B_270_3_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "police_direction",
+   "reads": "case"
+  },
+  {
+   "span": "c2",
+   "rule": "NRS_484B_270_3_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "case": "emergency",
+   "reads": "case"
+  }
+ ],
+ "no_effect": [
+  {
+   "span": "c2",
+   "rule": "NRS_484B_270_3_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "subsection 3's first sentence requires the driver to yield to riders and to pedestrians as provided in NRS 484B.297(6) in the lane; that duty stands beside this node's prohibition on entering or proceeding through an intersection while driving within the lane, and permits no driving within the lane, so it relieves this duty nowhere"
+  }
+ ],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "c4",
+   "name": "within_intersection_in_bicycle_lane",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint overlaps a bicycle lane or path and an intersection, and no case of NRS_484B_270_3_o2 holds for it: any motion there is proceeding through the intersection while driving within the lane, so the vehicle is required to be at rest."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "The vehicle s's footprint overlaps a bicycle lane or path at the observation, and none of the cases entering_or_exiting_alley_or_driveway, disabled_vehicle, avoiding_conflict, official_duties, police_direction and emergency of NRS_484B_270_3_o2 holds with its binder s mapped to s (ruleCase).",
+ "obligation": "s does not enter an intersection at the observation (drv.position.enters_region false for every intersection), and for every intersection s's footprint overlaps, s is at rest (drv.motion.at_rest with p.halt_speed_tolerance).",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "c3",
+   "why": "'the driver of' is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car drives along a bicycle lane and, still overlapping it, enters an intersection at 6 m/s; no case of NRS_484B_270_3_o2 holds."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car in the bicycle lane is at rest short of the intersection."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car in a general lane, overlapping no bicycle lane, enters the intersection."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car near the bicycle lane enters the intersection, but whether its footprint overlaps the bicycle lane is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the source declares an emergency at hand for the car (the case emergency of NRS_484B_270_3_o2 holds)."
+  },
+  {
+   "name": "no_effect_1_complied",
+   "expected": "violated",
+   "narrative": "A car driving within the bicycle lane, with no cyclist or protected pedestrian in conflict (NRS_484B_270_3_o1 applies to a cyclist further ahead and is complied with), enters the intersection."
+  },
+  {
+   "name": "no_effect_1_broken",
+   "expected": "violated",
+   "narrative": "A car driving within the bicycle lane moves on in conflict with a cyclist in the lane (NRS_484B_270_3_o1 violated) and enters the intersection."
+  },
+  {
+   "name": "stop_within_intersection_in_bicycle_lane_halt",
+   "expected": "compliant",
+   "narrative": "A car whose footprint overlaps a bicycle lane and, since the previous observation, an intersection, with no case of NRS_484B_270_3_o2 holding, is at rest."
+  },
+  {
+   "name": "stop_within_intersection_in_bicycle_lane_drive",
+   "expected": "violated",
+   "narrative": "The same situation, the car drives on through the intersection at 6 m/s."
+  },
+  {
+   "name": "stop_within_intersection_in_bicycle_lane_creep",
+   "expected": "violated",
+   "narrative": "The same situation, the car creeps through the intersection at 0.5 m/s."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_270_3_o1": "cac4d21f07418c9864163f0e51e5a3c2e59ba0ead944d299530227e139250026",
+  "NRS_484B_270_3_o2": "4854d6886557a9458daa2e1afb331ae386054933c9316564e14c35cbcd22444e"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

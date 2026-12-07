@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "cae6f7266ad04a47b5dff441f015d185",
+ "result": {
+  "duration_api_ms": 111718,
+  "stop_reason": "end_turn",
+  "session_id": "4c7af49f-406d-4594-af12-6fb9abfb6e5e",
+  "total_cost_usd": 2.2038522,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 213838,
+   "cache_read_input_tokens": 206410,
+   "output_tokens": 12575,
+   "output_tokens_details": {
+    "thinking_tokens": 6593
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 213838,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 815,
+     "cache_read_input_tokens": 204156,
+     "cache_creation_input_tokens": 11936,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11936
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 12575,
+    "cacheReadInputTokens": 206410,
+    "cacheCreationInputTokens": 213838,
+    "webSearchRequests": 0,
+    "costUSD": 2.2038522,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6593,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 213838,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote a revised record for `NRS_484B_253_o1` to `record.jsonl`. It hasn't been through the gate or the harness's validation yet.\n\n**Why the gate said VACUOUS:** \"having so yielded\" was read as \"no opposing vehicle is a hazard right now.\" The duty already guarantees that whenever it holds. So the exception (yielded, signalled, and complying with `NRS_484B_413_2`) could only be true where the duty was already met. No witness could make the signal or composition leaves change a verdict.\n\n**The new reading:** \"having so yielded\" now points to an earlier moment, when the turn got under way. The words come before \"may make such left turn\" and \"the drivers of all other vehicles … shall yield … to the vehicle making the left turn\". Once the turning driver has yielded and signalled, vehicles that arrive afterwards must give way to it. The exception keeps the `meets_duty` kind, sits beside the duty, and needs three things:\n\n- **y + sg (read at one past moment):** at some observation, now or earlier, s was in intersection x and moving, with no opposing hazard. It had also shown a left signal since it came onto its approach carrier. Since that moment, s has stayed in x and kept moving.\n- **ref:** s has complied with `NRS_484B_413_2` at every observation since it last entered x. Checking only the current observation would have been nearly vacuous too, because `NRS_484B_413_2` applies only at the observation where the turn is recognised.\n\nWith this reading, s stays compliant when a vehicle that showed up after s had yielded comes into conflict with it. That vehicle's duty to yield is the sibling node `NRS_484B_253_o2`'s.\n\n**Scenarios:**\n- `forbid` now says s shows no signal, and `permit` has the left indicator on.\n- `branch_1` (compliant): s yielded and signalled, then an opposing vehicle arrives and comes into conflict.\n- `branch_2` (violated): as `branch_1`, but s gave no signal.\n- `branch_3` (violated): as `branch_1`, but `NRS_484B_413_2` is violated.\n- `branch_4` (violated): s stops inside the intersection, then moves on into an existing hazard.\n\nThese are meant to give the y, sg and ref leaves a scenario where they change the verdict.\n\nThe `mm` case situation, the element justifications and the obligation text were rewritten to match. The segmentation, parameters and other compositions are unchanged.",
+  "ttft_ms": 68014,
+  "type": "result",
+  "duration_ms": 112897,
+  "uuid": "932c573a-ca0f-42a9-bc0d-863d1f501282",
+  "ttft_stream_ms": 1860,
+  "time_to_request_ms": 1084,
+  "first_content_frame_ms": 1860,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 12575,
+    "cacheReadInputTokens": 206410,
+    "cacheCreationInputTokens": 213838,
+    "webSearchRequests": 0,
+    "costUSD": 2.2038522,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6593,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 213838,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T22:50:18.261Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,190 @@
+{
+ "verdict": "OK",
+ "details": [
+  "9 witnesses, 10 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "z"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "args": [
+        {
+         "var": "z"
+        },
+        {
+         "lit": "yellow"
+        }
+       ],
+       "atom": "st_curb_zone_colour",
+       "params": []
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "curb_zone"
+    },
+    "var": "z"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_52_030_B",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-52-030-B"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_standing",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-LVMC-11-02-140::taxicab"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "body": {
+         "implies": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "d"
+              },
+              {
+               "lit": "parking_restricted"
+              }
+             ],
+             "atom": "dev_zone_sign_kind",
+             "params": []
+            },
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "var": "r"
+                 }
+                ],
+                "atom": "dev_governs",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "r"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "travel_region"
+             },
+             "var": "r"
+            }
+           ]
+          },
+          {
+           "args": [
+            {
+             "var": "d"
+            },
+            {
+             "var": "s"
+            }
+           ],
+           "derived": "prim_conditions_hold",
+           "params": []
+          }
+         ]
+        },
+        "forall_device": {
+         "lit": "zone_sign"
+        },
+        "var": "d"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [
+    "The commercial-vehicle permission adds no restriction and lifts nothing the duty imposes. The duty is not to park, and parking is read as standing: at rest with no door open. A commercial vehicle stopping, standing or parking to load or unload freight is read, as s6 says, through an open door, so it is not standing and meets the duty whether or not it is a commercial vehicle. The verdict is the same whether or not these words hold.",
+    "The freight purpose and the posted conditions qualify only the commercial-vehicle permission of s5. A vehicle loading or unloading through an open door is not parked under the rule's reading of DEF-NRS-484A-155, so the duty is met whether or not the posted conditions hold for it. These words change no verdict."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "34b97cdb931653dc768d6d83",
+  "candidate_digest": "8b268c651f3651b1d546556e1e49bd590062493d512dc548565d979e514be8c2"
+ }
+}

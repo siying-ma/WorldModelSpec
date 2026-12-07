@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "cae6f7266ad04a47b5dff441f015d185",
+ "result": {
+  "duration_api_ms": 431922,
+  "stop_reason": "end_turn",
+  "session_id": "ac538a00-39d6-4124-88f4-250bfbc6431d",
+  "total_cost_usd": 2.8134959600000005,
+  "usage": {
+   "input_tokens": 34,
+   "cache_creation_input_tokens": 151445,
+   "cache_read_input_tokens": 1846538,
+   "output_tokens": 48836,
+   "output_tokens_details": {
+    "thinking_tokens": 32282
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 151445,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 854,
+     "cache_read_input_tokens": 153830,
+     "cache_creation_input_tokens": 2326,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2326
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 34,
+    "outputTokens": 48836,
+    "cacheReadInputTokens": 1846538,
+    "cacheCreationInputTokens": 151445,
+    "webSearchRequests": 0,
+    "costUSD": 2.8134959600000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 32282,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 151445,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_283_1c passed the gate with **OK** on the second counted run of six, with 27 witnesses. All ten no_effect pairs were evaluated beside the rule, and the rule stays compliant in each.\n\n**The rule**\n- **Who:** s and v are both vehicles (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** s passes v from behind at this observation. Also, at some observation from the last one where s was wholly behind v up to now, v was at rest within `p.stop_point_tolerance` of some crosswalk c. That look-back is written as `.since (.not wholly_behind(s,v)) …`.\n- **What it requires:** either s does not pass, or, for every crosswalk the trigger selects, no pedestrian's footprint was on it at any observation of that same stretch. This is the s7 exception (kind `meets_duty`), written beside the duty.\n- **One choice the node left open:** if v is at rest within tolerance of two crosswalks, both must be clear of pedestrians. I read the record's \"that crosswalk c\" as applying to each selected crosswalk, so I declared no narrowing.\n\n**Gate runs**\n1. **VACUOUS:** the `wholly_behind` leaf in the applicability was never exercised, because v was at rest throughout every applicable witness. I added `branch_2` (v at rest only before the overtaking began, expected not applicable) and `branch_3` (v moves off at the instant of the pass, expected compliant).\n2. **OK.**\n\n**Where the witnesses differ from the planned narratives** (every planned verdict still holds):\n- **`no_effect_5_broken`:** the planned scene, a pedestrian walking outside the marked crossing, can't break NRS_484B_287_1e, because that rule only applies when the pedestrian is on the crosswalk. I wrote it as a diagonal entry into the crossing against a steady don't-walk signal instead. This is recorded as the one doubt in `node_report.json` for review.\n- **`no_effect_7_complied` and `no_effect_8_complied`:** these reuse the scene with the blind pedestrian far to the side of s. The 290 rules apply there and are met, but s never actually halts and waits as the narratives describe.\n\nI didn't know the other rules' parameter values (conflict horizon, clearance, reach, the guard's stop window), so those scenes use wide margins: gaps of 0.2 m or under, or over 20 m, and windows of 4–9 s.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 1618,
+  "type": "result",
+  "duration_ms": 1167119,
+  "uuid": "245d5906-3442-4f28-801c-227f2b6793ad",
+  "ttft_stream_ms": 1209,
+  "time_to_request_ms": 494,
+  "first_content_frame_ms": 1209,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 34,
+    "outputTokens": 48836,
+    "cacheReadInputTokens": 1846538,
+    "cacheCreationInputTokens": 151445,
+    "webSearchRequests": 0,
+    "costUSD": 2.8134959600000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 32282,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 151445,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T23:17:09.705Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,536 @@
+{
+ "node_id": "NRS_484B_283_1a",
+ "law_refs": [
+  "NRS-484B-283-1a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "Except as otherwise provided in NRS 484B.287 [NRS-484B-287-1a, NRS-484B-287-1b, NRS-484B-287-1c, NRS-484B-287-1d, NRS-484B-287-1e], 484B.290 [NRS-484B-290] and 484B.350 [NRS-484B-350-1a, NRS-484B-350-1b]:",
+   "role": "reference"
+  },
+  {
+   "id": "s3",
+   "text": "(a)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s4",
+   "text": "When official traffic-control devices are not in place or not in operation,",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "the driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "shall yield the right-of-way,",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "slowing down or stopping if need be so to yield,",
+   "role": "standard"
+  },
+  {
+   "id": "s8",
+   "text": "to a pedestrian crossing the highway within a crosswalk",
+   "role": "trigger"
+  },
+  {
+   "id": "s9",
+   "text": "when the pedestrian is upon the half of the highway upon which the vehicle is traveling or onto which the vehicle is turning,",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "or when the pedestrian is approaching so closely from the opposite half of the highway as to be in danger.",
+   "role": "standard"
+  },
+  {
+   "id": "s11",
+   "text": "4.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s12",
+   "text": "As used in this section, “half of the highway” means all traffic lanes of a highway which are designated for traffic traveling in one direction, and includes the entire highway in the case of a one-way highway.",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s4",
+   "atoms": [
+    "st.crosswalk"
+   ],
+   "derived": [
+    "drv.control.stop_go_signal_operating"
+   ],
+   "justification": "The defined word (DEF-NRS-484A-145) covers 'every sign, signal, marking and device ... for the purpose of regulating, warning or guiding traffic'. The law's own qualifying words 'in place' and 'in operation' limit the members read to devices that operate in alternation at the crossing: a sign or a marking (the crosswalk's own lines among them) has no operation and is left out, else the paragraph would never apply at a marked crosswalk. drv.control.stop_go_signal_operating, called on the crosswalk c the pedestrian is in, is 'a traffic-control signal in its stop-and-go operation is in place for the region r' through a vehicle head governing a carrier whose entrance c marks or a pedestrian head directing crossing on c; its negation is the condition. st.crosswalk: 'marked crossing, or the unmarked prolongation of sidewalks at an intersection'; it is the region singled out by the trigger and is not a stand-in for a stop line here."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is 'membership of a legal aggregate: the atom's literal argument is an aggregate id'. 'the driver' is no aggregate: it is a relational role, read through the vehicle's controlled motion (narrowing, agency)."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'Right-of-way' (DEF-NRS-484A-210) is the right to proceed in preference to another 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'. Yielding is granting that precedence: s does not move into a conflict with p. prim.closest_approach_within: 'under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon', and prim.closest_approach_distance 'the centre distance at that closest approach' together give the conflict, with the clearance and horizon of the standard on s7; their 'not a stand-in for contact or the danger of a crash' clause is met because the danger is the bound the operationalization sets on them, not the primitive alone. drv.motion.at_rest 'The road user is at rest at the observation' carries precedence granted by halting."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is admitted as DEF-NRS-484A-165::pedestrian (binder p). 'within a crosswalk': rel.occupies 'a road user's footprint overlaps a lane / region' anchors p on the crosswalk c, st.crosswalk 'marked crossing, or the unmarked prolongation of sidewalks at an intersection' (DEF-NRS-484A-065 'distinctly indicated for pedestrian crossing by lines' or 'within the connections of the lateral lines of the sidewalks'). 'the highway' is the way c lies on: st.on_way 'the public way (a highway region) a structure region lies on', st.highway 'the entire public way between its boundary lines'; it is not a stand-in for the roadway, and the halves of s9 are read on that highway's lanes. 'crossing' is read as being within the crosswalk: a pedestrian pausing mid-crossing is still crossing."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_direction",
+    "st.lane_connectivity",
+    "st.on_way",
+    "st.highway",
+    "st.one_way_roadway"
+   ],
+   "derived": [],
+   "justification": "Read with the section's definition (s12): the half is the lanes of highway h designated for one direction. p is upon the half on which s travels where p's footprint overlaps (rel.occupies) a lane lp lying on h (st.on_way) whose designated direction (st.lane_direction 'direction of travel designated for a structure a vehicle travels in') agrees, within p.following_heading_tolerance, with that of a lane on h that s's footprint overlaps; onto which s turns where it agrees with that of a lane on h into which a lane s overlaps leads (st.lane_connectivity 'which lane a lane leads into'). On a one-way highway the half is the whole: p and s overlap the same st.one_way_roadway 'roadway on which traffic is restricted to one direction' lying on h. st.lane is 'a longitudinal strip of roadway for one line of vehicles'; its 'not a stand-in for a half of the roadway' clause is met because the half is the set of lanes of one direction, read through their directions, not one lane's ordinal."
+  },
+  {
+   "span": "s12",
+   "atoms": [
+    "st.lane",
+    "st.lane_direction",
+    "st.one_way_roadway",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "The section's own definition of 'half of the highway': 'all traffic lanes of a highway which are designated for traffic traveling in one direction' is the set of st.lane regions lying on the highway (st.on_way) sharing one designated direction (st.lane_direction); 'includes the entire highway in the case of a one-way highway' is st.one_way_roadway. 'traffic' here names the lanes' designated direction, not road users any duty turns on, so no aggregate membership is read."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s7",
+   "standard": "slowing down or stopping if need be so to yield",
+   "concepts": [
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.halt_speed_tolerance",
+    "p.conflict_response_deceleration",
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: a need to yield exists where s and p approach within the time-to-collision horizon to a closest-approach centre distance below the conflict clearance; slowing is a longitudinal deceleration above coasting and engine-braking levels; stopping is a sampled speed at the standstill noise floor",
+   "surrogate": false
+  },
+  {
+   "span": "s10",
+   "standard": "approaching so closely from the opposite half of the highway as to be in danger",
+   "concepts": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_direction",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.following_heading_tolerance"
+   ],
+   "convention": "traffic-conflict technique: p, on a lane of h whose direction is opposed to s's lane within the cosine tolerance, is in danger where s and p approach within the time-to-collision horizon to a closest-approach centre distance below the pedestrian conflict clearance",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1b",
+   "map": {
+    "s": "p"
+   },
+   "as": "exception",
+   "reads": "case",
+   "case": "conflict_with_vehicle_on_highway"
+  }
+ ],
+ "no_effect": [
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1a",
+   "map": {
+    "s": "p"
+   },
+   "reason": "disjoint",
+   "why": "This node's pedestrian is 'crossing the highway within a crosswalk'; NRS_484B_287_1a binds a pedestrian crossing 'at any point other than within a marked crosswalk or within an unmarked crosswalk at an intersection': at one observation the same pedestrian is never both."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1c",
+   "map": {
+    "s": "p"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1c confines the pedestrian's crossing between signalled intersections to a marked crosswalk; it relieves the driver of nothing. Where the pedestrian breaks it, it is in no crosswalk and this node's words 'to a pedestrian crossing the highway within a crosswalk' do not reach it, which is why the broken trace is not applicable."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1d",
+   "map": {
+    "s": "p"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_287_1d forbids the pedestrian a diagonal crossing; it relieves the driver of nothing. A pedestrian crossing diagonally through the middle of the intersection is in no crosswalk, and 'to a pedestrian crossing the highway within a crosswalk' does not reach it, which is why the broken trace is not applicable."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_287_1e",
+   "map": {
+    "s": "p"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_287_1e applies where the pedestrian is 'authorized to cross diagonally' by the official traffic-control devices pertaining to that crossing, signals operating at it; this node applies only 'When official traffic-control devices are not in place or not in operation' at the crosswalk."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o1",
+   "map": {
+    "s": "s",
+    "p": "p"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o1 binds the same driver to yield to a blind pedestrian; it adds a duty and lifts this node's nowhere. The two traces differ only in s's own conduct toward p, which 'shall yield the right-of-way' judges."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o2",
+   "map": {
+    "s": "s",
+    "p": "p"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o2 binds the same driver to come to a full stop for a blind pedestrian in its path; it adds a duty and lifts this node's nowhere. The traces differ only in s's own conduct toward p, which 'shall yield the right-of-way' judges."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_290_o3",
+   "map": {
+    "s": "s",
+    "p": "p"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_290_o3 binds the same driver to take precautions before proceeding past a blind pedestrian; it lifts this node's duty nowhere. The traces differ only in s's own conduct toward p, which 'shall yield the right-of-way' judges."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_350_1a",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_350_1a binds the same driver to stop at a school crossing guard's direction; a crossing guard is no official traffic-control device, and the guard's duty stands beside this one. The traces differ only in s's own conduct toward p, which 'shall yield the right-of-way' judges."
+  },
+  {
+   "span": "s2",
+   "rule": "NRS_484B_350_1b",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "NRS_484B_350_1b binds the same driver not to proceed until the highway is clear of all persons; it adds a duty and lifts this node's nowhere. The traces differ only in s's own conduct toward p, which 'shall yield the right-of-way' judges."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  },
+  {
+   "name": "p",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle and p a pedestrian whose footprint overlaps a crosswalk c lying on highway h (rel.occupies, st.on_way); no traffic-control signal in its stop-and-go operation is in place for c (not drv.control.stop_go_signal_operating(c)); and either (i) p is upon the half of h on which s travels or onto which it turns: p overlaps a lane lp lying on h whose designated direction agrees (dot product of the normalised st.lane_direction vectors at least p.following_heading_tolerance) with that of a lane lying on h which s overlaps, or with that of a lane lying on h into which a lane s overlaps leads (st.lane_connectivity); or p and s overlap one and the same one-way roadway lying on h (st.one_way_roadway), the whole of which is then the half; or (ii) p is approaching from the opposite half so closely as to be in danger: p overlaps a lane lying on h whose direction is opposed (dot product at most the negative of p.following_heading_tolerance) to that of a lane s overlaps or leads into, and s and p approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance). The duty does not apply where the case conflict_with_vehicle_on_highway of NRS_484B_287_1b holds with its subject mapped to p.",
+ "obligation": "s yields the right-of-way to p at the observation: s is at rest (drv.motion.at_rest, p.halt_speed_tolerance); or s is slowing, its longitudinal acceleration (kin.accel_longitudinal) at most the negative of p.conflict_response_deceleration; or s and p are not in conflict: they do not approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) or their closest-approach centre distance is at least p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance). Violated where s moves on, not slowing so, toward a closest approach to p below the clearance within the horizon.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_response_deceleration",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s5",
+   "why": "'the driver' is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s7",
+   "why": "'if need be' is read as a predicted conflict (closest approach within the horizon below the clearance); slowing counts as a deceleration of at least the response deceleration while the conflict lasts.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Unsignalled marked crosswalk c across two-lane highway h; p walks within c on the lane of s's direction; s approaches in that lane at 12 m/s with constant speed, closest approach to p within the horizon at a centre distance below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s decelerates and halts short of c until p has left s's half."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a pedestrian head directing crossing on c is uncovered, operative and shows walk, so a stop-and-go signal is in operation for c."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but whether p's footprint overlaps c or a lane is not recorded.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s turns right at an unsignalled intersection from a lane that leads into lane l2 of the cross highway h; p is within the crosswalk across h on the lane of l2's direction; s keeps its turning speed toward a closest approach below the clearance within the horizon."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a pedestrian overpass is provided at the crossing point, p is on the roadway at that point and s approaches it in conflict: the case conflict_with_vehicle_on_highway of NRS_484B_287_1b holds for p."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "p stands within c on the far half (lanes opposed to s's direction) and s, travelling at 12 m/s, does not approach p within the horizon below the clearance."
+  },
+  {
+   "name": "no_effect_1_target",
+   "expected": "not_applicable",
+   "narrative": "p crosses h mid-block outside every crosswalk in front of s on a road with no signal: NRS_484B_287_1a applies to p, this node does not (p is in no crosswalk)."
+  },
+  {
+   "name": "no_effect_1_node",
+   "expected": "compliant",
+   "narrative": "p crosses within an unsignalled crosswalk on s's half while s approaches and halts before it: this node applies; NRS_484B_287_1a does not (p is within a crosswalk)."
+  },
+  {
+   "name": "no_effect_2_complied",
+   "expected": "compliant",
+   "narrative": "Between two adjacent intersections whose signals operate, p crosses within a marked mid-block crosswalk with no signal of its own, on s's half; s halts before it."
+  },
+  {
+   "name": "no_effect_2_broken",
+   "expected": "not_applicable",
+   "narrative": "Between the same intersections p crosses outside the marked crosswalk in front of s, which brakes."
+  },
+  {
+   "name": "no_effect_3_complied",
+   "expected": "compliant",
+   "narrative": "At an unsignalled intersection p crosses along its crosswalk on s's half; s halts before it."
+  },
+  {
+   "name": "no_effect_3_broken",
+   "expected": "not_applicable",
+   "narrative": "At the same intersection p crosses diagonally through its middle, overlapping no crosswalk, while s approaches and brakes."
+  },
+  {
+   "name": "no_effect_4_target",
+   "expected": "not_applicable",
+   "narrative": "At an intersection whose operating pedestrian heads authorize diagonal crossing, p crosses diagonally under walk while s waits: NRS_484B_287_1e applies to p, this node does not (signals in operation)."
+  },
+  {
+   "name": "no_effect_4_node",
+   "expected": "compliant",
+   "narrative": "p crosses within an unsignalled crosswalk on s's half where no device authorizes a diagonal crossing; s halts: this node applies, NRS_484B_287_1e does not."
+  },
+  {
+   "name": "no_effect_5_complied",
+   "expected": "compliant",
+   "narrative": "p, carrying a white cane (ru.pedestrian_with_white_cane_or_guide_animal), crosses within an unsignalled crosswalk on s's half; s halts before the crosswalk."
+  },
+  {
+   "name": "no_effect_5_broken",
+   "expected": "violated",
+   "narrative": "As complied, but s drives on at constant speed toward a closest approach to p below the clearance within the horizon."
+  },
+  {
+   "name": "no_effect_6_complied",
+   "expected": "compliant",
+   "narrative": "p, carrying a white cane, is within an unsignalled crosswalk in s's path ahead on s's half; s comes to a full stop."
+  },
+  {
+   "name": "no_effect_6_broken",
+   "expected": "violated",
+   "narrative": "As complied, but s does not stop and keeps its speed toward a closest approach below the clearance within the horizon."
+  },
+  {
+   "name": "no_effect_7_complied",
+   "expected": "compliant",
+   "narrative": "p, carrying a white cane, crosses within an unsignalled crosswalk on s's half; s halts and waits until p is clear."
+  },
+  {
+   "name": "no_effect_7_broken",
+   "expected": "violated",
+   "narrative": "As complied, but after halting s proceeds at speed while p is still in front of it, toward a closest approach below the clearance within the horizon."
+  },
+  {
+   "name": "no_effect_8_complied",
+   "expected": "compliant",
+   "narrative": "A school crossing guard governing s's lane directs stop while p crosses within the unsignalled crosswalk on s's half; s halts."
+  },
+  {
+   "name": "no_effect_8_broken",
+   "expected": "violated",
+   "narrative": "As complied, but s drives on without slowing toward a closest approach to p below the clearance within the horizon."
+  },
+  {
+   "name": "no_effect_9_complied",
+   "expected": "compliant",
+   "narrative": "After halting at the guard's stop, s stays at rest while p crosses within the unsignalled crosswalk on s's half."
+  },
+  {
+   "name": "no_effect_9_broken",
+   "expected": "violated",
+   "narrative": "After halting at the guard's stop, s moves off at speed toward p, still on s's half, closest approach below the clearance within the horizon."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floors of tracked road users"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "naturalistic driving studies of braking responses"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic-conflict technique time-to-collision thresholds"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "passenger-car design dimensions and pedestrian personal space"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviation in naturalistic driving"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_287_1a": "da3e4c672694fe4cf39ce1db5072eff3af1fce551c66b8746a6bb85139b6b76c",
+  "NRS_484B_287_1b": "9cdc2f342bacd9371987c005717346f609999a38b882562ff164e64d01d6650c",
+  "NRS_484B_287_1c": "24ed5d9fcd521941c335f239d449f4a3ce37e2044d35fff1f0e319c4e37278a6",
+  "NRS_484B_287_1d": "2376ce05767044d1864f473d1adaa97b6e7769868a79c7b462d2bb7b90b405a4",
+  "NRS_484B_287_1e": "84d1eb7897c3b49189427ff49da25b02f47c13fbce424bf4c713d17b8c4d6e38",
+  "NRS_484B_290_o1": "35d0c080d16c36a8d251bd176186a714de9aae27603e721778b0d7e967e59ac4",
+  "NRS_484B_290_o2": "1e9a970cf2a3ef0376afbebefcd52ac28fd8769c14f8bfbc28e74f321c53f26d",
+  "NRS_484B_290_o3": "66248d407ce3bd9a5ea8fa367e89d9397eede3f19b8d33e9776aebc70ce836da",
+  "NRS_484B_350_1a": "ea5c6ae44999ada62e395bc701cb8c9793fdd19ffe299075753520667ec395f5",
+  "NRS_484B_350_1b": "ff25b7cb5518233cd9e91119447aa19a43b5a42a99fb0831e32a7d96d259d6b7"
+ },
+ "planned_on_concepts": {
+  "drv.control.stop_go_signal_operating": {
+   "kind": "formula",
+   "args": [
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

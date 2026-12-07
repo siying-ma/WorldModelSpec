@@ -1,0 +1,459 @@
+{
+ "node_id": "NRS_484B_270_2b_o2",
+ "law_refs": [
+  "NRS-484B-270-2b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "B1",
+   "text": "2. When overtaking or passing",
+   "role": "trigger"
+  },
+  {
+   "id": "B2",
+   "text": "a bicycle, an electric bicycle or an electric scooter",
+   "role": "trigger"
+  },
+  {
+   "id": "B3",
+   "text": "proceeding in the same direction",
+   "role": "trigger"
+  },
+  {
+   "id": "B4",
+   "text": "the driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "B5",
+   "text": "shall exercise due care",
+   "role": "sibling"
+  },
+  {
+   "id": "B6",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "B7",
+   "text": "(b) If there is only one lane for traffic proceeding in the same direction",
+   "role": "condition"
+  },
+  {
+   "id": "B8",
+   "text": "pass to the left of the bicycle, electric bicycle or electric scooter",
+   "role": "obligation"
+  },
+  {
+   "id": "B9",
+   "text": "at a safe distance, which must be not less than 3 feet between any portion of the vehicle and the bicycle, electric bicycle or electric scooter",
+   "role": "standard"
+  },
+  {
+   "id": "B10",
+   "text": "and shall not move again to the right side of the highway until the vehicle is safely clear of the overtaken bicycle, electric bicycle or electric scooter.",
+   "role": "sibling"
+  },
+  {
+   "id": "B12",
+   "text": "Except as otherwise provided in NRS 484B.213 and 484B.217 [NRS-484B-213-1, NRS-484B-213-2a, NRS-484B-213-2b, NRS-484B-213-2c, NRS-484B-217-2]",
+   "role": "reference"
+  },
+  {
+   "id": "B13",
+   "text": "when passing to the left of a bicycle, electric bicycle or electric scooter",
+   "role": "condition"
+  },
+  {
+   "id": "B14",
+   "text": "at a safe distance of not less than 3 feet between any portion of the vehicle and the bicycle, electric bicycle or electric scooter",
+   "role": "standard"
+  },
+  {
+   "id": "B15",
+   "text": "this paragraph authorizes the driver",
+   "role": "permission"
+  },
+  {
+   "id": "B16",
+   "text": "if it is safe",
+   "role": "standard"
+  },
+  {
+   "id": "B17",
+   "text": "to pass: (1) To the left of the center of the highway.",
+   "role": "condition"
+  },
+  {
+   "id": "B18",
+   "text": "(2) In a no-passing zone.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "B1",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "drv.interaction.passes_alongside s b: 'Road user a moves past road user b at the observation, side by side with it and faster than it, travelling the same way' (heading_tolerance p.following_heading_tolerance, speed_tolerance p.halt_speed_tolerance): the overtaking or passing under way. Its 'Not denoted: on which side of b ... how close a passes' is read by B8 and B9."
+  },
+  {
+   "span": "B2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "The admitted aggregates for 'bicycle' (\"a device propelled by human power upon which a person may ride\"), 'electric bicycle' (\"a device upon which a person may ride\") and 'electric scooter' (\"a vehicle with handlebars and an electric motor that is designed to be ridden on\"): the road user b overtaken is of one of them."
+  },
+  {
+   "span": "B3",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "rel.same_direction s b: 'headings aligned: the cosine of the angle between the headings is above its tolerance' (p.following_heading_tolerance); 'proceeding' is b moving: not drv.motion.at_rest b ('The road user is at rest at the observation')."
+  },
+  {
+   "span": "B4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate=DEF-NRS-484A-130::motor_vehicle, the admitted aggregate for 'motor vehicle' (\"every vehicle which is self-propelled but not operated upon rails\"); 'driver' is no aggregate and is read through the vehicle's controlled motion (observable_reading, agency)."
+  },
+  {
+   "span": "B7",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "st.lane_adjacency carries 'the count of lanes in that direction', read on the lane L (st.lane) b's footprint overlaps (rel.occupies: 'a road user's footprint overlaps a lane / region'), or, where b overlaps no lane, on the lane s overlaps: exactly one (the literal one). 'traffic' here names the lanes' use, not road users. 'Not a stand-in for: the marking between two lanes' holds."
+  },
+  {
+   "span": "B8",
+   "atoms": [
+    "rel.bearing"
+   ],
+   "derived": [],
+   "justification": "rel.bearing, 'direction of b from a in a's frame (for \"on the right of\" ...)': s passes to the left of b where b lies on s's right side in s's frame while s passes alongside it."
+  },
+  {
+   "span": "B13",
+   "atoms": [
+    "rel.bearing",
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "The passing the permission covers: a road user of the three admitted aggregates lying on s's right (rel.bearing, 'direction of b from a in a's frame (for \"on the right of\" ...)'), so that s is on its left."
+  },
+  {
+   "span": "B15",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "The act the paragraph authorizes is the pass itself: drv.interaction.passes_alongside s b, 'Road user a moves past road user b at the observation, side by side with it and faster than it, travelling the same way' (heading_tolerance p.following_heading_tolerance, speed_tolerance p.halt_speed_tolerance), stated as the permits case pass_rider_left_of_centre_or_in_no_passing_zone where B13, B14, B16 and B17 or B18 hold."
+  },
+  {
+   "span": "B17",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "To the left of the center of the highway is s travelling in a lane (st.lane) its footprint overlaps (rel.occupies) against that lane's designated direction: drv.motion.moves_against_carrier, 'Road user u moves along the carrier c against c's designated direction' (speed_tolerance p.halt_speed_tolerance, alignment_tolerance p.following_heading_tolerance), the opposing half of the highway beyond its centre. Same mapping as NRS_484B_213_1 for 'must not be driven to the left side of the center'."
+  },
+  {
+   "span": "B18",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.zone_sign, 'a sign that begins or ends a signed zone along the road; kind ∈ {..., no_passing, ...}', of kind no_passing, governing (dev.governs: 'the travel regions whose traffic the device controls') a travel region (st.travel_region) s's footprint overlaps (rel.occupies). Its 'Not a stand-in for: whether the condition holds now' does not arise: a no-passing zone sign states no time condition here."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "B9",
+   "standard": "at a safe distance, which must be not less than 3 feet",
+   "concepts": [
+    "rel.surface_gap",
+    "kin.speed"
+   ],
+   "params": [
+    "p.bicycle_passing_clearance_per_speed"
+   ],
+   "convention": "speed-graded safe passing distance: the gap between the nearest points of the two bodies (rel.surface_gap s b, 'distance between the nearest points of two bodies', which is the distance 'between any portion of the vehicle and the bicycle') must be at least the larger of the stated 3 feet and s's speed (kin.speed s) times the clearance per unit speed, so that the distance grows with the speed at which the rider is passed",
+   "surrogate": false
+  },
+  {
+   "span": "B14",
+   "standard": "at a safe distance of not less than 3 feet",
+   "concepts": [
+    "rel.surface_gap",
+    "kin.speed"
+   ],
+   "params": [
+    "p.bicycle_passing_clearance_per_speed"
+   ],
+   "convention": "the same speed-graded safe passing distance as for B9: rel.surface_gap s b at least the larger of the stated 3 feet and kin.speed s times the clearance per unit speed",
+   "surrogate": false
+  },
+  {
+   "span": "B16",
+   "standard": "if it is safe",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.passing_completion_time",
+    "p.conflict_clearance"
+   ],
+   "convention": "passing sight-distance model: passing to the left of the centre or in a no-passing zone is safe where no road user other than s and b approaches s, within the time a pass needs to be completed, to below the conflict clearance (prim.closest_approach_within with horizon p.passing_completion_time and prim.closest_approach_distance below p.conflict_clearance)",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "B12",
+   "rule": "NRS_484B_213_1",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  },
+  {
+   "span": "B12",
+   "rule": "NRS_484B_213_2a",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  },
+  {
+   "span": "B12",
+   "rule": "NRS_484B_213_2b",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  },
+  {
+   "span": "B12",
+   "rule": "NRS_484B_213_2c",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  },
+  {
+   "span": "B12",
+   "rule": "NRS_484B_217_2",
+   "map": {
+    "s": "s"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "B15",
+   "name": "pass_rider_left_of_centre_or_in_no_passing_zone",
+   "kind": "permits",
+   "situation": "s passes alongside a bicycle, electric bicycle or electric scooter with it on s's right, at a surface gap of at least the larger of 3 feet and s's speed times p.bicycle_passing_clearance_per_speed; no road user other than the two approaches s within p.passing_completion_time to below p.conflict_clearance; and s complies with NRS_484B_213_1, NRS_484B_213_2a, NRS_484B_213_2b, NRS_484B_213_2c and NRS_484B_217_2: s may travel against its lane's direction to the left of the centre of the highway, or in a travel region governed by a no_passing zone sign."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user b of the scene other than s carries ru.aggregate=DEF-NRS-484A-025::bicycle, ru.aggregate=DEF-NRS-484B-017::electric_bicycle or ru.aggregate=DEF-NRS-484B-018::electric_scooter; b is moving (not drv.motion.at_rest b, p.halt_speed_tolerance) with its heading aligned with s's (rel.same_direction s b, p.following_heading_tolerance); s passes alongside b (drv.interaction.passes_alongside s b, p.following_heading_tolerance, p.halt_speed_tolerance); and the lane L that b occupies (rel.occupies b L, st.lane), or, where b occupies no lane, a lane that s occupies, has a count of lanes in its direction (st.lane_adjacency count) equal to the literal one.",
+ "obligation": "For every such b: b lies on s's right side in s's frame (rel.bearing s b), and rel.surface_gap s b is at least the larger of the literal 3 ft and kin.speed s times p.bicycle_passing_clearance_per_speed (Term.cond selecting the larger). The permits case pass_rider_left_of_centre_or_in_no_passing_zone states the authorization of the last sentence, read by other rules; it relieves nothing of this duty.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance",
+  "p.bicycle_passing_clearance_per_speed",
+  "p.passing_completion_time",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "B4",
+   "why": "'the driver' is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "One lane in each direction; s, a car at 15 m/s, passes a cyclist riding at 6 m/s on the cyclist's left with a surface gap of 0.6 m, below the stated 3 feet."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same road; s passes the cyclist on its left with a surface gap of 1.5 m."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives on the road with no bicycle, electric bicycle or electric scooter in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the gap between the bodies is not observed, nor are the bodies' extents or their longitudinal overlap, so the gap cannot be computed.",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent",
+    "rel.longitudinal_overlap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s at 25 m/s passes the cyclist on its left with a surface gap of 1.0 m: above 3 feet but below s's speed times the clearance per unit speed."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "s passes the cyclist with a 2 m gap, but on the cyclist's right: the cyclist lies on s's left."
+  }
+ ],
+ "literals": [
+  {
+   "span": "B7",
+   "text": "one",
+   "value": 1,
+   "unit": "count"
+  },
+  {
+   "span": "B9",
+   "text": "3 feet",
+   "value": 3,
+   "unit": "ft"
+  },
+  {
+   "span": "B14",
+   "text": "3 feet",
+   "value": 3,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_213_1": "7752966522beb33de36d0790d1dc7f6e89db54197ac396fc32f3282af0bf55c2",
+  "NRS_484B_213_2a": "3c24edae317f8e028fe5ce67482bbd33f673a7d90cf986e99bdf1aa202c21cdf",
+  "NRS_484B_213_2b": "28081e64f7f4de7edde5c50d5e338a452c178ec8f3b60b15b37c222e8a40d4bb",
+  "NRS_484B_213_2c": "69286846d8144f050943fcd78a8affdd6c9a73fde68e83461c8bf69ebfda7b5e",
+  "NRS_484B_217_2": "78000a6eda87f5e163b961e7e9892135269c1253db5e023fc53261cc8571fd64"
+ },
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

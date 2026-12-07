@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "cae6f7266ad04a47b5dff441f015d185",
+ "result": {
+  "duration_api_ms": 667291,
+  "stop_reason": "end_turn",
+  "session_id": "21a9742a-db4b-4b38-8859-e4c93f92a58b",
+  "total_cost_usd": 3.8888843399999997,
+  "usage": {
+   "input_tokens": 42,
+   "cache_creation_input_tokens": 184495,
+   "cache_read_input_tokens": 2581007,
+   "output_tokens": 77151,
+   "output_tokens_details": {
+    "thinking_tokens": 53561
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 184495,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1023,
+     "cache_read_input_tokens": 188770,
+     "cache_creation_input_tokens": 436,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 436
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 42,
+    "outputTokens": 77151,
+    "cacheReadInputTokens": 2581007,
+    "cacheCreationInputTokens": 184495,
+    "webSearchRequests": 0,
+    "costUSD": 3.8888843399999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 53561,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 184495,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01QuMpmuHSfVWrKWVUvQvLSG",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_283_1d4_o2 --help",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returns **OK** for NRS_484B_283_1d4_o2: all 31 witnesses pass, and all 10 no_effect pairs were checked against the rules they name. This took 3 counted gate runs out of 6.\n\n**The rule:**\n- **Applies when:**\n  - `s` is a pedestrian.\n  - A pedestrian signal head `h` directs crossing on a crosswalk `c` and shows steady don't walk.\n  - `s` overlaps `c` and some roadway, and no safety zone.\n  - `s`'s latest entry onto `c` was lawful: the head showed walk, or flashing don't walk with its countdown.\n- **Obligation:** `s` has not been at rest at every observation of the last `p.pedestrian_crossing_pause_time`.\n- **Purpose:** `purposes := [.deviceInstruction]` is set, as the node lists it. The harness's skeleton had left it out.\n\n**Choices the node left open:**\n- **Lawful latest entry:** I wrote it as \"some lawful entry, and no unlawful entry since.\" This means the same as the node's wording and works however `since` treats its starting observation. It isn't a narrowing, so none is declared.\n- **Extra witnesses:** besides the planned ones I added two branches.\n  - `branch_4` expects not applicable: `s` entered while the head was flashing without a countdown. It exercises the countdown leaf.\n  - `branch_5` expects compliant: `s` stood still while the head showed walk, then kept moving after it turned steady. It exercises the steady-state leaf.\n\n**Gate runs:**\n1. **WITNESS_FAIL**, only on the 20 no_effect witnesses. They were still copies of the permit trace, so none of the ten other rules applied in them. The gate requires each rule to apply and be complied with in its `_complied` witness, and violated in its `_broken` one. I then built each pair its own map and an earlier phase where that rule applies:\n   - **287_1a / 1b:** a mid-block wait, or a near collision; 1b adds an overpass.\n   - **287_1c:** a lane between two intersections that have flashing-yellow signals.\n   - **287_1d / 1e:** an intersection that contains the crosswalk.\n   - **290_o1–o3:** a pedestrian with a white cane, and a car that stands, creeps, or moves on a collision course.\n   - **350_1a / 1b:** a school crossing guard directing stop.\n2. **OK**, after the change above.\n3. **OK**, a confirmation run after I edited only the rule's header comment.\n\nI also started one extra run by mistake on unchanged files; the harness did not count it.\n\nI couldn't read the other rules' concepts or the run's reading values. Their scenes therefore use wide margins rather than tuned values, such as a zero-distance closest approach and a 0.5 m gap.\n\nNo `node_report.json` was written: no doubt about the node's mapping remains.\n\nFiles are in `results/full221-1206-2226/iter-003/code/NRS_484B_283_1d4_o2`:\n- task_result.md",
+  "ttft_ms": 75104,
+  "type": "result",
+  "duration_ms": 996399,
+  "uuid": "1bf47887-5d02-415a-9f06-17368c23da2e",
+  "ttft_stream_ms": 6462,
+  "time_to_request_ms": 5325,
+  "first_content_frame_ms": 6462,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 42,
+    "outputTokens": 77151,
+    "cacheReadInputTokens": 2581007,
+    "cacheCreationInputTokens": 184495,
+    "webSearchRequests": 0,
+    "costUSD": 3.8888843399999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 53561,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 184495,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T23:27:22.588Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

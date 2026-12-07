@@ -1,0 +1,232 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 6 names, composes NRS_484B_270_3_o2",
+  "no_effect 1 of `NRS_484B_270_3_o1` checked on no_effect_1_complied and no_effect_1_broken"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "b"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "bicycle_lane_or_path"
+      },
+      "var": "b"
+     },
+     {
+      "and": [
+       {
+        "not": {
+         "case": "entering_or_exiting_alley_or_driveway",
+         "map": {
+          "s": "s"
+         },
+         "rule_case": "NRS_484B_270_3_o2"
+        }
+       },
+       {
+        "and": [
+         {
+          "not": {
+           "case": "disabled_vehicle",
+           "map": {
+            "s": "s"
+           },
+           "rule_case": "NRS_484B_270_3_o2"
+          }
+         },
+         {
+          "and": [
+           {
+            "not": {
+             "case": "avoiding_conflict",
+             "map": {
+              "s": "s"
+             },
+             "rule_case": "NRS_484B_270_3_o2"
+            }
+           },
+           {
+            "and": [
+             {
+              "not": {
+               "case": "official_duties",
+               "map": {
+                "s": "s"
+               },
+               "rule_case": "NRS_484B_270_3_o2"
+              }
+             },
+             {
+              "and": [
+               {
+                "not": {
+                 "case": "police_direction",
+                 "map": {
+                  "s": "s"
+                 },
+                 "rule_case": "NRS_484B_270_3_o2"
+                }
+               },
+               {
+                "not": {
+                 "case": "emergency",
+                 "map": {
+                  "s": "s"
+                 },
+                 "rule_case": "NRS_484B_270_3_o2"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "within_intersection_in_bicycle_lane",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "j"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "intersection"
+      },
+      "var": "j"
+     }
+    }
+   ],
+   "facts": [],
+   "id": "NRS_484B_270_4",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-270-4"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "and": [
+      {
+       "not": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "i"
+         }
+        ],
+        "derived": "drv_position_enters_region",
+        "params": []
+       }
+      },
+      {
+       "implies": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "i"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "derived": "drv_motion_at_rest",
+         "params": [
+          {
+           "param": "p.halt_speed_tolerance"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "intersection"
+    },
+    "var": "i"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "2c25c67d9694519b81ab3e28",
+  "candidate_digest": "9d8bc27518603eedf6661660264947a5139c0698f81b08972f968a5d92c7727e"
+ }
+}

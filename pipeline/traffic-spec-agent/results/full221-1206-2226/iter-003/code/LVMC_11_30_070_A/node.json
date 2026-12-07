@@ -1,0 +1,207 @@
+{
+ "node_id": "LVMC_11_30_070_A",
+ "law_refs": [
+  "LVMC-11-30-070-A"
+ ],
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "(A) Between adjacent intersections",
+   "role": "condition"
+  },
+  {
+   "id": "d2",
+   "text": "at which traffic-control signals are in operation",
+   "role": "condition"
+  },
+  {
+   "id": "d3",
+   "text": "pedestrians",
+   "role": "subject"
+  },
+  {
+   "id": "d4",
+   "text": "shall not cross at any place",
+   "role": "obligation"
+  },
+  {
+   "id": "d5",
+   "text": "except in a crosswalk",
+   "role": "exception"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.intersection",
+    "st.highway",
+    "st.on_way",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "The ontology's reading of adjacent intersections along a way: the pedestrian occupies a directed carrier, a lane l (st.lane, rel.occupies), and no intersection; two intersections (st.intersection: “the region where two roadways meet”, DEF-NRS-484A-105) lie on l's way h (st.on_way: “the public way (a highway region) a structure region lies on”; st.highway the way's kind), one ahead of the pedestrian and one behind along l (prim.region_offset_along, positive and negative), and no intersection of h has an offset between theirs. The offsets order the intersections on l's straight axis; the rule uses this reading where that axis keeps their order along the way, and discloses it."
+  },
+  {
+   "span": "d2",
+   "atoms": [],
+   "derived": [
+    "drv.control.stop_go_signal_operating"
+   ],
+   "justification": "DEF-NRS-484A-290: a signal “by which traffic is alternately directed to stop or proceed”. “in operation” at an intersection: drv.control.stop_go_signal_operating holds for each of the two intersections (a head in its stop-and-go cycle governs it, governs a carrier entering it, or directs crossing on it); a head showing only flashing_red, flashing_yellow or dark, or covered or inoperative, does not operate it."
+  },
+  {
+   "span": "d3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "“pedestrians”: admitted aggregate DEF-NRS-484A-165::pedestrian (“a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device”)."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "“cross”: the pedestrian's footprint overlaps the roadway (rel.occupies; st.roadway, DEF-NRS-484A-220) and it does not move along the lanes it occupies (drv.motion.moves_along_carrier false), as LVMC_11_30_050 reads crossing; a pedestrian halted on the roadway mid-crossing is still crossing. “at any place”: every place between the two intersections, which d1 bounds."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "“except in a crosswalk”: the crossing pedestrian's footprint overlaps a crosswalk (rel.occupies; st.crosswalk, both forms of DEF-NRS-484A-065): crossing there is the crossing the duty allows, so it meets the duty."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "d5",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "The pedestrian s occupies a lane l (rel.occupies, st.lane) and no intersection; l lies on a way h (st.on_way, st.highway) on which lie two intersections x1 and x2 with prim.region_offset_along(s, x1, l) positive and prim.region_offset_along(s, x2, l) negative, and no intersection on h has an offset along l strictly between theirs; drv.control.stop_go_signal_operating holds for x1 and for x2; and s is crossing: it occupies a roadway (st.roadway) and does not move along any lane it occupies (drv.motion.moves_along_carrier with p.halt_speed_tolerance and p.pedestrian_along_way_tolerance false for each).",
+ "obligation": "s occupies a crosswalk (rel.occupies, st.crosswalk).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "d4",
+   "why": "Crossing is read as occupying the roadway without moving along its lanes; between the adjacent intersections is read by the ontology's convention on the lane the pedestrian occupies, whose straight axis is assumed to keep the intersections' order along the way.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Way h has intersections x1 and x2 with no intersection between them; at each a traffic signal head, uncovered and not inoperative, displays circular_green and governs a lane entering it (the lanes, not the intersections, are governed). Pedestrian s occupies lane l of h between them (offset along l positive to x1, negative to x2), no intersection and no crosswalk, and walks across l at right angles to it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s crosses within a marked mid-block crosswalk it occupies."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the heads at x2 display only flashing_red: the signals at x2 are not in operation."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, with what each head governs observed (the lanes only, no intersection), but which intersection each carrier enters is not observed: whether the heads governing those lanes control x1 and x2, and so whether signals are in operation at them, cannot be decided.",
+   "masked": [
+    "st.lane_enters"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but s walks along l, its motion close to the lane's axis: it is not crossing."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a third intersection x3 of h, at which no signal head is associated, lies between x1 and x2 along l, s between x2 and x3: x1 and x2 are not adjacent, and x3 has no signal in operation."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.control.stop_go_signal_operating": {
+   "kind": "formula",
+   "args": [
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

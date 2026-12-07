@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "cae6f7266ad04a47b5dff441f015d185",
+ "result": {
+  "duration_api_ms": 193612,
+  "stop_reason": "end_turn",
+  "session_id": "10e208ca-3eb5-4255-bddd-49acb38e42c8",
+  "total_cost_usd": 3.9562494400000006,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 356163,
+   "cache_read_input_tokens": 1052072,
+   "output_tokens": 26842,
+   "output_tokens_details": {
+    "thinking_tokens": 6674
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 356163,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 801,
+     "cache_read_input_tokens": 357799,
+     "cache_creation_input_tokens": 2008,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2008
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 26842,
+    "cacheReadInputTokens": 1052072,
+    "cacheCreationInputTokens": 356163,
+    "webSearchRequests": 0,
+    "costUSD": 3.9562494400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6674,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 356163,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've re-planned the four returned laws, and the harness validator accepts all four nodes. None of them has been coded or gated yet.\n\n- **`LVMC_11_30_030`:** The test meant to show an unknown verdict failed. It masked the vehicle positions, which also hid the distance to the crosswalk, an atom it did not mask. That test now masks only the crosswalk's geometry (`st.region_geometry`), which the node claims, so whether the vehicle is stopped at the crosswalk is unknown. Nothing else changed.\n- **`LVMC_11_52_030_B`:** The \"at rest\" condition in the taxicab exception could never change a verdict, so the gate flagged it as vacuous. The exception only matters when the vehicle is standing, and standing already means at rest. I removed it. The obligation is now: the vehicle is not standing, or it is a taxicab and every governing restricted-parking zone sign's conditions hold.\n- **`NRS_484B_267_2a`:** Re-planned on the current record of `NRS_484B_600_1a`, still composed as compliance with the subject mapped to itself. I dropped the parameter proposals because every parameter is now in the catalogue.\n- **`NRS_484B_270_2b_o2`:** Re-planned on the current records of `NRS_484B_213_1`, `_2a` and `_2c`; the compliance compositions are unchanged because those rules still declare no cases. Parameter proposals are dropped for the same reason. Its blind test masks the same atoms as the accepted o3's, which passed the gate. I left out the accepted `_o1` and `_o3` nodes.\n\nOne open risk is in `LVMC_11_52_030_B`. The run classifies every road-user class as unresolved under the taxicab definition (`DEF-LVMC-11-02-140::taxicab`), so the taxicab exception can never be decided true. A standing taxicab where the sign's conditions hold therefore gets an unknown verdict. Every planned test has the sign's conditions failing, so this doesn't affect any of them. It becomes decidable only if the run counts `ru.taxicab` under that definition or the open gap G35 is resolved. `PLAN.md` flags this for the operator.\n\nFiles are in `iter-003/plan/`:\n- `blueprint.jsonl`\n- `PLAN.md`\n- `aggregates.jsonl` (empty; no law-local aggregates)",
+  "ttft_ms": 61055,
+  "type": "result",
+  "duration_ms": 198794,
+  "uuid": "7d05ef20-243e-497a-ab27-7207711f4c3e",
+  "ttft_stream_ms": 1379,
+  "time_to_request_ms": 442,
+  "first_content_frame_ms": 1379,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 26842,
+    "cacheReadInputTokens": 1052072,
+    "cacheCreationInputTokens": 356163,
+    "webSearchRequests": 0,
+    "costUSD": 3.9562494400000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6674,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 356163,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T22:56:39.113Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
