@@ -1617,9 +1617,11 @@ def run_repairs(run, ledger, training, by_id: dict, defs: list[dict], onto, gap_
             rp["done"].append(law); rp["turn"] = None
             save()
             continue
-        if used(run) >= budget(run):
+        if used(run) >= budget(run):                        # it waits; the pass goes on, so a law after it whose attempts are spent is held
             to_user.append(f"`{law}`: the run's label repair budget ({budget(run)}) is spent; the law waits")
-            return out
+            rested.add(law); rp["done"].append(law); rp["turn"] = None
+            save()
+            continue
         if (rp.get("turn") or {}).get("law") != law:
             rp["turn"] = {"law": law, "sessions": int(run.label_states[law].get("sessions", 0))}
         r = repair_law(run, ledger, training, by_id[law], defs, onto, gap_ledger, gaps_filed, to_user, prog, persist=save)

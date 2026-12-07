@@ -3735,8 +3735,10 @@ def label_ready(run: Run, ledger: Ledger, execute: bool = False) -> dict[str, li
     """The planned laws ready for their label check, each with its nodes: its own generation complete
     (`own_generated`), and so is that of every law its nodes reach (`reached_laws`), each checked
     alone, never by asking whether that law is ready in turn. A law already awaiting a label repair on
-    the same nodes is not checked again (its repair checks it), unless its check is not evidence for its
-    current inputs (`stale_labels`, a run with a stage record). A law out of the active stage's scope
+    the same nodes is not checked again (its repair checks it), nor is a law whose check routed it to
+    wait for its review on the same nodes while its review still does not let it be accepted (a check
+    again could only route it there again), unless its check is not evidence for its current inputs
+    (`stale_labels`, a run with a stage record). A law out of the active stage's scope
     (`label_scope`) is never ready: the stage does not check it. A law that reads a rule-set operator
     waits, besides, until the library has settled (`library_settled`). Under `review: required`, once
     the run's training-data table is written, a law is ready only when the table gives it training
@@ -3762,8 +3764,9 @@ def label_ready(run: Run, ledger: Ledger, execute: bool = False) -> dict[str, li
                 and (not reads_rule_sets(run, e.law, ledger) or library_settled(run, ledger, e.law, av)) \
                 and not permission_only(run, e.law, ledger) \
                 and (review_repair.label_checkable(run, ledger, e.law) if tabled else behaviour_review.ready(run, ledger, e.law)) \
-                and not (st.get("state") == "awaiting_label_repair" and st.get("nodes") == list(e.nodes) and e.law not in stale
-                         and not st.get("check_invalid")):
+                and not (st.get("state") in ("awaiting_label_repair", "awaiting_review") and st.get("nodes") == list(e.nodes)
+                         and e.law not in stale and not st.get("check_invalid")
+                         and (st["state"] == "awaiting_label_repair" or not behaviour_review.ready(run, ledger, e.law))):
             out[e.law] = list(e.nodes)
     return out
 
@@ -4229,7 +4232,7 @@ def stale_labels(run: Run, ledger: Ledger, states: tuple[str, ...]) -> dict[str,
         if e.state not in states or not e.nodes:
             continue
         st = run.label_states.get(e.law) or {}
-        if e.state == "planned" and st.get("state") != "awaiting_label_repair":
+        if e.state == "planned" and st.get("state") not in ("awaiting_label_repair", "awaiting_review"):
             continue
         base = base or context_base(run.opts, semantic_inputs(run.opts))
         now = label_key(run, e.law, list(e.nodes), base)

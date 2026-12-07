@@ -33,6 +33,7 @@ from scripts.tests.fake_reviewer import CLEAR, answer, finding, hole
 from scripts.tests.test_behaviour_review_stage import CODE, labelled, review, rworld, script
 from scripts.tests.test_candidate import Base, files, node_rec
 from scripts.tests.test_label_repair import L, N
+from scripts.tests.test_label_repair_session import set_verdict
 
 
 def usage(run) -> Path:
@@ -333,6 +334,34 @@ class Order(Base):
             self.assertEqual((ledger.entries[L[5]].state, ledger.entries[L[5]].gaps), ("blocked", [f"decision:{L[5]}"]))
             self.assertTrue(any(x.startswith(f"`{L[5]}`: its repairs are spent") for x in to_user), to_user)
             self.assertEqual(len(fake.sends), sends)                                   # nothing asked
+
+    def test_spent_repairs_hold_the_law_after_one_the_run_wide_count_no_longer_funds(self):
+        """The run's repair count spent at an earlier law's turn ends no pass: a later law whose own
+        attempts are spent is still held, so it is no label work that keeps the stage from stopping."""
+        with labelled(first={L[5]: answer(finding())}) as (run, ledger, training, by_id, fake, persist):
+            run.label_states[L[5]]["repairs"] = review_repair.attempt_limit(run, L[5])
+            awaits = label_repair.awaits
+            to_user = []
+            with mock.patch.object(run.opts, "label_repair_budget", 0), \
+                    mock.patch.object(label_repair, "awaits", lambda run_, led, law, scope: law == L[3] or awaits(run_, led, law, scope)):
+                label_repair.run_repairs(run, ledger, training, by_id, [], label_repair.ontology.load(run.opts.ontology),
+                                         GapLedger.for_run(label_repair.paths.GAPS_DIR, run), [], to_user)
+                self.assertNotIn(L[5], loop.label_work(run, replace(run.opts, label_repair=True), ledger))
+            self.assertTrue(any(x.startswith(f"`{L[3]}`: the run's label repair budget (0) is spent") for x in to_user), to_user)
+            self.assertEqual(ledger.entries[L[5]].state, "blocked")
+
+    def test_a_law_waiting_for_its_review_is_not_checked_again_until_the_review_allows_it(self):
+        """A law routed to wait for its review is label-checked again only once its review lets it be
+        accepted: before that, a check on the same nodes could only route it there again."""
+        with labelled(first={L[5]: answer(finding())}) as (run, ledger, training, by_id, fake, persist):
+            set_verdict(training, "r5a", N[5], "compliant"); set_verdict(training, "r5b", N[5], "violated")
+            run.label_states.pop(L[5], None)
+            self.assertEqual(loop.label_route(run, ledger, training, [])[L[5]], "awaiting_review")
+            self.assertNotIn(L[5], loop.label_ready(run, ledger))
+            self.assertNotIn(L[5], loop.label_route(run, ledger, training, []))
+            ready = br.ready
+            with mock.patch.object(br, "ready", lambda run_, led, law: law == L[5] or ready(run_, led, law)):   # its review now allows it
+                self.assertIn(L[5], loop.label_ready(run, ledger))
 
 
 class CoreDigest(Base):
