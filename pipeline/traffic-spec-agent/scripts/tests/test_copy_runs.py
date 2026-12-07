@@ -228,6 +228,9 @@ class EmptySubset(unittest.TestCase):
                 with self.subTest(law=law):
                     self.assertEqual((ledger[law]["state"], ledger[law]["nodes"]), ("planned", src_ledger[law]["nodes"]))
                     self.assertEqual(ledger[law]["inherited"]["from"], "S")
+            from harness.tools import handoff
+            self.assertEqual(copy_state()["prog"]["stage"], "done")                    # one iteration, committed
+            self.assertEqual([x for x in handoff.checkpoint_problems("N", for_transition=True) if not x.startswith("freeze: ")], [])
 
 
 class EntryRefusals(unittest.TestCase):

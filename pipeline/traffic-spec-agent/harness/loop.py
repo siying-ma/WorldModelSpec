@@ -2212,7 +2212,9 @@ def _run_loop(opts: Options) -> dict:
         else:
             work = runnable_work(run, opts, ledger, concept_ledger, node_ledger, by_id)
             split_stage = opts.label_deferred or opts.label_stage or opts.review_stage
-            # the bound counts iterations, not launches; a split stage with no work left says what it waits on instead
+            # the bound counts iterations, not launches; a split stage with no work left says what it waits on instead,
+            # after its first iteration: a run that copied every law and plans none (an empty subset) still commits one
+            # iteration, so its stage ends at a checkpoint the next stage is entered from
             if run.iteration >= opts.max_iterations and (any(work.values()) or not split_stage):
                 if any(work.values()):
                     stop = "iteration_limit"
@@ -2220,7 +2222,7 @@ def _run_loop(opts: Options) -> dict:
                         print(f"[loop] the iteration bound ({opts.max_iterations}) is reached with {len(work['labels'])} law(s) awaiting their "
                               f"label check or repair; launch again with --max_iterations {run.iteration + 1} or more")
                 break
-            if not any(work.values()):
+            if not any(work.values()) and (run.iteration or not split_stage):
                 if split_stage:
                     status, stop_reason = pause_reason(run, opts, ledger, concept_ledger, node_ledger, by_id)
                     print(f"[loop] {stop_reason}")
@@ -2240,6 +2242,9 @@ def _run_loop(opts: Options) -> dict:
         reopened = []
         if status == "complete" and (opts.label_deferred or opts.label_stage or opts.review_stage) and (dependency_holds(ledger) or not feedback_phase.generation_report(run, ledger).get("complete")):
             status, stop_reason = pause_reason(run, opts, ledger, concept_ledger, node_ledger, by_id)   # never `complete`
+        elif status == "incomplete" and (opts.label_deferred or opts.label_stage or opts.review_stage) \
+                and not any(runnable_work(run, opts, ledger, concept_ledger, node_ledger, by_id).values()):
+            status, stop_reason = pause_reason(run, opts, ledger, concept_ledger, node_ledger, by_id)   # what the split stage waits on
         if status:
             break
     if not status:
