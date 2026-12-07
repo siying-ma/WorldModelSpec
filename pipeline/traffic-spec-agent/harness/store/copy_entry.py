@@ -5,7 +5,9 @@ the run's whole corpus by `scripts/subset_laws`). Every other law of its corpus 
 source run at the run's first launch, before its first snapshot:
 - the law's ledger entry: its plan's nodes, gaps, waits and reasons, an accepted law as `planned`, a
   blocked or failed law in its state, every counter at zero, and `inherited` naming the source and the
-  law's state there;
+  law's state there. A law held only for the operator's decision by a review or labels stage
+  (`result_holds`) is a review or label result: it enters `planned`, without its decision tokens and
+  reasons, `inherited` naming that stage (`hold_stage`);
 - the source's effective accepted nodes of those laws and every effective accepted concept the subset
   does not list (a concept an audit found defective is listed, so that it is planned again), each
   marked `copied_from` (a field that is not part of what the record means), with their rule and
@@ -42,11 +44,63 @@ ENTRY_FILES = ("rulings.jsonl",)
 UNDIGESTED = ("digest", "written_at", "entry")
 #: The ledger states a copied law keeps, and the state it takes in the run.
 COPIED_STATES = {"accepted": "planned", "planned": "planned", "blocked": "blocked", "failed": "failed"}
+#: The stage kinds whose holds are review or label results, never copied (`result_holds`).
+RESULT_STAGE_KINDS = ("review", "labels")
 
 
 # ---------------------------------------------------------------------------------------------
 # Small readers
 # ---------------------------------------------------------------------------------------------
+def _decision_only(e: dict) -> bool:
+    """Whether a ledger entry is blocked on operator decisions only (`decision:<law>` tokens, its own or
+    one inherited from a law it waits on), no gap among them."""
+    gaps = list(e.get("gaps") or [])
+    return e.get("state") == "blocked" and bool(gaps) and all(str(g).startswith("decision:") for g in gaps)
+
+
+def result_holds(source: str, ledger: dict[str, dict]) -> dict[str, str]:
+    """The laws of `source`'s ledger `ledger` held only for the operator's decision by a review or labels
+    stage, each with that stage's id: the stage after the last closed stage whose ledger, as its snapshot
+    holds it, has the law not blocked, when that stage is of a kind in `RESULT_STAGE_KINDS`. A law
+    blocked at the close of every stage was held in the first. A law whose hold cannot be placed (a
+    snapshot or its ledger unreadable) is not among them, and stays held."""
+    from . import snapshot, stages
+    laws = [law for law, e in ledger.items() if _decision_only(e)]
+    if not laws:
+        return {}
+    try:
+        rows = stages.read_stages(paths.run_dir(source))
+    except jsonl.DataIntegrityError:
+        return {}
+    opened = [(r["stage_id"], r.get("stage_kind")) for r in rows if r.get("event") == "open"]
+    closed = {r.get("stage_id") for r in rows if r.get("event") == "close"}
+    blocked_at: list[set[str] | None] = []
+    for sid, _kind in opened:
+        if sid not in closed:
+            break
+        data = snapshot.stored(source, sid, "ledger.jsonl")
+        try:
+            blocked_at.append({e.get("law") for e in (json.loads(l) for l in data.decode("utf-8").splitlines() if l.strip())
+                               if e.get("state") == "blocked"} if data is not None else None)
+        except (UnicodeDecodeError, ValueError, AttributeError):
+            blocked_at.append(None)
+    out = {}
+    for law in laws:
+        free = -1
+        for i, blocked in enumerate(blocked_at):
+            if blocked is None:
+                free = None
+                break
+            if law not in blocked:
+                free = i
+        if free is None or free + 1 >= len(opened):
+            continue
+        sid, kind = opened[free + 1]
+        if free >= 0 and kind in RESULT_STAGE_KINDS:
+            out[law] = sid
+    return out
+
+
 def _sha(p: Path) -> str | None:
     return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
 
@@ -201,8 +255,9 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
       its present ones, no stage transition in progress, no label repair active, no concept review
       deferred and no review call of unknown outcome;
     - give every law it lists and the subset does not a complete plan: accepted, blocked, failed, or
-      planned with every node of its plan published and none held; an open or returned law, or a
-      planned one with a node unpublished or held, must be listed;
+      planned with every node of its plan published and none held (a law a review or labels stage held,
+      `result_holds`, as a planned one); an open or returned law, or a planned one with a node
+      unpublished or held, must be listed;
     - have no kept node composing a node of a listed law;
     - have every concept the subset lists among its accepted concepts, and no kept node or kept concept
       reaching a listed concept (directly or through the concepts it calls): their laws, or they, are
@@ -317,6 +372,7 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                    "copied from")
     view = base_view(source)
     held = {d.get("node_id") for d in snap.get("deferred_nodes") or [] if isinstance(d, dict)}
+    released = result_holds(source, ledger)
     copied_laws: dict[str, dict] = {}
     incomplete = []
     for law, e in sorted(ledger.items()):
@@ -324,8 +380,8 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
             continue
         st = e.get("state")
         nodes = list(e.get("nodes") or [])
-        if st not in COPIED_STATES or (st == "planned" and any(n not in view["nodes"] or n in held for n in nodes)):
-            incomplete.append(f"{law} ({st}" + (", a node unpublished or held" if st == "planned" else "") + ")")
+        if st not in COPIED_STATES or ((st == "planned" or law in released) and any(n not in view["nodes"] or n in held for n in nodes)):
+            incomplete.append(f"{law} ({st}" + (", a node unpublished or held" if st == "planned" or law in released else "") + ")")
             must.add(law)
             continue
         copied_laws[law] = e
@@ -429,6 +485,9 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                         "gaps": list(e.get("gaps") or []), "own_gaps": list(e.get("own_gaps") or []),
                         "waits_on": list(e.get("waits_on") or []), "reasons": list(e.get("reasons") or []),
                         "inherited": {"from": source, "source_state": e["state"]}}
+        if law in released:                                   # a review or label result: the law enters planned
+            entries[law].update(state="planned", gaps=[], own_gaps=[], reasons=[])
+            entries[law]["inherited"]["hold_stage"] = released[law]
     from .state import record_digest
     record = {"schema": 1, "run_id": run_id,
               "source": {"run_id": source, "run_version": (sopts.get("semantic") or {}).get("run_version"),
@@ -440,7 +499,8 @@ def examine(source: str, run_id: str, laws: Path, reading: Path) -> tuple[list[s
                                                                              scorpus.with_name(REPLAN_FILE)) if p.is_file()}}},
               "listed": sorted(listed),
               **({"listed_concepts": sorted(listed_concepts)} if listed_concepts else {}),
-              "laws": {law: {"source_state": e["state"], "entry_sha256": _obj_sha(e), "nodes": list(e.get("nodes") or [])}
+              "laws": {law: {"source_state": e["state"], "entry_sha256": _obj_sha(e), "nodes": list(e.get("nodes") or []),
+                             **({"hold_stage": released[law]} if law in released else {})}
                        for law, e in sorted(copied_laws.items())},
               "records": {i: {"kind": "node" if i in nodes else "concept", "digest": record_digest((nodes.get(i) or concepts[i])),
                               "files": {rel: f["sha256"] for rel, f in files.items() if f["id"] == i}}
