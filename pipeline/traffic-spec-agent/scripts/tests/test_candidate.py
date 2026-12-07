@@ -215,6 +215,26 @@ class Commit(Base):
             self.assertEqual(jsonl.read_json(txn.area / "status.json", {})["status"], "committed")
             self.assertFalse((txn.library / ".lake").exists())
 
+    def test_a_context_computed_after_verify_is_the_one_the_commit_publishes(self):
+        """What the gates found is on the changed records once `verify` has run, so every key a hook
+        computes there (a review's, a label check's) holds for the records the commit publishes."""
+        concepts, nodes = standard()
+        base = {"core": "c", "ontology": "o"}
+        with world(concepts, nodes) as (run, lib):
+            with Txn(run) as txn:
+                new_n = node_rec(NN, [CB], narrowings=[{"span": "o1", "why": "read as measured", "kind": "reading"}])
+                txn.apply([cand.Change("concept", CA, concepts[CA], files("concept", CA, "v2")),
+                           cand.Change("node", NN, new_n, files("node", NN, "v2"))])
+                self.assertTrue(all(r.status == "pass" for r in txn.verify()))
+                with txn.inside():
+                    seen = {i: integrate.context_version(txn.view, k, i, txn.reading, base) for k, i in (("concept", CA), ("node", NN))}
+                txn.commit()
+            snap = jsonl.read_json(run.state_file, {})
+            self.assertEqual((record_digest(snap["accepted_concepts"][CA]), record_digest(snap["accepted_nodes"][NN])),
+                             (record_digest(run.accepted_concepts[CA]), record_digest(run.accepted_nodes[NN])))   # the run holds what was published
+            self.assertEqual({i: integrate.context_version(run, k, i, Reading(run.reading_file), base) for k, i in (("concept", CA), ("node", NN))},
+                             seen)
+
     def test_a_rollback_leaves_production_as_it_was(self):
         concepts, nodes = standard()
         with world(concepts, nodes) as (run, lib):
@@ -594,10 +614,12 @@ class Baseline(Base):
         with world(concepts, nodes) as (run, lib):
             with Txn(run, validator=rewrites) as txn:
                 txn.apply([cand.Change("concept", CA, concepts[CA], files("concept", CA, "v2"))])
-                applied = record_digest(txn.view.accepted_concepts[CA])
+                stamped = ("reads", "refs", "canonical_body", "body_json", "review_notes", "approximations", "accepted_in")
+                unstamped = lambda r: record_digest({k: v for k, v in r.items() if k not in stamped})
+                applied = unstamped(txn.view.accepted_concepts[CA])
                 results = txn.verify()
                 self.assertTrue(all(r.status == "pass" for r in results), results)
-                self.assertEqual(record_digest(txn.view.accepted_concepts[CA]), applied)
+                self.assertEqual(unstamped(txn.view.accepted_concepts[CA]), applied)   # what the gates found is added, nothing else
 
     def test_a_change_made_while_checking_is_refused_and_named(self):
         concepts, nodes = standard()

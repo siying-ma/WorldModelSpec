@@ -286,7 +286,9 @@ class LabelFixture(Fixture):
                              for l in gaps.read_text().splitlines() if l.strip()) if gaps.exists() else []
         out["completed"] = sorted(self.completed.items())
         text = CAND_ID.sub("<candidate>", json.dumps(out, sort_keys=True).replace(str(self.tmp), "<tmp>"))
-        return json.loads(re.sub(r'"check_sha": "[0-9a-f]+"', '"check_sha": "<sha>"', text))
+        text = re.sub(r'"check_sha": "[0-9a-f]+"', '"check_sha": "<sha>"', text)
+        # a check's candidate version digests the records it held, which name the candidate they are accepted in
+        return json.loads(re.sub(r'("versions": \{"candidate": )"[0-9a-f]+"', r'\1"<sha>"', text))
 
 
 RULE5, RULE6, RULE7 = nodeid.rule_path("L_5"), nodeid.rule_path("L_6"), nodeid.rule_path("L_7")

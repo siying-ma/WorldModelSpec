@@ -1043,6 +1043,14 @@ class Candidate:
                         self.extras[r.id] = v.extras
                 else:
                     failed.add(r.id)
+            # the gates read only: what they found goes onto the changed records here, as the commit publishes them, so
+            # every key the witnesses and the hooks compute is the one the published records give
+            if self._versions_of(self._content()) != v0:
+                moved = self._changed_parts(c0, self._content())
+                raise RuntimeError(f"candidate {self.id} changed while it was gated: " + (", ".join(moved[:12]) or "unnamed part"))
+            self._stamp()
+            c0 = self._content()
+            v0 = self._versions_of(c0)
             if not failed:
                 st, problems, _owners = verify_library(self.area / "verify", reading, only_nodes=sorted(view.all_nodes()),
                                                        only_concepts=sorted(view.all_concepts()))
@@ -1064,6 +1072,27 @@ class Candidate:
             for r in results:
                 f.write(json.dumps(asdict(r), ensure_ascii=False, default=str) + "\n")
         return results
+
+    def _stamp(self) -> None:
+        """What a passing gate found, onto the changed record it judged, as the commit publishes it: a
+        concept's reads, refs, canonical body and body, its review notes, and the candidate it is
+        accepted in; the narrowings a coder added to a node or a concept."""
+        run, view = self.run, self.view
+        for ident, ex in self.extras.items():
+            records = view.accepted_concepts if self.changed.get(ident) == "concept" else view.accepted_nodes
+            rec = records.get(ident)
+            if rec is None:
+                continue
+            if self.changed[ident] == "concept":
+                rec.update({"reads": ex.get("reads", []), "refs": ex.get("refs", sorted(ConceptRecord(rec).refs())),
+                            "canonical_body": ex.get("canonical_body"), "body_json": ex.get("body_json")})
+                if ex.get("review_notes"):                    # what its review said, with its provenance; it replaces
+                    rec["review_notes"] = ex["review_notes"]  # the notes of an earlier review, in either form
+                    rec.pop("approximations", None)
+                rec["accepted_in"] = f"{run.opts.run_id}/iter-{run.iteration:03d}/candidate-{self.id}"
+            added = [n for n in ex.get("narrowings_added", []) if n not in rec.get("narrowings", [])]
+            if added:
+                rec["narrowings"] = list(rec.get("narrowings", [])) + added
 
     # -- the route a commit carries -------------------------------------------------------------
     def route(self, target: str | None, nodes: list[str]):
@@ -1169,22 +1198,7 @@ class Candidate:
                     st[k] = v
             states[law] = st
         self.published = {"ledger": live, "said": derived.said}      # `live` holds the published fields once committed
-        # what the gates found, onto the changed records; their admission keys as published
-        for ident, ex in self.extras.items():
-            records = view.accepted_concepts if self.changed.get(ident) == "concept" else view.accepted_nodes
-            rec = records.get(ident)
-            if rec is None:
-                continue
-            if self.changed[ident] == "concept":
-                rec.update({"reads": ex.get("reads", []), "refs": ex.get("refs", sorted(ConceptRecord(rec).refs())),
-                            "canonical_body": ex.get("canonical_body"), "body_json": ex.get("body_json")})
-                if ex.get("review_notes"):                    # what its review said, with its provenance; it replaces
-                    rec["review_notes"] = ex["review_notes"]  # the notes of an earlier review, in either form
-                    rec.pop("approximations", None)
-                rec["accepted_in"] = f"{run.opts.run_id}/iter-{run.iteration:03d}/candidate-{self.id}"
-            added = [n for n in ex.get("narrowings_added", []) if n not in rec.get("narrowings", [])]
-            if added:
-                rec["narrowings"] = list(rec.get("narrowings", [])) + added
+        # the changed records carry what the gates found since `verify` (`_stamp`); their admission keys as published
         cache = jsonl.read_json(self.area / "admission.json", {}) or {}
         with self.inside():
             for ident in self.changed:
