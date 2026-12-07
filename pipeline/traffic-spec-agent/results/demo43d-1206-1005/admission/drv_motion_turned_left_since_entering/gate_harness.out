@@ -1,0 +1,45 @@
+'TrafficSpec.Concepts.motion.turned_left_since_entering.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.turned_left_since_entering.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.turned_left_since_entering.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}},{"name":"r","sort":{"sort":"region"}}],"body":{"cmp":"gt","lhs":{"heading_since":"x","max_step":{"param":"max_step"},"onset":{"rises":{"args":[{"var":"x"},{"var":"r"}],"atom":"rel_occupies","params":[]}}},"rhs":{"param":"min_turn_angle"}},"contract":"Road user x has turned to the left since it entered region r: the signed heading change of x (degrees, left positive, integrated from its yaw rate kin.yaw_rate), counted from the latest observation at which x's footprint began to overlap r (rel.occupies: overlapping there and not at the observation before), exceeds the formal min_turn_angle; max_step is the longest interval between consecutive observations integrated as one sample. False where that heading change is at most min_turn_angle (x went straight, turned to the right, or has not yet turned so far); unknown where x has not entered r in the trace, where an unknown occupancy could hide the entry, where an interval since the observation before the entry exceeds max_step, or where a yaw rate since then is missing. A heading change beyond a right angle (a turn that reverses the direction) still holds. It reads x's own heading, so a road that bends to the left within r counts as a turn to the left. It does not require that x still overlaps r. Not denoted: a turn to the right, a lane change outside r, or x's leaving r.","definition":null,"id":"drv.motion.turned_left_since_entering","kind":"formula","narrowings":[],"params":[{"name":"min_turn_angle","unit":"degree"},{"name":"max_step","unit":"second"}],"residues":[],"supersedes":null}
+ATOMS	kin_yaw_rate,kin_time,rel_occupies
+READS	kin_yaw_rate,kin_time,rel_occupies
+AGGREGATES	
+HARDAGG	
+BODY	{"cmp":"gt","lhs":{"heading_since":"x","max_step":{"param":"max_step"},"onset":{"rises":{"args":[{"var":"x"},{"var":"r"}],"atom":"rel_occupies","params":[]}}},"rhs":{"param":"min_turn_angle"}}
+RAWBODY	{"cmp":"gt","lhs":{"heading_since":"x","max_step":{"param":"max_step"},"onset":{"rises":{"args":[{"var":"x"},{"var":"r"}],"atom":"rel_occupies","params":[]}}},"rhs":{"param":"min_turn_angle"}}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.turned_left_since_entering@w
+WITNESS	fails	drv.motion.turned_left_since_entering@w
+WITNESS	blind	drv.motion.turned_left_since_entering@w
+OCC	x
+OCC	x,r
+INST	drv.motion.turned_left_since_entering@w	ok
+TIME	checks	1
+TIME	lint	25
+SCEN	holds	drv.motion.turned_left_since_entering@w	compliant	compliant	ok
+TIME	scenario:drv.motion.turned_left_since_entering@w/holds	28
+SCEN	fails	drv.motion.turned_left_since_entering@w	violated	violated	ok
+TIME	scenario:drv.motion.turned_left_since_entering@w/fails	30
+SCEN	blind	drv.motion.turned_left_since_entering@w	unknown	unknown	ok
+TIME	scenario:drv.motion.turned_left_since_entering@w/blind	32
+TIME	witnesses	90
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.turned_left_since_entering.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.turned_left_since_entering.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.turned_left_since_entering.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.turned_left_since_entering@w	1	2
+TIME	adequacy_start	18
+TIME	adequacy	102
+DONE

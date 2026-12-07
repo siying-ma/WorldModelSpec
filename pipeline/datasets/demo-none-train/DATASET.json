@@ -1,0 +1,52 @@
+{
+ "layout": "one-delivery-v2",
+ "data_version": "2ed223336548fde05588d7b820da6348ec949b373919f4753c27c0899143693a",
+ "split": "train",
+ "split_atoms": 140,
+ "label_contract": {
+  "subject": "ego",
+  "scope": "whole recording",
+  "provisional": false
+ },
+ "delivery": {
+  "path": "/local-scratch2/sma407/deliveries/new8-r9-m2-carla",
+  "identity": "08b294b405cc5a69af71df084ea8545760b98159cdbea2ec743195e1dc54e5a9",
+  "files": {
+   "recordings.csv": "71385d075aa12209266fd2fcc80af7e73793c9305f9e7c7cfda42fc552381ff4",
+   "inputs/shared/manifest.json": "1cae8f0a9d5ab72f71c13a24115102f7fef1a2d0db0879fd03c9952b07f69551",
+   "sets/demo-train/manifest.json": "1cae8f0a9d5ab72f71c13a24115102f7fef1a2d0db0879fd03c9952b07f69551",
+   "sets/demo-train/scope.json": "a34c9337da5a2bf4fb2d81852b148491bd9a7188d841a952899d976dc96980b2",
+   "sets/demo-train/selection.json": "71aa1d3049951fe8ed47acd4e3e882a3bb2272d4bbbb909191feb40dbc7694a1"
+  },
+  "set": "demo-train",
+  "scope_source_version": "4f4335db63086202ad498b7e0dc8a0d7e490f138d428f2421834745716665f18",
+  "law_split_version": null
+ },
+ "sources": {
+  "d4aa17520dee50ee5065f8d9f64a2a1b798f712f2a091da3c3be18c69b74c783": {
+   "manifest_sha256": "7e0580e39fab1a378e526f075aebc04b2e2143f5e984b669fc77d713dd698dde",
+   "source": "traffic-spec-source-capabilities+c42-per-user-v1-r9+carla-intake-v2",
+   "shared_manifest": false,
+   "excluded_atoms": 2,
+   "added_absent": 3,
+   "recordings": 1
+  }
+ },
+ "excluded": {
+  "e251930ca4dd928e72c50e8033d25dcedf03956932c82816fe75ea2c8c46b240": "left out by the operator (2026-11-28): line-1 test of the review-only repair line, run as if the demo had no training data; the one recording kept is a judgment call, which names no verdict",
+  "4e75563106b7328283d6edfdf29908ec28c93b744aaec9c85d81255644e1a931": "left out by the operator (2026-11-28): line-1 test of the review-only repair line, run as if the demo had no training data; the one recording kept is a judgment call, which names no verdict",
+  "5481ef5ac4b9f8e17bc614c98d0bf65863bed255ac68070ff82c117244cee479": "left out by the operator (2026-11-28): line-1 test of the review-only repair line, run as if the demo had no training data; the one recording kept is a judgment call, which names no verdict",
+  "52d9fa3a2c625c53e728207161e36b08c9b97c6bf526962466553a64767e0ff9": "left out by the operator (2026-11-28): line-1 test of the review-only repair line, run as if the demo had no training data; the one recording kept is a judgment call, which names no verdict",
+  "be743bdb05847f42e41da92b81299d3a4c837f89cb2fcd1e99fadc53f1da66d9": "left out by the operator (2026-11-28): line-1 test of the review-only repair line, run as if the demo had no training data; the one recording kept is a judgment call, which names no verdict",
+  "fd59879343edb09797034e786c23c4411bf50acbfd82a5657094151d79461ff2": "left out by the operator (2026-11-28): line-1 test of the review-only repair line, run as if the demo had no training data; the one recording kept is a judgment call, which names no verdict",
+  "4fec4346955edc8cd20ab1524b0b4c41631889fd71b686faebcdbdcb4148b029": "left out by the operator (2026-11-28): line-1 test of the review-only repair line, run as if the demo had no training data; the one recording kept is a judgment call, which names no verdict"
+ },
+ "held_out": "only the demo-train set is read; a recording outside it is refused before any of its files is read",
+ "counts": {
+  "recordings": 1,
+  "sources": 1,
+  "labelled": 0,
+  "unlabelled": 1,
+  "scenes": 593
+ }
+}

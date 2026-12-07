@@ -1,0 +1,88 @@
+{
+ "concept_id": "drv.lane.entering_adjacent_lane",
+ "kind": "formula",
+ "contract": "Road user x begins to move from lane l into lane m, a neighbouring lane of l of the same direction, at an observation. It holds where m is the left or the right neighbour of l (st.lane_adjacency), x's footprint overlaps m here and did not overlap m at the observation before (rel.occupies on m became true here), x's footprint overlaps l here, x's footprint overlaps no intersection of the scene (rel.occupies, st.intersection), and x travels along l: the cosine of the angle between x's heading (kin.heading) and l's designated direction (st.lane_direction), both read normalised, exceeds the formal along_cosine. It holds only at the observation at which the overlap with m begins, not at later observations while x straddles the two lanes or occupies m. False where m is no neighbour of l, where x does not overlap m here or already overlapped it at the observation before, where x does not overlap l here, where x overlaps an intersection, or where the cosine is at most along_cosine; unknown where an adjacency, an occupancy, the heading or the direction that could decide it is not observed. Not denoted: a move into a lane ahead or behind on the same line (st.lane_connectivity) or across a junction; a move onto a shoulder, a bicycle lane or a lane of the opposite direction; a road user turning across or crossing the lanes, or passing through an intersection; the drift within l before x's footprint reaches m; a turn signal.",
+ "args": [
+  {
+   "name": "x",
+   "sort": "track"
+  },
+  {
+   "name": "l",
+   "sort": "region"
+  },
+  {
+   "name": "m",
+   "sort": "region"
+  }
+ ],
+ "params": [
+  {
+   "name": "along_cosine",
+   "unit": "ratio",
+   "meaning": "cosine of the largest angle between x's heading and l's designated direction at which x counts as travelling along l rather than turning across it"
+  }
+ ],
+ "elements": [
+  {
+   "span": "m is the left or the right neighbour of l (st.lane_adjacency)",
+   "atoms": [
+    "st.lane_adjacency"
+   ],
+   "concepts": [],
+   "justification": "st.lane_adjacency: 'left / right neighbouring lane of the same direction, lying side by side with it'; 'A move from a lane into another lane (a lane change) is a move into its left or right neighbour of the same direction, read through this relation'. Its exclusion (the marking between two lanes) does not apply: no marking is read."
+  },
+  {
+   "span": "x's footprint overlaps m here and did not overlap m at the observation before (rel.occupies on m became true here), x's footprint overlaps l here",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "concepts": [],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region'; l and m are st.lane regions, 'a longitudinal strip of roadway for one line of vehicles'; lane membership is read by occupancy, not by an offset from the edge, as st.lane's exclusion requires. The rise of the overlap with m is the event."
+  },
+  {
+   "span": "x's footprint overlaps no intersection of the scene (rel.occupies, st.intersection)",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "concepts": [],
+   "justification": "st.lane_adjacency: 'a road user ... whose footprint lies on an intersection is turning, crossing or passing through, and its move between the lanes or paths there is no lane change'; st.intersection, 'the region where two roadways meet'. The quantifier ranges over every intersection of the scene, as the contract states."
+  },
+  {
+   "span": "the cosine of the angle between x's heading (kin.heading) and l's designated direction (st.lane_direction), both read normalised, exceeds the formal along_cosine",
+   "atoms": [
+    "kin.heading",
+    "st.lane_direction"
+   ],
+   "concepts": [],
+   "justification": "st.lane_adjacency: 'A lane change is made by a road user travelling along the lane (its heading along the lane's designated direction, within the rule's tolerance)'; kin.heading 'direction the body points', st.lane_direction 'direction of travel designated for a structure a vehicle travels in — a lane', both read normalised as their contracts state. A cosine above a bound is not computed by any catalogued concept (heading_against_carrier bounds it from below the negative of its formal)."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "Lanes 1 and 2 of one direction, 2 the left neighbour of 1, no intersection. x heading along lane 1's direction overlaps lane 1 only at t=0 and lane 1 and lane 2 at t=50 ms: the concept holds at t=50 ms with l=1, m=2."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "Same lanes; x already straddles lanes 1 and 2 at t=0 and at t=50 ms: the overlap with lane 2 did not begin at t=50 ms, so the concept fails there."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same motion as holds, but the source records no adjacency between lanes 1 and 2 and no successor lists: whether lane 2 is lane 1's neighbour is unknown, so the concept is unknown at t=50 ms.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_223_1b"
+ ]
+}

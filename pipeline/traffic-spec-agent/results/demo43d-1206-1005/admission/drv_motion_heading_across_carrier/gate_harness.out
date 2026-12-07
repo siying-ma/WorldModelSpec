@@ -1,0 +1,51 @@
+'TrafficSpec.Concepts.motion.heading_across_carrier.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.heading_across_carrier.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.heading_across_carrier.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}},{"name":"r","sort":{"sort":"region"}}],"body":{"sub":[{"mul":[{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]}]},"contract":"The component of road user x's heading across the designated direction of travel of region r (unit 1, left positive): the two-dimensional cross product of r's direction (st.lane_direction) and x's heading (kin.heading), both read normalised as their contracts state, which is the sine of the angle from the direction to the heading, counter-clockwise positive. It is positive where x points to the left of r's direction, negative where x points to the right of it, and zero where x points along it or exactly against it. Unknown where the heading or the direction is not observed (a zero vector included) or r carries no direction. A value at one observation; it does not establish that x occupies r, which the caller states. Not denoted: the direction of x's motion (its velocity), its rate of turning (kin.yaw_rate), the curvature of the road, or a lateral offset within the lane.","definition":null,"id":"drv.motion.heading_across_carrier","kind":"quantity","narrowings":[],"params":[],"residues":[],"supersedes":null}
+ATOMS	st_lane_direction,kin_heading
+READS	st_lane_direction,kin_heading
+AGGREGATES	
+HARDAGG	
+BODY	{"sub":[{"mul":[{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]}]}
+RAWBODY	{"sub":[{"mul":[{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.heading_across_carrier@w
+WITNESS	fails	drv.motion.heading_across_carrier@w
+WITNESS	blind	drv.motion.heading_across_carrier@w
+OCC	r
+OCC	x
+OCC	r
+OCC	x
+OCC	r
+OCC	x
+OCC	r
+OCC	x
+INST	drv.motion.heading_across_carrier@w	ok
+TIME	checks	3
+TIME	lint	10
+SCEN	holds	drv.motion.heading_across_carrier@w	compliant	compliant	ok
+TIME	scenario:drv.motion.heading_across_carrier@w/holds	9
+SCEN	fails	drv.motion.heading_across_carrier@w	violated	violated	ok
+TIME	scenario:drv.motion.heading_across_carrier@w/fails	9
+SCEN	blind	drv.motion.heading_across_carrier@w	unknown	unknown	ok
+TIME	scenario:drv.motion.heading_across_carrier@w/blind	13
+TIME	witnesses	31
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.heading_across_carrier.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.heading_across_carrier.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.heading_across_carrier.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.motion.heading_across_carrier@w	2	2
+TIME	adequacy_start	8
+TIME	adequacy	55
+DONE

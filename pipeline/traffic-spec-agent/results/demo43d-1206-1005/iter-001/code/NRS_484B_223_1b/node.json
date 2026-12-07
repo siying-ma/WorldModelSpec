@@ -1,0 +1,262 @@
+{
+ "node_id": "NRS_484B_223_1b",
+ "law_refs": [
+  "NRS-484B-223-1b"
+ ],
+ "subject": {
+  "binder": "x",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s0",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "If a highway has two or more clearly marked lanes",
+   "role": "trigger"
+  },
+  {
+   "id": "s2",
+   "text": "for traffic traveling in one direction",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "must: (b) Not be moved from that lane until the driver has given the appropriate turn signal",
+   "role": "obligation"
+  },
+  {
+   "id": "s5",
+   "text": "and ascertained that such movement can be made with safety",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "st.highway",
+    "st.on_way",
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_marking",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'Highway' (DEF-NRS-484A-095: 'the entire width between the boundary lines of every way dedicated to a public authority when any part of the way is open to the use of the public for purposes of vehicular traffic') is st.highway, 'the entire public way between its boundary lines, including sidewalks and shoulders'; its exclusion (not the roadway) does not apply, since the words name the highway, and the lanes are tied to it by st.on_way, 'the public way (a highway region) a structure region lies on — a lane, roadway, ...'. The lanes are st.lane, 'a longitudinal strip of roadway for one line of vehicles'; 'that lane' is the lane the subject's footprint overlaps (rel.occupies, 'a road user's footprint overlaps a lane / region'), which anchors the subject, and lane membership is never an offset from the edge (st.lane's exclusion). 'two or more ... lanes' in one direction is st.lane_adjacency's 'count of lanes in that direction' of that lane, compared with the literal two. 'clearly marked' follows the ontology's reading of a clearly marked marking: lanes 'whose dividing marking the scene records as a painted line (st.lane_marking of type broken, solid, double_solid, solid_broken or dotted on the side the lanes share)', here the side of that lane it shares with the lane moved into; a curb, none or an unobserved marking does not show the lanes marked. st.lane_adjacency's exclusion (the marking between two lanes) is respected: the marking is read by st.lane_marking."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "st.lane_adjacency",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "Lanes 'for traffic traveling in one direction' lying side by side are st.lane_adjacency, 'left / right neighbouring lane of the same direction, lying side by side with it', whose 'count of lanes in that direction' the trigger reads; a lane ahead or behind on the same line is no neighbour, as the contract states. 'Traffic' is the admitted aggregate DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'): the road users using those lanes, whose clearance the safety bound of s5 reads in the lane moved into; claimed as the aggregate, never expanded into classes."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with the four exceptions the definition lists, classified by the run's reading); claimed whole, never expanded, and never read as who drives the vehicle (ru.aggregate's exclusion), which s4 reads through the vehicle's motion."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal",
+    "st.lane_adjacency",
+    "st.lane",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.lane.entering_adjacent_lane"
+   ],
+   "justification": "'Not be moved from that lane' is the lane change st.lane_adjacency defines: 'A move from a lane into another lane (a lane change) is a move into its left or right neighbour of the same direction ... made by a road user travelling along the lane ... and outside any intersection'. The proposed concept drv.lane.entering_adjacent_lane marks the observation at which the subject's footprint begins to overlap that neighbour m while it overlaps 'that lane' l, the lane the trigger singles out: the move from l has begun there. The side on which m neighbours l (st.lane_adjacency, left or right) makes a signal 'appropriate'. 'has given the appropriate turn signal' is the signal itself: sig.turn_indicator, 'the turn indicator state ∈ {off, left, right, both}', left for a move into the left neighbour and right for the right one (both, as hazard lamps light them, is no turn signal), or sig.hand_signal, 'a driver's or rider's arm signal; meaning ∈ {no_signal, left, right, stop_or_slow, re_enter}', of that side. Neither is 'a stand-in for the turn or lane change itself': the move is read by the concept and the signal is judged apart from it, before it — shown at the observation before the overlap with m begins and at that observation ('until ... has given'). 'the driver' (DEF-NRS-484A-080: 'every person who drives or is in actual physical control of a vehicle') is read through the vehicle's controlled motion and the signal it shows (observable_reading, agency)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s5",
+   "standard": "ascertained that such movement can be made with safety",
+   "concepts": [
+    "rel.longitudinal_overlap",
+    "rel.bearing",
+    "kin.speed",
+    "rel.occupies",
+    "st.lane",
+    "drv.lane.entering_adjacent_lane"
+   ],
+   "params": [
+    "p.lane_change_headway"
+   ],
+   "convention": "Lead and lag gap acceptance of freeway lane-changing models: at the observation at which the move into the target lane m begins (drv.lane.entering_adjacent_lane), every road user of traffic other than the subject whose footprint overlaps m (rel.occupies) is clear of the subject along the subject's heading by at least the speed (kin.speed) of whichever of the two is behind times p.lane_change_headway. The longitudinal gap is the negative of rel.longitudinal_overlap ('negative for the gap between the projections'), so a road user abreast of the subject never leaves a safe gap; which one is behind is read from rel.bearing's longitudinal component (positive: the other road user is ahead, the subject follows it; otherwise the other follows the subject). The bound grows with the follower's measured speed.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "x",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "x is of DEF-NRS-484A-320::vehicle, and for some highway region h, lane l and lane m: l lies on h (st.on_way); l's count of lanes in its direction (st.lane_adjacency count) is at least the literal two; m is l's left or right neighbour (st.lane_adjacency) and l's lane marking on that side (st.lane_marking) is of a painted type (broken, solid, double_solid, solid_broken or dotted); and drv.lane.entering_adjacent_lane(x, l, m; along_cosine = p.turn_heading_cos) holds at the judged observation: x, travelling along l outside every intersection, begins here to overlap m while overlapping l.",
+ "obligation": "Re-binding h, l and m with the whole selection of the applicability (l on h, count at least two, m l's neighbour on side s with a painted marking of l on side s, and drv.lane.entering_adjacent_lane(x, l, m; p.turn_heading_cos) here), for every such selection: (1) the signal of side s is given at this observation and at the observation before it: sig.turn_indicator state s, or sig.hand_signal meaning s, holds here and did not rise here (it held at the observation before); and (2) for every road user y other than x of DEF-NRS-484A-285::traffic whose footprint overlaps m here, rel.longitudinal_overlap(x, y) plus (kin.speed of x where rel.bearing(x, y) longitudinal component is positive, else kin.speed of y) times p.lane_change_headway is at most zero. Violated where a selection holds and (1) or (2) fails; compliant where every selection meets both; unknown where a signal, an occupancy, a speed, a bearing, an overlap or a class that could decide it is not observed.",
+ "params": [
+  "p.turn_heading_cos",
+  "p.lane_change_headway"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "kind": "observable_reading",
+   "category": "status",
+   "why": "'clearly marked' is read by the ontology's convention: the dividing marking the scene records as a painted line on the side the lane shares with the lane moved into; its clarity or wear is not modelled, and a curb, no marking or an unobserved marking does not show the lanes marked."
+  },
+  {
+   "span": "s4",
+   "kind": "observable_reading",
+   "category": "agency",
+   "why": "'the driver has given' is read through the vehicle: the signal the vehicle shows (its indicator, or its driver's or rider's arm signal) and its controlled motion, whoever or whatever controls it."
+  },
+  {
+   "span": "s4",
+   "kind": "reading",
+   "why": "'moved from that lane' is read, in a clause about two or more lanes for traffic in one direction, as a move from that lane into another of those lanes: the lane change st.lane_adjacency defines (a same-direction neighbour, travelling along the lane, outside every intersection). A move from the lane onto a shoulder or a bicycle lane, across the centre, or a turn at an intersection is not judged by this node. The move begins where the footprint begins to overlap the neighbour; 'appropriate' is the indicator or arm signal of the neighbour's side; 'until ... has given' requires the signal at the observation before that and at that observation, the words stating no duration."
+  },
+  {
+   "span": "s5",
+   "kind": "observable_reading",
+   "category": "perception",
+   "why": "'ascertained' is a duty to make sure, read through the outcome it secures: the movement made with the clearances the reading sets."
+  },
+  {
+   "span": "s5",
+   "kind": "reading",
+   "why": "'with safety' names no factor; its catch-all is read only through the longitudinal clearance, at the moment the move begins, to the road users of traffic occupying the lane moved into, scaled by the follower's speed. Road users in other lanes, obstructions, surface condition and visibility are not read."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A highway with three lanes in one direction (count 3), broken white markings between them. x travels along lane 2, no other road user in the scene, indicator off and no hand signal, and its footprint begins to overlap lane 1 (the left neighbour) at t=1000 ms: no signal at t=950 or t=1000 ms, so violated."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same highway; no other road user in the scene. x shows the left indicator from t=0 and its footprint begins to overlap lane 1 at t=1000 ms: the signal held at t=950 and t=1000 ms and no traffic occupies lane 1, so compliant (the duty binds x alone)."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same highway; x stays within lane 2 throughout, never beginning to overlap another lane: no lane change, not applicable."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same as forbid, but the source does not observe x's turn indicator and records x's hand signal as no_signal: whether the appropriate signal was given is unknown.",
+   "masked": [
+    "sig.turn_indicator"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "Same as permit, but a car y of traffic occupies lane 1 abreast of x (longitudinal overlap positive) at t=1000 ms: the gap is not safe, violated although the signal was given."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "Same as branch_1, but y is in lane 1 well ahead of x, the longitudinal gap larger than x's speed times the headway: compliant."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "x's footprint begins to overlap lane 1 while it also overlaps an intersection region: no lane change, not applicable."
+  },
+  {
+   "name": "branch_4",
+   "expected": "not_applicable",
+   "narrative": "Same as forbid, but lane 2's marking on its left side is of type none: the lanes are not shown clearly marked, not applicable."
+  },
+  {
+   "name": "branch_5",
+   "expected": "violated",
+   "narrative": "Same as permit, but x shows the right indicator while moving into lane 1, its left neighbour: the signal is not the appropriate one, violated."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s1",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.lane_change_headway",
+   "unit": "s",
+   "value": 1.0,
+   "convention": "time headway a lane change leaves to each road user in the lane moved into: the longitudinal gap between the bodies at least the speed of the one behind times this headway (critical lead and lag gaps of lane-change gap acceptance)",
+   "source": "freeway lane-changing gap-acceptance studies (Toledo, Koutsopoulos and Ben-Akiva 2003 on NGSIM-type data; critical lead and lag gaps of about one second)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.lane.entering_adjacent_lane": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "track",
+     []
+    ],
+    [
+     "l",
+     "region",
+     []
+    ],
+    [
+     "m",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "along_cosine",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

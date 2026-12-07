@@ -1,0 +1,52 @@
+'TrafficSpec.Concepts.interaction.overtaking.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.overtaking.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.overtaking.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}},{"name":"y","sort":{"sort":"track"}}],"body":{"and":[{"args":[{"var":"x"},{"var":"y"}],"atom":"rel_same_direction","params":[{"param":"direction_tolerance"}]},{"and":[{"cmp":"gt","lhs":{"sub":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"y"}],"measure":"kin_speed"}]},"rhs":{"param":"speed_tolerance"}},{"and":[{"body":{"and":[{"args":[{"var":"x"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"y"},{"var":"l"}],"atom":"rel_occupies","params":[]}}]},"exists_region":{"lit":"lane"},"var":"l"},{"or":[{"cmp":"ge","lhs":{"args":[{"var":"x"},{"var":"y"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"x"},{"var":"y"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]}]}]}]}]},"contract":"Road user x is overtaking road user y at an observation: both travel in the same direction, the cosine of the angle between their headings above the formal direction_tolerance (rel.same_direction); x's speed (kin.speed) exceeds y's by more than the formal speed_tolerance; x occupies a lane that y does not occupy (rel.occupies, st.lane); and y is not wholly behind x: the projections of their bodies on x's heading overlap (rel.longitudinal_overlap at least zero), or y lies ahead of x in x's frame (rel.bearing, longitudinal component positive). It is false where any of these fails, and unknown where a condition that could decide it is not observed. A state at one observation, holding from the moment x occupies a lane y does not until y is wholly behind x. Not denoted: following y in its lane (x then occupies no lane y does not), a lane change unrelated to y (no speed excess over y or y wholly behind x), or a completed pass.","definition":null,"id":"drv.interaction.overtaking","kind":"formula","narrowings":[],"params":[{"name":"direction_tolerance","unit":"ratio"},{"name":"speed_tolerance","unit":"metre_per_second"}],"residues":[],"supersedes":null}
+ATOMS	rel_same_direction,kin_speed,st_lane,rel_occupies,rel_longitudinal_overlap,rel_bearing
+READS	rel_same_direction,kin_speed,st_lane,rel_occupies,rel_longitudinal_overlap,rel_bearing
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"args":[{"var":"x"},{"var":"y"}],"atom":"rel_same_direction","params":[{"param":"direction_tolerance"}]},{"and":[{"cmp":"gt","lhs":{"sub":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"y"}],"measure":"kin_speed"}]},"rhs":{"param":"speed_tolerance"}},{"and":[{"body":{"and":[{"args":[{"var":"x"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"y"},{"var":"l"}],"atom":"rel_occupies","params":[]}}]},"exists_region":{"lit":"lane"},"var":"l"},{"or":[{"cmp":"ge","lhs":{"args":[{"var":"x"},{"var":"y"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"x"},{"var":"y"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]}]}]}]}]}
+RAWBODY	{"and":[{"args":[{"var":"x"},{"var":"y"}],"atom":"rel_same_direction","params":[{"param":"direction_tolerance"}]},{"and":[{"cmp":"gt","lhs":{"sub":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"y"}],"measure":"kin_speed"}]},"rhs":{"param":"speed_tolerance"}},{"and":[{"body":{"and":[{"args":[{"var":"x"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"not":{"args":[{"var":"y"},{"var":"l"}],"atom":"rel_occupies","params":[]}}]},"exists_region":{"lit":"lane"},"var":"l"},{"or":[{"cmp":"ge","lhs":{"args":[{"var":"x"},{"var":"y"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"args":[{"var":"x"},{"var":"y"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]}]}]}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.overtaking@w
+WITNESS	fails	drv.interaction.overtaking@w
+WITNESS	blind	drv.interaction.overtaking@w
+OCC	x,y
+OCC	x
+OCC	y
+OCC	?l
+OCC	x,l
+OCC	y,l
+OCC	x
+OCC	y
+OCC	x,y
+INST	drv.interaction.overtaking@w	ok
+TIME	checks	3
+TIME	lint	20
+SCEN	holds	drv.interaction.overtaking@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.overtaking@w/holds	10
+SCEN	fails	drv.interaction.overtaking@w	violated	violated	ok
+TIME	scenario:drv.interaction.overtaking@w/fails	8
+SCEN	blind	drv.interaction.overtaking@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.overtaking@w/blind	12
+TIME	witnesses	30
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.overtaking.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.overtaking.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.overtaking.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.overtaking@w	6	2
+TIME	adequacy_start	15
+TIME	adequacy	169
+DONE

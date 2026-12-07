@@ -1,0 +1,280 @@
+{
+ "node_id": "NRS_484B_227_1_o3",
+ "law_refs": [
+  "NRS-484B-227-1"
+ ],
+ "subject": {
+  "binder": "x",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a0",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a1",
+   "text": "Every vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "driven upon a divided highway",
+   "role": "trigger"
+  },
+  {
+   "id": "a3",
+   "text": "must be driven only upon the right-hand roadway",
+   "role": "sibling"
+  },
+  {
+   "id": "a4",
+   "text": "and must not be driven over, across or within any dividing space, barrier or section",
+   "role": "sibling"
+  },
+  {
+   "id": "a5",
+   "text": "or make any left turn, semicircular turn or U-turn",
+   "role": "obligation"
+  },
+  {
+   "id": "a6",
+   "text": "except through an opening in the barrier or dividing section or space or at a crossover or intersection established by a public authority",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its four exceptions classified by the run's reading); 'Every' reads it of each such road user; claimed whole, never expanded."
+  },
+  {
+   "span": "a2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.median_or_divider",
+    "st.on_way",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "'divided highway' (DEF-NRS-484A-070: 'a highway divided into two or more roadways by means of a physical barrier or dividing section, constructed so as to impede the conflict of vehicular traffic traveling in opposite directions') is a st.highway region ('the entire public way between its boundary lines, including sidewalks and shoulders') on which (st.on_way, 'the public way a structure region lies on') lie a st.median_or_divider region ('physical barrier or dividing section between roadways') and two distinct st.roadway regions ('separate roadways of a divided highway are separate'); the construction that impedes conflict between opposite directions is the divider's, whose contract places it between the roadways. 'driven upon' anchors the subject: rel.occupies, its footprint overlaps that highway region, the whole width as the highway definition says ('the entire width between the boundary lines'). st.highway is not a stand-in for the roadway: the roadways are read by their own kind. 'driven' is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "kin.yaw_rate",
+    "kin.heading",
+    "st.lane_direction"
+   ],
+   "derived": [
+    "drv.motion.yawing_left",
+    "drv.motion.heading_across_carrier",
+    "drv.motion.heading_against_carrier",
+    "drv.motion.turning_to_reverse"
+   ],
+   "justification": "A 'left turn' by a vehicle upon a roadway of the divided highway (st.roadway it overlaps, rel.occupies) is recognized where its heading is turning to the left, drv.motion.yawing_left ('the direction its body points rotates counter-clockwise', yaw rate above p.yaw_rate_resolution), and has departed from that roadway's designated direction to the left beyond the turn threshold: drv.motion.heading_across_carrier ('positive where x points to the left of r's direction') above zero, and the cosine between heading and direction below p.turn_heading_cos, written as drv.motion.heading_against_carrier with reverse_cosine the negative of p.turn_heading_cos ('the cosine ... is below the negative of the formal reverse_cosine'). p.turn_heading_cos is 'the cosine of the heading departure from the roadway's direction beyond which a vehicle is turning rather than keeping or changing lane', so a lane change to the left is no left turn; yawing_left's exclusion (a leftward bend) does not apply because the heading is compared with the roadway segment's own direction; heading_against_carrier's exclusion (travel against the direction) does not apply, since only the heading's departure is read. A 'semicircular turn or U-turn' (DEF-NRS-484B-077: 'the turning of a vehicle upon a highway so as to proceed in the opposite direction, whether accomplished by one continuous movement or not') is drv.motion.turning_to_reverse, 'under way in a turn that brings it to point against the lane or roadway it is on', with p.yaw_rate_resolution, p.reversal_heading_cos and p.reversal_turn_window; its exclusions (a bend, a turn that ends before pointing against, wrong-way driving without turning) are what a U-turn is not."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.median_or_divider",
+    "st.on_way",
+    "kin.time"
+   ],
+   "derived": [],
+   "justification": "'an opening in the barrier or dividing section or space' and 'a crossover' are st.median_or_divider's 'opening attribute where a crossover exists': the turn is made through it where the vehicle's footprint overlaps (rel.occupies) a median region lying on the divided highway (st.on_way) that carries the attribute. 'intersection' (DEF-NRS-484A-105, whose subsection 3 says 'The junction of an alley with a street, road or highway shall not constitute an intersection') is st.intersection, 'the region where two roadways meet ... a junction where an alley meets another way ... is no intersection', so the alley exclusion is the contract's; where the roadways of a divided highway lie 30 feet or more apart, each crossing is 'a separate intersection', as the map's intersection regions delimit them. A turn spans several observations and begins before the vehicle reaches the opening or the intersection, so the turn is 'through' or 'at' it where the footprint overlaps such a region at some observation within p.turn_place_window ('time around a turn within which the vehicle must pass an opening, crossover or intersection for the turn to count as made there') behind or ahead of the judged observation, a .time window read on kin.time. 'established by a public authority' (DEF-NRS-484A-195: 'the Department of Transportation or the local authority having jurisdiction to enact laws or ordinances or adopt regulations relating to traffic over a highway') is the legal status of the feature, presumed from its presence (observable_reading, status)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a6",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "x",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "x is of DEF-NRS-484A-320::vehicle and its footprint overlaps (rel.occupies) a highway region h on which (st.on_way) lie a median_or_divider region and two distinct roadway regions: x is driven upon a divided highway.",
+ "obligation": "Re-binding h with the whole selection of the applicability, for every such h: x makes no turn, that is (left turn) for every roadway r lying on h whose region x's footprint overlaps, not [drv.motion.yawing_left(x; p.yaw_rate_resolution) and drv.motion.heading_across_carrier(x, r) > 0 and drv.motion.heading_against_carrier(x, r; reverse_cosine = minus p.turn_heading_cos)], and (semicircular turn or U-turn) not drv.motion.turning_to_reverse(x; p.yaw_rate_resolution, p.reversal_heading_cos, p.reversal_turn_window); unless x's footprint overlaps an intersection lying on h, or a median_or_divider region lying on h whose opening attribute is true, at some observation within p.turn_place_window behind (onceWithin, time) or ahead (within, time) of the judged observation (the exception: compliant there). Violated at an observation where a turn is recognized and no such opening, crossover or intersection is overlapped within the window; unknown where a yaw rate, heading, direction, occupancy or opening attribute that could decide it is not observed.",
+ "params": [
+  "p.yaw_rate_resolution",
+  "p.turn_heading_cos",
+  "p.reversal_heading_cos",
+  "p.reversal_turn_window",
+  "p.turn_place_window"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "kind": "observable_reading",
+   "category": "agency",
+   "why": "'driven' is read through the vehicle's presence and controlled motion on the divided highway, whoever or whatever controls it."
+  },
+  {
+   "span": "a6",
+   "kind": "observable_reading",
+   "category": "status",
+   "why": "'established by a public authority' is the legal status of the opening, crossover or intersection, presumed from the feature's presence on the road."
+  },
+  {
+   "span": "a5",
+   "kind": "reading",
+   "why": "A left turn is recognized while the vehicle yaws left with its heading departed to the left of a roadway it occupies beyond the turn threshold; a U-turn or semicircular turn by drv.motion.turning_to_reverse, which recognizes a turn made in several movements by its last continuous sweep to the reversed heading. A turn whose departure is complete only while the vehicle overlaps the median and no roadway is judged by its U-turn branch or by the sibling o2."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A highway h with an eastbound roadway R1 and a westbound roadway R2 separated by a median M (opening false), no intersection near. x on R1 yaws left at 20 deg/s until its heading points north across R1 while still overlapping R1: a left turn away from any opening or intersection, violated."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same highway with a median region M2 on h whose opening attribute is true. x on R1 makes a U-turn whose sweep passes through M2 and ends on R2 heading west; x overlaps M2 within the place window of every turning observation: compliant."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A two-way highway with one roadway and no median_or_divider on it; x makes a left turn into a driveway: not a divided highway, not applicable."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same heading history as forbid, but the source does not observe x's yaw rate: whether x is turning is unknown, so unknown.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "x makes a U-turn on a wide R1 away from any opening or intersection, ending pointing west against R1: turning_to_reverse holds during the sweep, violated."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "x turns left from R1 at an intersection lying on h, overlapping the intersection within the place window of the turning observations: compliant."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "x changes lanes to the left on R1, its heading departing a few degrees only (cosine above p.turn_heading_cos): no left turn, compliant."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_across_carrier": {
+   "kind": "quantity",
+   "args": [
+    [
+     "x",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.heading_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "reverse_cosine",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.turning_to_reverse": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "yaw_tolerance",
+     "deg/s"
+    ],
+    [
+     "reverse_cosine",
+     "ratio"
+    ],
+    [
+     "window",
+     "s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.yawing_left": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "yaw_tolerance",
+     "deg/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

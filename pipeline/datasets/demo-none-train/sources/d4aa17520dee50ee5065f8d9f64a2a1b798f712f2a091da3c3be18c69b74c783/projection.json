@@ -1,0 +1,18 @@
+{
+  "split": "train",
+  "excluded": {
+    "dev.school_bus_signal": "exact",
+    "sig.reverse_lamp": "exact"
+  },
+  "excluded_kind": {
+    "dev.school_bus_signal": "held_out",
+    "sig.reverse_lamp": "held_out"
+  },
+  "added_absent": [
+    "st.ramp_lane",
+    "dev.governs_crossing",
+    "sig.hand_signal"
+  ],
+  "input_sha256": "d4aa17520dee50ee5065f8d9f64a2a1b798f712f2a091da3c3be18c69b74c783",
+  "output_sha256": "7e0580e39fab1a378e526f075aebc04b2e2143f5e984b669fc77d713dd698dde"
+}

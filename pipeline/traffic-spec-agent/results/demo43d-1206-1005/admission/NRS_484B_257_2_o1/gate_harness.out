@@ -1,0 +1,102 @@
+'TrafficSpec.Rules.NRS_484B_257_2_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_257_2_o1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["x"],"cases":[],"facts":[],"id":"NRS_484B_257_2_o1","intentions":[],"laws":["NRS-484B-257-2"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["device_instruction"],"residues":["'although' is concessive: the duty arises whether or not the intersection is part of a through highway, so the words impose no condition."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"rises":{"args":[{"var":"x"},{"var":"i"}],"atom":"rel_occupies","params":[]}},{"body":{"and":[{"not":{"same":[{"var":"c"},{"var":"i"}]}},{"and":[{"or":[{"args":[{"var":"x"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"rises":{"not":{"args":[{"var":"x"},{"var":"c"}],"atom":"rel_occupies","params":[]}}}]},{"and":[{"args":[{"var":"c"},{"var":"i"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"body":{"args":[{"var":"e"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e"}]},{"and":[{"not":{"and":[{"args":[{"var":"x"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"body":{"and":[{"args":[{"var":"h"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"or":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h"},{"var":"i"}],"atom":"dev_governs","params":[]}]}]},"exists_device":{"lit":"human_direction"},"var":"h"}]}},{"not":{"body":{"and":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"i"}],"atom":"dev_governs","params":[]}]},{"and":[{"not":{"args":[{"var":"s"}],"atom":"dev_inoperative","params":[]}},{"not":{"args":[{"var":"s"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]}}]}]},"exists_device":{"lit":"traffic_signal"},"var":"s"}}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"c"}]},"exists_region":{"lit":"intersection"},"var":"i"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"x"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"x"}],"cases":[],"facts":[],"id":"NRS_484B_257_2_o1","intentions":[],"laws":["NRS-484B-257-2"],"narrowings":[],"obligation":{"map":{"x":"x"},"rule":"NRS_484B_257_1_o1"},"permission":false,"purposes":["device_instruction"],"residues":["'although' is concessive: the duty arises whether or not the intersection is part of a through highway, so the words impose no condition."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"rises":{"args":[{"var":"x"},{"var":"i"}],"atom":"rel_occupies","params":[]}},{"body":{"and":[{"not":{"same":[{"var":"c"},{"var":"i"}]}},{"and":[{"or":[{"args":[{"var":"x"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"rises":{"not":{"args":[{"var":"x"},{"var":"c"}],"atom":"rel_occupies","params":[]}}}]},{"and":[{"args":[{"var":"c"},{"var":"i"}],"atom":"st_lane_enters","params":[]},{"and":[{"or":[{"body":{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d"},{"body":{"args":[{"var":"e"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e"}]},{"and":[{"not":{"and":[{"args":[{"var":"x"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"body":{"and":[{"args":[{"var":"h"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"or":[{"args":[{"var":"h"},{"var":"c"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h"},{"var":"i"}],"atom":"dev_governs","params":[]}]}]},"exists_device":{"lit":"human_direction"},"var":"h"}]}},{"not":{"body":{"and":[{"or":[{"args":[{"var":"s"},{"var":"c"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"i"}],"atom":"dev_governs","params":[]}]},{"and":[{"not":{"args":[{"var":"s"}],"atom":"dev_inoperative","params":[]}},{"not":{"args":[{"var":"s"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]}}]}]},"exists_device":{"lit":"traffic_signal"},"var":"s"}}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"c"}]},"exists_region":{"lit":"intersection"},"var":"i"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"x"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"x"}],"cases":[],"facts":[],"id":"NRS_484B_257_2_o1","intentions":[],"laws":["NRS-484B-257-2"],"narrowings":[],"obligation":{"map":{"x":"x"},"rule":"NRS_484B_257_1_o1"},"permission":false,"purposes":["device_instruction"],"residues":["'although' is concessive: the duty arises whether or not the intersection is part of a through highway, so the words impose no condition."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_intersection,rel_occupies,st_travel_region,st_lane_enters,dev_stop_sign,dev_governs,dev_yield_sign,dev_human_direction,dev_human_direction_role,dev_traffic_signal,dev_inoperative,dev_traffic_signal_shows
+COMPOSES	NRS_484B_257_1_o1
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-285::traffic
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	dev.governs
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	history_boundary	
+MANIFEST	purpose_device_instruction_on	
+MANIFEST	purpose_device_instruction_off	
+MANIFEST	no_effect_1_complied	
+MANIFEST	no_effect_1_broken	
+OCC	x	class x
+OCC	?i	applicability
+OCC	x,i	applicability
+OCC	?c	applicability
+OCC	x,c	applicability
+OCC	x,c	applicability
+OCC	c,i	applicability
+OCC	?d	applicability
+OCC	d,c	applicability
+OCC	?e	applicability
+OCC	e,c	applicability
+OCC	x	applicability
+OCC	?h	applicability
+OCC	h	applicability
+OCC	h,c	applicability
+OCC	h,i	applicability
+OCC	?s	applicability
+OCC	s,c	applicability
+OCC	s,i	applicability
+OCC	s	applicability
+OCC	s	applicability
+OCC	$,x	obligation
+TIME	occurrences	0
+TIME	checks	3
+TIME	lint	382
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	43
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	57
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	27
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	47
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	30
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	51
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	32
+SCEN	branch_4	not_applicable	not_applicable	ok
+TIME	scenario:branch_4	32
+SCEN	branch_5	not_applicable	not_applicable	ok
+TIME	scenario:branch_5	31
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	42
+SCEN	branch_7	violated	violated	ok
+TIME	scenario:branch_7	41
+SCEN	history_boundary	violated	violated	ok
+TIME	scenario:history_boundary	30
+SCEN	purpose_device_instruction_on	violated	violated	ok
+TIME	scenario:purpose_device_instruction_on	42
+SCEN	purpose_device_instruction_off	not_applicable	not_applicable	ok
+TIME	scenario:purpose_device_instruction_off	27
+SCEN	no_effect_1_complied	compliant	compliant	ok
+TIME	scenario:no_effect_1_complied	55
+SCEN	no_effect_1_broken	compliant	compliant	ok
+TIME	scenario:no_effect_1_broken	55
+NOEFFECT	1	NRS_484B_257_1_o2	no_effect_1_complied	no_effect_1_broken
+TIME	witnesses	961
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_257_2_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_257_2_o1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_257_2_o1	15	15
+TIME	adequacy_start	223
+TIME	adequacy	8160
+DONE

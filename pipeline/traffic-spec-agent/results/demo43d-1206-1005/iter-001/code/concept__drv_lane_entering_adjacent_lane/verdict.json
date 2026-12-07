@@ -1,0 +1,395 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 6 names, reads 6 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.heading",
+   "rel.occupies",
+   "st.intersection",
+   "st.lane",
+   "st.lane_adjacency",
+   "st.lane_direction"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"and\":[{\"args\":[{\"var\":\"$a1\"}],\"atom\":\"st_lane\",\"params\":[]},{\"args\":[{\"var\":\"$a2\"}],\"atom\":\"st_lane\",\"params\":[]}]},{\"and\":[{\"or\":[{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"left\"},{\"var\":\"$a2\"}],\"atom\":\"st_lane_adjacency\",\"params\":[]},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"right\"},{\"var\":\"$a2\"}],\"atom\":\"st_lane_adjacency\",\"params\":[]}]},{\"and\":[{\"rises\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a2\"}],\"atom\":\"rel_occupies\",\"params\":[]}},{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"atom\":\"rel_occupies\",\"params\":[]},{\"and\":[{\"not\":{\"body\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$b0\"}],\"atom\":\"rel_occupies\",\"params\":[]},\"exists_region\":{\"lit\":\"intersection\"},\"var\":\"$b0\"}},{\"cmp\":\"gt\",\"lhs\":{\"mul\":[{\"add\":[{\"mul\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_heading\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_lane_direction\"}]},{\"mul\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_heading\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_lane_direction\"}]}]},{\"abs\":{\"add\":[{\"mul\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_heading\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_lane_direction\"}]},{\"mul\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_heading\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_lane_direction\"}]}]}}]},\"rhs\":{\"mul\":[{\"mul\":[{\"param\":\"$p0\"},{\"abs\":{\"param\":\"$p0\"}}]},{\"mul\":[{\"add\":[{\"mul\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_heading\"},{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_heading\"}]},{\"mul\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_heading\"},{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_heading\"}]}]},{\"add\":[{\"mul\":[{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_lane_direction\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_lane_direction\"}]},{\"mul\":[{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_lane_direction\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_lane_direction\"}]}]}]}]}}]}]}]}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "l"
+        }
+       ],
+       "atom": "st_lane",
+       "params": []
+      },
+      {
+       "args": [
+        {
+         "var": "m"
+        }
+       ],
+       "atom": "st_lane",
+       "params": []
+      }
+     ]
+    },
+    {
+     "and": [
+      {
+       "or": [
+        {
+         "args": [
+          {
+           "var": "l"
+          },
+          {
+           "lit": "left"
+          },
+          {
+           "var": "m"
+          }
+         ],
+         "atom": "st_lane_adjacency",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "l"
+          },
+          {
+           "lit": "right"
+          },
+          {
+           "var": "m"
+          }
+         ],
+         "atom": "st_lane_adjacency",
+         "params": []
+        }
+       ]
+      },
+      {
+       "and": [
+        {
+         "rises": {
+          "args": [
+           {
+            "var": "x"
+           },
+           {
+            "var": "m"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         }
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "x"
+            },
+            {
+             "var": "l"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "not": {
+              "body": {
+               "args": [
+                {
+                 "var": "x"
+                },
+                {
+                 "var": "i"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              "exists_region": {
+               "lit": "intersection"
+              },
+              "var": "i"
+             }
+            },
+            {
+             "cmp": "gt",
+             "lhs": {
+              "mul": [
+               {
+                "add": [
+                 {
+                  "mul": [
+                   {
+                    "args": [
+                     {
+                      "var": "x"
+                     },
+                     {
+                      "lit": "x"
+                     }
+                    ],
+                    "measure": "kin_heading"
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "l"
+                     },
+                     {
+                      "lit": "x"
+                     }
+                    ],
+                    "measure": "st_lane_direction"
+                   }
+                  ]
+                 },
+                 {
+                  "mul": [
+                   {
+                    "args": [
+                     {
+                      "var": "x"
+                     },
+                     {
+                      "lit": "y"
+                     }
+                    ],
+                    "measure": "kin_heading"
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "l"
+                     },
+                     {
+                      "lit": "y"
+                     }
+                    ],
+                    "measure": "st_lane_direction"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "abs": {
+                 "add": [
+                  {
+                   "mul": [
+                    {
+                     "args": [
+                      {
+                       "var": "x"
+                      },
+                      {
+                       "lit": "x"
+                      }
+                     ],
+                     "measure": "kin_heading"
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "l"
+                      },
+                      {
+                       "lit": "x"
+                      }
+                     ],
+                     "measure": "st_lane_direction"
+                    }
+                   ]
+                  },
+                  {
+                   "mul": [
+                    {
+                     "args": [
+                      {
+                       "var": "x"
+                      },
+                      {
+                       "lit": "y"
+                      }
+                     ],
+                     "measure": "kin_heading"
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "l"
+                      },
+                      {
+                       "lit": "y"
+                      }
+                     ],
+                     "measure": "st_lane_direction"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               }
+              ]
+             },
+             "rhs": {
+              "mul": [
+               {
+                "mul": [
+                 {
+                  "param": "along_cosine"
+                 },
+                 {
+                  "abs": {
+                   "param": "along_cosine"
+                  }
+                 }
+                ]
+               },
+               {
+                "mul": [
+                 {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "x"
+                       },
+                       {
+                        "lit": "x"
+                       }
+                      ],
+                      "measure": "kin_heading"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "x"
+                       },
+                       {
+                        "lit": "x"
+                       }
+                      ],
+                      "measure": "kin_heading"
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "x"
+                       },
+                       {
+                        "lit": "y"
+                       }
+                      ],
+                      "measure": "kin_heading"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "x"
+                       },
+                       {
+                        "lit": "y"
+                       }
+                      ],
+                      "measure": "kin_heading"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "l"
+                       },
+                       {
+                        "lit": "x"
+                       }
+                      ],
+                      "measure": "st_lane_direction"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "l"
+                       },
+                       {
+                        "lit": "x"
+                       }
+                      ],
+                      "measure": "st_lane_direction"
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "l"
+                       },
+                       {
+                        "lit": "y"
+                       }
+                      ],
+                      "measure": "st_lane_direction"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "l"
+                       },
+                       {
+                        "lit": "y"
+                       }
+                      ],
+                      "measure": "st_lane_direction"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "context": "9ef1bb5663c7d5f3006e8d24",
+  "candidate_digest": "99123699286329b28a85662808eaf79d4a9c8048ff22eebfc1d2cba267114c6b"
+ }
+}

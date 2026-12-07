@@ -1,0 +1,110 @@
+'TrafficSpec.Rules.NRS_484B_600_1a.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_600_1a.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["x"],"cases":[],"facts":[],"id":"NRS_484B_600_1a","intentions":[],"laws":["NRS-484B-600-1a"],"narrowings":[{"kind":"reading","span":"s6","why":"st.sight_distance is recorded on a region, not on a road user: 'the sight distance at x' is read as the sight distance of each lane x's footprint overlaps (rel.occupies, st.lane), the same lanes the width bound reads, and the stopping distance is held to it at every such lane; where x occupies no lane no sight distance is read."}],"operationalizations":[{"concepts":["drv.interaction.following","env.ice_or_snow","env.precipitation","env.wet_road","kin.speed","rel.surface_gap"],"params":["p.following_headway_dry","p.following_headway_wet","p.following_headway_ice","p.same_direction_tolerance"],"standard":"reasonable or proper, having due regard for (the traffic)","surrogate":true},{"concepts":["drv.motion.stopping_distance","env.ice_or_snow","env.precipitation","env.visibility","env.wet_road","kin.extent","kin.speed","rel.occupies","st.curvature","st.lane","st.lane_width","st.sight_distance"],"params":["p.basic_speed_reaction_time","p.basic_speed_decel_dry","p.basic_speed_decel_wet","p.basic_speed_decel_ice","p.basic_speed_lateral_accel","p.basic_speed_lateral_clearance_rate"],"standard":"surface and width of the highway, the weather and other highway conditions","surrogate":true}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":true}
+RULEJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":{"args":[{"var":"x"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"x"}],"cases":[],"facts":[],"id":"NRS_484B_600_1a","intentions":[],"laws":["NRS-484B-600-1a"],"narrowings":[{"kind":"reading","span":"s6","why":"st.sight_distance is recorded on a region, not on a road user: 'the sight distance at x' is read as the sight distance of each lane x's footprint overlaps (rel.occupies, st.lane), the same lanes the width bound reads, and the stopping distance is held to it at every such lane; where x occupies no lane no sight distance is read."}],"obligation":{"and":[{"cmp":"le","lhs":{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"args":[{"var":"x"}],"params":[{"param":"p.basic_speed_reaction_time"},{"param":"p.basic_speed_decel_dry"}],"quantity":"drv_motion_stopping_distance"},"then":{"args":[{"var":"x"}],"params":[{"param":"p.basic_speed_reaction_time"},{"param":"p.basic_speed_decel_wet"}],"quantity":"drv_motion_stopping_distance"}},"then":{"args":[{"var":"x"}],"params":[{"param":"p.basic_speed_reaction_time"},{"param":"p.basic_speed_decel_ice"}],"quantity":"drv_motion_stopping_distance"}},"rhs":{"args":[],"measure":"env_visibility"}},{"and":[{"cmp":"le","lhs":{"mul":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"args":[{"var":"x"}],"measure":"st_curvature"}]},"rhs":{"param":"p.basic_speed_lateral_accel"}},{"and":[{"body":{"implies":[{"args":[{"var":"x"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"cmp":"le","lhs":{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"args":[{"var":"x"}],"params":[{"param":"p.basic_speed_reaction_time"},{"param":"p.basic_speed_decel_dry"}],"quantity":"drv_motion_stopping_distance"},"then":{"args":[{"var":"x"}],"params":[{"param":"p.basic_speed_reaction_time"},{"param":"p.basic_speed_decel_wet"}],"quantity":"drv_motion_stopping_distance"}},"then":{"args":[{"var":"x"}],"params":[{"param":"p.basic_speed_reaction_time"},{"param":"p.basic_speed_decel_ice"}],"quantity":"drv_motion_stopping_distance"}},"rhs":{"args":[{"var":"l"}],"measure":"st_sight_distance"}},{"cmp":"le","lhs":{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"p.basic_speed_lateral_clearance_rate"}]},"rhs":{"sub":[{"args":[{"var":"l"}],"measure":"st_lane_width"},{"args":[{"var":"x"},{"lit":"width"}],"measure":"kin_extent"}]}}]}]},"forall_region":{"lit":"lane"},"var":"l"},{"body":{"implies":[{"and":[{"not":{"same":[{"var":"x"},{"var":"y"}]}},{"and":[{"args":[{"var":"y"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"and":[{"body":{"args":[{"var":"y"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"},{"args":[{"var":"x"},{"var":"y"}],"derived":"drv_interaction_following","params":[{"param":"p.same_direction_tolerance"}]}]}]}]},{"cmp":"ge","lhs":{"args":[{"var":"x"},{"var":"y"}],"measure":"rel_surface_gap"},"rhs":{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.following_headway_dry"},"then":{"param":"p.following_headway_wet"}},"then":{"param":"p.following_headway_ice"}}]}}]},"forall_user":"y"}]}]}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+RULEXJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":{"args":[{"var":"x"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"x"}],"cases":[],"facts":[],"id":"NRS_484B_600_1a","intentions":[],"laws":["NRS-484B-600-1a"],"narrowings":[{"kind":"reading","span":"s6","why":"st.sight_distance is recorded on a region, not on a road user: 'the sight distance at x' is read as the sight distance of each lane x's footprint overlaps (rel.occupies, st.lane), the same lanes the width bound reads, and the stopping distance is held to it at every such lane; where x occupies no lane no sight distance is read."}],"obligation":{"and":[{"cmp":"le","lhs":{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"p.basic_speed_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"p.basic_speed_decel_dry"}]}]}]},"then":{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"p.basic_speed_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"p.basic_speed_decel_wet"}]}]}]}},"then":{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"p.basic_speed_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"p.basic_speed_decel_ice"}]}]}]}},"rhs":{"args":[],"measure":"env_visibility"}},{"and":[{"cmp":"le","lhs":{"mul":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"args":[{"var":"x"}],"measure":"st_curvature"}]},"rhs":{"param":"p.basic_speed_lateral_accel"}},{"and":[{"body":{"implies":[{"args":[{"var":"x"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"cmp":"le","lhs":{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"p.basic_speed_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"p.basic_speed_decel_dry"}]}]}]},"then":{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"p.basic_speed_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"p.basic_speed_decel_wet"}]}]}]}},"then":{"add":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"p.basic_speed_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"args":[{"var":"x"}],"measure":"kin_speed"}]},{"mul":[{"lit":{"den":1,"num":2},"unit":"ratio"},{"param":"p.basic_speed_decel_ice"}]}]}]}},"rhs":{"args":[{"var":"l"}],"measure":"st_sight_distance"}},{"cmp":"le","lhs":{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"param":"p.basic_speed_lateral_clearance_rate"}]},"rhs":{"sub":[{"args":[{"var":"l"}],"measure":"st_lane_width"},{"args":[{"var":"x"},{"lit":"width"}],"measure":"kin_extent"}]}}]}]},"forall_region":{"lit":"lane"},"var":"l"},{"body":{"implies":[{"and":[{"not":{"same":[{"var":"x"},{"var":"y"}]}},{"and":[{"args":[{"var":"y"},{"lit":"DEF-NRS-484A-285::traffic"}],"atom":"ru_aggregate","params":[]},{"and":[{"body":{"args":[{"var":"y"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"},{"and":[{"args":[{"var":"y"},{"var":"x"}],"atom":"rel_ahead_behind_in_lane","params":[]},{"args":[{"var":"x"},{"var":"y"}],"atom":"rel_same_direction","params":[{"param":"p.same_direction_tolerance"}]}]}]}]}]},{"cmp":"ge","lhs":{"args":[{"var":"x"},{"var":"y"}],"measure":"rel_surface_gap"},"rhs":{"mul":[{"args":[{"var":"x"}],"measure":"kin_speed"},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.following_headway_dry"},"then":{"param":"p.following_headway_wet"}},"then":{"param":"p.following_headway_ice"}}]}}]},"forall_user":"y"}]}]}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,env_ice_or_snow,drv_motion_stopping_distance,env_wet_road,env_precipitation,env_visibility,kin_speed,st_curvature,st_lane,rel_occupies,st_sight_distance,st_lane_width,kin_extent,st_highway,drv_interaction_following,rel_surface_gap
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-285::traffic
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.sight_distance
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+MANIFEST	branch_10	
+MANIFEST	branch_11	
+OCC	x	class x
+OCC		obligation
+OCC	x	obligation
+OCC		obligation
+OCC		obligation
+OCC	x	obligation
+OCC	x	obligation
+OCC		obligation
+OCC	x	obligation
+OCC	x	obligation
+OCC	x	obligation
+OCC	?l	obligation
+OCC	x,l	obligation
+OCC		obligation
+OCC	x	obligation
+OCC		obligation
+OCC		obligation
+OCC	x	obligation
+OCC	x	obligation
+OCC	l	obligation
+OCC	x	obligation
+OCC	l	obligation
+OCC	x	obligation
+OCC	?y	obligation
+OCC	x,y	obligation
+OCC	y	obligation
+OCC	?h	obligation
+OCC	y,h	obligation
+OCC	x,y	obligation
+OCC	x,y	obligation
+OCC	x	obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+TIME	occurrences	0
+TIME	checks	5
+TIME	lint	94
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	19
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	24
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	22
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	25
+SCEN	branch_1	violated	violated	ok
+TIME	scenario:branch_1	30
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	13
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	14
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	20
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	22
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	21
+SCEN	branch_7	compliant	compliant	ok
+TIME	scenario:branch_7	29
+SCEN	branch_8	compliant	compliant	ok
+TIME	scenario:branch_8	23
+SCEN	branch_9	violated	violated	ok
+TIME	scenario:branch_9	33
+SCEN	branch_10	violated	violated	ok
+TIME	scenario:branch_10	27
+SCEN	branch_11	compliant	compliant	ok
+TIME	scenario:branch_11	22
+TIME	witnesses	344
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_600_1a.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_600_1a.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_600_1a	9	14
+TIME	adequacy_start	57
+TIME	adequacy	2257
+DONE

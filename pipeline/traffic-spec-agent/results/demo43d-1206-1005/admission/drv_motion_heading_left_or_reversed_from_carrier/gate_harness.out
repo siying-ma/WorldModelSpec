@@ -1,0 +1,50 @@
+'TrafficSpec.Concepts.motion.heading_left_or_reversed_from_carrier.concept' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.motion.heading_left_or_reversed_from_carrier.instances' depends on axioms: [propext,
+ Quot.sound]
+'TrafficSpecWitness.Concepts.motion.heading_left_or_reversed_from_carrier.scenarios' depends on axioms: [propext,
+ Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"track"}},{"name":"r","sort":{"sort":"region"}}],"body":{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"turn_cosine"}},{"or":[{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}},{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"neg":{"param":"turn_cosine"}}}]}]},"contract":"The direction road user x points (kin.heading) has turned to the left of, or reversed from, the designated direction of travel of region r (st.lane_direction): the cosine of the angle between them is below the formal turn_cosine, and either the heading lies to the left of the direction (counter-clockwise from it) or the cosine is below the negative of turn_cosine (pointing against it). False where the cosine is at least turn_cosine, or where the heading lies to the right of the direction with the cosine at least the negative of turn_cosine; unknown where the heading or the direction is not observed. A state at one observation, measured against the carrier's own direction so that a bend of the road does not count. Not denoted: a right turn, a lane change within turn_cosine, or travel against the direction, which the velocity shows (a road user may point one way and roll the other).","definition":null,"id":"drv.motion.heading_left_or_reversed_from_carrier","kind":"formula","narrowings":[],"params":[{"name":"turn_cosine","unit":"ratio"}],"residues":[],"supersedes":null}
+ATOMS	kin_heading,st_lane_direction
+READS	kin_heading,st_lane_direction
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"turn_cosine"}},{"or":[{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}},{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"neg":{"param":"turn_cosine"}}}]}]}
+RAWBODY	{"and":[{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"param":"turn_cosine"}},{"or":[{"cmp":"gt","lhs":{"sub":[{"mul":[{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}},{"cmp":"lt","lhs":{"add":[{"mul":[{"args":[{"var":"x"},{"lit":"x"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"x"},{"lit":"y"}],"measure":"kin_heading"},{"args":[{"var":"r"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"neg":{"param":"turn_cosine"}}}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.heading_left_or_reversed_from_carrier@w
+WITNESS	fails	drv.motion.heading_left_or_reversed_from_carrier@w
+WITNESS	blind	drv.motion.heading_left_or_reversed_from_carrier@w
+OCC	x
+OCC	r
+OCC	x
+OCC	r
+OCC	r
+OCC	x
+OCC	r
+OCC	x
+OCC	x
+OCC	r
+OCC	x
+OCC	r
+INST	drv.motion.heading_left_or_reversed_from_carrier@w	ok
+TIME	checks	4
+TIME	lint	6
+SCEN	holds	drv.motion.heading_left_or_reversed_from_carrier@w	compliant	compliant	ok
+TIME	scenario:drv.motion.heading_left_or_reversed_from_carrier@w/holds	11
+SCEN	fails	drv.motion.heading_left_or_reversed_from_carrier@w	violated	violated	ok
+TIME	scenario:drv.motion.heading_left_or_reversed_from_carrier@w/fails	10
+SCEN	blind	drv.motion.heading_left_or_reversed_from_carrier@w	unknown	unknown	ok
+TIME	scenario:drv.motion.heading_left_or_reversed_from_carrier@w/blind	11
+TIME	witnesses	32
+DONE_WITNESSES
