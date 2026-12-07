@@ -79,12 +79,13 @@ DIGEST_SKIP_DIRS = {".git", ".lake", "__pycache__", ".venv", "node_modules", ".m
 DIGEST_SKIP_RESULTS_DIRS = {"_verify", "_discarded"}
 #: Files the harness itself writes while sessions run, and operator logs: a run's ledgers and
 #: records (saved after every transition, so a session coding beside another would otherwise see
-#: them change), and any log or pid file. The jail denies a session these paths already.
+#: them change), the review's append-only infrastructure log (written when a review call inside a
+#: candidate could not run), and any log or pid file. The jail denies a session these paths already.
 DIGEST_SKIP_RUN_FILES = {"ledger.jsonl", "concept_ledger.jsonl", "node_ledger.jsonl", "accepted_nodes.jsonl", "accepted_concepts.jsonl",
                          "state.json", "mapping.json", "summary.json", "AUTO_NOTES.md",
                          "rulings.jsonl", "recheck_answers.jsonl", "usage.jsonl", "reading.json", "definition_resolution.json",
                          "aggregate_selection.jsonl", "aggregate_certificates.jsonl", "aggregate_input_manifest.json", "TO_USER.md", "AGGREGATE_DOWNGRADES.md", "OBSERVABLE_READINGS.md",
-                         "gaps_measured.jsonl", "candidate_journal.json", "coder_doubts.jsonl"}
+                         "gaps_measured.jsonl", "candidate_journal.json", "coder_doubts.jsonl", "review_infra.jsonl"}
 DIGEST_SKIP_SUFFIXES = (".log", ".pid", ".lock")
 
 
