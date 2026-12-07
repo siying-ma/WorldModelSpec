@@ -141,8 +141,10 @@ def kill_group(pgid: int) -> None:
 
 
 def _write() -> None:
+    """The record goes to the library this owner took, never to the module's current library: a
+    candidate transaction points that at its copy while its sessions start and end."""
     from . import jsonl
-    jsonl.write_atomic(record_path(), json.dumps(_RECORD))
+    jsonl.write_atomic(Path(_RECORD["library"]) / ".run.owner.json", json.dumps(_RECORD))
 
 
 def _read(text: str | None) -> dict | None:

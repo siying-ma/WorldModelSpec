@@ -410,6 +410,16 @@ class Takeover(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertFalse(alive(ours.pid))                         # ended before the library was granted
 
+    def test_a_group_registered_inside_a_candidate_copy_is_recorded_in_the_owned_library(self):
+        """A session started while a candidate's copy is the module's library leaves no owner record in
+        the copy, which would outlive the owner and refuse every later resume of the run."""
+        copy = Path(self.tmp.name) / "candidate" / "library"; copy.mkdir(parents=True)
+        r = py(f"owner.acquire('new-B')\nwith paths.at_library(Path({str(copy)!r})):\n    owner.register(4242)\n"
+               "print(json.loads((Path(sys.argv[1]) / '.run.owner.json').read_text())['pgids'])", self.lib)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.strip(), "[4242]")
+        self.assertFalse((copy / ".run.owner.json").exists())
+
 
 class Settlements(unittest.TestCase):
     """The check, the durable row and the count of one request are one step."""
