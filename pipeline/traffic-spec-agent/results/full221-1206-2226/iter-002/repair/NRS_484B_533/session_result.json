@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 27900,
+  "stop_reason": "end_turn",
+  "session_id": "26c41910-747b-4b70-be90-773de8b46633",
+  "total_cost_usd": 1.6499903200000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 173619,
+   "cache_read_input_tokens": 176716,
+   "output_tokens": 3784,
+   "output_tokens_details": {
+    "thinking_tokens": 389
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 173619,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 425,
+     "cache_read_input_tokens": 173400,
+     "cache_creation_input_tokens": 3535,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3535
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 3784,
+    "cacheReadInputTokens": 176716,
+    "cacheCreationInputTokens": 173619,
+    "webSearchRequests": 0,
+    "costUSD": 1.6499903200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 389,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 173619,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised node record to `record.jsonl`. It hasn't been run through the gate yet.\n\n**The problem:** the planned witness `purpose_standing_or_parking_move` expected `not_applicable`, but the record's own reading gives `compliant`. The applicability is only \"an unoccupied vehicle on a perceptible grade\"; whether the vehicle is standing belongs to the obligation. A vehicle moving at 3 m/s on that grade therefore falls under the rule and does not breach it. The purpose control also requires the move scene to match the halt scene in everything but motion: no one in the car, a 5 % grade, and a vehicle. So the applicability can't be made false there without breaking the control.\n\n**What I changed:**\n- **The move witness** now expects `compliant`. I rewrote its narrative to say the car has no one in or on it, rather than \"no occupant reported\", which suggested the count was unobserved.\n- **The obligation text** now says outright that a vehicle that is not standing is compliant.\n- **The w2 justification** says the same.\n\nEverything else is unchanged: the atoms each span maps to, the parameters and the other six witnesses. I did not take the other possible fix of moving standing into the applicability, because the record places the duty on the vehicle's standing and that reading is sound as planned.",
+  "ttft_ms": 5042,
+  "type": "result",
+  "duration_ms": 28659,
+  "uuid": "b766f670-f988-4049-9766-fab67c5a3223",
+  "ttft_stream_ms": 1510,
+  "time_to_request_ms": 571,
+  "first_content_frame_ms": 1511,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 3784,
+    "cacheReadInputTokens": 176716,
+    "cacheCreationInputTokens": 173619,
+    "webSearchRequests": 0,
+    "costUSD": 1.6499903200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 389,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 173619,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:59:54.248Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

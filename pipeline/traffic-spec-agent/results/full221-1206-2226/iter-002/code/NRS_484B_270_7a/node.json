@@ -1,0 +1,193 @@
+{
+ "node_id": "NRS_484B_270_7a",
+ "law_refs": [
+  "NRS-484B-270-7a"
+ ],
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "7.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f2",
+   "text": "The operator of a bicycle, an electric bicycle or an electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "f3",
+   "text": "shall not: (a) Intentionally",
+   "role": "standard"
+  },
+  {
+   "id": "f4",
+   "text": "interfere with the movement",
+   "role": "obligation"
+  },
+  {
+   "id": "f5",
+   "text": "of a motor vehicle",
+   "role": "trigger"
+  },
+  {
+   "id": "f6",
+   "text": "or",
+   "role": "boilerplate"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ]
+ },
+ "elements": [
+  {
+   "span": "f2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "'bicycle', 'electric bicycle' and 'electric scooter' are admitted aggregates (DEF-NRS-484A-025::bicycle 'a device propelled by human power upon which a person may ride'; DEF-NRS-484B-017::electric_bicycle 'a device upon which a person may ride, having two or three wheels ... an electric motor which produces not more than 750 watts'; DEF-NRS-484B-018::electric_scooter 'a vehicle with handlebars and an electric motor'); ru.aggregate 'membership of a legal aggregate'. 'The operator of' is a relational role, read through the device's controlled motion (agency reading)."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "kin.accel_longitudinal"
+   ],
+   "derived": [],
+   "justification": "interference with the movement of the motor vehicle is read through the outcome it secures for that vehicle: the motor vehicle is forced to brake, its kin.accel_longitudinal ('acceleration along heading, signed') at most minus p.conflict_response_deceleration while in conflict with the rider; the atom is 'Not a stand-in for: speed': only the acceleration is read."
+  },
+  {
+   "span": "f5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails. The term does not include an electric bicycle or an electric scooter'); ru.aggregate 'membership of a legal aggregate'. The motor vehicle is a party the duty refers to only when one is present, so it is not a binder and it is not a separate applicability: it is quantified inside the obligation over every road user other than s of that aggregate, and there it is tied to s by the relation the duty reads between them (the closest approach of their centres, prim.closest_approach_within / prim.closest_approach_distance), so no motor vehicle elsewhere in the scene decides anything. No condition beyond the aggregate is placed on it: a motor vehicle in no conflict with s leaves the duty complied with, not out of scope."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "f3",
+   "standard": "Intentionally (interfering): a state of mind",
+   "concepts": [
+    "drv.motion.at_rest",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.halt_speed_tolerance",
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.conflict_response_deceleration"
+   ],
+   "convention": "intent read through the rider's own conduct: the rider is moving (not at rest within the standstill tolerance) while its centre and the motor vehicle's approach within p.conflict_horizon to below p.conflict_clearance and the motor vehicle brakes at least p.conflict_response_deceleration (traffic-conflict technique)",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "Always (tt) for s of its class: the prohibition binds the operator of a bicycle, electric bicycle or electric scooter at every observation; the motor vehicles whose movement it must not interfere with (f5) are quantified in the obligation, each tied to s there through the closest approach of their centres, so a scene with no motor vehicle is compliant.",
+ "obligation": "For every road user v other than s (not same v s) of the aggregate DEF-NRS-484A-130::motor_vehicle: it is not the case that s is moving (not drv.motion.at_rest of s with p.halt_speed_tolerance), the centres of s and v approach each other within p.conflict_horizon (prim.closest_approach_within s v, horizon p.conflict_horizon) to a closest centre distance below p.conflict_clearance (prim.closest_approach_distance s v, horizon p.conflict_horizon, < p.conflict_clearance), and v's longitudinal acceleration (kin.accel_longitudinal of v) is at most minus p.conflict_response_deceleration. Where the centres do not approach within the horizon, the conjunct prim.closest_approach_within is false and decides the conjunction false. Surrogate: intent is a state of mind.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.conflict_response_deceleration"
+ ],
+ "narrowings": [
+  {
+   "span": "f2",
+   "why": "'The operator of' is read through the device's controlled motion: the duty binds the device's conduct whoever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "f3",
+   "why": "intent is not observable: it is read through the rider moving into a conflict that forces the motor vehicle to brake; an unintended interference of that form reads as a violation and an intended one the vehicle does not brake for reads as none",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A cyclist riding at 5 m/s swerves into the lane ahead of a car; their centres are predicted to come within 1 m in 1.5 s and the car brakes at 4 m/s^2."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A cyclist rides at the lane edge; the car passing it is in no conflict and does not brake."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject is a pedestrian walking beside a road on which a car brakes: the subject is no bicycle, electric bicycle or electric scooter."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The moving cyclist and the car are in conflict, and the car's longitudinal acceleration is not observed.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A cyclist rides at 5 m/s on a road with no motor vehicle in the scene, only a pedestrian on the sidewalk."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "A cyclist stands at rest in the lane ahead of a car; their centres are predicted to come within 1 m in 1.5 s and the car brakes at 4 m/s^2: the rider is not moving."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

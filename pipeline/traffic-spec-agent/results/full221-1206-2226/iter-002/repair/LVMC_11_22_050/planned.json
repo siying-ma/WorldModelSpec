@@ -1,0 +1,181 @@
+{
+ "node_id": "LVMC_11_22_050",
+ "law_refs": [
+  "LVMC-11-22-050"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "No person",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "shall drive a vehicle onto or from any controlled-access roadway",
+   "role": "obligation"
+  },
+  {
+   "id": "e1",
+   "text": "except at such entrances and exits as are established by public authority",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. The person is read through the controlled motion of the vehicle that person drives (agency)."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.controlled_access",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.position.leaves_region"
+   ],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'). 'any controlled-access roadway' = st.controlled_access ('a highway with access only at designated points, and its entrance and exit lanes'), anchored by rel.occupies. 'onto' is drv.position.enters_region on that region; 'from' is drv.position.leaves_region on it (proposed here)."
+  },
+  {
+   "span": "e1",
+   "atoms": [
+    "st.ramp_lane",
+    "st.on_way",
+    "st.lane_connectivity",
+    "rel.occupies",
+    "st.controlled_access"
+   ],
+   "derived": [],
+   "justification": "'such entrances and exits' are the controlled-access highway's entrance and exit lanes: st.ramp_lane ('an entrance or exit lane: a lane by which vehicles enter a roadway's through lanes or leave them ... it does not say that the lane lies on a controlled-access highway, which is read through that region') lying on that region (st.on_way). At an entry the subject's footprint overlaps such a lane (rel.occupies); at an exit it overlaps such a lane or a lane that such a lane leads into (st.lane_connectivity, 'which lane a lane leads into'). Not a stand-in for a turn lane or a through lane: only lanes recorded as ramp lanes count."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "e1",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle that, at the observation, enters (drv.position.enters_region s a) or leaves (drv.position.leaves_region s a) a controlled-access region a (st.controlled_access).",
+ "obligation": "Where s enters a, its footprint overlaps a ramp lane l (st.ramp_lane) that lies on a (st.on_way l a); where s leaves a, its footprint overlaps such a ramp lane l of a, or a lane m that such a ramp lane l leads into (st.lane_connectivity l m). Violated where s enters or leaves a with neither; compliant where it does so at such an entrance or exit; unknown where a lane's kind, its way, its successor list or the occupancy is unobserved and could change the verdict.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'No person shall drive' is read through the vehicle's controlled motion; who or what controls it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "e1",
+   "why": "'established by public authority' is the legal status of the entrance or exit, presumed from the ramp lane's presence on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car on a frontage road drives across the shoulder onto the controlled-access highway, entering its region on no ramp lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car enters the controlled-access highway on its on-ramp: at the entry its footprint overlaps the ramp lane lying on that highway."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives on a surface street and never enters or leaves a controlled-access region."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car enters the controlled-access region over a lane whose kind is unrecorded, so whether it is a ramp lane is undecided.",
+   "masked": [
+    "st.ramp_lane"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A car leaves the controlled-access highway at the end of its off-ramp, its footprint on the street lane the ramp lane leads into."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A car leaves the controlled-access highway across the shoulder onto a frontage road, on no ramp lane and no lane a ramp lane leads into."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

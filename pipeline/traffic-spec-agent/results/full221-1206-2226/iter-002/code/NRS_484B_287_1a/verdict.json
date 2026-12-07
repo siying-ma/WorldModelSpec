@@ -1,0 +1,454 @@
+{
+ "verdict": "OK",
+ "details": [
+  "15 witnesses, 11 names, composes NRS_484B_290_o1",
+  "no_effect 1 of `NRS_484B_290_o2` checked on no_effect_1_target and no_effect_1_node",
+  "no_effect 2 of `NRS_484B_290_o3` checked on no_effect_2_target and no_effect_2_node"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "r"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "st_on_way",
+          "params": []
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "highway"
+       },
+       "var": "h"
+      },
+      "exists_region": {
+       "lit": "roadway"
+      },
+      "var": "r"
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "not": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "c"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         }
+        },
+        "forall_region": {
+         "lit": "crosswalk"
+        },
+        "var": "c"
+       },
+       {
+        "and": [
+         {
+          "body": {
+           "implies": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "l"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "not": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "l"
+               }
+              ],
+              "derived": "drv_motion_moves_along_carrier",
+              "params": [
+               {
+                "param": "p.halt_speed_tolerance"
+               },
+               {
+                "param": "p.pedestrian_along_way_tolerance"
+               }
+              ]
+             }
+            }
+           ]
+          },
+          "forall_region": {
+           "lit": "lane"
+          },
+          "var": "l"
+         },
+         {
+          "not": {
+           "body": {
+            "map": {
+             "p": "s",
+             "s": "v"
+            },
+            "rule_applies": "NRS_484B_290_o1"
+           },
+           "exists_user": "v"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-165::pedestrian"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "conflict_with_vehicle_on_highway",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": {
+      "body": {
+       "body": {
+        "and": [
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "r"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           }
+          ]
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "v"
+                },
+                {
+                 "lit": "DEF-NRS-484A-320::vehicle"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "v"
+                },
+                {
+                 "var": "h"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              }
+             ]
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "v"
+                }
+               ],
+               "derived": "prim_closest_approach_within",
+               "params": [
+                {
+                 "param": "p.pedestrian_crossing_conflict_horizon"
+                }
+               ]
+              },
+              {
+               "cmp": "lt",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "v"
+                 }
+                ],
+                "params": [
+                 {
+                  "param": "p.pedestrian_crossing_conflict_horizon"
+                 }
+                ],
+                "quantity": "prim_closest_approach_distance"
+               },
+               "rhs": {
+                "param": "p.pedestrian_crossing_conflict_clearance"
+               }
+              }
+             ]
+            }
+           ]
+          },
+          "exists_user": "v"
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "highway"
+       },
+       "var": "h"
+      },
+      "exists_region": {
+       "lit": "roadway"
+      },
+      "var": "r"
+     }
+    }
+   ],
+   "facts": [],
+   "id": "NRS_484B_287_1a",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-287-1a"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     {
+      "body": {
+       "body": {
+        "implies": [
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "r"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           }
+          ]
+         },
+         {
+          "body": {
+           "implies": [
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "v"
+                },
+                {
+                 "lit": "DEF-NRS-484A-320::vehicle"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "v"
+                },
+                {
+                 "var": "h"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              }
+             ]
+            },
+            {
+             "not": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "v"
+                 }
+                ],
+                "derived": "prim_closest_approach_within",
+                "params": [
+                 {
+                  "param": "p.pedestrian_crossing_conflict_horizon"
+                 }
+                ]
+               },
+               {
+                "cmp": "lt",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "v"
+                  }
+                 ],
+                 "params": [
+                  {
+                   "param": "p.pedestrian_crossing_conflict_horizon"
+                  }
+                 ],
+                 "quantity": "prim_closest_approach_distance"
+                },
+                "rhs": {
+                 "param": "p.pedestrian_crossing_conflict_clearance"
+                }
+               }
+              ]
+             }
+            }
+           ]
+          },
+          "forall_user": "v"
+         }
+        ]
+       },
+       "forall_region": {
+        "lit": "highway"
+       },
+       "var": "h"
+      },
+      "forall_region": {
+       "lit": "roadway"
+      },
+      "var": "r"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "20aaa7340ea62de801e8a901",
+  "candidate_digest": "b093053ab8560c0a28bccba89028cc450eb71de2e860540bc2a20128542e757c"
+ }
+}

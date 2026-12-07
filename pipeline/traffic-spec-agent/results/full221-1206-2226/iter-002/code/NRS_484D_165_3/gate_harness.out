@@ -1,0 +1,66 @@
+'TrafficSpec.Rules.NRS_484D_165_3.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484D_165_3.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":["equipment_specification_of_observed_use"],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484D_165_3","intentions":[],"laws":["NRS-484D-165-3"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["Attended or unattended, the vehicle is bound alike: the words name both, so whether anyone is in or by it does not change the duty."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"and":[{"or":[{"body":{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"roadway"},"var":"r"},"exists_region":{"lit":"highway"},"var":"h"},{"body":{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"shoulder"},"var":"r"},"exists_region":{"lit":"highway"},"var":"h"}]},{"or":[{"args":[],"atom":"env_darkness","params":[]},{"cmp":"lt","lhs":{"args":[],"measure":"env_visibility"},"rhs":{"lit":{"den":5,"num":1524},"unit":"metre"}}]}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484D_165_3","intentions":[],"laws":["NRS-484D-165-3"],"narrowings":[],"obligation":{"args":[{"var":"s"}],"atom":"sig_position_lamp","params":[]},"permission":false,"purposes":[],"residues":["Attended or unattended, the vehicle is bound alike: the words name both, so whether anyone is in or by it does not change the duty."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"and":[{"or":[{"body":{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"roadway"},"var":"r"},"exists_region":{"lit":"highway"},"var":"h"},{"body":{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"shoulder"},"var":"r"},"exists_region":{"lit":"highway"},"var":"h"}]},{"or":[{"args":[],"atom":"env_darkness","params":[]},{"cmp":"lt","lhs":{"args":[],"measure":"env_visibility"},"rhs":{"lit":{"den":5,"num":1524},"unit":"metre"}}]}]}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484D_165_3","intentions":[],"laws":["NRS-484D-165-3"],"narrowings":[],"obligation":{"args":[{"var":"s"}],"atom":"sig_position_lamp","params":[]},"permission":false,"purposes":[],"residues":["Attended or unattended, the vehicle is bound alike: the words name both, so whether anyone is in or by it does not change the duty."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,drv_motion_at_rest,st_highway,st_roadway,rel_occupies,st_on_way,st_shoulder,env_darkness,env_visibility,sig_position_lamp
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	env.darkness
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+OCC	s	class s
+OCC	s	applicability
+OCC	?h	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	r,h	applicability
+OCC	?h	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	r,h	applicability
+OCC		applicability
+OCC		applicability
+OCC	s	obligation
+LITERAL	1524/5	TrafficSpec.PUnit'.metre
+TIME	occurrences	0
+TIME	checks	126
+TIME	lint	44
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	137
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	136
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	135
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	140
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	135
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	136
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	135
+TIME	witnesses	954
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484D_165_3.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484D_165_3.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484D_165_3	8	6
+TIME	adequacy_start	97
+TIME	adequacy	4435
+DONE

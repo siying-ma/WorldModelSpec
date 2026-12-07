@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 46726,
+  "stop_reason": "end_turn",
+  "session_id": "deceeeaa-4422-4272-97d6-476815d3f3ee",
+  "total_cost_usd": 1.82362862,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 186896,
+   "cache_read_input_tokens": 187801,
+   "output_tokens": 6255,
+   "output_tokens_details": {
+    "thinking_tokens": 1266
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 186896,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 712,
+     "cache_read_input_tokens": 184485,
+     "cache_creation_input_tokens": 5727,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5727
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6255,
+    "cacheReadInputTokens": 187801,
+    "cacheCreationInputTokens": 186896,
+    "webSearchRequests": 0,
+    "costUSD": 1.82362862,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1266,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 186896,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've rewritten `record.jsonl` for `NRS_484D_215_1_o2`, but nothing has validated the new record or run the gate on it yet. One part of the fix may itself get the record returned (below).\n\n**Why it failed:** the rule needs the 1,000‑foot visibility limit from NRS 484D.100(1)(b). The last record declared that figure as a literal on span `f5`. The validator refused it because the text \"1,000 feet\" isn't in `f5`'s words. It isn't in `f6` either, since `f6` is only the citation. So this law can't declare it as a literal on any of its spans.\n\n**What I changed:**\n- **New reading parameter instead of a literal.** I added `p.lamps_required_visibility_distance` (metres, proposed value 304.8). Its stated source is the \"1,000 feet ahead\" wording in NRS 484D.100(1)(b). The gate's own message says any figure this law doesn't state belongs in the reading, and this follows that. The record now lists it with the other parameters.\n- **The visibility condition is kept.** Limb (b) of the borrowed times now reads `env.visibility` below that parameter. Dropping it would have left `env.visibility` claimed but unused, and lost one of the three times the law borrows. I updated `f5`'s justification and the applicability text to match.\n- **Only one literal is declared:** \"500 feet\" on `f11`.\n- **Two new test scenarios:** `branch_3` (daytime fog with visibility below the limit, high beam, expected violated) and `branch_4` (daytime, clear air, no `lamps_on` sign, expected not_applicable).\n\n**Two risks:**\n- **The new parameter might not be accepted.** It holds a figure from another statute rather than an engineering convention. If the operator won't accept that, the alternative is to let this law borrow a figure from a referenced text, which is outside this repair.\n- **The coder's draft rule needs one edit.** It writes the limit as `Units.feet 1000`. That has to become `.param \"p.lamps_required_visibility_distance\"`, or the gate will refuse it as a bare literal again.",
+  "ttft_ms": 12613,
+  "type": "result",
+  "duration_ms": 47624,
+  "uuid": "f05fd509-36e1-4460-b5d9-13913d81f418",
+  "ttft_stream_ms": 1644,
+  "time_to_request_ms": 716,
+  "first_content_frame_ms": 1644,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6255,
+    "cacheReadInputTokens": 187801,
+    "cacheCreationInputTokens": 186896,
+    "webSearchRequests": 0,
+    "costUSD": 1.82362862,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1266,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 186896,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:01:12.514Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

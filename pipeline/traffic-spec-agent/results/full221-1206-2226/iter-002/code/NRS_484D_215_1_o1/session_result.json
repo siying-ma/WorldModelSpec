@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 250127,
+  "stop_reason": "end_turn",
+  "session_id": "24b5662a-887b-4de8-9ebe-653c995f8b9a",
+  "total_cost_usd": 1.9089584800000003,
+  "usage": {
+   "input_tokens": 38,
+   "cache_creation_input_tokens": 109658,
+   "cache_read_input_tokens": 1506704,
+   "output_tokens": 27833,
+   "output_tokens_details": {
+    "thinking_tokens": 13953
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 109658,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 791,
+     "cache_read_input_tokens": 111635,
+     "cache_creation_input_tokens": 2734,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2734
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 38,
+    "outputTokens": 27833,
+    "cacheReadInputTokens": 1506704,
+    "cacheCreationInputTokens": 109658,
+    "webSearchRequests": 0,
+    "costUSD": 1.9089584800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13953,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 109658,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01EAzfVsMtJg8LkkYNBwDtSB",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484D_215_1_o1 2>&1 | tail -5; echo; true",
+     "description": "Placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 25,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484D_215_1_o1` (12 witnesses, composes `NRS_484D_215_1_o2`). I used 4 of the 6 runs, one of them wasted on a re-run with no changes.\n\n**The rule as written:**\n- **Applicability:** a motor vehicle that is not at rest, on a roadway or a shoulder that lies on a highway, at one of the lamp times:\n  - darkness;\n  - visibility below `p.lamps_required_discernment_distance`;\n  - or a `lamps_on` sign whose conditions hold, governing a travel region the vehicle occupies.\n\n  It also requires that the oncoming-vehicle rule (`o2`) does not apply.\n- **Obligation:** high beam, or low beam with a stopping distance no longer than `p.headlamp_sight_distance`. The comparison is multiplied through by twice the deceleration, so there is no division.\n\n**Problem with the gate:** the first three runs ended in `GATE_TIMEOUT` (stack overflow). It went away only when I stopped choosing the deceleration with a nested `Term.cond` (ice, else wet, else dry) inside the comparison. To rule out a loop through `o2`, I took that exception out for one run; the overflow stayed, so I put it back. Core evaluates `Term.cond` without deep recursion, so the overflow is probably in the gate's own analysis of such terms. That should go to the harness maintainers.\n\n**Open doubt:** the rule now picks the surface as three exclusive cases (ice; not ice and wet; neither), one comparison each. When both surface conditions are observed, this gives exactly the same verdicts. When one is not observed, it can report unknown where `Term.cond` would have decided, because every choice gives the same answer. This is recorded in `node_report.json` for review.\n\n**Witnesses:** besides the eight planned ones, I added four branch witnesses, all expected violated:\n- wet road at 19 m/s on low beam;\n- ice at 15 m/s on low beam;\n- daylight with a `lamps_on` sign and headlamps off;\n- night on the shoulder at highway speed on low beam.\n\nNo narrowings were needed.\n\nFiles are in `results/full221-1206-2226/iter-002/code/NRS_484D_215_1_o1`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 26485,
+  "type": "result",
+  "duration_ms": 2805689,
+  "uuid": "cac20bf5-8b2c-4587-9ae6-5dc41598f239",
+  "ttft_stream_ms": 1515,
+  "time_to_request_ms": 638,
+  "first_content_frame_ms": 1515,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 38,
+    "outputTokens": 27833,
+    "cacheReadInputTokens": 1506704,
+    "cacheCreationInputTokens": 109658,
+    "webSearchRequests": 0,
+    "costUSD": 1.9089584800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13953,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 109658,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T22:33:48.247Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

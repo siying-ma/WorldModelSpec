@@ -1,0 +1,357 @@
+{
+ "node_id": "NRS_484B_127_2",
+ "law_refs": [
+  "NRS-484B-127-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-305::truck",
+   "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "The driver of any truck or combination of vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "80 inches or more in overall width",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "which is following a truck, or combination of vehicles 80 inches or more in overall width",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "shall, whenever conditions permit",
+   "role": "standard"
+  },
+  {
+   "id": "s6",
+   "text": "leave a space of 500 feet so that an overtaking vehicle may enter and occupy such space without danger",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "but this shall not prevent a truck or combination of vehicles from overtaking and passing any vehicle or combination of vehicles",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "This subsection does not apply to any vehicle or combination of vehicles while moving on a highway on which there are two or more lanes available for traffic moving in the same direction",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-305::truck",
+    "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles"
+   ],
+   "derived": [],
+   "justification": "'truck' is the admitted aggregate DEF-NRS-484A-305::truck ('every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose'); 'combination of vehicles' the admitted aggregate DEF-NRS-484A-050::combination_of_vehicles ('two or more vehicles coupled together'); ru.aggregate: 'membership of a legal aggregate', never expanded into classes. 'The driver' is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "kin.extent"
+   ],
+   "derived": [],
+   "justification": "kin.extent: 'the body's size along its axes about the reference point ... a formula reads the full length, width and height'; the full width is the overall width, compared with the literal 80 inches. The qualifier follows 'truck or combination of vehicles' and is read on the whole phrase: a truck and a combination alike are of 80 inches or more."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-305::truck",
+    "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles",
+    "kin.extent"
+   ],
+   "derived": [
+    "drv.interaction.follows"
+   ],
+   "justification": "'following' is drv.interaction.follows: 'Road user a follows road user b at the observation: b is ahead of a in the same lane along the lane direction ... b is the road user immediately ahead of a'. The followed road user is of the admitted aggregates DEF-NRS-484A-305::truck or DEF-NRS-484A-050::combination_of_vehicles, and its full width (kin.extent, 'a formula reads the full length, width and height') is at least the literal 80 inches, the qualifier read on the whole phrase as for the subject."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.surface_gap"
+   ],
+   "derived": [],
+   "justification": "The space left is the longitudinal gap between the bodies of the subject and the vehicle it follows: rel.surface_gap, 'distance between the nearest points of two bodies ... its longitudinal and lateral components are the lengths of the vector between those nearest points along and across the subject's heading'; it is no centre distance (rel.centre_distance would overstate it by the half-lengths). The figure 500 feet is the law's literal. 'so that an overtaking vehicle may enter and occupy such space without danger' states the purpose the figure serves (narrowing below)."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-305::truck",
+    "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "'overtaking and passing' a vehicle is drv.interaction.passes_alongside: 'Road user a moves past road user b at the observation, side by side with it and faster than it, travelling the same way'. The truck or combination is the subject (the aggregates of s2); 'any vehicle or combination of vehicles' is a road user of DEF-NRS-484A-320::vehicle or DEF-NRS-484A-050::combination_of_vehicles. A truck closing on a vehicle to overtake it is still in its lane behind it, so the duty is lifted at an observation from which the subject draws alongside a vehicle within the window ahead p.overtaking_approach_time: the closing phase of the overtaking the words permit."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'any vehicle or combination of vehicles' here is the subject itself; 'while moving' is drv.motion.at_rest false ('The road user is at rest at the observation'); 'on a highway on which there are two or more lanes available for traffic moving in the same direction' is the subject's footprint overlapping a lane (rel.occupies: 'a road user's footprint overlaps a lane / region'; st.lane: 'a longitudinal strip of roadway for one line of vehicles') whose count of lanes in its direction (st.lane_adjacency: 'lane ordinal within the carriageway and the count of lanes in that direction') is at least the literal two. The lane-adjacency exclusion (not the marking between two lanes) does not apply: the count is read, not a marking."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s5",
+   "standard": "whenever conditions permit",
+   "concepts": [
+    "drv.interaction.follows",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.space_opening_time",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "heavy-vehicle gap opening: conditions permit leaving the space once the truck has followed the same vehicle throughout the time a heavy vehicle needs to drop back and open a gap by easing off, and while the truck moves; a truck that has just come up behind a vehicle (or had one cut in ahead of it), or that is held at rest in a queue, cannot yet have opened the space.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s7",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-305::truck",
+    "ru.aggregate=DEF-NRS-484A-050::combination_of_vehicles"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a truck or a combination of vehicles (ru.aggregate DEF-NRS-484A-305::truck or ru.aggregate DEF-NRS-484A-050::combination_of_vehicles) whose full width (kin.extent, width) is at least the literal 80 inches; some road user b other than s, a truck or a combination of vehicles of full width at least the literal 80 inches, is followed by s (drv.interaction.follows(s, b) with heading_tolerance p.following_heading_tolerance); and conditions permit (s5): s has followed b at every observation of the last p.space_opening_time (holdsFor time p.space_opening_time s of drv.interaction.follows(s, b)) and s is not at rest (drv.motion.at_rest(s) with p.halt_speed_tolerance false). The duty is lifted (s7) where s passes alongside some road user v other than s that is a vehicle or a combination of vehicles (ru.aggregate DEF-NRS-484A-320::vehicle or DEF-NRS-484A-050::combination_of_vehicles) at some observation of the window ahead of length p.overtaking_approach_time (within time p.overtaking_approach_time s of drv.interaction.passes_alongside(s, v) with p.following_heading_tolerance and p.halt_speed_tolerance); and lifted (s8) where s is not at rest and its footprint overlaps some region l of kind lane (rel.occupies s l) whose count of lanes in its direction (st.lane_adjacency, measure st_lane_adjacency_count of l) is at least the literal two.",
+ "obligation": "For every road user b selected as in the applicability (a truck or combination of vehicles of full width at least 80 inches that s follows and has followed throughout the last p.space_opening_time), the longitudinal component of the gap between the bodies of s and b (rel.surface_gap of s and b, longitudinal) is at least the literal 500 feet. Violated where it is shorter for some such b; unknown where the gap is unobserved.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.space_opening_time",
+  "p.halt_speed_tolerance",
+  "p.overtaking_approach_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'The driver' is read through the vehicle's controlled motion: a vehicle moving on the road is taken to be driven, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "The purpose clause 'so that an overtaking vehicle may enter and occupy such space without danger' is read through the stated space of 500 feet: the danger to an actual overtaking vehicle is not judged separately.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A tractor-semitrailer combination wider than 80 inches has followed another truck wider than 80 inches in the same lane of a two-lane two-way highway (one lane each way) throughout the opening time, both moving at highway speed, with a gap well under 500 feet; it draws alongside no vehicle in the window ahead.",
+   "masked": []
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same trucks on the same highway, the follower keeping a gap of more than 500 feet.",
+   "masked": []
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The same trucks with a gap under 500 feet on a divided highway with two lanes in their direction.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The trucks of the forbid scenario, but the gap between their bodies, their longitudinal overlap and their extents are not observed.",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent",
+    "rel.longitudinal_overlap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A wide truck travels alone on a two-lane two-way highway; no vehicle is ahead of it.",
+   "masked": []
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A wide truck closes on a wide truck ahead with a gap under 500 feet and, within the window ahead, pulls out and draws alongside it to pass.",
+   "masked": []
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "A wide truck follows a passenger car (no truck, no combination) closely on a two-lane two-way highway.",
+   "masked": []
+  }
+ ],
+ "literals": [
+  {
+   "span": "s3",
+   "text": "80 inches",
+   "value": 80,
+   "unit": "in"
+  },
+  {
+   "span": "s4",
+   "text": "80 inches",
+   "value": 80,
+   "unit": "in"
+  },
+  {
+   "span": "s6",
+   "text": "500 feet",
+   "value": 500,
+   "unit": "ft"
+  },
+  {
+   "span": "s8",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-following heading deviation in naturalistic driving data"
+  },
+  {
+   "name": "p.space_opening_time",
+   "unit": "s",
+   "value": 10.0,
+   "convention": "time a heavy vehicle needs to drop back and open a gap behind a vehicle ahead by easing off",
+   "source": "heavy-vehicle coast-down deceleration in truck performance studies"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floor of tracked-object speed estimates in the acquisition profile"
+  },
+  {
+   "name": "p.overtaking_approach_time",
+   "unit": "s",
+   "value": 15.0,
+   "convention": "time within which a heavy vehicle closing on a vehicle ahead to overtake it draws alongside it: the initial manoeuvre of a passing manoeuvre on a two-lane highway, from closing in behind to being abreast",
+   "source": "AASHTO Green Book passing sight distance model, initial manoeuvre and occupation phases"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.follows": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

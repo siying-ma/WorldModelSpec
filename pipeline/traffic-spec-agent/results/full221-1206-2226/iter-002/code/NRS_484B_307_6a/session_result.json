@@ -1,0 +1,147 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 178543,
+  "stop_reason": "end_turn",
+  "session_id": "16129121-30e8-4e9f-aac3-2c2217b73e11",
+  "total_cost_usd": 1.53365432,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 100024,
+   "cache_read_input_tokens": 910916,
+   "output_tokens": 20588,
+   "output_tokens_details": {
+    "thinking_tokens": 9988
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 100024,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 778,
+     "cache_read_input_tokens": 102227,
+     "cache_creation_input_tokens": 2508,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2508
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20588,
+    "cacheReadInputTokens": 910916,
+    "cacheCreationInputTokens": 100024,
+    "webSearchRequests": 0,
+    "costUSD": 1.53365432,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9988,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 100024,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01A7Sg59wxaXiffhuLFC31qL",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "No-op placeholder"
+    }
+   },
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01TVLD7q27WP8S1RMnAyo7XE",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_307_6a --help",
+     "description": "(will be refused; skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_6a on the second of six runs, with all 8 witnesses passing.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_307_6a.lean`)\n- **Who it applies to:** traffic that is both \"traffic\" and \"vehicle\" under the two NRS definitions.\n- **\"Steady yellow alone\":** the head shows `circular_yellow` and none of the other signal states. Every other state is listed and negated, including the four arrow types in all four directions.\n- **When it applies:** there is a lane `c` that enters intersection `x`, and a signal head `h` that governs `c`. The vehicle is on `c` now or has just left it, and `h` shows red now. The rule also checks three things about the history:\n  - the last observation before this red started showed yellow alone;\n  - red has shown at every observation since then;\n  - the vehicle was on `c` at some point during that yellow, while the yellow was showing.\n- **The duty:** for every lane, intersection and head that meets the same conditions, the vehicle does not enter `x` at this observation.\n- It declares the device-instruction purpose. It has no parameters, literals or narrowings.\n\n**The witnesses** use an eastbound approach lane, a neighbouring lane, an intersection and an exit lane, with a 4 m car sampled once a second. They cover the planned cases:\n- **Violated:** entering on red (`forbid`), and the car passing wholly from the lane into the intersection between two observations (`branch_2`).\n- **Compliant:** stopping 4 m short (`permit`), and entering on yellow then being inside when it turns red (`branch_1`).\n- **Not applicable:** green throughout (`idle`).\n- **Unknown:** which lanes the head governs is not observed (`blind`).\n\n**The one fix (run 1 → run 2):** the first run failed on `purpose_device_instruction_off`. The node describes that scene as a head that governs only the neighbouring lane, but the gate's purpose check requires the same scenes with no device at all. I removed the signal head from that trace, and the gate then passed.\n\nThat witness now doesn't match the node's description. I recorded this as the one open question in `node_report.json` so a reviewer can decide whether the node's description should change. The run log and every choice are in `task_result.md`.",
+  "ttft_ms": 61363,
+  "type": "result",
+  "duration_ms": 220849,
+  "uuid": "887e1d5c-39e4-4c44-ae89-47428a21cc60",
+  "ttft_stream_ms": 1547,
+  "time_to_request_ms": 682,
+  "first_content_frame_ms": 1547,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20588,
+    "cacheReadInputTokens": 910916,
+    "cacheCreationInputTokens": 100024,
+    "webSearchRequests": 0,
+    "costUSD": 1.53365432,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9988,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 100024,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:39:10.692Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

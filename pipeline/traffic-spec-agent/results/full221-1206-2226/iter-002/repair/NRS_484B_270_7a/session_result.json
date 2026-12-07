@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 51888,
+  "stop_reason": "end_turn",
+  "session_id": "1214aebc-85f2-42c3-8704-e9007cd09175",
+  "total_cost_usd": 1.7147336800000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 175202,
+   "cache_read_input_tokens": 176284,
+   "output_tokens": 6098,
+   "output_tokens_details": {
+    "thinking_tokens": 2692
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 175202,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 724,
+     "cache_read_input_tokens": 172968,
+     "cache_creation_input_tokens": 5550,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5550
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6098,
+    "cacheReadInputTokens": 176284,
+    "cacheCreationInputTokens": 175202,
+    "webSearchRequests": 0,
+    "costUSD": 1.7147336800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2692,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 175202,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record for NRS-484B-270-7a to `record.jsonl`. It has not been through the gate yet.\n\n**The cause:** the gate refused the old applicability, \"some motor vehicle other than the rider is in the scene\". The only thing tying that vehicle to the rider was \"not the same road user\", which the gate does not accept as a link. So the rule asked whether any motor vehicle existed anywhere in the scene.\n\n**The fix:** I took the motor vehicle out of the applicability and put it inside the obligation. The prohibition now applies to every bicycle, electric bicycle or electric scooter rider at every moment. The obligation checks each motor vehicle other than the rider. For each one, it is a violation when all of these hold:\n- the rider is moving;\n- their centres are predicted to come within `p.conflict_clearance` of each other within `p.conflict_horizon`;\n- the vehicle is braking at least `p.conflict_response_deceleration`.\n\nInside the obligation, that predicted closest approach links each vehicle to the rider, which is the link the gate asked for. The span \"of a motor vehicle\" still means only membership of the motor-vehicle definition, with no extra condition added. The coder had rejected the other option, requiring an approach in the applicability, because it narrows a trigger span.\n\n**One behaviour change:** a scene with no motor vehicle now comes out **compliant**, not \"not applicable\". The same goes for a motor vehicle that never comes into conflict with the rider.\n\n**Scenarios:**\n- **`idle`** (not applicable): the subject is now a pedestrian, which is not one of the three covered vehicle types.\n- **`branch_1`** (compliant): a cyclist rides with no motor vehicle in the scene.\n- **`branch_2`** (compliant): the cyclist is standing still while the car brakes.\n- `forbid`, `permit` and `blind` are unchanged.\n\n**Other changes:** I dropped the parameter proposals, because all four parameters are already in the catalogue. I kept the \"operator\" and \"intentionally\" readings as they were.",
+  "ttft_ms": 27509,
+  "type": "result",
+  "duration_ms": 53089,
+  "uuid": "21b21df2-9100-475f-aef4-4178f0f599e3",
+  "ttft_stream_ms": 2142,
+  "time_to_request_ms": 1069,
+  "first_content_frame_ms": 2143,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6098,
+    "cacheReadInputTokens": 176284,
+    "cacheCreationInputTokens": 175202,
+    "webSearchRequests": 0,
+    "costUSD": 1.7147336800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2692,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 175202,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:59:27.871Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

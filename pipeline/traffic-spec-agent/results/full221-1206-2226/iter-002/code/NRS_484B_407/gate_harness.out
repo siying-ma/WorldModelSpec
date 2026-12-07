@@ -1,0 +1,72 @@
+'TrafficSpec.Rules.NRS_484B_407.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_407.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_407","intentions":[],"laws":["NRS-484B-407"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"cmp":"gt","lhs":{"abs":{"args":[{"var":"s"}],"measure":"kin_yaw_rate"}},"rhs":{"param":"p.yaw_rate_resolution"}},{"and":[{"or":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"st_curvature"},"rhs":{"param":"p.curvature_resolution"}},{"body":{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"c"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crest_vicinity_reach"}},"exists_region":{"lit":"crest"},"var":"c"}]},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"r"}],"measure":"st_sight_distance"},"rhs":{"lit":{"den":5,"num":762},"unit":"metre"}}]},"exists_region":{"lit":"roadway"},"var":"r"}]}]},"length":{"param":"p.u_turn_window"},"once_within":"time","subject":"s"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_407","intentions":[],"laws":["NRS-484B-407"],"narrowings":[],"obligation":{"not":{"rises":{"args":[{"var":"s"}],"derived":"drv_motion_turns_to_opposite_direction","params":[{"param":"p.u_turn_window"},{"param":"p.u_turn_heading_min"}]}}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"cmp":"gt","lhs":{"abs":{"args":[{"var":"s"}],"measure":"kin_yaw_rate"}},"rhs":{"param":"p.yaw_rate_resolution"}},{"and":[{"or":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"st_curvature"},"rhs":{"param":"p.curvature_resolution"}},{"body":{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"c"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crest_vicinity_reach"}},"exists_region":{"lit":"crest"},"var":"c"}]},{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"r"}],"measure":"st_sight_distance"},"rhs":{"lit":{"den":5,"num":762},"unit":"metre"}}]},"exists_region":{"lit":"roadway"},"var":"r"}]}]},"length":{"param":"p.u_turn_window"},"once_within":"time","subject":"s"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_407","intentions":[],"laws":["NRS-484B-407"],"narrowings":[],"obligation":{"not":{"rises":{"and":[{"cmp":"ge","lhs":{"abs":{"args":[{"var":"s"}],"params":[{"param":"p.u_turn_window"}],"quantity":"prim_heading_change"}},"rhs":{"param":"p.u_turn_heading_min"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"s"}],"params":[{"param":"p.u_turn_window"}],"quantity":"prim_heading_change"}},"rhs":{"sub":[{"lit":{"den":1,"num":360},"unit":"degree"},{"param":"p.u_turn_heading_min"}]}}]}}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,kin_time,kin_yaw_rate,st_curvature,st_crest,st_region_geometry_distance,st_roadway,rel_occupies,st_sight_distance,drv_motion_turns_to_opposite_direction
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.sight_distance
+MANIFEST	occasion_s3	
+MANIFEST	occasion_s3_outside	
+MANIFEST	occasion_s4	
+MANIFEST	occasion_s4_outside	
+MANIFEST	occasion_s5	
+MANIFEST	occasion_s5_outside	
+OCC	s	class s
+OCC	s	applicability
+OCC	s	applicability
+OCC	s	applicability
+OCC	?c	applicability
+OCC	s,c	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	r	applicability
+OCC	s	obligation
+LITERAL	762/5	TrafficSpec.PUnit'.metre
+TIME	occurrences	1
+TIME	checks	125
+TIME	lint	505
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	210
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	213
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	249
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	212
+SCEN	occasion_s3	violated	violated	ok
+TIME	scenario:occasion_s3	208
+SCEN	occasion_s3_outside	not_applicable	not_applicable	ok
+TIME	scenario:occasion_s3_outside	260
+SCEN	occasion_s4	violated	violated	ok
+TIME	scenario:occasion_s4	247
+SCEN	occasion_s4_outside	not_applicable	not_applicable	ok
+TIME	scenario:occasion_s4_outside	534
+SCEN	occasion_s5	violated	violated	ok
+TIME	scenario:occasion_s5	209
+SCEN	occasion_s5_outside	not_applicable	not_applicable	ok
+TIME	scenario:occasion_s5_outside	293
+TIME	witnesses	2635
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_407.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_407.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_407	6	9
+TIME	adequacy_start	461
+TIME	adequacy	12237
+DONE

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 23315,
+  "stop_reason": "end_turn",
+  "session_id": "7b8b403c-0d6e-4c01-ad90-4d64a00cf991",
+  "total_cost_usd": 1.6098579200000003,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 171049,
+   "cache_read_input_tokens": 174896,
+   "output_tokens": 3006,
+   "output_tokens_details": {
+    "thinking_tokens": 506
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 171049,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 399,
+     "cache_read_input_tokens": 171580,
+     "cache_creation_input_tokens": 2785,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2785
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 3006,
+    "cacheReadInputTokens": 174896,
+    "cacheCreationInputTokens": 171049,
+    "webSearchRequests": 0,
+    "costUSD": 1.6098579200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 506,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 171049,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record for `LVMC_11_22_050` to `record.jsonl`. It has not been run back through the gate yet.\n\n**Cause of the refusal:** the exit part of span `e1` reads \"a lane m that such a ramp lane l leads into\" (`st.lane_connectivity l m`). The rule has to quantify over regions of kind `lane` to write that, and the gate counts that kind as the atom `st.lane`. The record never claimed it.\n\n**Fix:**\n- I added `st.lane` to the atoms of `e1`.\n- The justification for `e1` now says why: `m` is any lane, the kind `st.lane_connectivity` connects, such as the street lane an off-ramp ends in. It is not limited to ramp lanes, because that would narrow the exception.\n\n**Smaller edits:**\n- The obligation prose now says \"for every controlled-access region a that s enters or leaves\", to match how the rule is written.\n- It now names `st.lane` for the lane `m`.\n- The `o1` justification now quotes the contracts of the enter and leave concepts.\n\nNothing else changed: same spans, scenarios, narrowings and parameters. The coder's existing rule and witness files should go through as written.",
+  "ttft_ms": 7041,
+  "type": "result",
+  "duration_ms": 24757,
+  "uuid": "b1dd9b8b-3654-4cf7-9e9f-d36dbe2adfaa",
+  "ttft_stream_ms": 2323,
+  "time_to_request_ms": 1316,
+  "first_content_frame_ms": 2323,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 3006,
+    "cacheReadInputTokens": 174896,
+    "cacheCreationInputTokens": 171049,
+    "webSearchRequests": 0,
+    "costUSD": 1.6098579200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 506,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 171049,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:58:58.765Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

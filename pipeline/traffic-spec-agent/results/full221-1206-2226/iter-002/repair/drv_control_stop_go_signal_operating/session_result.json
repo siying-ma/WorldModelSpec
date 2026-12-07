@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 50114,
+  "stop_reason": "end_turn",
+  "session_id": "992b6ce5-05db-4884-b9bd-4c1edbff7416",
+  "total_cost_usd": 0.81326212,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 75241,
+   "cache_read_input_tokens": 74126,
+   "output_tokens": 6128,
+   "output_tokens_details": {
+    "thinking_tokens": 3074
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 75241,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 685,
+     "cache_read_input_tokens": 71872,
+     "cache_creation_input_tokens": 5623,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5623
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6128,
+    "cacheReadInputTokens": 74126,
+    "cacheCreationInputTokens": 75241,
+    "webSearchRequests": 0,
+    "costUSD": 0.81326212,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3074,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75241,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote a revised record for `drv.control.stop_go_signal_operating` to `record.jsonl`. It keeps the same id, contract, definition quote, formals and residue. The new record has not been gated yet.\n\n- **Entrance element:** this element now claims only `st.entrance_of`. I dropped `st.crosswalk` and `st.stop_line`, because the `st.entrance_of` contract already limits the marking region to a stop line or crosswalk. Testing r's kind as well was a redundant guard that no scenario could exercise.\n- **`fails` scenario:** r is now a crosswalk marking a lane's entrance into an intersection. The only traffic head on that lane shows flashing_red, and the only pedestrian head directing crossing on r is dark. Elsewhere, a working head governs another lane with its own crosswalk. That way, flipping either the pedestrian head's state or `st.entrance_of` would change the result. Those were the two remaining leaves the gate reported as unexercised.\n- **`holds` scenario:** unchanged in substance. r is an intersection reached through a lane that enters it, which keeps `st.intersection` and `st.lane_enters` exercised.\n- **`blind` scenario:** it still masks `dev.governs`. The narrative now says r is a crosswalk marking a lane's entrance, because the coder's first run showed an unspecified r could go unknown for the wrong reason.\n\nI also widened `used_by` from the three original nodes to all nine users listed in the prompt. The six added are `NRS_484B_257_1_o1`, `NRS_484B_257_1_o2`, `NRS_484B_257_2_o1`, `NRS_484B_257_2_o2`, `NRS_484B_287_1c` and `NRS_484B_283_1a`.",
+  "ttft_ms": 28288,
+  "type": "result",
+  "duration_ms": 50896,
+  "uuid": "ddc0082d-46a0-4208-a04e-1df25f34a861",
+  "ttft_stream_ms": 1629,
+  "time_to_request_ms": 657,
+  "first_content_frame_ms": 1630,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6128,
+    "cacheReadInputTokens": 74126,
+    "cacheCreationInputTokens": 75241,
+    "webSearchRequests": 0,
+    "costUSD": 0.81326212,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3074,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75241,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:57:50.351Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

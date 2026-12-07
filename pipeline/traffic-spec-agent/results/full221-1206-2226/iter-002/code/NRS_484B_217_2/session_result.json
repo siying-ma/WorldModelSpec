@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 773911,
+  "stop_reason": "end_turn",
+  "session_id": "82633ce5-d490-427f-9a9d-5de5e09e762b",
+  "total_cost_usd": 4.788717119999999,
+  "usage": {
+   "input_tokens": 56,
+   "cache_creation_input_tokens": 216588,
+   "cache_read_input_tokens": 4404156,
+   "output_tokens": 86981,
+   "output_tokens_details": {
+    "thinking_tokens": 57235
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 216588,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1017,
+     "cache_read_input_tokens": 217509,
+     "cache_creation_input_tokens": 3790,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3790
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 56,
+    "outputTokens": 86981,
+    "cacheReadInputTokens": 4404156,
+    "cacheCreationInputTokens": 216588,
+    "webSearchRequests": 0,
+    "costUSD": 4.788717119999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 57235,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 216588,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01YVPWmvMgLbWDZTsUeiYnxW",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_217_2 --help 2>/dev/null | head -0; echo",
+     "description": "(skip) placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 38,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_217_2 on the fourth counted run (4 of 6 used). All 12 witnesses gave their expected verdicts, and the rule composes NRS_484B_413_2.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_217_2.lean`):\n- **Who it binds:** a vehicle.\n- **When it applies:** the vehicle is within a no-passing zone. It is moving in the direction of a lane m beside it on the same highway, and m is either governed by a no-passing zone sign (not an end sign) or has the yellow solid / double-solid / solid-broken line on its left.\n- **The duty:** the vehicle must not occupy a lane while moving against that lane's direction. If it does, both exceptions require three things: the yellow striping on that lane m, the left signal shown when it entered the opposing lane, and no oncoming or following traffic it would impede. On top of that, it must also either:\n  - reach an intersection within the left-turn completion time (subsection 3), or\n  - make a left turn within that time, comply with NRS 484B.413, and be safe (subsection 4).\n\n  This is the record's \"subsection 3 or subsection 4\" with their shared conditions taken out; the two forms are logically equivalent. I added no narrowings of my own.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_217_2.lean`): the 7 planned scenarios, plus 5 extras so that every part of the formula changes some verdict:\n- a standing pedestrian, which makes it unsafe without impeding traffic;\n- a following car, for the \"following traffic\" branch;\n- going straight into an intersection, for subsection 3;\n- a hand signal instead of the indicator;\n- a case where NRS 484B.413 is not complied with.\n\n**What the runs taught me:**\n- **Lane neighbours:** Core only counts same-direction lanes as neighbours. I first recorded the opposing lane as a neighbour, which left two witnesses unknown, so each lane is now the only one in its direction.\n- **NRS 484B.413 rarely engages here:** it does not react to crossing into an opposing lane. The only witness where it decides the verdict (`branch_8`) is contrived: a wide vehicle changes into a narrow same-direction lane and reaches the opposing lane in the same 50 ms step, a 2.65 m sideways jump. It is a test of the formula, not a realistic manoeuvre.\n\n**One doubt filed in `node_report.json` (span c5):** NRS 484B.413 engages only at a same-direction lane change or a turn at an intersection, and an intersection already satisfies subsection 3. So \"in compliance with NRS 484B.413\" almost never affects the verdict. In particular, the duty to signal over the distance before crossing the striping is never applied to the crossing itself. The reviewer needs to decide whether c5 should be mapped differently.\n\n`task_result.md` in the working directory has the run-by-run log and the full write-up.",
+  "ttft_ms": 133020,
+  "type": "result",
+  "duration_ms": 979299,
+  "uuid": "5663334c-f995-4be1-83f5-27969d951f61",
+  "ttft_stream_ms": 1428,
+  "time_to_request_ms": 658,
+  "first_content_frame_ms": 1428,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 56,
+    "outputTokens": 86981,
+    "cacheReadInputTokens": 4404156,
+    "cacheCreationInputTokens": 216588,
+    "webSearchRequests": 0,
+    "costUSD": 4.788717119999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 57235,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 216588,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:37:27.039Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

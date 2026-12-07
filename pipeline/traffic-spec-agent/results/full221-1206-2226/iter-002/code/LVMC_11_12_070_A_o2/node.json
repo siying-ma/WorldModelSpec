@@ -1,0 +1,277 @@
+{
+ "node_id": "LVMC_11_12_070_A_o2",
+ "law_refs": [
+  "LVMC-11-12-070-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s0",
+   "text": "(A)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "The driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall stop as required by this Code",
+   "role": "sibling"
+  },
+  {
+   "id": "s3",
+   "text": "at the entrance to a through highway",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s5",
+   "text": "shall yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "s6",
+   "text": "to other vehicles which have entered the intersection from the through highway",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "or which are approaching",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "so closely on the through highway as to constitute an immediate hazard",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\", with its exceptions); ru.aggregate is \"membership of a legal aggregate\", not a relational role. \"The driver\" (DEF-NRS-484A-080, \"every person who drives or is in actual physical control of a vehicle\") is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection",
+    "st.lane_enters",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.road.yield_controlled_carrier",
+    "drv.road.priority_way_at"
+   ],
+   "justification": "As in LVMC_11_12_070_A_o1: the entrance to a through highway (DEF-NRS-484A-275, \"at the entrances to which vehicular traffic from intersecting highways is required by law to yield right-of-way to vehicles on such through highway in obedience to either an authorized stop sign or a yield sign, or other official traffic-control device\") is a travel region c entering intersection x (st.lane_enters, \"the intersection region a directed approach carrier runs into at its entrance end\") that is yield-controlled (drv.road.yield_controlled_carrier), with a highway h the priority way at x (drv.road.priority_way_at; st.highway, \"the entire public way between its boundary lines\"). The yield is owed at the entry the entrance leads to: s enters x (drv.position.enters_region s x, the rise of rel.occupies \"a road user's footprint overlaps a lane / region\") having come from c (s occupies x since s occupied c). x is the intersection \"the intersection\" of the obligation names."
+  },
+  {
+   "span": "s5",
+   "atoms": [],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "\"Right-of-way\" (DEF-NRS-484A-210) is \"the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another vehicle or pedestrian approaching\"; yielding it is granting the other precedence, read as not entering the intersection x (drv.position.enters_region) while a vehicle to be yielded to is in it or so approaching it."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.on_way",
+    "st.travel_region",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "\"other vehicles\": a road user v other than s, of the admitted aggregate DEF-NRS-484A-320::vehicle. \"which have entered the intersection from the through highway\": v occupies x (rel.occupies) and has occupied it continuously since an observation at which it occupied a travel region c2 that lies on h (st.on_way, \"the public way (a highway region) a structure region lies on\") and enters x (st.lane_enters). The relation is the source's entry topology, never distance (st.on_way's exclusion of nearness does not arise)."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"which are approaching\": v occupies a travel region c2 whose entrance end is x (st.lane_enters: \"a road user's approach to an intersection is a carrier it occupies whose entrance end is that intersection\") and does not yet occupy x (rel.occupies); the approach is fixed by the map, whatever v's motion."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s8",
+   "standard": "approaching so closely on the through highway as to constitute an immediate hazard",
+   "concepts": [
+    "st.region_geometry",
+    "kin.speed",
+    "st.on_way",
+    "st.highway"
+   ],
+   "params": [
+    "p.yield_critical_gap"
+   ],
+   "convention": "gap-acceptance convention: an approaching vehicle is an immediate hazard where the time it needs to reach the intersection at its present speed is below the critical gap a vehicle entering from a controlled approach needs; read as the ground distance from its body to x (st.region_geometry) at most its speed (kin.speed) times p.yield_critical_gap, written as a product, on an approach carrier that lies on the through highway h (st.on_way, st.highway); its distance and its speed both move the bound",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, of the vehicle aggregate, enters an intersection x at this observation (drv.position.enters_region s x) from a travel region c it occupied up to the entry (s occupies x since s occupied c), where c enters x (st.lane_enters c x), c is a yield-controlled carrier (drv.road.yield_controlled_carrier c), and some highway h is the priority way at x (drv.road.priority_way_at x h).",
+ "obligation": "Re-binding x as the intersection s enters here: for every highway h that is the priority way at x, no road user v other than s, of the vehicle aggregate, either (a) occupies x and has occupied it continuously since an observation at which v occupied a travel region c2 that lies on h (st.on_way c2 h) and enters x (st.lane_enters c2 x) [Formula.since], or (b) occupies, at this observation, a travel region c2 that lies on h and enters x, does not occupy x, and whose body's ground distance to x (st.region_geometry distance) is at most v's speed (kin.speed) times p.yield_critical_gap. Unknown where whether such a v exists is unknown.",
+ "params": [
+  "p.yield_critical_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "\"The driver\" is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "The through highway's designation and its entrance are read from the devices that display them (stop sign, yield sign or flashing-red head on the entering carrier; none on the priority way's carriers).",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s5",
+   "why": "Yielding the right-of-way is read as not entering the intersection at an observation at which a vehicle to be yielded to is in it or so approaching it: precedence is granted at the entry. A conflict that arises after s has entered is not judged by this node.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s enters x from a stop-controlled side-street lane while vehicle v, on a main-street lane entering x, is close enough that its distance to x is below its speed times the critical gap."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same scene with v far up the main street, its distance to x well above its speed times the critical gap."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s stands on the stop-controlled lane short of x and does not enter it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s enters x while v is on a main-street lane entering x at a moderate distance and the source does not report v's speed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "v came into x from a main-street lane and is still crossing it when s enters x."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s enters x from the stop-controlled lane with no other road user in the scene."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "The only other vehicle is close on the opposite stop-controlled side-street approach, not on the through highway: it is not one s yields to under this node."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.yield_critical_gap",
+   "unit": "s",
+   "value": 5.0,
+   "convention": "critical headway of gap acceptance at a two-way stop-controlled intersection: the shortest time gap to an approaching major-street vehicle a minor-street driver accepts for entering; a smaller time to arrival is an immediate hazard",
+   "source": "Highway Capacity Manual, two-way stop-controlled intersections, base critical headways"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.yield_controlled_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,217 @@
+{
+ "node_id": "LVMC_11_12_080_A",
+ "law_refs": [
+  "LVMC-11-12-080-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) The driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall not follow another vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "more closely than is reasonable and prudent, having due regard for the speed of such vehicles and the traffic upon and the condition of the street",
+   "role": "standard"
+  },
+  {
+   "id": "s4",
+   "text": " (C)",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"motor vehicle\" is the admitted aggregate DEF-NRS-484A-130::motor_vehicle (\"every vehicle which is self-propelled but not operated upon rails\", excluding electric bicycles and electric scooters); ru.aggregate is \"membership of a legal aggregate\", and the aggregate is never replaced by ru.motor_vehicle. \"The driver\" (DEF-NRS-484A-080) is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.interaction.follows"
+   ],
+   "justification": "\"follow another vehicle\": s follows v (drv.interaction.follows: v immediately ahead of s in the same lane, headings aligned), v a road user other than s of the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\")."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s3",
+   "standard": "more closely than is reasonable and prudent, having due regard for the speed of such vehicles and the traffic upon and the condition of the street",
+   "concepts": [
+    "drv.interaction.follows",
+    "rel.surface_gap",
+    "kin.speed",
+    "env.wet_road",
+    "env.ice_or_snow"
+   ],
+   "params": [
+    "p.following_heading_tolerance",
+    "p.following_time_headway_dry",
+    "p.following_time_headway_wet",
+    "p.following_time_headway_ice",
+    "p.following_closing_time"
+   ],
+   "convention": "time-headway following convention: the longitudinal gap between the bodies (rel.surface_gap, longitudinal) is at least the follower's speed (kin.speed) times a time headway, the headway selected by the street's surface condition (env.ice_or_snow, else env.wet_road, else dry), plus, where the follower is faster than the vehicle ahead, the closing speed times a closing time; both vehicles' speeds enter the bound by degree",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, of the motor vehicle aggregate, follows some road user v other than s that is of the vehicle aggregate: drv.interaction.follows s v, with heading_tolerance = p.following_heading_tolerance.",
+ "obligation": "For every road user v of the vehicle aggregate that s follows here (drv.interaction.follows s v, p.following_heading_tolerance), the longitudinal component of the surface gap between s and v (rel.surface_gap, longitudinal) is at least s's speed (kin.speed) times the headway selected by the street's condition, Term.cond: p.following_time_headway_ice where env.ice_or_snow holds, else p.following_time_headway_wet where env.wet_road holds, else p.following_time_headway_dry; plus, where s's speed exceeds v's, the difference of their speeds times p.following_closing_time (zero otherwise). Surrogate: the standard is the whole duty.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.following_time_headway_dry",
+  "p.following_time_headway_wet",
+  "p.following_time_headway_ice",
+  "p.following_closing_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "\"The driver\" is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "\"the traffic upon ... the street\" is a named factor no contract the operationalization reads carries as a degree that moves a following distance: the bound does not read it. \"the condition of the street\" is read through the surface conditions env.wet_road and env.ice_or_snow only, each selecting a headway; \"reasonable and prudent\" is read only through the headway bound.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a dry street s follows v in one lane at a steady speed with a gap far below s's speed times the dry headway."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same, the gap well above the bound."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels with no road user ahead of it in its lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s follows v at a gap near the bound; the source reports neither the surface gap nor the bodies' extents, so the gap cannot be computed.",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "On a wet street s keeps a gap above the dry bound but below its speed times the wet headway."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "On a dry street s closes fast on a slower v with a gap above the dry headway bound but below it plus the closing term."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-following heading alignment used in naturalistic car-following studies"
+  },
+  {
+   "name": "p.following_time_headway_dry",
+   "unit": "s",
+   "value": 2.0,
+   "convention": "two-second following rule on a dry surface",
+   "source": "driver handbooks (NHTSA, state DMV) two-second rule"
+  },
+  {
+   "name": "p.following_time_headway_wet",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "following headway increased for a wet surface",
+   "source": "driver handbooks: added following time in rain or on wet pavement"
+  },
+  {
+   "name": "p.following_time_headway_ice",
+   "unit": "s",
+   "value": 6.0,
+   "convention": "following headway increased for an icy or snow-covered surface",
+   "source": "driver handbooks: tripled following distance on ice and snow"
+  },
+  {
+   "name": "p.following_closing_time",
+   "unit": "s",
+   "value": 1.0,
+   "convention": "extra distance per unit of closing speed: the distance closed during one perception-reaction time",
+   "source": "AASHTO Green Book perception-reaction time convention"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.follows": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

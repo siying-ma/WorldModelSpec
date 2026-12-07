@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 38761,
+  "stop_reason": "end_turn",
+  "session_id": "bed0bbc9-66c4-41fd-b5a5-b6707605912b",
+  "total_cost_usd": 1.72148812,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 178304,
+   "cache_read_input_tokens": 180206,
+   "output_tokens": 5125,
+   "output_tokens_details": {
+    "thinking_tokens": 889
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 178304,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 571,
+     "cache_read_input_tokens": 176890,
+     "cache_creation_input_tokens": 4730,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4730
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5125,
+    "cacheReadInputTokens": 180206,
+    "cacheCreationInputTokens": 178304,
+    "webSearchRequests": 0,
+    "costUSD": 1.72148812,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 889,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 178304,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised record to `record.jsonl`. It hasn't been through the gate yet. It fixes the cause of the `UNCLAIMED_ATOM st_roadway` refusal.\n\n**The cause:** span s5 (\"cannot be seen … within 500 feet\") was mapped to `st.sight_distance` alone. That atom belongs to a road region, not to the vehicle. So the rule can only read it by picking a region of a named kind, and the record claimed no such kind.\n\n**What changed:**\n- **s5 now claims `st.sight_distance`, `st.roadway` and `rel.occupies`.** The sight distance is read on a roadway region that s's footprint overlaps. This is the same pattern as `LVMC_11_40_130`, and it matches s3, which already reads the roadway's curvature.\n- **Anchoring through `rel.occupies` avoids a gate quirk.** The coder found that the anchoring check rejects \"distance ≤ 0\" as a tie between s and the region. That form is no longer needed.\n- **The justification, applicability prose, perception narrowing and scenario narratives now say \"the roadway region s occupies\".** The narrowing also states one new reading: if s overlaps several roadway regions, one with sight distance below 500 ft is enough.\n- **`param_proposals` is now empty.** The planned record proposed all five parameters, but they are already in the catalogue.\n\n**Unchanged:** the segmentation, the turn-to-opposite-direction act and its occasion, s1, s3 and s4, the parameters, the 500 ft literal, and all ten scenario names and expected verdicts.\n\nThe coder's witnesses already model sight distance on roadway regions (10 and 11), so they should fit the revised record.",
+  "ttft_ms": 10296,
+  "type": "result",
+  "duration_ms": 40269,
+  "uuid": "f058d8ad-00c5-4a96-831e-fa16caa0373f",
+  "ttft_stream_ms": 2326,
+  "time_to_request_ms": 1386,
+  "first_content_frame_ms": 2326,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5125,
+    "cacheReadInputTokens": 180206,
+    "cacheCreationInputTokens": 178304,
+    "webSearchRequests": 0,
+    "costUSD": 1.72148812,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 889,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 178304,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:59:14.305Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

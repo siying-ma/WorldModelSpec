@@ -1,0 +1,196 @@
+{
+ "node_id": "LVMC_11_52_180_C",
+ "law_refs": [
+  "LVMC-11-52-180-C"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(C) A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "otherwise lawfully",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "parked in an alley",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "shall not park for a greater period than thirty minutes within any one-hour period",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the term DEF-NRS-484A-320 defines (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate carries \"membership of a legal aggregate\" by that id and is never expanded into classes; it is no relational role such as who drives."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.alley"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'parked' is the word DEF-NRS-484A-155 defines: \"the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\"; drv.motion.standing denotes the vehicle \"at rest ... and none of its doors is open\", an open door being the observable conduct that tells loading or unloading apart, so the definition's exception is carried with the word (observable_reading of purpose on s4). 'in an alley': st.alley denotes \"a narrow way within a block serving the rear of properties\", the alley of DEF-NRS-484A-015 (\"Within a city block set apart for public use\", \"primarily services access to the rear entrance of abutting property\"); a cul-de-sac, which the definition excludes, serves no rear of properties. rel.occupies (\"a road user's footprint overlaps a lane / region (... alley ...)\") anchors the vehicle on its own alley; it is not region geometry or a distance, and the alley's entrance (st.driveway_or_alley_entrance) is not the alley itself."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.alley"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'shall not park' is the defined word park again, carried by drv.motion.standing as on s3; the period it counts is the time the vehicle has stood in an alley (rel.occupies over st.alley, as on s3), measured as the sampled duration the observations show over the one-hour window behind the judged observation and compared with the stated thirty minutes; 'greater period than' is a strict comparison, the one durationWithin writes."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s4",
+   "why": "the words limit how long a vehicle may remain parked in an alley"
+  }
+ ],
+ "residues": [
+  {
+   "span": "s2",
+   "why": "'otherwise lawfully' concedes that the vehicle's parking may comply with every other rule and says that this compliance does not excuse the time limit; it exempts no unlawfully parked vehicle from the limit, so the duty is the same whether or not the vehicle is otherwise lawfully parked, and the other parking rules judge the other grounds on their own",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) that, at the judged observation, is standing (drv.motion.standing with speed tolerance p.halt_speed_tolerance) and whose footprint overlaps some alley region (rel.occupies over st.alley).",
+ "obligation": "Violated where the time during which s was standing (drv.motion.standing, p.halt_speed_tolerance) with its footprint on some alley (rel.occupies over st.alley), as the samples show it over the window of one hour (literal) behind the judged observation, is greater than thirty minutes (literal): durationWithin (1 h) (step .param p.heading_since_step_carla_scene_graph) (standing and on an alley) gt (30 min). Compliant where that sampled duration is decided not greater; unknown where the sampling or an observation leaves it undecided.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "s4",
+   "why": "park is read through drv.motion.standing: the purpose of loading or unloading merchandise or passengers that the definition of park excepts is read through the conduct it explains, a door of the vehicle open while it is at rest",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s4",
+   "why": "'within any one-hour period' is read as the one-hour window behind each judged observation: every one-hour period of the trace ends at some observation, so the sliding window visits each; history before the recording counts as not parked",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car comes to rest in an alley at t=0 with its doors closed and stays at rest there; observations every 50 ms; at t=40 min it is still standing in the alley, so the time standing there in the last hour exceeds thirty minutes."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car comes to rest in an alley at t=0 with its doors closed; at t=10 min it is still standing there, so the time standing in the alley over the last hour is ten minutes."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives along a street at 10 m/s and occupies no alley at any observation."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car at rest with its doors closed for 40 min, but the source does not report which regions its footprint overlaps.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A car has stood in an alley with doors closed since t=0; at t=40 min it is still at rest in the alley."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same car, after standing in the alley from t=0, is moving along the alley at 3 m/s at t=40 min: it is not parked there at the judged observation."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s4",
+   "text": "thirty minutes",
+   "value": 30,
+   "unit": "min"
+  },
+  {
+   "span": "s4",
+   "text": "one-hour",
+   "value": 1,
+   "unit": "h"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of object-tracking sources used for standstill detection"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

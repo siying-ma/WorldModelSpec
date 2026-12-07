@@ -1,0 +1,84 @@
+'TrafficSpec.Rules.NRS_484B_560_3_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_560_3_o1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_560_3_o1","intentions":[],"laws":["NRS-484B-560-3"],"narrowings":[],"operationalizations":[{"concepts":["drv.interaction.abreast","rel.bearing"],"params":["p.following_heading_tolerance","p.adjacent_line_lateral_gap"],"standard":"as possible","surrogate":false}],"permission":false,"purposes":[],"residues":[],"rule_sets":["#requiredBy:halt"],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"required_by":"halt","who":"s"},{"body":{"and":[{"args":[{"var":"r"},{"lit":"railroad"}],"atom":"st_railway_crossing_kind","params":[]},{"or":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"r"},{"var":"l"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"r"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crossing_queue_reach"}}]}]},"exists_region":{"lit":"travel_region"},"var":"l"}]}]},"exists_region":{"lit":"railway_crossing"},"var":"r"}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_560_3_o1","intentions":[],"laws":["NRS-484B-560-3"],"narrowings":[],"obligation":{"or":[{"body":{"implies":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_heading"}]}]},"rhs":{"param":"p.following_heading_tolerance"}},{"cmp":"eq","lhs":{"args":[{"var":"l"},{"lit":"ordinal"}],"measure":"st_lane_adjacency"},"rhs":{"args":[{"var":"l"},{"lit":"count"}],"measure":"st_lane_adjacency"}}]}]},"forall_region":{"lit":"lane"},"var":"l"},{"body":{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"and":[{"args":[{"var":"s"},{"var":"u"}],"derived":"drv_interaction_abreast","params":[{"param":"p.following_heading_tolerance"},{"param":"p.adjacent_line_lateral_gap"}]},{"args":[{"var":"s"},{"var":"u"},{"lit":"right"}],"atom":"rel_bearing","params":[]}]}]},"exists_user":"u"}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"required_by":"halt","who":"s"},{"body":{"and":[{"args":[{"var":"r"},{"lit":"railroad"}],"atom":"st_railway_crossing_kind","params":[]},{"or":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"r"},{"var":"l"}],"params":[],"quantity":"prim_region_offset_along"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"r"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crossing_queue_reach"}}]}]},"exists_region":{"lit":"travel_region"},"var":"l"}]}]},"exists_region":{"lit":"railway_crossing"},"var":"r"}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_560_3_o1","intentions":[],"laws":["NRS-484B-560-3"],"narrowings":[],"obligation":{"or":[{"body":{"implies":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"and":[{"cmp":"ge","lhs":{"add":[{"mul":[{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"s"},{"lit":"x"}],"measure":"kin_heading"}]},{"mul":[{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"s"},{"lit":"y"}],"measure":"kin_heading"}]}]},"rhs":{"param":"p.following_heading_tolerance"}},{"cmp":"eq","lhs":{"args":[{"var":"l"},{"lit":"ordinal"}],"measure":"st_lane_adjacency"},"rhs":{"args":[{"var":"l"},{"lit":"count"}],"measure":"st_lane_adjacency"}}]}]},"forall_region":{"lit":"lane"},"var":"l"},{"body":{"and":[{"not":{"same":[{"var":"u"},{"var":"s"}]}},{"and":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"u"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"s"},{"var":"u"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"u"},{"lit":"lateral"}],"measure":"rel_surface_gap"},"rhs":{"param":"p.adjacent_line_lateral_gap"}}]}]},{"args":[{"var":"s"},{"var":"u"},{"lit":"right"}],"atom":"rel_bearing","params":[]}]}]},"exists_user":"u"}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_railway_crossing,st_railway_crossing_kind,rel_occupies,st_travel_region,prim_region_offset_along,st_region_geometry_distance,st_lane,st_lane_direction,kin_heading,st_lane_adjacency,drv_interaction_abreast,rel_bearing
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.lane_adjacency
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+OCC	s	class s
+OCC	$,s	applicability
+OCC	?r	applicability
+OCC	r	applicability
+OCC	s,r	applicability
+OCC	?l	applicability
+OCC	s,l	applicability
+OCC	s	applicability
+OCC	r	applicability
+OCC	l	applicability
+OCC	s,r	applicability
+OCC	?l	obligation
+OCC	s,l	obligation
+OCC	l	obligation
+OCC	s	obligation
+OCC	l	obligation
+OCC	s	obligation
+OCC	l	obligation
+OCC	l	obligation
+OCC	?u	obligation
+OCC	s,u	obligation
+OCC	s,u	obligation
+TIME	occurrences	0
+TIME	checks	151
+TIME	lint	50
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	170
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	167
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	162
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	172
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	173
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	167
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	163
+TIME	witnesses	1174
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_560_3_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_560_3_o1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_560_3_o1	11	6
+TIME	adequacy_start	106
+TIME	adequacy	13143
+DONE
+'TrafficSpec.Rules.NRS_484B_560_3_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_560_3_o1.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	not_applicable	
+REALSET	permit	compliant	not_applicable	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	compliant	not_applicable	
+REALSET	branch_2	violated	not_applicable	
+REALSET	branch_3	violated	not_applicable	
+TIME	realset	7197
+DONE_REALSET

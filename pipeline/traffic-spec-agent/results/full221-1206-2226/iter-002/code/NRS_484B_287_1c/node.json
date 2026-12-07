@@ -1,0 +1,303 @@
+{
+ "node_id": "NRS_484B_287_1c",
+ "law_refs": [
+  "NRS-484B-287-1c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "r1",
+   "text": "1. Except as provided in NRS 484B.290 [NRS-484B-290]",
+   "role": "reference"
+  },
+  {
+   "id": "r2",
+   "text": "(c) Between adjacent intersections",
+   "role": "condition"
+  },
+  {
+   "id": "r3",
+   "text": "at which official traffic-control devices are in operation",
+   "role": "condition"
+  },
+  {
+   "id": "r4",
+   "text": "pedestrians",
+   "role": "subject"
+  },
+  {
+   "id": "r5",
+   "text": "shall not cross at any place",
+   "role": "obligation"
+  },
+  {
+   "id": "r6",
+   "text": "except in a marked crosswalk",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "r2",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.on_way",
+    "st.highway",
+    "st.intersection",
+    "st.crosswalk",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "The ontology's reading of adjacent intersections along a way: 'the road user occupies a directed carrier and no intersection (rel.occupies); two intersections lie on that carrier's way (st.on_way), one ahead of the road user and one behind it along the carrier (prim.region_offset_along, compared with zero), and no intersection of that way has an offset between theirs'. The carrier is the lane (st.lane) the pedestrian overlaps on the roadway, the way a highway region (st.highway), the junctions st.intersection regions ('the region where two roadways meet'; 'Not a stand-in for: a crosswalk or a stop line' does not apply, the words naming the junctions). A pedestrian on an unmarked crosswalk is at an intersection, not between two ('the unmarked prolongation of sidewalks at an intersection', st.crosswalk), so overlapping one places it outside the span's stretch. As the index maps '(A) Between adjacent intersections' (LVMC_11_30_070_A), with the unmarked crosswalk the NRS words' marked-only exception makes explicit. The reading assumes the carrier's straight axis keeps the intersections' order along the way, and the rule discloses it."
+  },
+  {
+   "span": "r3",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.control.stop_go_signal_operating",
+    "drv.road.yield_controlled_carrier"
+   ],
+   "justification": "DEF-NRS-484A-145: 'every sign, signal, marking and device ... placed or erected by a public authority or railroad for the purpose of regulating, warning or guiding traffic'. An intersection 'at which' such devices 'are in operation' is one whose traffic they control: a traffic signal head in its stop-and-go cycle (drv.control.stop_go_signal_operating on the intersection), a stop sign, a yield sign or a flashing red head governing a carrier entering it (drv.road.yield_controlled_carrier of a travel region that st.lane_enters the intersection), or a head displaying flashing_yellow (dev.traffic_signal) that governs (dev.governs) the intersection or such a carrier. A dark, covered or inoperative head is installed but not in operation. dev.governs' 'Not a stand-in for: a position' does not apply: governance decides control, not a place. The condition holds at each of the two adjacent intersections."
+  },
+  {
+   "span": "r4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrians' claims the admitted aggregate DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'), as the index maps 'pedestrians' (LVMC_11_30_070_A)."
+  },
+  {
+   "span": "r5",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "Crossing is being on the roadway (rel.occupies, st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder'; 'Not a stand-in for: the sidewalk' does not apply, a pedestrian on the sidewalk crossing nothing) without moving along it: drv.motion.moves_along_carrier ('moves along the carrier c ... in either sense') false for every lane (st.lane, read only for its axis) the pedestrian overlaps, with p.pedestrian_along_way_tolerance and p.halt_speed_tolerance; a pedestrian at rest on the roadway is in the course of crossing it. 'at any place' leaves no place of the stretch out. As the index maps 'shall not cross at any place' (LVMC_11_30_070_A)."
+  },
+  {
+   "span": "r6",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "st.crosswalk's contract is 'marked crossing, or the unmarked prolongation of sidewalks at an intersection', with a 'marked attribute'; 'a marked crosswalk' is a crosswalk whose marked attribute is true (DEF-NRS-484A-065: 'distinctly indicated for pedestrian crossing by lines or other markings'), and rel.occupies anchors the pedestrian's footprint in it. The atom states no not-a-stand-in clause."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o1",
+   "map": {
+    "p": "s",
+    "s": "v"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o2",
+   "map": {
+    "p": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_290_o2 applies to a driver and the pedestrian p exactly where NRS_484B_290_o1 does (both read 'Any driver of a vehicle who approaches or encounters such a person' with one applicability), and wherever NRS_484B_290_o1 applies to the pedestrian this node's exception lifts its duty: NRS_484B_290_o2 and this node never hold together for the pedestrian the entry maps."
+  },
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o3",
+   "map": {
+    "p": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_290_o3 applies to a driver and the pedestrian p exactly where NRS_484B_290_o1 does (both read 'Any driver of a vehicle who approaches or encounters such a person' with one applicability), and wherever NRS_484B_290_o1 applies to the pedestrian this node's exception lifts its duty: NRS_484B_290_o3 and this node never hold together for the pedestrian the entry maps."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "r6",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "Pedestrian s's footprint overlaps a lane c and no intersection and no unmarked crosswalk; c lies on a highway h on which two intersections x1 and x2 lie (st.on_way), x1 ahead of s and x2 behind it along c's designated direction (prim.region_offset_along compared with zero), with no intersection on h at an offset between theirs; at each of x1 and x2 official traffic-control devices are in operation (drv.control.stop_go_signal_operating of the intersection; or drv.road.yield_controlled_carrier of a travel region that st.lane_enters it; or a dev.traffic_signal displaying flashing_yellow that dev.governs it or such a carrier); and no vehicle is a road user for which NRS_484B_290_o1 applies with s mapped to its protected person p (the exception of NRS 484B.290).",
+ "obligation": "s does not cross: where s's footprint overlaps a roadway region and overlaps no crosswalk whose marked attribute is true, s moves along some lane it overlaps (drv.motion.moves_along_carrier with p.pedestrian_along_way_tolerance and p.halt_speed_tolerance). Within a marked crosswalk the duty is met.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "r3",
+   "why": "'official' is the legal status of the devices; their presence in the scene is the evidence of it.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Between two adjacent intersections each governed by an operating traffic signal, a sighted pedestrian walks across the roadway mid-block, outside any crosswalk."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same pedestrian crosses within a marked mid-block crosswalk between the two signalized intersections."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A pedestrian crosses mid-block between two intersections at which no signal, stop sign or yield sign is installed."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the states of the signal heads at the intersections are not observed, so whether devices are in operation there is unknown.",
+   "masked": [
+    "dev.traffic_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "Between the two signalized intersections, a pedestrian walks along the roadway's lane, moving along its axis: it does not cross."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A blind pedestrian crosses mid-block between the two signalized intersections while a vehicle approaches it: NRS_484B_290_o1 applies with this pedestrian as its protected person, so the exception lifts the duty."
+  },
+  {
+   "name": "no_effect_1_target",
+   "expected": "not_applicable",
+   "narrative": "A blind pedestrian between the intersections lies in a vehicle's path ahead within the encounter reach: NRS_484B_290_o2 applies, this node does not."
+  },
+  {
+   "name": "no_effect_1_node",
+   "expected": "violated",
+   "narrative": "A sighted pedestrian crosses mid-block between the signalized intersections with no vehicle near it: this node applies, NRS_484B_290_o2 does not."
+  },
+  {
+   "name": "no_effect_2_target",
+   "expected": "not_applicable",
+   "narrative": "A vehicle that halted for a blind pedestrian crossing mid-block moves on: NRS_484B_290_o3 applies, this node does not."
+  },
+  {
+   "name": "no_effect_2_node",
+   "expected": "compliant",
+   "narrative": "A sighted pedestrian crosses in a marked mid-block crosswalk: this node applies, NRS_484B_290_o3 does not."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of the acquisition profile"
+  },
+  {
+   "name": "p.pedestrian_along_way_tolerance",
+   "unit": "ratio",
+   "value": 0.87,
+   "convention": "cosine of the largest angle between a pedestrian's motion and a lane's axis still counted as moving along the way: a pedestrian moving within it walks along the roadway, one moving farther off it crosses",
+   "source": "pedestrian walking-path observation studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_290_o1": "35d0c080d16c36a8d251bd176186a714de9aae27603e721778b0d7e967e59ac4",
+  "NRS_484B_290_o2": "1e9a970cf2a3ef0376afbebefcd52ac28fd8769c14f8bfbc28e74f321c53f26d",
+  "NRS_484B_290_o3": "66248d407ce3bd9a5ea8fa367e89d9397eede3f19b8d33e9776aebc70ce836da"
+ },
+ "planned_on_concepts": {
+  "drv.control.stop_go_signal_operating": {
+   "kind": "formula",
+   "args": [
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.road.yield_controlled_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,300 @@
+{
+ "node_id": "NRS_484D_215_1_o1",
+ "law_refs": [
+  "NRS-484D-215-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "Whenever",
+   "role": "boilerplate"
+  },
+  {
+   "id": "e2",
+   "text": "a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e3",
+   "text": "is being operated",
+   "role": "trigger"
+  },
+  {
+   "id": "e4",
+   "text": "on the traveled portion of the highway, or shoulder adjacent thereto",
+   "role": "condition"
+  },
+  {
+   "id": "e5",
+   "text": "during the times specified in",
+   "role": "condition"
+  },
+  {
+   "id": "e6",
+   "text": "NRS 484D.100 [NRS-484D-100-1]",
+   "role": "reference"
+  },
+  {
+   "id": "e7",
+   "text": "the driver",
+   "role": "subject"
+  },
+  {
+   "id": "e8",
+   "text": "shall use a distribution of light, or composite beam,",
+   "role": "obligation"
+  },
+  {
+   "id": "e9",
+   "text": "directed high enough and of sufficient intensity to reveal persons and vehicles at a safe distance in advance of the vehicle",
+   "role": "standard"
+  },
+  {
+   "id": "e10",
+   "text": "subject to the following requirements and limitations:",
+   "role": "reference"
+  },
+  {
+   "id": "e11",
+   "text": "1. Whenever a driver of a vehicle approaches an oncoming vehicle within 500 feet, the driver shall use a distribution of light, or composite beam, so aimed that the glaring rays are not projected into the eyes of the oncoming driver.",
+   "role": "sibling"
+  },
+  {
+   "id": "e12",
+   "text": "The lowermost distribution of light, or composite beam, specified in subsection 2 of NRS 484D.210 [DEF-NRS-484D-210-1-2] shall be deemed to avoid glare at all times, regardless of road contour and loading.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'a motor vehicle' is the defined term of DEF-NRS-484A-130, 'every vehicle which is self-propelled but not operated upon rails', admitted as the aggregate DEF-NRS-484A-130::motor_vehicle and claimed whole."
+  },
+  {
+   "span": "e3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Being operated is the motor vehicle's controlled motion: it is not at rest (drv.motion.at_rest fails), a vehicle moving on the road being taken to be operated; a vehicle at rest is left to the parked-vehicle lamp provisions."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.shoulder",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "The traveled portion of the highway is its roadway, st.roadway 'the part of a highway improved for vehicular traffic, excluding shoulder'; the shoulder adjacent thereto is st.shoulder 'the part of the highway beside the roadway not intended for vehicular traffic' lying on the same highway (st.on_way of an st.highway region). The vehicle is on them where its footprint overlaps one (rel.occupies)."
+  },
+  {
+   "span": "e5",
+   "atoms": [
+    "env.darkness",
+    "env.visibility",
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "source_spans": [
+    "e6"
+   ],
+   "justification": "The times are borrowed from NRS 484D.100: \"(a) At any time from one-half hour after sunset to one-half hour before sunrise; (b) At any other time when, because of insufficient light or unfavorable atmospheric conditions, persons and vehicles on the highway are not clearly discernible at a distance of 1,000 feet ahead; and (c) When directed by an official traffic control device.\" Read with the atoms of that law's own words: (a) env.darkness, 'insufficient natural light; the boundary relative to sunset and sunrise is a reading parameter'; (b) env.darkness, or env.visibility 'visibility distance (fog, dust, smoke)' below the quoted 1,000 feet, a borrowed figure read through the parameter p.lamps_required_discernment_distance, since it is not a figure of this law's own words; (c) a dev.regulatory_sign of code lamps_on whose conditions hold (prim.conditions_hold) governing (dev.governs) a travel region (st.travel_region) the vehicle's footprint overlaps (rel.occupies)."
+  },
+  {
+   "span": "e7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'the driver' is whoever controls the motor vehicle (DEF-NRS-484A-080, 'every person who drives or is in actual physical control of a vehicle'), not an aggregate: the duty binds the conduct of the motor vehicle s, of the aggregate DEF-NRS-484A-130::motor_vehicle, whoever or whatever controls it (observable_reading, agency)."
+  },
+  {
+   "span": "e8",
+   "atoms": [
+    "sig.headlamp"
+   ],
+   "derived": [],
+   "justification": "The distribution of light, or composite beam, the driver uses is the headlamp beam selected: sig.headlamp 'headlamp state in {off, low_beam, high_beam}'; headlamps off use no distribution of light."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "e9",
+   "standard": "directed high enough and of sufficient intensity to reveal persons and vehicles at a safe distance in advance of the vehicle",
+   "concepts": [
+    "sig.headlamp",
+    "kin.speed",
+    "env.wet_road",
+    "env.ice_or_snow"
+   ],
+   "params": [
+    "p.headlamp_sight_distance",
+    "p.perception_reaction_time",
+    "p.stopping_deceleration_dry",
+    "p.stopping_deceleration_wet",
+    "p.stopping_deceleration_ice"
+   ],
+   "convention": "Stopping sight distance model of highway geometric design: a beam reveals persons and vehicles at a safe distance where its reach is at least the vehicle's stopping distance, its speed (kin.speed) times p.perception_reaction_time plus its speed squared over twice the braking deceleration the surface allows (p.stopping_deceleration_ice where env.ice_or_snow holds, else p.stopping_deceleration_wet where env.wet_road holds, else p.stopping_deceleration_dry). The lower beam reaches p.headlamp_sight_distance; the upper beam reaches farther. The upper beam (high_beam) meets the bound; the lower beam (low_beam) meets it only where the stopping distance is at most p.headlamp_sight_distance, written as a product with no division by a measured atom; headlamps off never meet it.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "e6",
+   "as": "definition",
+   "source": "NRS-484D-100-1",
+   "why": "Only the qualifiers of time are borrowed: darkness, visibility below the stated distance, and a lamps_on device directing lamps. The duty of NRS 484D.100 to display lamps need not apply, hold or be complied with here: this law states its own duty, the beam the driver uses, for those times, and judges it whether or not the lamp display duty is met.",
+   "quote": "(a) At any time from one-half hour after sunset to one-half hour before sunrise; (b) At any other time when, because of insufficient light or unfavorable atmospheric conditions, persons and vehicles on the highway are not clearly discernible at a distance of 1,000 feet ahead; and (c) When directed by an official traffic control device."
+  },
+  {
+   "span": "e10",
+   "rule": "NRS_484D_215_1_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a motor vehicle, is not at rest (drv.motion.at_rest with p.halt_speed_tolerance fails) with its footprint on a roadway or a shoulder lying on a highway; one of the times of NRS 484D.100 holds (env.darkness; or env.visibility below p.lamps_required_discernment_distance, the borrowed 1,000 feet; or a lamps_on dev.regulatory_sign whose conditions hold governs a travel region s overlaps); and NRS_484D_215_1_o2, the limitation for an oncoming vehicle within 500 feet, does not apply to s.",
+ "obligation": "s's sig.headlamp state is high_beam; or it is low_beam and s's stopping distance (kin.speed times p.perception_reaction_time, plus kin.speed squared over twice the surface deceleration: p.stopping_deceleration_ice where env.ice_or_snow holds, else p.stopping_deceleration_wet where env.wet_road holds, else p.stopping_deceleration_dry) is at most p.headlamp_sight_distance. Headlamps off violate.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.lamps_required_discernment_distance",
+  "p.headlamp_sight_distance",
+  "p.perception_reaction_time",
+  "p.stopping_deceleration_dry",
+  "p.stopping_deceleration_wet",
+  "p.stopping_deceleration_ice"
+ ],
+ "narrowings": [
+  {
+   "span": "e3",
+   "why": "'is being operated' is read through the vehicle's controlled motion: a moving vehicle is taken to be operated; a vehicle at rest is not judged by this duty.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "e7",
+   "why": "'the driver' is read as the motor vehicle whose beam is judged, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "e9",
+   "why": "The aim and intensity of each beam are not observed: the lower beam is taken to reveal up to p.headlamp_sight_distance and the upper beam to reveal as far as a beam can; where even the upper beam would not reach the stopping distance, using it meets this duty, the speed being judged by other rules.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Night (env.darkness true), dry surface: s, a motor vehicle, travels on the roadway of a highway at a speed whose stopping distance exceeds p.headlamp_sight_distance, with sig.headlamp at low_beam; no vehicle is oncoming."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same night scene with sig.headlamp at high_beam."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Daylight (env.darkness false), env.visibility above the borrowed 1,000 feet, no lamps_on sign: s travels on the roadway at highway speed with its headlamps off."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "env.darkness is not observed, env.visibility is clear and no lamps_on sign is present; s travels at highway speed with sig.headlamp at low_beam.",
+   "masked": [
+    "env.darkness"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "Night, dry surface: s travels slowly, its stopping distance well within p.headlamp_sight_distance, with sig.headlamp at low_beam."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "Night: a vehicle oncoming to s (rel.oncoming) lies within the literal 500 feet of it, so NRS_484D_215_1_o2 applies; s travels at highway speed with sig.headlamp at low_beam."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "Night: s travels on the roadway with sig.headlamp off and no vehicle oncoming."
+  },
+  {
+   "name": "branch_4",
+   "expected": "violated",
+   "narrative": "Daylight (env.darkness false) but fog: env.visibility below the borrowed 1,000 feet; s travels at highway speed with its headlamps off and no vehicle oncoming."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.lamps_required_discernment_distance",
+   "unit": "m",
+   "value": 304.8,
+   "convention": "distance ahead at which persons and vehicles on the highway must be clearly discernible for the lamp-display times not to hold, as the borrowed words of the lamp-display statute fix it (1,000 feet): a visibility distance below it is a time at which lighted lamps are required",
+   "source": "the figure of the borrowed words of NRS 484D.100(1)(b), converted to metres"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

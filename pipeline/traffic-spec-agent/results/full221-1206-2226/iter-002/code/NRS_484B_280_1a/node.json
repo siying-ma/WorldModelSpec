@@ -1,0 +1,186 @@
+{
+ "node_id": "NRS_484B_280_1a",
+ "law_refs": [
+  "NRS-484B-280-1a"
+ ],
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "h2",
+   "text": "A driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "h3",
+   "text": "shall: (a) Exercise due care",
+   "role": "standard"
+  },
+  {
+   "id": "h4",
+   "text": "to avoid a collision",
+   "role": "obligation"
+  },
+  {
+   "id": "h5",
+   "text": "with a pedestrian",
+   "role": "trigger"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "elements": [
+  {
+   "span": "h2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as the aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails. The term does not include an electric bicycle or an electric scooter'); ru.aggregate 'membership of a legal aggregate'. 'A driver of' is a relational role, never membership (ru.aggregate 'Not a stand-in for: a relational role such as who drives or controls a vehicle'): it is read through the vehicle's controlled motion (agency reading, declared in narrowings)."
+  },
+  {
+   "span": "h4",
+   "atoms": [
+    "rel.contact"
+   ],
+   "derived": [],
+   "justification": "a collision is rel.contact 'the bodies of two road users ... touch or overlap (a collision)'; its exclusion 'Not a stand-in for: a near miss' is respected: a near miss is not read as a collision; the approach short of contact is read only by the operationalization of due care (h3)."
+  },
+  {
+   "span": "h5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "rel.contact",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is admitted as DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'). 'with a pedestrian' is the object of 'a collision' (h4): the pedestrian the duty concerns is the one with whom the subject's collision is to be avoided, so it is tied to s by the relations through which the duty reads a collision and its prospect: the bodies of s and p touch (rel.contact 'the bodies of two road users ... touch or overlap (a collision)'), or their centres approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within 'under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon') to a centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance 'the centre distance at that closest approach'). The primitives' exclusion ('alone establishes none of [contact, clearance, danger of a crash]') is respected: they mark only the prospect of a collision that engages due care, never a collision. The tie removes no observation at which the duty can be broken: for a pedestrian neither in contact with s nor in conflict with it, both limbs of the obligation hold whatever s does, so such a pedestrian changes no verdict but compliant into not applicable."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "h3",
+   "standard": "due care",
+   "concepts": [
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique for vehicle-pedestrian conflicts: where the vehicle and the pedestrian approach within p.pedestrian_crossing_conflict_horizon to below p.pedestrian_crossing_conflict_clearance, due care is shown by a response, the vehicle at rest or braking at a deceleration of at least p.conflict_response_deceleration",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user p other than s, of the aggregate DEF-NRS-484A-165::pedestrian, is in contact with s (rel_contact s p) or in conflict with s: the centres of s and p approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within s p) to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance s p). The relation to s is stated inside the same quantifier as the pedestrian class.",
+ "obligation": "For every road user p other than s, of the aggregate DEF-NRS-484A-165::pedestrian, that is in contact with s or in conflict with s as the applicability states (the same whole selection, bound again): the bodies of s and p are not in contact (not rel_contact s p); and where the centres of s and p approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance), s is at rest (drv.motion.at_rest with p.halt_speed_tolerance) or its longitudinal acceleration (kin.accel_longitudinal) is at most minus p.conflict_response_deceleration. Surrogate: due care is a standard of the driver's state of mind.",
+ "params": [
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "h2",
+   "why": "'A driver of' is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "h3",
+   "why": "due care is read only through the response to a predicted conflict (halting or braking) and the absence of contact; other aspects of care are not read. Due care is engaged only toward a pedestrian in contact with the vehicle or in predicted conflict with it; toward any other pedestrian the duty is met whatever the vehicle does, and the rule reports not applicable there rather than compliant.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A pedestrian steps into the roadway 15 m ahead of a car travelling at 10 m/s; their centres are predicted to come within 1 m in 1.5 s and the car neither brakes nor halts."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene, the car brakes at 4 m/s^2 and stops short of the pedestrian."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No pedestrian is in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car and the pedestrian are in conflict, the car is moving, and its longitudinal acceleration is not observed.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The car stands still while a pedestrian walks across 2.5 m ahead of its centre, their centres predicted to come within the clearance inside the horizon; the car complies by being at rest, not by braking."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A pedestrian steps out 4 m ahead of a car travelling at 10 m/s; the car brakes at 4 m/s^2 throughout but its body still touches the pedestrian's body before it stops: the collision is not avoided."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

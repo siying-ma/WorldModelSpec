@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 95340,
+  "stop_reason": "end_turn",
+  "session_id": "8394a2f8-623b-468f-b00a-9cd2484b7bec",
+  "total_cost_usd": 1.0677216000000003,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 79399,
+   "cache_read_input_tokens": 583420,
+   "output_tokens": 10935,
+   "output_tokens_details": {
+    "thinking_tokens": 4723
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 79399,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 660,
+     "cache_read_input_tokens": 83161,
+     "cache_creation_input_tokens": 949,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 949
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 10935,
+    "cacheReadInputTokens": 583420,
+    "cacheCreationInputTokens": 79399,
+    "webSearchRequests": 0,
+    "costUSD": 1.0677216000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4723,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 79399,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01RCrk2FmdLNjMqcz87p7szS",
+    "tool_input": {
+     "command": "python -m harness gate --help >/dev/null 2>&1; echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `drv.interaction.follows` on the first counted run, with 3 witnesses. The run before it, on the unchanged skeletons, returned `UNUSED_CLAIM` and the harness did not count it against the budget.\n\n**The body** (`library/TrafficSpec/Concepts/interaction/follows.lean`) says a follows b when all three hold:\n- b is ahead of a in a lane they share (`rel_ahead_behind_in_lane b a`);\n- their headings are aligned within `heading_tolerance` (`rel_same_direction a b`);\n- no road user c of the scene lies between them. That means none is ahead of a, has b ahead of it, and has a footprint on a lane that a's and b's footprints both overlap. The lane check covers `lane` and the kinds that refine it.\n\nI didn't write an explicit exclusion of a and b from the third-road-user check. A road user is never ahead of itself, so neither can count as \"between\". I declared no narrowings, because the contract spells out each part of the body.\n\n**The witnesses** (`library/TrafficSpecWitness/Concepts/interaction/follows.lean`):\n- **holds:** car 3 is ahead of a through one crossing lane and behind b through a second crossing lane. It isn't on lane 10, the only lane a and b share, so it doesn't count as between them. Building this took two crossing lanes. With a single crossing lane, a and b would both have to sit on it, and car 3 would then count as between them.\n- **fails:** car 3 sits in lane 10 between a and b.\n- **blind:** a and b in lane 10, with the lane-order and lane-occupancy atoms (`rel.ahead_behind_in_lane`, `rel.occupies`) masked.\n\n`task_result.md` is written in the working directory.",
+  "ttft_ms": 2100,
+  "type": "result",
+  "duration_ms": 116679,
+  "uuid": "dea51300-626b-41f1-883b-149181a47549",
+  "ttft_stream_ms": 1448,
+  "time_to_request_ms": 565,
+  "first_content_frame_ms": 1448,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 10935,
+    "cacheReadInputTokens": 583420,
+    "cacheCreationInputTokens": 79399,
+    "webSearchRequests": 0,
+    "costUSD": 1.0677216000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4723,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 79399,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:17:51.901Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

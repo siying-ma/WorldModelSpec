@@ -1,0 +1,185 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 10 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [
+    "equipment_specification_of_observed_use"
+   ],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "body": {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "roadway"
+           },
+           "var": "r"
+          },
+          "exists_region": {
+           "lit": "highway"
+          },
+          "var": "h"
+         },
+         {
+          "body": {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "shoulder"
+           },
+           "var": "r"
+          },
+          "exists_region": {
+           "lit": "highway"
+          },
+          "var": "h"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "args": [],
+          "atom": "env_darkness",
+          "params": []
+         },
+         {
+          "cmp": "lt",
+          "lhs": {
+           "args": [],
+           "measure": "env_visibility"
+          },
+          "rhs": {
+           "lit": {
+            "den": 5,
+            "num": 1524
+           },
+           "unit": "metre"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484D_165_3",
+   "intentions": [],
+   "laws": [
+    "NRS-484D-165-3"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "args": [
+     {
+      "var": "s"
+     }
+    ],
+    "atom": "sig_position_lamp",
+    "params": []
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "Attended or unattended, the vehicle is bound alike: the words name both, so whether anyone is in or by it does not change the duty."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "2c6053639114666c9e6c57f4",
+  "candidate_digest": "641c11036f73cb0e53b20559a240d5429f6bf8495e5a67db8ffde451e51ad936"
+ }
+}

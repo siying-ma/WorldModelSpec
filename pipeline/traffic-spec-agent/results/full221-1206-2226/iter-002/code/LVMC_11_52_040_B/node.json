@@ -1,0 +1,221 @@
+{
+ "node_id": "LVMC_11_52_040_B",
+ "law_refs": [
+  "LVMC-11-52-040-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Except as otherwise provided in this Chapter",
+   "role": "reference"
+  },
+  {
+   "id": "s2",
+   "text": "(B) No person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall stand or park",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "in a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "with the wheels of the vehicle farther than eighteen inches from the curb or edge of the roadway",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: \"the road user whose conduct a rule judges (the ego)\"; the person is read through the vehicle the duty concerns, as the index maps \"No person\"."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "\"stand\" (DEF-NRS-484A-250: \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\") is drv.motion.standing, carrying the definition's exception through its open-door reading; \"park\" (DEF-NRS-484A-155: \"the standing of a vehicle ... otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\") is a kind of standing, so \"stand or park\" is standing."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed whole."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "\"roadway\" (DEF-NRS-484A-220: \"that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder\") is st.roadway; rel.occupies anchors it to the vehicle."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "st.road_edge",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.road_edge: \"curb or edge of the roadway\" is exactly \"the curb or edge of the roadway\". st.region_geometry gives \"the ground distance from a road user's body outline to it (zero when they overlap)\". The wheels lie within the body outline, so the body's distance from the nearest road edge is the measure read (reading below); \"farther than eighteen inches\" is the law's literal."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "s1",
+   "rule": "LVMC_11_52_070",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "The words constrain where a vehicle may stand or be parked in a roadway (its distance from the curb)."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle that is standing (drv.motion.standing with speed_tolerance p.halt_speed_tolerance) with its footprint overlapping (rel.occupies) a roadway (st.roadway), and LVMC_11_52_070 does not apply to s.",
+ "obligation": "Some road edge (st.road_edge) lies within eighteen inches of the body of s: the ground distance from the body outline of s to that road edge (st.region_geometry) is at most eighteen inches. Violated where the distance from s to every road edge of the scene is more than eighteen inches; compliant where some road edge lies within it; unknown where a distance the verdict turns on is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s6",
+   "why": "No atom gives the position of the wheels; they lie within the body outline, so the body's ground distance to the curb is read in their place. A body more than eighteen inches from the curb has its wheels farther still; a wheel set in from the body side by more than the remaining margin is not detected.",
+   "kind": "reading"
+  },
+  {
+   "span": "s6",
+   "why": "\"the curb or edge of the roadway\" is the road edge nearest the vehicle: the duty is violated only where every road edge lies farther than eighteen inches.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car is at rest, doors closed, in the roadway with its body two metres from the nearest curb (double-parked)."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car is at rest, doors closed, in the roadway with its body a quarter metre from the curb."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car drives along the roadway two metres from the curb."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car is at rest in the roadway; the geometry of the road edges is not observed.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The car is at rest at an angle in a parking space whose angle_marking is true, its body more than eighteen inches from the curb: LVMC_11_52_070 applies."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A car with doors closed in the roadway, its body two metres from the nearest curb, is at rest."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same car in the same place is moving."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s6",
+   "text": "eighteen inches",
+   "value": 18,
+   "unit": "in"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle localisation and odometry"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "LVMC_11_52_070": "cfdfddbd84c5d301e4a194ef81d695766b3513ceae7bd1b745750fcb9a367c37"
+ },
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

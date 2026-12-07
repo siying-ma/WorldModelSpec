@@ -1,0 +1,196 @@
+{
+ "node_id": "NRS_484B_587_1",
+ "law_refs": [
+  "NRS-484B-587-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "When official traffic-control devices are erected giving notice thereof,",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "a person",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "shall not drive a vehicle onto or from any controlled-access highway",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "except at those entrances and exits which are indicated by such devices.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "st.ramp_lane"
+   ],
+   "derived": [],
+   "justification": "The devices giving notice of where access to a controlled-access highway is allowed are the entrance and exit signs: dev.regulatory_sign is 'a point regulation by catalogue code' whose codes include 'entrance, exit'; dev.governs is 'the travel regions whose traffic the device controls — a lane, reserved lane, turn lane ...', here the entrance or exit lane, st.ramp_lane, 'an entrance or exit lane: a lane by which vehicles enter a roadway's through lanes or leave them'. DEF-NRS-484A-145: an official traffic-control device is 'every sign, signal, marking and device ... placed or erected by a public authority ... for the purpose of regulating, warning or guiding traffic'; that the sign is official is read from its presence (status reading). The sign is not a stand-in for a manoeuvre ('a prohibition sign is a condition'): it is read as the condition that the devices are erected. The ramp lane is no stand-in for a through lane or the controlled-access highway itself: it is the lane the sign governs."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. The person who drives is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.controlled_access"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.position.leaves_region"
+   ],
+   "justification": "'vehicle' is admitted as the aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway, except ...'); claimed as the aggregate, never expanded. Driving onto or from the highway is the vehicle's entry into or departure from it: drv.position.enters_region 'its footprint overlaps the region here and did not overlap it at the previous observation'; drv.position.leaves_region 'its footprint does not overlap the region here and overlapped it at the previous observation'. Both are events at one observation, which is the act the words forbid. st.controlled_access: 'a highway with access only at designated points, and its entrance and exit lanes', which is DEF-NRS-484A-060's 'every highway to or from which owners or occupants of abutting lands and other persons have no legal right of access except at such points only'. rel.occupies ('a road user's footprint overlaps a lane / region (... controlled-access lane ...)') anchors the subject on it; onto and from are its entry and departure over that region."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "rel.occupies",
+    "st.ramp_lane",
+    "dev.regulatory_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "The entrances and exits indicated by the devices are the entrance or exit lanes (st.ramp_lane, 'a lane by which vehicles enter a roadway's through lanes or leave them') governed (dev.governs) by a regulatory sign of code entrance, respectively exit. An entry is made at an indicated entrance where, at the entry observation, the vehicle's footprint overlaps (rel.occupies) such a lane governed by an entrance sign; a departure at an indicated exit where, at the observation before it left, its footprint overlapped such a lane governed by an exit sign. The ramp lane is no stand-in for the controlled-access highway: the contract of st.ramp_lane says it 'does not say that the lane lies on a controlled-access highway', which s6 reads."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, enters a controlled-access region h (drv.position.enters_region s h) or leaves it (drv.position.leaves_region s h) at the observation, and some regulatory sign of code entrance or exit governs a ramp lane of the scene (the devices are erected).",
+ "obligation": "Where s enters h: at that observation s's footprint overlaps a ramp lane governed by a regulatory sign of code entrance. Where s leaves h: at the observation before it left, s's footprint overlapped a ramp lane governed by a regulatory sign of code exit (read with a past operator, e.g. 'not on h, since on h and on such an exit lane'). Otherwise the entry or departure is violated.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "That the devices are official and erected is read from the presence of entrance or exit signs governing a ramp lane of the scene; the notice they give is read as the scene's having such signs, no relation of the sign to the particular highway being recorded beyond the ramp lane it governs.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s3",
+   "why": "The person who drives is read through the vehicle's controlled motion, whoever or whatever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s4",
+   "why": "Driving onto or from the highway is read as the vehicle's footprint entering or leaving the controlled-access region.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car on a frontage road crosses directly onto the controlled-access region h through a gap in the fence: at its entry it overlaps no ramp lane; elsewhere an entrance sign governs a ramp lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car enters h through a ramp lane governed by a regulatory sign of code entrance: at its entry observation it overlaps that ramp lane."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car travels on a surface street and never enters or leaves a controlled-access region."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Entrance signs govern a ramp lane; the car's occupancy of h is unobserved, so whether it enters h, and where, is unknown.",
+   "masked": [
+    "rel.occupies"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,380 @@
+{
+ "node_id": "NRS_484B_627_1b",
+ "law_refs": [
+  "NRS-484B-627-1b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. If any driver or operator of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "drives or operates a motor vehicle",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "at a speed so slow as to impede the forward movement",
+   "role": "standard"
+  },
+  {
+   "id": "s4",
+   "text": "of traffic proceeding immediately behind the driver or operator,",
+   "role": "trigger"
+  },
+  {
+   "id": "s5",
+   "text": "the driver or operator shall:",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "(b) If the highway has two or more clearly marked lanes for traffic traveling in the direction in which the driver or operator is traveling,",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "drive in the extreme right-hand lane",
+   "role": "obligation"
+  },
+  {
+   "id": "s8",
+   "text": "except when necessary",
+   "role": "standard"
+  },
+  {
+   "id": "s9",
+   "text": "to pass other slowly moving vehicles;",
+   "role": "exception"
+  },
+  {
+   "id": "s10",
+   "text": "or",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"motor vehicle\" is an admitted aggregate (DEF-NRS-484A-130: \"every vehicle which is self-propelled but not operated upon rails\"), claimed as ru.aggregate, whose contract is \"membership of a legal aggregate\"; it is not expanded into classes. \"driver\" (DEF-NRS-484A-080) is no aggregate: it names who controls the vehicle and is read through the vehicle's controlled motion (agency reading on s2)."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Same words as NRS_484B_627_1a: \"drives or operates\" is read through the vehicle's controlled motion, the negation of drv.motion.at_rest (\"complete cessation from movement, observed on the sampled speed\"), with p.halt_speed_tolerance standing for the speed resolution; the vehicle is of the motor vehicle aggregate."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [
+    "drv.interaction.follows",
+    "drv.motion.at_rest"
+   ],
+   "justification": "Reused mapping of NRS_484B_627_1a. \"traffic\" is the admitted aggregate DEF-NRS-484A-285 (\"pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel\"). \"proceeding immediately behind\" is drv.interaction.follows(t, s): \"b is ahead of a in the same lane ... and no third road user ... is ahead of a and behind b ... so that b is the road user immediately ahead of a\", with t the follower; \"proceeding\" is t moving, the negation of drv.motion.at_rest. The follows contract excludes \"a road user ahead in another lane\" and \"an oncoming road user\", which are not traffic proceeding behind, so its exclusions do not apply."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "Reused mapping of NRS_484B_627_1a: the driver or operator owes the duty through the motor vehicle it drives, ru.aggregate \"membership of a legal aggregate\" of DEF-NRS-484A-130."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.highway",
+    "st.on_way",
+    "st.lane_adjacency",
+    "st.lane_direction",
+    "st.lane_marking",
+    "kin.heading"
+   ],
+   "derived": [],
+   "justification": "The highway is the one whose lane the subject occupies: rel.occupies (\"a road user's footprint overlaps a lane / region\") binds a lane l (st.lane: \"a longitudinal strip of roadway for one line of vehicles\") that lies on a highway (st.on_way: \"the public way (a highway region) a structure region lies on\"; st.highway). \"two or more ... lanes for traffic traveling in the direction\" is st.lane_adjacency's \"count of lanes in that direction\" of l, at least the literal two; \"in the direction in which the driver or operator is traveling\" is l's st.lane_direction (\"direction of travel designated for a structure\") aligned with the subject's kin.heading (\"direction the body points\") within p.following_heading_tolerance. \"clearly marked\" follows the ontology's reading of a clearly marked marking: st.lane_marking of type broken, solid, double_solid, solid_broken or dotted on the side l shares with its neighbour (a curb or none is no marking). st.lane_adjacency is \"Not a stand-in for: the marking between two lanes\", which is why st.lane_marking is claimed beside it."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "\"the extreme right-hand lane\" is the lane of that direction with no right neighbour: st.lane_adjacency's \"ordinal 1 is the leftmost lane, looking along the lane's direction\", so the extreme right lane is the one whose ordinal is its count; \"drive in\" is the subject's footprint overlapping that lane (rel.occupies) and no other lane of that direction. Same mapping kind as \"in the extreme left lane\" of NRS_484B_208_1."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.interaction.passes_alongside",
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"pass other slowly moving vehicles\" is drv.interaction.passes_alongside(s, v): \"Road user a moves past road user b ... side by side with it and faster than it, travelling the same way\", so v moves more slowly than s; \"moving\" is v not at rest (drv.motion.at_rest negated); \"vehicles\" is the admitted aggregate DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"). The concept's exclusion of \"a road user moving the other way\" does not apply: a vehicle passed is travelling the same way."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s3",
+   "standard": "at a speed so slow as to impede the forward movement",
+   "concepts": [
+    "kin.speed",
+    "dev.speed_limit_sign",
+    "dev.speed_limit_beacon",
+    "dev.governs",
+    "rel.surface_gap",
+    "drv.interaction.follows"
+   ],
+   "params": [
+    "p.impeding_speed_margin",
+    "p.following_time_headway_dry",
+    "p.following_heading_tolerance"
+   ],
+   "convention": "Same reading as NRS_484B_627_1a. The subject's speed (kin.speed) is below the value of a maximum speed limit sign (dev.speed_limit_sign kind maximum) governing the lane it occupies (dev.governs), in effect by the beacon reading (dev.speed_limit_beacon), less p.impeding_speed_margin (the speed differential at which platoons form behind a slow vehicle); and the traffic road user t that follows it closely enough to be held back: the surface gap (rel.surface_gap) between them is at most t's speed times p.following_time_headway_dry (two-second rule). The bound moves with the posted limit and with the follower's speed.",
+   "surrogate": false
+  },
+  {
+   "span": "s8",
+   "standard": "necessary to pass",
+   "concepts": [
+    "drv.interaction.passes_alongside"
+   ],
+   "params": [
+    "p.pass_manoeuvre_time",
+    "p.following_heading_tolerance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "Leaving the extreme right lane is necessary to pass where the subject passes alongside a slower moving vehicle at the observation or at some observation within p.pass_manoeuvre_time behind or ahead of it: the window covers the closing on the vehicle before drawing alongside and the move back after drawing clear, the initial and final manoeuvres of a pass on a multilane highway.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s9",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a motor vehicle, moving (not drv.motion.at_rest with p.halt_speed_tolerance), has its footprint on a lane l lying on a highway whose designated direction is aligned with s's heading (dot product at least p.following_heading_tolerance); l's count of lanes in that direction (st.lane_adjacency) is at least the literal two and l is clearly marked (a painted marking of type broken, solid, double_solid, solid_broken or dotted recorded on a side l shares with a neighbour); s's speed is below the value of a maximum speed limit sign in effect (beacon reading) governing l less p.impeding_speed_margin; and some road user t of the traffic aggregate, t not s, moving, follows s (drv.interaction.follows(t, s), p.following_heading_tolerance) with the surface gap between them at most t's speed times p.following_time_headway_dry.",
+ "obligation": "s's footprint overlaps a lane of that direction lying on that highway whose ordinal equals its count (no right neighbour, st.lane_adjacency) and overlaps no other lane of that direction. Exception (meets the duty): at the observation or at some observation within p.pass_manoeuvre_time behind or ahead of it, s passes alongside (drv.interaction.passes_alongside(s, v), p.following_heading_tolerance, p.halt_speed_tolerance) a moving vehicle v (vehicle aggregate, not at rest), v not s.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.impeding_speed_margin",
+  "p.following_time_headway_dry",
+  "p.following_heading_tolerance",
+  "p.pass_manoeuvre_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "\"drives or operates\" and \"driver or operator\" are read through the motor vehicle's controlled motion, whoever or whatever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "\"clearly marked\" is read through the painted lane marking the scene records on the side the lanes share; its clarity or wear is not modelled.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s3",
+   "why": "Slowness is measured against the posted maximum limit governing the lane; where no maximum speed limit sign in effect governs the lane, the speed condition is not shown and the node does not apply. Impeding is read only through a traffic road user following in the same lane within the headway bound, not through traffic in other lanes.",
+   "kind": "reading"
+  },
+  {
+   "span": "s8",
+   "why": "Necessity to pass is read as passing alongside a slower moving vehicle within the manoeuvre window; whether the pass itself could have been avoided is not judged.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car travels in the left lane of a highway with two marked lanes in its direction (broken white marking between them), well below the posted maximum limit governing the lane; another car follows it closely in that lane; no vehicle is anywhere near to be passed."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same slow car with the same close follower travels in the right lane (no right neighbour) of the two marked lanes."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car travels in the left lane at the posted limit, with no road user following it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the source does not record the lane adjacency (neighbours, ordinal, count) of the lane the car occupies.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As in forbid, but the slow car is drawing past a still slower moving truck in the right lane."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As in forbid, but the highway has only one lane in the car's direction."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s6",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle tracking and odometry"
+  },
+  {
+   "name": "p.impeding_speed_margin",
+   "unit": "m/s",
+   "value": 4.5,
+   "convention": "amount by which a vehicle's speed falls below the posted maximum limit of its way at which it travels so slow that traffic behind it is held back: about ten miles per hour, the speed differential at which following platoons form behind a slow vehicle on two-lane highways",
+   "source": "Highway Capacity Manual, two-lane highway platooning"
+  },
+  {
+   "name": "p.following_time_headway_dry",
+   "unit": "s",
+   "value": 2.0,
+   "convention": "two-second following rule on a dry surface",
+   "source": "driver handbook following-distance rule"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-level tracking heading noise"
+  },
+  {
+   "name": "p.pass_manoeuvre_time",
+   "unit": "s",
+   "value": 10.0,
+   "convention": "time a vehicle spends out of the right lane before drawing alongside a slower vehicle it passes, and after drawing clear of it before it returns: the closing and return manoeuvres of a pass on a multilane highway, about a lane change each and a closing at a modest speed difference",
+   "source": "AASHTO passing manoeuvre phases"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.follows": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

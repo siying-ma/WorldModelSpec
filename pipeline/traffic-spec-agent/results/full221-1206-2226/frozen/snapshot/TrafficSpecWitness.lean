@@ -4,7 +4,12 @@
 -/
 import TrafficSpec
 import TrafficSpec.Core.Evidence.Builders
+import TrafficSpecWitness.LVMC_11.LVMC_11_12_070_A_o1
+import TrafficSpecWitness.LVMC_11.LVMC_11_12_070_A_o2
+import TrafficSpecWitness.LVMC_11.LVMC_11_12_080_A
+import TrafficSpecWitness.LVMC_11.LVMC_11_12_080_B
 import TrafficSpecWitness.LVMC_11.LVMC_11_16_030
+import TrafficSpecWitness.LVMC_11.LVMC_11_16_040
 import TrafficSpecWitness.LVMC_11.LVMC_11_16_060
 import TrafficSpecWitness.LVMC_11.LVMC_11_16_090_A_o1
 import TrafficSpecWitness.LVMC_11.LVMC_11_18_020
@@ -16,6 +21,7 @@ import TrafficSpecWitness.LVMC_11.LVMC_11_22_010
 import TrafficSpecWitness.LVMC_11.LVMC_11_22_020
 import TrafficSpecWitness.LVMC_11.LVMC_11_22_040_o1
 import TrafficSpecWitness.LVMC_11.LVMC_11_22_040_o2
+import TrafficSpecWitness.LVMC_11.LVMC_11_22_050
 import TrafficSpecWitness.LVMC_11.LVMC_11_22_070
 import TrafficSpecWitness.LVMC_11.LVMC_11_22_090_o1
 import TrafficSpecWitness.LVMC_11.LVMC_11_22_090_o2
@@ -24,6 +30,8 @@ import TrafficSpecWitness.LVMC_11.LVMC_11_27_010_A
 import TrafficSpecWitness.LVMC_11.LVMC_11_28_060_o2
 import TrafficSpecWitness.LVMC_11.LVMC_11_28_060_o3
 import TrafficSpecWitness.LVMC_11.LVMC_11_28_060_o4
+import TrafficSpecWitness.LVMC_11.LVMC_11_30_020_o1
+import TrafficSpecWitness.LVMC_11.LVMC_11_30_020_o2
 import TrafficSpecWitness.LVMC_11.LVMC_11_30_040
 import TrafficSpecWitness.LVMC_11.LVMC_11_30_050
 import TrafficSpecWitness.LVMC_11.LVMC_11_30_060_A
@@ -45,6 +53,7 @@ import TrafficSpecWitness.LVMC_11.LVMC_11_40_100_o2
 import TrafficSpecWitness.LVMC_11.LVMC_11_40_110
 import TrafficSpecWitness.LVMC_11.LVMC_11_40_120
 import TrafficSpecWitness.LVMC_11.LVMC_11_40_130
+import TrafficSpecWitness.LVMC_11.LVMC_11_40_140_o1
 import TrafficSpecWitness.LVMC_11.LVMC_11_40_140_o2
 import TrafficSpecWitness.LVMC_11.LVMC_11_40_180_A
 import TrafficSpecWitness.LVMC_11.LVMC_11_40_180_B
@@ -60,9 +69,12 @@ import TrafficSpecWitness.LVMC_11.LVMC_11_46_030_o2
 import TrafficSpecWitness.LVMC_11.LVMC_11_48_050
 import TrafficSpecWitness.LVMC_11.LVMC_11_48_060
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_030_A
+import TrafficSpecWitness.LVMC_11.LVMC_11_52_040_A
+import TrafficSpecWitness.LVMC_11.LVMC_11_52_040_B
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_050
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_060
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_070
+import TrafficSpecWitness.LVMC_11.LVMC_11_52_130_A1
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_130_A10
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_130_A11
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_130_A12
@@ -81,6 +93,7 @@ import TrafficSpecWitness.LVMC_11.LVMC_11_52_136
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_300
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_305_A
 import TrafficSpecWitness.LVMC_11.LVMC_11_52_340
+import TrafficSpecWitness.LVMC_11.LVMC_11_60_020
 import TrafficSpecWitness.LVMC_11.LVMC_11_60_030_A5
 import TrafficSpecWitness.LVMC_11.LVMC_11_60_080
 import TrafficSpecWitness.LVMC_11.LVMC_11_60_090
@@ -90,9 +103,14 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_110
 import TrafficSpecWitness.NRS_484B.NRS_484B_113_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_113_3
 import TrafficSpecWitness.NRS_484B.NRS_484B_117_1
+import TrafficSpecWitness.NRS_484B.NRS_484B_127_1
+import TrafficSpecWitness.NRS_484B.NRS_484B_127_2
+import TrafficSpecWitness.NRS_484B.NRS_484B_127_3
 import TrafficSpecWitness.NRS_484B.NRS_484B_153_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_153_3
 import TrafficSpecWitness.NRS_484B.NRS_484B_203_1_o1
+import TrafficSpecWitness.NRS_484B.NRS_484B_203_1_o2
+import TrafficSpecWitness.NRS_484B.NRS_484B_208_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_210_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_210_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_210_3
@@ -100,6 +118,7 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_213_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_213_2a
 import TrafficSpecWitness.NRS_484B.NRS_484B_213_2b
 import TrafficSpecWitness.NRS_484B.NRS_484B_213_2c
+import TrafficSpecWitness.NRS_484B.NRS_484B_217_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_220_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_220_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_223_1b
@@ -110,35 +129,56 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_223_4a
 import TrafficSpecWitness.NRS_484B.NRS_484B_223_4b
 import TrafficSpecWitness.NRS_484B.NRS_484B_227_1_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_227_1_o2
+import TrafficSpecWitness.NRS_484B.NRS_484B_250_1
+import TrafficSpecWitness.NRS_484B.NRS_484B_250_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_250_4_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_250_4_o2
+import TrafficSpecWitness.NRS_484B.NRS_484B_253_o2
+import TrafficSpecWitness.NRS_484B.NRS_484B_257_1_o1
+import TrafficSpecWitness.NRS_484B.NRS_484B_257_1_o2
+import TrafficSpecWitness.NRS_484B.NRS_484B_257_2_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_260
 import TrafficSpecWitness.NRS_484B.NRS_484B_263_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_263_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_267_1a
 import TrafficSpecWitness.NRS_484B.NRS_484B_267_1b_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_267_1b_o2
+import TrafficSpecWitness.NRS_484B.NRS_484B_267_1c
 import TrafficSpecWitness.NRS_484B.NRS_484B_267_2b
 import TrafficSpecWitness.NRS_484B.NRS_484B_267_2c
+import TrafficSpecWitness.NRS_484B.NRS_484B_267_2d
 import TrafficSpecWitness.NRS_484B.NRS_484B_270_2a_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_270_2a_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_270_2b_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_270_2b_o3
+import TrafficSpecWitness.NRS_484B.NRS_484B_270_3_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_270_3_o2
+import TrafficSpecWitness.NRS_484B.NRS_484B_270_5a
+import TrafficSpecWitness.NRS_484B.NRS_484B_270_7a
 import TrafficSpecWitness.NRS_484B.NRS_484B_270_7b
+import TrafficSpecWitness.NRS_484B.NRS_484B_280_1a
 import TrafficSpecWitness.NRS_484B.NRS_484B_280_1c
+import TrafficSpecWitness.NRS_484B.NRS_484B_287_1a
+import TrafficSpecWitness.NRS_484B.NRS_484B_287_1b
+import TrafficSpecWitness.NRS_484B.NRS_484B_287_1c
+import TrafficSpecWitness.NRS_484B.NRS_484B_287_1d
+import TrafficSpecWitness.NRS_484B.NRS_484B_287_1e
 import TrafficSpecWitness.NRS_484B.NRS_484B_290_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_290_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_290_o3
 import TrafficSpecWitness.NRS_484B.NRS_484B_293
+import TrafficSpecWitness.NRS_484B.NRS_484B_297_1
+import TrafficSpecWitness.NRS_484B.NRS_484B_297_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_297_6_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_297_6_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_12a
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_12b
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_4a_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_5a_o1
+import TrafficSpecWitness.NRS_484B.NRS_484B_307_6a
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_7a_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8a_o1
+import TrafficSpecWitness.NRS_484B.NRS_484B_307_8a_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8c
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8d
 import TrafficSpecWitness.NRS_484B.NRS_484B_307_8e
@@ -150,6 +190,7 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_350_1b
 import TrafficSpecWitness.NRS_484B.NRS_484B_360_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_363_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_363_2
+import TrafficSpecWitness.NRS_484B.NRS_484B_363_3
 import TrafficSpecWitness.NRS_484B.NRS_484B_363_4
 import TrafficSpecWitness.NRS_484B.NRS_484B_400_1_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_400_1_o2
@@ -157,9 +198,11 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_400_2a
 import TrafficSpecWitness.NRS_484B.NRS_484B_400_2b
 import TrafficSpecWitness.NRS_484B.NRS_484B_403_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_403_3
+import TrafficSpecWitness.NRS_484B.NRS_484B_407
 import TrafficSpecWitness.NRS_484B.NRS_484B_410_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_410_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_413_2
+import TrafficSpecWitness.NRS_484B.NRS_484B_413_3
 import TrafficSpecWitness.NRS_484B.NRS_484B_440_1_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_440_1_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_440_1_o3
@@ -182,6 +225,7 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_457_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_460
 import TrafficSpecWitness.NRS_484B.NRS_484B_473_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_477_1a
+import TrafficSpecWitness.NRS_484B.NRS_484B_477_1b
 import TrafficSpecWitness.NRS_484B.NRS_484B_477_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_490
 import TrafficSpecWitness.NRS_484B.NRS_484B_493
@@ -189,10 +233,16 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_497
 import TrafficSpecWitness.NRS_484B.NRS_484B_500
 import TrafficSpecWitness.NRS_484B.NRS_484B_503
 import TrafficSpecWitness.NRS_484B.NRS_484B_507_1
+import TrafficSpecWitness.NRS_484B.NRS_484B_510
 import TrafficSpecWitness.NRS_484B.NRS_484B_513
+import TrafficSpecWitness.NRS_484B.NRS_484B_517
+import TrafficSpecWitness.NRS_484B.NRS_484B_533
 import TrafficSpecWitness.NRS_484B.NRS_484B_557_o1
 import TrafficSpecWitness.NRS_484B.NRS_484B_557_o2
+import TrafficSpecWitness.NRS_484B.NRS_484B_560_3_o1
+import TrafficSpecWitness.NRS_484B.NRS_484B_560_3_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_560_7a
+import TrafficSpecWitness.NRS_484B.NRS_484B_587_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_587_2a
 import TrafficSpecWitness.NRS_484B.NRS_484B_587_2b
 import TrafficSpecWitness.NRS_484B.NRS_484B_600_1a
@@ -200,6 +250,8 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_600_1c
 import TrafficSpecWitness.NRS_484B.NRS_484B_600_1e
 import TrafficSpecWitness.NRS_484B.NRS_484B_603_1
 import TrafficSpecWitness.NRS_484B.NRS_484B_620_2
+import TrafficSpecWitness.NRS_484B.NRS_484B_627_1a
+import TrafficSpecWitness.NRS_484B.NRS_484B_627_1b
 import TrafficSpecWitness.NRS_484B.NRS_484B_627_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_633_2
 import TrafficSpecWitness.NRS_484B.NRS_484B_653_1a
@@ -209,12 +261,17 @@ import TrafficSpecWitness.NRS_484B.NRS_484B_777_1_o2
 import TrafficSpecWitness.NRS_484B.NRS_484B_777_3
 import TrafficSpecWitness.NRS_484B.NRS_484B_785_1a
 import TrafficSpecWitness.NRS_484B.NRS_484B_913
+import TrafficSpecWitness.NRS_484D.NRS_484D_165_3
 import TrafficSpecWitness.NRS_484D.NRS_484D_165_4
+import TrafficSpecWitness.NRS_484D.NRS_484D_215_1_o1
+import TrafficSpecWitness.NRS_484D.NRS_484D_215_1_o2
 import TrafficSpecWitness.NRS_484D.NRS_484D_400_5
 import TrafficSpecWitness.NRS_486.NRS_486_341
 import TrafficSpecWitness.NRS_486.NRS_486_351_1
 import TrafficSpecWitness.NRS_486.NRS_486_351_2
+import TrafficSpecWitness.Concepts.control.stop_go_signal_operating
 import TrafficSpecWitness.Concepts.interaction.abreast
+import TrafficSpecWitness.Concepts.interaction.follows
 import TrafficSpecWitness.Concepts.interaction.in_path_ahead
 import TrafficSpecWitness.Concepts.interaction.passes_alongside
 import TrafficSpecWitness.Concepts.interaction.passes_from_behind
@@ -235,6 +292,7 @@ import TrafficSpecWitness.Concepts.position.enters_region
 import TrafficSpecWitness.Concepts.position.halted_short_of_entrance_mark
 import TrafficSpecWitness.Concepts.position.lateral_intrusion
 import TrafficSpecWitness.Concepts.position.leaves_region
+import TrafficSpecWitness.Concepts.road.priority_way_at
 import TrafficSpecWitness.Concepts.road.yield_controlled_carrier
 namespace TrafficSpecWitness
 open TrafficSpec
@@ -243,7 +301,12 @@ def witnessRun (rules : List TrafficSpec.Rule) (sc : TrafficSpec.Scenario) (cs :
     Except String TrafficSpec.Verdict :=
   sc.run rules cs
 /-- Every registered node scenario, in file order. -/
-def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios ++
+def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_12_070_A_o1.scenarios ++
+  TrafficSpecWitness.LVMC_11_12_070_A_o2.scenarios ++
+  TrafficSpecWitness.LVMC_11_12_080_A.scenarios ++
+  TrafficSpecWitness.LVMC_11_12_080_B.scenarios ++
+  TrafficSpecWitness.LVMC_11_16_030.scenarios ++
+  TrafficSpecWitness.LVMC_11_16_040.scenarios ++
   TrafficSpecWitness.LVMC_11_16_060.scenarios ++
   TrafficSpecWitness.LVMC_11_16_090_A_o1.scenarios ++
   TrafficSpecWitness.LVMC_11_18_020.scenarios ++
@@ -255,6 +318,7 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.LVMC_11_22_020.scenarios ++
   TrafficSpecWitness.LVMC_11_22_040_o1.scenarios ++
   TrafficSpecWitness.LVMC_11_22_040_o2.scenarios ++
+  TrafficSpecWitness.LVMC_11_22_050.scenarios ++
   TrafficSpecWitness.LVMC_11_22_070.scenarios ++
   TrafficSpecWitness.LVMC_11_22_090_o1.scenarios ++
   TrafficSpecWitness.LVMC_11_22_090_o2.scenarios ++
@@ -263,6 +327,8 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.LVMC_11_28_060_o2.scenarios ++
   TrafficSpecWitness.LVMC_11_28_060_o3.scenarios ++
   TrafficSpecWitness.LVMC_11_28_060_o4.scenarios ++
+  TrafficSpecWitness.LVMC_11_30_020_o1.scenarios ++
+  TrafficSpecWitness.LVMC_11_30_020_o2.scenarios ++
   TrafficSpecWitness.LVMC_11_30_040.scenarios ++
   TrafficSpecWitness.LVMC_11_30_050.scenarios ++
   TrafficSpecWitness.LVMC_11_30_060_A.scenarios ++
@@ -284,6 +350,7 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.LVMC_11_40_110.scenarios ++
   TrafficSpecWitness.LVMC_11_40_120.scenarios ++
   TrafficSpecWitness.LVMC_11_40_130.scenarios ++
+  TrafficSpecWitness.LVMC_11_40_140_o1.scenarios ++
   TrafficSpecWitness.LVMC_11_40_140_o2.scenarios ++
   TrafficSpecWitness.LVMC_11_40_180_A.scenarios ++
   TrafficSpecWitness.LVMC_11_40_180_B.scenarios ++
@@ -299,9 +366,12 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.LVMC_11_48_050.scenarios ++
   TrafficSpecWitness.LVMC_11_48_060.scenarios ++
   TrafficSpecWitness.LVMC_11_52_030_A.scenarios ++
+  TrafficSpecWitness.LVMC_11_52_040_A.scenarios ++
+  TrafficSpecWitness.LVMC_11_52_040_B.scenarios ++
   TrafficSpecWitness.LVMC_11_52_050.scenarios ++
   TrafficSpecWitness.LVMC_11_52_060.scenarios ++
   TrafficSpecWitness.LVMC_11_52_070.scenarios ++
+  TrafficSpecWitness.LVMC_11_52_130_A1.scenarios ++
   TrafficSpecWitness.LVMC_11_52_130_A10.scenarios ++
   TrafficSpecWitness.LVMC_11_52_130_A11.scenarios ++
   TrafficSpecWitness.LVMC_11_52_130_A12.scenarios ++
@@ -320,6 +390,7 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.LVMC_11_52_300.scenarios ++
   TrafficSpecWitness.LVMC_11_52_305_A.scenarios ++
   TrafficSpecWitness.LVMC_11_52_340.scenarios ++
+  TrafficSpecWitness.LVMC_11_60_020.scenarios ++
   TrafficSpecWitness.LVMC_11_60_030_A5.scenarios ++
   TrafficSpecWitness.LVMC_11_60_080.scenarios ++
   TrafficSpecWitness.LVMC_11_60_090.scenarios ++
@@ -329,9 +400,14 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_113_2.scenarios ++
   TrafficSpecWitness.NRS_484B_113_3.scenarios ++
   TrafficSpecWitness.NRS_484B_117_1.scenarios ++
+  TrafficSpecWitness.NRS_484B_127_1.scenarios ++
+  TrafficSpecWitness.NRS_484B_127_2.scenarios ++
+  TrafficSpecWitness.NRS_484B_127_3.scenarios ++
   TrafficSpecWitness.NRS_484B_153_2.scenarios ++
   TrafficSpecWitness.NRS_484B_153_3.scenarios ++
   TrafficSpecWitness.NRS_484B_203_1_o1.scenarios ++
+  TrafficSpecWitness.NRS_484B_203_1_o2.scenarios ++
+  TrafficSpecWitness.NRS_484B_208_1.scenarios ++
   TrafficSpecWitness.NRS_484B_210_1.scenarios ++
   TrafficSpecWitness.NRS_484B_210_2.scenarios ++
   TrafficSpecWitness.NRS_484B_210_3.scenarios ++
@@ -339,6 +415,7 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_213_2a.scenarios ++
   TrafficSpecWitness.NRS_484B_213_2b.scenarios ++
   TrafficSpecWitness.NRS_484B_213_2c.scenarios ++
+  TrafficSpecWitness.NRS_484B_217_2.scenarios ++
   TrafficSpecWitness.NRS_484B_220_1.scenarios ++
   TrafficSpecWitness.NRS_484B_220_2.scenarios ++
   TrafficSpecWitness.NRS_484B_223_1b.scenarios ++
@@ -349,35 +426,56 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_223_4b.scenarios ++
   TrafficSpecWitness.NRS_484B_227_1_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_227_1_o2.scenarios ++
+  TrafficSpecWitness.NRS_484B_250_1.scenarios ++
+  TrafficSpecWitness.NRS_484B_250_2.scenarios ++
   TrafficSpecWitness.NRS_484B_250_4_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_250_4_o2.scenarios ++
+  TrafficSpecWitness.NRS_484B_253_o2.scenarios ++
+  TrafficSpecWitness.NRS_484B_257_1_o1.scenarios ++
+  TrafficSpecWitness.NRS_484B_257_1_o2.scenarios ++
+  TrafficSpecWitness.NRS_484B_257_2_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_260.scenarios ++
   TrafficSpecWitness.NRS_484B_263_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_263_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_267_1a.scenarios ++
   TrafficSpecWitness.NRS_484B_267_1b_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_267_1b_o2.scenarios ++
+  TrafficSpecWitness.NRS_484B_267_1c.scenarios ++
   TrafficSpecWitness.NRS_484B_267_2b.scenarios ++
   TrafficSpecWitness.NRS_484B_267_2c.scenarios ++
+  TrafficSpecWitness.NRS_484B_267_2d.scenarios ++
   TrafficSpecWitness.NRS_484B_270_2a_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_270_2a_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_270_2b_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_270_2b_o3.scenarios ++
+  TrafficSpecWitness.NRS_484B_270_3_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_270_3_o2.scenarios ++
+  TrafficSpecWitness.NRS_484B_270_5a.scenarios ++
+  TrafficSpecWitness.NRS_484B_270_7a.scenarios ++
   TrafficSpecWitness.NRS_484B_270_7b.scenarios ++
+  TrafficSpecWitness.NRS_484B_280_1a.scenarios ++
   TrafficSpecWitness.NRS_484B_280_1c.scenarios ++
+  TrafficSpecWitness.NRS_484B_287_1a.scenarios ++
+  TrafficSpecWitness.NRS_484B_287_1b.scenarios ++
+  TrafficSpecWitness.NRS_484B_287_1c.scenarios ++
+  TrafficSpecWitness.NRS_484B_287_1d.scenarios ++
+  TrafficSpecWitness.NRS_484B_287_1e.scenarios ++
   TrafficSpecWitness.NRS_484B_290_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_290_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_290_o3.scenarios ++
   TrafficSpecWitness.NRS_484B_293.scenarios ++
+  TrafficSpecWitness.NRS_484B_297_1.scenarios ++
+  TrafficSpecWitness.NRS_484B_297_2.scenarios ++
   TrafficSpecWitness.NRS_484B_297_6_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_297_6_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_307_12a.scenarios ++
   TrafficSpecWitness.NRS_484B_307_12b.scenarios ++
   TrafficSpecWitness.NRS_484B_307_4a_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_307_5a_o1.scenarios ++
+  TrafficSpecWitness.NRS_484B_307_6a.scenarios ++
   TrafficSpecWitness.NRS_484B_307_7a_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8a_o1.scenarios ++
+  TrafficSpecWitness.NRS_484B_307_8a_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8c.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8d.scenarios ++
   TrafficSpecWitness.NRS_484B_307_8e.scenarios ++
@@ -389,6 +487,7 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_360_1.scenarios ++
   TrafficSpecWitness.NRS_484B_363_1.scenarios ++
   TrafficSpecWitness.NRS_484B_363_2.scenarios ++
+  TrafficSpecWitness.NRS_484B_363_3.scenarios ++
   TrafficSpecWitness.NRS_484B_363_4.scenarios ++
   TrafficSpecWitness.NRS_484B_400_1_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_400_1_o2.scenarios ++
@@ -396,9 +495,11 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_400_2b.scenarios ++
   TrafficSpecWitness.NRS_484B_403_2.scenarios ++
   TrafficSpecWitness.NRS_484B_403_3.scenarios ++
+  TrafficSpecWitness.NRS_484B_407.scenarios ++
   TrafficSpecWitness.NRS_484B_410_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_410_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_413_2.scenarios ++
+  TrafficSpecWitness.NRS_484B_413_3.scenarios ++
   TrafficSpecWitness.NRS_484B_440_1_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_440_1_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_440_1_o3.scenarios ++
@@ -421,6 +522,7 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_460.scenarios ++
   TrafficSpecWitness.NRS_484B_473_2.scenarios ++
   TrafficSpecWitness.NRS_484B_477_1a.scenarios ++
+  TrafficSpecWitness.NRS_484B_477_1b.scenarios ++
   TrafficSpecWitness.NRS_484B_477_2.scenarios ++
   TrafficSpecWitness.NRS_484B_490.scenarios ++
   TrafficSpecWitness.NRS_484B_493.scenarios ++
@@ -428,10 +530,16 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_500.scenarios ++
   TrafficSpecWitness.NRS_484B_503.scenarios ++
   TrafficSpecWitness.NRS_484B_507_1.scenarios ++
+  TrafficSpecWitness.NRS_484B_510.scenarios ++
   TrafficSpecWitness.NRS_484B_513.scenarios ++
+  TrafficSpecWitness.NRS_484B_517.scenarios ++
+  TrafficSpecWitness.NRS_484B_533.scenarios ++
   TrafficSpecWitness.NRS_484B_557_o1.scenarios ++
   TrafficSpecWitness.NRS_484B_557_o2.scenarios ++
+  TrafficSpecWitness.NRS_484B_560_3_o1.scenarios ++
+  TrafficSpecWitness.NRS_484B_560_3_o2.scenarios ++
   TrafficSpecWitness.NRS_484B_560_7a.scenarios ++
+  TrafficSpecWitness.NRS_484B_587_1.scenarios ++
   TrafficSpecWitness.NRS_484B_587_2a.scenarios ++
   TrafficSpecWitness.NRS_484B_587_2b.scenarios ++
   TrafficSpecWitness.NRS_484B_600_1a.scenarios ++
@@ -439,6 +547,8 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_600_1e.scenarios ++
   TrafficSpecWitness.NRS_484B_603_1.scenarios ++
   TrafficSpecWitness.NRS_484B_620_2.scenarios ++
+  TrafficSpecWitness.NRS_484B_627_1a.scenarios ++
+  TrafficSpecWitness.NRS_484B_627_1b.scenarios ++
   TrafficSpecWitness.NRS_484B_627_2.scenarios ++
   TrafficSpecWitness.NRS_484B_633_2.scenarios ++
   TrafficSpecWitness.NRS_484B_653_1a.scenarios ++
@@ -448,13 +558,18 @@ def allScenarios : List Scenario := TrafficSpecWitness.LVMC_11_16_030.scenarios 
   TrafficSpecWitness.NRS_484B_777_3.scenarios ++
   TrafficSpecWitness.NRS_484B_785_1a.scenarios ++
   TrafficSpecWitness.NRS_484B_913.scenarios ++
+  TrafficSpecWitness.NRS_484D_165_3.scenarios ++
   TrafficSpecWitness.NRS_484D_165_4.scenarios ++
+  TrafficSpecWitness.NRS_484D_215_1_o1.scenarios ++
+  TrafficSpecWitness.NRS_484D_215_1_o2.scenarios ++
   TrafficSpecWitness.NRS_484D_400_5.scenarios ++
   TrafficSpecWitness.NRS_486_341.scenarios ++
   TrafficSpecWitness.NRS_486_351_1.scenarios ++
   TrafficSpecWitness.NRS_486_351_2.scenarios
 /-- Every registered concept instance and its scenarios, in file order. -/
-def allInstances : List Concept.Instance := TrafficSpecWitness.Concepts.interaction.abreast.instances ++
+def allInstances : List Concept.Instance := TrafficSpecWitness.Concepts.control.stop_go_signal_operating.instances ++
+  TrafficSpecWitness.Concepts.interaction.abreast.instances ++
+  TrafficSpecWitness.Concepts.interaction.follows.instances ++
   TrafficSpecWitness.Concepts.interaction.in_path_ahead.instances ++
   TrafficSpecWitness.Concepts.interaction.passes_alongside.instances ++
   TrafficSpecWitness.Concepts.interaction.passes_from_behind.instances ++
@@ -475,8 +590,11 @@ def allInstances : List Concept.Instance := TrafficSpecWitness.Concepts.interact
   TrafficSpecWitness.Concepts.position.halted_short_of_entrance_mark.instances ++
   TrafficSpecWitness.Concepts.position.lateral_intrusion.instances ++
   TrafficSpecWitness.Concepts.position.leaves_region.instances ++
+  TrafficSpecWitness.Concepts.road.priority_way_at.instances ++
   TrafficSpecWitness.Concepts.road.yield_controlled_carrier.instances
-def allConceptScenarios : List Scenario := TrafficSpecWitness.Concepts.interaction.abreast.scenarios ++
+def allConceptScenarios : List Scenario := TrafficSpecWitness.Concepts.control.stop_go_signal_operating.scenarios ++
+  TrafficSpecWitness.Concepts.interaction.abreast.scenarios ++
+  TrafficSpecWitness.Concepts.interaction.follows.scenarios ++
   TrafficSpecWitness.Concepts.interaction.in_path_ahead.scenarios ++
   TrafficSpecWitness.Concepts.interaction.passes_alongside.scenarios ++
   TrafficSpecWitness.Concepts.interaction.passes_from_behind.scenarios ++
@@ -497,12 +615,18 @@ def allConceptScenarios : List Scenario := TrafficSpecWitness.Concepts.interacti
   TrafficSpecWitness.Concepts.position.halted_short_of_entrance_mark.scenarios ++
   TrafficSpecWitness.Concepts.position.lateral_intrusion.scenarios ++
   TrafficSpecWitness.Concepts.position.leaves_region.scenarios ++
+  TrafficSpecWitness.Concepts.road.priority_way_at.scenarios ++
   TrafficSpecWitness.Concepts.road.yield_controlled_carrier.scenarios
 /-- The rules every witness runs against: the registered rules and the concept instances. -/
 def witnessRules : List Rule := allRules ++ allInstances.filterMap (Concept.asRule allConcepts)
 /-- Every registered witness list, under the id of the node or concept that owns it. -/
 def taggedScenarios : List (String × List Scenario) := [
+  ("LVMC_11_12_070_A_o1", TrafficSpecWitness.LVMC_11_12_070_A_o1.scenarios),
+  ("LVMC_11_12_070_A_o2", TrafficSpecWitness.LVMC_11_12_070_A_o2.scenarios),
+  ("LVMC_11_12_080_A", TrafficSpecWitness.LVMC_11_12_080_A.scenarios),
+  ("LVMC_11_12_080_B", TrafficSpecWitness.LVMC_11_12_080_B.scenarios),
   ("LVMC_11_16_030", TrafficSpecWitness.LVMC_11_16_030.scenarios),
+  ("LVMC_11_16_040", TrafficSpecWitness.LVMC_11_16_040.scenarios),
   ("LVMC_11_16_060", TrafficSpecWitness.LVMC_11_16_060.scenarios),
   ("LVMC_11_16_090_A_o1", TrafficSpecWitness.LVMC_11_16_090_A_o1.scenarios),
   ("LVMC_11_18_020", TrafficSpecWitness.LVMC_11_18_020.scenarios),
@@ -514,6 +638,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("LVMC_11_22_020", TrafficSpecWitness.LVMC_11_22_020.scenarios),
   ("LVMC_11_22_040_o1", TrafficSpecWitness.LVMC_11_22_040_o1.scenarios),
   ("LVMC_11_22_040_o2", TrafficSpecWitness.LVMC_11_22_040_o2.scenarios),
+  ("LVMC_11_22_050", TrafficSpecWitness.LVMC_11_22_050.scenarios),
   ("LVMC_11_22_070", TrafficSpecWitness.LVMC_11_22_070.scenarios),
   ("LVMC_11_22_090_o1", TrafficSpecWitness.LVMC_11_22_090_o1.scenarios),
   ("LVMC_11_22_090_o2", TrafficSpecWitness.LVMC_11_22_090_o2.scenarios),
@@ -522,6 +647,8 @@ def taggedScenarios : List (String × List Scenario) := [
   ("LVMC_11_28_060_o2", TrafficSpecWitness.LVMC_11_28_060_o2.scenarios),
   ("LVMC_11_28_060_o3", TrafficSpecWitness.LVMC_11_28_060_o3.scenarios),
   ("LVMC_11_28_060_o4", TrafficSpecWitness.LVMC_11_28_060_o4.scenarios),
+  ("LVMC_11_30_020_o1", TrafficSpecWitness.LVMC_11_30_020_o1.scenarios),
+  ("LVMC_11_30_020_o2", TrafficSpecWitness.LVMC_11_30_020_o2.scenarios),
   ("LVMC_11_30_040", TrafficSpecWitness.LVMC_11_30_040.scenarios),
   ("LVMC_11_30_050", TrafficSpecWitness.LVMC_11_30_050.scenarios),
   ("LVMC_11_30_060_A", TrafficSpecWitness.LVMC_11_30_060_A.scenarios),
@@ -543,6 +670,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("LVMC_11_40_110", TrafficSpecWitness.LVMC_11_40_110.scenarios),
   ("LVMC_11_40_120", TrafficSpecWitness.LVMC_11_40_120.scenarios),
   ("LVMC_11_40_130", TrafficSpecWitness.LVMC_11_40_130.scenarios),
+  ("LVMC_11_40_140_o1", TrafficSpecWitness.LVMC_11_40_140_o1.scenarios),
   ("LVMC_11_40_140_o2", TrafficSpecWitness.LVMC_11_40_140_o2.scenarios),
   ("LVMC_11_40_180_A", TrafficSpecWitness.LVMC_11_40_180_A.scenarios),
   ("LVMC_11_40_180_B", TrafficSpecWitness.LVMC_11_40_180_B.scenarios),
@@ -558,9 +686,12 @@ def taggedScenarios : List (String × List Scenario) := [
   ("LVMC_11_48_050", TrafficSpecWitness.LVMC_11_48_050.scenarios),
   ("LVMC_11_48_060", TrafficSpecWitness.LVMC_11_48_060.scenarios),
   ("LVMC_11_52_030_A", TrafficSpecWitness.LVMC_11_52_030_A.scenarios),
+  ("LVMC_11_52_040_A", TrafficSpecWitness.LVMC_11_52_040_A.scenarios),
+  ("LVMC_11_52_040_B", TrafficSpecWitness.LVMC_11_52_040_B.scenarios),
   ("LVMC_11_52_050", TrafficSpecWitness.LVMC_11_52_050.scenarios),
   ("LVMC_11_52_060", TrafficSpecWitness.LVMC_11_52_060.scenarios),
   ("LVMC_11_52_070", TrafficSpecWitness.LVMC_11_52_070.scenarios),
+  ("LVMC_11_52_130_A1", TrafficSpecWitness.LVMC_11_52_130_A1.scenarios),
   ("LVMC_11_52_130_A10", TrafficSpecWitness.LVMC_11_52_130_A10.scenarios),
   ("LVMC_11_52_130_A11", TrafficSpecWitness.LVMC_11_52_130_A11.scenarios),
   ("LVMC_11_52_130_A12", TrafficSpecWitness.LVMC_11_52_130_A12.scenarios),
@@ -579,6 +710,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("LVMC_11_52_300", TrafficSpecWitness.LVMC_11_52_300.scenarios),
   ("LVMC_11_52_305_A", TrafficSpecWitness.LVMC_11_52_305_A.scenarios),
   ("LVMC_11_52_340", TrafficSpecWitness.LVMC_11_52_340.scenarios),
+  ("LVMC_11_60_020", TrafficSpecWitness.LVMC_11_60_020.scenarios),
   ("LVMC_11_60_030_A5", TrafficSpecWitness.LVMC_11_60_030_A5.scenarios),
   ("LVMC_11_60_080", TrafficSpecWitness.LVMC_11_60_080.scenarios),
   ("LVMC_11_60_090", TrafficSpecWitness.LVMC_11_60_090.scenarios),
@@ -588,9 +720,14 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_113_2", TrafficSpecWitness.NRS_484B_113_2.scenarios),
   ("NRS_484B_113_3", TrafficSpecWitness.NRS_484B_113_3.scenarios),
   ("NRS_484B_117_1", TrafficSpecWitness.NRS_484B_117_1.scenarios),
+  ("NRS_484B_127_1", TrafficSpecWitness.NRS_484B_127_1.scenarios),
+  ("NRS_484B_127_2", TrafficSpecWitness.NRS_484B_127_2.scenarios),
+  ("NRS_484B_127_3", TrafficSpecWitness.NRS_484B_127_3.scenarios),
   ("NRS_484B_153_2", TrafficSpecWitness.NRS_484B_153_2.scenarios),
   ("NRS_484B_153_3", TrafficSpecWitness.NRS_484B_153_3.scenarios),
   ("NRS_484B_203_1_o1", TrafficSpecWitness.NRS_484B_203_1_o1.scenarios),
+  ("NRS_484B_203_1_o2", TrafficSpecWitness.NRS_484B_203_1_o2.scenarios),
+  ("NRS_484B_208_1", TrafficSpecWitness.NRS_484B_208_1.scenarios),
   ("NRS_484B_210_1", TrafficSpecWitness.NRS_484B_210_1.scenarios),
   ("NRS_484B_210_2", TrafficSpecWitness.NRS_484B_210_2.scenarios),
   ("NRS_484B_210_3", TrafficSpecWitness.NRS_484B_210_3.scenarios),
@@ -598,6 +735,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_213_2a", TrafficSpecWitness.NRS_484B_213_2a.scenarios),
   ("NRS_484B_213_2b", TrafficSpecWitness.NRS_484B_213_2b.scenarios),
   ("NRS_484B_213_2c", TrafficSpecWitness.NRS_484B_213_2c.scenarios),
+  ("NRS_484B_217_2", TrafficSpecWitness.NRS_484B_217_2.scenarios),
   ("NRS_484B_220_1", TrafficSpecWitness.NRS_484B_220_1.scenarios),
   ("NRS_484B_220_2", TrafficSpecWitness.NRS_484B_220_2.scenarios),
   ("NRS_484B_223_1b", TrafficSpecWitness.NRS_484B_223_1b.scenarios),
@@ -608,35 +746,56 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_223_4b", TrafficSpecWitness.NRS_484B_223_4b.scenarios),
   ("NRS_484B_227_1_o1", TrafficSpecWitness.NRS_484B_227_1_o1.scenarios),
   ("NRS_484B_227_1_o2", TrafficSpecWitness.NRS_484B_227_1_o2.scenarios),
+  ("NRS_484B_250_1", TrafficSpecWitness.NRS_484B_250_1.scenarios),
+  ("NRS_484B_250_2", TrafficSpecWitness.NRS_484B_250_2.scenarios),
   ("NRS_484B_250_4_o1", TrafficSpecWitness.NRS_484B_250_4_o1.scenarios),
   ("NRS_484B_250_4_o2", TrafficSpecWitness.NRS_484B_250_4_o2.scenarios),
+  ("NRS_484B_253_o2", TrafficSpecWitness.NRS_484B_253_o2.scenarios),
+  ("NRS_484B_257_1_o1", TrafficSpecWitness.NRS_484B_257_1_o1.scenarios),
+  ("NRS_484B_257_1_o2", TrafficSpecWitness.NRS_484B_257_1_o2.scenarios),
+  ("NRS_484B_257_2_o2", TrafficSpecWitness.NRS_484B_257_2_o2.scenarios),
   ("NRS_484B_260", TrafficSpecWitness.NRS_484B_260.scenarios),
   ("NRS_484B_263_o1", TrafficSpecWitness.NRS_484B_263_o1.scenarios),
   ("NRS_484B_263_o2", TrafficSpecWitness.NRS_484B_263_o2.scenarios),
   ("NRS_484B_267_1a", TrafficSpecWitness.NRS_484B_267_1a.scenarios),
   ("NRS_484B_267_1b_o1", TrafficSpecWitness.NRS_484B_267_1b_o1.scenarios),
   ("NRS_484B_267_1b_o2", TrafficSpecWitness.NRS_484B_267_1b_o2.scenarios),
+  ("NRS_484B_267_1c", TrafficSpecWitness.NRS_484B_267_1c.scenarios),
   ("NRS_484B_267_2b", TrafficSpecWitness.NRS_484B_267_2b.scenarios),
   ("NRS_484B_267_2c", TrafficSpecWitness.NRS_484B_267_2c.scenarios),
+  ("NRS_484B_267_2d", TrafficSpecWitness.NRS_484B_267_2d.scenarios),
   ("NRS_484B_270_2a_o1", TrafficSpecWitness.NRS_484B_270_2a_o1.scenarios),
   ("NRS_484B_270_2a_o2", TrafficSpecWitness.NRS_484B_270_2a_o2.scenarios),
   ("NRS_484B_270_2b_o1", TrafficSpecWitness.NRS_484B_270_2b_o1.scenarios),
   ("NRS_484B_270_2b_o3", TrafficSpecWitness.NRS_484B_270_2b_o3.scenarios),
+  ("NRS_484B_270_3_o1", TrafficSpecWitness.NRS_484B_270_3_o1.scenarios),
   ("NRS_484B_270_3_o2", TrafficSpecWitness.NRS_484B_270_3_o2.scenarios),
+  ("NRS_484B_270_5a", TrafficSpecWitness.NRS_484B_270_5a.scenarios),
+  ("NRS_484B_270_7a", TrafficSpecWitness.NRS_484B_270_7a.scenarios),
   ("NRS_484B_270_7b", TrafficSpecWitness.NRS_484B_270_7b.scenarios),
+  ("NRS_484B_280_1a", TrafficSpecWitness.NRS_484B_280_1a.scenarios),
   ("NRS_484B_280_1c", TrafficSpecWitness.NRS_484B_280_1c.scenarios),
+  ("NRS_484B_287_1a", TrafficSpecWitness.NRS_484B_287_1a.scenarios),
+  ("NRS_484B_287_1b", TrafficSpecWitness.NRS_484B_287_1b.scenarios),
+  ("NRS_484B_287_1c", TrafficSpecWitness.NRS_484B_287_1c.scenarios),
+  ("NRS_484B_287_1d", TrafficSpecWitness.NRS_484B_287_1d.scenarios),
+  ("NRS_484B_287_1e", TrafficSpecWitness.NRS_484B_287_1e.scenarios),
   ("NRS_484B_290_o1", TrafficSpecWitness.NRS_484B_290_o1.scenarios),
   ("NRS_484B_290_o2", TrafficSpecWitness.NRS_484B_290_o2.scenarios),
   ("NRS_484B_290_o3", TrafficSpecWitness.NRS_484B_290_o3.scenarios),
   ("NRS_484B_293", TrafficSpecWitness.NRS_484B_293.scenarios),
+  ("NRS_484B_297_1", TrafficSpecWitness.NRS_484B_297_1.scenarios),
+  ("NRS_484B_297_2", TrafficSpecWitness.NRS_484B_297_2.scenarios),
   ("NRS_484B_297_6_o1", TrafficSpecWitness.NRS_484B_297_6_o1.scenarios),
   ("NRS_484B_297_6_o2", TrafficSpecWitness.NRS_484B_297_6_o2.scenarios),
   ("NRS_484B_307_12a", TrafficSpecWitness.NRS_484B_307_12a.scenarios),
   ("NRS_484B_307_12b", TrafficSpecWitness.NRS_484B_307_12b.scenarios),
   ("NRS_484B_307_4a_o1", TrafficSpecWitness.NRS_484B_307_4a_o1.scenarios),
   ("NRS_484B_307_5a_o1", TrafficSpecWitness.NRS_484B_307_5a_o1.scenarios),
+  ("NRS_484B_307_6a", TrafficSpecWitness.NRS_484B_307_6a.scenarios),
   ("NRS_484B_307_7a_o1", TrafficSpecWitness.NRS_484B_307_7a_o1.scenarios),
   ("NRS_484B_307_8a_o1", TrafficSpecWitness.NRS_484B_307_8a_o1.scenarios),
+  ("NRS_484B_307_8a_o2", TrafficSpecWitness.NRS_484B_307_8a_o2.scenarios),
   ("NRS_484B_307_8c", TrafficSpecWitness.NRS_484B_307_8c.scenarios),
   ("NRS_484B_307_8d", TrafficSpecWitness.NRS_484B_307_8d.scenarios),
   ("NRS_484B_307_8e", TrafficSpecWitness.NRS_484B_307_8e.scenarios),
@@ -648,6 +807,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_360_1", TrafficSpecWitness.NRS_484B_360_1.scenarios),
   ("NRS_484B_363_1", TrafficSpecWitness.NRS_484B_363_1.scenarios),
   ("NRS_484B_363_2", TrafficSpecWitness.NRS_484B_363_2.scenarios),
+  ("NRS_484B_363_3", TrafficSpecWitness.NRS_484B_363_3.scenarios),
   ("NRS_484B_363_4", TrafficSpecWitness.NRS_484B_363_4.scenarios),
   ("NRS_484B_400_1_o1", TrafficSpecWitness.NRS_484B_400_1_o1.scenarios),
   ("NRS_484B_400_1_o2", TrafficSpecWitness.NRS_484B_400_1_o2.scenarios),
@@ -655,9 +815,11 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_400_2b", TrafficSpecWitness.NRS_484B_400_2b.scenarios),
   ("NRS_484B_403_2", TrafficSpecWitness.NRS_484B_403_2.scenarios),
   ("NRS_484B_403_3", TrafficSpecWitness.NRS_484B_403_3.scenarios),
+  ("NRS_484B_407", TrafficSpecWitness.NRS_484B_407.scenarios),
   ("NRS_484B_410_o1", TrafficSpecWitness.NRS_484B_410_o1.scenarios),
   ("NRS_484B_410_o2", TrafficSpecWitness.NRS_484B_410_o2.scenarios),
   ("NRS_484B_413_2", TrafficSpecWitness.NRS_484B_413_2.scenarios),
+  ("NRS_484B_413_3", TrafficSpecWitness.NRS_484B_413_3.scenarios),
   ("NRS_484B_440_1_o1", TrafficSpecWitness.NRS_484B_440_1_o1.scenarios),
   ("NRS_484B_440_1_o2", TrafficSpecWitness.NRS_484B_440_1_o2.scenarios),
   ("NRS_484B_440_1_o3", TrafficSpecWitness.NRS_484B_440_1_o3.scenarios),
@@ -680,6 +842,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_460", TrafficSpecWitness.NRS_484B_460.scenarios),
   ("NRS_484B_473_2", TrafficSpecWitness.NRS_484B_473_2.scenarios),
   ("NRS_484B_477_1a", TrafficSpecWitness.NRS_484B_477_1a.scenarios),
+  ("NRS_484B_477_1b", TrafficSpecWitness.NRS_484B_477_1b.scenarios),
   ("NRS_484B_477_2", TrafficSpecWitness.NRS_484B_477_2.scenarios),
   ("NRS_484B_490", TrafficSpecWitness.NRS_484B_490.scenarios),
   ("NRS_484B_493", TrafficSpecWitness.NRS_484B_493.scenarios),
@@ -687,10 +850,16 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_500", TrafficSpecWitness.NRS_484B_500.scenarios),
   ("NRS_484B_503", TrafficSpecWitness.NRS_484B_503.scenarios),
   ("NRS_484B_507_1", TrafficSpecWitness.NRS_484B_507_1.scenarios),
+  ("NRS_484B_510", TrafficSpecWitness.NRS_484B_510.scenarios),
   ("NRS_484B_513", TrafficSpecWitness.NRS_484B_513.scenarios),
+  ("NRS_484B_517", TrafficSpecWitness.NRS_484B_517.scenarios),
+  ("NRS_484B_533", TrafficSpecWitness.NRS_484B_533.scenarios),
   ("NRS_484B_557_o1", TrafficSpecWitness.NRS_484B_557_o1.scenarios),
   ("NRS_484B_557_o2", TrafficSpecWitness.NRS_484B_557_o2.scenarios),
+  ("NRS_484B_560_3_o1", TrafficSpecWitness.NRS_484B_560_3_o1.scenarios),
+  ("NRS_484B_560_3_o2", TrafficSpecWitness.NRS_484B_560_3_o2.scenarios),
   ("NRS_484B_560_7a", TrafficSpecWitness.NRS_484B_560_7a.scenarios),
+  ("NRS_484B_587_1", TrafficSpecWitness.NRS_484B_587_1.scenarios),
   ("NRS_484B_587_2a", TrafficSpecWitness.NRS_484B_587_2a.scenarios),
   ("NRS_484B_587_2b", TrafficSpecWitness.NRS_484B_587_2b.scenarios),
   ("NRS_484B_600_1a", TrafficSpecWitness.NRS_484B_600_1a.scenarios),
@@ -698,6 +867,8 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_600_1e", TrafficSpecWitness.NRS_484B_600_1e.scenarios),
   ("NRS_484B_603_1", TrafficSpecWitness.NRS_484B_603_1.scenarios),
   ("NRS_484B_620_2", TrafficSpecWitness.NRS_484B_620_2.scenarios),
+  ("NRS_484B_627_1a", TrafficSpecWitness.NRS_484B_627_1a.scenarios),
+  ("NRS_484B_627_1b", TrafficSpecWitness.NRS_484B_627_1b.scenarios),
   ("NRS_484B_627_2", TrafficSpecWitness.NRS_484B_627_2.scenarios),
   ("NRS_484B_633_2", TrafficSpecWitness.NRS_484B_633_2.scenarios),
   ("NRS_484B_653_1a", TrafficSpecWitness.NRS_484B_653_1a.scenarios),
@@ -707,12 +878,17 @@ def taggedScenarios : List (String × List Scenario) := [
   ("NRS_484B_777_3", TrafficSpecWitness.NRS_484B_777_3.scenarios),
   ("NRS_484B_785_1a", TrafficSpecWitness.NRS_484B_785_1a.scenarios),
   ("NRS_484B_913", TrafficSpecWitness.NRS_484B_913.scenarios),
+  ("NRS_484D_165_3", TrafficSpecWitness.NRS_484D_165_3.scenarios),
   ("NRS_484D_165_4", TrafficSpecWitness.NRS_484D_165_4.scenarios),
+  ("NRS_484D_215_1_o1", TrafficSpecWitness.NRS_484D_215_1_o1.scenarios),
+  ("NRS_484D_215_1_o2", TrafficSpecWitness.NRS_484D_215_1_o2.scenarios),
   ("NRS_484D_400_5", TrafficSpecWitness.NRS_484D_400_5.scenarios),
   ("NRS_486_341", TrafficSpecWitness.NRS_486_341.scenarios),
   ("NRS_486_351_1", TrafficSpecWitness.NRS_486_351_1.scenarios),
   ("NRS_486_351_2", TrafficSpecWitness.NRS_486_351_2.scenarios),
+  ("drv.control.stop_go_signal_operating", TrafficSpecWitness.Concepts.control.stop_go_signal_operating.scenarios),
   ("drv.interaction.abreast", TrafficSpecWitness.Concepts.interaction.abreast.scenarios),
+  ("drv.interaction.follows", TrafficSpecWitness.Concepts.interaction.follows.scenarios),
   ("drv.interaction.in_path_ahead", TrafficSpecWitness.Concepts.interaction.in_path_ahead.scenarios),
   ("drv.interaction.passes_alongside", TrafficSpecWitness.Concepts.interaction.passes_alongside.scenarios),
   ("drv.interaction.passes_from_behind", TrafficSpecWitness.Concepts.interaction.passes_from_behind.scenarios),
@@ -733,6 +909,7 @@ def taggedScenarios : List (String × List Scenario) := [
   ("drv.position.halted_short_of_entrance_mark", TrafficSpecWitness.Concepts.position.halted_short_of_entrance_mark.scenarios),
   ("drv.position.lateral_intrusion", TrafficSpecWitness.Concepts.position.lateral_intrusion.scenarios),
   ("drv.position.leaves_region", TrafficSpecWitness.Concepts.position.leaves_region.scenarios),
+  ("drv.road.priority_way_at", TrafficSpecWitness.Concepts.road.priority_way_at.scenarios),
   ("drv.road.yield_controlled_carrier", TrafficSpecWitness.Concepts.road.yield_controlled_carrier.scenarios)
 ]
 /-- Run every witness against the registered rules and concepts with a reading; each failure as

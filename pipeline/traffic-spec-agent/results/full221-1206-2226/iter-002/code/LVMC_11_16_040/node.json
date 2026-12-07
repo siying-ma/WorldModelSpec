@@ -1,0 +1,311 @@
+{
+ "node_id": "LVMC_11_16_040",
+ "law_refs": [
+  "LVMC-11-16-040"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The prima facie speed limit shall be fifteen miles per hour",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "when traversing any intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "or street or highway",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "if during the last one hundred feet of his approach to such intersection",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "the driver",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "does not have a clear and unobstructed view of such intersection",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "and of any traffic upon all of the streets or highways entering such intersection for a distance of one hundred feet along all such streets or highways",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "except on a through street or highway",
+   "role": "exception"
+  },
+  {
+   "id": "s9",
+   "text": "or at a traffic-controlled intersection",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "A speed limit bounds the road user's speed: kin.speed, the \"magnitude of velocity\"; the figure is the law's literal."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "\"traversing any intersection\": s's footprint overlaps (rel.occupies) an intersection x (st.intersection, \"the region where two roadways meet, bounded by the prolongation of their edges\"; DEF-NRS-484A-105, \"the area embraced within the prolongation or connection of the lateral curb lines\"); it is not a crosswalk or stop line (its exclusion)."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "st.region_geometry",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "\"the last one hundred feet of his approach to such intersection\": the observations before s reaches x at which s occupies a travel region c that enters x (st.lane_enters, \"the intersection region a directed approach carrier runs into at its entrance end\") and its body's ground distance to x (st.region_geometry) is at most the literal distance, s continuing within it or on x up to the traversal."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"the driver\" (DEF-NRS-484A-080, \"every person who drives or is in actual physical control of a vehicle\") names the one whose vehicle is judged: a road user of the aggregate DEF-NRS-484A-320::vehicle, read through its controlled motion."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "st.sight_distance",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "\"does not have a clear and unobstructed view of such intersection\": the sight distance at s's place (st.sight_distance, \"the distance along the road within which a vehicle at a point and another vehicle on the road could see each other\") is shorter than s's ground distance to x (st.region_geometry); not whether an actual road user was seen (rel.visible, its exclusion)."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "st.sight_along_way",
+    "st.highway",
+    "st.on_way",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"of any traffic upon all of the streets or highways entering such intersection for a distance of one hundred feet along all such streets or highways\": for each highway h on which x lies (st.on_way, \"an intersection lies on every way that meets there\"; st.highway) other than the way of s's approach carrier c, st.sight_along_way s h (\"the distance along a way ... in each direction from the point of that way nearest a road user ... within which another vehicle on that way ... could be seen ...; the smaller of the two directions\") is below the literal distance: the view along it is not clear. \"streets\" are highways inside a city (DEF-NRS-484A-265), carried by st.highway. The view along s's own way ahead is the view of the intersection (s6)."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "rel.occupies",
+    "st.lane_enters",
+    "st.on_way",
+    "st.highway",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.road.priority_way_at"
+   ],
+   "justification": "\"on a through street or highway\": s came to x on a travel region c (rel.occupies; st.lane_enters c x) lying on a highway h (st.on_way) that is the priority way at x (drv.road.priority_way_at), the through highway of DEF-NRS-484A-275 (\"on which vehicular traffic is given the right-of-way\") read from its devices."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.road.yield_controlled_carrier"
+   ],
+   "justification": "\"at a traffic-controlled intersection\": a device controls traffic at x: a traffic signal head (dev.traffic_signal, \"a signal head\") governs x or a travel region entering it (dev.governs, \"the travel regions whose traffic the device controls\"; st.lane_enters), or a travel region entering x is yield-controlled (drv.road.yield_controlled_carrier: a stop sign, yield sign or flashing-red head governs it)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s3",
+   "why": "The condition that follows is stated of \"such intersection\" only, so traversing a street or highway engages the limit only where it is the traversal of an intersection; the words add no case.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s8",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s9",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, of the vehicle aggregate, occupies an intersection x, having come to it from a travel region c entering x (s occupies x since s occupied c, st.lane_enters c x); and since some observation at which s occupied c and not x, its body within the literal one hundred feet of x, and its view was not clear — st.sight_distance at its place shorter than its ground distance to x, or, for some highway h on which x lies and c does not, st.sight_along_way s h shorter than the literal one hundred feet — s has at every observation been on c within one hundred feet of x, or on x (Formula.since). Not applicable where (a) c lies on a highway that is the priority way at x (drv.road.priority_way_at), or (b) a traffic signal head governs x or a travel region entering x, or a travel region entering x is a yield-controlled carrier.",
+ "obligation": "s's speed (kin.speed) is at most fifteen miles per hour.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "A prima facie limit makes speed above it presumptively unlawful; the rule reads any speed above it as violated and does not model the rebuttal.",
+   "kind": "reading"
+  },
+  {
+   "span": "s5",
+   "why": "\"the driver\" is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "What the driver can see is read from the sight distance at the vehicle's place.",
+   "kind": "observable_reading",
+   "category": "perception"
+  },
+  {
+   "span": "s7",
+   "why": "What the driver can see along the crossing ways is read from the sight along each way from its place.",
+   "kind": "observable_reading",
+   "category": "perception"
+  },
+  {
+   "span": "s8",
+   "why": "The through street's designation is read from the devices that display it.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s9",
+   "why": "An intersection's being traffic-controlled is read from the official devices present on it or its approaches.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "At an intersection with no signal and no stop or yield sign on any approach, a building limits the sight along the cross street well below one hundred feet during s's last hundred feet of approach; s traverses well above the literal limit."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same approach, s traversing below the limit."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "An uncontrolled intersection with clear sight to it and along the cross street throughout the approach."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The forbid scene, the sight along the cross street not reported, the sight to the intersection clear, s above the limit.",
+   "masked": [
+    "st.sight_along_way"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The obstructed approach, but the cross street's lanes into the intersection carry stop signs and s's do not: s is on the through street."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "The obstructed approach at an intersection governed by traffic signals."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s1",
+   "text": "fifteen miles per hour",
+   "value": 15,
+   "unit": "mph"
+  },
+  {
+   "span": "s4",
+   "text": "one hundred feet",
+   "value": 100,
+   "unit": "ft"
+  },
+  {
+   "span": "s7",
+   "text": "one hundred feet",
+   "value": 100,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.yield_controlled_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

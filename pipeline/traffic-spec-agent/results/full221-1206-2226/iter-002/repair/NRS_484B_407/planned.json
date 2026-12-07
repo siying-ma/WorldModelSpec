@@ -1,0 +1,269 @@
+{
+ "node_id": "NRS_484B_407",
+ "law_refs": [
+  "NRS-484B-407"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall not be turned so as to proceed in the opposite direction",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "upon any curve",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "or upon the approach to or near the crest of a grade",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "where such vehicle cannot be seen by the driver of any other vehicle approaching from either direction within 500 feet",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; claimed as the aggregate. The vehicle 'shall not be turned': the duty binds the vehicle's controlled motion whoever turns it."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.turns_to_opposite_direction"
+   ],
+   "justification": "'turned so as to proceed in the opposite direction' are the deciding words of DEF-NRS-484B-077, which drv.motion.turns_to_opposite_direction quotes ('the turning of a vehicle upon a highway so as to proceed in the opposite direction'): the heading change over its window in the reversal band, several movements counted alike. The section itself places the turn (curve, crest), so no highway condition is added beyond the words."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "st.curvature"
+   ],
+   "derived": [],
+   "justification": "'upon any curve' names a feature and no size of it: st.curvature is the 'horizontal curvature of the roadway at a road user's position, ... as a magnitude (1/m, never negative)'; the curve is present where that magnitude at s exceeds p.curvature_resolution, a parameter naming only the map's resolution. Not a stand-in for the road user's own turning (kin.yaw_rate): the curvature is the road's. Index: 'or upon a curve in the highway' -> st.curvature."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "st.crest",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.crest is 'the place on a roadway's longitudinal profile where the slope changes from rising to falling ..., carried as a region ... so the ground distance from a road user to it is read through st.region_geometry'. 'upon the approach to or near the crest of a grade' is read as the ground distance between s's body and a crest region (st.region_geometry) being at most p.crest_vicinity_reach, on either side of the crest; st.crest is not used for the slope where s is or for the view (that is s5)."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "st.sight_distance"
+   ],
+   "derived": [],
+   "justification": "st.sight_distance is 'the distance along the road within which a vehicle at a point and another vehicle on the road could see each other, from the eye of either driver to the body of the other vehicle ...: both the view of approaching traffic from that point and its being seen by drivers approaching it, whether or not any road user is there'. 'cannot be seen by the driver of any other vehicle approaching from either direction within 500 feet' is st.sight_distance at s below the literal 500 ft. Not a stand-in for whether an actual road user saw s (rel.visible): the words ask whether s could be seen by any approaching driver, present or not (perception reading, disclosed)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle and, at some one observation while the turn is under way, (the roadway curvature at s exceeds p.curvature_resolution, or the ground distance from s's body to a crest region is at most p.crest_vicinity_reach) and st.sight_distance at s is below 500 ft.",
+ "obligation": "At the observation at which drv.motion.turns_to_opposite_direction(s) with window p.u_turn_window and reversal_heading_min p.u_turn_heading_min rises (the turn to the opposite direction is recognized), the rule is violated where the applicability held at some observation while the turn was under way (from the observation at which the windowed heading change began to accumulate, s's heading changing: |kin.yaw_rate| above p.yaw_rate_resolution); otherwise compliant.",
+ "params": [
+  "p.u_turn_window",
+  "p.u_turn_heading_min",
+  "p.yaw_rate_resolution",
+  "p.curvature_resolution",
+  "p.crest_vicinity_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "s5",
+   "why": "'cannot be seen by the driver of any other vehicle approaching' is read through the sight distance of s's place, what could be seen there, not through any actual driver's perception.",
+   "kind": "observable_reading",
+   "category": "perception"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle, turns through 180 deg within 15 s on a roadway whose curvature at s is 0.01 1/m and where st.sight_distance at s is 90 m (below 500 ft) throughout the turn."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives along the same curve with st.sight_distance 90 m and kin.yaw_rate following the road only; no turn to the opposite direction is recognized."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s makes the same reversal on a straight roadway (curvature 0) far from any crest, st.sight_distance 400 m."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s reverses direction on a curve (curvature 0.01 1/m) while st.sight_distance at s is not observed.",
+   "masked": [
+    "st.sight_distance"
+   ]
+  },
+  {
+   "name": "occasion_s3",
+   "expected": "violated",
+   "narrative": "st.sight_distance at s is 90 m throughout; the roadway curvature at s exceeds the resolution only during the second half of the turn, the turn having begun on a straight stretch."
+  },
+  {
+   "name": "occasion_s3_outside",
+   "expected": "not_applicable",
+   "narrative": "s travels through a curve, leaves it onto a straight stretch far from any crest, and only then makes the turn with st.sight_distance 90 m: the curve held only before the turn began."
+  },
+  {
+   "name": "occasion_s4",
+   "expected": "violated",
+   "narrative": "Straight roadway, st.sight_distance 90 m throughout; s's body comes within the crest reach only during the last part of the turn."
+  },
+  {
+   "name": "occasion_s4_outside",
+   "expected": "not_applicable",
+   "narrative": "s passes near a crest, moves beyond the crest reach on a straight stretch, then turns with st.sight_distance 90 m."
+  },
+  {
+   "name": "occasion_s5",
+   "expected": "violated",
+   "narrative": "On a curve throughout the turn; st.sight_distance at s falls below 500 ft only during the middle part of the turn."
+  },
+  {
+   "name": "occasion_s5_outside",
+   "expected": "not_applicable",
+   "narrative": "On a curve; st.sight_distance at s was below 500 ft before the turn began and is 300 m at every observation of the turn."
+  }
+ ],
+ "occasion": {
+  "act": "drv.motion.turns_to_opposite_direction",
+  "boundary": "window",
+  "window": "p.u_turn_window",
+  "under_way": {
+   "words": "shall not be turned so as to proceed in the opposite direction",
+   "atoms": [
+    "kin.yaw_rate"
+   ],
+   "derived": [],
+   "justification": "An observation lies inside the turn where it lies within the window behind the recognition from the observation at which the heading change began to accumulate, s's heading changing there (|kin.yaw_rate| above p.yaw_rate_resolution): s's own motion, not its place, tells the turn from the travel before it."
+  },
+  "spans": {
+   "s3": "some_moment",
+   "s4": "some_moment",
+   "s5": "some_moment"
+  }
+ },
+ "literals": [
+  {
+   "span": "s5",
+   "text": "500 feet",
+   "value": 500,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.u_turn_window",
+   "unit": "s",
+   "value": 20.0,
+   "convention": "time within which a vehicle completes a turn to the opposite direction, in one continuous movement or in several with halts and backing between them (a three-point turn): the window over which its heading change is read",
+   "source": "observed durations of U-turns and three-point turns in urban driving"
+  },
+  {
+   "name": "p.u_turn_heading_min",
+   "unit": "deg",
+   "value": 135.0,
+   "convention": "heading change at or beyond which a turn counts as reversing the direction of travel: midway between a right-angle turn and a full reversal",
+   "source": "geometric convention"
+  },
+  {
+   "name": "p.yaw_rate_resolution",
+   "unit": "deg/s",
+   "value": 1.0,
+   "convention": "yaw-rate resolution of a vehicle's inertial measurement: a magnitude at or below it reads as no turning",
+   "source": "automotive IMU yaw-rate noise floor"
+  },
+  {
+   "name": "p.curvature_resolution",
+   "unit": "1/m",
+   "value": 0.001,
+   "convention": "curvature resolution of map geometry: a horizontal curvature whose magnitude is at or below it reads as straight road",
+   "source": "HD-map curvature resolution"
+  },
+  {
+   "name": "p.crest_vicinity_reach",
+   "unit": "m",
+   "value": 150.0,
+   "convention": "ground distance from a crest within which a vehicle is on the approach to or near it, the crest limiting the view along the road there: about the stopping sight distance at rural highway speed over which a crest vertical curve is designed",
+   "source": "AASHTO Green Book, crest vertical curves and stopping sight distance"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.turns_to_opposite_direction": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "window",
+     "s"
+    ],
+    [
+     "reversal_heading_min",
+     "deg"
+    ]
+   ],
+   "act": {
+    "boundary": "window",
+    "onset": "it began within the window behind that observation, at the observation from which the heading change accumulates",
+    "recognition": "The turn is recognized at the observation at which the heading change over the window first enters the band",
+    "extent": "it holds at the later observations while the change over the window stays in the band, and ends when the window no longer holds the turn",
+    "history": "conduct before the window is not read",
+    "window": "window"
+   }
+  }
+ }
+}

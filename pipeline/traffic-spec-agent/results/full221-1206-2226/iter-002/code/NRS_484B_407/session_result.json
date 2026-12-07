@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 333536,
+  "stop_reason": "end_turn",
+  "session_id": "1b394876-c872-4ee9-ad4a-065b78ac8987",
+  "total_cost_usd": 1.9831130000000006,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 107740,
+   "cache_read_input_tokens": 1041690,
+   "output_tokens": 36623,
+   "output_tokens_details": {
+    "thinking_tokens": 25410
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 107740,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 996,
+     "cache_read_input_tokens": 110279,
+     "cache_creation_input_tokens": 2172,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2172
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 36623,
+    "cacheReadInputTokens": 1041690,
+    "cacheCreationInputTokens": 107740,
+    "webSearchRequests": 0,
+    "costUSD": 1.9831130000000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 25410,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 107740,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_013fhKLSMnnKBtX7U2f4d5Ev",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_407 --help 2>&1 | head -0; ls /scratch/fsw/portfolios/av/projects/av_alpamayo_reasoning/users/wcong/WorldModelSpec/.worktrees/full221-v4/WorldModelSpec/pipeline/traffic-spec-agent/library/TrafficSpec/Core/*",
+     "description": "List Core files"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_407 on the first counted run: all 10 witnesses get the verdicts the plan expects. That leaves 5 of the 6 gate runs. The only earlier run was on the unchanged skeleton files, which isn't counted.\n\n**What the rule says** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_407.lean`):\n- **Who it covers:** `s` belongs to the vehicle group defined in `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** at some single moment in the 20 s before the turn is recognized, all of these hold together:\n  - the vehicle's heading is changing (yaw rate above 1 deg/s);\n  - it is either on a curve (road curvature above 0.001 1/m) or within 150 m of a crest;\n  - some roadway region its body overlaps has a sight distance below 500 ft (written as `Units.feet 500`).\n- **What it forbids:** it is violated at the moment the reversal is recognized, i.e. the moment the turn-to-opposite-direction concept becomes true. It is compliant everywhere else.\n- I made no reading choices of my own beyond what the node already states, so the rule records none.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_407.lean`):\n- **The turn:** a motor vehicle sampled every second drives east, makes a left U-turn at 18 deg/s for 10 s on a half circle of about 10 m radius, then drives west.\n- **Headings:** headings are direction vectors that aren't unit length. That way every moment with a nonzero yaw rate shows a changed heading, which the trace check requires.\n- **Two not-applicable cases** (`occasion_s3_outside`, `occasion_s5_outside`) are judged only over the turn itself. They keep the earlier curve or low-sight stretch more than 20 s before the turn is recognized.\n- **The `occasion_s4` crest is off the road.** It sits 167 m north of the approach line, not across the roadway, so the vehicle's body comes within 150 m only in the last part of the turn. This works but isn't a realistic road layout.\n\n**One concern, filed in `node_report.json` for the operator:** the node defines \"the turn is under way\" only as \"the heading is changing\". So any yaw in the 20 s before recognition counts as part of the turn, including yaw from simply following a curve before the U-turn starts. For example, a vehicle that drives a low-sight curve and then, within 20 s, makes a U-turn on a straight, clear stretch would be judged violated. The node's own wording says the turn starts where the heading change began to add up. A reviewer should decide whether the 20 s look-back is acceptable or the node needs an onset tied to the turn itself.\n\nFiles are in `results/full221-1206-2226/iter-002/code/NRS_484B_407/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 10641,
+  "type": "result",
+  "duration_ms": 369579,
+  "uuid": "349bf57a-f122-4fec-a758-69124d50e565",
+  "ttft_stream_ms": 1455,
+  "time_to_request_ms": 662,
+  "first_content_frame_ms": 1456,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 36623,
+    "cacheReadInputTokens": 1041690,
+    "cacheCreationInputTokens": 107740,
+    "webSearchRequests": 0,
+    "costUSD": 1.9831130000000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 25410,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 107740,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:42:44.964Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

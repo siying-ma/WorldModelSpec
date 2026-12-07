@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 58831,
+  "stop_reason": "end_turn",
+  "session_id": "910c4d9d-eb42-4374-85b3-b5092ce5b788",
+  "total_cost_usd": 1.7649418600000004,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 178311,
+   "cache_read_input_tokens": 178343,
+   "output_tokens": 7116,
+   "output_tokens_details": {
+    "thinking_tokens": 2600
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 178311,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 694,
+     "cache_read_input_tokens": 175027,
+     "cache_creation_input_tokens": 6600,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6600
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7116,
+    "cacheReadInputTokens": 178343,
+    "cacheCreationInputTokens": 178311,
+    "webSearchRequests": 0,
+    "costUSD": 1.7649418600000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2600,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 178311,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised record to `record.jsonl`. It hasn't been checked yet: the gate runs it again when the harness picks it up.\n\n**What was wrong:** the gate rejected the rule because nothing in the applicability related the stopped vehicle `w` to the subject `s`. As written, it was satisfied by any stopped vehicle at any crosswalk anywhere in the scene. The only link between `s` and `w` was the pass itself, and that sits in the obligation.\n\n**The fix:** span a4's words \"approaching from the rear\" now supply that link, in the applicability and again in the obligation's re-selection of `w`. \"Approaching from the rear\" is read as two conditions:\n- **Same direction:** `s` and `w` have aligned headings (`rel.same_direction`, using `p.following_heading_tolerance`).\n- **Came from behind:** `s` has been wholly behind `w` at some point in the recording so far (`drv.interaction.wholly_behind`, through a past operator with no time window).\n\nThat ties every variable to the subject in one chain: `w` to `s` through these two conditions, the crosswalk `c` to `w` through the ground distance, and the pedestrian `p` to `c` through `rel.occupies`.\n\n**Why the reading drops nothing:** both conditions are already required by `drv.interaction.passes_from_behind`. So the rule still catches every pass the law forbids. A vehicle travelling another way, or never behind `w` in the recording, is now \"not applicable\" rather than \"compliant\". The record discloses this as a reading on span a4.\n\n**Other changes:**\n- I added scenario `branch_2`: a vehicle passing `w` in the opposite direction should come out not applicable.\n- The `blind` scenario still comes out unknown, because the masked atoms now also hide whether `s` was ever behind `w`.\n- I listed `drv.interaction.wholly_behind` under the concepts the record relies on.\n\nSpans, parameters and the other scenarios are unchanged.",
+  "ttft_ms": 26967,
+  "type": "result",
+  "duration_ms": 60110,
+  "uuid": "8960b793-3b8c-4a90-b6ad-c268141a5b98",
+  "ttft_stream_ms": 2478,
+  "time_to_request_ms": 1171,
+  "first_content_frame_ms": 2478,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7116,
+    "cacheReadInputTokens": 178343,
+    "cacheCreationInputTokens": 178311,
+    "webSearchRequests": 0,
+    "costUSD": 1.7649418600000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2600,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 178311,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:59:33.919Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

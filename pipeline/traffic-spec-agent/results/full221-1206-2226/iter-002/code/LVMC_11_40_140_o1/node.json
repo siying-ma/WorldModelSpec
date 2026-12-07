@@ -1,0 +1,233 @@
+{
+ "node_id": "LVMC_11_40_140_o1",
+ "law_refs": [
+  "LVMC-11-40-140"
+ ],
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The operator of a bicycle, electric bicycle, or electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "within a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "entering into or emerging from an alley, driveway or building",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "shall stop such vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "s5",
+   "text": "immediately prior to driving onto a sidewalk or onto the sidewalk area extending across any alleyway, driveway or building",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "yielding the right-of-way to",
+   "role": "sibling"
+  },
+  {
+   "id": "s7",
+   "text": "any pedestrian",
+   "role": "sibling"
+  },
+  {
+   "id": "s8",
+   "text": "as may be necessary to avoid collision",
+   "role": "sibling"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate'; the three ids are admitted for this law. 'operator' is read through the device's controlled motion (observable_reading, agency), not as a relational role."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.driveway_or_alley_entrance"
+   ],
+   "derived": [
+    "drv.position.leaves_region"
+   ],
+   "justification": "st.driveway_or_alley_entrance: 'the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway; kind ∈ {driveway, private_road, alley, property}' covers an alley, a driveway and a building's entrance (kind property); rel.occupies anchors it to the subject's footprint while the subject is still at the entrance. 'emerging from' also covers the subject that has just come out of the entrance as it reaches the sidewalk: drv.position.leaves_region ('its footprint does not overlap the region (rel.occupies) here and overlapped it at the previous observation') on the same entrance region e carries that case, so the condition is rel.occupies(s, e) or drv.position.leaves_region(s, e), the footprint on the entrance at the judged observation or at the one before. The accepted concept is called, not rebuilt. Not a stand-in for an intersection or the alley itself: the words place the rider at the entrance where it meets the sidewalk."
+  },
+  {
+   "span": "s4",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop', when required, is DEF-NRS-484A-255 'complete cessation from movement', carried by drv.motion.at_rest, whose contract quotes it. 'such vehicle' refers back to the bicycle, electric bicycle or electric scooter the operator rides: the reference fixes the subject already bound, so the NRS vehicle aggregate, which excludes these devices, is not claimed."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "kin.path_length",
+    "rel.occupies",
+    "st.sidewalk"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "drv.position.enters_region: 'The road user enters the region at the observation: its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation' on st.sidewalk ('area for pedestrians between roadway and property line', DEF-NRS-484A-240), which includes the sidewalk area extending across the alleyway or driveway. 'immediately prior' is the words' own timing, a window of distance travelled before the entry, so it claims kin.path_length: 'distance travelled along the body's path since the start of the trace'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "s2",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The trace declares asm.in_business_or_residence_district; the subject is a bicycle, an electric bicycle or an electric scooter (ru.aggregate of one of the three admitted ids); at the judged observation its footprint enters a sidewalk region w (drv.position.enters_region s w, st.sidewalk) while, for some driveway or alley entrance region e of any kind (st.driveway_or_alley_entrance), its footprint overlaps e at that observation (rel.occupies s e) or has just left e, having overlapped it at the observation before (drv.position.leaves_region s e).",
+ "obligation": "For every sidewalk region w selected as in the applicability (entered at the judged observation, from an entrance e occupied there or just left), the words fix their own timing ('immediately prior'): at some observation within the last p.stop_point_tolerance of distance the subject travelled before the entry (a .path window over kin.path_length, cut at the recording's start), the subject was at rest (drv.motion.at_rest, p.halt_speed_tolerance) with its footprint not overlapping w. Met where such an observation is found; violated where the window holds none; unknown only where an unobserved speed or occupancy in the window could hide one and none is recorded. Each entry onto a sidewalk owes its own halt.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'operator' is read through the device's controlled motion, whoever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "An electric scooter emerges from a driveway entrance and rolls onto the sidewalk area across it without coming to rest."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The scooter comes to rest just short of the sidewalk, then rides onto it across the driveway."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A bicycle rides from the roadway onto a sidewalk away from any driveway or alley entrance."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A bicycle emerges from an alley onto the sidewalk, but its speed is not observed in the stretch before the sidewalk, so a halt cannot be found or excluded.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The bicycle halts well back in the alley, farther than the stop-point tolerance from the sidewalk, then rides onto the sidewalk without halting again."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "An electric bicycle leaves a driveway entrance set back slightly from the sidewalk and, at the next observation, is on the sidewalk without having halted: the entrance is overlapped only at the observation before the entry, so the duty is engaged through the just-left entrance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

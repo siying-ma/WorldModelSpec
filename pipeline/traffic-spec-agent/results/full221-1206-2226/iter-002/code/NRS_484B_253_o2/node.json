@@ -1,0 +1,345 @@
+{
+ "node_id": "NRS_484B_253_o2",
+ "law_refs": [
+  "NRS-484B-253"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "subj1",
+   "text": "The driver of a vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "c1",
+   "text": "within an intersection",
+   "role": "sibling"
+  },
+  {
+   "id": "i1",
+   "text": "intending to turn to the left",
+   "role": "sibling"
+  },
+  {
+   "id": "ob1",
+   "text": "shall yield",
+   "role": "sibling"
+  },
+  {
+   "id": "std1",
+   "text": "the right-of-way",
+   "role": "sibling"
+  },
+  {
+   "id": "c2",
+   "text": "to any vehicle approaching from the opposite direction which is within the intersection or",
+   "role": "sibling"
+  },
+  {
+   "id": "std2",
+   "text": "so close thereto as to constitute an immediate hazard",
+   "role": "sibling"
+  },
+  {
+   "id": "sd",
+   "text": "but such driver",
+   "role": "condition"
+  },
+  {
+   "id": "y",
+   "text": "having so yielded",
+   "role": "condition"
+  },
+  {
+   "id": "sg",
+   "text": "and having given a signal",
+   "role": "condition"
+  },
+  {
+   "id": "ref",
+   "text": "when and as required",
+   "role": "reference"
+  },
+  {
+   "id": "mm",
+   "text": "may make such left turn",
+   "role": "condition"
+  },
+  {
+   "id": "subj2",
+   "text": "and the drivers of all other vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "t2",
+   "text": "approaching the intersection from the opposite direction",
+   "role": "trigger"
+  },
+  {
+   "id": "ob2",
+   "text": "shall yield",
+   "role": "obligation"
+  },
+  {
+   "id": "std3",
+   "text": "the right-of-way",
+   "role": "standard"
+  },
+  {
+   "id": "c3",
+   "text": "to the vehicle making the left turn",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "sd",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'such driver' is the driver of the left-turning vehicle the preceding words name, a vehicle of DEF-NRS-484A-320 (ru.aggregate DEF-NRS-484A-320::vehicle, 'membership of a legal aggregate'); here it is the other road user v the subject yields to, read through its vehicle's conduct."
+  },
+  {
+   "span": "y",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'having so yielded': the left-turning vehicle waited within the intersection for the opposing traffic before turning, so that it is already within the intersection (rel.occupies of st.intersection, 'the region where two roadways meet') when the subject arrives: read as its footprint overlapping the intersection at the observation before the subject's entry, the subject having not yet entered."
+  },
+  {
+   "span": "sg",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal"
+   ],
+   "derived": [],
+   "justification": "'having given a signal': the left-turning vehicle showed a left signal, sig.turn_indicator state left ('Not a stand-in for: the turn ... itself'; read as the signal) or sig.hand_signal meaning left, at some observation since it came onto its approach carrier."
+  },
+  {
+   "span": "mm",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'may make such left turn': the left-turning vehicle proceeds with its turn within the intersection (rel.occupies, st.intersection), moving (drv.motion.at_rest not holding: 'The road user is at rest at the observation')."
+  },
+  {
+   "span": "subj2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'the drivers of all other vehicles': each other vehicle (ru.aggregate DEF-NRS-484A-320::vehicle, one atom) is the subject of this duty in turn; the driver is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.lane_direction",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'approaching the intersection': the subject occupies (rel.occupies) a carrier whose entrance end is the intersection (st.lane_enters, a st.travel_region) and enters it (drv.position.enters_region, 'its footprint overlaps the region here and did not overlap it at the previous observation'); 'from the opposite direction': the designated direction (st.lane_direction) of that carrier is opposed to the direction of the carrier through which the left-turning vehicle entered, as rel.oncoming's contract requires the direction of approach to be read 'through the carrier it approaches through ... and through that carrier's direction'."
+  },
+  {
+   "span": "ob2",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'shall yield': the approaching subject yields by not entering the intersection (drv.position.enters_region, rel.occupies) into the path of the turning vehicle; judged at its entry."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "kin.yaw_rate",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'the vehicle' (ru.aggregate DEF-NRS-484A-320::vehicle) 'making the left turn': within the intersection (rel.occupies, st.intersection), turning left now: kin.yaw_rate, 'rate of change of heading, positive when the heading turns to the left', above its resolution; it is 'not a stand-in for road curvature', and within an intersection no road bend is read from it."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "std3",
+   "standard": "the right-of-way: precedence owed where vehicles approach 'under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other' (DEF-NRS-484A-210)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: the danger of a crash is a closest approach of the two centres, under constant velocities, within p.conflict_horizon (prim.closest_approach_within) to a centre distance below p.conflict_clearance (prim.closest_approach_distance).",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "ref",
+   "rule": "NRS_484B_413_2",
+   "map": {
+    "s": "v"
+   },
+   "as": "compliance"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, enters an intersection x at the observation (drv.position.enters_region s x) through a carrier c it occupied at the observation before (rel.occupies, st.lane_enters c x).",
+ "obligation": "At the entry there is no vehicle v other than s (ru.aggregate DEF-NRS-484A-320::vehicle) such that: v's footprint overlaps x at this observation and at the one before (having so yielded: v was in x before s entered); the carrier v occupied at the observation before its latest entry into x enters x and its designated direction has a dot product below minus p.oncoming_heading_tolerance with the direction of c (st.lane_direction: s approaches from the opposite direction); v showed a left signal (sig.turn_indicator left or sig.hand_signal left) at some observation since it came onto that carrier; v complies with NRS_484B_413_2 at this observation, v as its subject ('when and as required'); v is moving (not drv.motion.at_rest, p.halt_speed_tolerance) and turning left (kin.yaw_rate above p.yaw_rate_resolution); and the centres of s and v approach within p.conflict_horizon (prim.closest_approach_within) to a closest centre distance below p.conflict_clearance (prim.closest_approach_distance). Violated where such a v exists; compliant where none does, including where s is alone; unknown where an occupancy, a direction, a signal, the yaw rate, the composed verdict or the closest approach is unobserved and could decide.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.oncoming_heading_tolerance",
+  "p.yaw_rate_resolution",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "subj2",
+   "why": "'the drivers' is read through each vehicle's controlled motion, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "v has waited within intersection x showing its left indicator and now turns left (yaw rate to the left); s approaches from the opposite direction and enters x on a path that brings their centres within the conflict clearance within the conflict horizon."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s enters x from its approach; no other road user is in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives along a road segment and enters no intersection during the recording."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but v's yaw rate is not observed, so whether it is making its left turn is unknown.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "traffic-conflict technique (Swedish TCT, Hydén 1987)"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique (Swedish TCT, Hydén 1987)"
+  },
+  {
+   "name": "p.oncoming_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest angle off exactly opposed between two vehicles' headings still counted as travelling in opposite directions along one road",
+   "source": "lane-keeping heading deviation practice"
+  },
+  {
+   "name": "p.yaw_rate_resolution",
+   "unit": "deg/s",
+   "value": 1.0,
+   "convention": "yaw-rate resolution of a vehicle's inertial measurement: a magnitude at or below it reads as no turning",
+   "source": "automotive inertial measurement unit resolution"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_413_2": "69b741db81cdee2b761612cb971fe13290d36d1d3d9e0bd8cf3d195f581a63e1"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

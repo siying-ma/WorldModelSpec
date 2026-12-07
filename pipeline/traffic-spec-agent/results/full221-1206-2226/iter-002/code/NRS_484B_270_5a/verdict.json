@@ -1,0 +1,343 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "not": {
+        "same": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "u"
+         }
+        ]
+       }
+      },
+      {
+       "and": [
+        {
+         "or": [
+          {
+           "args": [
+            {
+             "var": "u"
+            },
+            {
+             "lit": "DEF-NRS-484A-025::bicycle"
+            }
+           ],
+           "atom": "ru_aggregate",
+           "params": []
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "u"
+              },
+              {
+               "lit": "DEF-NRS-484B-017::electric_bicycle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "u"
+              },
+              {
+               "lit": "DEF-NRS-484B-018::electric_scooter"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "u"
+            }
+           ],
+           "atom": "rel_contact",
+           "params": []
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "u"
+            }
+           ],
+           "derived": "prim_closest_approach_within",
+           "params": [
+            {
+             "param": "p.conflict_horizon"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_user": "u"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_270_5a",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-270-5a"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "u"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "u"
+              },
+              {
+               "lit": "DEF-NRS-484A-025::bicycle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "u"
+                },
+                {
+                 "lit": "DEF-NRS-484B-017::electric_bicycle"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "u"
+                },
+                {
+                 "lit": "DEF-NRS-484B-018::electric_scooter"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "u"
+              }
+             ],
+             "atom": "rel_contact",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "u"
+              }
+             ],
+             "derived": "prim_closest_approach_within",
+             "params": [
+              {
+               "param": "p.conflict_horizon"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "and": [
+        {
+         "not": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "u"
+           }
+          ],
+          "atom": "rel_contact",
+          "params": []
+         }
+        },
+        {
+         "implies": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "u"
+              }
+             ],
+             "derived": "prim_closest_approach_within",
+             "params": [
+              {
+               "param": "p.conflict_horizon"
+              }
+             ]
+            },
+            {
+             "cmp": "lt",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "u"
+               }
+              ],
+              "params": [
+               {
+                "param": "p.conflict_horizon"
+               }
+              ],
+              "quantity": "prim_closest_approach_distance"
+             },
+             "rhs": {
+              "param": "p.conflict_clearance"
+             }
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "derived": "drv_motion_at_rest",
+             "params": [
+              {
+               "param": "p.halt_speed_tolerance"
+              }
+             ]
+            },
+            {
+             "cmp": "le",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "measure": "kin_accel_longitudinal"
+             },
+             "rhs": {
+              "neg": {
+               "param": "p.conflict_response_deceleration"
+              }
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_user": "u"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "context": "a57435612bc727b45cbbb455",
+  "candidate_digest": "692e934bce638f767273ed6d73e0ff95850147d296c371df7ebbfdbe1824b416"
+ }
+}

@@ -1,0 +1,224 @@
+{
+ "node_id": "LVMC_11_52_040_A",
+ "law_refs": [
+  "LVMC-11-52-040-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Except as otherwise provided in this Chapter",
+   "role": "reference"
+  },
+  {
+   "id": "s2",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "in a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "other than parallel with the edge of the roadway headed in the direction of lawful traffic movement",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: \"the road user whose conduct a rule judges (the ego)\"; the person is read through the vehicle the duty concerns, as the index maps \"No person\"."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "\"stand\" (DEF-NRS-484A-250: \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\") is drv.motion.standing, whose open-door reading carries the definition's exception. \"park\" (DEF-NRS-484A-155: \"the standing of a vehicle ... otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\") is a kind of standing, so \"stand or park\" is standing."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed whole."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "\"roadway\" (DEF-NRS-484A-220: \"that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder\") is st.roadway (\"the part of a highway improved for vehicular traffic, excluding shoulder\"); rel.occupies anchors it to the vehicle. Not the sidewalk or shoulder, as the contract excludes."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "kin.heading",
+    "st.lane_direction",
+    "rel.occupies",
+    "st.lane",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "\"parallel with the edge of the roadway headed in the direction of lawful traffic movement\": st.lane_direction is the \"direction of travel designated for a structure a vehicle travels in — a lane ... or a roadway\", the lawful direction of traffic movement, and the edge of the roadway runs along it; kin.heading (\"direction the body points\") is where the vehicle is headed. Parallel and headed that way is the normalised heading's component along the direction of each lane or roadway the vehicle occupies (rel.occupies, st.lane, st.roadway) being at least p.parallel_parking_heading_tolerance, the cosine of the largest angle still counted as parallel. The direction is the carrier's, not the vehicle's motion."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "s1",
+   "rule": "LVMC_11_52_070",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "The words constrain how a vehicle may stand or be parked in a roadway (its alignment and heading)."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps (rel.occupies) a roadway (st.roadway, or a kind refining it), and LVMC_11_52_070 does not apply to s (s is not in a place where angle parking is permitted).",
+ "obligation": "s is not standing (drv.motion.standing with speed_tolerance p.halt_speed_tolerance), unless it stands parallel with the edge of the roadway headed in the direction of lawful traffic movement: for every lane (st.lane) or roadway (st.roadway) region its footprint overlaps that carries a designated direction (st.lane_direction), the component of its normalised heading (kin.heading) along that direction is at least p.parallel_parking_heading_tolerance, and at least one such region carries an observed direction. Violated where s stands and some such region's direction has a component below the tolerance; compliant where s is not standing or the exception holds; unknown where a direction, the heading, or the standing is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.parallel_parking_heading_tolerance"
+ ],
+ "narrowings": [],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car is at rest with doors closed at the right curb of a two-way roadway, overlapping the right lane, heading opposite to that lane's direction."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car is at rest in the same place heading along the lane's direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car is at rest in an off-street parking lot overlapping no roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car is at rest in the roadway; the direction of the lane it occupies is not observed.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The car is at rest at an angle in a parking space whose angle_marking is true, so LVMC_11_52_070 applies."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "The car drives along the lane against its direction without halting."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A car with doors closed in the right lane of a roadway, heading against the lane's direction, is at rest."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same car in the same place and heading is moving."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle localisation and odometry"
+  },
+  {
+   "name": "p.parallel_parking_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.98,
+   "convention": "cosine of the largest angle between a standing vehicle's heading and the designated direction of its lane still counted as parallel and headed that way: the residual yaw a curbside parallel-parking manoeuvre leaves (about eleven degrees)",
+   "source": "curbside parking geometry and parking-manoeuvre studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "LVMC_11_52_070": "cfdfddbd84c5d301e4a194ef81d695766b3513ceae7bd1b745750fcb9a367c37"
+ },
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

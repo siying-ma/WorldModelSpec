@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 123653,
+  "stop_reason": "end_turn",
+  "session_id": "eabd5545-9570-409d-868c-25d7562b7c48",
+  "total_cost_usd": 2.0075085800000005,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 187681,
+   "cache_read_input_tokens": 180519,
+   "output_tokens": 14372,
+   "output_tokens_details": {
+    "thinking_tokens": 9788
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 187681,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 761,
+     "cache_read_input_tokens": 177203,
+     "cache_creation_input_tokens": 13794,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13794
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 14372,
+    "cacheReadInputTokens": 180519,
+    "cacheCreationInputTokens": 187681,
+    "webSearchRequests": 0,
+    "costUSD": 2.0075085800000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9788,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 187681,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've rewritten `record.jsonl` as a revised record rather than a withdrawal; it hasn't been through the gate yet.\n\n- **The validator's defect:** span `s1` is now carried by exactly one element.\n- **Why a private car could never be judged:** under the run's reading, no vehicle class is confirmed as a taxicab under LVMC 11.02.140. That leaves taxicab membership unknown for every motor vehicle, so the taxicab exception was unknown for a parked private car too. I kept the definition-scoped taxicab id (`ru.aggregate=DEF-LVMC-11-02-140::taxicab`) and did not swap in `ru.taxicab`, because that class only cites NRS 484A.270. The taxicab exception still requires the accompanying sign's posted conditions to hold.\n- **Scenarios rebuilt so they can be decided:**\n  - `forbid`, `blind`, `branch_2` and the \"halted\" purpose scenario now include a parking-restricted sign whose posted hours don't cover the scene time. That makes the taxicab exception false whatever the vehicle's class, so the car is judged violated, and in `blind` the only unknown comes from the masked door state.\n  - `permit` is now a private car at rest with its curb-side door open, which is not parking under the parking definition, so it is compliant.\n- **Commercial-vehicle freight exception (`s5`, `s6`):** recorded as no-effect residues instead of rule elements. Parking is read as being at rest with no door open, so any vehicle loading through an open door already meets the duty and those words never change a verdict. This answers the coder's warning that the commercial branch was vacuous.\n- **Other changes:** the `s6` narrowing went with it, and I dropped the `p.halt_speed_tolerance` proposal because that parameter is already in the catalogue.\n\nThe catch: a non-commercial vehicle standing in a yellow zone with no sign, or with a sign whose conditions hold, still comes out unknown. That is the honest result of the run's taxicab reading. Fixing it needs a decision outside this record: confirm `ru.taxicab` under LVMC 11.02.140, or extend its contract to cite that definition.",
+  "ttft_ms": 90739,
+  "type": "result",
+  "duration_ms": 124441,
+  "uuid": "cd8fbfab-6690-42f7-bac0-aefeb5a0fcb3",
+  "ttft_stream_ms": 1499,
+  "time_to_request_ms": 594,
+  "first_content_frame_ms": 1499,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 14372,
+    "cacheReadInputTokens": 180519,
+    "cacheCreationInputTokens": 187681,
+    "webSearchRequests": 0,
+    "costUSD": 2.0075085800000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9788,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 187681,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:02:36.070Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

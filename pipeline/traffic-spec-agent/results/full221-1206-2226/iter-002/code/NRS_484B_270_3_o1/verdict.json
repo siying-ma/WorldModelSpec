@@ -1,0 +1,332 @@
+{
+ "verdict": "OK",
+ "details": [
+  "11 witnesses, 6 names, composes NRS_484B_297_6_o1",
+  "no_effect 1 of `NRS_484B_297_6_o2` checked on no_effect_1_complied and no_effect_1_broken"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "not": {
+        "same": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "u"
+         }
+        ]
+       }
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "args": [
+           {
+            "var": "u"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         "exists_region": {
+          "lit": "bicycle_lane_or_path"
+         },
+         "var": "r"
+        },
+        {
+         "or": [
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "u"
+              },
+              {
+               "lit": "DEF-NRS-484A-025::bicycle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "u"
+                },
+                {
+                 "lit": "DEF-NRS-484B-017::electric_bicycle"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "u"
+                },
+                {
+                 "lit": "DEF-NRS-484B-018::electric_scooter"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "u"
+              },
+              {
+               "lit": "DEF-NRS-484A-165::pedestrian"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "case": "travel_in_bicycle_lane",
+             "map": {
+              "s": "u"
+             },
+             "rule_case": "NRS_484B_297_6_o1"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_user": "u"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_270_3_o1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-270-3"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "and": [
+          {
+           "not": {
+            "same": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "u"
+             }
+            ]
+           }
+          },
+          {
+           "and": [
+            {
+             "body": {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             "exists_region": {
+              "lit": "bicycle_lane_or_path"
+             },
+             "var": "r"
+            },
+            {
+             "or": [
+              {
+               "or": [
+                {
+                 "args": [
+                  {
+                   "var": "u"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-025::bicycle"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "or": [
+                  {
+                   "args": [
+                    {
+                     "var": "u"
+                    },
+                    {
+                     "lit": "DEF-NRS-484B-017::electric_bicycle"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "u"
+                    },
+                    {
+                     "lit": "DEF-NRS-484B-018::electric_scooter"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "u"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-165::pedestrian"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "case": "travel_in_bicycle_lane",
+                 "map": {
+                  "s": "u"
+                 },
+                 "rule_case": "NRS_484B_297_6_o1"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "u"
+            }
+           ],
+           "derived": "prim_closest_approach_within",
+           "params": [
+            {
+             "param": "p.conflict_horizon"
+            }
+           ]
+          },
+          {
+           "cmp": "lt",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "u"
+             }
+            ],
+            "params": [
+             {
+              "param": "p.conflict_horizon"
+             }
+            ],
+            "quantity": "prim_closest_approach_distance"
+           },
+           "rhs": {
+            "param": "p.conflict_clearance"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     ]
+    },
+    "forall_user": "u"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "d38468e75e2b7e1d5da1d20e",
+  "candidate_digest": "3e959355b3b933141abfec38986777b1b09baeb4b249ea595be43b34f39b06fa"
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 286827,
+  "stop_reason": "end_turn",
+  "session_id": "20615bfe-029b-4734-a646-b187de9529d7",
+  "total_cost_usd": 2.38228188,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 155215,
+   "cache_read_input_tokens": 1353874,
+   "output_tokens": 32656,
+   "output_tokens_details": {
+    "thinking_tokens": 19828
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 155215,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 757,
+     "cache_read_input_tokens": 156889,
+     "cache_creation_input_tokens": 3037,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3037
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 32656,
+    "cacheReadInputTokens": 1353874,
+    "cacheCreationInputTokens": 155215,
+    "webSearchRequests": 0,
+    "costUSD": 2.38228188,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19828,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 155215,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01MPdff7N7GaUj5mbGxqgXWN",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_267_1c 2>&1 | head -5; echo",
+     "description": "Run the gate on skeleton (baseline)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6): 11 witnesses, composing `NRS_484B_267_1b_o1`.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_267_1c.lean`):\n- **Who it applies to:** some other road user `e` that is either an authorized emergency vehicle or a regulatory-agency official vehicle. Its immediate approach to `s`, with the red flashing front lamp lit, has held for the whole pull-over time at some observation. From then until the judged observation, `s` is never wholly behind `e` (written with `since`).\n- **Exception:** the rule does not apply while a police officer governing a travel region that `s` occupies directs proceed, slow or turn.\n- **What it requires:** `s` is at rest, and `NRS_484B_267_1b_o1` (the position paragraph (b) requires) is complied with for `s`.\n- **Case:** `emergency_vehicle_not_yet_passed` requires a halt. I declared no narrowings.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_267_1c.lean`): the nine planned scenarios, plus two I added:\n- `branch_3`: a police officer directs `s` to proceed, so the rule does not apply.\n- `branch_4`: the approaching vehicle is a regulatory-agency official vehicle, and `s` keeps moving, so the rule is violated.\n\n**One doubt, recorded in `node_report.json` for review.** The warning horizon and the pull-over time are both 8 s. Under that reading, an emergency vehicle at constant speed only completes the 8 s hold at the moment it draws level with `s`. So the stop is never due while it is still behind.\n\nThat makes the planned halt narrative impossible (\"closed at 20 m/s for longer than the pull-over time, still 25 m behind\"). The witnesses use an ambulance that brakes from 30 m/s instead, and it is 16 m behind when the stop is judged.\n\nThe planner should decide whether the \"immediate approach\" reading needs a longer horizon, or whether the pull-over time should count from when the approach began.\n\n`task_result.md` in the working directory has the full record.",
+  "ttft_ms": 25089,
+  "type": "result",
+  "duration_ms": 341713,
+  "uuid": "15ffcdc4-1216-4a4f-989e-bbcd45ec705f",
+  "ttft_stream_ms": 1489,
+  "time_to_request_ms": 624,
+  "first_content_frame_ms": 1490,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 32656,
+    "cacheReadInputTokens": 1353874,
+    "cacheCreationInputTokens": 155215,
+    "webSearchRequests": 0,
+    "costUSD": 2.38228188,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19828,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 155215,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:30:23.279Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

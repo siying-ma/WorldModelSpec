@@ -1,0 +1,469 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 6 names, reads 9 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "dev.yield_sign",
+   "st.highway",
+   "st.intersection",
+   "st.lane_enters",
+   "st.on_way",
+   "st.travel_region"
+  ],
+  "refs": [
+   "drv.road.yield_controlled_carrier"
+  ],
+  "canonical_body": "{\"and\":[{\"and\":[{\"args\":[{\"var\":\"$a0\"}],\"atom\":\"st_intersection\",\"params\":[]},{\"and\":[{\"args\":[{\"var\":\"$a1\"}],\"atom\":\"st_highway\",\"params\":[]},{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"atom\":\"st_on_way\",\"params\":[]}]}]},{\"and\":[{\"body\":{\"and\":[{\"and\":[{\"args\":[{\"var\":\"$b0\"}],\"atom\":\"st_travel_region\",\"params\":[]},{\"and\":[{\"not\":{\"args\":[{\"var\":\"$b0\"}],\"atom\":\"st_intersection\",\"params\":[]}},{\"args\":[{\"var\":\"$b0\"},{\"var\":\"$a0\"}],\"atom\":\"st_lane_enters\",\"params\":[]}]}]},{\"args\":[{\"var\":\"$b0\"},{\"var\":\"$a1\"}],\"atom\":\"st_on_way\",\"params\":[]}]},\"exists_region\":{\"lit\":\"travel_region\"},\"var\":\"$b0\"},{\"and\":[{\"body\":{\"implies\":[{\"and\":[{\"and\":[{\"args\":[{\"var\":\"$b1\"}],\"atom\":\"st_travel_region\",\"params\":[]},{\"and\":[{\"not\":{\"args\":[{\"var\":\"$b1\"}],\"atom\":\"st_intersection\",\"params\":[]}},{\"args\":[{\"var\":\"$b1\"},{\"var\":\"$a0\"}],\"atom\":\"st_lane_enters\",\"params\":[]}]}]},{\"args\":[{\"var\":\"$b1\"},{\"var\":\"$a1\"}],\"atom\":\"st_on_way\",\"params\":[]}]},{\"not\":{\"and\":[{\"body\":{\"same\":[{\"var\":\"$b2\"},{\"var\":\"$b1\"}]},\"exists_region\":{\"lit\":\"travel_region\"},\"var\":\"$b2\"},{\"or\":[{\"body\":{\"args\":[{\"var\":\"$b3\"},{\"var\":\"$b1\"}],\"atom\":\"dev_governs\",\"params\":[]},\"exists_device\":{\"lit\":\"stop_sign\"},\"var\":\"$b3\"},{\"or\":[{\"body\":{\"args\":[{\"var\":\"$b4\"},{\"var\":\"$b1\"}],\"atom\":\"dev_governs\",\"params\":[]},\"exists_device\":{\"lit\":\"yield_sign\"},\"var\":\"$b4\"},{\"body\":{\"and\":[{\"args\":[{\"var\":\"$b5\"},{\"var\":\"$b1\"}],\"atom\":\"dev_governs\",\"params\":[]},{\"args\":[{\"var\":\"$b5\"},{\"lit\":\"flashing_red\"}],\"atom\":\"dev_traffic_signal_shows\",\"params\":[]}]},\"exists_device\":{\"lit\":\"traffic_signal\"},\"var\":\"$b5\"}]}]}]}}]},\"forall_region\":{\"lit\":\"travel_region\"},\"var\":\"$b1\"},{\"body\":{\"and\":[{\"and\":[{\"args\":[{\"var\":\"$b6\"}],\"atom\":\"st_travel_region\",\"params\":[]},{\"and\":[{\"not\":{\"args\":[{\"var\":\"$b6\"}],\"atom\":\"st_intersection\",\"params\":[]}},{\"args\":[{\"var\":\"$b6\"},{\"var\":\"$a0\"}],\"atom\":\"st_lane_enters\",\"params\":[]}]}]},{\"and\":[{\"not\":{\"args\":[{\"var\":\"$b6\"},{\"var\":\"$a1\"}],\"atom\":\"st_on_way\",\"params\":[]}},{\"and\":[{\"body\":{\"same\":[{\"var\":\"$b7\"},{\"var\":\"$b6\"}]},\"exists_region\":{\"lit\":\"travel_region\"},\"var\":\"$b7\"},{\"or\":[{\"body\":{\"args\":[{\"var\":\"$b8\"},{\"var\":\"$b6\"}],\"atom\":\"dev_governs\",\"params\":[]},\"exists_device\":{\"lit\":\"stop_sign\"},\"var\":\"$b8\"},{\"or\":[{\"body\":{\"args\":[{\"var\":\"$b9\"},{\"var\":\"$b6\"}],\"atom\":\"dev_governs\",\"params\":[]},\"exists_device\":{\"lit\":\"yield_sign\"},\"var\":\"$b9\"},{\"body\":{\"and\":[{\"args\":[{\"var\":\"$b10\"},{\"var\":\"$b6\"}],\"atom\":\"dev_governs\",\"params\":[]},{\"args\":[{\"var\":\"$b10\"},{\"lit\":\"flashing_red\"}],\"atom\":\"dev_traffic_signal_shows\",\"params\":[]}]},\"exists_device\":{\"lit\":\"traffic_signal\"},\"var\":\"$b10\"}]}]}]}]}]},\"exists_region\":{\"lit\":\"travel_region\"},\"var\":\"$b6\"}]}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "x"
+        }
+       ],
+       "atom": "st_intersection",
+       "params": []
+      },
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "h"
+          }
+         ],
+         "atom": "st_highway",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "x"
+          },
+          {
+           "var": "h"
+          }
+         ],
+         "atom": "st_on_way",
+         "params": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "and": [
+      {
+       "body": {
+        "and": [
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "a"
+             }
+            ],
+            "atom": "st_travel_region",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "not": {
+               "args": [
+                {
+                 "var": "a"
+                }
+               ],
+               "atom": "st_intersection",
+               "params": []
+              }
+             },
+             {
+              "args": [
+               {
+                "var": "a"
+               },
+               {
+                "var": "x"
+               }
+              ],
+              "atom": "st_lane_enters",
+              "params": []
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "args": [
+           {
+            "var": "a"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "st_on_way",
+          "params": []
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "travel_region"
+       },
+       "var": "a"
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "implies": [
+           {
+            "and": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "b"
+                 }
+                ],
+                "atom": "st_travel_region",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "not": {
+                   "args": [
+                    {
+                     "var": "b"
+                    }
+                   ],
+                   "atom": "st_intersection",
+                   "params": []
+                  }
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "b"
+                   },
+                   {
+                    "var": "x"
+                   }
+                  ],
+                  "atom": "st_lane_enters",
+                  "params": []
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "args": [
+               {
+                "var": "b"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             }
+            ]
+           },
+           {
+            "not": {
+             "and": [
+              {
+               "body": {
+                "same": [
+                 {
+                  "var": "r#0"
+                 },
+                 {
+                  "var": "b"
+                 }
+                ]
+               },
+               "exists_region": {
+                "lit": "travel_region"
+               },
+               "var": "r#0"
+              },
+              {
+               "or": [
+                {
+                 "body": {
+                  "args": [
+                   {
+                    "var": "d#0"
+                   },
+                   {
+                    "var": "b"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 },
+                 "exists_device": {
+                  "lit": "stop_sign"
+                 },
+                 "var": "d#0"
+                },
+                {
+                 "or": [
+                  {
+                   "body": {
+                    "args": [
+                     {
+                      "var": "e#0"
+                     },
+                     {
+                      "var": "b"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   "exists_device": {
+                    "lit": "yield_sign"
+                   },
+                   "var": "e#0"
+                  },
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "h#0"
+                       },
+                       {
+                        "var": "b"
+                       }
+                      ],
+                      "atom": "dev_governs",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "h#0"
+                       },
+                       {
+                        "lit": "flashing_red"
+                       }
+                      ],
+                      "atom": "dev_traffic_signal_shows",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_device": {
+                    "lit": "traffic_signal"
+                   },
+                   "var": "h#0"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "forall_region": {
+          "lit": "travel_region"
+         },
+         "var": "b"
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "o"
+               }
+              ],
+              "atom": "st_travel_region",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "not": {
+                 "args": [
+                  {
+                   "var": "o"
+                  }
+                 ],
+                 "atom": "st_intersection",
+                 "params": []
+                }
+               },
+               {
+                "args": [
+                 {
+                  "var": "o"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "st_lane_enters",
+                "params": []
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "not": {
+               "args": [
+                {
+                 "var": "o"
+                },
+                {
+                 "var": "h"
+                }
+               ],
+               "atom": "st_on_way",
+               "params": []
+              }
+             },
+             {
+              "and": [
+               {
+                "body": {
+                 "same": [
+                  {
+                   "var": "r#1"
+                  },
+                  {
+                   "var": "o"
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "travel_region"
+                },
+                "var": "r#1"
+               },
+               {
+                "or": [
+                 {
+                  "body": {
+                   "args": [
+                    {
+                     "var": "d#1"
+                    },
+                    {
+                     "var": "o"
+                    }
+                   ],
+                   "atom": "dev_governs",
+                   "params": []
+                  },
+                  "exists_device": {
+                   "lit": "stop_sign"
+                  },
+                  "var": "d#1"
+                 },
+                 {
+                  "or": [
+                   {
+                    "body": {
+                     "args": [
+                      {
+                       "var": "e#1"
+                      },
+                      {
+                       "var": "o"
+                      }
+                     ],
+                     "atom": "dev_governs",
+                     "params": []
+                    },
+                    "exists_device": {
+                     "lit": "yield_sign"
+                    },
+                    "var": "e#1"
+                   },
+                   {
+                    "body": {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "h#1"
+                        },
+                        {
+                         "var": "o"
+                        }
+                       ],
+                       "atom": "dev_governs",
+                       "params": []
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "h#1"
+                        },
+                        {
+                         "lit": "flashing_red"
+                        }
+                       ],
+                       "atom": "dev_traffic_signal_shows",
+                       "params": []
+                      }
+                     ]
+                    },
+                    "exists_device": {
+                     "lit": "traffic_signal"
+                    },
+                    "var": "h#1"
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "travel_region"
+         },
+         "var": "o"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "context": "fdd5da37cee787d7c8485c5b",
+  "candidate_digest": "a7a31cbac3b29ac82e7d44bf0cccc93539012318f26ca6f3f41ccb85d0d4cfc8"
+ }
+}

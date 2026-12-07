@@ -1,0 +1,223 @@
+{
+ "node_id": "NRS_484B_560_3_o1",
+ "law_refs": [
+  "NRS-484B-560-3"
+ ],
+ "segmentation": [
+  {
+   "id": "y1",
+   "text": "3.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "y2",
+   "text": "When stopping is required",
+   "role": "trigger"
+  },
+  {
+   "id": "y3",
+   "text": "at a railroad crossing",
+   "role": "trigger"
+  },
+  {
+   "id": "y4",
+   "text": "the driver",
+   "role": "subject"
+  },
+  {
+   "id": "y5",
+   "text": "shall keep as far to the right of the highway",
+   "role": "obligation"
+  },
+  {
+   "id": "y6",
+   "text": "as possible",
+   "role": "standard"
+  },
+  {
+   "id": "y7",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "y8",
+   "text": "shall not form two lanes of traffic",
+   "role": "sibling"
+  },
+  {
+   "id": "y9",
+   "text": "unless the highway is marked for four or more lanes of traffic",
+   "role": "sibling"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "elements": [
+  {
+   "span": "y3",
+   "atoms": [
+    "st.railway_crossing",
+    "st.region_geometry",
+    "rel.occupies",
+    "st.travel_region",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "st.railway_crossing kind railroad ('level crossing of a railway with the roadway, and its nearest rail'; DEF-NRS-484A-200 'Railroad' means a carrier upon cars, other than streetcars, operated upon stationary rails, so kind streetcar is left out). 'at' the crossing is read as s's footprint overlapping it (rel.occupies) or the crossing lying ahead of s along a travel region s's footprint overlaps (st.travel_region, prim.region_offset_along positive) within the reach of the crossing's stopping queue (st.region_geometry ground distance, p.crossing_queue_reach)."
+  },
+  {
+   "span": "y4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'the driver' (DEF-NRS-484A-080 'every person who drives or is in actual physical control of a vehicle') is read through the vehicle's controlled motion; the vehicle is DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exclusions carried by the aggregate)."
+  },
+  {
+   "span": "y5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_direction",
+    "st.lane_adjacency",
+    "kin.heading"
+   ],
+   "derived": [],
+   "justification": "'keep as far to the right of the highway' is read by lanes: every lane (st.lane, 'a longitudinal strip of roadway for one line of vehicles') s's footprint overlaps (rel.occupies) is a lane of s's own direction of travel — its designated direction (st.lane_direction) agrees with s's heading (kin.heading), the dot product of the two normalised vectors at least p.following_heading_tolerance — and is the rightmost lane of that direction: its ordinal within the carriageway equals the count of lanes in that direction (st.lane_adjacency, 'ordinal 1 is the leftmost lane, looking along the lane's direction'). A shoulder or other non-lane region beside the right lane is not a lane and is not required; occupying it is not a failure to keep right."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "y6",
+   "standard": "as possible",
+   "concepts": [
+    "drv.interaction.abreast",
+    "rel.bearing"
+   ],
+   "params": [
+    "p.following_heading_tolerance",
+    "p.adjacent_line_lateral_gap"
+   ],
+   "convention": "keeping right is possible unless a road user stands or travels abreast of s on its right in the adjacent line (drv.interaction.abreast with heading tolerance p.following_heading_tolerance and lateral gap p.adjacent_line_lateral_gap, rel.bearing of it from s with a negative lateral component, left positive); where one does, s is as far right as it can be",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "y2",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'When stopping is required' names no rule: it reaches every rule engaged for s that requires it to halt at the observation."
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (DEF-NRS-484A-320::vehicle), some rule engaged for s requires it to halt at the observation (required_by, who s, conduct halt), and a railway crossing r of kind railroad (st.railway_crossing) is such that s's footprint overlaps r (rel.occupies), or r lies ahead of s along a travel region l s's footprint overlaps (st.travel_region, prim.region_offset_along of r from s along l > 0) at a ground distance from s's body (st.region_geometry) at most p.crossing_queue_reach.",
+ "obligation": "Compliant where, for every lane l (st.lane) s's footprint overlaps (rel.occupies), l's designated direction agrees with s's heading (dot product of st.lane_direction of l and kin.heading of s, both read normalised, at least p.following_heading_tolerance) and l is the rightmost lane of its direction (st.lane_adjacency: ordinal of l equal to the count of lanes in its direction); or where some road user u other than s is abreast of s (drv.interaction.abreast s u, heading_tolerance p.following_heading_tolerance, lateral_gap p.adjacent_line_lateral_gap) on s's right (rel.bearing of u from s, lateral component below zero, left positive); violated otherwise.",
+ "params": [
+  "p.crossing_queue_reach",
+  "p.following_heading_tolerance",
+  "p.adjacent_line_lateral_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "y4",
+   "why": "'the driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "y5",
+   "why": "'as far to the right of the highway' is read by lanes: every lane s overlaps is a lane of s's direction and the rightmost lane of that direction; a lateral position within that lane, and a shoulder beyond it, are not judged.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car is at rest in the left of two same-direction lanes 10 m before a railroad crossing whose railway signal flashes; the right lane beside it is empty and no other road user is present."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car is at rest wholly in the right lane 10 m before the flashing crossing."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car is in the left lane 10 m before the crossing; no rule requires it to halt (signal dark, no sign, no officer)."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As permit, but the lanes' ordinals and counts (lane adjacency) are not observed, so whether the car's lane is the rightmost of its direction is unknown; no other road user is present.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but a truck stands abreast of the car on its right, 1 m away, in the right lane, heading the same way."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "The car is at rest 10 m before the flashing crossing straddling the line between the left and right same-direction lanes, its footprint overlapping both; no other road user is present."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.abreast": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "lateral_gap",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

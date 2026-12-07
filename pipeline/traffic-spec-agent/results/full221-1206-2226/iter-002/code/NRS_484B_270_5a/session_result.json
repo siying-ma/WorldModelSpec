@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 104546,
+  "stop_reason": "end_turn",
+  "session_id": "5f9957a9-e120-42e9-b1ce-3ea53b8c817e",
+  "total_cost_usd": 1.1299791799999999,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 82190,
+   "cache_read_input_tokens": 605169,
+   "output_tokens": 12431,
+   "output_tokens_details": {
+    "thinking_tokens": 4090
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 82190,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 568,
+     "cache_read_input_tokens": 85645,
+     "cache_creation_input_tokens": 1256,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1256
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 12431,
+    "cacheReadInputTokens": 605169,
+    "cacheCreationInputTokens": 82190,
+    "webSearchRequests": 0,
+    "costUSD": 1.1299791799999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4090,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82190,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01X1zNJpamsTRQpcAbm8Nuh1",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>&1 | head -0; echo skip",
+     "description": "No-op placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first counted run (8 witnesses), so one of the 6 runs is used. Two earlier runs on the untouched files returned `UNUSED_CLAIM`, as expected, and the harness did not count them.\n\n**The rule** (`NRS_484B_270_5a.lean`):\n- **Subject:** `s` must be in the motor-vehicle aggregate.\n- **Rider selection:** a road user `u` other than `s`, in the bicycle, electric-bicycle or electric-scooter aggregate, that is either in contact with `s` or whose centre is approaching `s`'s within the conflict horizon. The applicability and the obligation use exactly the same selection.\n- **Applicability:** some road user meets that selection.\n- **Obligation:** for every rider so selected:\n  - there is no contact; and\n  - if the closest centre distance within the horizon is below the clearance, the car is at rest or braking at least at the response deceleration.\n- I added no narrowings of my own. The node's own narrowings (reading \"the driver\" through the vehicle's conduct, and due care only as the response to a predicted conflict) are not restated, as the rules require.\n\n**The witnesses:** all seven planned scenes (forbid, permit, idle, blind, branch_1–3) are built from their narratives. I added one more, `branch_4` (compliant): the car is at rest while a bicycle closes head-on. None of the planned scenes tested the \"at rest\" way of complying.\n\nOne shell call was refused because it wasn't the exact gate command, and the second uncounted run was a slip. Neither used the budget.\n\n`task_result.md` is in the working directory. I wrote no `node_report.json` because no doubt about the node's mapping remains.",
+  "ttft_ms": 8168,
+  "type": "result",
+  "duration_ms": 140531,
+  "uuid": "a5aa6d5a-30c9-4e9f-a15f-b13d263d6ebe",
+  "ttft_stream_ms": 1392,
+  "time_to_request_ms": 730,
+  "first_content_frame_ms": 1392,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 12431,
+    "cacheReadInputTokens": 605169,
+    "cacheCreationInputTokens": 82190,
+    "webSearchRequests": 0,
+    "costUSD": 1.1299791799999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4090,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82190,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:40:11.381Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

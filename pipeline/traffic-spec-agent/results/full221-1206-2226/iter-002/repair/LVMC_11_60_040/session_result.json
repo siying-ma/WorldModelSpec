@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 39971,
+  "stop_reason": "end_turn",
+  "session_id": "91162eee-3b82-42b6-8a87-01719d495f3e",
+  "total_cost_usd": 1.6897894200000003,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 176591,
+   "cache_read_input_tokens": 179241,
+   "output_tokens": 4379,
+   "output_tokens_details": {
+    "thinking_tokens": 2653
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 176591,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 575,
+     "cache_read_input_tokens": 175925,
+     "cache_creation_input_tokens": 3982,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3982
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 4379,
+    "cacheReadInputTokens": 179241,
+    "cacheCreationInputTokens": 176591,
+    "webSearchRequests": 0,
+    "costUSD": 1.6897894200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2653,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 176591,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I withdrew the node on span `t1` (\"The operator of a taxicab\") as a missing-atom gap, instead of revising the record. The law will be blocked until the operator decides the gap.\n\n**Why the gate fails:** under the run's reading, the subject class `DEF-LVMC-11-02-140::taxicab` has no class counted as a member. Every class is unresolved, `ru.taxicab` included. So no taxicab is ever confirmed as one. Every witness returns unknown, and no witness can make the rule decide, whatever the formulas say.\n\n**Why I didn't remap to `ru.taxicab`:** that class is defined by the state definition, NRS 484A.270, a vehicle for six or fewer passengers carrying them for a fee. The city's definition, LVMC 11.02.140, instead requires a taxicab \"properly licensed under State and local law\". The two cover different vehicles: an unlicensed vehicle carried for hire falls under the state definition but not the city's, and a licensed cab with more seats falls under the city's but not the state's. Using `ru.taxicab` would bind and exempt the wrong vehicles. Switching to the state aggregate (`DEF-NRS-484A-270::taxicab`) has the same problem: it reads a different definition than the one this city law uses.\n\n**What the operator could do:** add a class defined by LVMC 11.02.140, or have the reading count an existing class as a member of the city aggregate.\n\n**Not addressed yet:** the coder also found that the exception's \"at rest with a door open\" check can never change a verdict, because the definition of standing already leaves out a halt with a door open. That will need fixing when the record is next revised.\n\nThe withdrawal is in `record.jsonl`.",
+  "ttft_ms": 25891,
+  "type": "result",
+  "duration_ms": 41518,
+  "uuid": "a13de728-50bd-4ba0-a18b-fb830e51520d",
+  "ttft_stream_ms": 2137,
+  "time_to_request_ms": 1371,
+  "first_content_frame_ms": 2138,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 4379,
+    "cacheReadInputTokens": 179241,
+    "cacheCreationInputTokens": 176591,
+    "webSearchRequests": 0,
+    "costUSD": 1.6897894200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2653,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 176591,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:59:16.007Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

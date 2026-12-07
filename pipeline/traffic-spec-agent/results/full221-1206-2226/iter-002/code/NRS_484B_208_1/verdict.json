@@ -1,0 +1,2790 @@
+{
+ "verdict": "OK",
+ "details": [
+  "35 witnesses, 41 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "L"
+          }
+         ],
+         "atom": "st_lane",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "L"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "cmp": "lt",
+             "lhs": {
+              "args": [
+               {
+                "var": "L"
+               },
+               {
+                "lit": "ordinal"
+               }
+              ],
+              "measure": "st_lane_adjacency"
+             },
+             "rhs": {
+              "lit": {
+               "den": 1,
+               "num": 2
+              },
+              "unit": "count"
+             }
+            },
+            {
+             "and": [
+              {
+               "cmp": "ge",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "L"
+                 },
+                 {
+                  "lit": "count"
+                 }
+                ],
+                "measure": "st_lane_adjacency"
+               },
+               "rhs": {
+                "lit": {
+                 "den": 1,
+                 "num": 2
+                },
+                "unit": "count"
+               }
+              },
+              {
+               "and": [
+                {
+                 "and": [
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "h"
+                       }
+                      ],
+                      "atom": "st_highway",
+                      "params": []
+                     },
+                     {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "L"
+                         },
+                         {
+                          "var": "h"
+                         }
+                        ],
+                        "atom": "st_on_way",
+                        "params": []
+                       },
+                       {
+                        "and": [
+                         {
+                          "not": {
+                           "body": {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "x"
+                               }
+                              ],
+                              "atom": "st_intersection",
+                              "params": []
+                             },
+                             {
+                              "and": [
+                               {
+                                "args": [
+                                 {
+                                  "var": "x"
+                                 },
+                                 {
+                                  "var": "h"
+                                 }
+                                ],
+                                "atom": "st_on_way",
+                                "params": []
+                               },
+                               {
+                                "args": [
+                                 {
+                                  "var": "s"
+                                 },
+                                 {
+                                  "var": "x"
+                                 }
+                                ],
+                                "int": "int.left_turn"
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "exists_region": {
+                            "lit": "intersection"
+                           },
+                           "var": "x"
+                          }
+                         },
+                         {
+                          "not": {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "h"
+                            }
+                           ],
+                           "fact": "fact.highway_works_on_region"
+                          }
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "highway"
+                   },
+                   "var": "h"
+                  },
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "c"
+                       }
+                      ],
+                      "atom": "st_controlled_access",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "L"
+                       },
+                       {
+                        "var": "c"
+                       }
+                      ],
+                      "atom": "st_on_way",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "controlled_access"
+                   },
+                   "var": "c"
+                  }
+                 ]
+                },
+                {
+                 "and": [
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "L"
+                      },
+                      {
+                       "lit": "right"
+                      },
+                      {
+                       "lit": "broken"
+                      }
+                     ],
+                     "atom": "st_lane_marking",
+                     "params": []
+                    },
+                    {
+                     "or": [
+                      {
+                       "args": [
+                        {
+                         "var": "L"
+                        },
+                        {
+                         "lit": "right"
+                        },
+                        {
+                         "lit": "solid"
+                        }
+                       ],
+                       "atom": "st_lane_marking",
+                       "params": []
+                      },
+                      {
+                       "or": [
+                        {
+                         "args": [
+                          {
+                           "var": "L"
+                          },
+                          {
+                           "lit": "right"
+                          },
+                          {
+                           "lit": "double_solid"
+                          }
+                         ],
+                         "atom": "st_lane_marking",
+                         "params": []
+                        },
+                        {
+                         "or": [
+                          {
+                           "args": [
+                            {
+                             "var": "L"
+                            },
+                            {
+                             "lit": "right"
+                            },
+                            {
+                             "lit": "solid_broken"
+                            }
+                           ],
+                           "atom": "st_lane_marking",
+                           "params": []
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "L"
+                            },
+                            {
+                             "lit": "right"
+                            },
+                            {
+                             "lit": "dotted"
+                            }
+                           ],
+                           "atom": "st_lane_marking",
+                           "params": []
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "and": [
+                    {
+                     "body": {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "d"
+                         }
+                        ],
+                        "atom": "dev_speed_limit_sign",
+                        "params": []
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "d"
+                           },
+                           {
+                            "var": "L"
+                           }
+                          ],
+                          "atom": "dev_governs",
+                          "params": []
+                         },
+                         {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "d"
+                             },
+                             {
+                              "lit": "maximum"
+                             }
+                            ],
+                            "atom": "dev_speed_limit_sign_kind",
+                            "params": []
+                           },
+                           {
+                            "and": [
+                             {
+                              "body": {
+                               "implies": [
+                                {
+                                 "and": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "e"
+                                    }
+                                   ],
+                                   "atom": "dev_speed_limit_beacon",
+                                   "params": []
+                                  },
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "e"
+                                    },
+                                    {
+                                     "var": "L"
+                                    }
+                                   ],
+                                   "atom": "dev_governs",
+                                   "params": []
+                                  }
+                                 ]
+                                },
+                                {
+                                 "body": {
+                                  "args": [
+                                   {
+                                    "var": "e"
+                                   }
+                                  ],
+                                  "atom": "dev_speed_limit_beacon_flashing",
+                                  "params": []
+                                 },
+                                 "defined_when": {
+                                  "body": {
+                                   "implies": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "d2"
+                                      },
+                                      {
+                                       "var": "L"
+                                      }
+                                     ],
+                                     "atom": "dev_governs",
+                                     "params": []
+                                    },
+                                    {
+                                     "same": [
+                                      {
+                                       "var": "d2"
+                                      },
+                                      {
+                                       "var": "d"
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  },
+                                  "forall_device": {
+                                   "lit": "speed_limit_sign"
+                                  },
+                                  "var": "d2"
+                                 }
+                                }
+                               ]
+                              },
+                              "forall_device": {
+                               "lit": "speed_limit_beacon"
+                              },
+                              "var": "e"
+                             },
+                             {
+                              "cmp": "lt",
+                              "lhs": {
+                               "args": [
+                                {
+                                 "var": "s"
+                                }
+                               ],
+                               "measure": "kin_speed"
+                              },
+                              "rhs": {
+                               "args": [
+                                {
+                                 "var": "d"
+                                }
+                               ],
+                               "measure": "dev_speed_limit_sign_value"
+                              }
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     "exists_device": {
+                      "lit": "speed_limit_sign"
+                     },
+                     "var": "d"
+                    },
+                    {
+                     "and": [
+                      {
+                       "body": {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "b"
+                           },
+                           {
+                            "lit": "DEF-NRS-484A-130::motor_vehicle"
+                           }
+                          ],
+                          "atom": "ru_aggregate",
+                          "params": []
+                         },
+                         {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "b"
+                             },
+                             {
+                              "var": "L"
+                             }
+                            ],
+                            "atom": "rel_occupies",
+                            "params": []
+                           },
+                           {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "b"
+                               },
+                               {
+                                "var": "s"
+                               }
+                              ],
+                              "derived": "drv_interaction_follows",
+                              "params": [
+                               {
+                                "param": "p.following_heading_tolerance"
+                               }
+                              ]
+                             },
+                             {
+                              "cmp": "gt",
+                              "lhs": {
+                               "args": [
+                                {
+                                 "var": "b"
+                                }
+                               ],
+                               "measure": "kin_speed"
+                              },
+                              "rhs": {
+                               "args": [
+                                {
+                                 "var": "s"
+                                }
+                               ],
+                               "measure": "kin_speed"
+                              }
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       },
+                       "exists_user": "b"
+                      },
+                      {
+                       "and": [
+                        {
+                         "not": {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "L"
+                             }
+                            ],
+                            "atom": "st_reserved_lane",
+                            "params": []
+                           },
+                           {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "L"
+                               },
+                               {
+                                "lit": "high_occupancy"
+                               }
+                              ],
+                              "atom": "st_reserved_lane_class",
+                              "params": []
+                             },
+                             {
+                              "and": [
+                               {
+                                "args": [
+                                 {
+                                  "var": "s"
+                                 },
+                                 {
+                                  "lit": "DEF-NRS-484A-460-2::high_occupancy_vehicle"
+                                 }
+                                ],
+                                "atom": "ru_aggregate",
+                                "params": []
+                               },
+                               {
+                                "body": {
+                                 "and": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "z"
+                                    }
+                                   ],
+                                   "atom": "dev_zone_sign",
+                                   "params": []
+                                  },
+                                  {
+                                   "and": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "z"
+                                      },
+                                      {
+                                       "var": "L"
+                                      }
+                                     ],
+                                     "atom": "dev_governs",
+                                     "params": []
+                                    },
+                                    {
+                                     "and": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "z"
+                                        },
+                                        {
+                                         "lit": "high_occupancy_lane"
+                                        }
+                                       ],
+                                       "atom": "dev_zone_sign_kind",
+                                       "params": []
+                                      },
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "z"
+                                        },
+                                        {
+                                         "var": "s"
+                                        }
+                                       ],
+                                       "derived": "prim_conditions_hold",
+                                       "params": []
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                },
+                                "exists_device": {
+                                 "lit": "zone_sign"
+                                },
+                                "var": "z"
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        },
+                        {
+                         "not": {
+                          "body": {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "L"
+                              },
+                              {
+                               "lit": "right"
+                              },
+                              {
+                               "var": "L2"
+                              }
+                             ],
+                             "atom": "st_lane_adjacency",
+                             "params": []
+                            },
+                            {
+                             "or": [
+                              {
+                               "or": [
+                                {
+                                 "body": {
+                                  "and": [
+                                   {
+                                    "not": {
+                                     "same": [
+                                      {
+                                       "var": "w"
+                                      },
+                                      {
+                                       "var": "s"
+                                      }
+                                     ]
+                                    }
+                                   },
+                                   {
+                                    "and": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "w"
+                                       },
+                                       {
+                                        "var": "L2"
+                                       }
+                                      ],
+                                      "atom": "rel_occupies",
+                                      "params": []
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "cmp": "gt",
+                                        "lhs": {
+                                         "args": [
+                                          {
+                                           "var": "s"
+                                          },
+                                          {
+                                           "var": "w"
+                                          }
+                                         ],
+                                         "measure": "rel_longitudinal_overlap"
+                                        },
+                                        "rhs": {
+                                         "lit": {
+                                          "den": 1,
+                                          "num": 0
+                                         },
+                                         "unit": "metre"
+                                        }
+                                       },
+                                       {
+                                        "cmp": "lt",
+                                        "lhs": {
+                                         "args": [
+                                          {
+                                           "var": "s"
+                                          },
+                                          {
+                                           "var": "w"
+                                          }
+                                         ],
+                                         "measure": "rel_surface_gap"
+                                        },
+                                        "rhs": {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "s"
+                                            }
+                                           ],
+                                           "measure": "kin_speed"
+                                          },
+                                          {
+                                           "param": "p.lane_change_critical_gap"
+                                          }
+                                         ]
+                                        }
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 },
+                                 "exists_user": "w"
+                                },
+                                {
+                                 "body": {
+                                  "and": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "o"
+                                     }
+                                    ],
+                                    "atom": "st_obstruction",
+                                    "params": []
+                                   },
+                                   {
+                                    "and": [
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "o"
+                                         },
+                                         {
+                                          "lit": "debris"
+                                         }
+                                        ],
+                                        "atom": "st_obstruction_kind",
+                                        "params": []
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "o"
+                                           },
+                                           {
+                                            "lit": "excavation"
+                                           }
+                                          ],
+                                          "atom": "st_obstruction_kind",
+                                          "params": []
+                                         },
+                                         {
+                                          "or": [
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "o"
+                                             },
+                                             {
+                                              "lit": "barrier"
+                                             }
+                                            ],
+                                            "atom": "st_obstruction_kind",
+                                            "params": []
+                                           },
+                                           {
+                                            "or": [
+                                             {
+                                              "args": [
+                                               {
+                                                "var": "o"
+                                               },
+                                               {
+                                                "lit": "stalled_vehicle_wreckage"
+                                               }
+                                              ],
+                                              "atom": "st_obstruction_kind",
+                                              "params": []
+                                             },
+                                             {
+                                              "or": [
+                                               {
+                                                "args": [
+                                                 {
+                                                  "var": "o"
+                                                 },
+                                                 {
+                                                  "lit": "other"
+                                                 }
+                                                ],
+                                                "atom": "st_obstruction_kind",
+                                                "params": []
+                                               },
+                                               {
+                                                "and": [
+                                                 {
+                                                  "args": [
+                                                   {
+                                                    "var": "o"
+                                                   },
+                                                   {
+                                                    "lit": "hose"
+                                                   }
+                                                  ],
+                                                  "atom": "st_obstruction_kind",
+                                                  "params": []
+                                                 },
+                                                 {
+                                                  "not": {
+                                                   "args": [
+                                                    {
+                                                     "var": "o"
+                                                    }
+                                                   ],
+                                                   "atom": "st_obstruction_protected",
+                                                   "params": []
+                                                  }
+                                                 }
+                                                ]
+                                               }
+                                              ]
+                                             }
+                                            ]
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     },
+                                     {
+                                      "and": [
+                                       {
+                                        "cmp": "lt",
+                                        "lhs": {
+                                         "args": [
+                                          {
+                                           "var": "s"
+                                          },
+                                          {
+                                           "var": "o"
+                                          }
+                                         ],
+                                         "params": [],
+                                         "quantity": "prim_region_lateral_offset"
+                                        },
+                                        "rhs": {
+                                         "lit": {
+                                          "den": 1,
+                                          "num": 0
+                                         },
+                                         "unit": "metre"
+                                        }
+                                       },
+                                       {
+                                        "and": [
+                                         {
+                                          "cmp": "le",
+                                          "lhs": {
+                                           "add": [
+                                            {
+                                             "abs": {
+                                              "args": [
+                                               {
+                                                "var": "s"
+                                               },
+                                               {
+                                                "var": "o"
+                                               }
+                                              ],
+                                              "params": [],
+                                              "quantity": "prim_region_lateral_offset"
+                                             }
+                                            },
+                                            {
+                                             "abs": {
+                                              "args": [
+                                               {
+                                                "var": "s"
+                                               },
+                                               {
+                                                "var": "o"
+                                               }
+                                              ],
+                                              "params": [],
+                                              "quantity": "prim_region_lateral_offset"
+                                             }
+                                            }
+                                           ]
+                                          },
+                                          "rhs": {
+                                           "add": [
+                                            {
+                                             "add": [
+                                              {
+                                               "args": [
+                                                {
+                                                 "var": "L2"
+                                                }
+                                               ],
+                                               "measure": "st_lane_width"
+                                              },
+                                              {
+                                               "args": [
+                                                {
+                                                 "var": "L2"
+                                                }
+                                               ],
+                                               "measure": "st_lane_width"
+                                              }
+                                             ]
+                                            },
+                                            {
+                                             "args": [
+                                              {
+                                               "var": "s"
+                                              },
+                                              {
+                                               "lit": "width"
+                                              }
+                                             ],
+                                             "measure": "kin_extent"
+                                            }
+                                           ]
+                                          }
+                                         },
+                                         {
+                                          "cmp": "lt",
+                                          "lhs": {
+                                           "args": [
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "var": "o"
+                                            }
+                                           ],
+                                           "measure": "st_region_geometry_distance"
+                                          },
+                                          "rhs": {
+                                           "mul": [
+                                            {
+                                             "args": [
+                                              {
+                                               "var": "s"
+                                              }
+                                             ],
+                                             "measure": "kin_speed"
+                                            },
+                                            {
+                                             "param": "p.lane_change_critical_gap"
+                                            }
+                                           ]
+                                          }
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 },
+                                 "exists_region": {
+                                  "lit": "obstruction"
+                                 },
+                                 "var": "o"
+                                }
+                               ]
+                              },
+                              {
+                               "or": [
+                                {
+                                 "body": {
+                                  "and": [
+                                   {
+                                    "args": [
+                                     {
+                                      "var": "q"
+                                     }
+                                    ],
+                                    "atom": "dev_lane_control_signal",
+                                    "params": []
+                                   },
+                                   {
+                                    "and": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "q"
+                                       },
+                                       {
+                                        "var": "L2"
+                                       }
+                                      ],
+                                      "atom": "dev_governs",
+                                      "params": []
+                                     },
+                                     {
+                                      "or": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "q"
+                                         },
+                                         {
+                                          "lit": "red_x"
+                                         }
+                                        ],
+                                        "atom": "dev_lane_control_signal_state",
+                                        "params": []
+                                       },
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "q"
+                                         },
+                                         {
+                                          "lit": "yellow_x"
+                                         }
+                                        ],
+                                        "atom": "dev_lane_control_signal_state",
+                                        "params": []
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 },
+                                 "exists_device": {
+                                  "lit": "lane_control_signal"
+                                 },
+                                 "var": "q"
+                                },
+                                {
+                                 "or": [
+                                  {
+                                   "body": {
+                                    "and": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "r"
+                                       }
+                                      ],
+                                      "atom": "dev_regulatory_sign",
+                                      "params": []
+                                     },
+                                     {
+                                      "and": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "r"
+                                         },
+                                         {
+                                          "var": "L2"
+                                         }
+                                        ],
+                                        "atom": "dev_governs",
+                                        "params": []
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "r"
+                                           },
+                                           {
+                                            "lit": "closed_to_traffic"
+                                           }
+                                          ],
+                                          "atom": "dev_regulatory_sign_code",
+                                          "params": []
+                                         },
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "r"
+                                           },
+                                           {
+                                            "lit": "do_not_enter"
+                                           }
+                                          ],
+                                          "atom": "dev_regulatory_sign_code",
+                                          "params": []
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   "exists_device": {
+                                    "lit": "regulatory_sign"
+                                   },
+                                   "var": "r"
+                                  },
+                                  {
+                                   "or": [
+                                    {
+                                     "body": {
+                                      "and": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "tc"
+                                         }
+                                        ],
+                                        "atom": "dev_temporary_traffic_control",
+                                        "params": []
+                                       },
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "tc"
+                                         },
+                                         {
+                                          "var": "L2"
+                                         }
+                                        ],
+                                        "atom": "dev_governs",
+                                        "params": []
+                                       }
+                                      ]
+                                     },
+                                     "exists_device": {
+                                      "lit": "temporary_traffic_control"
+                                     },
+                                     "var": "tc"
+                                    },
+                                    {
+                                     "body": {
+                                      "and": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "p"
+                                         }
+                                        ],
+                                        "atom": "dev_human_direction",
+                                        "params": []
+                                       },
+                                       {
+                                        "and": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "p"
+                                           },
+                                           {
+                                            "var": "L2"
+                                           }
+                                          ],
+                                          "atom": "dev_governs",
+                                          "params": []
+                                         },
+                                         {
+                                          "and": [
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "p"
+                                             },
+                                             {
+                                              "lit": "police_officer"
+                                             }
+                                            ],
+                                            "atom": "dev_human_direction_role",
+                                            "params": []
+                                           },
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "p"
+                                             },
+                                             {
+                                              "lit": "stop"
+                                             }
+                                            ],
+                                            "atom": "dev_human_direction_indication",
+                                            "params": []
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     },
+                                     "exists_device": {
+                                      "lit": "human_direction"
+                                     },
+                                     "var": "p"
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          "exists_region": {
+                           "lit": "lane"
+                          },
+                          "var": "L2"
+                         }
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "lane"
+      },
+      "var": "L"
+     },
+     {
+      "and": [
+       {
+        "not": {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "v"
+             },
+             {
+              "lit": "DEF-NRS-484A-320::vehicle"
+             }
+            ],
+            "atom": "ru_aggregate",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "v"
+             }
+            ],
+            "derived": "drv_interaction_passes_alongside",
+            "params": [
+             {
+              "param": "p.following_heading_tolerance"
+             },
+             {
+              "param": "p.halt_speed_tolerance"
+             }
+            ]
+           }
+          ]
+         },
+         "exists_user": "v"
+        }
+       },
+       {
+        "and": [
+         {
+          "not": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "fact": "fact.on_official_business"
+            }
+           ]
+          }
+         },
+         {
+          "not": {
+           "asm": "asm.within_city_or_town_limits"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_or_town_limits"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.highway_works_on_region",
+    "fact.on_official_business"
+   ],
+   "id": "NRS_484B_208_1",
+   "intentions": [
+    "int.left_turn"
+   ],
+   "laws": [
+    "NRS-484B-208-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "body": {
+      "and": [
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "L"
+            }
+           ],
+           "atom": "st_lane",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "L"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "cmp": "lt",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "L"
+                 },
+                 {
+                  "lit": "ordinal"
+                 }
+                ],
+                "measure": "st_lane_adjacency"
+               },
+               "rhs": {
+                "lit": {
+                 "den": 1,
+                 "num": 2
+                },
+                "unit": "count"
+               }
+              },
+              {
+               "and": [
+                {
+                 "cmp": "ge",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "L"
+                   },
+                   {
+                    "lit": "count"
+                   }
+                  ],
+                  "measure": "st_lane_adjacency"
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 1,
+                   "num": 2
+                  },
+                  "unit": "count"
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "and": [
+                    {
+                     "body": {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "h"
+                         }
+                        ],
+                        "atom": "st_highway",
+                        "params": []
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "L"
+                           },
+                           {
+                            "var": "h"
+                           }
+                          ],
+                          "atom": "st_on_way",
+                          "params": []
+                         },
+                         {
+                          "and": [
+                           {
+                            "not": {
+                             "body": {
+                              "and": [
+                               {
+                                "args": [
+                                 {
+                                  "var": "x"
+                                 }
+                                ],
+                                "atom": "st_intersection",
+                                "params": []
+                               },
+                               {
+                                "and": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "x"
+                                   },
+                                   {
+                                    "var": "h"
+                                   }
+                                  ],
+                                  "atom": "st_on_way",
+                                  "params": []
+                                 },
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "s"
+                                   },
+                                   {
+                                    "var": "x"
+                                   }
+                                  ],
+                                  "int": "int.left_turn"
+                                 }
+                                ]
+                               }
+                              ]
+                             },
+                             "exists_region": {
+                              "lit": "intersection"
+                             },
+                             "var": "x"
+                            }
+                           },
+                           {
+                            "not": {
+                             "args": [
+                              {
+                               "var": "s"
+                              },
+                              {
+                               "var": "h"
+                              }
+                             ],
+                             "fact": "fact.highway_works_on_region"
+                            }
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     "exists_region": {
+                      "lit": "highway"
+                     },
+                     "var": "h"
+                    },
+                    {
+                     "body": {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "c"
+                         }
+                        ],
+                        "atom": "st_controlled_access",
+                        "params": []
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "L"
+                         },
+                         {
+                          "var": "c"
+                         }
+                        ],
+                        "atom": "st_on_way",
+                        "params": []
+                       }
+                      ]
+                     },
+                     "exists_region": {
+                      "lit": "controlled_access"
+                     },
+                     "var": "c"
+                    }
+                   ]
+                  },
+                  {
+                   "and": [
+                    {
+                     "or": [
+                      {
+                       "args": [
+                        {
+                         "var": "L"
+                        },
+                        {
+                         "lit": "right"
+                        },
+                        {
+                         "lit": "broken"
+                        }
+                       ],
+                       "atom": "st_lane_marking",
+                       "params": []
+                      },
+                      {
+                       "or": [
+                        {
+                         "args": [
+                          {
+                           "var": "L"
+                          },
+                          {
+                           "lit": "right"
+                          },
+                          {
+                           "lit": "solid"
+                          }
+                         ],
+                         "atom": "st_lane_marking",
+                         "params": []
+                        },
+                        {
+                         "or": [
+                          {
+                           "args": [
+                            {
+                             "var": "L"
+                            },
+                            {
+                             "lit": "right"
+                            },
+                            {
+                             "lit": "double_solid"
+                            }
+                           ],
+                           "atom": "st_lane_marking",
+                           "params": []
+                          },
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "L"
+                              },
+                              {
+                               "lit": "right"
+                              },
+                              {
+                               "lit": "solid_broken"
+                              }
+                             ],
+                             "atom": "st_lane_marking",
+                             "params": []
+                            },
+                            {
+                             "args": [
+                              {
+                               "var": "L"
+                              },
+                              {
+                               "lit": "right"
+                              },
+                              {
+                               "lit": "dotted"
+                              }
+                             ],
+                             "atom": "st_lane_marking",
+                             "params": []
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "and": [
+                      {
+                       "body": {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "d"
+                           }
+                          ],
+                          "atom": "dev_speed_limit_sign",
+                          "params": []
+                         },
+                         {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "d"
+                             },
+                             {
+                              "var": "L"
+                             }
+                            ],
+                            "atom": "dev_governs",
+                            "params": []
+                           },
+                           {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "d"
+                               },
+                               {
+                                "lit": "maximum"
+                               }
+                              ],
+                              "atom": "dev_speed_limit_sign_kind",
+                              "params": []
+                             },
+                             {
+                              "and": [
+                               {
+                                "body": {
+                                 "implies": [
+                                  {
+                                   "and": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "e"
+                                      }
+                                     ],
+                                     "atom": "dev_speed_limit_beacon",
+                                     "params": []
+                                    },
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "e"
+                                      },
+                                      {
+                                       "var": "L"
+                                      }
+                                     ],
+                                     "atom": "dev_governs",
+                                     "params": []
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "body": {
+                                    "args": [
+                                     {
+                                      "var": "e"
+                                     }
+                                    ],
+                                    "atom": "dev_speed_limit_beacon_flashing",
+                                    "params": []
+                                   },
+                                   "defined_when": {
+                                    "body": {
+                                     "implies": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "d2"
+                                        },
+                                        {
+                                         "var": "L"
+                                        }
+                                       ],
+                                       "atom": "dev_governs",
+                                       "params": []
+                                      },
+                                      {
+                                       "same": [
+                                        {
+                                         "var": "d2"
+                                        },
+                                        {
+                                         "var": "d"
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    },
+                                    "forall_device": {
+                                     "lit": "speed_limit_sign"
+                                    },
+                                    "var": "d2"
+                                   }
+                                  }
+                                 ]
+                                },
+                                "forall_device": {
+                                 "lit": "speed_limit_beacon"
+                                },
+                                "var": "e"
+                               },
+                               {
+                                "cmp": "lt",
+                                "lhs": {
+                                 "args": [
+                                  {
+                                   "var": "s"
+                                  }
+                                 ],
+                                 "measure": "kin_speed"
+                                },
+                                "rhs": {
+                                 "args": [
+                                  {
+                                   "var": "d"
+                                  }
+                                 ],
+                                 "measure": "dev_speed_limit_sign_value"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       },
+                       "exists_device": {
+                        "lit": "speed_limit_sign"
+                       },
+                       "var": "d"
+                      },
+                      {
+                       "and": [
+                        {
+                         "body": {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "b"
+                             },
+                             {
+                              "lit": "DEF-NRS-484A-130::motor_vehicle"
+                             }
+                            ],
+                            "atom": "ru_aggregate",
+                            "params": []
+                           },
+                           {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "b"
+                               },
+                               {
+                                "var": "L"
+                               }
+                              ],
+                              "atom": "rel_occupies",
+                              "params": []
+                             },
+                             {
+                              "and": [
+                               {
+                                "args": [
+                                 {
+                                  "var": "b"
+                                 },
+                                 {
+                                  "var": "s"
+                                 }
+                                ],
+                                "derived": "drv_interaction_follows",
+                                "params": [
+                                 {
+                                  "param": "p.following_heading_tolerance"
+                                 }
+                                ]
+                               },
+                               {
+                                "cmp": "gt",
+                                "lhs": {
+                                 "args": [
+                                  {
+                                   "var": "b"
+                                  }
+                                 ],
+                                 "measure": "kin_speed"
+                                },
+                                "rhs": {
+                                 "args": [
+                                  {
+                                   "var": "s"
+                                  }
+                                 ],
+                                 "measure": "kin_speed"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         },
+                         "exists_user": "b"
+                        },
+                        {
+                         "and": [
+                          {
+                           "not": {
+                            "and": [
+                             {
+                              "args": [
+                               {
+                                "var": "L"
+                               }
+                              ],
+                              "atom": "st_reserved_lane",
+                              "params": []
+                             },
+                             {
+                              "and": [
+                               {
+                                "args": [
+                                 {
+                                  "var": "L"
+                                 },
+                                 {
+                                  "lit": "high_occupancy"
+                                 }
+                                ],
+                                "atom": "st_reserved_lane_class",
+                                "params": []
+                               },
+                               {
+                                "and": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "s"
+                                   },
+                                   {
+                                    "lit": "DEF-NRS-484A-460-2::high_occupancy_vehicle"
+                                   }
+                                  ],
+                                  "atom": "ru_aggregate",
+                                  "params": []
+                                 },
+                                 {
+                                  "body": {
+                                   "and": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "z"
+                                      }
+                                     ],
+                                     "atom": "dev_zone_sign",
+                                     "params": []
+                                    },
+                                    {
+                                     "and": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "z"
+                                        },
+                                        {
+                                         "var": "L"
+                                        }
+                                       ],
+                                       "atom": "dev_governs",
+                                       "params": []
+                                      },
+                                      {
+                                       "and": [
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "z"
+                                          },
+                                          {
+                                           "lit": "high_occupancy_lane"
+                                          }
+                                         ],
+                                         "atom": "dev_zone_sign_kind",
+                                         "params": []
+                                        },
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "z"
+                                          },
+                                          {
+                                           "var": "s"
+                                          }
+                                         ],
+                                         "derived": "prim_conditions_hold",
+                                         "params": []
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  },
+                                  "exists_device": {
+                                   "lit": "zone_sign"
+                                  },
+                                  "var": "z"
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          },
+                          {
+                           "not": {
+                            "body": {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "L"
+                                },
+                                {
+                                 "lit": "right"
+                                },
+                                {
+                                 "var": "L2"
+                                }
+                               ],
+                               "atom": "st_lane_adjacency",
+                               "params": []
+                              },
+                              {
+                               "or": [
+                                {
+                                 "or": [
+                                  {
+                                   "body": {
+                                    "and": [
+                                     {
+                                      "not": {
+                                       "same": [
+                                        {
+                                         "var": "w"
+                                        },
+                                        {
+                                         "var": "s"
+                                        }
+                                       ]
+                                      }
+                                     },
+                                     {
+                                      "and": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "w"
+                                         },
+                                         {
+                                          "var": "L2"
+                                         }
+                                        ],
+                                        "atom": "rel_occupies",
+                                        "params": []
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "cmp": "gt",
+                                          "lhs": {
+                                           "args": [
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "var": "w"
+                                            }
+                                           ],
+                                           "measure": "rel_longitudinal_overlap"
+                                          },
+                                          "rhs": {
+                                           "lit": {
+                                            "den": 1,
+                                            "num": 0
+                                           },
+                                           "unit": "metre"
+                                          }
+                                         },
+                                         {
+                                          "cmp": "lt",
+                                          "lhs": {
+                                           "args": [
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "var": "w"
+                                            }
+                                           ],
+                                           "measure": "rel_surface_gap"
+                                          },
+                                          "rhs": {
+                                           "mul": [
+                                            {
+                                             "args": [
+                                              {
+                                               "var": "s"
+                                              }
+                                             ],
+                                             "measure": "kin_speed"
+                                            },
+                                            {
+                                             "param": "p.lane_change_critical_gap"
+                                            }
+                                           ]
+                                          }
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   "exists_user": "w"
+                                  },
+                                  {
+                                   "body": {
+                                    "and": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "o"
+                                       }
+                                      ],
+                                      "atom": "st_obstruction",
+                                      "params": []
+                                     },
+                                     {
+                                      "and": [
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "o"
+                                           },
+                                           {
+                                            "lit": "debris"
+                                           }
+                                          ],
+                                          "atom": "st_obstruction_kind",
+                                          "params": []
+                                         },
+                                         {
+                                          "or": [
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "o"
+                                             },
+                                             {
+                                              "lit": "excavation"
+                                             }
+                                            ],
+                                            "atom": "st_obstruction_kind",
+                                            "params": []
+                                           },
+                                           {
+                                            "or": [
+                                             {
+                                              "args": [
+                                               {
+                                                "var": "o"
+                                               },
+                                               {
+                                                "lit": "barrier"
+                                               }
+                                              ],
+                                              "atom": "st_obstruction_kind",
+                                              "params": []
+                                             },
+                                             {
+                                              "or": [
+                                               {
+                                                "args": [
+                                                 {
+                                                  "var": "o"
+                                                 },
+                                                 {
+                                                  "lit": "stalled_vehicle_wreckage"
+                                                 }
+                                                ],
+                                                "atom": "st_obstruction_kind",
+                                                "params": []
+                                               },
+                                               {
+                                                "or": [
+                                                 {
+                                                  "args": [
+                                                   {
+                                                    "var": "o"
+                                                   },
+                                                   {
+                                                    "lit": "other"
+                                                   }
+                                                  ],
+                                                  "atom": "st_obstruction_kind",
+                                                  "params": []
+                                                 },
+                                                 {
+                                                  "and": [
+                                                   {
+                                                    "args": [
+                                                     {
+                                                      "var": "o"
+                                                     },
+                                                     {
+                                                      "lit": "hose"
+                                                     }
+                                                    ],
+                                                    "atom": "st_obstruction_kind",
+                                                    "params": []
+                                                   },
+                                                   {
+                                                    "not": {
+                                                     "args": [
+                                                      {
+                                                       "var": "o"
+                                                      }
+                                                     ],
+                                                     "atom": "st_obstruction_protected",
+                                                     "params": []
+                                                    }
+                                                   }
+                                                  ]
+                                                 }
+                                                ]
+                                               }
+                                              ]
+                                             }
+                                            ]
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       },
+                                       {
+                                        "and": [
+                                         {
+                                          "cmp": "lt",
+                                          "lhs": {
+                                           "args": [
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "var": "o"
+                                            }
+                                           ],
+                                           "params": [],
+                                           "quantity": "prim_region_lateral_offset"
+                                          },
+                                          "rhs": {
+                                           "lit": {
+                                            "den": 1,
+                                            "num": 0
+                                           },
+                                           "unit": "metre"
+                                          }
+                                         },
+                                         {
+                                          "and": [
+                                           {
+                                            "cmp": "le",
+                                            "lhs": {
+                                             "add": [
+                                              {
+                                               "abs": {
+                                                "args": [
+                                                 {
+                                                  "var": "s"
+                                                 },
+                                                 {
+                                                  "var": "o"
+                                                 }
+                                                ],
+                                                "params": [],
+                                                "quantity": "prim_region_lateral_offset"
+                                               }
+                                              },
+                                              {
+                                               "abs": {
+                                                "args": [
+                                                 {
+                                                  "var": "s"
+                                                 },
+                                                 {
+                                                  "var": "o"
+                                                 }
+                                                ],
+                                                "params": [],
+                                                "quantity": "prim_region_lateral_offset"
+                                               }
+                                              }
+                                             ]
+                                            },
+                                            "rhs": {
+                                             "add": [
+                                              {
+                                               "add": [
+                                                {
+                                                 "args": [
+                                                  {
+                                                   "var": "L2"
+                                                  }
+                                                 ],
+                                                 "measure": "st_lane_width"
+                                                },
+                                                {
+                                                 "args": [
+                                                  {
+                                                   "var": "L2"
+                                                  }
+                                                 ],
+                                                 "measure": "st_lane_width"
+                                                }
+                                               ]
+                                              },
+                                              {
+                                               "args": [
+                                                {
+                                                 "var": "s"
+                                                },
+                                                {
+                                                 "lit": "width"
+                                                }
+                                               ],
+                                               "measure": "kin_extent"
+                                              }
+                                             ]
+                                            }
+                                           },
+                                           {
+                                            "cmp": "lt",
+                                            "lhs": {
+                                             "args": [
+                                              {
+                                               "var": "s"
+                                              },
+                                              {
+                                               "var": "o"
+                                              }
+                                             ],
+                                             "measure": "st_region_geometry_distance"
+                                            },
+                                            "rhs": {
+                                             "mul": [
+                                              {
+                                               "args": [
+                                                {
+                                                 "var": "s"
+                                                }
+                                               ],
+                                               "measure": "kin_speed"
+                                              },
+                                              {
+                                               "param": "p.lane_change_critical_gap"
+                                              }
+                                             ]
+                                            }
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   "exists_region": {
+                                    "lit": "obstruction"
+                                   },
+                                   "var": "o"
+                                  }
+                                 ]
+                                },
+                                {
+                                 "or": [
+                                  {
+                                   "body": {
+                                    "and": [
+                                     {
+                                      "args": [
+                                       {
+                                        "var": "q"
+                                       }
+                                      ],
+                                      "atom": "dev_lane_control_signal",
+                                      "params": []
+                                     },
+                                     {
+                                      "and": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "q"
+                                         },
+                                         {
+                                          "var": "L2"
+                                         }
+                                        ],
+                                        "atom": "dev_governs",
+                                        "params": []
+                                       },
+                                       {
+                                        "or": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "q"
+                                           },
+                                           {
+                                            "lit": "red_x"
+                                           }
+                                          ],
+                                          "atom": "dev_lane_control_signal_state",
+                                          "params": []
+                                         },
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "q"
+                                           },
+                                           {
+                                            "lit": "yellow_x"
+                                           }
+                                          ],
+                                          "atom": "dev_lane_control_signal_state",
+                                          "params": []
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   "exists_device": {
+                                    "lit": "lane_control_signal"
+                                   },
+                                   "var": "q"
+                                  },
+                                  {
+                                   "or": [
+                                    {
+                                     "body": {
+                                      "and": [
+                                       {
+                                        "args": [
+                                         {
+                                          "var": "r"
+                                         }
+                                        ],
+                                        "atom": "dev_regulatory_sign",
+                                        "params": []
+                                       },
+                                       {
+                                        "and": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "r"
+                                           },
+                                           {
+                                            "var": "L2"
+                                           }
+                                          ],
+                                          "atom": "dev_governs",
+                                          "params": []
+                                         },
+                                         {
+                                          "or": [
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "r"
+                                             },
+                                             {
+                                              "lit": "closed_to_traffic"
+                                             }
+                                            ],
+                                            "atom": "dev_regulatory_sign_code",
+                                            "params": []
+                                           },
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "r"
+                                             },
+                                             {
+                                              "lit": "do_not_enter"
+                                             }
+                                            ],
+                                            "atom": "dev_regulatory_sign_code",
+                                            "params": []
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       }
+                                      ]
+                                     },
+                                     "exists_device": {
+                                      "lit": "regulatory_sign"
+                                     },
+                                     "var": "r"
+                                    },
+                                    {
+                                     "or": [
+                                      {
+                                       "body": {
+                                        "and": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "tc"
+                                           }
+                                          ],
+                                          "atom": "dev_temporary_traffic_control",
+                                          "params": []
+                                         },
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "tc"
+                                           },
+                                           {
+                                            "var": "L2"
+                                           }
+                                          ],
+                                          "atom": "dev_governs",
+                                          "params": []
+                                         }
+                                        ]
+                                       },
+                                       "exists_device": {
+                                        "lit": "temporary_traffic_control"
+                                       },
+                                       "var": "tc"
+                                      },
+                                      {
+                                       "body": {
+                                        "and": [
+                                         {
+                                          "args": [
+                                           {
+                                            "var": "p"
+                                           }
+                                          ],
+                                          "atom": "dev_human_direction",
+                                          "params": []
+                                         },
+                                         {
+                                          "and": [
+                                           {
+                                            "args": [
+                                             {
+                                              "var": "p"
+                                             },
+                                             {
+                                              "var": "L2"
+                                             }
+                                            ],
+                                            "atom": "dev_governs",
+                                            "params": []
+                                           },
+                                           {
+                                            "and": [
+                                             {
+                                              "args": [
+                                               {
+                                                "var": "p"
+                                               },
+                                               {
+                                                "lit": "police_officer"
+                                               }
+                                              ],
+                                              "atom": "dev_human_direction_role",
+                                              "params": []
+                                             },
+                                             {
+                                              "args": [
+                                               {
+                                                "var": "p"
+                                               },
+                                               {
+                                                "lit": "stop"
+                                               }
+                                              ],
+                                              "atom": "dev_human_direction_indication",
+                                              "params": []
+                                             }
+                                            ]
+                                           }
+                                          ]
+                                         }
+                                        ]
+                                       },
+                                       "exists_device": {
+                                        "lit": "human_direction"
+                                       },
+                                       "var": "p"
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            "exists_region": {
+                             "lit": "lane"
+                            },
+                            "var": "L2"
+                           }
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "lane"
+        },
+        "var": "L"
+       },
+       {
+        "and": [
+         {
+          "not": {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "v"
+               },
+               {
+                "lit": "DEF-NRS-484A-320::vehicle"
+               }
+              ],
+              "atom": "ru_aggregate",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "v"
+               }
+              ],
+              "derived": "drv_interaction_passes_alongside",
+              "params": [
+               {
+                "param": "p.following_heading_tolerance"
+               },
+               {
+                "param": "p.halt_speed_tolerance"
+               }
+              ]
+             }
+            ]
+           },
+           "exists_user": "v"
+          }
+         },
+         {
+          "and": [
+           {
+            "not": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "s"
+                }
+               ],
+               "fact": "fact.on_official_business"
+              }
+             ]
+            }
+           },
+           {
+            "not": {
+             "asm": "asm.within_city_or_town_limits"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "holds_for": "time",
+     "length": {
+      "param": "p.left_lane_continuation_time"
+     },
+     "subject": "s"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "e9ee2c5c60873701f9c216ed",
+  "candidate_digest": "6fe80e2cef4cefb8b12214e9df4d3920a666bed992addd2e84084c2ee79093d2"
+ }
+}

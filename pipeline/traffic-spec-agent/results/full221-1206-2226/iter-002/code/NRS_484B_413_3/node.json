@@ -1,0 +1,259 @@
+{
+ "node_id": "NRS_484B_413_3",
+ "law_refs": [
+  "NRS-484B-413-3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "3. A driver",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall not stop",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "or suddenly decrease the speed",
+   "role": "standard"
+  },
+  {
+   "id": "s4",
+   "text": "of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "without first giving an appropriate signal",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "to the driver of any vehicle immediately to the rear",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is 'the road user whose conduct a rule judges (the ego)'; 'A driver' (DEF-NRS-484A-080 'every person who drives or is in actual physical control of a vehicle') is read through the vehicle's controlled motion (agency reading, disclosed)."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' is read with DEF-NRS-484A-255 ('Stop, when required, means complete cessation from movement'): the section neither forbids the stop nor excepts it, it makes the stop the occasion of a signal, and 255 denotes the physical act the signal must precede. drv.motion.at_rest is the concept on that definition ('complete cessation from movement, observed on the sampled speed'); the stop is the observation at which s is at rest and was not at rest at the observation before."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; claimed as the aggregate."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "sig.brake_lamp",
+    "sig.hand_signal",
+    "kin.accel_longitudinal"
+   ],
+   "derived": [],
+   "justification": "'an appropriate signal' of a stop or a decrease of speed to the driver behind is the brake lamps lit (sig.brake_lamp, 'brake lamps lit') or an arm signal of meaning stop_or_slow (sig.hand_signal, meaning in {no_signal, left, right, stop_or_slow, re_enter}); sig.brake_lamp is used as the signal it is, not as a stand-in for the halt or the deceleration, which are read from kin.speed and kin.accel_longitudinal. 'first': the signal is shown at the observation of the stop or of the sudden decrease, or at an earlier observation from which s has been slowing (kin.accel_longitudinal, 'acceleration along heading, signed', at most minus p.deceleration_resolution) at every observation up to the one before."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.interaction.follows"
+   ],
+   "justification": "'any vehicle immediately to the rear': some road user t of the admitted aggregate DEF-NRS-484A-320::vehicle follows s (drv.interaction.follows(t, s): 'b is ahead of a in the same lane along the lane direction ..., their headings are aligned ... and no third road user ... is ahead of a and behind b in that lane, so that b is the road user immediately ahead of a'), at the observation of the stop or decrease. t is quantified in the applicability, not a binder. 'the driver of' is read through t's controlled motion (agency, disclosed)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s3",
+   "standard": "suddenly decrease the speed",
+   "concepts": [
+    "kin.accel_longitudinal"
+   ],
+   "params": [
+    "p.sudden_deceleration"
+   ],
+   "convention": "harsh-braking threshold of naturalistic driving and telematics studies: a decrease of speed is sudden where s's longitudinal acceleration (kin.accel_longitudinal) is at most minus p.sudden_deceleration; the decrease is the observation at which that first holds after not holding at the observation before.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle; at the observation s comes to rest (drv.motion.at_rest(s) with p.halt_speed_tolerance holds and did not at the previous observation) or begins a sudden decrease of speed (kin.accel_longitudinal at most minus p.sudden_deceleration here and not at the previous observation); and some vehicle t other than s follows s (drv.interaction.follows(t, s), heading_tolerance p.following_heading_tolerance) at the observation.",
+ "obligation": "The appropriate signal was given first: s's brake lamps are lit (sig.brake_lamp) or its hand signal means stop_or_slow (sig.hand_signal) at this observation, or at some earlier observation from which s has been slowing (kin.accel_longitudinal at most minus p.deceleration_resolution) at every observation up to the previous one. Violated where no such signal is shown in that stretch.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.sudden_deceleration",
+  "p.deceleration_resolution",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'A driver' is read through the vehicle's controlled motion, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "'the driver of any vehicle immediately to the rear' is read through the following vehicle's presence directly behind s in its lane; the signal is owed to it whoever drives it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle, decelerates at 2 m/s^2 from 10 m/s to rest in its lane with its brake lamps off and sig.hand_signal no_signal; vehicle t follows s in the same lane 15 m behind."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same deceleration to rest with t following; s's brake lamps are lit from the first observation of the deceleration."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s decelerates to rest with brake lamps off and no other road user in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s decelerates to rest with t following; sig.brake_lamp is not observed and the hand signal is no_signal.",
+   "masked": [
+    "sig.brake_lamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s, moving at 20 m/s with t following, brakes at 5 m/s^2 for 1 s (a sudden decrease) without coming to rest, brake lamps off, hand signal no_signal."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s brakes suddenly at 5 m/s^2 with t following and gives the stop_or_slow hand signal at the onset of the slowing, its brake lamps unlit."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of the acquisition profile"
+  },
+  {
+   "name": "p.sudden_deceleration",
+   "unit": "m/s^2",
+   "value": 3.0,
+   "convention": "harsh-braking threshold of naturalistic driving and telematics studies (about 0.3 g): a longitudinal deceleration at or above it is a sudden decrease of speed",
+   "source": "naturalistic driving study kinematic event thresholds (SHRP2) and fleet telematics harsh-braking thresholds"
+  },
+  {
+   "name": "p.deceleration_resolution",
+   "unit": "m/s^2",
+   "value": 0.3,
+   "convention": "longitudinal acceleration resolution: a deceleration whose magnitude is at or below it reads as no slowing, the noise floor of the acceleration measurement",
+   "source": "automotive IMU longitudinal acceleration noise floor"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "geometric convention"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.follows": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

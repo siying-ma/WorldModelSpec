@@ -1,0 +1,147 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 362912,
+  "stop_reason": "end_turn",
+  "session_id": "4c3f8ed9-9587-4561-bcdf-de35049533b1",
+  "total_cost_usd": 2.9156192999999995,
+  "usage": {
+   "input_tokens": 66,
+   "cache_creation_input_tokens": 145119,
+   "cache_read_input_tokens": 3401535,
+   "output_tokens": 40452,
+   "output_tokens_details": {
+    "thinking_tokens": 20873
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 145119,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 964,
+     "cache_read_input_tokens": 147309,
+     "cache_creation_input_tokens": 2521,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2521
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 66,
+    "outputTokens": 40452,
+    "cacheReadInputTokens": 3401535,
+    "cacheCreationInputTokens": 145119,
+    "webSearchRequests": 0,
+    "costUSD": 2.9156192999999995,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 20873,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 145119,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01UFtPV1CAcv7GqY8GjUVfiC",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "Placeholder (not run)"
+    }
+   },
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01L3EYnKdp7eqh6SJwm97Q56",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_30_070_A --help",
+     "description": "(not run — reconsidered)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 43,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node did not finish on `OK`. The final gate verdict is **WITNESS_FAIL**, and the only failing witness is `blind`. I believe the cause is the `drv.control.stop_go_signal_operating` concept, not this rule or its witnesses, so I filed a concept defect and stopped. I used 4 of the 6 gate runs.\n\n**What fails:** `blind` masks `dev.governs`, but the gate says the unknown comes from `st_lane_enters`, which is not masked. To rule out my own scene, I gave every lane and roadway a recorded entry into the intersection ahead of it. I also tried recording \"enters no intersection\" on the intersections, but the adapter check refuses that (run 3). After that, the only regions without an entry record are the highway and the two intersections, and the error persisted.\n\n**Likely cause:** the concept appears to test \"the head governs a carrier that enters r\" on every travel region, intersections included. An intersection can never have an entry recorded. So once `dev.governs` is masked, `st_lane_enters` is always among the reasons for the unknown. This rule needs two intersections, so no scene can make the unknown come from `dev.governs` alone.\n\n**Why it's a concept defect:** the same reading breaks the concept's contract with nothing masked. Suppose a head governs only intersection x2. For another intersection x1 that no head is associated with, the contract says the concept should fail. It should instead come out unknown. That scene is in `dependency_defect.json`, reported as `undecided` against a contract verdict of `fails`. I couldn't read the concept's body, so this diagnosis comes from the gate's messages and the elimination above. If the adjudicator doesn't uphold the report, it counts against this session.\n\n**What is in place:**\n- **Rule:** the applicability states the record's reading. The pedestrian is on a lane between two adjacent intersections of the way, each with a stop-and-go signal operating, and is crossing (on the roadway, not moving along any lane it occupies). The obligation is that the pedestrian occupies a crosswalk. I declared no narrowings.\n- **Witnesses:** the four planned scenarios plus `branch_1`, and one I added, `branch_2`. It has an unsignalled intersection between the two signalled ones, so they are not adjacent. Every witness except `blind` matched its expected verdict on the last run.\n\n**Fix needed:** the concept should check \"a carrier that enters r\" only on regions that can be carriers (lanes, roadways, shoulders, bicycle lanes), or treat it as false where the region is known to be an intersection.\n\nFiles are in `results/full221-1206-2226/iter-002/code/LVMC_11_30_070_A`:\n- task_result.md\n- dependency_defect.json",
+  "ttft_ms": 53335,
+  "type": "result",
+  "duration_ms": 402815,
+  "uuid": "8981c088-1e2c-47e7-9340-5d330200e467",
+  "ttft_stream_ms": 1490,
+  "time_to_request_ms": 569,
+  "first_content_frame_ms": 1491,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 66,
+    "outputTokens": 40452,
+    "cacheReadInputTokens": 3401535,
+    "cacheCreationInputTokens": 145119,
+    "webSearchRequests": 0,
+    "costUSD": 2.9156192999999995,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 20873,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 145119,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:27:09.457Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,14 @@
+{
+  "doubts": [
+    {
+      "span": "c",
+      "why": "Words: 'a vehicle which has entered the intersection from a different highway'. Record: the carrier v occupied at the observation before its latest entry into x enters x and lies on no highway on which c lies. Written: since (occupies v x) (occupies v e and not occupies v x). The language has no previous-observation operator, and the obvious frame-free form (a rise of non-occupancy) is the body of drv.position.leaves_region, which the node does not claim. Under this form, a vehicle that is already in x at the recording's first observation has no observed entry and so no entry carrier. It then counts as no conflict, which gives compliant rather than unknown.",
+      "check": "Decide whether a vehicle whose entry into x comes before the recording should leave the verdict unknown instead of compliant. If so, the record needs an explicit history bound or a claimed concept for 'the carrier occupied before entry'."
+    },
+    {
+      "span": "ex2",
+      "why": "Words: 'or to vehicles approaching each other from opposite directions'. Record: the exception (with ex3/ex4) is read inside the obligation, per pair (s, v), and only for a v that has also met condition c (entered from a different highway). Written: as the record says, so the exception has an effect only where v's entry carrier is opposed to c and lies on a different highway, e.g. a street whose name changes at the intersection. Where both approaches are on one highway, condition c already removes the duty.",
+      "check": "Confirm that limiting ex2-ex4 to vehicles that satisfy 'from a different highway' is the intended reading, and that the exceptions are not meant to lift the duty independently of condition c."
+    }
+  ]
+}

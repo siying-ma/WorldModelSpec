@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 198050,
+  "stop_reason": "end_turn",
+  "session_id": "90df6f6c-0544-4310-9f4b-1b0b8244383b",
+  "total_cost_usd": 1.37631736,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 82236,
+   "cache_read_input_tokens": 667048,
+   "output_tokens": 22991,
+   "output_tokens_details": {
+    "thinking_tokens": 12318
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 82236,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 879,
+     "cache_read_input_tokens": 84475,
+     "cache_creation_input_tokens": 2472,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2472
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 22991,
+    "cacheReadInputTokens": 667048,
+    "cacheCreationInputTokens": 82236,
+    "webSearchRequests": 0,
+    "costUSD": 1.37631736,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12318,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82236,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_017gRVJNkm8TC1NVR4AFwZ6F",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "Placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_287_1d passed the gate (**OK**) on the first counted run, leaving 5 of 6 runs. The no-effect checks against 290_o2 and 290_o3 also passed.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_287_1d.lean`):\n- **Who it covers:** pedestrians, using the node's pedestrian aggregate (DEF-NRS-484A-165).\n- **When it applies:** the pedestrian's footprint is in some intersection, and NRS 484B.290_o1 does not apply to that pedestrian for any vehicle. The 290 rule's driver has no variable in this rule, so I quantified over all road users for it, as the node's map requires.\n- **What it requires:** either the pedestrian is in a marked crosswalk (the exception, which meets the duty), or, for every intersection they occupy, one of these holds:\n  - they are at rest; or\n  - for some lane entering that intersection, they move along it or across it.\n\n**One choice the node left open:** the along and across concepts each need a speed tolerance. I used `p.halt_speed_tolerance`, the only speed parameter the node names. It is explained in the rule file's header comment, not recorded as a narrowing, because it fills a concept argument rather than narrowing the law's wording.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_287_1d.lean`): the 10 planned scenarios plus two extra compliant ones, so that the along and across tests are each exercised on their own:\n- `branch_3`: a course slightly askew of the north–south lanes, which counts as along them only.\n- `branch_4`: an oblique junction, where an eastward walk is across the northbound lane only.\n\nThe diagonal course has cosines of 0.6 and 0.8 to the lane axes, clear of the 0.87 (along) and 0.26 (across) bounds. In the scenes with a vehicle, it stays about 0.2–0.8 m from the blind pedestrian.\n\n**One open doubt**, written to `node_report.json` for the reviewer: the node reads \"authorized by official traffic-control devices\" (r4) as being in any marked crosswalk. So a pedestrian walking diagonally who touches an ordinary right-angle crosswalk at a corner is judged compliant. The rule follows the node as mapped; whether the crosswalk should have to run diagonally is for the reviewer to decide.\n\nFiles are in `results/full221-1206-2226/iter-002/code/NRS_484B_287_1d/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 85942,
+  "type": "result",
+  "duration_ms": 232948,
+  "uuid": "8aeadbcb-e195-4f6e-be35-b76f2451fef2",
+  "ttft_stream_ms": 1605,
+  "time_to_request_ms": 638,
+  "first_content_frame_ms": 1605,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 22991,
+    "cacheReadInputTokens": 667048,
+    "cacheCreationInputTokens": 82236,
+    "webSearchRequests": 0,
+    "costUSD": 1.37631736,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12318,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82236,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:32:30.075Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

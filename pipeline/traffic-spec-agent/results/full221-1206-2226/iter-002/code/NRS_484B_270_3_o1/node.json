@@ -1,0 +1,271 @@
+{
+ "node_id": "NRS_484B_270_3_o1",
+ "law_refs": [
+  "NRS-484B-270-3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "3.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a2",
+   "text": "The driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a3",
+   "text": "shall yield",
+   "role": "obligation"
+  },
+  {
+   "id": "a4",
+   "text": "the right-of-way",
+   "role": "standard"
+  },
+  {
+   "id": "a5",
+   "text": "to any person riding a bicycle, an electric bicycle or an electric scooter",
+   "role": "trigger"
+  },
+  {
+   "id": "a6",
+   "text": "or a pedestrian",
+   "role": "trigger"
+  },
+  {
+   "id": "a7",
+   "text": "as provided in subsection 6 of NRS 484B.297 [NRS-484B-297-6]",
+   "role": "reference"
+  },
+  {
+   "id": "a8",
+   "text": "on the pathway or lane",
+   "role": "trigger"
+  },
+  {
+   "id": "a9",
+   "text": "The driver of a motor vehicle shall not enter, stop, stand, park or drive within a pathway or lane provided for bicycles, electric bicycles or electric scooters except: (a) When entering or exiting an alley or driveway; (b) When operating or parking a disabled vehicle; (c) To avoid conflict with other traffic; (d) In the performance of official duties; (e) In compliance with the directions of a police officer; or (f) In an emergency",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as the aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails. The term does not include an electric bicycle or an electric scooter'); ru.aggregate 'membership of a legal aggregate'. 'The driver of' is a relational role, read through the vehicle's controlled motion (agency reading), never as membership."
+  },
+  {
+   "span": "a3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "to yield is to grant precedence: where a protected road user in the lane and the vehicle are in conflict, the vehicle does not proceed, read as drv.motion.at_rest ('The road user is at rest at the observation ... the road user's speed (kin.speed, m/s) is at most the tolerance speed_tolerance') with p.halt_speed_tolerance."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "'bicycle', 'electric bicycle' and 'electric scooter' are admitted aggregates (DEF-NRS-484A-025::bicycle 'a device propelled by human power upon which a person may ride'; DEF-NRS-484B-017::electric_bicycle 'a device upon which a person may ride'; DEF-NRS-484B-018::electric_scooter 'a vehicle with handlebars and an electric motor that is designed to be ridden on'); the person riding is read through the ridden device the scene tracks, each claimed by its own aggregate, never expanded into classes."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is admitted as DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'); the pedestrians meant are narrowed by the composition on a7."
+  },
+  {
+   "span": "a8",
+   "atoms": [
+    "rel.occupies",
+    "st.bicycle_lane_or_path"
+   ],
+   "derived": [],
+   "justification": "'the pathway or lane' is the pathway or lane provided for bicycles, electric bicycles or electric scooters the next sentence names and the case of NRS 484B.297(6) concerns: st.bicycle_lane_or_path 'lane or separate path reserved for bicycles and the devices a jurisdiction groups with them'; rel.occupies 'a road user's footprint overlaps a lane / region (... bicycle lane ...)' anchors the protected road user in it."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a4",
+   "standard": "the right-of-way: the right to proceed in preference to another approaching 'under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other' (DEF-NRS-484A-210)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: two road users whose centres, under constant velocities, approach within p.conflict_horizon to a closest distance below p.conflict_clearance are in a serious conflict, the danger of a crash unless one grants precedence",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "a7",
+   "rule": "NRS_484B_297_6_o1",
+   "map": {
+    "s": "u"
+   },
+   "as": "condition",
+   "case": "travel_in_bicycle_lane",
+   "reads": "case"
+  }
+ ],
+ "no_effect": [
+  {
+   "span": "a7",
+   "rule": "NRS_484B_297_6_o2",
+   "map": {},
+   "reason": "cumulative",
+   "why": "subsection 6(d) requires the pedestrian to return to the sidewalk as soon as practicable; that duty binds the pedestrian and stands beside the driver's duty to yield, relieving it nowhere: the pedestrian this node protects is the one 'as provided in subsection 6' in the lane, which the case travel_in_bicycle_lane of NRS_484B_297_6_o1 decides, whether or not it is late in returning"
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user u other than s overlaps a bicycle lane or path (rel.occupies) and either is of the aggregate DEF-NRS-484A-025::bicycle, DEF-NRS-484B-017::electric_bicycle or DEF-NRS-484B-018::electric_scooter, or is of the aggregate DEF-NRS-484A-165::pedestrian and the case travel_in_bicycle_lane of NRS_484B_297_6_o1 holds with its binder s mapped to u (ruleCase).",
+ "obligation": "For every road user u selected as in the applicability (re-bound with its whole selection): where the centres of s and u approach within p.conflict_horizon (prim.closest_approach_within) to a closest distance below p.conflict_clearance (prim.closest_approach_distance), s is at rest (drv.motion.at_rest with p.halt_speed_tolerance).",
+ "params": [
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "why": "'The driver of' is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a3",
+   "why": "yielding is read as the vehicle being at rest while it is in conflict with the protected road user; a vehicle that grants precedence by slowing without halting is read as not yielding where the conflict persists",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A cyclist rides in a bicycle lane; a car turning right moves across the lane at 5 m/s, and their centres approach within 2 s to 1 m."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene, the car halts before the lane and stays at rest while the cyclist passes."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives in a general lane; no road user of these aggregates is in any bicycle lane or path."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A cyclist rides beside the car in conflict with it while the car moves, but whether the cyclist's footprint overlaps the bicycle lane is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A pedestrian that left the sidewalk at an impassable section walks in the bicycle lane with an impassable strip between the lane and the sidewalk (the case travel_in_bicycle_lane of NRS_484B_297_6_o1 holds); a car moves toward it in conflict."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "Same as branch_1, except the pedestrian stepped off the sidewalk far from any impassable section, so the case does not hold; no cyclist is in the lane."
+  },
+  {
+   "name": "no_effect_1_complied",
+   "expected": "compliant",
+   "narrative": "A detouring pedestrian is in the bicycle lane alongside the impassable section (NRS_484B_297_6_o2 applies and is complied with, the case of o1 holds); the car in conflict with it halts."
+  },
+  {
+   "name": "no_effect_1_broken",
+   "expected": "not_applicable",
+   "narrative": "A pedestrian that left the sidewalk at an impassable section walks in the bicycle lane far past it for 30 s beside a passable sidewalk (NRS_484B_297_6_o2 violated); no impassable section lies between the lane and the sidewalk there, so the case travel_in_bicycle_lane fails and no protected road user is in the lane; this node's own words ('a pedestrian as provided in subsection 6') make it inapplicable, not the return duty."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique (Hydén 1987; Hayward 1972)"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design vehicle dimensions (AASHTO Green Book, passenger car)"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_297_6_o1": "0cbc334ced9b5b24a3f3981e3bbfff73b3aaaed765a47587fb6b07bbbe68f432",
+  "NRS_484B_297_6_o2": "805ee3d907b3fd3ac1e8af7d58db9df06b0964bb1ae8c220afea84e96740d516"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

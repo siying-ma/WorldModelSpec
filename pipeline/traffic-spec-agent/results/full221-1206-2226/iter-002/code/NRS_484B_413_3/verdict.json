@@ -1,0 +1,247 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "rises": {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "derived": "drv_motion_at_rest",
+           "params": [
+            {
+             "param": "p.halt_speed_tolerance"
+            }
+           ]
+          }
+         },
+         {
+          "rises": {
+           "cmp": "le",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             }
+            ],
+            "measure": "kin_accel_longitudinal"
+           },
+           "rhs": {
+            "neg": {
+             "param": "p.sudden_deceleration"
+            }
+           }
+          }
+         }
+        ]
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "not": {
+            "same": [
+             {
+              "var": "t"
+             },
+             {
+              "var": "s"
+             }
+            ]
+           }
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "t"
+              },
+              {
+               "lit": "DEF-NRS-484A-320::vehicle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "t"
+              },
+              {
+               "var": "s"
+              }
+             ],
+             "derived": "drv_interaction_follows",
+             "params": [
+              {
+               "param": "p.following_heading_tolerance"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_user": "t"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_413_3",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-413-3"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "since": [
+       {
+        "cmp": "le",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "measure": "kin_accel_longitudinal"
+        },
+        "rhs": {
+         "neg": {
+          "param": "p.deceleration_resolution"
+         }
+        }
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           }
+          ],
+          "atom": "sig_brake_lamp",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "stop_or_slow"
+           }
+          ],
+          "atom": "sig_hand_signal",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "rises": {
+       "not": {
+        "since": [
+         {
+          "cmp": "le",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "measure": "kin_accel_longitudinal"
+          },
+          "rhs": {
+           "neg": {
+            "param": "p.deceleration_resolution"
+           }
+          }
+         },
+         {
+          "or": [
+           {
+            "args": [
+             {
+              "var": "s"
+             }
+            ],
+            "atom": "sig_brake_lamp",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "lit": "stop_or_slow"
+             }
+            ],
+            "atom": "sig_hand_signal",
+            "params": []
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "b7c0b5de4f1fc568321c4b03",
+  "candidate_digest": "92a5b534c00a2d3b039e5f57f0cfc4893c039f78a488ba4b1813ec7b46444e54"
+ }
+}

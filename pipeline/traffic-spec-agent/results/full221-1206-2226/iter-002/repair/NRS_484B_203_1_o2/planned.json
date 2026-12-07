@@ -1,0 +1,320 @@
+{
+ "node_id": "NRS_484B_203_1_o2",
+ "law_refs": [
+  "NRS-484B-203-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "Drivers of vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "proceeding in opposite directions",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "shall pass each other keeping to the right",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s6",
+   "text": "upon highways having width for not more than one line of traffic in each direction",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "each driver",
+   "role": "subject"
+  },
+  {
+   "id": "s8",
+   "text": "shall give to the other at least one-half of the paved portion of the highway",
+   "role": "obligation"
+  },
+  {
+   "id": "s9",
+   "text": "as nearly as possible",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); ru.aggregate: 'membership of a legal aggregate'. Drivers are read through their vehicles' controlled motion (agency reading)."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_oncoming",
+    "drv.motion.at_rest"
+   ],
+   "justification": "'proceeding in opposite directions' is two moving vehicles (drv.motion.at_rest false) meeting with opposed headings: drv.interaction.passes_oncoming ('Road users a and b pass each other travelling opposite ways at the observation'), the meeting at which each gives the other its half."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "'width for not more than one line of traffic in each direction' is a lane count: st.lane ('a longitudinal strip of roadway for one line of vehicles') and st.lane_adjacency ('the count of lanes in that direction'). The subject's footprint overlaps a lane (rel.occupies: 'a road user's footprint overlaps a lane / region') whose count in its direction is at most the literal one, and the opposing lane it reads in the obligation has a count of at most one too ('in each direction'). The lane-adjacency exclusion (not the marking between two lanes) does not apply: the count is read, not a marking."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'each driver' is each of the two vehicles of DEF-NRS-484A-320::vehicle: the rule binds the subject, and the other vehicle is judged when it is itself the subject."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier",
+    "drv.position.lateral_intrusion"
+   ],
+   "justification": "On a highway with one line of traffic each way, 'the other's' half of the paved portion is the lane the other vehicle occupies (rel.occupies) and against whose designated direction the subject moves (drv.motion.moves_against_carrier: 'Road user u moves along the carrier c against c's designated direction at the observation'): the lane of the opposite direction, bounded by the centre of the roadway. Giving the other that half is keeping the subject's body out of that lane: drv.position.lateral_intrusion ('The distance (m) by which road user u's body reaches across the boundary of region r lying beside it, measured across u's heading') of the subject into that lane is not positive beyond the tolerance of s9. 'at least one-half' is met by any position farther to the subject's own side."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s9",
+   "standard": "as nearly as possible",
+   "concepts": [
+    "drv.position.lateral_intrusion",
+    "kin.extent",
+    "prim.region_lateral_offset"
+   ],
+   "params": [
+    "p.half_road_encroachment_tolerance"
+   ],
+   "convention": "lateral positioning: a vehicle gives the other half as nearly as possible where its body reaches across the centre into the opposing lane by no more than the width of a centre-line marking plus lateral positioning noise; the reach enters the bound by degree.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) that is not at rest (drv.motion.at_rest(s) with p.halt_speed_tolerance false); its footprint overlaps some region l0 of kind lane (rel.occupies s l0) whose count of lanes in its direction (st.lane_adjacency, measure st_lane_adjacency_count of l0) is at most the literal one; and some road user o other than s, a vehicle not at rest, passes s travelling the opposite way (drv.interaction.passes_oncoming(s, o) with heading_tolerance p.oncoming_heading_tolerance).",
+ "obligation": "For every vehicle o selected as in the applicability and every region l of kind lane that o occupies (rel.occupies o l), against whose designated direction s moves (drv.motion.moves_against_carrier(s, l) with speed_tolerance p.halt_speed_tolerance and alignment_tolerance p.oncoming_heading_tolerance) and whose count of lanes in its direction is at most the literal one, the reach of the body of s across the boundary of l (drv.position.lateral_intrusion(s, l)) is at most p.half_road_encroachment_tolerance. Violated where s's body reaches farther into the other's lane; unknown where the lane's direction or boundary, s's width, position or heading, or an occupancy that could decide is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.oncoming_heading_tolerance",
+  "p.half_road_encroachment_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'Drivers' are read through their vehicles' controlled motion: a vehicle moving on the road is taken to be driven, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s8",
+   "why": "'one-half of the paved portion of the highway' is read as the lane of the opposite direction the other vehicle occupies, bounded by the centre of the roadway; paved shoulders, and a road whose lanes are not mapped, are not read. The half is judged at the meeting, while the two vehicles are abreast.",
+   "kind": "reading"
+  },
+  {
+   "span": "s9",
+   "why": "'as nearly as possible' is read only through the encroachment tolerance: an obstruction in the subject's own half that makes the half impossible to keep is not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a two-lane two-way road (one lane each way) a car meets an oncoming car and passes it abreast with its own left side well across the centre into the oncoming car's lane.",
+   "masked": []
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same meeting, the car keeping its body within its own lane.",
+   "masked": []
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The same encroaching meeting on a road with two lanes in each direction.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The forbid meeting, but neither the subject's width nor the longitudinal overlap of the two bodies is observed.",
+   "masked": [
+    "kin.extent",
+    "rel.longitudinal_overlap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A car straddles the centre of a two-lane two-way road with no other road user present.",
+   "masked": []
+  }
+ ],
+ "literals": [
+  {
+   "span": "s6",
+   "text": "one",
+   "value": 1,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floor of tracked-object speed estimates in the acquisition profile"
+  },
+  {
+   "name": "p.oncoming_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest angle off exactly opposed between two vehicles' headings still counted as travelling in opposite directions along one road",
+   "source": "lane-following heading deviation in naturalistic driving data, mirrored for opposed travel"
+  },
+  {
+   "name": "p.half_road_encroachment_tolerance",
+   "unit": "m",
+   "value": 0.3,
+   "convention": "lateral reach of a vehicle's body past the centre of a two-lane road still counted as giving the other half as nearly as possible: the width of a centre-line marking plus lateral positioning noise",
+   "source": "MUTCD centre-line marking widths and lateral lane-keeping deviation studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_oncoming": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.lateral_intrusion": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

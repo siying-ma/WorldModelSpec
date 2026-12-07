@@ -1,0 +1,278 @@
+{
+ "node_id": "LVMC_11_52_030_B",
+ "law_refs": [
+  "LVMC-11-52-030-B"
+ ],
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The parking of vehicles is prohibited or restricted",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "in certain zones as set forth in this Section",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "The location of such zones shall be established by posting appropriate signage or other durable markings, by painting curbs or the edges of road surfaces in accordance with the colors listed below, or by a combination thereof",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "(B) Yellow indicates a zone for",
+   "role": "trigger"
+  },
+  {
+   "id": "s5",
+   "text": "(1) Commercial vehicles to stop, stand or park",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "for the purpose of loading or unloading freight in accordance with the conditions and times posted on an accompanying sign",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "and (2) Taxicabs to stop, stand, park",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "for the purpose of loading, unloading or waiting for passengers in accordance with the conditions and times posted on an accompanying sign",
+   "role": "exception"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "\"vehicles\" is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed whole. \"parking\" is defined by DEF-NRS-484A-155: \"the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\". Every parked vehicle stands. drv.motion.standing denotes a vehicle at rest with no door open. The definition's exception (loading or unloading merchandise or passengers) is carried by the same open-door reading, so a halted vehicle with a door open is not parked (observable reading below)."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone, \"a signed or marked length of curb\", is the zone. rel.occupies (\"a road user's footprint overlaps a lane / region (... curb zone ...)\") anchors the zone to the vehicle parked in it, so the rule reads the vehicle's own zone, not any zone of the scene."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone carries \"a signed or marked length of curb\", with \"colour ... where the curb itself is painted\". The zone established by signage, markings or painted curbs is that region. That the authority established it is presumed from its presence (status reading)."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "\"Yellow\" is the st.curb_zone colour value yellow (\"colour ∈ {red, yellow, white, blue, gray, none} where the curb itself is painted\"). rel.occupies anchors it to the vehicle's own footprint: the zone is the one s overlaps, and its colour is yellow."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-140::taxicab"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"Taxicabs\" is the admitted aggregate DEF-LVMC-11-02-140::taxicab (\"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"), claimed whole and never expanded. The run's reading classifies the motor-vehicle classes under this id as unresolved, so membership is unknown for a motor vehicle and the exception is decided only where its other conditions fail. That is the three-valued consequence of the reading, not a mapping chosen for the gate. \"to stop, stand, park\" is any halt: drv.motion.at_rest (\"complete cessation from movement\") covers stopping, standing and parking alike."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Loading, unloading or waiting for passengers is a purpose, read through the taxicab's conduct: halted in the zone (the halt of s7). Waiting covers a halt with no door open; loading or unloading covers one with a door open. Any halt of a taxicab there is therefore read as one of them. The accompanying sign is a dev.zone_sign of kind parking_restricted, whose \"conditions attribute\" is \"a structured reading of the sign's legend — a list of time windows ... a vehicle class\". It governs (dev.governs) a travel region (st.travel_region) that the taxicab's footprint overlaps (rel.occupies). \"in accordance with the conditions and times posted\" is prim.conditions_hold (\"the structured conditions of a device ... hold at the observation for a road user\"). The rule reads whether the condition holds through prim.conditions_hold; the sign's presence does not stand for it. The rule reads every such sign: the exception holds only where the conditions of each of them hold."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s1",
+   "why": "The words prohibit or restrict parking in a yellow curb zone: the rule constrains where a vehicle may be parked."
+  }
+ ],
+ "residues": [
+  {
+   "span": "s5",
+   "why": "The commercial-vehicle permission adds no restriction and lifts nothing the duty imposes. The duty is not to park, and parking is read as standing: at rest with no door open. A commercial vehicle stopping, standing or parking to load or unload freight is read, as s6 says, through an open door, so it is not standing and meets the duty whether or not it is a commercial vehicle. The verdict is the same whether or not these words hold.",
+   "scope": "none"
+  },
+  {
+   "span": "s6",
+   "why": "The freight purpose and the posted conditions qualify only the commercial-vehicle permission of s5. A vehicle loading or unloading through an open door is not parked under the rule's reading of DEF-NRS-484A-155, so the duty is met whether or not the posted conditions hold for it. These words change no verdict.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle) whose footprint overlaps (rel.occupies) a curb zone (st.curb_zone) whose colour is yellow.",
+ "obligation": "s is not parked. Parking is read as standing: drv.motion.standing with speed_tolerance p.halt_speed_tolerance, meaning at rest with no door open. The duty is met as well where s is a taxicab (ru.aggregate=DEF-LVMC-11-02-140::taxicab), s is at rest (drv.motion.at_rest with speed_tolerance p.halt_speed_tolerance), and every zone sign (dev.zone_sign) of kind parking_restricted that governs (dev.governs) a travel region (st.travel_region) s occupies (rel.occupies) has its conditions holding for s (prim.conditions_hold). The commercial-vehicle freight permission (s5, s6) is not written: a vehicle loading or unloading through an open door is not standing, so the duty is met there whatever those words say. Violated where s stands in the yellow zone and the taxicab exception fails. Unknown where an atom the verdict turns on is unobserved, or where s's membership of the taxicab aggregate is unresolved and the exception's other conditions hold.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "\"otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\" is read through an open door: a halted vehicle with a door open is loading or unloading and is not parked. How long it does so (\"temporarily\") is not bounded.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s3",
+   "why": "The zone's establishment by the authority (posting, marking, painting) is presumed from the curb zone the scene records.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s8",
+   "why": "Loading, unloading or waiting for passengers is read through the taxicab's halt in the zone. Whether it is in fact waiting for a fare is not observed.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A private passenger car (a vehicle, neither a commercial vehicle nor a taxicab) is at rest with all doors closed, its footprint over a yellow curb zone. A parking_restricted zone sign governs its lane, posting weekday hours 07:00–18:00. The scene's civil time is a weekday at 20:00, outside those hours, so the sign's conditions do not hold for the car."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The private car is at rest over the yellow curb zone with its curb-side door open, unloading. No zone sign governs its lane."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The private car is at rest with its doors closed over a white curb zone. No yellow curb zone is under it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The private car is at rest over the yellow curb zone. The parking_restricted zone sign governing its lane has conditions that do not hold (outside the posted hours). The state of its doors is not observed.",
+   "masked": [
+    "sig.door_open"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The private car drives along the lane, its footprint passing over the yellow curb zone without halting. Its doors are closed, and the parking_restricted zone sign governing its lane has conditions that do not hold."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A taxicab is at rest with its doors closed over the yellow curb zone. A parking_restricted zone sign governing its lane has conditions that do not hold for it (outside the posted hours)."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A private car with its doors closed is at rest over a yellow curb zone. Its lane is governed by a parking_restricted zone sign whose posted hours do not include the scene's time."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same car, in the same place, under the same sign and at the same time, is moving along the lane with its doors closed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

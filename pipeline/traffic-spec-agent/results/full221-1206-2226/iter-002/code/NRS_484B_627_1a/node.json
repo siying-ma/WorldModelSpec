@@ -1,0 +1,343 @@
+{
+ "node_id": "NRS_484B_627_1a",
+ "law_refs": [
+  "NRS-484B-627-1a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "1. If any driver or operator of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "drives or operates a motor vehicle",
+   "role": "trigger"
+  },
+  {
+   "id": "b3",
+   "text": "at a speed so slow as to impede the forward movement",
+   "role": "standard"
+  },
+  {
+   "id": "b4",
+   "text": "of traffic proceeding immediately behind the driver or operator,",
+   "role": "trigger"
+  },
+  {
+   "id": "b5",
+   "text": "the driver or operator shall:",
+   "role": "subject"
+  },
+  {
+   "id": "b6",
+   "text": "(a) If the highway has one lane for traveling in each direction",
+   "role": "condition"
+  },
+  {
+   "id": "b7",
+   "text": "and the width of the paved portion permits,",
+   "role": "standard"
+  },
+  {
+   "id": "b8",
+   "text": "drive to the extreme right side of the highway",
+   "role": "obligation"
+  },
+  {
+   "id": "b9",
+   "text": "and, if applicable, comply with the provisions of NRS 484B.630;",
+   "role": "reference"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is the admitted aggregate DEF-NRS-484A-130::motor_vehicle. The driver or operator (DEF-NRS-484A-080: 'every person who drives or is in actual physical control of a vehicle') is no aggregate: the role is read through the vehicle's controlled motion, so the subject is the motor vehicle."
+  },
+  {
+   "span": "b2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Driving or operating the motor vehicle is its motion: drv.motion.at_rest fails ('it fails where the speed exceeds that tolerance'), the vehicle being of the admitted aggregate motor_vehicle."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [
+    "drv.interaction.follows",
+    "drv.motion.at_rest"
+   ],
+   "justification": "Traffic (admitted aggregate DEF-NRS-484A-285::traffic, 'pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel') proceeding immediately behind: a road user of that aggregate that follows the subject (drv.interaction.follows(b, s): 'b is ahead of a in the same lane ... and no third road user ... is ahead of a and behind b ... so that b is the road user immediately ahead of a') and is proceeding, not at rest (drv.motion.at_rest fails for it)."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "The driver or operator is read through the motor vehicle (admitted aggregate DEF-NRS-484A-130::motor_vehicle) whose controlled motion the duty binds."
+  },
+  {
+   "span": "b6",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_direction",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "The highway has one lane in each direction: the lane the vehicle's footprint overlaps (rel.occupies, st.lane) has a lane count of one in its direction (st.lane_adjacency: 'the count of lanes in that direction'), and the highway (st.highway) it lies on (st.on_way) carries a lane of the opposite designated direction (st.lane_direction, read normalised: a negative dot product with the subject's lane's direction) whose count in its direction is also one, and no other. The lane count is not an offset from the edge."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "b3",
+   "standard": "a speed so slow as to impede the forward movement",
+   "concepts": [
+    "kin.speed",
+    "dev.speed_limit_sign",
+    "dev.speed_limit_beacon",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.impeding_speed_margin",
+    "p.following_time_headway_dry",
+    "p.following_heading_tolerance"
+   ],
+   "convention": "Platooning behind a slow vehicle on two-lane highways: the subject impedes the traffic behind it where a road user of traffic follows it, proceeding, with the gap between their bodies (rel.surface_gap) at most the follower's speed times p.following_time_headway_dry (the follower is held within its following headway), while the subject's speed (kin.speed) is below the value of a speed limit sign of a maximum kind governing (dev.governs) the travel region it occupies, its limit in effect under the beacon reading, by more than p.impeding_speed_margin. Where no posted maximum governs the subject's region, the slowness is not decided (unknown).",
+   "surrogate": false
+  },
+  {
+   "span": "b7",
+   "standard": "the width of the paved portion permits",
+   "concepts": [
+    "st.lane_width",
+    "kin.extent",
+    "st.shoulder",
+    "st.on_way",
+    "st.region_geometry",
+    "rel.occupies"
+   ],
+   "params": [
+    "p.free_passage_width",
+    "p.offroad_refuge_reach"
+   ],
+   "convention": "Room to move right and let traffic by: the width permits where the subject's lane width (st.lane_width) less its own width (kin.extent) is at least p.free_passage_width (the clear width a passing vehicle needs), or where a shoulder whose paved attribute is true lies on the same highway (st.on_way) within p.offroad_refuge_reach of the subject's body (st.region_geometry) on its right.",
+   "surrogate": false
+  },
+  {
+   "span": "b8",
+   "standard": "drive to the extreme right side of the highway",
+   "concepts": [
+    "prim.region_lateral_offset",
+    "st.road_edge",
+    "rel.occupies",
+    "st.shoulder"
+   ],
+   "params": [
+    "p.pull_over_edge_offset",
+    "p.slow_vehicle_pull_right_time"
+   ],
+   "convention": "Pull-over position: the vehicle is at the extreme right side where its footprint overlaps (rel.occupies) a shoulder whose paved attribute is true lying on its right (prim.region_lateral_offset negative), or where its reference point lies within p.pull_over_edge_offset (half a car's width plus edge shy distance) of the roadway edge on its right (st.road_edge, magnitude of prim.region_lateral_offset). It is judged once the impeding condition has held throughout p.slow_vehicle_pull_right_time, the time to perceive the traffic held behind and move right.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "b9",
+   "why": "NRS 484B.630 (turnouts for slow-moving vehicles) is not a line of this corpus: compliance with it is not read."
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a motor vehicle, not at rest (p.halt_speed_tolerance), occupies a lane of a highway with one lane in each direction (b6), the paved width permits (b7), and the impeding condition (b3 with b4) has held at every observation of the window of length p.slow_vehicle_pull_right_time behind the observation (holdsFor .time): some traffic road user b, not at rest, follows s (drv.interaction.follows b s, p.following_heading_tolerance) within b's speed times p.following_time_headway_dry of body gap, and s's speed is below the in-effect posted maximum of its region by more than p.impeding_speed_margin.",
+ "obligation": "s is at the extreme right side of the highway: its footprint overlaps a paved shoulder lying on its right (rel.occupies, st.shoulder paved, prim.region_lateral_offset negative), or its reference point lies within p.pull_over_edge_offset of the roadway edge on its right (st.road_edge, magnitude of prim.region_lateral_offset, right side).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance",
+  "p.following_time_headway_dry",
+  "p.impeding_speed_margin",
+  "p.free_passage_width",
+  "p.offroad_refuge_reach",
+  "p.pull_over_edge_offset",
+  "p.slow_vehicle_pull_right_time"
+ ],
+ "narrowings": [
+  {
+   "span": "b8",
+   "why": "The extreme right side is read as being on a paved shoulder on the right or within p.pull_over_edge_offset of the right roadway edge, judged once the impeding condition has lasted p.slow_vehicle_pull_right_time, the time to perceive it and move right.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A truck at 12 m/s on a two-lane two-way highway with a 3.6 m lane and a paved shoulder on its right, posted maximum 25 m/s; a car follows it at 12 m/s, 15 m behind, for 20 s; the truck keeps its reference point 2.5 m from the right edge and off the shoulder."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As in forbid, but after a few seconds the truck moves onto the paved shoulder on its right and stays there."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The truck travels at 12 m/s on the same highway with no road user behind it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the gap between the follower and the truck is unobserved.",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As in forbid, but the truck's direction has two lanes (lane count 2)."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of vehicle tracking sources"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-following detection practice"
+  },
+  {
+   "name": "p.following_time_headway_dry",
+   "unit": "s",
+   "value": 2.0,
+   "convention": "two-second following rule on a dry surface",
+   "source": "driver education following-distance rule"
+  },
+  {
+   "name": "p.impeding_speed_margin",
+   "unit": "m/s",
+   "value": 4.5,
+   "convention": "amount by which a vehicle's speed falls below the posted maximum limit of its way at which it travels so slow that traffic behind it is held back: about ten miles per hour, the speed differential at which following platoons form behind a slow vehicle on two-lane highways",
+   "source": "Highway Capacity Manual two-lane highway analysis (platooning behind slow vehicles)"
+  },
+  {
+   "name": "p.free_passage_width",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "clear width beside a standing vehicle that a passing vehicle needs to pass it freely: a design passenger vehicle's width (about 2.1 m) plus lateral clearances, a narrow lane width",
+   "source": "AASHTO design vehicle dimensions"
+  },
+  {
+   "name": "p.offroad_refuge_reach",
+   "unit": "m",
+   "value": 3.5,
+   "convention": "ground distance from the body of a vehicle halted on the roadway within which a shoulder of the same highway lies at hand to stop on instead: about one lane width, the lateral move a driver makes to leave the traveled way",
+   "source": "lane width design practice"
+  },
+  {
+   "name": "p.pull_over_edge_offset",
+   "unit": "m",
+   "value": 1.5,
+   "convention": "largest lateral distance from a vehicle's reference point to the right edge of the roadway at which it stands as close as possible to that edge: half a passenger car's width plus a curb or edge shy distance",
+   "source": "AASHTO design vehicle dimensions and shy distance"
+  },
+  {
+   "name": "p.slow_vehicle_pull_right_time",
+   "unit": "s",
+   "value": 10.0,
+   "convention": "time a driver of a slow vehicle needs, once traffic is held behind it, to perceive it and move to the right side of a two-lane highway: a perception-reaction time plus a lateral move at a comfortable rate",
+   "source": "perception-reaction and lane-change duration studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.follows": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

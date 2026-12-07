@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 117740,
+  "stop_reason": "end_turn",
+  "session_id": "075254dd-4d42-4081-be15-89a717a98ef1",
+  "total_cost_usd": 1.22780218,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 84309,
+   "cache_read_input_tokens": 824879,
+   "output_tokens": 13832,
+   "output_tokens_details": {
+    "thinking_tokens": 4847
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 84309,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 755,
+     "cache_read_input_tokens": 87417,
+     "cache_creation_input_tokens": 1603,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1603
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 13832,
+    "cacheReadInputTokens": 824879,
+    "cacheCreationInputTokens": 84309,
+    "webSearchRequests": 0,
+    "costUSD": 1.22780218,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4847,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 84309,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_016cbiPLese98JTBD7rvHeqc",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for node `LVMC_11_12_070_A_o1` on the third run (5 witnesses). Two of the six budgeted runs counted.\n\n**The rule** (`LVMC_11_12_070_A_o1.lean`):\n- **Who it applies to:** the subject must belong to the vehicle aggregate `DEF-NRS-484A-320::vehicle`.\n- **When it applies** (at the entrance to a through highway): the subject is on a travel region that enters an intersection, that region is controlled by a stop sign, yield sign or flashing-red head, and some highway is the priority way at that intersection. The subject must not be in the intersection itself.\n- **What it requires:** if some rule of the library requires the subject to be at rest (`requiredBy .halt \"s\"`), it must be at rest within `p.halt_speed_tolerance`. Where no rule requires a stop, the duty is met, as the node's obligation text says.\n- I declared no narrowings; the node's mapping left nothing open that needed one.\n\n**The witnesses:** two highways cross at an intersection with four approach lanes. A stop sign governs the side-street lanes and the subject is short of the intersection on the northbound one. Each witness supplies one small rule for `requiredBy` to read: \"a vehicle on a lane a stop sign governs must be at rest\". The scenes give:\n- **forbid:** violated (moving at 5 m/s under the stop sign).\n- **permit:** compliant (at rest).\n- **idle:** not applicable (no devices at all).\n- **blind:** unknown (which regions the sign governs is hidden).\n- **branch_1:** compliant (a yield sign instead, so no rule requires a stop).\n\n**Runs:**\n1. The unchanged skeleton gave `DECLARATION_MISMATCH`; it wasn't counted.\n2. `BUILD_FAIL`, because I wrote region and device ids as strings; they are numbers in this library.\n3. `OK`.\n\nThe final run also said 2 witnesses were \"not decided\" when checked against the run's own library instead of each witness's own rule set. This was information only and did not affect the verdict.\n\nNo doubt about the node's mapping is left open, so I didn't write `node_report.json`. The run log and choices are in `task_result.md`.",
+  "ttft_ms": 34151,
+  "type": "result",
+  "duration_ms": 156488,
+  "uuid": "93657431-3632-4a24-961a-ff10ea6b1167",
+  "ttft_stream_ms": 1433,
+  "time_to_request_ms": 565,
+  "first_content_frame_ms": 1433,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 13832,
+    "cacheReadInputTokens": 824879,
+    "cacheCreationInputTokens": 84309,
+    "webSearchRequests": 0,
+    "costUSD": 1.22780218,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4847,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 84309,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:22:26.940Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

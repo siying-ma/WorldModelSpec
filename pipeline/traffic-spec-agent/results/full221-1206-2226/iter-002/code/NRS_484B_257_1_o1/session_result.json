@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 924714,
+  "stop_reason": "end_turn",
+  "session_id": "1c51c5c3-2deb-4e77-a18b-b7d98a01f68f",
+  "total_cost_usd": 4.73550748,
+  "usage": {
+   "input_tokens": 38,
+   "cache_creation_input_tokens": 207622,
+   "cache_read_input_tokens": 2780294,
+   "output_tokens": 104391,
+   "output_tokens_details": {
+    "thinking_tokens": 81759
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 207622,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1092,
+     "cache_read_input_tokens": 209032,
+     "cache_creation_input_tokens": 3301,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3301
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 38,
+    "outputTokens": 104391,
+    "cacheReadInputTokens": 2780294,
+    "cacheCreationInputTokens": 207622,
+    "webSearchRequests": 0,
+    "costUSD": 4.73550748,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 81759,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 207622,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01FdwpJQKVeJELMDHnAg4eEH",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_257_1_o1 --help 2>&1 | head -5; true",
+     "description": "Check gate help (probe)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 26,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_257_1_o1 on the third of six runs: 24 witnesses pass and every leaf of the applicability and the obligation changes at least one witness's verdict.\n\n**The rule**\n- **Applies when** a vehicle s enters an intersection x. s must have been on a lane c at the observation before, that lane must enter x, and a stop sign or yield sign must govern it. The duty is lifted when a police officer directs x or c, or when a traffic signal in stop-and-go operation controls x.\n- **Requires a halt** when a stop sign governs c, or when a yield sign does and a vehicle on the through highway is in conflict at the entry. That vehicle is either approaching on a through lane or already in x having come from one. \"In conflict\" means its closest approach to s, within the conflict horizon, is below the conflict clearance.\n- **Where to halt:** at a stop line painted on the pavement for c; if there is none, at the crosswalk for c; if there is none, at the edge of x. s must be at rest, short of that place and within the stop-point tolerance of it. At a crosswalk or the edge of x, it must not overlap it.\n- **How far back the halt is looked for:** from the entry back to the start of the approach (the last time s was beyond the stopping zone) or to its previous entry into x, whichever is later.\n\n**What changed after each gate run**\n1. **CHECK_FAIL:** I had written \"s leaves the intersection\" by hand. The gate flagged it as a copy of an accepted concept the node doesn't claim. I rebuilt the look-back limit from \"s enters the intersection\", which the node does claim. This matches the record's \"previous entry\" exactly, so I dropped the narrowing I had declared for the earlier version.\n2. **WITNESS_FAIL:** the two highway regions in the test scenes had no boundary. I gave them road outlines.\n3. **OK.**\n\n**Choices the node left open**\n- If several painted stop lines (or crosswalks) are recorded for the same lane, a halt at any one of them counts. This is declared as a narrowing on the obligation span.\n- I added the node's purpose (`device_instruction`) to the rule, though the harness's starting file left it out; the gate accepted it.\n\nBesides the seven planned scenarios, I wrote 17 branch witnesses. They cover the officer and signal exceptions, two lanes with an officer on one, yield-sign approaches with and without a conflicting vehicle, the crosswalk and intersection-edge fallbacks, halting past the line or too far back, reversing out of the stopping zone, and re-entering the intersection.\n\n**Open doubt (in `node_report.json`):** the record says the verdict is unknown when the look-back finds neither the approach start nor the previous entry. The rule instead returns violated when the recording starts mid-approach with no halt, as the history-boundary witness requires. Two smaller effects:\n- If whether s is at rest is unobserved at the entry itself, the verdict is unknown even when an earlier halt was found.\n- A through-highway vehicle already inside x when the recording starts is not counted as having entered from the through highway.\n\nFiles are in `results/full221-1206-2226/iter-002/code/NRS_484B_257_1_o1/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 139199,
+  "type": "result",
+  "duration_ms": 1268305,
+  "uuid": "0ee603f7-4951-4bc2-bd0a-cd54e26c9e3d",
+  "ttft_stream_ms": 1494,
+  "time_to_request_ms": 676,
+  "first_content_frame_ms": 1495,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 38,
+    "outputTokens": 104391,
+    "cacheReadInputTokens": 2780294,
+    "cacheCreationInputTokens": 207622,
+    "webSearchRequests": 0,
+    "costUSD": 4.73550748,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 81759,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 207622,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:44:04.472Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

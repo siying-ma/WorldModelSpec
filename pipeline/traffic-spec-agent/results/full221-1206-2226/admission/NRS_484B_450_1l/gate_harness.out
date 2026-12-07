@@ -15,7 +15,7 @@ EXPECT	branch_8	compliant
 EXPECT	branch_9	compliant
 EXPECT	purpose_standing_or_parking_halt	violated
 EXPECT	purpose_standing_or_parking_move	compliant
-TIME	library	137
+TIME	library	195
 DONE_LIBRARY
 'TrafficSpec.Rules.NRS_484B_450_1l.rule' does not depend on any axioms
 'TrafficSpecWitness.NRS_484B_450_1l.scenarios' depends on axioms: [propext, Quot.sound]
@@ -33,5 +33,5 @@ REALSET	branch_8	compliant	compliant
 REALSET	branch_9	compliant	compliant	
 REALSET	purpose_standing_or_parking_halt	violated	unknown	purpose_standing_or_parking_halt: expected violated, got unknown [absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.in_residence_district, assumption_missing:asm.between_seven_pm_and_six_am, fact_missing:fact.special_movement_permit]
 REALSET	purpose_standing_or_parking_move	compliant	compliant	
-TIME	realset	8600
+TIME	realset	12258
 DONE_REALSET

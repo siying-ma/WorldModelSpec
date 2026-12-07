@@ -1,0 +1,463 @@
+{
+ "verdict": "OK",
+ "details": [
+  "17 witnesses, 10 names, composes LVMC_11_30_060_A,LVMC_11_30_060_B"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "p"
+           },
+           {
+            "var": "s"
+           }
+          ]
+         }
+        },
+        {
+         "args": [
+          {
+           "var": "p"
+          },
+          {
+           "lit": "DEF-NRS-484A-165::pedestrian"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        }
+       ]
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "p"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "roadway"
+         },
+         "var": "r"
+        },
+        {
+         "and": [
+          {
+           "and": [
+            {
+             "body": {
+              "implies": [
+               {
+                "args": [
+                 {
+                  "var": "p"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "not": {
+                 "args": [
+                  {
+                   "var": "c"
+                  }
+                 ],
+                 "derived": "drv_control_stop_go_signal_operating",
+                 "params": []
+                }
+               }
+              ]
+             },
+             "forall_region": {
+              "lit": "crosswalk"
+             },
+             "var": "c"
+            },
+            {
+             "body": {
+              "implies": [
+               {
+                "args": [
+                 {
+                  "var": "p"
+                 },
+                 {
+                  "var": "i"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "not": {
+                 "args": [
+                  {
+                   "var": "i"
+                  }
+                 ],
+                 "derived": "drv_control_stop_go_signal_operating",
+                 "params": []
+                }
+               }
+              ]
+             },
+             "forall_region": {
+              "lit": "intersection"
+             },
+             "var": "i"
+            }
+           ]
+          },
+          {
+           "and": [
+            {
+             "not": {
+              "map": {
+               "s": "p"
+              },
+              "rule_applies": "LVMC_11_30_060_A"
+             }
+            },
+            {
+             "not": {
+              "map": {
+               "s": "p"
+              },
+              "rule_applies": "LVMC_11_30_060_B"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_user": "p"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_30_020_o1",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-30-020"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "and": [
+          {
+           "not": {
+            "same": [
+             {
+              "var": "p"
+             },
+             {
+              "var": "s"
+             }
+            ]
+           }
+          },
+          {
+           "args": [
+            {
+             "var": "p"
+            },
+            {
+             "lit": "DEF-NRS-484A-165::pedestrian"
+            }
+           ],
+           "atom": "ru_aggregate",
+           "params": []
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "p"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "roadway"
+           },
+           "var": "r"
+          },
+          {
+           "and": [
+            {
+             "and": [
+              {
+               "body": {
+                "implies": [
+                 {
+                  "args": [
+                   {
+                    "var": "p"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "not": {
+                   "args": [
+                    {
+                     "var": "c"
+                    }
+                   ],
+                   "derived": "drv_control_stop_go_signal_operating",
+                   "params": []
+                  }
+                 }
+                ]
+               },
+               "forall_region": {
+                "lit": "crosswalk"
+               },
+               "var": "c"
+              },
+              {
+               "body": {
+                "implies": [
+                 {
+                  "args": [
+                   {
+                    "var": "p"
+                   },
+                   {
+                    "var": "i"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "not": {
+                   "args": [
+                    {
+                     "var": "i"
+                    }
+                   ],
+                   "derived": "drv_control_stop_go_signal_operating",
+                   "params": []
+                  }
+                 }
+                ]
+               },
+               "forall_region": {
+                "lit": "intersection"
+               },
+               "var": "i"
+              }
+             ]
+            },
+            {
+             "and": [
+              {
+               "not": {
+                "map": {
+                 "s": "p"
+                },
+                "rule_applies": "LVMC_11_30_060_A"
+               }
+              },
+              {
+               "not": {
+                "map": {
+                 "s": "p"
+                },
+                "rule_applies": "LVMC_11_30_060_B"
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "implies": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "p"
+            }
+           ],
+           "derived": "prim_closest_approach_within",
+           "params": [
+            {
+             "param": "p.pedestrian_crossing_conflict_horizon"
+            }
+           ]
+          },
+          {
+           "cmp": "lt",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "p"
+             }
+            ],
+            "params": [
+             {
+              "param": "p.pedestrian_crossing_conflict_horizon"
+             }
+            ],
+            "quantity": "prim_closest_approach_distance"
+           },
+           "rhs": {
+            "param": "p.pedestrian_crossing_conflict_clearance"
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "derived": "drv_motion_at_rest",
+           "params": [
+            {
+             "param": "p.halt_speed_tolerance"
+            }
+           ]
+          },
+          {
+           "cmp": "le",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             }
+            ],
+            "measure": "kin_accel_longitudinal"
+           },
+           "rhs": {
+            "neg": {
+             "param": "p.conflict_response_deceleration"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_user": "p"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The alternative adds no restriction and no situation: a pedestrian on the opposite one-half of the roadway approaching the vehicle's half is on the same roadway, so already a pedestrian crossing the roadway upon which the vehicle travels (t6, read as occupancy of that roadway), and the danger it names is the danger of a crash that the right-of-way definition already makes the occasion of the yield (t4). The disjunct is subsumed by t6, so the duty is the same whether or not its words hold."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "6137b15423793061deb7b803",
+  "candidate_digest": "3fc4601c20298a1bd19ba7ff85ef8dfd3083291228808c77af08ee45d00c7da1"
+ }
+}

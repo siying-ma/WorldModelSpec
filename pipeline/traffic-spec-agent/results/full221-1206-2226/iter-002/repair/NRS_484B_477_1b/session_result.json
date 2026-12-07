@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 56894,
+  "stop_reason": "end_turn",
+  "session_id": "cefdca7b-abd9-49cc-8b84-4f7265b62d57",
+  "total_cost_usd": 1.8486934400000004,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 185843,
+   "cache_read_input_tokens": 185052,
+   "output_tokens": 7843,
+   "output_tokens_details": {
+    "thinking_tokens": 1237
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 185843,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 599,
+     "cache_read_input_tokens": 181736,
+     "cache_creation_input_tokens": 7423,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7423
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7843,
+    "cacheReadInputTokens": 185052,
+    "cacheCreationInputTokens": 185843,
+    "webSearchRequests": 0,
+    "costUSD": 1.8486934400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1237,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 185843,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised record to `record.jsonl`; the gate hasn't been run on it yet. The only real change is the `permit` scenario.\n\n**Why it failed:** span t7 (the 10-feet width) is a condition, so it belongs in the applicability. The old `permit` scene was a halt that leaves 4.0 m (more than 10 feet) beside the vehicle. Under the record's own applicability that halt is outside the prohibition, so the gate's `not_applicable` was correct and no faithful rule could return `compliant`. I kept the width condition in the applicability, as the coder's first option suggested, and replaced the scenario instead.\n\n**What changed:**\n- **`permit`** is now the `forbid` scene with the vehicle driving along the alley at 3 m/s. Less than 10 feet is still left, so the rule applies, and the vehicle doesn't stop, stand or park, so it's compliant.\n- **`branch_4`** used to repeat the moving scene. It is now the old 4.0 m halt, expected `not_applicable`.\n- **`branch_1`** used to say \"As permit\". It now spells out its own geometry, since `permit` no longer has that layout.\n- **`branch_5`** is new: another vehicle at rest 2.0 m ahead of s, expected `compliant` under the avoid-conflict exception.\n- **Prose:**\n  - The applicability now names `ru.subject` and says the width is read whether s is at rest or moving, and that a halt leaving 10 feet or more is not applicable.\n  - The t7 justification says the width is a condition of the prohibition.\n  - The two assumptions now just reuse their existing catalogue ids.\n\nEverything else is as planned. All other witnesses passed on the coder's run, so the coder's Lean rule should only need its witness file updated to the new scenarios.",
+  "ttft_ms": 14011,
+  "type": "result",
+  "duration_ms": 58441,
+  "uuid": "e6783259-b871-4874-8d92-73a55711dc94",
+  "ttft_stream_ms": 2503,
+  "time_to_request_ms": 1423,
+  "first_content_frame_ms": 2503,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 7843,
+    "cacheReadInputTokens": 185052,
+    "cacheCreationInputTokens": 185843,
+    "webSearchRequests": 0,
+    "costUSD": 1.8486934400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1237,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 185843,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:59:32.606Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 78405,
+  "stop_reason": "end_turn",
+  "session_id": "c57e9f83-af72-4cb9-bf69-ef4e1fe171d1",
+  "total_cost_usd": 1.9340340800000002,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 189775,
+   "cache_read_input_tokens": 186884,
+   "output_tokens": 10131,
+   "output_tokens_details": {
+    "thinking_tokens": 2968
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 189775,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 784,
+     "cache_read_input_tokens": 183568,
+     "cache_creation_input_tokens": 9523,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9523
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 10131,
+    "cacheReadInputTokens": 186884,
+    "cacheCreationInputTokens": 189775,
+    "webSearchRequests": 0,
+    "costUSD": 1.9340340800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2968,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 189775,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record for NRS_484B_510 to `record.jsonl`. It hasn't been through the gate yet.\n\n**Why it failed:** the run's reading counts no road-user class as a `DEF-NRS-484A-160::passenger_vehicle` (the \"passenger vehicle\" in span t5). So that check is never true, only unknown or false. The passenger loading exception can therefore never hold. That is why the `permit` scene came out unknown, and why no scene could ever trigger the `passenger_loading_stop` case.\n\n**What I kept:** span t5 still maps to `ru.aggregate=DEF-NRS-484A-160::passenger_vehicle`. That aggregate is the definition's own term, so it is not an approximation. I didn't swap it for a nearby atom:\n- `ru.motor_vehicle` says nothing about being built for 10 or fewer passengers or used to carry people.\n- `ru.occupant_count` is how many people are aboard now, not how many the vehicle was built to carry.\n\nWhere the passenger exception would decide the verdict, the rule now reports unknown rather than compliant or violated. The t5 justification and the obligation text both say this.\n\n**What I changed:**\n- **Case removed:** I dropped `passenger_loading_stop`, because no scene can ever make it hold.\n- **`permit` rewritten:** a car at rest on the zone that a police officer signals to stop. It is compliant because the halt follows the officer's directions.\n- **`branch_1` rewritten:** it now describes a car loading with its door open while a vehicle that meets the posted conditions waits behind it. It stays violated whatever the car's class.\n- **Scenarios added:** `branch_4` (a railway gate is down) and `branch_5` (another car approaches from behind close enough to count as a conflict). Both expect compliant.\n- The other scenarios and all mappings, parameters and narrowings are unchanged.\n\n**Limitation:** until the reading counts some class as a passenger vehicle, or the ontology gains a passenger-car class, the passenger loading exception can never be decided. A real passenger car stopped briefly to load will get unknown, not compliant. I chose this over withdrawing span t5 as a gap, which would block the whole law until the operator decides. If you'd rather get the missing class filed now, withdrawing t5 as an `atom` gap is the alternative.",
+  "ttft_ms": 30664,
+  "type": "result",
+  "duration_ms": 79199,
+  "uuid": "4159d303-f9a1-4cb8-885e-142b5cbe9cc1",
+  "ttft_stream_ms": 1293,
+  "time_to_request_ms": 679,
+  "first_content_frame_ms": 1293,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 10131,
+    "cacheReadInputTokens": 186884,
+    "cacheCreationInputTokens": 189775,
+    "webSearchRequests": 0,
+    "costUSD": 1.9340340800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2968,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 189775,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:00:39.058Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

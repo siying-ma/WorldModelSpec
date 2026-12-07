@@ -1,0 +1,193 @@
+{
+ "verdict": "OK",
+ "details": [
+  "5 witnesses, 9 names, composes nothing",
+  "reported, not judged: 2 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "c"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "c"
+           },
+           {
+            "var": "x"
+           }
+          ],
+          "atom": "st_lane_enters",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "c"
+             }
+            ],
+            "derived": "drv_road_yield_controlled_carrier",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "body": {
+               "args": [
+                {
+                 "var": "x"
+                },
+                {
+                 "var": "h"
+                }
+               ],
+               "derived": "drv_road_priority_way_at",
+               "params": []
+              },
+              "exists_region": {
+               "lit": "highway"
+              },
+              "var": "h"
+             },
+             {
+              "not": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "intersection"
+       },
+       "var": "x"
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "travel_region"
+    },
+    "var": "c"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_12_070_A_o1",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-12-070-A"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "implies": [
+     {
+      "required_by": "halt",
+      "who": "s"
+     },
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library 53a414c7e7ca"
+   },
+   {
+    "witness": "branch_1",
+    "expected": "compliant",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "absent_atom:ru_unladen_mass",
+     "assumption_missing:asm.within_city_limits",
+     "assumption_missing:asm.in_residence_district",
+     "assumption_missing:asm.between_seven_pm_and_six_am",
+     "fact_missing:fact.special_movement_permit"
+    ],
+    "cause": "unobserved",
+    "library": "library 53a414c7e7ca"
+   }
+  ],
+  "context": "df3889d669ef458a5b851dc2",
+  "candidate_digest": "0e3b835e6884ee32f7b6a7b6abc07fa8ed3b7e598245d39d0673ebbcd083bfaf"
+ }
+}

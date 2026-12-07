@@ -1,0 +1,19 @@
+{
+  "doubts": [
+    {
+      "span": "s2",
+      "why": "Words: \"on a controlled-access highway\". Record: \"L lies on (st.on_way) a highway region h (st.highway) that is a controlled-access highway (st.controlled_access)\", i.e. one region of both kinds. In Core, StructureKind.highway and StructureKind.controlledAccess are disjoint: neither refines the other (parent? is none for both), so no region is both and the literal formula could never hold. Written rule: L lies on (st_on_way) a highway region h (st_highway), and L lies on (st_on_way) a controlled-access region c (st_controlled_access); the left-turn intersection (s15) and the works fact (s18) are read on h. Possible discrepancy: the rule does not state that h and c are the same way, so a lane listed on an ordinary highway and on some controlled-access region would qualify.",
+      "check": "Decide whether a controlled-access highway is meant to be one region (then st.controlled_access should refine st.highway in the ontology, or the record should quantify over controlled_access alone and drop st.highway) or a separate region that the lane lies on (the current form)."
+    },
+    {
+      "span": "s19",
+      "why": "Record: an obstruction counts as blocking when it is \"a hose not recorded protected\". Written rule: st_obstruction_kind o hose ∧ ¬ st_obstruction_protected o. Under three-valued logic, a hose whose protected attribute is unrecorded makes this limb unknown, not true. No operator turns an unobserved attribute into a decided value, so \"not recorded\" is met only by a hose recorded bare (protected = false).",
+      "check": "Decide whether \"not recorded protected\" should be read as \"recorded unprotected\" (the current form, unknown where unrecorded), or whether the record should state that an unrecorded hose leaves the limb unknown."
+    },
+    {
+      "span": "s6",
+      "why": "Record: L's ordinal (st.lane_adjacency) \"is the leftmost\", i.e. ordinal 1. No literal 1 is declared, so the rule writes ordinal < two, using the text's literal 2 (count) from s3. Ordinals start at 1 (\"ordinal 1 is the leftmost lane\"), so ordinal < 2 is the same as ordinal = 1. The literal is still the s3 literal reused on s6.",
+      "check": "Confirm that reusing the s3 literal two as the bound ordinal < 2 is an acceptable way to state the leftmost lane, or declare a literal 1 (or a leftmost reading) for s6."
+    }
+  ]
+}

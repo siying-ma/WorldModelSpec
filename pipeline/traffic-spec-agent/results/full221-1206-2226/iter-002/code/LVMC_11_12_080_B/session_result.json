@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 137559,
+  "stop_reason": "end_turn",
+  "session_id": "fe983e6e-9304-46b2-81ef-8e8c78f567b3",
+  "total_cost_usd": 1.33941346,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 88836,
+   "cache_read_input_tokens": 934543,
+   "output_tokens": 15997,
+   "output_tokens_details": {
+    "thinking_tokens": 7212
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 88836,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 820,
+     "cache_read_input_tokens": 92021,
+     "cache_creation_input_tokens": 1526,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1526
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 15997,
+    "cacheReadInputTokens": 934543,
+    "cacheCreationInputTokens": 88836,
+    "webSearchRequests": 0,
+    "costUSD": 1.33941346,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7212,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88836,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01635j4hxMSpdX5wYgkK9V4W",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_12_080_B 2>&1 | head -5; echo",
+     "description": "Placeholder - not run"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_12_080_B on the first counted run, with all 7 witnesses giving their planned verdicts. That used 1 of the 6 counted runs. Before that I ran the gate three times on the untouched skeletons; two of those were accidental re-runs. The harness said those runs didn't count against the budget.\n\n**The rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_12_080_B.lean`):\n- **Who it covers:** a member of the truck aggregate, or a vehicle combination that is in the vehicle aggregate.\n- **When it applies:** the vehicle occupies some roadway and is not at rest.\n- **The duty:** for every road user `v` it has followed for the whole 10 s window behind the judged moment, the gap ahead to `v` must be at least the overtaking vehicle length plus its own speed times the re-entry headway (6 m + speed × 2 s with this run's values).\n\n**Two choices the node left open:**\n- **\"Follows here\":** the record says \"follows here and has followed for the window\". I wrote only the window check, because the window includes the judged moment.\n- **Roadway:** `st.roadway` appears only as the kind of the region search, not as a separate atom. The gate accepted it as used.\n\nI declared no narrowings and wrote no `node_report.json`, since I have no open doubts about how the node maps the law.\n\n**The witnesses** (`library/TrafficSpecWitness/LVMC_11/LVMC_11_12_080_B.lean`) use one two-lane eastbound roadway, 15 s traces, and judge the moments from 12 to 14 s:\n\n| Witness | Scene | Expected |\n|---|---|---|\n| forbid | truck at 20 m/s, 15 m behind a car (limit 46 m) | violated |\n| permit | same, 80 m gap | compliant |\n| idle | truck stopped 3 m behind a stopped car | not applicable |\n| blind | forbid trace with the gap and vehicle sizes hidden | unknown |\n| branch_1 | the only car ahead is in the other lane | compliant |\n| branch_2 | a car cuts in at 10 s with a 15 m gap | compliant |\n| branch_3 | vehicle combination at 15 m/s, 10 m gap (limit 36 m) | violated |\n\n`task_result.md` is in the working directory.",
+  "ttft_ms": 13058,
+  "type": "result",
+  "duration_ms": 192193,
+  "uuid": "6997200d-67e0-4859-8b6b-d6faa4fa8541",
+  "ttft_stream_ms": 1284,
+  "time_to_request_ms": 591,
+  "first_content_frame_ms": 1284,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 15997,
+    "cacheReadInputTokens": 934543,
+    "cacheCreationInputTokens": 88836,
+    "webSearchRequests": 0,
+    "costUSD": 1.33941346,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7212,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88836,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:23:17.073Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

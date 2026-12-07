@@ -1,0 +1,341 @@
+{
+ "node_id": "NRS_484B_287_1b",
+ "law_refs": [
+  "NRS-484B-287-1b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "r1",
+   "text": "1. Except as provided in NRS 484B.290 [NRS-484B-290]",
+   "role": "reference"
+  },
+  {
+   "id": "r2",
+   "text": "(b) Any pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "r3",
+   "text": "crossing a highway",
+   "role": "trigger"
+  },
+  {
+   "id": "r4",
+   "text": "at a point where a pedestrian tunnel or overhead pedestrian crossing has been provided",
+   "role": "condition"
+  },
+  {
+   "id": "r5",
+   "text": "shall yield",
+   "role": "obligation"
+  },
+  {
+   "id": "r6",
+   "text": "the right-of-way",
+   "role": "standard"
+  },
+  {
+   "id": "r7",
+   "text": "to all vehicles upon the highway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "r2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' claims the admitted aggregate DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'), as the index maps '(B) Any pedestrian'."
+  },
+  {
+   "span": "r3",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.lane",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "rel.occupies ('a road user's footprint overlaps a lane / region') anchors the pedestrian on a roadway region: st.roadway is 'the part of a highway improved for vehicular traffic, excluding shoulder', the part a pedestrian crosses; its 'Not a stand-in for: the sidewalk' does not apply. st.on_way ('the public way (a highway region) a structure region lies on') ties that roadway to the highway st.highway the words name; highway's 'Not a stand-in for: the roadway' does not apply, the highway being the way the crossed roadway lies on. 'crossing' tells crossing from walking along: drv.motion.moves_along_carrier is false for every lane (st.lane, read only for its axis) the pedestrian overlaps, with p.pedestrian_along_way_tolerance and p.halt_speed_tolerance; a pedestrian at rest on the roadway is in the course of crossing it. Same mapping as NRS_484B_287_1a."
+  },
+  {
+   "span": "r4",
+   "atoms": [
+    "rel.occupies",
+    "st.pedestrian_grade_separation"
+   ],
+   "derived": [],
+   "justification": "st.pedestrian_grade_separation is 'a pedestrian tunnel or overpass at a point on the highway', the tunnel or overhead crossing the words name; rel.occupies anchors the crossing pedestrian at that point: its footprint overlaps the separation's region where it crosses the roadway. The atom states no not-a-stand-in clause. As the index maps the same words (LVMC_11_30_060_B)."
+  },
+  {
+   "span": "r5",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'shall yield' is the pedestrian granting precedence, observed as drv.motion.at_rest ('complete cessation from movement', within p.halt_speed_tolerance) wherever a vehicle's approach makes the danger the standard span bounds. As the index maps 'shall yield'."
+  },
+  {
+   "span": "r7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'vehicles' claims the admitted aggregate DEF-NRS-484A-320::vehicle; 'upon the highway' is the vehicle's footprint overlapping (rel.occupies) the highway region st.highway ('the entire public way between its boundary lines') the pedestrian crosses, re-bound in the obligation by the crossed roadway; highway's 'Not a stand-in for: the roadway' does not apply since the words name the whole way."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "r6",
+   "standard": "the right-of-way: precedence owed to another 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other' (DEF-NRS-484A-210)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: a vehicle whose centre, under constant velocities, comes within the conflict clearance of the pedestrian's within the time-to-collision horizon is in danger of a crash with it; direction, speed and proximity are all read through that extrapolated approach",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o1",
+   "map": {
+    "p": "s",
+    "s": "v"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o2",
+   "map": {
+    "p": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_290_o2 applies to a driver and the pedestrian p exactly where NRS_484B_290_o1 does (both read 'Any driver of a vehicle who approaches or encounters such a person' with one applicability), and wherever NRS_484B_290_o1 applies to the pedestrian this node's exception lifts its duty: NRS_484B_290_o2 and this node never hold together for the pedestrian the entry maps."
+  },
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o3",
+   "map": {
+    "p": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_290_o3 applies to a driver and the pedestrian p exactly where NRS_484B_290_o1 does (both read 'Any driver of a vehicle who approaches or encounters such a person' with one applicability), and wherever NRS_484B_290_o1 applies to the pedestrian this node's exception lifts its duty: NRS_484B_290_o3 and this node never hold together for the pedestrian the entry maps."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "r5",
+   "name": "conflict_with_vehicle_on_highway",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The pedestrian is on a highway's roadway at the point of a pedestrian tunnel or overpass, moving along no lane it overlaps, is no person to whom NRS_484B_290_o1 applies as the protected blind pedestrian, and some vehicle whose footprint overlaps the same highway approaches it within p.pedestrian_crossing_conflict_horizon to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance: the pedestrian is required to be at rest, granting the vehicle precedence."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "Pedestrian s's footprint overlaps a roadway region r that lies on a highway h (rel.occupies, st.roadway, st.on_way, st.highway) and overlaps a pedestrian tunnel or overpass region (st.pedestrian_grade_separation), and s moves along no lane it overlaps (drv.motion.moves_along_carrier false for each, with p.pedestrian_along_way_tolerance and p.halt_speed_tolerance); and no vehicle is a road user for which NRS_484B_290_o1 applies with s mapped to its protected person p (the exception of NRS 484B.290).",
+ "obligation": "s is at rest (drv.motion.at_rest with p.halt_speed_tolerance), or no vehicle v (ru.aggregate=DEF-NRS-484A-320::vehicle) whose footprint overlaps the highway h approaches s within p.pedestrian_crossing_conflict_horizon to a closest-approach centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_within and prim.closest_approach_distance). The highway h is re-bound with its whole selection: a highway on which a roadway lies that s overlaps at the grade separation's point; where several such roadways, the duty is owed toward the vehicles of each.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "r4",
+   "why": "'has been provided' is the legal status of the tunnel or overpass; its presence on the map is the evidence of it.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A sighted pedestrian walks across the roadway beneath a pedestrian overpass; a vehicle approaches so that their centres would come within the conflict clearance within the horizon; the pedestrian keeps walking."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same scene, but the pedestrian stands still until the vehicle has passed."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A pedestrian crosses the roadway at a point where no pedestrian tunnel or overpass lies."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but whether the region the pedestrian crosses at is a pedestrian grade separation is not observed.",
+   "masked": [
+    "st.pedestrian_grade_separation"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A pedestrian crosses the roadway under the overpass with no vehicle in the scene: the duty arises and is met."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A blind pedestrian crosses under the overpass while a vehicle approaches it: NRS_484B_290_o1 applies with this pedestrian as its protected person, so the exception lifts the duty."
+  },
+  {
+   "name": "no_effect_1_target",
+   "expected": "not_applicable",
+   "narrative": "A blind pedestrian lies in a vehicle's path ahead within the encounter reach under the overpass: NRS_484B_290_o2 applies, this node does not."
+  },
+  {
+   "name": "no_effect_1_node",
+   "expected": "compliant",
+   "narrative": "A sighted pedestrian under the overpass stands still while a vehicle passes: this node applies, NRS_484B_290_o2 does not."
+  },
+  {
+   "name": "no_effect_2_target",
+   "expected": "not_applicable",
+   "narrative": "A vehicle that halted for a blind pedestrian under the overpass moves on: NRS_484B_290_o3 applies, this node does not."
+  },
+  {
+   "name": "no_effect_2_node",
+   "expected": "violated",
+   "narrative": "A sighted pedestrian under the overpass walks on into the path of an approaching vehicle: this node applies, NRS_484B_290_o3 does not."
+  },
+  {
+   "name": "stop_conflict_with_vehicle_on_highway_halt",
+   "expected": "compliant",
+   "narrative": "A sighted pedestrian on the roadway beneath a pedestrian overpass lies on the path of a vehicle approaching along the lane so that their centres would come within the conflict clearance within the horizon; the pedestrian stands at rest."
+  },
+  {
+   "name": "stop_conflict_with_vehicle_on_highway_drive",
+   "expected": "violated",
+   "narrative": "The same situation, the pedestrian walking briskly across the lane in front of the vehicle."
+  },
+  {
+   "name": "stop_conflict_with_vehicle_on_highway_creep",
+   "expected": "violated",
+   "narrative": "The same situation, the pedestrian shuffling slowly across the lane in front of the vehicle."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of the acquisition profile"
+  },
+  {
+   "name": "p.pedestrian_along_way_tolerance",
+   "unit": "ratio",
+   "value": 0.87,
+   "convention": "cosine of the largest angle between a pedestrian's motion and a lane's axis still counted as moving along the way: a pedestrian moving within it walks along the roadway, one moving farther off it crosses",
+   "source": "pedestrian walking-path observation studies"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic conflict technique, time-to-collision thresholds"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "design vehicle dimensions and pedestrian personal-space studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_290_o1": "35d0c080d16c36a8d251bd176186a714de9aae27603e721778b0d7e967e59ac4",
+  "NRS_484B_290_o2": "1e9a970cf2a3ef0376afbebefcd52ac28fd8769c14f8bfbc28e74f321c53f26d",
+  "NRS_484B_290_o3": "66248d407ce3bd9a5ea8fa367e89d9397eede3f19b8d33e9776aebc70ce836da"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

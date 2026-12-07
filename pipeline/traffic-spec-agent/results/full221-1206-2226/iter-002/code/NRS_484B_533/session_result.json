@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 115242,
+  "stop_reason": "end_turn",
+  "session_id": "428ddb3b-1d25-4ca0-9a39-dcaeb5d5be7a",
+  "total_cost_usd": 1.0931219200000002,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 75350,
+   "cache_read_input_tokens": 546576,
+   "output_tokens": 14078,
+   "output_tokens_details": {
+    "thinking_tokens": 4372
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 75350,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 829,
+     "cache_read_input_tokens": 78923,
+     "cache_creation_input_tokens": 1138,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1138
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 14078,
+    "cacheReadInputTokens": 546576,
+    "cacheCreationInputTokens": 75350,
+    "webSearchRequests": 0,
+    "costUSD": 1.0931219200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4372,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75350,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01NFBePK5hTZBvTfj97aostc",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "No-op placeholder (not used)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_533 now passes the gate (`OK`, 8 witnesses). It took 2 of the 6 gate runs.\n\n**The rule, as the node maps it:**\n- **Who it covers:** a vehicle (the admitted aggregate `DEF-NRS-484A-320::vehicle`).\n- **When it applies:** no one is in or on the vehicle (occupant count 0), and the size of the road's slope is above `p.grade_resolution`.\n- **When it is violated:** the vehicle is standing and the following three do not all hold:\n  - the engine is off;\n  - the parking brake is set;\n  - the front wheels are turned toward the nearest curb or edge of the highway the vehicle is on. That means the steering angle is beyond `p.steer_angle_resolution`, turned toward an edge on that side, and no edge on the other side is closer to the car's body.\n- A vehicle that is not standing complies.\n- The rule declares the \"standing or parking\" purpose, as the node does.\n\n**Gate runs:**\n1. `VACUOUS`: no witness complied by turning the wheels *left*, so the left-turn branch of the wheels condition was never tested. I added a witness, `branch_2`, where the car stands 1 m from the left edge with its wheels turned left; it expects compliant.\n2. `OK`.\n\n**Choices the node left open.** Both follow the node's own words, so I didn't record either as a narrowing:\n- \"Same sign as the curb's offset\" is written as two cases: turned left past the resolution toward a curb on the left, or turned right past it toward a curb on the right. A curb with zero offset (the car's reference point lies on it) has no side, so it never counts as the curb the wheels are turned toward.\n- \"No edge on the other side lies nearer\" is strict. If the edges on both sides are equally close, turning toward either one complies.\n\nBefore the first gate run I tried a shell command that wasn't the gate command, and the hook refused it. It didn't use a gate run, and I noted it in `task_result.md`. I didn't write `node_report.json` because no doubt about the node is left open.\n\nFiles are in `library/` and `results/full221-1206-2226/iter-002/code/NRS_484B_533/`:\n- `TrafficSpec/Rules/NRS_484B/NRS_484B_533.lean`\n- `TrafficSpecWitness/NRS_484B/NRS_484B_533.lean`\n- `task_result.md`",
+  "ttft_ms": 30650,
+  "type": "result",
+  "duration_ms": 169591,
+  "uuid": "d87e1885-b0a3-4941-8e1f-8ba80f2eb49e",
+  "ttft_stream_ms": 1631,
+  "time_to_request_ms": 616,
+  "first_content_frame_ms": 1632,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 14078,
+    "cacheReadInputTokens": 546576,
+    "cacheCreationInputTokens": 75350,
+    "webSearchRequests": 0,
+    "costUSD": 1.0931219200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4372,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75350,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:43:01.688Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

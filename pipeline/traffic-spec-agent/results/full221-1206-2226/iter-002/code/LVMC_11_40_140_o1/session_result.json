@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 104159,
+  "stop_reason": "end_turn",
+  "session_id": "174f0d52-2a16-43b6-8bd0-a3a2c459f145",
+  "total_cost_usd": 0.9222859800000001,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 65467,
+   "cache_read_input_tokens": 323989,
+   "output_tokens": 12493,
+   "output_tokens_details": {
+    "thinking_tokens": 5649
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 65467,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 698,
+     "cache_read_input_tokens": 68892,
+     "cache_creation_input_tokens": 1286,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1286
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 12493,
+    "cacheReadInputTokens": 323989,
+    "cacheCreationInputTokens": 65467,
+    "webSearchRequests": 0,
+    "costUSD": 0.9222859800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5649,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65467,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate accepted the node on the first run (`OK`, 6 witnesses), so 5 of the 6 runs are unused.\n\n**The rule** (in `LVMC_11_40_140_o1.lean`):\n- **Who it covers (s1):** the subject is a bicycle, an electric bicycle or an electric scooter, using the three admitted aggregate ids.\n- **When it applies (s2, s3, s5):** the trace declares the business-or-residence-district assumption, and the subject enters a sidewalk region at this observation. At the same time it is on a driveway or alley entrance, or it was on one at the observation before.\n- **What it requires (s4 and \"immediately prior\"):** for every sidewalk entered that way, the subject must have been at rest, and not yet on that sidewalk, at some point within the last `p.stop_point_tolerance` metres it travelled. That window is cut at the start of the recording.\n\nI made no narrowings and added no relation between the sidewalk and the entrance, because the record states none.\n\n**The witnesses** share one layout: a 3 m sidewalk strip with an entrance directly behind it. The rider is 2 m long, moves at 2 m/s and is observed once a second.\n- **forbid:** the scooter rolls onto the sidewalk without stopping; violated.\n- **permit:** it stops 2 m before the sidewalk, which is inside the 5 m window; compliant.\n- **branch_1:** the bicycle stops 10 m back in the alley, outside the window, then rides on; violated.\n- **branch_2:** the entrance is set back 1 m from the sidewalk. The electric bicycle is on the entrance at one observation and on the sidewalk at the next, so only the \"just left the entrance\" condition engages the rule; violated.\n- **idle:** the bicycle comes onto the sidewalk from the roadway, 18 m from the entrance; not applicable.\n- **blind:** speed is hidden, so a stop can't be found or ruled out; unknown.\n\nI had no open doubts about the node's mapping, so there is no `node_report.json`. The run log and choices are in `task_result.md`.",
+  "ttft_ms": 44269,
+  "type": "result",
+  "duration_ms": 123678,
+  "uuid": "d87801a4-8a3e-4087-8936-2ddf4d98987d",
+  "ttft_stream_ms": 1501,
+  "time_to_request_ms": 608,
+  "first_content_frame_ms": 1502,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 12493,
+    "cacheReadInputTokens": 323989,
+    "cacheCreationInputTokens": 65467,
+    "webSearchRequests": 0,
+    "costUSD": 0.9222859800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5649,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65467,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:37:21.535Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

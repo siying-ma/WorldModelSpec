@@ -1,0 +1,336 @@
+{
+ "verdict": "OK",
+ "details": [
+  "5 witnesses, 8 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "l0"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "cmp": "le",
+           "lhs": {
+            "args": [
+             {
+              "var": "l0"
+             }
+            ],
+            "measure": "st_lane_adjacency_count"
+           },
+           "rhs": {
+            "lit": {
+             "den": 1,
+             "num": 1
+            },
+            "unit": "count"
+           }
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "lane"
+        },
+        "var": "l0"
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "not": {
+            "same": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "o"
+             }
+            ]
+           }
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "o"
+              },
+              {
+               "lit": "DEF-NRS-484A-320::vehicle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "not": {
+                "args": [
+                 {
+                  "var": "o"
+                 }
+                ],
+                "derived": "drv_motion_at_rest",
+                "params": [
+                 {
+                  "param": "p.halt_speed_tolerance"
+                 }
+                ]
+               }
+              },
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "o"
+                }
+               ],
+               "derived": "drv_interaction_passes_oncoming",
+               "params": [
+                {
+                 "param": "p.oncoming_heading_tolerance"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_user": "o"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_203_1_o2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-203-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "o"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "o"
+            },
+            {
+             "lit": "DEF-NRS-484A-320::vehicle"
+            }
+           ],
+           "atom": "ru_aggregate",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "not": {
+              "args": [
+               {
+                "var": "o"
+               }
+              ],
+              "derived": "drv_motion_at_rest",
+              "params": [
+               {
+                "param": "p.halt_speed_tolerance"
+               }
+              ]
+             }
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "o"
+              }
+             ],
+             "derived": "drv_interaction_passes_oncoming",
+             "params": [
+              {
+               "param": "p.oncoming_heading_tolerance"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "body": {
+        "implies": [
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "o"
+             },
+             {
+              "var": "l"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "l"
+               }
+              ],
+              "derived": "drv_motion_moves_against_carrier",
+              "params": [
+               {
+                "param": "p.halt_speed_tolerance"
+               },
+               {
+                "param": "p.oncoming_heading_tolerance"
+               }
+              ]
+             },
+             {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "l"
+                }
+               ],
+               "measure": "st_lane_adjacency_count"
+              },
+              "rhs": {
+               "lit": {
+                "den": 1,
+                "num": 1
+               },
+               "unit": "count"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "cmp": "le",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "l"
+            }
+           ],
+           "params": [],
+           "quantity": "drv_position_lateral_intrusion"
+          },
+          "rhs": {
+           "param": "p.half_road_encroachment_tolerance"
+          }
+         }
+        ]
+       },
+       "forall_region": {
+        "lit": "lane"
+       },
+       "var": "l"
+      }
+     ]
+    },
+    "forall_user": "o"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "2fcaebd07f9291959ecc4cd0",
+  "candidate_digest": "84cfa8e8cd969d2023da5cfccba3de1815ee4c01e132abc4c224761ef1341b50"
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 84244,
+  "stop_reason": "end_turn",
+  "session_id": "f4c4e61d-6cd0-4683-8abd-3752e216a63f",
+  "total_cost_usd": 1.96342498,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 192020,
+   "cache_read_input_tokens": 188779,
+   "output_tokens": 10550,
+   "output_tokens_details": {
+    "thinking_tokens": 4019
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 192020,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 853,
+     "cache_read_input_tokens": 185463,
+     "cache_creation_input_tokens": 9873,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9873
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 10550,
+    "cacheReadInputTokens": 188779,
+    "cacheCreationInputTokens": 192020,
+    "webSearchRequests": 0,
+    "costUSD": 1.96342498,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4019,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 192020,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised record to `record.jsonl` in the repair directory. It has not been through the gate yet.\n\n**Cause of the failure:** the record reads \"passenger vehicle\" (v8) through the aggregate `DEF-NRS-484A-160::passenger_vehicle`. This run's reading counts no road-user class as included in it. No class contract carries what the definition requires: \"designed for carrying 10 passengers or less and used for the transportation of persons\". So membership can only ever be unknown or false. That means no trace can show the passenger exception holding. As a result, the planned `permit` witness came out unknown, and the `passenger_loading_stop` case could never be demonstrated.\n\n**What I changed:**\n- **v8 mapping kept:** it still uses the aggregate, and its justification now quotes the definition's words. It also states plainly that membership is unknown where the reading leaves a class unresolved, and false where the classes are excluded (a motorcycle, a trailer). I did not swap in a neighbouring class or rely on the door being open, because that would approximate the defined word.\n- **Passenger exception still carried whole** in the obligation. A passenger car loading in the zone with no bus or taxicab waiting now gets an unknown verdict rather than a violation. That is the honest result, given what the source can observe.\n- **The `passenger_loading_stop` permits case is removed.** It could never be shown to hold, and declaring cases is optional (similar records like `NRS_484B_507_1` declare none). The exception itself is not affected.\n- **`permit` is now a different compliant scene:** a car (not a taxicab) driving along a taxicab stand at 5 m/s without halting.\n- **`branch_1` stands on its own:** a car loading with a taxicab waiting behind it is a violation however its passenger-vehicle membership turns out.\n- **Two branches added:** `branch_3` (compliant) is a car halted at a police officer's stop direction; `branch_4` (not applicable) is a taxicab at rest on a taxicab stand.\n- **Obligation prose** now says the verdict is unknown when one exception is unknown and none holds.\n- `param_proposals` is now empty: all eight parameters are already in the catalogue.\n\n**What this costs:** the passenger exception can only ever make a verdict unknown, never compliant. That only changes if the run's reading of `DEF-NRS-484A-160::passenger_vehicle` is later revised to count some class as included. That is a reading decision for the operator, not something this record can fix. I did not file it as a vocabulary gap, so the law isn't blocked on it.",
+  "ttft_ms": 40046,
+  "type": "result",
+  "duration_ms": 84977,
+  "uuid": "cbe47d3c-8738-4064-837f-560ee8597c50",
+  "ttft_stream_ms": 2056,
+  "time_to_request_ms": 603,
+  "first_content_frame_ms": 2056,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 10550,
+    "cacheReadInputTokens": 188779,
+    "cacheCreationInputTokens": 192020,
+    "webSearchRequests": 0,
+    "costUSD": 1.96342498,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4019,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 192020,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:00:58.797Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

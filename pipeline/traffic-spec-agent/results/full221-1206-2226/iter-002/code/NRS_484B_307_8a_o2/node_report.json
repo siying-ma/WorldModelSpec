@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "h1",
+   "why": "'a steady red signal alone' is read by the record as 'circular_red and no other state'. The rule writes it as shows(circular_red) and not(any other spelling of the head's state enumeration), and that list includes the spelling 'unknown'. A head reported as showing circular_red together with an unreadable state therefore makes the rule not applicable rather than unknown.",
+   "check": "Should an 'unknown' indication beside circular_red leave 'red alone' undecided (unknown) instead of false?"},
+  {"span": "h7",
+   "why": "The record maps 'stopped or standing' to drv.motion.at_rest and drv.motion.standing, and both are claimed. The rule writes at_rest OR standing. Standing implies at_rest, so the standing leaf never changes a decided verdict. The gate accepted it, but it is redundant.",
+   "check": "Should drv.motion.standing stay claimed for h7, given that the duty reduces to at_rest?"},
+  {"span": "h3",
+   "why": "The planned narrative of purpose_device_instruction_off has the red head governing only the neighbouring lane. The gate's purpose control requires the paired witness to hold no device at all, so the witness drops the head. The rule's verdict is not applicable either way.",
+   "check": "Should the planned narrative for the off witness be aligned with the purpose control (no device)?"}
+]}

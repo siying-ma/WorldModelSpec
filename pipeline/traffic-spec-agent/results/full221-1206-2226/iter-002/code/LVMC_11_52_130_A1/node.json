@@ -1,0 +1,464 @@
+{
+ "node_id": "LVMC_11_52_130_A1",
+ "law_refs": [
+  "LVMC-11-52-130-A1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or the directions of a police officer or a traffic control device",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "in any of the following places:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s8",
+   "text": "(1) Except as otherwise described in Paragraph (3) below [LVMC-11-52-130-A3]",
+   "role": "reference"
+  },
+  {
+   "id": "s9",
+   "text": "at any place where official signs",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "or the painting of curbs or road surfaces",
+   "role": "condition"
+  },
+  {
+   "id": "s11",
+   "text": "or any combination thereof",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s12",
+   "text": "prohibit or restrict stopping, standing or parking",
+   "role": "condition"
+  },
+  {
+   "id": "s13",
+   "text": "for a period longer",
+   "role": "condition"
+  },
+  {
+   "id": "s14",
+   "text": "or purpose other than is permitted by such signs or painting",
+   "role": "condition"
+  },
+  {
+   "id": "s15",
+   "text": "(B) The provisions of Paragraphs (1) and (7) of Subsection (A) of this Section do not apply to a United States Postal Service vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s16",
+   "text": "while it is being operated on official business",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. 'No person shall stop ... a vehicle' judges the vehicle that is halted; who controls it is read through its controlled motion (agency reading, declared as a narrowing)."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "'stop' is here prohibited, so DEF-NRS-484A-260 applies by its own scope: 'Stop or stopping means, when prohibited, any halting, even momentarily, of a vehicle, whether occupied or not'. drv.motion.at_rest ('The road user is at rest at the observation', its speed at most a tolerance that stands only for the source's speed resolution) denotes a halting at any observation however brief. 'stand' (DEF-NRS-484A-250: 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers') is drv.motion.standing. 'park' (DEF-NRS-484A-155: 'the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers') is a kind of standing, carried by drv.motion.standing as the mapping index carries 'shall park'. Which of the three a posting forbids is read in s12; the exception DEF-NRS-484A-260 carries with 'stop' is the law's own spans s4 and s6, carried there whole."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is admitted as DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exclusions, which the reading classifies); claimed as ru.aggregate with that id and never expanded into classes."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "The ontology reads an exception for a halt made to avoid conflict with other traffic 'through the conflict between the subject and the other road users: the concepts that relate the subject's path at that halt to another road user's, whichever lane that road user is in, never only a queue ahead in the subject's own lane and never the halt's duration alone'. The halt is necessary where a road user of 'traffic' (DEF-NRS-484A-285::traffic: 'pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'), other than the subject, lies in the subject's path ahead (drv.interaction.in_path_ahead: 'b is in front of a along a's heading and within the width a's body sweeps moving straight on'), in whatever lane or region it is, with the gap between the bodies (rel.surface_gap: 'distance between the nearest points of two bodies') at most p.queue_standstill_gap. rel.surface_gap has no not-a-stand-in clause; no closest approach of centres is read."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.lane_enters",
+    "st.intersection",
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "The exception turns on an identified source of instructions, read from the atoms that record it and its association with the subject, never from its presence alone. 'a police officer' (DEF-NRS-484A-180: 'every officer authorized to direct or regulate traffic') is dev.human_direction ('a person directing traffic and the direction given') of role police_officer with indication stop, governing (dev.governs) a travel region (st.travel_region) the subject's footprint overlaps (rel.occupies); a role is never read as another. 'a traffic control device' directing a halt is a stop sign (dev.stop_sign: 'regulatory sign requiring a full halt'), a traffic signal head (dev.traffic_signal) displaying circular_red, a red_arrow or flashing_red, or a railway signal or gate (dev.railway_signal_or_gate) with lights flashing or gate lowering or down, that governs the travel region c the subject occupies. dev.governs is 'Not a stand-in for: a position', so the place of the directed halt is read through the marks: the subject's body within p.stop_point_tolerance (st.region_geometry) of a stop line (st.stop_line) or crosswalk (st.crosswalk) recorded as marking c's entrance (st.entrance_of), of the intersection c enters (st.lane_enters, st.intersection), or, for a railway device, of the railway crossing (st.railway_crossing)."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.zone_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Signs that prohibit or restrict stopping, standing or parking are dev.regulatory_sign ('a point regulation by catalogue code, with the same structured conditions attribute') of code no_stopping, no_standing, no_parking or parking_permitted, and dev.zone_sign ('a sign that begins or ends a signed zone along the road') of kind parking_restricted. The 'place where' a sign does so is a travel region it governs (dev.governs: 'the travel regions whose traffic the device controls'), which the subject's footprint overlaps (rel.occupies) - the anchor of the subject on the posted place. dev.governs is 'Not a stand-in for: a position': no distance to the sign is read. dev.regulatory_sign is 'Not a stand-in for: a manoeuvre or a road feature' and is read as the condition it posts; 'a parking_permitted sign ... is not the absence of a prohibition', so only its stated conditions restrict. 'official' is read by the sign's presence (status reading, declared as a narrowing)."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "st.curb_zone",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone: 'a signed or marked length of curb; kind ∈ {passenger_loading, freight_loading, tour_bus_loading, restricted_parking, bus_stop, taxicab_stand, fire_lane, no_stopping, no_parking}; colour ... where the curb itself is painted'. The painting's restriction is read from the zone's kind as the source records it, the subject's footprint overlapping the zone (rel.occupies) - as the mapping index reads 'including adjacent to any curb or road surface which is painted red'. A painted road surface edge is read where the source records it as such a zone; the colour alone states no restriction in these words and is not read as one."
+  },
+  {
+   "span": "s12",
+   "atoms": [
+    "prim.conditions_hold",
+    "dev.regulatory_sign",
+    "st.curb_zone"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "What the posting prohibits: 'stopping' (DEF-NRS-484A-260, drv.motion.at_rest) for a sign of code no_stopping or a curb zone of kind no_stopping or fire_lane; 'standing' (DEF-NRS-484A-250, drv.motion.standing) for a sign of code no_standing; 'parking' (DEF-NRS-484A-155, a standing, read through drv.motion.standing) for a sign of code no_parking or a curb zone of kind no_parking. A sign's prohibition is in force where prim.conditions_hold ('the structured conditions of a device ... hold at the observation for a road user: env.civil_time falls in one of its time windows ... and any occupancy or class condition is met'); a curb zone carries no conditions and is in force throughout."
+  },
+  {
+   "span": "s13",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.regulatory_sign"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'for a period longer ... than is permitted': the duration limit of the governing zone sign of kind parking_restricted or regulatory sign of code parking_permitted, read as dev_zone_sign_duration_limit ('a formula reads the duration limit, of this sign's or a regulatory sign's conditions, as the measure dev_zone_sign_duration_limit (s), unknown where the legend is not read or states no duration'), compared with the time since the subject last came to rest (Term.sinceRise of drv.motion.at_rest). The period is the halt's own, from the observation at which it began."
+  },
+  {
+   "span": "s14",
+   "atoms": [
+    "st.curb_zone",
+    "ru.bus",
+    "ru.transit_bus",
+    "ru.taxicab",
+    "ru.tour_or_shuttle_bus"
+   ],
+   "derived": [
+    "drv.motion.standing",
+    "drv.motion.at_rest"
+   ],
+   "justification": "A purpose is read by the conduct it explains (observable reading, declared): a curb zone of kind passenger_loading or freight_loading permits a halt only while loading or unloading, shown by an open door, so standing (drv.motion.standing: at rest with no door open) there is the purpose other than permitted; a zone of kind bus_stop permits the halt of a bus (ru.bus: 'a bus ... under NRS 484A.030'; ru.transit_bus: 'an RTC bus'), taxicab_stand of a taxicab (ru.taxicab), tour_bus_loading of a tour or shuttle bus (ru.tour_or_shuttle_bus), and any other vehicle at rest there (drv.motion.at_rest) halts for a purpose other than permitted. The class atoms are read only as the class the painting permits; none stands in for 'vehicle'. A zone of kind restricted_parking states its restriction on a sign: where a parking_restricted zone sign governs the place it is read under s12 and s13; where none does, what it permits is unrecorded and a standing subject there is unknown."
+  },
+  {
+   "span": "s15",
+   "atoms": [
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.official_vehicle: 'a motor vehicle in official or contracted road service, identifiable by livery or equipment; kind ∈ {..., postal, ...}': a United States Postal Service vehicle is one of kind postal. 'Not a stand-in for: an emergency vehicle' does not apply. The class shows nothing of its operation now, which s16 carries by a declared fact. The paragraphs the words name include (1), this line."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s16",
+   "id": "fact.on_official_business",
+   "meaning": "the road user is being operated on the official business of the service that operates it",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a route, dispatch or work record of the operating service placing the road user on an official run (a collection or delivery route) under way at the scene",
+   "false_when": "the source holds a record that the road user is out of service, off its run or used for another purpose at the scene"
+  }
+ ],
+ "compositions": [
+  {
+   "span": "s8",
+   "rule": "LVMC_11_52_130_A3",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: it excepts a halt some rule of the library requires of the subject here; a rule that is not engaged excuses nothing."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "the rule constrains where and how long a vehicle may stop, stand or park at posted places"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s5",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s15",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s16",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle) and a posted restriction is in force at its place: s's footprint overlaps (rel.occupies) a travel region (st.travel_region) governed (dev.governs) by a dev.regulatory_sign of code no_stopping, no_standing, no_parking or parking_permitted, or by a dev.zone_sign of kind parking_restricted, whose conditions hold for s (prim.conditions_hold); or s's footprint overlaps an st.curb_zone of kind no_stopping, fire_lane, no_parking, passenger_loading, freight_loading, tour_bus_loading, bus_stop, taxicab_stand or restricted_parking. Not applicable where: LVMC_11_52_130_A3 applies to s (ruleApplies, s to s): the places Paragraph (3) describes are excepted from this paragraph; or s is ru.official_vehicle of kind postal and fact.on_official_business holds of s; or (a) necessary to avoid conflict: some road user b other than s (not same s b) of the traffic aggregate (ru.aggregate=DEF-NRS-484A-285::traffic) lies in s's path ahead (drv.interaction.in_path_ahead s b) and rel.surface_gap(s, b) is at most p.queue_standstill_gap; or (b) in compliance with law: requiredBy halt s; or (c) the directions of a police officer or a device: a dev.human_direction of role police_officer with indication stop governs a travel region s's footprint overlaps; or s's footprint overlaps a travel region c governed by a stop sign, by a traffic signal head displaying circular_red, a red_arrow of any direction or flashing_red, or by a railway signal or gate whose lights are flashing or whose gate is lowering or down, and s's body lies within p.stop_point_tolerance (st.region_geometry ground distance) of a stop line or crosswalk recorded as marking c's entrance (st.entrance_of), of the intersection c enters (st.lane_enters), or, for a railway signal or gate, of a railway crossing. Where an exception is unknown and could lift the duty, the verdict is unknown.",
+ "obligation": "Every restriction in force at s's place is met at the observation; violated where any is broken. (1) No stopping - a governing regulatory sign of code no_stopping whose conditions hold, or a curb zone of kind no_stopping or fire_lane that s overlaps: drv.motion.at_rest(s; p.halt_speed_tolerance) does not hold. (2) No standing or no parking - a governing regulatory sign of code no_standing or no_parking whose conditions hold, or a curb zone of kind no_parking that s overlaps: drv.motion.standing(s; p.halt_speed_tolerance) does not hold. (3) A period - a governing zone sign of kind parking_restricted or regulatory sign of code parking_permitted whose conditions hold: wherever s is at rest, the time since drv.motion.at_rest(s) last became true (Term.sinceRise) is not greater than that sign's dev_zone_sign_duration_limit (unknown where the limit is unread; no restriction where the sign states none). (4) A purpose - a curb zone of kind passenger_loading or freight_loading that s overlaps: drv.motion.standing(s) does not hold; of kind bus_stop: s is not at rest unless it is ru.bus or ru.transit_bus; of kind taxicab_stand: unless ru.taxicab; of kind tour_bus_loading: unless ru.tour_or_shuttle_bus; of kind restricted_parking where no zone sign of kind parking_restricted governs a travel region s overlaps: unknown where s is standing, met where it is not. Compliant where every restriction in force is met; unknown where a restriction's conduct, condition or limit is unobserved and could decide the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'No person shall stop ... a vehicle' is read through the vehicle's controlled motion: the duty binds the vehicle's halting whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s9",
+   "why": "'official signs' is read by the sign's presence in the scene: its official status is presumed from the feature",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s14",
+   "why": "the purpose a posting permits is read through the conduct that shows it: an open door for loading or unloading, the class of vehicle a bus stop, taxicab stand or tour bus loading zone serves",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle, at rest with its footprint on a curb zone of kind no_stopping; no other road user in the scene; no device or officer governs its lane; no rule requires it to halt; it is no postal vehicle: violated"
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s at rest on a curb zone of kind passenger_loading with its curb-side door open (sig.door_open), so it is not standing; alone in the scene: compliant"
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s at rest on a lane no sign governs, overlapping no curb zone, alone: not_applicable"
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s at rest near a curb zone of kind no_stopping, but the source does not record which regions s's footprint overlaps: unknown",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s at rest on a lane governed by a zone sign of kind parking_restricted whose conditions hold and whose legend states a duration limit; s came to rest longer ago than that limit: violated"
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "the same sign and place, s having come to rest more recently than the limit: compliant"
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "s is ru.official_vehicle of kind postal, at rest with doors closed on a curb zone of kind no_parking; the trace declares fact.on_official_business true for s: not_applicable"
+  },
+  {
+   "name": "branch_4",
+   "expected": "violated",
+   "narrative": "the same scene, the trace declaring fact.on_official_business false for s (it is off its run): violated"
+  },
+  {
+   "name": "branch_5",
+   "expected": "compliant",
+   "narrative": "s, listed ru.transit_bus, at rest with doors closed on a curb zone of kind bus_stop: the painting permits a bus to halt there: compliant"
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s, a vehicle that is no bus or postal vehicle, at rest with doors closed on a curb zone of kind no_parking, alone: violated"
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "the same scene and curb zone, s moving along it at a speed well above p.halt_speed_tolerance: compliant"
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floor of vehicle tracking and odometry"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "standstill distance of car-following models in traffic simulation practice"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger car length of highway geometric design"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "LVMC_11_52_130_A3": "2940004e1cba42c8e6d6b5eb2df7d5a4bd415de996e30ae5de0f1102defc5cfc"
+ },
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

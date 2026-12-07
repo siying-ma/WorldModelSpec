@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 40357,
+  "stop_reason": "end_turn",
+  "session_id": "89022978-42a9-494f-9e1d-8cadf7dccb34",
+  "total_cost_usd": 1.7987450800000002,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 186135,
+   "cache_read_input_tokens": 187734,
+   "output_tokens": 5429,
+   "output_tokens_details": {
+    "thinking_tokens": 708
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 186135,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 577,
+     "cache_read_input_tokens": 184418,
+     "cache_creation_input_tokens": 5033,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5033
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5429,
+    "cacheReadInputTokens": 187734,
+    "cacheCreationInputTokens": 186135,
+    "webSearchRequests": 0,
+    "costUSD": 1.7987450800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 708,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 186135,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised record to `record.jsonl`; it hasn't been through the gate yet. The gate refused the earlier version because the 1,000-foot figure wasn't declared as a literal. That figure comes from the NRS 484D.100 wording this law borrows (\"not clearly discernible at a distance of 1,000 feet ahead\").\n\n- **The fix:** I added the literal `{span: \"f5\", text: \"1,000 feet\", value: 1000, unit: \"ft\"}`. The gate's declared literals now include 304.8 m alongside the existing 500 feet (152.4 m).\n- **Which span it sits on:** I put it on `f5`, the element that claims `env.visibility` and borrows from `f6`. `f5`'s own text (\"during the times specified in\") doesn't contain the figure; it only appears in the quote on `f6`. If the gate checks a literal's text against its span's words, it may refuse this, and the literal should move to `f6`. The coder suggested the same fallback.\n- **Prose updated:** the `f5` justification and the applicability now say \"below the literal 1,000 feet\".\n- **Two scenarios added:**\n  - `branch_3`: a foggy day with visibility under 1,000 feet, an oncoming car within 500 feet and s on high beam. Expected: violated.\n  - `branch_4`: a clear day with no `lamps_on` sign. Expected: not applicable.\n\nNothing else in the record changed, so the coder's rule and witnesses should pass once this literal is accepted.",
+  "ttft_ms": 8155,
+  "type": "result",
+  "duration_ms": 41108,
+  "uuid": "d2ad7f1a-3230-4da0-a061-d4b76f16f96b",
+  "ttft_stream_ms": 1989,
+  "time_to_request_ms": 607,
+  "first_content_frame_ms": 1989,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5429,
+    "cacheReadInputTokens": 187734,
+    "cacheCreationInputTokens": 186135,
+    "webSearchRequests": 0,
+    "costUSD": 1.7987450800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 708,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 186135,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:00:21.071Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

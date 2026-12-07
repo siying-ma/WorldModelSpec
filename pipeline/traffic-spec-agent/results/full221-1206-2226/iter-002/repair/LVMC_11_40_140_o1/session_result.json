@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 24914,
+  "stop_reason": "end_turn",
+  "session_id": "341a5806-00a1-4db8-997e-36e094d2d2f4",
+  "total_cost_usd": 1.6682305200000003,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 176709,
+   "cache_read_input_tokens": 180426,
+   "output_tokens": 3340,
+   "output_tokens_details": {
+    "thinking_tokens": 189
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 176709,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 606,
+     "cache_read_input_tokens": 177110,
+     "cache_creation_input_tokens": 2915,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2915
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 3340,
+    "cacheReadInputTokens": 180426,
+    "cacheCreationInputTokens": 176709,
+    "webSearchRequests": 0,
+    "costUSD": 1.6682305200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 189,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 176709,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the revised record for `LVMC_11_40_140_o1` to `record.jsonl`. It hasn't been through the gate yet; the harness will check it against the sibling node.\n\n**What was wrong:** The applicability says the rider's footprint is on the driveway or alley entrance \"at that observation or the one before\". The \"one before\" case is exactly the accepted concept `drv.position.leaves_region` (on the entrance at the previous observation, off it now). The coder had to write that case out by hand, because span s3 didn't claim the concept, and the gate refuses inline copies of an accepted concept.\n\n**What I changed:**\n- **Span s3** now claims `drv.position.leaves_region` alongside `rel.occupies` and `st.driveway_or_alley_entrance`. The justification is the law's own words: \"emerging from\" covers a rider who has just come out of the entrance as it reaches the sidewalk.\n- **Applicability prose** now reads: for some entrance `e`, either `rel.occupies s e` or `drv.position.leaves_region s e`. The concept is called, not rebuilt.\n- **Obligation prose** now repeats that same choice of sidewalk, so the duty applies to every sidewalk entered this way.\n- **New scenario `branch_2` (violated):** an electric bicycle is on the entrance only at the observation before it enters the sidewalk, and never halts. This tests the \"just left\" case.\n\nI removed the two parameter proposals because both parameters are already in the catalogue. Everything else is unchanged: the mappings, both parameters, the business-or-residence-district assumption, the \"operator\" reading and the five original scenarios.\n\nThe coder's rule and witnesses should only need one change: in both formulas, replace the hand-written \"on the entrance at the previous observation\" test with a call to `drv_position_leaves_region s e`.",
+  "ttft_ms": 3675,
+  "type": "result",
+  "duration_ms": 26510,
+  "uuid": "01c7fd99-5e10-4d80-8aad-10991decd6eb",
+  "ttft_stream_ms": 2298,
+  "time_to_request_ms": 1476,
+  "first_content_frame_ms": 2299,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 3340,
+    "cacheReadInputTokens": 180426,
+    "cacheCreationInputTokens": 176709,
+    "webSearchRequests": 0,
+    "costUSD": 1.6682305200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 189,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 176709,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:59:00.817Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

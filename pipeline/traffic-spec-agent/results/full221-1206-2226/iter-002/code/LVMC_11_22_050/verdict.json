@@ -1,0 +1,273 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 10 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "body": {
+       "or": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "a"
+          }
+         ],
+         "derived": "drv_position_enters_region",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "a"
+          }
+         ],
+         "derived": "drv_position_leaves_region",
+         "params": []
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "controlled_access"
+      },
+      "var": "a"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_22_050",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-22-050"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "or": [
+      {
+       "not": {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "a"
+           }
+          ],
+          "derived": "drv_position_enters_region",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "a"
+           }
+          ],
+          "derived": "drv_position_leaves_region",
+          "params": []
+         }
+        ]
+       }
+      },
+      {
+       "or": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "a"
+            }
+           ],
+           "derived": "drv_position_enters_region",
+           "params": []
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "l"
+               },
+               {
+                "var": "a"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "l"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "ramp_lane"
+           },
+           "var": "l"
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "a"
+            }
+           ],
+           "derived": "drv_position_leaves_region",
+           "params": []
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "l"
+               },
+               {
+                "var": "a"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "or": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "l"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "l"
+                    },
+                    {
+                     "var": "m"
+                    }
+                   ],
+                   "atom": "st_lane_connectivity",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "m"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "lane"
+                },
+                "var": "m"
+               }
+              ]
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "ramp_lane"
+           },
+           "var": "l"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "controlled_access"
+    },
+    "var": "a"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "6db20cc825ec6c27b20c9db4",
+  "candidate_digest": "5e3856055ca0b90e3a630db47fe0316f94f2708c9fa2b8f40799513b52b2144a"
+ }
+}

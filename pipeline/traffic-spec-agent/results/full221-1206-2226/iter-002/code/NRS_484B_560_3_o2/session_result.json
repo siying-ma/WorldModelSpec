@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 270148,
+  "stop_reason": "end_turn",
+  "session_id": "9df2e44d-85b8-40be-81d0-7b8daeb3da1f",
+  "total_cost_usd": 1.96590482,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 115485,
+   "cache_read_input_tokens": 1183871,
+   "output_tokens": 31321,
+   "output_tokens_details": {
+    "thinking_tokens": 15672
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 115485,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 870,
+     "cache_read_input_tokens": 117577,
+     "cache_creation_input_tokens": 2619,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2619
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 31321,
+    "cacheReadInputTokens": 1183871,
+    "cacheCreationInputTokens": 115485,
+    "webSearchRequests": 0,
+    "costUSD": 1.96590482,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15672,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115485,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_012sAXyWthS2Tvk5b356rPEs",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_560_3_o2 --help 2>&1 | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_560_3_o2 on its third run, using 3 of the 6 runs. It reports 7 witnesses and composes no other rules. It also noted, without judging them, that 5 witnesses are not decided when the run's own rule library stands in for the small \"stopping required\" rule each witness supplies.\n\n**The rule:**\n- **Who it applies to:** `s` is a vehicle under DEF-NRS-484A-320.\n- **When it applies:** some rule requires `s` to stop, and `s` is at a railroad crossing. \"At\" means `s` either overlaps the crossing or has it ahead along a lane `s` is in, within 30 m of its body.\n- **The exception:** the rule does not apply if the highway `s` is on has four distinct lanes, each with a painted marking and each running with or against `s`'s heading.\n- **What it forbids:** two or more road users in one rank, meaning `s` plus any road user of traffic abreast of it. Fewer than two complies.\n\n**Gate runs:**\n1. **BARE_LITERAL:** the record declares the literal four, but \"four pairwise distinct lanes\" never wrote the number. I rewrote the distinctness test as \"the four bound lanes count as 4 if no two are the same, else 0; that count must be at least 4.\"\n2. **VACUOUS:** the lane-marking and lane-direction tests were never decisive in any witness. The four-lane search is symmetric, so changing one lane's test never changed `idle`. I added `branch_2` (one of four lanes has no painted marking) and `branch_3` (the fourth lane runs across the cars' line of travel). Both expect violated.\n3. **OK.**\n\nThere are five more witnesses besides those two:\n- **forbid:** a car stands 1 m beside the subject, which is 10 m before the crossing.\n- **permit:** the other car is queued behind the subject.\n- **idle:** the highway has four lanes.\n- **blind:** headings and the relations between the cars are masked, so the verdict is unknown.\n- **branch_1:** the subject stands on the crossing itself.\n\n**One doubt for the reviewer**, recorded in `node_report.json`: the \"4 if distinct, else 0\" device works out the same as \"pairwise distinct\", but the 0 is not a real count of lanes. The reviewer should decide whether this is an acceptable way to state \"four or more lanes\". The alternatives are for the record to drop the literal four, or for the formula language to gain a way to count regions.\n\nI declared no readings of my own. Every other choice was the record's.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 12047,
+  "type": "result",
+  "duration_ms": 1449993,
+  "uuid": "d339acc5-c5ac-44f6-b4eb-7f374fdafd15",
+  "ttft_stream_ms": 1296,
+  "time_to_request_ms": 552,
+  "first_content_frame_ms": 1296,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 31321,
+    "cacheReadInputTokens": 1183871,
+    "cacheCreationInputTokens": 115485,
+    "webSearchRequests": 0,
+    "costUSD": 1.96590482,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15672,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115485,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T22:07:27.530Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

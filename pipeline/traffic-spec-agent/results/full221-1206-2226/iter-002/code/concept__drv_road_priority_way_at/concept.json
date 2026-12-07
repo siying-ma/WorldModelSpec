@@ -1,0 +1,94 @@
+{
+ "concept_id": "drv.road.priority_way_at",
+ "kind": "formula",
+ "contract": "At the observation, the way h (a highway region) is the way with priority at the intersection x as the devices show it: x lies on h (st.on_way); an approach into x being a travel region other than an intersection that enters x (st.lane_enters), and an approach of h being one that lies on h (st.on_way), at least one approach of h enters x; no approach of h into x is a yield-controlled carrier (drv.road.yield_controlled_carrier); and at least one approach into x that does not lie on h is one. False where one of these fails decidedly, so false where h has no approach into x and where every approach into x is yield-controlled; unknown where a region's way, its entry or a device it depends on is unobserved and could change the answer. Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.",
+ "args": [
+  {
+   "name": "x",
+   "sort": "region"
+  },
+  {
+   "name": "h",
+   "sort": "region"
+  }
+ ],
+ "params": [],
+ "elements": [
+  {
+   "span": "x lies on h (st.on_way)",
+   "atoms": [
+    "st.on_way",
+    "st.highway",
+    "st.intersection"
+   ],
+   "concepts": [],
+   "justification": "st.on_way is \"the public way (a highway region) a structure region lies on ... an intersection lies on every way that meets there\"; x is read as of kind st.intersection (\"the region where two roadways meet\") and h as of kind st.highway (\"the entire public way between its boundary lines\"); the relation is not nearness (its exclusion)."
+  },
+  {
+   "span": "an approach into x being a travel region other than an intersection that enters x (st.lane_enters)",
+   "atoms": [
+    "st.travel_region",
+    "st.intersection",
+    "st.lane_enters"
+   ],
+   "concepts": [],
+   "justification": "st.lane_enters relates \"a directed approach carrier\" to \"the intersection region [it] runs into at its entrance end\", and its carriers are \"a lane or a kind refining it, or a roadway, one-way roadway, shoulder or bicycle lane or path\"; st.travel_region is \"the union of the kinds a device can govern\", which includes an intersection, and an intersection is no such carrier, so the range is every travel region not of kind st.intersection (x itself and any other intersection excluded), as the contract states it."
+  },
+  {
+   "span": "at least one approach of h enters x",
+   "atoms": [
+    "st.lane_enters",
+    "st.on_way"
+   ],
+   "concepts": [],
+   "justification": "An approach of h lies on h (st.on_way: \"a lane, roadway, shoulder ... or any other part of it\") and enters x (st.lane_enters: \"the carrier is an approach to that intersection\"); without one, h carries no traffic into x and cannot be the way with priority there, and the condition over h's approaches would hold vacuously where the contract excludes the case (every approach into x yield-controlled)."
+  },
+  {
+   "span": "no approach of h into x is a yield-controlled carrier (drv.road.yield_controlled_carrier)",
+   "atoms": [
+    "st.on_way",
+    "st.lane_enters",
+    "dev.governs"
+   ],
+   "concepts": [
+    "drv.road.yield_controlled_carrier"
+   ],
+   "justification": "Every approach of h into x is quantified over the range the contract states, and for each the accepted concept drv.road.yield_controlled_carrier (\"a carrier whose traffic a device directs to halt or to give way before going on\") is false; that concept reads dev.governs (\"the travel regions whose traffic the device controls\"), so an unobserved governance leaves this part unknown."
+  },
+  {
+   "span": "at least one approach into x that does not lie on h is one",
+   "atoms": [
+    "st.on_way",
+    "st.lane_enters",
+    "dev.governs"
+   ],
+   "concepts": [
+    "drv.road.yield_controlled_carrier"
+   ],
+   "justification": "Some approach into x that st.on_way does not place on h is a yield-controlled carrier (drv.road.yield_controlled_carrier, read through dev.governs), so traffic from another way gives way to traffic on h; an intersection with no controlled approach gives no way priority."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "At a crossroads the main street h and a side street both have lanes entering the intersection; stop signs govern the side street's lanes into the intersection and no device governs the main street's lanes: the main street is the way with priority."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "An all-way stop: every lane entering the intersection, those of the main street h included, is governed by a stop sign, so no way has priority."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "At the crossroads a stop sign stands by the side street, but what it governs is unobserved, so whether the main street's lanes or the side street's lanes are yield-controlled is unknown.",
+   "masked": [
+    "dev.governs"
+   ]
+  }
+ ],
+ "used_by": []
+}

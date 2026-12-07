@@ -1,0 +1,317 @@
+{
+ "node_id": "LVMC_11_30_020_o2",
+ "law_refs": [
+  "LVMC-11-30-020"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "u1",
+   "text": "When traffic-control signals are not in place or not in operation",
+   "role": "trigger"
+  },
+  {
+   "id": "u2",
+   "text": "the driver of a vehicle shall yield the right-of-way, slowing down or stopping if need be to so yield, to a pedestrian crossing the roadway upon which the vehicle is traveling, or when the pedestrian is approaching so closely from the opposite one-half of the roadway as to be in danger",
+   "role": "sibling"
+  },
+  {
+   "id": "u3",
+   "text": "but",
+   "role": "boilerplate"
+  },
+  {
+   "id": "u4",
+   "text": "no pedestrian shall",
+   "role": "subject"
+  },
+  {
+   "id": "u5",
+   "text": "suddenly",
+   "role": "standard"
+  },
+  {
+   "id": "u6",
+   "text": "leave a curb or other place of safety and walk or run into the path of a vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "u7",
+   "text": "which is so close that it is impossible for the driver to yield",
+   "role": "standard"
+  },
+  {
+   "id": "u8",
+   "text": "A pedestrians' right-of-way in a crosswalk is modified under the condition and as stated in Section 11.30.060 [LVMC-11-30-060-A, LVMC-11-30-060-B]",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "u1",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.control.stop_go_signal_operating"
+   ],
+   "justification": "The when-clause opens the whole sentence, whose “but” clause is this duty, so it conditions it too. DEF-NRS-484A-290: a signal “by which traffic is alternately directed to stop or proceed”; drv.control.stop_go_signal_operating holds where such a head in its stop-and-go cycle is associated with a region, so “not in place or not in operation” is its negation (no head, or heads showing only flashing_red, flashing_yellow or dark, covered or inoperative). The place is the pedestrian's: the crosswalks and intersections it occupies (rel.occupies; st.crosswalk; st.intersection), as in LVMC_11_30_020_o1, so a mid-block step-out is under no signal."
+  },
+  {
+   "span": "u4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "“no pedestrian”: admitted aggregate DEF-NRS-484A-165::pedestrian (“a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device”), the subject s; “shall” with the negation makes the conduct of u6 forbidden. The span shape follows the run's “nor shall any person” subject span."
+  },
+  {
+   "span": "u6",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.safety_zone",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.position.leaves_region"
+   ],
+   "justification": "Leaving a curb (the roadway's edge) or another place off the roadway (sidewalk, shoulder, median) and walking into the vehicles' way is the entry of the pedestrian's footprint into a roadway r: drv.position.enters_region (“its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation”) with st.roadway (“the part of a highway improved for vehicular traffic, excluding shoulder”; not the sidewalk, so a pedestrian on the curb is outside it). A safety zone (st.safety_zone: “an area within the highway marked off for pedestrians only”) is a place of safety that may lie within the roadway: stepping off it while on r is drv.position.leaves_region (“does not overlap the region here and overlapped it at the previous observation”). “a vehicle”: admitted aggregate DEF-NRS-484A-320::vehicle, claimed for the road user v the obligation quantifies over. “into the path”: the vehicle's course carries it onto the pedestrian, read with the closeness of u7 through the closest approach of their centres."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "u5",
+   "standard": "suddenly",
+   "concepts": [
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.halt_speed_tolerance",
+    "p.pedestrian_sudden_departure_window"
+   ],
+   "convention": "A departure is sudden where it comes without a halt at the edge that an approaching driver could act on: the pedestrian was not at rest (within the source's speed resolution) at any observation of the window of one driver perception-reaction time behind the observation at which it leaves the place of safety.",
+   "surrogate": false
+  },
+  {
+   "span": "u7",
+   "standard": "which is so close that it is impossible for the driver to yield",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap",
+    "kin.speed"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.perception_reaction_time",
+    "p.emergency_braking_deceleration"
+   ],
+   "convention": "Stopping-distance model (AASHTO; Green 2000): a vehicle cannot yield where its stopping distance, its speed times the perception-reaction time plus its speed squared over twice the full-braking deceleration, exceeds the surface gap between its body and the pedestrian; the pedestrian is in its path where their centres approach within the conflict horizon to below the conflict clearance under constant velocities (traffic conflict technique). “The driver” is read through the vehicle's motion and braking capability.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "At the observation the pedestrian s enters a roadway r (drv.position.enters_region s r, st.roadway), or leaves a safety zone (drv.position.leaves_region, st.safety_zone) while its footprint overlaps a roadway r (rel.occupies); and drv.control.stop_go_signal_operating holds for no crosswalk and no intersection that s occupies.",
+ "obligation": "Re-binding r as in the applicability (the roadway s enters, or occupies as it leaves a safety zone), no vehicle v (ru.aggregate=DEF-NRS-484A-320::vehicle, a road user other than s) occupying r is such that all of the following hold at the observation: s was not at rest (drv.motion.at_rest with p.halt_speed_tolerance) at any observation of the window of p.pedestrian_sudden_departure_window behind it (onceWithin, time); the centres of v and s approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest centre distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance); and v's speed (kin.speed) times p.perception_reaction_time plus v's speed squared divided by twice p.emergency_braking_deceleration exceeds the surface gap between v and s (rel.surface_gap).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_sudden_departure_window",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.perception_reaction_time",
+  "p.emergency_braking_deceleration"
+ ],
+ "narrowings": [
+  {
+   "span": "u1",
+   "why": "That a signal head is an official device placed by a public authority or railroad is read from its presence in the scene.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "u6",
+   "why": "“a curb or other place of safety” is read as any place off the roadway (the curb is the roadway's edge; sidewalk, shoulder and median lie outside it) or a safety zone; “walk or run” is read as the pedestrian's movement into the roadway whatever its gait, wheelchair or device, since no atom tells gaits apart and the pedestrian definition admits all of them.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "No signal head in the scene. Pedestrian s walks steadily off the sidewalk, never at rest within the departure window, and its footprint enters roadway r. Vehicle v travels on r toward s at a speed whose stopping distance (reaction plus full braking) is well beyond its small surface gap to s; their centres approach within the conflict horizon to below the conflict clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but v is far up the road: its surface gap to s is well beyond its stopping distance and the closest approach of their centres lies beyond the conflict horizon."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Pedestrian s walks along the sidewalk and never enters a roadway or leaves a safety zone; vehicle v passes on r."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but v's speed is not observed (its velocity is): whether v could stop within its gap cannot be decided.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but no vehicle is in the scene: s enters r and the duty is decided for s alone."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "As forbid, but s stood at rest at the curb at an observation inside the departure window before stepping onto r: the departure is not sudden."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but s steps into a crosswalk at an intersection whose entering lanes are governed by a traffic signal head, uncovered and not inoperative, displaying circular_red: a signal is in operation at s's place."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of the acquisition profile; standstill thresholds of naturalistic-driving data reduction"
+  },
+  {
+   "name": "p.pedestrian_sudden_departure_window",
+   "unit": "s",
+   "value": 1.5,
+   "convention": "a departure from the place of safety is sudden where the pedestrian was moving throughout the last driver perception-reaction time before it: a halt at the edge within that time is a cue an approaching driver can act on",
+   "source": "driver perception-reaction time (Green 2000); pedestrian start-up behaviour at the curb (Highway Capacity Manual)"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic conflict technique (Hyden 1987); FHWA Surrogate Safety Assessment Model"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "traffic conflict technique (Hyden 1987); AASHTO passenger-car design vehicle"
+  },
+  {
+   "name": "p.perception_reaction_time",
+   "unit": "s",
+   "value": 1.5,
+   "convention": "driver perception-reaction time to an unexpected hazard in the roadway, such as a pedestrian stepping out: the time before braking begins, during which the vehicle travels at its speed",
+   "source": "Green (2000), How long does it take to stop?; Olson, Forensic Aspects of Driver Perception and Response"
+  },
+  {
+   "name": "p.emergency_braking_deceleration",
+   "unit": "m/s^2",
+   "value": 7.0,
+   "convention": "the hardest deceleration a passenger car reaches under full braking on dry pavement: a vehicle that cannot halt within its gap to a pedestrian at this deceleration, after the perception-reaction time, cannot yield to it",
+   "source": "NHTSA light-vehicle braking tests; AASHTO stopping sight distance model"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.control.stop_go_signal_operating": {
+   "kind": "formula",
+   "args": [
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 185811,
+  "stop_reason": "end_turn",
+  "session_id": "4040cecb-c9c7-4e06-b895-947a5d1f5689",
+  "total_cost_usd": 1.4427963000000004,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 85130,
+   "cache_read_input_tokens": 911845,
+   "output_tokens": 22406,
+   "output_tokens_details": {
+    "thinking_tokens": 9998
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 85130,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 880,
+     "cache_read_input_tokens": 87608,
+     "cache_creation_input_tokens": 2233,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2233
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 22406,
+    "cacheReadInputTokens": 911845,
+    "cacheCreationInputTokens": 85130,
+    "webSearchRequests": 0,
+    "costUSD": 1.4427963000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9998,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 85130,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01KaxsEAQ5cBL8uhKHUP2qyN",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_287_1a 2>&1 | head -5; echo",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_287_1a. All 15 witnesses produced their expected verdicts, the NRS_484B_290_o1 exception is read as planned, and the two no-effect rules (NRS_484B_290_o2 and o3) were checked on their witnesses.\n\n**Gate runs:** I used 2 of the 6 counted runs.\n- I started the gate twice by mistake before editing anything. Both ran on the untouched skeletons, so the harness did not count them.\n- **First counted run: VACUOUS.** The check \"the pedestrian is on lane `l`\" inside \"moves along no lane it is on\" never changed any witness's verdict. I added two witnesses:\n  - `branch_3` (violated): the forbid scene plus a northbound side-street lane the pedestrian is not on.\n  - `branch_4` (not_applicable): the pedestrian walks along its lane instead of across it.\n- **Second counted run: OK.**\n\n**What the rule says:**\n- **Applies when:**\n  - the pedestrian is on a roadway that lies on a highway;\n  - it is in no crosswalk, marked or unmarked;\n  - it is not moving along any lane it is on (so it is crossing, or standing still on the roadway);\n  - no vehicle is covered by NRS 484B.290 o1 with this pedestrian as the protected person.\n- **Duty:** the pedestrian is at rest, or no vehicle on that highway would come closer than the 3 m clearance within the 3 s horizon. This holds for every highway selected that way.\n- **Case `conflict_with_vehicle_on_highway`:** requires the pedestrian to halt whenever such a vehicle is closing in.\n\n**Open question for review (in `node_report.json`, span r7):** in the duty I re-select the highway as \"a highway the pedestrian's roadway lies on\". I left out \"outside every crosswalk\" because it describes where the pedestrian is, not which roadway is meant, and the applicability already requires it. A reviewer should decide whether the record wants that clause repeated in the duty.\n\nI declared no narrowings.\n\n**Witness setup:** a two-lane roadway on a highway. The pedestrian starts at (50, −3) in the eastbound lane and either stands still, walks north at 1.5 m/s, or shuffles north at 0.3 m/s. The car drives east in the same lane at 10 m/s from x = 30. At every instant their closest approach is about 1–2 m, clearly inside the 3 m clearance and 3 s horizon.\n\nFiles are in `.../iter-002/code/NRS_484B_287_1a/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 66041,
+  "type": "result",
+  "duration_ms": 283248,
+  "uuid": "00e8c605-87b8-4b5b-a421-e5b5663a9418",
+  "ttft_stream_ms": 1283,
+  "time_to_request_ms": 641,
+  "first_content_frame_ms": 1283,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 22406,
+    "cacheReadInputTokens": 911845,
+    "cacheCreationInputTokens": 85130,
+    "webSearchRequests": 0,
+    "costUSD": 1.4427963000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9998,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 85130,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:29:39.270Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

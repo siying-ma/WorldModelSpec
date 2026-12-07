@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 128091,
+  "stop_reason": "end_turn",
+  "session_id": "273b6a9e-e616-44a3-8494-03277168c3cb",
+  "total_cost_usd": 1.1606130800000003,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 81341,
+   "cache_read_input_tokens": 496654,
+   "output_tokens": 15249,
+   "output_tokens_details": {
+    "thinking_tokens": 6857
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 81341,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 686,
+     "cache_read_input_tokens": 84747,
+     "cache_creation_input_tokens": 1305,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1305
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 15249,
+    "cacheReadInputTokens": 496654,
+    "cacheCreationInputTokens": 81341,
+    "webSearchRequests": 0,
+    "costUSD": 1.1606130800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6857,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 81341,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01FKa3LWMEw9x36RJASDUoSX",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_587_1 --help 2>/dev/null | head -0",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run, with all 7 scenarios passing. That used 1 of the 6 runs.\n\n**What the rule says** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_587_1.lean`):\n- **Who it covers:** the subject must be a vehicle as defined in NRS 484A.320.\n- **When it applies:** the subject drives onto or off a controlled-access highway h, and at least one ramp lane on h has a regulatory \"entrance\" or \"exit\" sign.\n- **What it requires**, for every such highway: the vehicle doesn't drive onto or off it at all, or it uses a signed access point:\n  - **Entering:** at the moment it enters, the vehicle is on a ramp lane of h that has an \"entrance\" sign.\n  - **Leaving:** at the last moment it was on h, it was on a ramp lane of h that has an \"exit\" sign.\n\n**One choice the node left open:** for the leaving case I used the \"since\" operator, which looks back to the moment before the vehicle left. The node defines no time-window parameter, so the windowed look-back operator wasn't an option. This also matches the node's own wording (\"not on h, since on h and on such an exit lane\"). I added no narrowings of my own.\n\n**Scenarios** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_587_1.lean`): one map is shared by all seven. It has the controlled-access highway with an entrance ramp and an exit ramp, a frontage road beside it, a second ordinary highway with its own ramp, and a separate surface street. The car crosses straight onto or off the highway from the frontage road (`forbid`, `branch_2`, `branch_3`), uses the signed ramps (`permit`, `branch_1`), or stays on the surface street (`idle`). `blind` is `permit` with the car's road occupancy hidden.\n\nI had no open doubts, so I didn't write `node_report.json`. The run log and these choices are in `task_result.md` in the working directory.",
+  "ttft_ms": 46577,
+  "type": "result",
+  "duration_ms": 152746,
+  "uuid": "377724e4-238b-421f-8c94-3e411b1a1155",
+  "ttft_stream_ms": 1597,
+  "time_to_request_ms": 655,
+  "first_content_frame_ms": 1597,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 15249,
+    "cacheReadInputTokens": 496654,
+    "cacheCreationInputTokens": 81341,
+    "webSearchRequests": 0,
+    "costUSD": 1.1606130800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6857,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 81341,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:43:13.134Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "a",
+   "why": "The record says the duty does not apply where drv.control.stop_go_signal_operating holds 'of x or of c'. Under that concept's contract, a head that governs a carrier c entering x already makes it hold of x, so the 'of c' limb adds nothing. The rule writes '¬stop_go(c)' inside the existential over the entry carrier and '¬stop_go(x)' in the selection of x.",
+   "check": "Is the 'of c' limb meant to say anything that 'of x' does not, or should the record drop it?"},
+  {"span": "g",
+   "why": "'x is no part of a through highway' is written as ∀h highway: st_on_way(x,h) → ¬priority_way_at(x,h). priority_way_at already requires that x lies on h, so st_on_way is redundant. In the obligation's copy of the selection (rule 3c), the only witness that exercises it is branch_14. That witness uses two intersection records over the same square, with overlapping carriers that enter different intersections. This situation is synthetic.",
+   "check": "Should the record keep st.on_way as a separate claim for g, given that priority_way_at includes it?"},
+  {"span": "e",
+   "why": "The language has no previous-observation operator. 'Through a carrier c, occupied at the observation before the entry' is therefore written at the entry instant as since(occ s x, ¬occ s x ∧ occ s c). That is exactly occ s c at the observation before the entry. The same construction is used for v in span j.",
+   "check": "Confirm that this encoding states the record's 'occupied at the observation before'."}
+]}

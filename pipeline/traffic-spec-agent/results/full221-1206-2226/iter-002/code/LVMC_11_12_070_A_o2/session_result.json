@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 175669,
+  "stop_reason": "end_turn",
+  "session_id": "9fd90d82-5540-44cc-a41b-fd20cdcfaba1",
+  "total_cost_usd": 1.38465404,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 96205,
+   "cache_read_input_tokens": 439242,
+   "output_tokens": 20062,
+   "output_tokens_details": {
+    "thinking_tokens": 11436
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 96205,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 809,
+     "cache_read_input_tokens": 99219,
+     "cache_creation_input_tokens": 1697,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1697
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 20062,
+    "cacheReadInputTokens": 439242,
+    "cacheCreationInputTokens": 96205,
+    "webSearchRequests": 0,
+    "costUSD": 1.38465404,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11436,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 96205,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node `LVMC_11_12_070_A_o2` passes the gate with **OK** on the second of six allowed runs (7 witnesses, nothing composed). `task_result.md` is written.\n\n**What the rule says:**\n- **Who it applies to:** the driver `s` must be in the vehicle aggregate (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:**\n  - `s` enters an intersection `x` at this observation;\n  - it has been in `x` continuously since it was on a lane `c` that leads into `x`;\n  - `c` has a stop sign, yield sign or flashing-red signal;\n  - some highway `h` is the priority way at `x`.\n- **The duty:** for every priority way `h` at that intersection, there is no other vehicle `v` that either:\n  - is in `x` and has stayed there since it was on a lane of `h` leading into `x`; or\n  - is on a lane of `h` leading into `x`, is not yet in `x`, and is no farther from `x` than its speed times `p.yield_critical_gap` (5 s in this run). This is written as a product, not a ratio.\n\n**Gate runs:**\n1. **VACUOUS.** The check that `s` stayed in `x` after leaving its lane never changed a verdict, because in every scene `s` overlapped both its lane and `x` at the moment of entry. I changed only the witnesses: `s` now moves 7 m per step, so it is on its lane alone just before entering and inside `x` alone at entry.\n2. **OK.**\n\n**The witnesses:**\n- **forbid:** `v` is 23 m from the intersection at 15 m/s, well inside the 75 m bound.\n- **permit:** `v` is 173 m away.\n- **idle:** `s` stands on its lane and never enters.\n- **blind:** `v` is 53 m away and its speed is masked.\n- **branch_1:** `v` is already crossing after coming in from the main street.\n- **branch_2:** no other vehicle is present.\n- **branch_3:** `v` is close but on the opposite stop-controlled side street, so it doesn't count.\n\n**One choice the node left open:** in the \"already in the intersection\" case, I added a separate condition that `v` is in `x` now. The record's words require it, and the condition keeps the meaning right however the past-time operator handles the current observation. I added no narrowings of my own and wrote no `node_report.json`, since no doubt about the mapping is left open.",
+  "ttft_ms": 79880,
+  "type": "result",
+  "duration_ms": 243642,
+  "uuid": "96f1c2f1-2a7a-4d39-be89-1b9d65d57bd7",
+  "ttft_stream_ms": 1528,
+  "time_to_request_ms": 571,
+  "first_content_frame_ms": 1528,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 20062,
+    "cacheReadInputTokens": 439242,
+    "cacheCreationInputTokens": 96205,
+    "webSearchRequests": 0,
+    "costUSD": 1.38465404,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11436,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 96205,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:23:58.818Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,218 @@
+{
+ "verdict": "OK",
+ "details": [
+  "12 witnesses, 10 names, composes NRS_484B_290_o1",
+  "no_effect 1 of `NRS_484B_290_o2` checked on no_effect_1_target and no_effect_1_node",
+  "no_effect 2 of `NRS_484B_290_o3` checked on no_effect_2_target and no_effect_2_node"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "x"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "intersection"
+      },
+      "var": "x"
+     },
+     {
+      "not": {
+       "body": {
+        "map": {
+         "p": "s",
+         "s": "v"
+        },
+        "rule_applies": "NRS_484B_290_o1"
+       },
+       "exists_user": "v"
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-165::pedestrian"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_287_1d",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-287-1d"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "body": {
+       "implies": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "or": [
+          {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "derived": "drv_motion_at_rest",
+           "params": [
+            {
+             "param": "p.halt_speed_tolerance"
+            }
+           ]
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "c"
+               },
+               {
+                "var": "x"
+               }
+              ],
+              "atom": "st_lane_enters",
+              "params": []
+             },
+             {
+              "or": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "derived": "drv_motion_moves_along_carrier",
+                "params": [
+                 {
+                  "param": "p.halt_speed_tolerance"
+                 },
+                 {
+                  "param": "p.pedestrian_along_way_tolerance"
+                 }
+                ]
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c"
+                 }
+                ],
+                "derived": "drv_motion_moves_across_carrier",
+                "params": [
+                 {
+                  "param": "p.halt_speed_tolerance"
+                 },
+                 {
+                  "param": "p.crossing_route_angle_tolerance"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "lane"
+           },
+           "var": "c"
+          }
+         ]
+        }
+       ]
+      },
+      "forall_region": {
+       "lit": "intersection"
+      },
+      "var": "x"
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "w"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "w"
+          }
+         ],
+         "atom": "st_crosswalk_marked",
+         "params": []
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "crosswalk"
+      },
+      "var": "w"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "a0ee369f23444d01898dbcc6",
+  "candidate_digest": "c3bb1c47b113e1e9835eb10b80bbbacc07c85ca6d12ac509e29b1f56b8073a03"
+ }
+}

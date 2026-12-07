@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 241769,
+  "stop_reason": "end_turn",
+  "session_id": "a2b08a7c-0cdf-4dc2-9f44-c8eec81a7869",
+  "total_cost_usd": 1.91358046,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 120334,
+   "cache_read_input_tokens": 1121613,
+   "output_tokens": 27626,
+   "output_tokens_details": {
+    "thinking_tokens": 15813
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 120334,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 905,
+     "cache_read_input_tokens": 122974,
+     "cache_creation_input_tokens": 2071,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2071
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 27626,
+    "cacheReadInputTokens": 1121613,
+    "cacheCreationInputTokens": 120334,
+    "webSearchRequests": 0,
+    "costUSD": 1.91358046,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15813,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 120334,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01LLGZKJ6hbxCtm2WgF6m5nf",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_413_3 --help 2>/dev/null | head -0; true",
+     "description": "(no-op placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_413_3 on the first counted run, with 10 witnesses passing (1 of 6 budget runs used).\n\n**The rule** (`NRS_484B_413_3.lean`):\n- **Who it applies to:** `s` must be a vehicle under DEF-NRS-484A-320, and must be the subject.\n- **When it applies:** at an observation where either:\n  - `s` comes to rest: at rest now (speed within `p.halt_speed_tolerance`) and not at the previous observation; or\n  - `s` begins a sudden decrease: longitudinal acceleration at most −`p.sudden_deceleration` now, and not at the previous observation.\n\n  Some other vehicle `t` must also be immediately behind `s` in its lane (the `follows` concept).\n- **What it requires:** the signal is brake lamps lit, or the `stop_or_slow` arm signal. It must be shown at this observation, or at an earlier one after which `s` was slowing (acceleration at most −`p.deceleration_resolution`) at every observation up to the previous one.\n\n**The one non-obvious piece.** The formula language has no \"at the previous observation\" operator. So I wrote the obligation as `X ∨ rises(¬X)`, with `X = since(slowing, signal)`. That works out to exactly \"signal here, or the signalled slowing held at the previous observation\". This matters because a vehicle's measured acceleration can read zero at the moment it comes to rest. Without the encoding, a stop after a proper signal could wrongly count as a violation. The derivation is in the rule file's header comment.\n\n**Two readings I chose where the node was open.** Neither narrows a span, so I declared no narrowings:\n- The slowing is not required at the observation being judged.\n- The slowing is not required at the observation where the signal was given, so a signal at the very start of braking counts.\n\n**Witnesses.** Besides the six planned ones, I added four to exercise each branch of the obligation:\n- **branch_3 (compliant):** arm signal at the start of braking only, then steady slowing to a stop.\n- **branch_4 (compliant):** brake lamps lit through the braking and off at the stop.\n- **branch_5 (violated):** signal given, then one observation of coasting breaks the chain, then sudden braking with no signal.\n- **branch_6 (not applicable):** the road user behind is a bicycle.\n\nI also wrote `node_report.json` with one doubt on s5 for a reviewer. It asks whether the record meant the signal's own observation to show slowing too (\"from which s has been slowing\"). It also asks them to confirm that the `X ∨ rises(¬X)` encoding states what the record says. The run log and choices are in `task_result.md`.",
+  "ttft_ms": 12725,
+  "type": "result",
+  "duration_ms": 274466,
+  "uuid": "0b0787b8-6090-49a7-94eb-6ebb5ece330f",
+  "ttft_stream_ms": 1781,
+  "time_to_request_ms": 625,
+  "first_content_frame_ms": 1782,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 27626,
+    "cacheReadInputTokens": 1121613,
+    "cacheCreationInputTokens": 120334,
+    "webSearchRequests": 0,
+    "costUSD": 1.91358046,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15813,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 120334,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:36:02.738Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

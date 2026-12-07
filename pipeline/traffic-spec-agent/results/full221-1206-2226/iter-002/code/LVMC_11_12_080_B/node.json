@@ -1,0 +1,283 @@
+{
+ "node_id": "LVMC_11_12_080_B",
+ "law_refs": [
+  "LVMC-11-12-080-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-305::truck",
+   "ru.vehicle_combination"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(B) The driver of any motor truck",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "or vehicle drawing another vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "when traveling upon a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "whenever conditions permit",
+   "role": "standard"
+  },
+  {
+   "id": "s5",
+   "text": "shall leave sufficient space",
+   "role": "obligation"
+  },
+  {
+   "id": "s6",
+   "text": "so that an overtaking vehicle may enter and occupy such space without danger",
+   "role": "standard"
+  },
+  {
+   "id": "s7",
+   "text": " (C)",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-305::truck"
+   ],
+   "derived": [],
+   "justification": "\"motor truck\" is the defined term truck, admitted as DEF-NRS-484A-305::truck (\"every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose\"); ru.aggregate is \"membership of a legal aggregate\" and is not replaced by ru.truck. \"The driver\" is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.vehicle_combination",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle drawing another vehicle\": ru.vehicle_combination is \"a motor vehicle together with the vehicle or vehicles it draws (a truck tractor and a semitrailer, a car and a trailer), tracked by the source as one body\", of the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"). Its exclusion (either unit tracked on its own) is respected: the subject is the combination as the source tracks it."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"traveling upon a roadway\": s's footprint overlaps a roadway (rel.occupies, \"a road user's footprint overlaps a lane / region\"; st.roadway, \"the part of a highway improved for vehicular traffic, excluding shoulder\") and s is not at rest (not drv.motion.at_rest), so it is in motion along it."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.interaction.follows"
+   ],
+   "justification": "\"leave sufficient space\": the space is the one ahead of s, between s and the road user v it follows (drv.interaction.follows: v immediately ahead in the same lane), measured as the longitudinal component of rel.surface_gap (\"distance between the nearest points of two bodies ... its longitudinal and lateral components\"), a clearance between the bodies, not a centre distance."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s4",
+   "standard": "whenever conditions permit",
+   "concepts": [
+    "drv.interaction.follows"
+   ],
+   "params": [
+    "p.space_opening_time",
+    "p.following_heading_tolerance"
+   ],
+   "convention": "opportunity convention: conditions permit the space to be left where s has followed the same road user at every observation of a time window behind the judged one (Formula.holdsFor .time p.space_opening_time), long enough to drop back and open the space; a road user that has just cut in ahead leaves no such opportunity",
+   "surrogate": false
+  },
+  {
+   "span": "s6",
+   "standard": "sufficient space so that an overtaking vehicle may enter and occupy such space without danger",
+   "concepts": [
+    "rel.surface_gap",
+    "kin.speed"
+   ],
+   "params": [
+    "p.overtaking_vehicle_length",
+    "p.overtaking_reentry_headway"
+   ],
+   "convention": "re-entry space convention: the longitudinal gap ahead of s (rel.surface_gap) is at least the length of an overtaking passenger vehicle plus s's speed (kin.speed) times a re-entry headway covering a safe gap in front of s and behind the vehicle ahead; s's speed enters the bound by degree",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-305::truck",
+    "ru.vehicle_combination"
+   ]
+  }
+ ],
+ "applicability": "The subject s is of the truck aggregate, or is a vehicle combination (ru.vehicle_combination) of the vehicle aggregate; it occupies a roadway (rel.occupies, st.roadway) and is not at rest (not drv.motion.at_rest s, speed_tolerance = p.halt_speed_tolerance).",
+ "obligation": "For every road user v that s follows here (drv.interaction.follows s v, p.following_heading_tolerance) and has followed at every observation of the time window p.space_opening_time behind (Formula.holdsFor .time), the longitudinal component of the surface gap between s and v (rel.surface_gap) is at least p.overtaking_vehicle_length plus s's speed (kin.speed) times p.overtaking_reentry_headway. With no such v the duty is met. Surrogate: the sufficiency of the space is the duty.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance",
+  "p.space_opening_time",
+  "p.overtaking_vehicle_length",
+  "p.overtaking_reentry_headway"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "\"The driver\" is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "The space is read as the gap to the road user immediately ahead in s's lane; no overtaking vehicle need be present, and its size is the parameter's, not an observed vehicle's.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A truck travels on a roadway behind a car it has followed for longer than the opening window, with a gap far below an overtaking vehicle's length plus its speed times the re-entry headway."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same, the gap well above the bound."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The truck stands at rest in a queue on the roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The forbid scene with neither the surface gap nor the bodies' extents reported, so the gap cannot be computed.",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The truck travels on a roadway with no road user ahead of it in its lane."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "A car has just cut in ahead of the truck and the gap is short, but the truck has followed it for less than the opening window."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "A car drawing a trailer, tracked as one combination, follows another car closely on a roadway for longer than the opening window."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-estimation noise floor of vehicle odometry and simulator ground truth"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-following heading alignment used in naturalistic car-following studies"
+  },
+  {
+   "name": "p.space_opening_time",
+   "unit": "s",
+   "value": 10.0,
+   "convention": "time a heavy vehicle needs to drop back and open a gap behind a vehicle ahead by easing off",
+   "source": "heavy-vehicle deceleration by coasting, commercial driver handbooks on space management"
+  },
+  {
+   "name": "p.overtaking_vehicle_length",
+   "unit": "m",
+   "value": 6.0,
+   "convention": "length of a design passenger car overtaking and re-entering, rounded up",
+   "source": "AASHTO Green Book passenger-car design vehicle"
+  },
+  {
+   "name": "p.overtaking_reentry_headway",
+   "unit": "s",
+   "value": 2.0,
+   "convention": "time headway split between the gap in front of the re-entering vehicle and the gap behind it",
+   "source": "two-second following rule applied to both gaps of a re-entry"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.follows": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

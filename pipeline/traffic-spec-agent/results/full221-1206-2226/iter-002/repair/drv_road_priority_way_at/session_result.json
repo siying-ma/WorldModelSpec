@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 37289,
+  "stop_reason": "end_turn",
+  "session_id": "8c29a203-d252-4c22-bed1-1da39a791c4d",
+  "total_cost_usd": 0.7264976400000002,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 69501,
+   "cache_read_input_tokens": 69842,
+   "output_tokens": 4523,
+   "output_tokens_details": {
+    "thinking_tokens": 2041
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 69501,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 535,
+     "cache_read_input_tokens": 67588,
+     "cache_creation_input_tokens": 4167,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4167
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 4523,
+    "cacheReadInputTokens": 69842,
+    "cacheCreationInputTokens": 69501,
+    "webSearchRequests": 0,
+    "costUSD": 0.7264976400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2041,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69501,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written a revised `record.jsonl` for `drv.road.priority_way_at`; it keeps the same id and has not been coded or gated yet.\n\n**What went wrong:** the review upheld that the body held at an intersection that the way `h` has no approach into. The only approach in that scene belonged to the other way and had a stop sign, which is a case the contract says is not denoted. The body still held because \"no approach of `h` is yield-controlled\" is trivially true when `h` has no approaches at all.\n\n**Changes to the record:**\n- **New condition:** at least one approach of `h` must enter `x`. The contract now says plainly that the concept is false where `h` has no approach into `x`, and false where every approach into `x` is yield-controlled.\n- **What counts as an approach:** a travel region that is not an intersection and that enters `x`. The coder excluded only `x` itself. This excludes every intersection, because `st.lane_enters` admits only lanes, roadways, shoulders and bicycle lanes or paths, never an intersection.\n- **`dev.governs` is now claimed:** it is listed in the two elements that call `drv.road.yield_controlled_carrier`, so the blind scenario's masked atom is one the elements claim.\n- **Scenarios:** the three narratives now give `h` its own approaches in each scene. `used_by` now lists all eight dependent laws, adding the four `NRS_484B_257` ones.\n\nThe concept wasn't accepted and no accepted record depends on it, so rewording its contract was allowed.",
+  "ttft_ms": 18445,
+  "type": "result",
+  "duration_ms": 38049,
+  "uuid": "b33caed7-a9e1-4311-9a90-6d2c70ebcde6",
+  "ttft_stream_ms": 1085,
+  "time_to_request_ms": 584,
+  "first_content_frame_ms": 1085,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 4523,
+    "cacheReadInputTokens": 69842,
+    "cacheCreationInputTokens": 69501,
+    "webSearchRequests": 0,
+    "costUSD": 0.7264976400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2041,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69501,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:57:37.641Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

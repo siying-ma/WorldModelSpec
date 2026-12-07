@@ -1,0 +1,315 @@
+{
+ "node_id": "NRS_484B_287_1e",
+ "law_refs": [
+  "NRS-484B-287-1e"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "r1",
+   "text": "1. Except as provided in NRS 484B.290 [NRS-484B-290]",
+   "role": "reference"
+  },
+  {
+   "id": "r2",
+   "text": "(e) When authorized to cross diagonally",
+   "role": "trigger"
+  },
+  {
+   "id": "r3",
+   "text": "pedestrians",
+   "role": "subject"
+  },
+  {
+   "id": "r4",
+   "text": "shall cross only in accordance with the official traffic-control devices pertaining to such crossing movements",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "r2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.crosswalk",
+    "st.lane",
+    "st.lane_enters"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.moves_along_carrier",
+    "drv.motion.moves_across_carrier"
+   ],
+   "justification": "The pedestrian crosses diagonally where it is authorized to: its footprint overlaps an intersection (st.intersection, 'the region where two roadways meet') and a crosswalk whose marked attribute is true (st.crosswalk, 'marked crossing'; DEF-NRS-484A-065 'any portion of a highway at an intersection or elsewhere distinctly indicated for pedestrian crossing by lines or other markings'), the marking being the device that authorizes the diagonal course; and it moves diagonally: it is moving (drv.motion.at_rest false) and for every lane that enters the intersection (st.lane_enters; st.lane read for its axis) its motion is neither along that lane (drv.motion.moves_along_carrier, p.pedestrian_along_way_tolerance) nor at right angles to it (drv.motion.moves_across_carrier, p.crossing_route_angle_tolerance), the reading of 'diagonally' of NRS_484B_287_1d. intersection's 'Not a stand-in for: a crosswalk or a stop line' does not apply: each is read as its own region."
+  },
+  {
+   "span": "r3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrians' claims the admitted aggregate DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device')."
+  },
+  {
+   "span": "r4",
+   "atoms": [
+    "dev.governs_crossing",
+    "dev.pedestrian_signal",
+    "dev.traffic_signal"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "The devices 'pertaining to such crossing movements' are the signal heads directing crossing on the diagonal crosswalk: dev.governs_crossing, 'the crosswalks whose pedestrian crossing a signal head directs, as the source records it'; its 'Not a stand-in for' (dev.governs, nearness, what an indication obliges) does not apply: the record ties the head to the crosswalk and this rule states what the indication obliges. Crossing 'in accordance with' them is beginning the crossing only under the indication that permits it: at the observation at which the pedestrian enters the crosswalk (drv.position.enters_region: 'its footprint overlaps the region here and did not overlap it at the previous observation'), every pedestrian head directing it (dev.pedestrian_signal, state ∈ {walk, dont_walk_flashing, dont_walk_steady, dark}) shows walk and every traffic signal head directing it (dev.traffic_signal) shows circular_green."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o1",
+   "map": {
+    "p": "s",
+    "s": "v"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o2",
+   "map": {
+    "p": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_290_o2 applies to a driver and the pedestrian p exactly where NRS_484B_290_o1 does (both read 'Any driver of a vehicle who approaches or encounters such a person' with one applicability), and wherever NRS_484B_290_o1 applies to the pedestrian this node's exception lifts its duty: NRS_484B_290_o2 and this node never hold together for the pedestrian the entry maps."
+  },
+  {
+   "span": "r1",
+   "rule": "NRS_484B_290_o3",
+   "map": {
+    "p": "s"
+   },
+   "reason": "disjoint",
+   "why": "NRS_484B_290_o3 applies to a driver and the pedestrian p exactly where NRS_484B_290_o1 does (both read 'Any driver of a vehicle who approaches or encounters such a person' with one applicability), and wherever NRS_484B_290_o1 applies to the pedestrian this node's exception lifts its duty: NRS_484B_290_o3 and this node never hold together for the pedestrian the entry maps."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "Pedestrian s's footprint overlaps an intersection region x and a crosswalk w whose marked attribute is true (rel.occupies, st.intersection, st.crosswalk), and s moves diagonally through x: it is not at rest (drv.motion.at_rest with p.halt_speed_tolerance), and for every lane c entering x (st.lane_enters) it moves neither along c (drv.motion.moves_along_carrier, p.pedestrian_along_way_tolerance) nor across c (drv.motion.moves_across_carrier, p.crossing_route_angle_tolerance); and no vehicle is a road user for which NRS_484B_290_o1 applies with s mapped to its protected person p (the exception of NRS 484B.290).",
+ "obligation": "For each marked crosswalk w s's footprint overlaps within the intersection x (re-bound with the applicability's whole selection): where s enters w at the observation (drv.position.enters_region of s and w), every pedestrian signal head directing crossing on w (dev.governs_crossing, dev.pedestrian_signal) displays walk and every traffic signal head directing crossing on w (dev.governs_crossing, dev.traffic_signal) displays circular_green. At an observation at which s does not enter w, and where no head directs crossing on w, the duty is met.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance",
+  "p.crossing_route_angle_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "r2",
+   "why": "'authorized' is the legal status the official marking gives the diagonal crossing; the marked crosswalk's presence is the evidence of it.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "r4",
+   "why": "Crossing 'in accordance with' the devices is read as beginning the crossing only under the indication that permits it, judged at the entry into the diagonal crosswalk; keeping within the marked lines after the entry is not read by this rule.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "At an intersection with a marked diagonal crosswalk directed by a pedestrian signal head, a sighted pedestrian steps diagonally into the crosswalk while the head displays dont_walk_steady."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same pedestrian enters the diagonal crosswalk while the head directing it displays walk, and keeps crossing as it begins to flash."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A pedestrian crosses one leg of the intersection at right angles to its lanes, within the ordinary marked crosswalk."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the state of the pedestrian signal head directing the diagonal crosswalk is not observed at the entry.",
+   "masked": [
+    "dev.pedestrian_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A pedestrian enters a marked diagonal crosswalk that no signal head is recorded as directing: no device pertaining to the movement gives an instruction, and the duty is met."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A blind pedestrian enters the diagonal crosswalk against a dont_walk_steady head while a vehicle approaches it: NRS_484B_290_o1 applies with this pedestrian as its protected person, so the exception lifts the duty."
+  },
+  {
+   "name": "no_effect_1_target",
+   "expected": "not_applicable",
+   "narrative": "A blind pedestrian on the diagonal crosswalk lies in a vehicle's path ahead within the encounter reach: NRS_484B_290_o2 applies, this node does not."
+  },
+  {
+   "name": "no_effect_1_node",
+   "expected": "violated",
+   "narrative": "A sighted pedestrian enters the diagonal crosswalk against dont_walk_steady with no vehicle near: this node applies, NRS_484B_290_o2 does not."
+  },
+  {
+   "name": "no_effect_2_target",
+   "expected": "not_applicable",
+   "narrative": "A vehicle that halted for a blind pedestrian on the diagonal crosswalk moves on: NRS_484B_290_o3 applies, this node does not."
+  },
+  {
+   "name": "no_effect_2_node",
+   "expected": "compliant",
+   "narrative": "A sighted pedestrian enters the diagonal crosswalk on walk: this node applies, NRS_484B_290_o3 does not."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of the acquisition profile"
+  },
+  {
+   "name": "p.pedestrian_along_way_tolerance",
+   "unit": "ratio",
+   "value": 0.87,
+   "convention": "cosine of the largest angle between a pedestrian's motion and a lane's axis still counted as moving along the way: a pedestrian moving within it walks along the roadway, one moving farther off it crosses",
+   "source": "pedestrian walking-path observation studies"
+  },
+  {
+   "name": "p.crossing_route_angle_tolerance",
+   "unit": "ratio",
+   "value": 0.26,
+   "convention": "cosine of the angle between a crossing pedestrian's motion and the lane axis at or below which the motion counts as at right angles to the curb: the sway of a walking path about the perpendicular",
+   "source": "pedestrian walking-path observation studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_290_o1": "35d0c080d16c36a8d251bd176186a714de9aae27603e721778b0d7e967e59ac4",
+  "NRS_484B_290_o2": "1e9a970cf2a3ef0376afbebefcd52ac28fd8769c14f8bfbc28e74f321c53f26d",
+  "NRS_484B_290_o3": "66248d407ce3bd9a5ea8fa367e89d9397eede3f19b8d33e9776aebc70ce836da"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_across_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "perpendicular_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

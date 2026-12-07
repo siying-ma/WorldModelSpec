@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 383436,
+  "stop_reason": "end_turn",
+  "session_id": "3a9c5327-eef0-4e21-ac4e-6debc26cdd21",
+  "total_cost_usd": 2.67665794,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 158057,
+   "cache_read_input_tokens": 1185407,
+   "output_tokens": 46585,
+   "output_tokens_details": {
+    "thinking_tokens": 27103
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 158057,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 988,
+     "cache_read_input_tokens": 159089,
+     "cache_creation_input_tokens": 3679,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3679
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 46585,
+    "cacheReadInputTokens": 1185407,
+    "cacheCreationInputTokens": 158057,
+    "webSearchRequests": 0,
+    "costUSD": 2.67665794,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27103,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 158057,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for LVMC_11_52_130_A1 and its witnesses passed the gate with **OK** on the first run, using 1 of the 6 allowed runs.\n\nThe gate also printed a note it did not count against the result: one witness is not decided if the run's library is used for `requiredBy` instead of the witness's own small rule. That is expected, because every witness brings its own flagger-stop rule for `requiredBy` to check against.\n\n**The rule** (`LVMC_11_52_130_A1.lean`):\n- **Who it covers:** the subject must be a vehicle (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** a posted restriction is in force where the vehicle is. That means one of:\n  - a no-stopping, no-standing, no-parking or parking-permitted sign whose conditions hold and which governs a lane the vehicle overlaps;\n  - a parking-restricted zone sign, under the same terms;\n  - a curb zone the vehicle overlaps, of any of the nine listed kinds.\n- **When it doesn't apply:** any of the record's exceptions holds:\n  - Paragraph (3) (LVMC_11_52_130_A3) applies instead;\n  - it is a postal vehicle on official business;\n  - another road user is in its path ahead within the standstill gap;\n  - some rule requires it to halt;\n  - a police officer, or a stop sign, red signal or active railway device, directs the halt at the stop point.\n- **What it requires:** four restrictions:\n  - not at rest where stopping is forbidden;\n  - not standing where standing or parking is forbidden;\n  - not at rest longer than a sign's time limit;\n  - at loading and class-specific curb zones, a halt only for the permitted purpose or vehicle class.\n  \n  At a restricted-parking curb with no governing sign, a standing vehicle gets \"unknown\", as the record asks.\n- I added `purposes := [.standingOrParking]` from the record, because the skeleton left it out. I declared no narrowings.\n\n**Witnesses:** there are 32: the 11 planned ones plus 21 extra branches, so that every exception and every kind of restriction has a test.\n\n**Open doubts** (saved in `node_report.json` for the reviewer):\n- **Time limit (s13):** the only claimed atom for a sign's time limit can't tell \"no limit stated\" from \"legend not read\". So a sign that states no limit gives \"unknown\" for a vehicle at rest, where the record says \"no restriction\".\n- **Railway halt place (s6):** I let railway devices use the stop line, crosswalk and intersection marks as well as a railway crossing. The record doesn't tie the railway crossing to the governed lane in any way; it is only measured by distance from the vehicle.\n- **Zone signs (s9):** the zone sign's \"end\" attribute isn't claimed, so a sign that *ends* a parking-restricted zone would still count as a restriction.\n\nThe full account is in `task_result.md` in the working directory.",
+  "ttft_ms": 2255,
+  "type": "result",
+  "duration_ms": 740160,
+  "uuid": "37b3a5be-b37c-4aa4-8fd4-e93efe33816b",
+  "ttft_stream_ms": 1525,
+  "time_to_request_ms": 532,
+  "first_content_frame_ms": 1526,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 46585,
+    "cacheReadInputTokens": 1185407,
+    "cacheCreationInputTokens": 158057,
+    "webSearchRequests": 0,
+    "costUSD": 2.67665794,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27103,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 158057,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:33:03.751Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

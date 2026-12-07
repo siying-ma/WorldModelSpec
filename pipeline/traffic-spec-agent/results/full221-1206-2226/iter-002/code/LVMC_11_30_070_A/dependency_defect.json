@@ -1,0 +1,50 @@
+{
+  "concept_id": "drv.control.stop_go_signal_operating",
+  "contract_words": "It fails where every head so associated with r shows only flashing_red, flashing_yellow or dark, or is covered or inoperative, and where no head is so associated with r, provided what each head of the scene governs and directs, each carrier's entry and each entrance mark are observed. [...] Not denoted: [...] a head associated only with another region of the scene",
+  "kind": "undecided",
+  "situation": "The scene's only signal head (uncovered, operative, circular_green, its governance and crossings observed) governs intersection 11 itself and nothing else; the concept is asked about intersection 10, with which no head is associated. There is no carrier and no entrance mark in the scene, so every carrier's entry and every mark is observed. But the concept reads st_lane_enters(11, 10) on the governed intersection as though it were a carrier. An intersection is no approach carrier, and the adapter cannot record an entry for it: TraceLint refuses lane.enters_intersection on an intersection. So that reading is absent and leaves the concept unknown instead of false.",
+  "contract_verdict": "fails",
+  "instance": {"literals": {}, "nats": {}, "params": {}},
+  "grounding": {},
+  "regions": {"r": 10},
+  "trace": {
+    "scenes": [
+      {
+        "t": 0,
+        "subject": 1,
+        "users": [
+          {
+            "track": 1,
+            "classes": ["pedestrian"],
+            "kin": {
+              "position": [0, -10],
+              "heading": [1, 0],
+              "velocity": [0, 0],
+              "speed": 0,
+              "extent": [0.3, 0.3, 0.9]
+            }
+          }
+        ],
+        "structures": [
+          {"id": 1, "kind": "highway", "boundary": [[-100, -12], [100, -12], [100, 12], [-100, 12]]},
+          {"id": 10, "kind": "intersection", "ways": [1], "boundary": [[40, -7], [60, -7], [60, 7], [40, 7]]},
+          {"id": 11, "kind": "intersection", "ways": [1], "boundary": [[-60, -7], [-40, -7], [-40, 7], [-60, 7]]}
+        ],
+        "devices": [
+          {
+            "id": 1,
+            "kind": "traffic_signal",
+            "governs": [11],
+            "governs_crossing": [],
+            "indications": ["circular_green"],
+            "uncovered": true,
+            "inoperative": false
+          }
+        ],
+        "occupancy_observed": true,
+        "occupies": [[1, 1]]
+      }
+    ]
+  },
+  "at": 0
+}

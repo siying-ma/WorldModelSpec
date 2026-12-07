@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 64824,
+  "stop_reason": "end_turn",
+  "session_id": "001a4b73-f44b-4efa-8cc8-51429fb37360",
+  "total_cost_usd": 0.7772380000000001,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 62373,
+   "cache_read_input_tokens": 192620,
+   "output_tokens": 8452,
+   "output_tokens_details": {
+    "thinking_tokens": 1627
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 62373,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 756,
+     "cache_read_input_tokens": 65981,
+     "cache_creation_input_tokens": 1103,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1103
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 8452,
+    "cacheReadInputTokens": 192620,
+    "cacheCreationInputTokens": 62373,
+    "webSearchRequests": 0,
+    "costUSD": 0.7772380000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1627,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 62373,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its witnesses for NRS_484D_165_3 passed the gate on the first of the six allowed runs: it returned **OK** with all 7 witnesses.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484D/NRS_484D_165_3.lean`):\n- **Who it covers:** `s` must belong to the vehicle aggregate (`ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`).\n- **When it applies:** all three of these hold:\n  - the vehicle is at rest (`drv_motion_at_rest`, using `p.halt_speed_tolerance`);\n  - its footprint overlaps a roadway or a shoulder that lies on a highway (`rel_occupies` and `st_on_way`);\n  - it is dark (`env_darkness`) or visibility is below 1,000 feet (`env_visibility` compared with `Units.feet 1000`).\n- **What it requires:** the position lamps are lit (`sig_position_lamp s`).\n\nI declared no narrowings, because the node's mapping left nothing open. As the node reasons, the third NRS 484D.100 time (lamps directed by a traffic-control device) is not read. \"Attended or unattended\" stays as the node's residue.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484D/NRS_484D_165_3.lean`) use one highway with a roadway and a shoulder on it, and a motor vehicle at rest:\n\n| Witness | Scene | Expected |\n|---|---|---|\n| forbid | Night, on the roadway, lamps unlit | violated |\n| permit | Same night scene, lamps lit | compliant |\n| idle | Daylight, clear air | not applicable |\n| blind | Darkness unobserved, visibility 5000 m | unknown |\n| branch_1 | Daylight, a lamps-on sign governs the roadway | not applicable |\n| branch_2 | Fog (visibility 50 m), wholly on the shoulder, lamps unlit | violated |\n| branch_3 | Night, vehicle moving at 15 m/s | not applicable |\n\nI had no open doubts about the node, so there is no `node_report.json`. The run log is in `task_result.md`.",
+  "ttft_ms": 15156,
+  "type": "result",
+  "duration_ms": 81932,
+  "uuid": "84fa7e29-aa6f-4d86-94de-85327ea18e10",
+  "ttft_stream_ms": 1488,
+  "time_to_request_ms": 704,
+  "first_content_frame_ms": 1488,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 8452,
+    "cacheReadInputTokens": 192620,
+    "cacheCreationInputTokens": 62373,
+    "webSearchRequests": 0,
+    "costUSD": 0.7772380000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1627,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 62373,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:35:03.399Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

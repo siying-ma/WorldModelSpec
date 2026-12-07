@@ -1,0 +1,221 @@
+{
+ "node_id": "NRS_484B_297_1",
+ "law_refs": [
+  "NRS-484B-297-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "r1",
+   "text": "1. Except as otherwise provided in subsection 6 [NRS-484B-297-6]",
+   "role": "reference"
+  },
+  {
+   "id": "c1",
+   "text": "where sidewalks are provided",
+   "role": "condition"
+  },
+  {
+   "id": "s1",
+   "text": "it is unlawful for any pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "to walk along and upon an adjacent highway.",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c1",
+   "atoms": [
+    "st.sidewalk",
+    "st.highway",
+    "st.on_way",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'where sidewalks are provided': a sidewalk (st.sidewalk: 'area for pedestrians between roadway and property line'; DEF-NRS-484A-240 'that portion of a highway between the curb lines or the lateral lines of a highway and the adjacent property lines intended for the use of pedestrians') lying on a highway (st.on_way: 'the public way (a highway region) a structure region lies on'; st.highway: 'the entire public way between its boundary lines, including sidewalks and shoulders', as DEF-NRS-484A-095 'the entire width between the boundary lines of every way'), whose ground distance from the pedestrian's body (st.region_geometry: 'the ground distance from a road user's body outline to it') is within p.sidewalk_reach, so that the sidewalk is provided at the pedestrian's place. Not a stand-in for: a sidewalk is not read as a crosswalk; st.on_way is not nearness, which st.region_geometry carries; st.highway is not read as the roadway. Reuses the mapping of 'Where sidewalks are provided' (LVMC_11_30_090)."
+  },
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'any pedestrian' is the term DEF-NRS-484A-165 defines ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'), admitted as the aggregate DEF-NRS-484A-165::pedestrian and claimed whole; 'it is unlawful for' frames the prohibition on that road user, the subject. Reuses the mapping of 'it shall be unlawful for any pedestrian' (LVMC_11_30_090)."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.shoulder",
+    "st.bicycle_lane_or_path",
+    "st.highway",
+    "st.on_way",
+    "st.sidewalk"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "'to walk along and upon an adjacent highway': the pedestrian moves along a carrier (drv.motion.moves_along_carrier: 'moves along the carrier c at the observation, in either sense', its speed above the tolerance and its motion near the carrier's axis) whose region its footprint overlaps (rel.occupies: 'a road user's footprint overlaps a lane / region'), the carrier being a lane (st.lane: 'a longitudinal strip of roadway for one line of vehicles'), a shoulder (st.shoulder: 'the part of the highway beside the roadway not intended for vehicular traffic') or a bicycle lane or path (st.bicycle_lane_or_path: 'lane or separate path reserved for bicycles') lying on the highway (st.on_way, st.highway) on which the provided sidewalk lies: that is the 'adjacent' highway; and its footprint overlaps no sidewalk (st.sidewalk), the sidewalk being the part of the highway the words send the pedestrian to. Not a stand-in for: st.lane is not read as a lateral position or a half of the roadway; the shoulder and the bicycle lane are read only as places walked along; moves_along_carrier does not establish occupancy, which rel.occupies carries. The mapping of 'to walk along and upon an adjacent roadway' (LVMC_11_30_090) is widened to shoulders and bicycle lanes because these words name the highway, which includes them."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "r1",
+   "rule": "NRS_484B_297_6_o1",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  },
+  {
+   "span": "r1",
+   "rule": "NRS_484B_297_6_o2",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "s is a pedestrian (ru.aggregate=DEF-NRS-484A-165::pedestrian); some highway h has a sidewalk w lying on it (st.on_way) whose ground distance from s's body (st.region_geometry) is at most p.sidewalk_reach; and neither NRS_484B_297_6_o1 nor NRS_484B_297_6_o2 applies to s (their subject s mapped to s): where subsection 6 applies, the pedestrian detouring around an obstruction of the sidewalk is governed by it and this duty does not apply.",
+ "obligation": "For every highway h and sidewalk w selected as in the applicability (re-bound with the whole selection: w lies on h and lies within p.sidewalk_reach of s's body), s does not walk along and upon h: there is no lane, shoulder or bicycle lane or path c lying on h (st.on_way) that s's footprint overlaps (rel.occupies) while s moves along c (drv.motion.moves_along_carrier, speed_tolerance p.halt_speed_tolerance, alignment_tolerance p.pedestrian_along_way_tolerance) and s's footprint overlaps no sidewalk (rel.occupies over st.sidewalk). A pedestrian at rest, or crossing c at a steep angle to its axis, does not walk along it.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance",
+  "p.sidewalk_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "walking along and upon the highway is read on the carriers with a designated direction that a pedestrian can walk along (lanes, shoulders, bicycle lanes or paths) lying on the highway; a part of the highway no such carrier covers (an unlaned roadway, an unpaved verge) is not read, since walking along has no axis there; 'walk' is read through the pedestrian's motion along the carrier, so a pedestrian at rest or crossing is not walking along it",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s (ru.aggregate pedestrian) overlaps lane L lying on highway h and moves along L, its velocity aligned with L's lane_direction and its speed well above p.halt_speed_tolerance; sidewalk W lies on h a few metres from s's body, well within p.sidewalk_reach; s overlaps no sidewalk; no impassable section is mapped, so no node of NRS-484B-297-6 applies."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s walks along sidewalk W lying on highway h; its footprint overlaps W and no lane, shoulder or bicycle lane; no other road user is in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s walks along lane L of highway h; the only sidewalk on h lies far beyond p.sidewalk_reach from s's body."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as in forbid, but L's lane_direction is not observed, so whether s moves along L is unknown.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "sidewalk W on highway h lies within p.sidewalk_reach; s crosses lane L of h at right angles to L's lane_direction and overlaps no sidewalk: s does not walk along L."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "s walks along shoulder S lying on highway h, its velocity aligned with S's lane_direction, with sidewalk W on h within p.sidewalk_reach; s overlaps no sidewalk and no impassable section is mapped: walking along the shoulder is walking upon the highway."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "s walked on sidewalk W lying on highway h, reached an impassable section of W (st.impassable_section) and left W onto lane L beside it, walking along L past the section: NRS_484B_297_6_o1 applies to s, so this duty does not."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floors of tracked road users in naturalistic driving data"
+  },
+  {
+   "name": "p.pedestrian_along_way_tolerance",
+   "unit": "ratio",
+   "value": 0.87,
+   "convention": "cosine of the largest angle between a pedestrian's motion and a lane's axis still counted as moving along the way: a pedestrian moving within it walks along the roadway, one moving farther off it crosses",
+   "source": "pedestrian trajectory studies of walking-path sway"
+  },
+  {
+   "name": "p.sidewalk_reach",
+   "unit": "m",
+   "value": 12.0,
+   "convention": "ground distance from a pedestrian on the roadway within which a sidewalk of the same way counts as provided at its place: the width of a two-lane roadway with a parking lane on each side",
+   "source": "AASHTO Green Book urban street cross-section widths"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_297_6_o1": "0cbc334ced9b5b24a3f3981e3bbfff73b3aaaed765a47587fb6b07bbbe68f432",
+  "NRS_484B_297_6_o2": "805ee3d907b3fd3ac1e8af7d58db9df06b0964bb1ae8c220afea84e96740d516"
+ },
+ "planned_on_concepts": {
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

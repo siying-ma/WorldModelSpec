@@ -1,0 +1,317 @@
+{
+ "node_id": "NRS_484B_307_8a_o2",
+ "law_refs": [
+  "NRS-484B-307-8a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "8. Where the signal is a steady red signal alone:",
+   "role": "trigger"
+  },
+  {
+   "id": "h2",
+   "text": "(a) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "h3",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "h4",
+   "text": "must stop before entering the crosswalk on the nearest side of the intersection where the sign or pavement marking indicates where the stop must be made, or in the absence of any such crosswalk, sign or marking, then before entering the intersection,",
+   "role": "sibling"
+  },
+  {
+   "id": "h5",
+   "text": "and,",
+   "role": "boilerplate"
+  },
+  {
+   "id": "h6",
+   "text": "except as otherwise provided in paragraphs (c) and (d) [(c) is appended below, NRS-484B-307-8d],",
+   "role": "reference"
+  },
+  {
+   "id": "h7",
+   "text": "must remain stopped or standing",
+   "role": "obligation"
+  },
+  {
+   "id": "h8",
+   "text": "until the green signal is shown.",
+   "role": "condition"
+  },
+  {
+   "id": "h9",
+   "text": "(c) After complying with the requirement to stop, vehicular traffic facing such a signal and situated on the extreme right of the highway may proceed into the intersection for a right turn only when the intersecting highway is two-directional or one-way to the right, or vehicular traffic facing such a signal and situated on the extreme left of a one-way highway may proceed into the intersection for a left turn only when the intersecting highway is one-way to the left, but must yield the right-of-way to pedestrians and other traffic proceeding as directed by the signal at the intersection.",
+   "role": "reference"
+  }
+ ],
+ "elements": [
+  {
+   "span": "h1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {..., circular_red, ...}; several states may be displayed at once'. 'A steady red signal alone' is circular_red and no other state, displayed by the head governing the subject's approach carrier (h3)."
+  },
+  {
+   "span": "h2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicular traffic': DEF-NRS-484A-285::traffic restricted by 'vehicular' to DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'), each claimed as ru.aggregate, as for '(a) Vehicular traffic' of NRS_484B_307_2a."
+  },
+  {
+   "span": "h3",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'facing the signal': the subject's footprint overlaps (rel.occupies) a travel region c (st.travel_region) whose entrance end is the intersection x (st.lane_enters), and the head governs c (dev.governs, 'the travel regions whose traffic the device controls'); dev.governs is 'not a stand-in for a position'."
+  },
+  {
+   "span": "h7",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing",
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "'stopped': DEF-NRS-484A-255, '“Stop,” when required, means complete cessation from movement' (drv.motion.at_rest); 'standing': DEF-NRS-484A-250, '“Stand” or “standing” means the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers' (drv.motion.standing, which holds only where drv.motion.at_rest does); 'stopped or standing' is therefore met by the subject at rest. 'remain' continues the stop the subject made at the place of paragraph (a): it has been at rest at the stopping place of its approach (drv.position.halted_short_of_entrance_mark) since the red's onset."
+  },
+  {
+   "span": "h8",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'until the green signal is shown': the head governing c (dev.governs) has displayed no circular_green (dev.traffic_signal) since the subject's halt; the duty ends at the observation the green is shown."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "h6",
+   "rule": "NRS_484B_307_8d",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "case",
+   "case": "proceed_on_unchanging_red"
+  },
+  {
+   "span": "h9",
+   "rule": "NRS_484B_307_8c",
+   "map": {
+    "s": "s"
+   },
+   "as": "exception",
+   "reads": "case",
+   "case": "turn_on_red_after_stop"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "h7",
+   "name": "remain_at_rest_on_red",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The node applies: the subject's footprint overlaps an approach carrier c of intersection x and not x, the head governing c displays circular_red alone, the subject has been at rest at the stopping place of its approach through c since that red's onset, no circular_green has been shown since, and neither case turn_on_red_after_stop of NRS_484B_307_8c nor case proceed_on_unchanging_red of NRS_484B_307_8d holds for it: the subject is required to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "h7",
+   "why": "The rule states the instruction a steady red signal alone gives the traffic on the carrier the head governs: remain stopped until the green is shown."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject's footprint overlaps (rel.occupies) a carrier c (st.travel_region) whose entrance end is an intersection x (st.lane_enters) and does not overlap x; a traffic signal head h governing c (dev.governs) displays circular_red and no other state at the observation; since the onset of that display the subject has been at rest at the stopping place of its approach through c (drv.position.halted_short_of_entrance_mark of the subject, c and x, with p.halt_speed_tolerance and p.stop_point_tolerance) at some observation; h has displayed no circular_green since that halt (the green signal is not yet shown); and neither the case turn_on_red_after_stop of NRS_484B_307_8c nor the case proceed_on_unchanging_red of NRS_484B_307_8d holds for the subject (the exceptions of paragraphs (c) and (d)).",
+ "obligation": "The subject remains stopped or standing: it is at rest at the observation (drv.motion.at_rest with p.halt_speed_tolerance; drv.motion.standing implies it). Violated where its speed exceeds p.halt_speed_tolerance; compliant where it is at rest; unknown where its speed is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [],
+ "scenarios": [
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A car in the middle lane of a two-way street halts at the stop line of c, governed by a head displaying circular_red alone, then drives off straight toward x while the red is still displayed."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same car halts and drives off the same way, but no head governs c: the red head governs only the neighbouring lane."
+  },
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car halts within the tolerance short of the stop line of c under circular_red alone, then, the head still displaying circular_red alone, drives off straight toward x; it is on a two-way street's middle lane, so no turn of paragraph (c) is open to it, and it is no motorcycle."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car halts at the stop line of c under circular_red alone and stays at rest until the head displays circular_green."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car approaches c under circular_green and has not halted at the stopping place; it passes into x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car halts at the stop line and then moves off under a red head, but which travel regions the head governs is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The car halts at the stop line of the rightmost lane of c under circular_red alone, then turns right onto an undivided two-way street with no pedestrian or other traffic near: the case turn_on_red_after_stop of NRS_484B_307_8c holds."
+  },
+  {
+   "name": "stop_remain_at_rest_on_red_halt",
+   "expected": "compliant",
+   "narrative": "A car in the middle lane of a two-way street has halted within the tolerance short of the stop line of c under circular_red alone; the head still displays circular_red alone and no green has been shown; the car's speed stays within p.halt_speed_tolerance."
+  },
+  {
+   "name": "stop_remain_at_rest_on_red_drive",
+   "expected": "violated",
+   "narrative": "The same car, in the same situation, drives off from the stop line at ordinary speed toward x while the head still displays circular_red alone."
+  },
+  {
+   "name": "stop_remain_at_rest_on_red_creep",
+   "expected": "violated",
+   "narrative": "The same car, in the same situation, creeps forward from the stop line at walking pace, its speed above p.halt_speed_tolerance, while the head still displays circular_red alone."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle tracking data"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "AASHTO design passenger car dimensions"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_307_8c": "453db62efc97ced0654608479fa89c5414d36f956f05d4b5afae63eff588dbd2",
+  "NRS_484B_307_8d": "35b5fa51f33dffd75f1111e326c37854997860af85b643c9b77bb62baf23031f"
+ },
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

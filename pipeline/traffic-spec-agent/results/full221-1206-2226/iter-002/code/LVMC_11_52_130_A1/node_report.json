@@ -1,0 +1,19 @@
+{
+  "doubts": [
+    {
+      "span": "s13",
+      "why": "The record's obligation (3) says the period limit is 'unknown where the limit is unread; no restriction where the sign states none'. The only claimed reading of the limit is the measure dev_zone_sign_duration_limit, whose contract is 'unknown where the legend is not read or states no duration'. The rule compares Term.sinceRise(at_rest) <= dev_zone_sign_duration_limit(d) for every governing parking_restricted zone sign / parking_permitted regulatory sign whose conditions hold. So a sign whose legend is read and states no duration gives unknown (wherever s is at rest), not 'no restriction' as the record says.",
+      "check": "Decide whether the record must accept unknown for a sign that states no duration, or whether the ontology needs an atom that says whether a legend states a duration (like dev_regulatory_sign_legend_angle_stated does for the angle)."
+    },
+    {
+      "span": "s6",
+      "why": "The record lists the halt place as 'within p.stop_point_tolerance of a stop line or crosswalk recorded as marking c's entrance, of the intersection c enters, or, for a railway signal or gate, of a railway crossing'. The rule reads it this way: a stop sign, a red signal or a halting railway device governs c, and s is near a stop line or crosswalk marking c's entrance or near the intersection c enters; or the device is a halting railway signal or gate and s is near a railway crossing. A railway device can therefore also use the intersection marks, and the railway crossing counts only for a railway device. The railway crossing is not tied to c through any relation, because the record names none. It is anchored only by the distance from s's body.",
+      "check": "Confirm that a railway signal or gate may also be satisfied by an intersection mark of c, and that any railway crossing within the tolerance of s's body is enough, with no recorded tie between it and c."
+    },
+    {
+      "span": "s9",
+      "why": "The rule treats a zone sign of kind parking_restricted as in force whenever it governs a region s occupies and its conditions hold. It does not read dev_zone_sign_end, so a sign that ENDS a parking_restricted zone and governs s's lane would also be read as restricting. The record neither claims nor mentions the end attribute.",
+      "check": "Decide whether the record should claim dev.zone_sign's end attribute so that only a sign beginning a zone puts a restriction in force."
+    }
+  ]
+}

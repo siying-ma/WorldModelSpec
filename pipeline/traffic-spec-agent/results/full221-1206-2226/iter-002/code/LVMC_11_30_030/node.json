@@ -1,0 +1,249 @@
+{
+ "node_id": "LVMC_11_30_030",
+ "law_refs": [
+  "LVMC-11-30-030"
+ ],
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "Whenever any vehicle is stopped at a marked crosswalk or at any unmarked crosswalk at an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "a2",
+   "text": "to permit a pedestrian to cross the roadway",
+   "role": "condition"
+  },
+  {
+   "id": "a3",
+   "text": "the driver of any other vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a4",
+   "text": "approaching from the rear shall not overtake and pass such stopped vehicle",
+   "role": "obligation"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.crosswalk",
+    "st.region_geometry"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "“any vehicle”: admitted aggregate DEF-NRS-484A-320::vehicle, for the road user w the rule quantifies over. “is stopped”: drv.motion.at_rest (“complete cessation from movement”). “at a marked crosswalk or at any unmarked crosswalk at an intersection”: st.crosswalk, “marked crossing, or the unmarked prolongation of sidewalks at an intersection”, which carries both forms of DEF-NRS-484A-065 (“That part of a highway at an intersection included within the connections of the lateral lines of the sidewalks” and “Any portion of a highway ... distinctly indicated for pedestrian crossing by lines”); its exclusion (not a stand-in for a stop line) holds, the crosswalk itself being read. “at” is a distance the words require: w's body lies within p.stop_point_tolerance of the crosswalk (st.region_geometry: “the ground distance from a road user's body outline to it (zero when they overlap)”), which anchors the crosswalk c to w; w itself is anchored to the subject s by the approach from the rear (a4)."
+  },
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "rel.occupies",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "The purpose of the halt is not observable; it is read through the conduct it explains: a pedestrian (admitted aggregate DEF-NRS-484A-165::pedestrian) is crossing on that very crosswalk c, its footprint overlapping c (rel.occupies: “a road user's footprint overlaps a lane / region”), which anchors the pedestrian to c. The crosswalk lies across the roadway, so a pedestrian on it is crossing the roadway (DEF-NRS-484A-220 roadway, carried by the crosswalk's place on it)."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "“any other vehicle”: admitted aggregate DEF-NRS-484A-320::vehicle for the subject s, a road user other than w. “the driver” (DEF-NRS-484A-080) is read through the vehicle's controlled motion (observable_reading, agency). Mapping reused from the run's index (“The driver of any vehicle”)."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "derived": [
+    "drv.interaction.wholly_behind",
+    "drv.interaction.passes_from_behind"
+   ],
+   "justification": "“approaching from the rear” relates s to “such stopped vehicle” w and is what ties w (and through it the crosswalk and the pedestrian) to the subject: s travels the same way as w (rel.same_direction: “headings aligned: the cosine of the angle between the headings is above its tolerance”, with p.following_heading_tolerance) and has come from w's rear, i.e. s lay wholly behind w at some observation of the recording up to the judged one (drv.interaction.wholly_behind(s, w): “a lies to the rear of b in b's frame ... and the projections of the two bodies on b's heading share no length”, read through a past operator). Both are implied by the pass itself, so reading them as the condition under which the duty arises drops no pass the words forbid. “overtake and pass such stopped vehicle”: drv.interaction.passes_from_behind(s, w) with heading_tolerance p.following_heading_tolerance, the event at which s draws wholly ahead of w along w's heading, having been wholly behind it at an earlier observation and not wholly behind it since, with aligned headings. “such stopped vehicle” is w, re-bound in the obligation with its halt at the crosswalk, the pedestrian on it and the approach of s from its rear, read at the observation of the pass."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user w other than s, of ru.aggregate=DEF-NRS-484A-320::vehicle, such that: s approaches w from the rear — the headings of s and w are aligned (rel.same_direction(s, w) with p.following_heading_tolerance) and s has been wholly behind w (drv.interaction.wholly_behind(s, w)) at some observation from the start of the recording up to and including the judged one (a past operator, `since tt`, no window); w is at rest (drv.motion.at_rest with p.halt_speed_tolerance); and some crosswalk c lies within p.stop_point_tolerance of w's body (st.region_geometry ground distance), on which some pedestrian p (ru.aggregate=DEF-NRS-484A-165::pedestrian, other than s and w) has its footprint (rel.occupies). Every selected variable is tied in this formula: w to s through rel.same_direction and wholly_behind, c to w through the ground distance, p to c through rel.occupies.",
+ "obligation": "For every road user w selected as in the applicability (re-bound with the whole selection: other than s, a vehicle, the headings of s and w aligned and s wholly behind w at some observation so far, w at rest, a crosswalk c within p.stop_point_tolerance of w's body with a pedestrian other than s and w occupying c), s does not pass w from behind at the observation: drv.interaction.passes_from_behind(s, w) with heading_tolerance p.following_heading_tolerance is false.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "why": "The halt's purpose, to permit a pedestrian to cross, is read through a pedestrian occupying the crosswalk at which the vehicle is stopped; a pedestrian still waiting on the curb is not read.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "a3",
+   "why": "“the driver” is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a4",
+   "why": "“approaching from the rear” is read as: s travels the same way as w (aligned headings within p.following_heading_tolerance) and has been wholly behind w at some observation of the recording up to the judged one. Both conditions are implied by drv.interaction.passes_from_behind, so the reading drops no pass; a vehicle travelling another way, or never behind w in the recording, is not one approaching from the rear.",
+   "kind": "reading"
+  },
+  {
+   "span": "a4",
+   "why": "The pass is read at the observation at which s draws wholly ahead of w, and the halt of w at the crosswalk with a pedestrian on it is read at that same observation.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Vehicle w is at rest with its front just short of marked crosswalk c; pedestrian p walks on c. Vehicle s, in the adjacent lane with aligned heading, is wholly behind w at an earlier observation, keeps moving, and draws wholly ahead of w while w is still at rest and p still on c."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s comes up behind w in the same lane with aligned heading and halts behind it; it never draws ahead of w while p is on c."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Vehicle s drives along a roadway with a crosswalk; no other vehicle and no pedestrian is in the scene. The rule is decided for s alone."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but neither the bearing of s from w, nor the overlap of their bodies, nor the positions from which Core would compute them are observed: whether s was ever behind w, and whether it drew ahead of w, cannot be decided.",
+   "masked": [
+    "rel.bearing",
+    "kin.position",
+    "rel.longitudinal_overlap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but no pedestrian occupies c: w is at rest at the crosswalk for no crossing that the scene shows."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, with w at rest short of c and p on c, but s travels the opposite way in the opposing lane, heading west, and moves past w: its heading is not aligned with w's, so it is not a vehicle approaching w from the rear."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of the acquisition profile; standstill thresholds of naturalistic-driving data reduction"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "AASHTO passenger-car design vehicle length"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviations in naturalistic driving data"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.wholly_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

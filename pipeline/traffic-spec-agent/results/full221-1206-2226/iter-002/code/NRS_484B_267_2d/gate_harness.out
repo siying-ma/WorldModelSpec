@@ -1,0 +1,100 @@
+'TrafficSpec.Rules.NRS_484B_267_2d.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_2d.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":["equipment_specification_of_observed_use"],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_267_2d","intentions":[],"laws":["NRS-484B-267-2d"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["examples of a vehicle moving in any direction: a vehicle arriving at or leaving a scene is moving, so the duty is the same whether or not these words hold","the definition of 'preparing to move' (any visible indication that the vehicle is about to move) widens only the alternative 'or preparing to move' of t3; item (d) applies only where the vehicle is moving in the same direction of travel as the driver (x1), and a moving vehicle already satisfies 'moving or preparing to move', so the duty of item (d) is the same whether or not any such indication is shown","hand signals by the emergency vehicle's driver are an instance of 'preparing to move', which widens only the alternative 'or preparing to move' of t3; item (d) requires the vehicle to be moving in the same direction of travel (x1), which already satisfies 'moving or preparing to move', so the duty of item (d) is the same whether or not a hand signal is given"],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"and":[{"not":{"same":[{"var":"s"},{"var":"e"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"and":[{"args":[{"var":"s"},{"var":"e"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]},{"and":[{"not":{"args":[{"var":"e"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]}]}]}]}]}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"and":[{"or":[{"args":[{"var":"d"},{"lit":"stop"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"proceed"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"slow"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(left)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(right)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(straight)"}],"atom":"dev_human_direction_indication","params":[]},{"args":[{"var":"d"},{"lit":"turn(u_turn)"}],"atom":"dev_human_direction_indication","params":[]}]}]}]}]}]}]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_267_2d","intentions":[],"laws":["NRS-484B-267-2d"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"s"},{"var":"e"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"and":[{"args":[{"var":"s"},{"var":"e"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]},{"and":[{"not":{"args":[{"var":"e"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]}]}]}]}]}]},{"and":[{"not":{"and":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"e"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"not":{"args":[{"var":"s"},{"var":"e"}],"derived":"drv_interaction_passes_from_behind","params":[{"param":"p.following_heading_tolerance"}]}}]}]},"forall_user":"e"},"permission":false,"purposes":[],"residues":["examples of a vehicle moving in any direction: a vehicle arriving at or leaving a scene is moving, so the duty is the same whether or not these words hold","the definition of 'preparing to move' (any visible indication that the vehicle is about to move) widens only the alternative 'or preparing to move' of t3; item (d) applies only where the vehicle is moving in the same direction of travel as the driver (x1), and a moving vehicle already satisfies 'moving or preparing to move', so the duty of item (d) is the same whether or not any such indication is shown","hand signals by the emergency vehicle's driver are an instance of 'preparing to move', which widens only the alternative 'or preparing to move' of t3; item (d) requires the vehicle to be moving in the same direction of travel (x1), which already satisfies 'moving or preparing to move', so the duty of item (d) is the same whether or not a hand signal is given"],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":["equipment_specification_of_observed_use"],"applicability":{"and":[{"body":{"and":[{"not":{"same":[{"var":"s"},{"var":"e"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"and":[{"args":[{"var":"s"},{"var":"e"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]},{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"e"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]}]}]}]}]}]},"exists_user":"e"},{"not":{"body":{"and":[{"args":[{"var":"d"},{"lit":"police_officer"}],"atom":"dev_human_direction_role","params":[]},{"and":[{"or":[{"args":[{"var":"d"},{"lit":"stop"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"proceed"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"slow"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(left)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(right)"}],"atom":"dev_human_direction_indication","params":[]},{"or":[{"args":[{"var":"d"},{"lit":"turn(straight)"}],"atom":"dev_human_direction_indication","params":[]},{"args":[{"var":"d"},{"lit":"turn(u_turn)"}],"atom":"dev_human_direction_indication","params":[]}]}]}]}]}]}]},{"body":{"and":[{"args":[{"var":"d"},{"var":"r"}],"atom":"dev_governs","params":[]},{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"}]}]},"exists_device":{"lit":"human_direction"},"var":"d"}}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_267_2d","intentions":[],"laws":["NRS-484B-267-2d"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"s"},{"var":"e"}]}},{"and":[{"or":[{"args":[{"var":"e"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"args":[{"var":"e"}],"atom":"ru_official_vehicle","params":[]},{"args":[{"var":"e"},{"lit":"regulatory_agency"}],"atom":"ru_official_vehicle_kind","params":[]}]}]},{"and":[{"args":[{"var":"e"},{"lit":"red"},{"lit":"flashing"},{"lit":"front"}],"atom":"sig_warning_lamp","params":[]},{"and":[{"and":[{"args":[{"var":"s"},{"var":"e"}],"derived":"prim_closest_approach_within","params":[{"param":"p.siren_warning_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[{"param":"p.siren_warning_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.siren_warning_clearance"}}]},{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"e"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]}]}]}]}]}]},{"and":[{"not":{"and":[{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"e"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"not":{"and":[{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"and":[{"rises":{"and":[{"args":[{"var":"e"},{"var":"s"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"e"},{"var":"s"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"since":[{"not":{"and":[{"args":[{"var":"e"},{"var":"s"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"e"},{"var":"s"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"and":[{"args":[{"var":"e"},{"var":"s"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"e"},{"var":"s"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}]}]}]}}]}]},"forall_user":"e"},"permission":false,"purposes":[],"residues":["examples of a vehicle moving in any direction: a vehicle arriving at or leaving a scene is moving, so the duty is the same whether or not these words hold","the definition of 'preparing to move' (any visible indication that the vehicle is about to move) widens only the alternative 'or preparing to move' of t3; item (d) applies only where the vehicle is moving in the same direction of travel as the driver (x1), and a moving vehicle already satisfies 'moving or preparing to move', so the duty of item (d) is the same whether or not any such indication is shown","hand signals by the emergency vehicle's driver are an instance of 'preparing to move', which widens only the alternative 'or preparing to move' of t3; item (d) requires the vehicle to be moving in the same direction of travel (x1), which already satisfies 'moving or preparing to move', so the duty of item (d) is the same whether or not a hand signal is given"],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_official_vehicle,ru_official_vehicle_kind,sig_warning_lamp,prim_closest_approach_within,prim_closest_approach_distance,drv_motion_at_rest,rel_same_direction,dev_human_direction,dev_human_direction_role,dev_human_direction_indication,st_travel_region,dev_governs,rel_occupies,rel_longitudinal_overlap,drv_interaction_passes_from_behind
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-020::authorized_emergency_vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.warning_lamp
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+OCC	s	class s
+OCC	?e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	e	applicability
+OCC	s,e	applicability
+OCC	s,e	applicability
+OCC	e	applicability
+OCC	s,e	applicability
+OCC	?d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	?r	applicability
+OCC	d,r	applicability
+OCC	s,r	applicability
+OCC	?e	obligation
+OCC	s,e	obligation
+OCC	e	obligation
+OCC	e	obligation
+OCC	e	obligation
+OCC	e	obligation
+OCC	s,e	obligation
+OCC	s,e	obligation
+OCC	e	obligation
+OCC	s,e	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	e	obligation
+OCC	s,e	obligation
+TIME	occurrences	0
+TIME	checks	130
+TIME	lint	111
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	144
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	142
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	137
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	146
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	138
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	140
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	138
+SCEN	branch_4	not_applicable	not_applicable	ok
+TIME	scenario:branch_4	144
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	142
+SCEN	branch_6	compliant	compliant	ok
+TIME	scenario:branch_6	142
+SCEN	branch_7	not_applicable	not_applicable	ok
+TIME	scenario:branch_7	138
+TIME	witnesses	1551
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_267_2d.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_267_2d.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_267_2d	29	10
+TIME	adequacy_start	147
+TIME	adequacy	38257
+DONE

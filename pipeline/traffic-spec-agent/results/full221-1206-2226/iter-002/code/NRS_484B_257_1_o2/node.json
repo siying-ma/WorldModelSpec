@@ -1,0 +1,387 @@
+{
+ "node_id": "NRS_484B_257_1_o2",
+ "law_refs": [
+  "NRS-484B-257-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "ex",
+   "text": "Except when traffic is being controlled by a police officer or a traffic-control signal",
+   "role": "exception"
+  },
+  {
+   "id": "b1",
+   "text": "1. When",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t",
+   "text": "proper signs have been erected",
+   "role": "trigger"
+  },
+  {
+   "id": "subj",
+   "text": "the driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "ob1",
+   "text": "shall stop or yield at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, then at the point nearest the intersection where the driver has a view of approaching traffic on the through highway",
+   "role": "sibling"
+  },
+  {
+   "id": "ca",
+   "text": "After having stopped or, in the event of a yield sign, slowed or stopped,",
+   "role": "condition"
+  },
+  {
+   "id": "ob2",
+   "text": "the driver shall yield",
+   "role": "obligation"
+  },
+  {
+   "id": "std",
+   "text": "the right-of-way",
+   "role": "standard"
+  },
+  {
+   "id": "c1",
+   "text": "to other vehicles which have entered the intersection from such through highway",
+   "role": "condition"
+  },
+  {
+   "id": "c2",
+   "text": "or which are approaching",
+   "role": "condition"
+  },
+  {
+   "id": "std2",
+   "text": "so closely on such through highway as to constitute an immediate hazard",
+   "role": "standard"
+  },
+  {
+   "id": "c3",
+   "text": "during the time such driver is moving across or within the intersection",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "ex",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.control.stop_go_signal_operating"
+   ],
+   "justification": "'traffic' (DEF-NRS-484A-285: 'pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel', admitted as DEF-NRS-484A-285::traffic) is the traffic of the subject's approach, the subject a member of it. 'being controlled by a police officer' (DEF-NRS-484A-180: 'every officer authorized to direct or regulate traffic'): dev.human_direction, 'a person directing traffic and the direction given', role police_officer, governing (dev.governs) the intersection or the carrier through which the subject approached it (st.lane_enters, a st.travel_region); a role is never read as another. 'or a traffic-control signal' (DEF-NRS-484A-290: 'by which traffic is alternately directed to stop or proceed'): drv.control.stop_go_signal_operating of the intersection (st.intersection)."
+  },
+  {
+   "span": "t",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.yield_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'proper signs have been erected': a stop sign (dev.stop_sign, 'regulatory sign requiring a full halt') or a yield sign (dev.yield_sign, 'regulatory sign requiring yielding without a mandatory halt') governs (dev.governs) the carrier the subject occupied (rel.occupies) at the observation before its latest entry into the intersection (st.lane_enters, a st.travel_region; st.intersection). dev.governs is 'not a stand-in for a position'. 'proper' is read through the sign's presence (status)."
+  },
+  {
+   "span": "subj",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' (DEF-NRS-484A-320: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway') is admitted as DEF-NRS-484A-320::vehicle (ru.aggregate, one atom); 'the driver' is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "ca",
+   "atoms": [
+    "kin.accel_longitudinal",
+    "dev.yield_sign",
+    "dev.stop_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'After having stopped' ('Stop', when required, DEF-NRS-484A-255: 'complete cessation from movement'): drv.motion.at_rest at some observation at which the subject occupied (rel.occupies) its approach carrier entering the intersection (st.lane_enters), after it came onto that carrier; 'or, in the event of a yield sign' (dev.yield_sign governing that carrier, dev.governs, and no dev.stop_sign governing it), 'slowed or stopped': at rest, or its kin.accel_longitudinal ('acceleration along heading, signed'; 'not a stand-in for speed', and no speed is read from it) below the negative of its resolution at some such observation, a slowing named without a measure read as the deceleration standing clear of zero."
+  },
+  {
+   "span": "ob2",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'the driver shall yield': the subject, moving within the intersection, yields by not proceeding into the path of the vehicle owed precedence; its motion is drv.motion.at_rest not holding and its place rel.occupies of the intersection. The driver (DEF-NRS-484A-080) is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.on_way",
+    "st.highway",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.road.priority_way_at",
+    "drv.position.enters_region"
+   ],
+   "justification": "'other vehicles' (ru.aggregate DEF-NRS-484A-320::vehicle) 'which have entered the intersection' (rel.occupies of st.intersection, entered earlier: drv.position.enters_region) 'from such through highway': the carrier each occupied at the observation before its latest entry enters the intersection (st.lane_enters, a st.travel_region) and lies (st.on_way) on the highway h (st.highway) that is the through highway at that intersection. 'Through highway' (DEF-NRS-484A-275: 'every highway or portion thereof on which vehicular traffic is given the right-of-way, and at the entrances to which vehicular traffic from intersecting highways is required by law to yield right-of-way ... in obedience to either an authorized stop sign or a yield sign'): drv.road.priority_way_at, 'the way with priority at the intersection x as the devices show it', the subject's own approach carrier not lying on h ('such' through highway: the one at whose entrance the sign stands)."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "rel.occupies",
+    "st.lane_enters",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'or which are approaching' on such through highway: another vehicle outside the intersection occupies (rel.occupies) a carrier whose entrance end is the intersection (st.lane_enters, a st.travel_region) and that lies on the through highway (st.on_way); a carrier's approach 'is read through the carrier it approaches through', whatever its motion."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'during the time such driver is moving across or within the intersection': the subject's footprint overlaps the intersection (rel.occupies, st.intersection) and it is moving (drv.motion.at_rest not holding: 'The road user is at rest at the observation')."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "std",
+   "standard": "the right-of-way: precedence owed where vehicles approach 'under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other' (DEF-NRS-484A-210)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: the danger of a crash is a closest approach of the two centres, under constant velocities, within p.conflict_horizon (prim.closest_approach_within) to a centre distance below p.conflict_clearance (prim.closest_approach_distance).",
+   "surrogate": false
+  },
+  {
+   "span": "std2",
+   "standard": "so closely on such through highway as to constitute an immediate hazard",
+   "concepts": [
+    "kin.speed",
+    "st.region_geometry",
+    "rel.occupies",
+    "st.lane_enters"
+   ],
+   "params": [
+    "p.yield_critical_gap"
+   ],
+   "convention": "gap acceptance at two-way stop control: a vehicle outside the intersection on a through-highway carrier entering it (rel.occupies, st.lane_enters) is an immediate hazard where its body's ground distance to the intersection (st.region_geometry) is at most its speed (kin.speed) times the critical headway p.yield_critical_gap.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "ex",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, occupies an intersection x and is moving (not drv.motion.at_rest s, p.halt_speed_tolerance); at the observation before its latest entry into x it occupied a carrier c that enters x (st.lane_enters c x) and that a stop sign or a yield sign governs (dev.governs); after it came onto c and before that entry, s was at rest on c at some observation, or, where a yield sign and no stop sign governs c, its longitudinal acceleration (kin.accel_longitudinal) was below minus p.deceleration_resolution at some such observation; and traffic is not being controlled at x: no police_officer (dev.human_direction) governs x or c and no traffic-control signal operates for x (drv.control.stop_go_signal_operating x); the exception lifts the duty.",
+ "obligation": "At the observation, with h a highway on which c does not lie and with drv.road.priority_way_at x h (the through highway), there is no vehicle v other than s (ru.aggregate DEF-NRS-484A-320::vehicle) such that either (i) v occupies x and the carrier v occupied at the observation before its latest entry into x enters x and lies on h (st.on_way), or (ii) v is outside x on a carrier lying on h that enters x, with its body's ground distance to x (st.region_geometry) at most its speed (kin.speed) times p.yield_critical_gap; and the centres of s and v approach within p.conflict_horizon (prim.closest_approach_within) to a closest centre distance below p.conflict_clearance (prim.closest_approach_distance). Violated where such a v exists; compliant where none does, including where s is alone; unknown where a way, an occupancy, a distance, a speed or the closest approach is unobserved and could decide.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.deceleration_resolution",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.yield_critical_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "subj",
+   "why": "'the driver' is read through the vehicle's controlled motion, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t",
+   "why": "'proper signs have been erected' is read through the presence of the stop or yield sign governing the approach.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s comes to rest at the stop line of its stop-sign approach, then moves across intersection x while v, which entered x from the through highway, crosses its path: their centres approach within the conflict horizon below the conflict clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s comes to rest at its stop line and crosses x; no other road user is in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No stop or yield sign governs s's approach lane; s crosses x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but whether v's entry carrier lies on the through highway is not observed.",
+   "masked": [
+    "st.on_way"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  },
+  {
+   "name": "p.deceleration_resolution",
+   "unit": "m/s^2",
+   "value": 0.3,
+   "convention": "longitudinal acceleration resolution: a deceleration whose magnitude is at or below it reads as no slowing, the noise floor of the acceleration measurement",
+   "source": "automotive inertial measurement unit resolution"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "traffic-conflict technique (Swedish TCT, Hydén 1987)"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique (Swedish TCT, Hydén 1987)"
+  },
+  {
+   "name": "p.yield_critical_gap",
+   "unit": "s",
+   "value": 5.0,
+   "convention": "critical headway of gap acceptance at a two-way stop-controlled intersection: the shortest time gap to an approaching major-street vehicle a minor-street driver accepts for entering; a smaller time to arrival is an immediate hazard",
+   "source": "Highway Capacity Manual, two-way stop-controlled intersections, critical headway"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.control.stop_go_signal_operating": {
+   "kind": "formula",
+   "args": [
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.road.priority_way_at": {
+   "kind": "formula",
+   "args": [
+    [
+     "x",
+     "region",
+     []
+    ],
+    [
+     "h",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

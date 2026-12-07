@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 385721,
+  "stop_reason": "end_turn",
+  "session_id": "2ff81a83-6abd-4b98-9bcf-94ba7ebe7fee",
+  "total_cost_usd": 2.1987347800000006,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 119388,
+   "cache_read_input_tokens": 828269,
+   "output_tokens": 43901,
+   "output_tokens_details": {
+    "thinking_tokens": 30891
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 119388,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 689,
+     "cache_read_input_tokens": 121675,
+     "cache_creation_input_tokens": 2424,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2424
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 43901,
+    "cacheReadInputTokens": 828269,
+    "cacheCreationInputTokens": 119388,
+    "webSearchRequests": 0,
+    "costUSD": 2.1987347800000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 30891,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 119388,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run, using 1 of the 6 runs. It reported 17 witnesses passing, the composition with NRS_484B_290_o1, and both no-effect pairs (for NRS_484B_290_o2 and o3) checked.\n\n**The rule** (`NRS_484B_287_1e.lean`):\n- **Who it covers:** road users in the admitted pedestrian aggregate.\n- **When it applies:** the pedestrian is inside an intersection and a marked crosswalk, is not at rest, and for every lane entering that intersection is moving neither along it nor across it. It does not apply where NRS 484B.290 applies to some vehicle with this pedestrian as the protected person.\n- **The duty:** the obligation repeats that whole selection. At the moment the pedestrian enters the crosswalk, every pedestrian signal head directing that crosswalk must show walk, and every traffic signal head directing it must show circular_green. Where the pedestrian is not entering, or no head directs the crosswalk, the duty is met.\n\n**The witnesses** (`NRS_484B_287_1e.lean` in the witness folder): the 10 planned scenes plus `branch_3` to `branch_9`. The extra ones cover:\n- a red traffic head, and walk plus green;\n- a pedestrian walking along the lanes, one standing still, and one walking outside any crosswalk;\n- a crosswalk away from the intersection, and an unmarked one.\n\nThe vehicle scenes set no measured relations; the gap between bodies is computed from their footprints.\n\n**One open doubt**, recorded in `node_report.json`: the record doesn't say which speed threshold the two \"along\" and \"across\" motion checks should use. I used `p.halt_speed_tolerance`, the node's only speed parameter and the one the \"at rest\" check already uses. A reviewer should confirm that is what the plan intended.\n\nFiles are in `results/full221-1206-2226/iter-002/code/NRS_484B_287_1e/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 170523,
+  "type": "result",
+  "duration_ms": 424262,
+  "uuid": "5c2db403-99e7-4cc4-9c15-699ac7626a71",
+  "ttft_stream_ms": 1385,
+  "time_to_request_ms": 723,
+  "first_content_frame_ms": 1385,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 43901,
+    "cacheReadInputTokens": 828269,
+    "cacheCreationInputTokens": 119388,
+    "webSearchRequests": 0,
+    "costUSD": 2.1987347800000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 30891,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 119388,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:35:53.748Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

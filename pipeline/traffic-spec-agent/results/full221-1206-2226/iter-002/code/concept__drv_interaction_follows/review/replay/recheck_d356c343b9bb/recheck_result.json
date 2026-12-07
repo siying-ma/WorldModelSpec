@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 3585,
+  "stop_reason": "end_turn",
+  "session_id": "c3168675-c258-4161-8bbb-101608e765a8",
+  "total_cost_usd": 0.04941882,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4622,
+   "cache_read_input_tokens": 1711,
+   "output_tokens": 380,
+   "output_tokens_details": {
+    "thinking_tokens": 178
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4622,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 380,
+     "cache_read_input_tokens": 1711,
+     "cache_creation_input_tokens": 4622,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4622
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 380,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 4622,
+    "webSearchRequests": 0,
+    "costUSD": 0.04941882,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 178,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 4622,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"verdict\": \"holds\", \"reason\": \"Tracks 1 and 2 both occupy lane 1, where track 2 is 20 m ahead along the lane direction [1,0]. Their headings are identical (cosine 1 > 0.9). Track 3 occupies only lanes 2 and 3, so its footprint is on no lane that a and b share, and it does not lie between them even though it is ahead of a through lane 2 and behind b through lane 3.\", \"quote\": \"a road user that is ahead of a or behind b only through another lane, its footprint on no lane a and b share, does not lie between them\"}\n```",
+  "ttft_ms": 2563,
+  "type": "result",
+  "duration_ms": 4141,
+  "uuid": "494678e2-78d4-4e44-84f4-05c08aa105ff",
+  "ttft_stream_ms": 1330,
+  "time_to_request_ms": 549,
+  "first_content_frame_ms": 1331,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 380,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 4622,
+    "webSearchRequests": 0,
+    "costUSD": 0.04941882,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 178,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 4622,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:18:13.529Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

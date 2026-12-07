@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 170629,
+  "stop_reason": "end_turn",
+  "session_id": "c8579797-a7a6-4565-8ee9-f972a6aa362a",
+  "total_cost_usd": 1.30205416,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 83593,
+   "cache_read_input_tokens": 544588,
+   "output_tokens": 20298,
+   "output_tokens_details": {
+    "thinking_tokens": 10388
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 83593,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 743,
+     "cache_read_input_tokens": 86738,
+     "cache_creation_input_tokens": 1566,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1566
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 20298,
+    "cacheReadInputTokens": 544588,
+    "cacheCreationInputTokens": 83593,
+    "webSearchRequests": 0,
+    "costUSD": 1.30205416,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10388,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 83593,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01ChWH576yELaYxyGs57ux5y",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_287_1b --help 2>/dev/null | head -0; true",
+     "description": "No-op placeholder (skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its witnesses for `NRS_484B_287_1b` passed the gate with **OK** on the first run, using 1 of the 6 allowed runs.\n\nBefore that, I made one shell call that wasn't the gate command. The hook refused it, so it never ran and didn't use a gate run.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_287_1b.lean`):\n- **Who it applies to:** a pedestrian (the `DEF-NRS-484A-165::pedestrian` aggregate).\n- **When it applies:** all of these must hold:\n  - the pedestrian is on a roadway that lies on a highway;\n  - the pedestrian is on a pedestrian tunnel or overpass region;\n  - the pedestrian is not moving along any lane it is on, i.e. it is crossing;\n  - no vehicle is one for which `NRS_484B_290_o1` applies with this pedestrian as the protected person. This is the NRS 484B.290 exception.\n- **What it requires:** the pedestrian is at rest, or no vehicle on that highway is in conflict with it. A conflict means their centres would come closer than the clearance within the time horizon. The highway is re-selected in the obligation exactly as the applicability chose it, so the duty is owed toward vehicles on each such highway.\n- **Case:** `conflict_with_vehicle_on_highway` requires a halt and holds when such a conflicting vehicle exists.\n- I added no narrowings; every span is written as the node maps it.\n\n**The witnesses:** I built all 13 planned scenarios and added one more, `branch_3`. In it a pedestrian walks along the lane under the overpass, so it isn't crossing and the rule doesn't apply. Without it, the \"not moving along the lane\" condition would never be tested.\n\n**One choice the node left open:** when the obligation re-selects the highway, it doesn't repeat the tunnel/overpass condition. None of the node's atoms links the overpass to the roadway, and that condition already holds wherever the rule applies. I didn't file a `node_report.json`, because I don't think this is a doubt about the node's mapping.\n\n`task_result.md` in the working directory has the gate-run log and these choices.",
+  "ttft_ms": 67617,
+  "type": "result",
+  "duration_ms": 210719,
+  "uuid": "9736a4b7-419c-46dd-a698-8f9ce992a0ce",
+  "ttft_stream_ms": 1579,
+  "time_to_request_ms": 674,
+  "first_content_frame_ms": 1579,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 20298,
+    "cacheReadInputTokens": 544588,
+    "cacheCreationInputTokens": 83593,
+    "webSearchRequests": 0,
+    "costUSD": 1.30205416,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10388,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 83593,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:29:21.807Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

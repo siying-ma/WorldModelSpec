@@ -1,0 +1,88 @@
+'TrafficSpec.Rules.LVMC_11_16_040.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.LVMC_11_16_040.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_16_040","intentions":[],"laws":["LVMC-11-16-040"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["The condition that follows is stated of \"such intersection\" only, so traversing a street or highway engages the limit only where it is the traversal of an intersection; the words add no case."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"or":[{"body":{"or":[{"args":[{"var":"d"},{"var":"x"}],"atom":"dev_governs","params":[]},{"body":{"and":[{"args":[{"var":"e"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"args":[{"var":"d"},{"var":"e"}],"atom":"dev_governs","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"e"}]},"exists_device":{"lit":"traffic_signal"},"var":"d"},{"body":{"and":[{"args":[{"var":"e"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"args":[{"var":"e"}],"derived":"drv_road_yield_controlled_carrier","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"e"}]}},{"body":{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"since":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":25,"num":762},"unit":"metre"}}]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":25,"num":762},"unit":"metre"}},{"or":[{"cmp":"lt","lhs":{"args":[{"var":"c"}],"measure":"st_sight_distance"},"rhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"}},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"h"}],"measure":"st_sight_along_way"},"rhs":{"lit":{"den":25,"num":762},"unit":"metre"}}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]}]}]}]},{"not":{"body":{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"args":[{"var":"x"},{"var":"h"}],"derived":"drv_road_priority_way_at","params":[]}]},"exists_region":{"lit":"highway"},"var":"h"}}]}]},"exists_region":{"lit":"travel_region"},"var":"c"}]}]},"exists_region":{"lit":"intersection"},"var":"x"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_16_040","intentions":[],"laws":["LVMC-11-16-040"],"narrowings":[],"obligation":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"lit":{"den":625,"num":4191},"unit":"metre_per_second"}},"permission":false,"purposes":[],"residues":["The condition that follows is stated of \"such intersection\" only, so traversing a street or highway engages the limit only where it is the traversal of an intersection; the words add no case."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"or":[{"body":{"or":[{"args":[{"var":"d"},{"var":"x"}],"atom":"dev_governs","params":[]},{"body":{"and":[{"args":[{"var":"e"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"args":[{"var":"d"},{"var":"e"}],"atom":"dev_governs","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"e"}]},"exists_device":{"lit":"traffic_signal"},"var":"d"},{"body":{"and":[{"args":[{"var":"e"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"body":{"same":[{"var":"r#0"},{"var":"e"}]},"exists_region":{"lit":"travel_region"},"var":"r#0"},{"or":[{"body":{"args":[{"var":"d#0"},{"var":"e"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#0"},{"or":[{"body":{"args":[{"var":"e#0"},{"var":"e"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#0"},{"body":{"and":[{"args":[{"var":"h#0"},{"var":"e"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#0"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#0"}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"e"}]}},{"body":{"and":[{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"since":[{"or":[{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":25,"num":762},"unit":"metre"}}]},{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"and":[{"not":{"args":[{"var":"s"},{"var":"x"}],"atom":"rel_occupies","params":[]}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"},"rhs":{"lit":{"den":25,"num":762},"unit":"metre"}},{"or":[{"cmp":"lt","lhs":{"args":[{"var":"c"}],"measure":"st_sight_distance"},"rhs":{"args":[{"var":"s"},{"var":"x"}],"measure":"st_region_geometry_distance"}},{"body":{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"not":{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"h"}],"measure":"st_sight_along_way"},"rhs":{"lit":{"den":25,"num":762},"unit":"metre"}}]}]},"exists_region":{"lit":"highway"},"var":"h"}]}]}]}]}]},{"not":{"body":{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"and":[{"args":[{"var":"x"}],"atom":"st_intersection","params":[]},{"and":[{"args":[{"var":"h"}],"atom":"st_highway","params":[]},{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]}]}]},{"and":[{"body":{"and":[{"and":[{"args":[{"var":"a#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"a#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"a#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"args":[{"var":"a#1"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"a#1"},{"and":[{"body":{"implies":[{"and":[{"and":[{"args":[{"var":"b#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"b#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"b#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"args":[{"var":"b#1"},{"var":"h"}],"atom":"st_on_way","params":[]}]},{"not":{"and":[{"body":{"same":[{"var":"r#2"},{"var":"b#1"}]},"exists_region":{"lit":"travel_region"},"var":"r#2"},{"or":[{"body":{"args":[{"var":"d#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#2"},{"or":[{"body":{"args":[{"var":"e#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#2"},{"body":{"and":[{"args":[{"var":"h#2"},{"var":"b#1"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#2"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#2"}]}]}]}}]},"forall_region":{"lit":"travel_region"},"var":"b#1"},{"body":{"and":[{"and":[{"args":[{"var":"o#1"}],"atom":"st_travel_region","params":[]},{"and":[{"not":{"args":[{"var":"o#1"}],"atom":"st_intersection","params":[]}},{"args":[{"var":"o#1"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"and":[{"not":{"args":[{"var":"o#1"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"and":[{"body":{"same":[{"var":"r#3"},{"var":"o#1"}]},"exists_region":{"lit":"travel_region"},"var":"r#3"},{"or":[{"body":{"args":[{"var":"d#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#3"},{"or":[{"body":{"args":[{"var":"e#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#3"},{"body":{"and":[{"args":[{"var":"h#3"},{"var":"o#1"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#3"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#3"}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"o#1"}]}]}]}]},"exists_region":{"lit":"highway"},"var":"h"}}]}]},"exists_region":{"lit":"travel_region"},"var":"c"}]}]},"exists_region":{"lit":"intersection"},"var":"x"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_16_040","intentions":[],"laws":["LVMC-11-16-040"],"narrowings":[],"obligation":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"lit":{"den":625,"num":4191},"unit":"metre_per_second"}},"permission":false,"purposes":[],"residues":["The condition that follows is stated of \"such intersection\" only, so traversing a street or highway engages the limit only where it is the traversal of an intersection; the words add no case."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_intersection,rel_occupies,dev_traffic_signal,dev_governs,st_travel_region,st_lane_enters,drv_road_yield_controlled_carrier,st_region_geometry_distance,st_sight_distance,st_highway,st_on_way,st_sight_along_way,drv_road_priority_way_at,kin_speed
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.sight_along_way
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+OCC	s	class s
+OCC	?x	applicability
+OCC	s,x	applicability
+OCC	?d	applicability
+OCC	d,x	applicability
+OCC	?e	applicability
+OCC	e,x	applicability
+OCC	d,e	applicability
+OCC	?e	applicability
+OCC	e,x	applicability
+OCC	e	applicability
+OCC	?c	applicability
+OCC	c,x	applicability
+OCC	s,c	applicability
+OCC	s,x	applicability
+OCC	s,x	applicability
+OCC	s,c	applicability
+OCC	s,x	applicability
+OCC	s,x	applicability
+OCC	c	applicability
+OCC	s,x	applicability
+OCC	?h	applicability
+OCC	x,h	applicability
+OCC	c,h	applicability
+OCC	s,h	applicability
+OCC	?h	applicability
+OCC	c,h	applicability
+OCC	x,h	applicability
+OCC	s	obligation
+LITERAL	762/25	TrafficSpec.PUnit'.metre
+LITERAL	762/25	TrafficSpec.PUnit'.metre
+LITERAL	762/25	TrafficSpec.PUnit'.metre
+LITERAL	4191/625	TrafficSpec.PUnit'.metrePerSecond
+TIME	occurrences	1
+TIME	checks	127
+TIME	lint	231
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	191
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	203
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	172
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	200
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	153
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	150
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	191
+SCEN	branch_4	not_applicable	not_applicable	ok
+TIME	scenario:branch_4	150
+TIME	witnesses	1410
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_16_040.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.LVMC_11_16_040.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_16_040	20	7
+TIME	adequacy_start	234
+TIME	adequacy	18438
+DONE

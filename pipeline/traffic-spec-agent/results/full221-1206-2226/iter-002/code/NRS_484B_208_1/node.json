@@ -1,0 +1,623 @@
+{
+ "node_id": "NRS_484B_208_1",
+ "law_refs": [
+  "NRS-484B-208-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. Except as otherwise provided in subsection 2,",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "on a controlled-access highway",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "which has two or more clearly marked lanes for traveling in the same direction,",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "a driver may not continue to operate",
+   "role": "obligation"
+  },
+  {
+   "id": "s5",
+   "text": "a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "in the extreme left lane",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "if the driver knows, or reasonably should know,",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "that he or she is traveling at a rate of speed which is less than the posted speed limit",
+   "role": "condition"
+  },
+  {
+   "id": "s9",
+   "text": "for that portion of the controlled-access highway",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "and is being overtaken in that lane from the rear",
+   "role": "condition"
+  },
+  {
+   "id": "s11",
+   "text": "by a motor vehicle traveling at a higher rate of speed.",
+   "role": "condition"
+  },
+  {
+   "id": "s12",
+   "text": "2. The requirements of subsection 1 do not apply: (a) To a driver operating a motor vehicle that is:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s13",
+   "text": "(1) Overtaking another vehicle proceeding in the same direction;",
+   "role": "exception"
+  },
+  {
+   "id": "s14",
+   "text": "(2) Preparing for a left turn",
+   "role": "exception"
+  },
+  {
+   "id": "s15",
+   "text": "at an intersection;",
+   "role": "exception"
+  },
+  {
+   "id": "s16",
+   "text": "(3) Traveling in a lane designated for the use of high-occupancy vehicles pursuant to NRS 484A.460,",
+   "role": "exception"
+  },
+  {
+   "id": "s17",
+   "text": "if the driver complies with the requirements to travel in such a lane",
+   "role": "exception"
+  },
+  {
+   "id": "s17r",
+   "text": "[DEF-NRS-484A-460-2, NRS-484B-323-1];",
+   "role": "reference"
+  },
+  {
+   "id": "s18",
+   "text": "or (4) Engaged in the construction, maintenance or repair of the highway, including, without limitation, the removal of snow.",
+   "role": "exception"
+  },
+  {
+   "id": "s19",
+   "text": "(b) When traffic conditions, inclement weather, obstructions or hazards make it necessary to drive in the extreme left lane.",
+   "role": "standard"
+  },
+  {
+   "id": "s20",
+   "text": "(c) When compliance with an official traffic control device or the directions given by a peace officer makes it necessary to drive in the extreme left lane.",
+   "role": "exception"
+  },
+  {
+   "id": "s21",
+   "text": "(d) To the driver of an authorized emergency vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s22",
+   "text": "in the course of his or her official duties.",
+   "role": "exception"
+  },
+  {
+   "id": "s23",
+   "text": "(e) To a driver operating a motor vehicle within the geographical limits of a city or town.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "st.controlled_access",
+    "st.highway",
+    "st.on_way",
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-060: a controlled-access highway is a highway to which persons have \"no legal right of access except at such points only\" as a public authority determines; st.controlled_access denotes \"a highway with access only at designated points, and its entrance and exit lanes\". The subject is anchored on it: the lane it occupies (rel.occupies: \"a road user's footprint overlaps a lane / region\") lies on that way (st.on_way: \"the public way (a highway region) a structure region lies on\"); st.highway is the kind of the way argument (\"the entire public way between its boundary lines\"). Not a stand-in: st.on_way is not read as nearness to a way, and st.highway is not read as the roadway."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_marking"
+   ],
+   "derived": [],
+   "justification": "\"lanes for traveling in the same direction\": st.lane_adjacency carries \"the count of lanes in that direction\", read on the lane the subject occupies and compared with the stated figure two (a literal). \"clearly marked\" follows the ontology's reading of a clearly marked marking: the side the extreme left lane shares with its right neighbour carries a painted line (st.lane_marking type broken, solid, double_solid, solid_broken or dotted); curb and none are no painted marking, and an unobserved marking is unknown. Not a stand-in: lane_adjacency is not read as the marking between lanes; the marking is read by its own atom."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "kin.time"
+   ],
+   "derived": [],
+   "justification": "\"may not continue to operate\" forbids the motor vehicle's staying in the extreme left lane under the conditions: its footprint overlapping that lane (rel.occupies: \"a road user's footprint overlaps a lane / region\"). \"continue\" is read over a time window behind the judged observation (kin.time: \"instant of observation of a scene\"), of length p.left_lane_continuation_time: the duty is violated where every condition, the subject in the lane included, has held throughout that window. \"operate\" and \"a driver\" are read through the vehicle's controlled presence in the lane, whoever controls it."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"motor vehicle\" is admitted as the aggregate DEF-NRS-484A-130::motor_vehicle (\"every vehicle which is self-propelled but not operated upon rails\"); ru.aggregate carries \"membership of a legal aggregate\". Not a stand-in for a relational role: the driver role is read through the vehicle's conduct, never as membership."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "\"the extreme left lane\": st.lane_adjacency gives the \"lane ordinal within the carriageway\" where \"ordinal 1 is the leftmost lane, looking along the lane's direction\"; the subject's footprint overlaps that lane (rel.occupies). Not a stand-in: lane ordinal is not read as a roadway half or a lateral offset; it is the lane's own ordinal."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [
+    "drv.interaction.follows"
+   ],
+   "justification": "\"knows, or reasonably should know\" is a perception: per the ontology it is read through the facts the driver is held to know, as the trace shows them: the subject's own speed (kin.speed: \"magnitude of velocity\") and a faster motor vehicle following it in its lane (drv.interaction.follows). No further condition is added; the knowledge is not observable and is disclosed as an observable_reading of category perception."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "kin.speed",
+    "dev.speed_limit_sign",
+    "dev.speed_limit_beacon",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "\"traveling at a rate of speed which is less than the posted speed limit\": the subject's speed (kin.speed) is below the value of a speed limit sign (dev.speed_limit_sign: \"sign stating a maximum or minimum speed, with value and unit\", kind maximum) governing its lane (dev.governs: \"the travel regions whose traffic the device controls\"). Where speed limit beacons govern that lane, the ontology's reading of the sign a beacon belongs to applies: the sign's limit is in effect only while they flash, and is unknown where two or more speed limit signs govern the lane. \"posted\" is read by the sign's presence (status reading). Not a stand-in: the beacon is not read as a sign; the sign is not read as a manoeuvre."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "\"for that portion of the controlled-access highway\": the limit read is one a sign gives for the place the subject is, the extreme left lane it occupies, through dev.governs (\"the travel regions whose traffic the device controls — a lane …\"). Not a stand-in for a position: governance is read, not the sign's location."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.interaction.follows"
+   ],
+   "justification": "\"being overtaken in that lane from the rear\": another road user b occupies the same extreme left lane (rel.occupies) and follows the subject in it: drv.interaction.follows(b, s) holds where \"b is ahead of a in the same lane along the lane direction\" with a and b swapped, headings aligned, and no third road user between them. Being overtaken from the rear is read as the road user immediately behind in that lane closing on the subject at a higher speed (s11); a faster vehicle farther back, with another between, is not yet overtaking it."
+  },
+  {
+   "span": "s11",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle",
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "\"by a motor vehicle\": the follower b is a member of the admitted aggregate DEF-NRS-484A-130::motor_vehicle (ru.aggregate). \"traveling at a higher rate of speed\": b's speed (kin.speed: \"magnitude of velocity\") exceeds the subject's."
+  },
+  {
+   "span": "s13",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "\"Overtaking another vehicle proceeding in the same direction\": the subject moves past a vehicle v (ru.aggregate DEF-NRS-484A-320::vehicle, \"every device in, upon or by which any person or property is or may be transported\") side by side with it, faster, headings aligned: drv.interaction.passes_alongside(s, v) (\"side by side with it and faster than it, travelling the same way\"). The concept reads the abreast phase of the pass; the approach before the bodies are abreast is not read, so the exception lifts the duty while the subject is alongside the vehicle it passes."
+  },
+  {
+   "span": "s15",
+   "atoms": [
+    "st.intersection",
+    "st.on_way",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "\"at an intersection\": the target region of the declared intention is an intersection (st.intersection: \"the region where two roadways meet\"; DEF-NRS-484A-105 \"the area embraced within the prolongation or connection of the lateral curb lines\") lying on the highway h on which the lane the subject occupies lies (st.on_way: \"an intersection lies on every way that meets there\"; rel.occupies anchors the subject's lane). Not a stand-in: st.on_way is not read as nearness."
+  },
+  {
+   "span": "s17",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "source_spans": [
+    "s17r"
+   ],
+   "justification": "\"if the driver complies with the requirements to travel in such a lane\": NRS 484A.460, borrowed through the definition reference, has the Department \"Determine the conditions for use of the lane, including, without limitation: (1) The number of occupants required per vehicle; and (2) The hours of the day that the use of the lane is restricted\" and \"Identify the lane as designated for the use of high-occupancy vehicles\" by signs that advise the conditions; complying with the requirements to travel in the lane is read as those posted conditions holding for the subject: a zone sign of kind high_occupancy_lane (dev.zone_sign: \"conditions attribute: a structured reading of the sign's legend — a list of time windows …, a minimum occupancy …\") governs the lane (dev.governs) and its conditions hold for the subject at the observation (prim.conditions_hold: \"env.civil_time falls in one of its time windows … and any occupancy or class condition is met\"). Not a stand-in: the zone sign is not read as the condition holding, which prim.conditions_hold decides. NRS-484B-323-1, also named by the reference, is neither accepted nor planned in this run, so it is not composed; the requirements are read from the posted conditions the definition reference states."
+  },
+  {
+   "span": "s16",
+   "atoms": [
+    "rel.occupies",
+    "st.reserved_lane",
+    "ru.aggregate=DEF-NRS-484A-460-2::high_occupancy_vehicle"
+   ],
+   "derived": [],
+   "source_spans": [
+    "s17r"
+   ],
+   "justification": "\"Traveling in a lane designated for the use of high-occupancy vehicles\": the subject's footprint overlaps (rel.occupies) its lane, which is a reserved lane of class high_occupancy (st.reserved_lane: \"lane reserved for a class of vehicles; class ∈ {high_occupancy, …}\"); NRS 484A.460, borrowed through the definition reference, has the Department \"Identify the lane as designated for the use of high-occupancy vehicles\" by signs, so the designation is read by the lane's reserved class (status reading); the conditions of use it has the Department \"Determine the conditions for use of the lane, including, without limitation: (1) The number of occupants required per vehicle; and (2) The hours of the day that the use of the lane is restricted\" are read on span s17. \"high-occupancy vehicles\" is the admitted aggregate DEF-NRS-484A-460-2::high_occupancy_vehicle, read of the subject: it is a member of the class the lane is designated for."
+  },
+  {
+   "span": "s20",
+   "atoms": [
+    "dev.lane_control_signal",
+    "dev.regulatory_sign",
+    "dev.temporary_traffic_control",
+    "dev.human_direction",
+    "dev.governs",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "\"compliance with an official traffic control device or the directions given by a peace officer makes it necessary to drive in the extreme left lane\" is read from the instructions that close the right neighbour lane L2 (st.lane_adjacency, right side) to the subject: a lane control signal governing L2 shows red_x or yellow_x (dev.lane_control_signal: \"an overhead per-lane signal; state ∈ {green_down_arrow, red_x, yellow_x, …}\"); a regulatory sign of code closed_to_traffic or do_not_enter governs L2 (dev.regulatory_sign); a temporary traffic control device governs L2 (dev.temporary_traffic_control: \"cones, barricades … marking works, a closure\"); or a human direction of role police_officer governing L2 indicates stop (dev.human_direction: \"role ∈ {police_officer, …}; indication ∈ {stop, …}\"). Governance through dev.governs. Not a stand-in: a role is never read as another (a flagger is no peace officer); a sign is a condition, not a manoeuvre. \"official\" is read by the device's presence."
+  },
+  {
+   "span": "s21",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"an authorized emergency vehicle\" is the admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle (\"a vehicle permitted to depart from certain traffic laws\"), read of the subject through ru.aggregate. Not a stand-in: the class shows no official duty under way, which s22 carries by a declared fact."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s19",
+   "standard": "traffic conditions, inclement weather, obstructions or hazards make it necessary to drive in the extreme left lane",
+   "concepts": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_width",
+    "rel.longitudinal_overlap",
+    "rel.surface_gap",
+    "kin.speed",
+    "kin.extent",
+    "st.obstruction",
+    "st.region_geometry",
+    "prim.region_lateral_offset"
+   ],
+   "params": [
+    "p.lane_change_critical_gap"
+   ],
+   "convention": "lane-change gap acceptance: moving right is not possible where a road user in the right neighbour lane is abreast of the subject or nearer than the distance the subject covers over the critical gap, or where an obstruction on the pavement to the subject's right, within the right lane's width beyond its half-width, is that near; the bound moves with the subject's speed",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "s23",
+   "id": "asm.within_city_or_town_limits",
+   "meaning": "the trace's scene lies within the geographical limits of a city or a town"
+  }
+ ],
+ "intentions": [
+  {
+   "span": "s14",
+   "id": "int.left_turn",
+   "meaning": "the road user plans, or is preparing, to make a left turn at the target region"
+  }
+ ],
+ "facts": [
+  {
+   "span": "s18",
+   "id": "fact.highway_works_on_region",
+   "meaning": "the road user is engaged, at the scene, in construction, maintenance or repair work on the region, snow removal included",
+   "kind": "duty",
+   "subjects": "user_region",
+   "true_when": "the source holds a work assignment or work log placing the road user in construction, maintenance or repair work, snow removal included, on the region in progress at the scene",
+   "false_when": "the source holds a record that the road user is engaged in no construction, maintenance or repair work on the region at the scene (a vehicle of the public, or one whose work assignment lies elsewhere)"
+  },
+  {
+   "span": "s22",
+   "id": "fact.on_official_business",
+   "meaning": "the road user is being operated on the official business of the service that operates it",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a route, dispatch or work record of the operating service placing the road user on an official run (a collection or delivery route) under way at the scene",
+   "false_when": "the source holds a record that the road user is out of service, off its run or used for another purpose at the scene"
+  }
+ ],
+ "compositions": [
+  {
+   "span": "s17r",
+   "as": "definition",
+   "source": "DEF-NRS-484A-460-2",
+   "quote": "Identify the lane as designated for the use of high-occupancy vehicles"
+  },
+  {
+   "span": "s17r",
+   "as": "definition",
+   "source": "DEF-NRS-484A-460-2",
+   "quote": "Determine the conditions for use of the lane, including, without limitation: (1) The number of occupants required per vehicle; and (2) The hours of the day that the use of the lane is restricted"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s13",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s14",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s15",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s16",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s17",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s18",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s20",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s21",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s22",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s23",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a motor vehicle (ru.aggregate DEF-NRS-484A-130::motor_vehicle) and C(s) holds at the judged observation. C(s): s's footprint overlaps a lane L (rel.occupies, st.lane) whose ordinal (st.lane_adjacency) is the leftmost and whose count of lanes in its direction is at least two (literal); L lies on (st.on_way) a highway region h (st.highway) that is a controlled-access highway (st.controlled_access); the side L shares with its right neighbour L2 carries a painted marking (st.lane_marking type broken, solid, double_solid, solid_broken or dotted); a speed limit sign of kind maximum governs L (dev.governs), its limit in effect (where speed limit beacons govern L and that sign is the only speed limit sign governing L, only while they flash; unknown where two or more speed limit signs govern L with a beacon), and s's speed (kin.speed) is below its value; some road user b, a member of DEF-NRS-484A-130::motor_vehicle, occupies L and follows s (drv.interaction.follows(b, s), heading_tolerance p.following_heading_tolerance), and b's speed exceeds s's; and none of these exceptions holds: (a)(1) s passes alongside some vehicle v (ru.aggregate DEF-NRS-484A-320::vehicle; drv.interaction.passes_alongside(s, v), heading_tolerance p.following_heading_tolerance, speed_tolerance p.halt_speed_tolerance); (a)(2) the declared intention int.left_turn of s is true at some intersection x (st.intersection) lying on h (st.on_way); (a)(3) L is a reserved lane of class high_occupancy (st.reserved_lane), s is a member of DEF-NRS-484A-460-2::high_occupancy_vehicle, and some zone sign of kind high_occupancy_lane (dev.zone_sign) governing L (dev.governs) has conditions that hold for s at the observation (prim.conditions_hold); (a)(4) fact.highway_works_on_region holds of s and h; (b) the right neighbour L2 is blocked: some road user w other than s, whatever its class (traffic in L2), occupies L2 and either the bodies of s and w overlap along s's heading (rel.longitudinal_overlap above zero) or their surface gap (rel.surface_gap) is below kin.speed(s) times p.lane_change_critical_gap; or some obstruction o (st.obstruction of kind debris, excavation, barrier, stalled_vehicle_wreckage or other, or a hose not recorded protected) lies to s's right (prim.region_lateral_offset negative, its magnitude at most the width of L2 (st.lane_width) plus half of s's width (kin.extent)) at a ground distance from s's body (st.region_geometry) below kin.speed(s) times p.lane_change_critical_gap; (c) L2 is closed by an instruction: a lane control signal governing L2 shows red_x or yellow_x, a regulatory sign of code closed_to_traffic or do_not_enter or a temporary traffic control device governs L2, or a human direction of role police_officer governing L2 indicates stop; (d) s is a member of DEF-NRS-484A-020::authorized_emergency_vehicle and fact.on_official_business holds of s; (e) the assumption asm.within_city_or_town_limits holds.",
+ "obligation": "s does not continue to operate in the extreme left lane under C: the formula holdsFor .time p.left_lane_continuation_time s C(s) is false at the judged observation. Violated where C(s), as stated in the applicability (s in the leftmost lane L of a controlled-access highway with at least two marked lanes in its direction, below the posted maximum, a faster motor vehicle following it in L, no exception), has held at every observation of the window of that length behind the judged observation; compliant where it has not held throughout that window (the situation has only just arisen, or an exception or a change of lane interrupted it).",
+ "params": [
+  "p.left_lane_continuation_time",
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance",
+  "p.lane_change_critical_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "s3",
+   "why": "\"clearly marked\" is read through the painted marking the scene records on the side the lanes share; its clarity or wear is not modelled",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s4",
+   "why": "\"a driver … operate\" is read through the motor vehicle's controlled presence in the lane, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s4",
+   "why": "\"continue\" is read as the conditions having held throughout a window of length p.left_lane_continuation_time behind the judged observation: a stay shorter than the time needed to perceive the situation and change lanes is not yet continuing",
+   "kind": "reading"
+  },
+  {
+   "span": "s7",
+   "why": "\"knows, or reasonably should know\" is read through the facts known or knowable from the trace: the subject's own speed against the posted limit and a faster motor vehicle following it in its lane",
+   "kind": "observable_reading",
+   "category": "perception"
+  },
+  {
+   "span": "s8",
+   "why": "\"posted\" is read by the presence of a speed limit sign governing the lane",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s16",
+   "why": "\"designated … pursuant to NRS 484A.460\" is read by the lane's reserved class high_occupancy, the designation's presence on the road",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s19",
+   "why": "\"inclement weather\" is a named factor no contract carries per lane (env.precipitation, env.ice_or_snow and env.visibility are scene-wide): it is read only through the traffic and obstructions it leaves in the right neighbour lane; \"hazards\" is read only through obstructions and road users in that lane",
+   "kind": "reading"
+  },
+  {
+   "span": "s20",
+   "why": "\"official\" is read by the device's presence on the road",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a controlled-access highway with three painted-marked lanes in the subject's direction, the subject motor vehicle holds the leftmost lane below the maximum shown by the speed limit sign governing that lane, while a faster motor vehicle follows it immediately behind in that lane. The right neighbour lane is empty and unobstructed, no device or officer closes it, the subject declares no left turn, is no emergency vehicle and has no works record, the lane is no high-occupancy lane, and the trace declares the scene outside any city or town. The situation has lasted longer than the continuation window."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but the faster motor vehicle has only just closed up behind the subject, so the conditions have held for less than the continuation window at the judged observation."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject travels alone in the leftmost lane of the controlled-access highway below the posted maximum; no other road user is in the scene, so no motor vehicle follows it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the subject's speed is not observed, so whether it travels below the posted limit and slower than its follower is unknown.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a vehicle travels abreast of the subject in the right neighbour lane, so traffic makes it necessary to stay in the leftmost lane."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the trace declares the scene within the geographical limits of a city."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the subject is passing alongside a slower vehicle in the right neighbour lane, travelling the same way."
+  },
+  {
+   "name": "branch_4",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a lane control signal governing the right neighbour lane shows red_x."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s3",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.left_lane_continuation_time",
+   "unit": "s",
+   "value": 8.0,
+   "convention": "time a driver needs, once the conditions for leaving the extreme left lane arise, to perceive them and complete a lane change to the right: a perception-reaction time plus the duration of a lane change; a stay under those conditions lasting longer is continuing to operate in that lane",
+   "source": "AASHTO perception-reaction time; naturalistic lane-change duration studies"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "heading alignment convention of the run's following rules"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking"
+  },
+  {
+   "name": "p.lane_change_critical_gap",
+   "unit": "s",
+   "value": 2.0,
+   "convention": "critical time gap of lane-change gap acceptance: a road user in the target lane, or an obstruction toward it, nearer than the distance the subject covers in this time leaves no acceptable gap for the lane change",
+   "source": "lane-change gap acceptance models (NGSIM-based studies)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.follows": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

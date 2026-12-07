@@ -1,0 +1,141 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 4 names, reads 4 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "rel.ahead_behind_in_lane",
+   "rel.occupies",
+   "rel.same_direction",
+   "st.lane"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"}],\"atom\":\"rel_ahead_behind_in_lane\",\"params\":[]},{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"atom\":\"rel_same_direction\",\"params\":[{\"param\":\"$p0\"}]},{\"not\":{\"body\":{\"and\":[{\"args\":[{\"var\":\"$b0\"},{\"var\":\"$a0\"}],\"atom\":\"rel_ahead_behind_in_lane\",\"params\":[]},{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$b0\"}],\"atom\":\"rel_ahead_behind_in_lane\",\"params\":[]},{\"body\":{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$b1\"}],\"atom\":\"rel_occupies\",\"params\":[]},{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$b1\"}],\"atom\":\"rel_occupies\",\"params\":[]},{\"args\":[{\"var\":\"$b0\"},{\"var\":\"$b1\"}],\"atom\":\"rel_occupies\",\"params\":[]}]}]},\"exists_region\":{\"lit\":\"lane\"},\"var\":\"$b1\"}]}]},\"exists_user\":\"$b0\"}}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "args": [
+      {
+       "var": "b"
+      },
+      {
+       "var": "a"
+      }
+     ],
+     "atom": "rel_ahead_behind_in_lane",
+     "params": []
+    },
+    {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "a"
+        },
+        {
+         "var": "b"
+        }
+       ],
+       "atom": "rel_same_direction",
+       "params": [
+        {
+         "param": "heading_tolerance"
+        }
+       ]
+      },
+      {
+       "not": {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "c"
+            },
+            {
+             "var": "a"
+            }
+           ],
+           "atom": "rel_ahead_behind_in_lane",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "b"
+              },
+              {
+               "var": "c"
+              }
+             ],
+             "atom": "rel_ahead_behind_in_lane",
+             "params": []
+            },
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "a"
+                 },
+                 {
+                  "var": "l"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "b"
+                   },
+                   {
+                    "var": "l"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "c"
+                   },
+                   {
+                    "var": "l"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 }
+                ]
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "lane"
+             },
+             "var": "l"
+            }
+           ]
+          }
+         ]
+        },
+        "exists_user": "c"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "context": "966200eca8bd6f5db6029c95",
+  "candidate_digest": "517a0c3854f1b1565e5c469027bce54cfaa97da8de3480ff7f0d8b28411ad1e2"
+ }
+}

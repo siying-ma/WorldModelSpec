@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 50701,
+  "stop_reason": "end_turn",
+  "session_id": "2d5c0f7a-879b-4f42-ad4a-8aafa5f12008",
+  "total_cost_usd": 1.7744320000000002,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 181451,
+   "cache_read_input_tokens": 182380,
+   "output_tokens": 6251,
+   "output_tokens_details": {
+    "thinking_tokens": 2252
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 181451,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 726,
+     "cache_read_input_tokens": 179064,
+     "cache_creation_input_tokens": 5703,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5703
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6251,
+    "cacheReadInputTokens": 182380,
+    "cacheCreationInputTokens": 181451,
+    "webSearchRequests": 0,
+    "costUSD": 1.7744320000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2252,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 181451,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I rewrote the record for `NRS_484D_165_3` in `record.jsonl` so the gate's VACUOUS verdict should clear. The gate has not been re-run.\n\n**Why the gate refused it:** the law joins the times borrowed from NRS 484D.100 (span c6) by \"and\" to the insufficient-light condition (span c8). Wherever c8 holds, limb (a) (darkness) or limb (b) (visibility below 1,000 ft) of NRS 484D.100 already holds. So limb (c), a sign directing lamps on, could never change a verdict. The leaves the gate flagged (the sign, its conditions, what it governs and the vehicle overlapping it) were exactly that limb.\n\n**What I changed:**\n- **c6:** it now maps only to `env.darkness` and `env.visibility`, carrying limbs (a) and (b). The justification explains why limb (c) decides nothing here. I dropped the claims `dev.regulatory_sign`, `dev.governs`, `prim.conditions_hold`, `st.travel_region` and c6's second `rel.occupies`.\n- **Applicability:** c6 and c8 are written as one condition: the vehicle is at rest on a roadway or shoulder of a highway, and there is darkness or visibility below 1,000 ft.\n- **Scenarios:** `branch_1` (the daylight sign scene) is replaced. It is now a vehicle at rest at night off the highway, overlapping no roadway or shoulder, expected not applicable. The other six scenarios are unchanged in substance.\n- **Composition note:** I removed the `why` field from the c7 `definition` composition, because the schema does not list it for that shape. The quote is kept verbatim.\n\nEverything else is as planned: the vehicle and at-rest mappings, the roadway/shoulder placement, the \"attended or unattended\" residue, the lit position lamps as the duty, the equipment-specification abstraction, `p.halt_speed_tolerance` and the 1,000 ft literal.\n\nThe coder's other remedy, re-reading the words so the sign limb can decide on its own, isn't supported: the statute's \"and\" makes the light condition apply at every one of the times.",
+  "ttft_ms": 22447,
+  "type": "result",
+  "duration_ms": 51399,
+  "uuid": "7b116225-98b5-40e9-a101-72d0f2d59fea",
+  "ttft_stream_ms": 1282,
+  "time_to_request_ms": 585,
+  "first_content_frame_ms": 1283,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6251,
+    "cacheReadInputTokens": 182380,
+    "cacheCreationInputTokens": 181451,
+    "webSearchRequests": 0,
+    "costUSD": 1.7744320000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2252,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 181451,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:00:30.805Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

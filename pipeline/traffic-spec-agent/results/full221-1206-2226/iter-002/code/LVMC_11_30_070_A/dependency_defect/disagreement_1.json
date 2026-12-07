@@ -1,0 +1,132 @@
+{
+ "scenes": [
+  {
+   "t": 0,
+   "subject": 1,
+   "users": [
+    {
+     "track": 1,
+     "classes": [
+      "pedestrian"
+     ],
+     "kin": {
+      "position": [
+       0,
+       -10
+      ],
+      "heading": [
+       1,
+       0
+      ],
+      "velocity": [
+       0,
+       0
+      ],
+      "speed": 0,
+      "extent": [
+       0.3,
+       0.3,
+       0.9
+      ]
+     }
+    }
+   ],
+   "structures": [
+    {
+     "id": 1,
+     "kind": "highway",
+     "boundary": [
+      [
+       -100,
+       -12
+      ],
+      [
+       100,
+       -12
+      ],
+      [
+       100,
+       12
+      ],
+      [
+       -100,
+       12
+      ]
+     ]
+    },
+    {
+     "id": 10,
+     "kind": "intersection",
+     "ways": [
+      1
+     ],
+     "boundary": [
+      [
+       40,
+       -7
+      ],
+      [
+       60,
+       -7
+      ],
+      [
+       60,
+       7
+      ],
+      [
+       40,
+       7
+      ]
+     ]
+    },
+    {
+     "id": 11,
+     "kind": "intersection",
+     "ways": [
+      1
+     ],
+     "boundary": [
+      [
+       -60,
+       -7
+      ],
+      [
+       -40,
+       -7
+      ],
+      [
+       -40,
+       7
+      ],
+      [
+       -60,
+       7
+      ]
+     ]
+    }
+   ],
+   "devices": [
+    {
+     "id": 1,
+     "kind": "traffic_signal",
+     "governs": [
+      11
+     ],
+     "governs_crossing": [],
+     "indications": [
+      "circular_green"
+     ],
+     "uncovered": true,
+     "inoperative": false
+    }
+   ],
+   "occupancy_observed": true,
+   "occupies": [
+    [
+     1,
+     1
+    ]
+   ]
+  }
+ ]
+}

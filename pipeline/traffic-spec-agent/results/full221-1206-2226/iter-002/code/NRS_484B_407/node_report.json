@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "s2",
+   "why": "The occasion's under_way element reads only s's own yaw rate (|kin.yaw_rate| > p.yaw_rate_resolution), and rule 6b writes the some_moment spans as onceWithin .time p.u_turn_window s (U ∧ ((s3 ∨ s4) ∧ s5)). The record's words put the observation 'from the observation at which the windowed heading change began to accumulate'. As written, any observation in the 20 s behind the recognition at which s yaws counts, including road-following yaw on a curve before the reversal actually began (the witnesses occasion_s3_outside and occasion_s5_outside had to keep their curve/low-sight approach more than 20 s before the recognition, or rely on the scenario window, to be not_applicable). A vehicle that drives a low-sight curve and, within 20 s, makes a U-turn on a straight, high-sight stretch would be judged violated.",
+   "check": "Whether reading 'while the turn is under way' as 'heading changing at some observation within p.u_turn_window behind the recognition' is acceptable, or whether the occasion needs an onset tied to the turn itself (e.g. an event boundary from the concept's onset)."}
+]}

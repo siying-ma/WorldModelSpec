@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 129009,
+  "stop_reason": "end_turn",
+  "session_id": "e585a6d1-be9f-4a5e-b82a-b56618eeb284",
+  "total_cost_usd": 1.2646400800000002,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 95386,
+   "cache_read_input_tokens": 345524,
+   "output_tokens": 15872,
+   "output_tokens_details": {
+    "thinking_tokens": 7924
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 95386,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 689,
+     "cache_read_input_tokens": 98783,
+     "cache_creation_input_tokens": 1314,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1314
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 15872,
+    "cacheReadInputTokens": 345524,
+    "cacheCreationInputTokens": 95386,
+    "webSearchRequests": 0,
+    "costUSD": 1.2646400800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7924,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 95386,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used): 7 witnesses, 13 names, composes nothing.\n\nThe gate also noted, without judging it, that 5 witnesses aren't decided when the run's real rule library replaces the small \"must halt\" rule the witnesses use. The witnesses rely on that small rule, as required, so this didn't block the OK.\n\n**How the rule reads:**\n- **Who it covers:** a vehicle, as the node defines it (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** some rule requires the vehicle to halt, and there is a railroad crossing (kind railroad) that either:\n  - the vehicle's body overlaps, or\n  - lies ahead of the vehicle along a lane or other travel region it occupies, within `p.crossing_queue_reach` of its body.\n- **What it requires:** every lane the vehicle overlaps runs in the vehicle's direction and is the rightmost lane for that direction. That direction check means the lane's direction and the vehicle's heading agree to within `p.following_heading_tolerance`.\n- **\"As possible\":** the duty is also met if another road user is abreast of the vehicle on its right, using the node's abreast concept with its two parameters.\n\n**Witnesses:** the six the node plans, plus one I added. `branch_3` has the car at rest on the crossing itself. It is the only case that tests the \"body overlaps the crossing\" condition, because the \"crossing ahead\" condition is false there.\n\n**Choices:** I needed no narrowings. \"On its right\" is written with Core's built-in right-hand bearing check, which is defined as exactly the node's \"lateral component below zero\".\n\nI wrote no `node_report.json` because I have no open doubt about how the node maps its spans.\n\nFiles are in the library:\n- `library/TrafficSpec/Rules/NRS_484B/NRS_484B_560_3_o1.lean`\n- `library/TrafficSpecWitness/NRS_484B/NRS_484B_560_3_o1.lean`\n- `task_result.md` (in the working directory)",
+  "ttft_ms": 52906,
+  "type": "result",
+  "duration_ms": 166020,
+  "uuid": "4c3ef3be-67c8-4b63-8f79-b8ca68103a3c",
+  "ttft_stream_ms": 1458,
+  "time_to_request_ms": 709,
+  "first_content_frame_ms": 1458,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 15872,
+    "cacheReadInputTokens": 345524,
+    "cacheCreationInputTokens": 95386,
+    "webSearchRequests": 0,
+    "costUSD": 1.2646400800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7924,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 95386,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:44:20.137Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

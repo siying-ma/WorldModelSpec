@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 151711,
+  "stop_reason": "end_turn",
+  "session_id": "291b8370-c76f-4a19-949e-e6ca13c5cd5e",
+  "total_cost_usd": 1.22137026,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 75579,
+   "cache_read_input_tokens": 686983,
+   "output_tokens": 18411,
+   "output_tokens_details": {
+    "thinking_tokens": 7525
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 75579,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 723,
+     "cache_read_input_tokens": 78728,
+     "cache_creation_input_tokens": 1562,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1562
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 18411,
+    "cacheReadInputTokens": 686983,
+    "cacheCreationInputTokens": 75579,
+    "webSearchRequests": 0,
+    "costUSD": 1.22137026,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7525,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75579,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0173BbXe6fqSmb5YU2TTDsCp",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>/dev/null | head -0; true",
+     "description": "No-op placeholder (skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its third run, with 10 witnesses. The rule now calls the two subsection-6 exceptions (`NRS_484B_297_6_o1` and `_o2`).\n\n**What the rule says**\n- **Who it applies to:** a pedestrian who overlaps a lane, shoulder or bicycle lane on some highway and is walking along it. No sidewalk on that same highway may be within `p.sidewalk_reach` of their body, and neither subsection-6 exception may apply.\n- **What it requires:** on every such carrier, the pedestrian must walk against its designated direction, i.e. facing traffic. The obligation repeats the full selection from the applicability, including the per-highway sidewalk check, so it judges the same lanes.\n- Each of the three carrier kinds gets its own quantifier, because the record names exactly those three. I made no reading choices of my own and declared no narrowings.\n\n**Gate runs**\n1. **VACUOUS:** no witness exercised the sidewalk check inside the obligation. It only matters when the rule applies through one highway while the pedestrian also walks along a lane of another highway that has a sidewalk nearby. I added `branch_6` with two overlapping highways to cover this.\n2. **WITNESS_FAIL:** a mistake in my `branch_6` scene. The pedestrian walked west on a west-directed lane, which is *with* traffic. I changed them to walk east.\n3. **OK.**\n\n**Witnesses:** the six planned scenarios (`forbid`, `permit`, `idle`, `blind`, `branch_1`, `branch_2`) plus four of my own:\n- `branch_3`: on a bicycle lane, walking with traffic → violated.\n- `branch_4`: on a shoulder, walking with traffic → violated.\n- `branch_5`: on a bicycle lane, walking against traffic → compliant.\n- `branch_6`: the two-highway scene → compliant.\n\nOne earlier shell call was refused by the hook because it wasn't the exact gate command. It didn't run the gate.\n\nNo doubt is left open, so I wrote no `node_report.json`. Everything is in `task_result.md`, in the working directory.",
+  "ttft_ms": 35200,
+  "type": "result",
+  "duration_ms": 219364,
+  "uuid": "95209630-ba30-46ad-b67c-b2ef4bd5bd6a",
+  "ttft_stream_ms": 1602,
+  "time_to_request_ms": 643,
+  "first_content_frame_ms": 1602,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 18411,
+    "cacheReadInputTokens": 686983,
+    "cacheCreationInputTokens": 75579,
+    "webSearchRequests": 0,
+    "costUSD": 1.22137026,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7525,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75579,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:34:10.206Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,285 @@
+{
+ "node_id": "LVMC_11_60_040",
+ "law_refs": [
+  "LVMC-11-60-040"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-LVMC-11-02-140::taxicab"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "The operator of a taxicab",
+   "role": "subject"
+  },
+  {
+   "id": "t2",
+   "text": "shall not stand or park such vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "t3",
+   "text": "upon any",
+   "role": "condition"
+  },
+  {
+   "id": "t4",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "t5",
+   "text": "at any place other than in a taxicab stand",
+   "role": "condition"
+  },
+  {
+   "id": "t6",
+   "text": "so designated as provided herein",
+   "role": "condition"
+  },
+  {
+   "id": "t7",
+   "text": "This provision shall not prevent the operator of a taxicab from temporarily stopping",
+   "role": "exception"
+  },
+  {
+   "id": "t8",
+   "text": "in accordance with other stopping or parking regulations",
+   "role": "exception"
+  },
+  {
+   "id": "t9",
+   "text": "at any place for the purpose of and while actually engaged in the expeditious loading or unloading of passengers",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-140::taxicab"
+   ],
+   "derived": [],
+   "justification": "'taxicab' is defined by DEF-LVMC-11-02-140 (\"a motor vehicle which is properly licensed under State and local law to provide taxicab service for a charge or fee\"), admitted as DEF-LVMC-11-02-140::taxicab; ru.aggregate is \"membership of a legal aggregate\", claimed with the admitted id. 'The operator' is read through the taxicab's controlled motion (agency reading)."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'stand' is DEF-NRS-484A-250: \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\"; 'park' is DEF-NRS-484A-155: \"the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\". drv.motion.standing carries both: at rest with no door open. 'such vehicle' is the taxicab; 'vehicle' is DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle, which the taxicab, a motor vehicle, is. Same mapping as the index for 'shall stand or park'."
+  },
+  {
+   "span": "t3",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'Street' is DEF-NRS-484A-265: \"the entire width between the boundary lines of every highway inside the territorial limits of a city\"; st.highway is \"the entire public way between its boundary lines, including sidewalks and shoulders\" and the taxicab is upon it where rel.occupies holds (\"a road user's footprint overlaps a lane / region\"). Not a stand-in for the roadway: the definition takes the entire width. The city limit is carried by the assumption on 'street'. Same mapping as the index for 'upon any'."
+  },
+  {
+   "span": "t5",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "'taxicab stand' is DEF-NRS-484B-067: \"a fixed area in a highway parallel and adjacent to the curb or edge of the highway and set aside for taxicabs to stand for passengers\"; st.curb_zone is \"a signed or marked length of curb; kind ∈ {... taxicab_stand ...}\". The taxicab is in it where rel.occupies holds; the duty applies where it overlaps no taxicab_stand curb zone. Same mapping as the index for 'in a taxicab stand'."
+  },
+  {
+   "span": "t6",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "The designation is read through the curb zone's presence: st.curb_zone is \"a signed or marked length of curb\", the signing or marking being the evidence of the designation (status reading)."
+  },
+  {
+   "span": "t7",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stopping' is DEF-NRS-484A-260 (\"any halting, even momentarily, of a vehicle\"); a halt is drv.motion.at_rest (\"The road user is at rest at the observation\"). The exception reaches a halt that is the loading or unloading of t9; under it the duty is met."
+  },
+  {
+   "span": "t9",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "The purpose of loading or unloading passengers is read through its conduct: sig.door_open \"a door open; side ∈ {traffic, curb}\", the observable conduct of passengers boarding or alighting (purpose reading). Not a signal the subject emits to claim an exemption: an open door is the physical act of passengers passing. A halt with a door open is also no standing under t2, so the exception and the duty agree."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "t4",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "t2",
+   "why": "The words constrain where a taxicab may stand or park: only in a designated taxicab stand."
+  }
+ ],
+ "residues": [
+  {
+   "span": "t8",
+   "why": "The provision only declines to prevent such a stop; whether it accords with the other stopping or parking regulations is judged by those regulations themselves. Under this provision a halt with a door open is no standing (DEF-NRS-484A-250), so the verdict is the same whether or not the words hold.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "t7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t8",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t9",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-LVMC-11-02-140::taxicab"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a taxicab (DEF-LVMC-11-02-140::taxicab); the scene lies within the limits of a city (asm.within_city_limits); s's footprint overlaps a highway region; and s's footprint overlaps no taxicab_stand curb zone.",
+ "obligation": "s is not standing (drv.motion.standing, p.halt_speed_tolerance): violated where it is at rest with no door open; compliant where it moves, or is at rest with a door open (the temporary stop for loading or unloading passengers the second sentence does not prevent); unknown where its speed, or at rest the state of a door, is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "t1",
+   "why": "'The operator' is read through the taxicab's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t6",
+   "why": "The designation of a taxicab stand is read through the presence of the signed or marked curb zone of kind taxicab_stand.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "t9",
+   "why": "Loading or unloading of passengers is read through an open door of the halted taxicab; its expedition and temporariness are not bounded, since a halt with a door open is no standing and the verdict is the same either way.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Within a city, a taxicab is at rest with every door closed on a lane of a highway, its footprint on no taxicab_stand curb zone."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Within a city, a taxicab halts on a lane beside the curb, outside any taxicab stand, with its curb-side door open while a passenger alights, then drives on."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Within a city, a taxicab stands with its doors closed in a taxicab_stand curb zone."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Within a city, a taxicab is at rest on a lane outside any taxicab stand; the source does not observe its doors.",
+   "masked": [
+    "sig.door_open"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "Within a city, a taxicab drives along a lane outside any taxicab stand."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "Within a city, a taxicab on a lane outside any taxicab stand, at rest with its doors closed."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same taxicab at the same place, moving at 2 m/s with its doors closed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle data recorders and tracked-object velocity noise"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

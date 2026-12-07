@@ -1,0 +1,133 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 7 names, composes LVMC_11_52_070"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "derived": "drv_motion_standing",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "body": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "r"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          "exists_region": {
+           "lit": "roadway"
+          },
+          "var": "r"
+         },
+         {
+          "not": {
+           "map": {
+            "s": "s"
+           },
+           "rule_applies": "LVMC_11_52_070"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_52_040_B",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-52-040-B"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "cmp": "le",
+     "lhs": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "var": "e"
+       }
+      ],
+      "measure": "st_region_geometry_distance"
+     },
+     "rhs": {
+      "lit": {
+       "den": 2500,
+       "num": 1143
+      },
+      "unit": "metre"
+     }
+    },
+    "exists_region": {
+     "lit": "road_edge"
+    },
+    "var": "e"
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "b6774026458a5e5612a566eb",
+  "candidate_digest": "2fcfee17dff1c09b8e33713e3344343be347e0e35df347d436f7dafde6def918"
+ }
+}

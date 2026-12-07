@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 377181,
+  "stop_reason": "end_turn",
+  "session_id": "558c1254-e729-4fe4-a8fa-8cc94350ec33",
+  "total_cost_usd": 2.56995618,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 142746,
+   "cache_read_input_tokens": 1571779,
+   "output_tokens": 43994,
+   "output_tokens_details": {
+    "thinking_tokens": 26130
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 142746,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 937,
+     "cache_read_input_tokens": 144908,
+     "cache_creation_input_tokens": 2549,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2549
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 43994,
+    "cacheReadInputTokens": 1571779,
+    "cacheCreationInputTokens": 142746,
+    "webSearchRequests": 0,
+    "costUSD": 2.56995618,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 26130,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 142746,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01SmHGe34Hr2JgotoqDknNzC",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_517 --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_517 on the third of six runs, with all 19 witnesses passing.\n\n**What the rule says:**\n- **Applies when:** the subject is a vehicle, it occupies a bus-stop curb zone and is not a bus, or it occupies a taxicab-stand curb zone and is not a taxicab.\n- **Duty:** for each such zone, the vehicle must not be at rest unless the exception in the definition of \"stop\" holds or the passenger exception holds.\n- **Exception in the definition of \"stop\":** any one of these:\n  - another road user in its path ahead within the standstill gap, or closing in on it;\n  - a police officer's stop direction;\n  - a stop sign or red signal at the stopping place, which is the stop line, a crosswalk, or the intersection's edge;\n  - a railway signal flashing or its gate lowering or down.\n- **Passenger exception:** a passenger vehicle at rest there with a door open, both times within their limits, and no bus or taxicab waiting behind within reach.\n\n**Gate runs:**\n1. **BUILD_FAIL:** the witnesses wrote speeds as `0`, which doesn't build for `Q`; changed to `Q.zero`.\n2. **VACUOUS:** the passenger exception re-checked the zone as a separate condition. No witness with a definite expected verdict could make that condition matter: it only repeats the applicability, and the exception can never be true under this run's reading. I rewrote the duty as owed at every selected zone, which is the other form rule 3c allows. \"Stop there\" is then that same zone, and given the applicability the two forms mean the same thing.\n3. **OK.**\n\nI added nine witnesses (`branch_5` to `branch_13`) beyond the planned ten. They cover closing traffic, the stop sign, the red signal, both railway conditions, a bus waiting behind, a motorcycle (excluded from passenger vehicles), a halt that is too long, and a door left open too long. I declared no narrowings.\n\nTwo doubts are recorded in `node_report.json` for the operator:\n- **v8:** this run's reading puts no class in the passenger-vehicle group (`DEF-NRS-484A-160::passenger_vehicle`), so the passenger exception is never true. A car that meets every other condition gets \"unknown\", never \"compliant\". The node expects this outcome, but it means the exception never clears a violation in practice.\n- **v10:** someone should confirm that the \"for every selected zone\" form states what the node means by re-checking the zone.\n\nOne shell call was refused because it wasn't the exact gate command. It didn't count as a gate run.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 38327,
+  "type": "result",
+  "duration_ms": 628863,
+  "uuid": "f5130cba-53aa-4ef9-a9af-e2069f617553",
+  "ttft_stream_ms": 1584,
+  "time_to_request_ms": 620,
+  "first_content_frame_ms": 1585,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 43994,
+    "cacheReadInputTokens": 1571779,
+    "cacheCreationInputTokens": 142746,
+    "webSearchRequests": 0,
+    "costUSD": 2.56995618,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 26130,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 142746,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:51:43.526Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

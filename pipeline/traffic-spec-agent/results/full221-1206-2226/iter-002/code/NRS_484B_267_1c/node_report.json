@@ -1,0 +1,9 @@
+{
+  "doubts": [
+    {
+      "span": "p1",
+      "why": "The record reads 'immediate approach' as prim.closest_approach_within with p.siren_warning_horizon (8 s) and closest distance <= p.siren_warning_clearance, and makes the stop due once that approach (with the lamp lit) has held at every observation of the last p.pull_over_time (8 s); the rule is written exactly so (holdsFor .time p.pull_over_time (approach and lamp), inside since(not passed)). Under the primitive's own constant-velocity prediction, a vehicle that really keeps a constant closing speed has time-to-closest-approach at most 8 s for only the last 8 s before it is abreast, so the 8 s hold is first met at the very observation where it comes abreast: the duty to stop is never due while it is still behind. The planned narrative of stop_emergency_vehicle_not_yet_passed_halt ('closed on s from behind at 20 m/s for longer than the pull-over time and is still 25 m behind s') cannot hold under the record's own reading; the witnesses had to use an ambulance slowing from 30 to 22 m/s, 16 m behind at the judged instant. With horizon equal to pull-over time the duty arises in practice only for an emergency vehicle that brakes as it approaches.",
+      "check": "Decide whether the operationalization of p1 should look further ahead than the pull-over time (a horizon longer than p.pull_over_time), or measure the pull-over time from the onset of the immediate approach (time since it rose) rather than require the horizon-bounded approach to hold throughout; and correct the halt narrative accordingly."
+    }
+  ]
+}

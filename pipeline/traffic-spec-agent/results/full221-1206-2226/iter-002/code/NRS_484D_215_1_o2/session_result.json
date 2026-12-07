@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 113501,
+  "stop_reason": "end_turn",
+  "session_id": "49703b1a-81db-4c6b-a030-5ff8cf785a9a",
+  "total_cost_usd": 1.09335622,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 76353,
+   "cache_read_input_tokens": 526261,
+   "output_tokens": 13891,
+   "output_tokens_details": {
+    "thinking_tokens": 4416
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 76353,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 801,
+     "cache_read_input_tokens": 79009,
+     "cache_creation_input_tokens": 2055,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2055
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 13891,
+    "cacheReadInputTokens": 526261,
+    "cacheCreationInputTokens": 76353,
+    "webSearchRequests": 0,
+    "costUSD": 1.09335622,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4416,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 76353,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for `NRS_484D_215_1_o2` passes the gate: it returned **OK** on the first run, with 10 witnesses. After that I only added explanatory comments to the rule file's header, then re-ran the gate once more and got OK again. That used 2 of the 6 runs.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484D/NRS_484D_215_1_o2.lean`):\n- **Who it applies to:** a motor vehicle (`DEF-NRS-484A-130::motor_vehicle`).\n- **When it applies:** all of these hold:\n  - the vehicle is moving, i.e. not at rest under `p.halt_speed_tolerance`;\n  - it is on a roadway or a shoulder that lies on a highway;\n  - it is one of the lamp times borrowed from NRS 484D.100: darkness, or visibility below `p.lamps_required_discernment_distance`, or a `lamps_on` regulatory sign whose conditions hold and which governs a region the vehicle is in;\n  - another vehicle is oncoming, with the gap between the two bodies at most 500 ft.\n- **What it requires:** the headlamps are on low beam. High beam or lamps off violates it.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484D/NRS_484D_215_1_o2.lean`): the seven planned scenarios, plus three I added so that each way the rule can apply is tested:\n- **branch_4:** the vehicle drives on the shoulder; expected violated.\n- **branch_5:** clear daylight, but a `lamps_on` sign governs the roadway; expected violated.\n- **branch_6:** clear daylight with no sign, so none of the lamp times holds; expected not applicable.\n\n**Two choices recorded as doubts** in `node_report.json` for the operator to review:\n- **f9:** the vehicle-aggregate check is written only on the oncoming car. For the subject it already follows from being a motor vehicle, so I didn't add it as a separate condition.\n- **f12/f13/f15:** the duty (neither high beam nor off) and the low-beam exception mean the same thing when the headlamp has only three states. The requirement is therefore written as the single test \"low beam\" rather than \"duty or exception\".\n\n`task_result.md` in the working directory has the full write-up, including how each span was written.",
+  "ttft_ms": 36668,
+  "type": "result",
+  "duration_ms": 177630,
+  "uuid": "01a629ea-b527-497a-a0fd-13f2a288d731",
+  "ttft_stream_ms": 1577,
+  "time_to_request_ms": 688,
+  "first_content_frame_ms": 1577,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 13891,
+    "cacheReadInputTokens": 526261,
+    "cacheCreationInputTokens": 76353,
+    "webSearchRequests": 0,
+    "costUSD": 1.09335622,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4416,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 76353,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:46:21.497Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

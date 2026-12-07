@@ -1,0 +1,328 @@
+{
+ "node_id": "NRS_484B_267_2d",
+ "law_refs": [
+  "NRS-484B-267-2d"
+ ],
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "2. Upon approaching",
+   "role": "trigger"
+  },
+  {
+   "id": "t2",
+   "text": "an authorized emergency vehicle or an official vehicle of a regulatory agency",
+   "role": "trigger"
+  },
+  {
+   "id": "t3",
+   "text": "which is moving or preparing to move in any direction",
+   "role": "trigger"
+  },
+  {
+   "id": "t4",
+   "text": "including, without limitation, arriving at or leaving the scene of a crash or other incident",
+   "role": "trigger"
+  },
+  {
+   "id": "t5",
+   "text": "and making use of flashing lights meeting the requirements of",
+   "role": "trigger"
+  },
+  {
+   "id": "t6",
+   "text": "subsection 3 of NRS 484A.480 [DEF-NRS-484A-480-3]",
+   "role": "reference"
+  },
+  {
+   "id": "t7",
+   "text": "the driver of any other vehicle shall",
+   "role": "subject"
+  },
+  {
+   "id": "t8",
+   "text": "except when otherwise directed by a law enforcement officer",
+   "role": "exception"
+  },
+  {
+   "id": "x1",
+   "text": "(d) If the authorized emergency vehicle or official vehicle of a regulatory agency is moving in the same direction of travel as the driver",
+   "role": "condition"
+  },
+  {
+   "id": "x0",
+   "text": "not drive abreast of or overtake the authorized emergency vehicle or official vehicle of a regulatory agency",
+   "role": "obligation"
+  },
+  {
+   "id": "d1",
+   "text": "4. As used in this section, “preparing to move” means any indication that is visible to an approaching driver that an authorized emergency vehicle or an official vehicle of a regulatory agency is about to move, including, without limitation:",
+   "role": "condition"
+  },
+  {
+   "id": "d2",
+   "text": "(a) A movement of the vehicle;",
+   "role": "condition"
+  },
+  {
+   "id": "d3",
+   "text": "or (b) The use of hand signals by the driver of the vehicle.",
+   "role": "condition"
+  }
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [],
+   "justification": "prim.closest_approach_within: 'under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon', with prim.closest_approach_distance, 'the centre distance at that closest approach', below p.siren_warning_clearance within p.siren_warning_horizon: s and the emergency vehicle close on each other. Their 'Not a stand-in for: contact between bodies, the clearance between bodies, or the danger of a crash' does not apply: they are read only as the approach the words name. Same mapping as NRS_484B_267_2a."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle is the admitted aggregate for 'authorized emergency vehicle' (\"a vehicle permitted to depart from certain traffic laws\"); ru.official_vehicle, 'a motor vehicle in official or contracted road service ... kind ∈ {..., regulatory_agency, ...}', with kind regulatory_agency for 'an official vehicle of a regulatory agency' ('regulatory agency' is no aggregate: the kind carries it). Its 'Not a stand-in for: an emergency vehicle' is kept: the two classes are read as alternatives. Same mapping as NRS_484B_267_1a."
+  },
+  {
+   "span": "t3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.motion.at_rest: 'The road user is at rest at the observation'; the emergency vehicle is moving where it is not at rest (p.halt_speed_tolerance). For item (d) the alternative 'or preparing to move' adds nothing: x1 requires the vehicle to be moving in the same direction of travel as s, and a moving vehicle satisfies 'moving or preparing to move' whatever indication it shows, so t3 reduces to e not at rest, the same leaf x1 reads. The definition of 'preparing to move' (d1, d3) is therefore a residue of scope none for this node; its (a) 'a movement of the vehicle' (d2) is the same not-at-rest reading."
+  },
+  {
+   "span": "t5",
+   "atoms": [
+    "sig.warning_lamp"
+   ],
+   "derived": [],
+   "source_spans": [
+    "t6"
+   ],
+   "justification": "sig.warning_lamp: 'a warning lamp lit; colour ∈ {red, blue, amber, white}, mode ∈ {flashing, rotating, steady}, facing ∈ {front, rear, side}', read with colour red, mode flashing and facing front, as the borrowed words of NRS 484A.480(3) state the lights: \"at least one flashing red warning lamp visible from the front\". 'Not a stand-in for: an audible warning' holds: no siren is read. Whether the lamp meets the standards approved by the Department of Public Safety is omitted under equipment_specification_of_observed_use."
+  },
+  {
+   "span": "t7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate=DEF-NRS-484A-320::vehicle, the admitted aggregate for 'vehicle' (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"); 'driver' is no aggregate and is read through the vehicle's controlled motion; 'other' is carried by s not being the emergency vehicle (same)."
+  },
+  {
+   "span": "t8",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction: 'a person directing traffic and the direction given; role ∈ {police_officer, ...}; indication ∈ {stop, proceed, slow, turn(dir)}', role police_officer for 'a law enforcement officer', any indication being a direction given otherwise; dev.governs, 'the travel regions whose traffic the device controls', ties it to a travel region (st.travel_region) s's footprint overlaps (rel.occupies: 'a road user's footprint overlaps a lane / region'). 'Not a stand-in for: a permission or a consent the role may give' holds: the indication itself is read. Same mapping as NRS_484B_267_1a."
+  },
+  {
+   "span": "x1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle",
+    "rel.same_direction"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The vehicle named is the emergency vehicle e of the trigger (same classes as t2). 'is moving' is e not at rest (drv.motion.at_rest, 'The road user is at rest at the observation'); 'in the same direction of travel as the driver' is rel.same_direction s e: 'headings aligned: the cosine of the angle between the headings is above its tolerance' (p.following_heading_tolerance)."
+  },
+  {
+   "span": "x0",
+   "atoms": [
+    "rel.longitudinal_overlap"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.passes_from_behind"
+   ],
+   "justification": "'drive abreast of': s is driving (not drv.motion.at_rest s) while rel.longitudinal_overlap s e is above zero: 'the bodies overlap along the subject's heading (side by side)'; its 'a projection, so neither a contact nor a distance between the bodies' is respected: it is read only as being abreast. 'overtake': drv.interaction.passes_from_behind s e, 'a draws wholly ahead of b, measured along b's heading, having come up from wholly behind b', which catches an overtaking whose abreast phase falls between observations."
+  },
+  {
+   "span": "d2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.motion.at_rest: a movement of the vehicle is the emergency vehicle not at rest at the observation ('The road user is at rest at the observation'); for item (d) it coincides with the 'is moving' of x1. Same mapping as NRS_484B_267_2a."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "t6",
+   "as": "definition",
+   "source": "DEF-NRS-484A-480-3",
+   "quote": "at least one flashing red warning lamp visible from the front"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "t4",
+   "why": "examples of a vehicle moving in any direction: a vehicle arriving at or leaving a scene is moving, so the duty is the same whether or not these words hold",
+   "scope": "none"
+  },
+  {
+   "span": "d1",
+   "why": "the definition of 'preparing to move' (any visible indication that the vehicle is about to move) widens only the alternative 'or preparing to move' of t3; item (d) applies only where the vehicle is moving in the same direction of travel as the driver (x1), and a moving vehicle already satisfies 'moving or preparing to move', so the duty of item (d) is the same whether or not any such indication is shown",
+   "scope": "none"
+  },
+  {
+   "span": "d3",
+   "why": "hand signals by the emergency vehicle's driver are an instance of 'preparing to move', which widens only the alternative 'or preparing to move' of t3; item (d) requires the vehicle to be moving in the same direction of travel (x1), which already satisfies 'moving or preparing to move', so the duty of item (d) is the same whether or not a hand signal is given",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "t8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user e of the scene other than s (not same s e) carries ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle or ru.official_vehicle of kind regulatory_agency, and shows a lit warning lamp of colour red, mode flashing, facing front (sig.warning_lamp); s is approaching e: prim.closest_approach_within s e with horizon p.siren_warning_horizon and prim.closest_approach_distance s e below p.siren_warning_clearance; and, by item (d), e is moving (not drv.motion.at_rest e, p.halt_speed_tolerance) in the same direction of travel as s (rel.same_direction s e, p.following_heading_tolerance), which also satisfies 'moving or preparing to move' of the trigger. Not applicable at an observation at which a dev.human_direction device of role police_officer, giving any indication, governs (dev.governs) a travel region (st.travel_region) that s occupies (rel.occupies).",
+ "obligation": "For every such e (the same selection: other than s, of the emergency or regulatory-agency class, showing the flashing red front lamp, approached by s, moving in s's direction of travel): it is not the case that s is not at rest (drv.motion.at_rest s, p.halt_speed_tolerance) while rel.longitudinal_overlap s e is above zero (driving abreast), and it is not the case that drv.interaction.passes_from_behind s e holds (overtaking; heading_tolerance p.following_heading_tolerance).",
+ "params": [
+  "p.siren_warning_clearance",
+  "p.siren_warning_horizon",
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "t7",
+   "why": "'the driver' is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t5",
+   "why": "the lamps' compliance with standards approved by the Department of Public Safety is omitted; the lit flashing red front lamp is checked",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "x0",
+   "why": "'abreast' is read as the two bodies' projections on s's heading sharing a length, with no lateral bound of its own: the approach the trigger reads keeps the two within the siren-warning clearance",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A police car of the authorized emergency vehicle aggregate moves at 15 m/s in the right lane with a lit flashing red front lamp; s, in the left lane of the same direction at 22 m/s, comes up alongside it so that their bodies overlap along s's heading."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s slows to the police car's speed and stays wholly behind it (overlap negative) while approaching."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The police car's warning lamps are all off while s comes alongside it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the police car's warning lamps are not observed by the source.",
+   "masked": [
+    "sig.warning_lamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The police car with a flashing red front lamp moves in the opposite direction toward s; their headings are opposed, so it is not moving in s's direction of travel."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As in forbid, but the samples skip the abreast phase: s is wholly behind the police car at one observation and wholly ahead of it at the next (overtaking), the police car still closing on s at that observation."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "The police car with a flashing red front lamp is at rest, its left turn indicator lit (preparing to move), while s comes up beside it: it is not moving in s's direction of travel, so item (d) is not engaged."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

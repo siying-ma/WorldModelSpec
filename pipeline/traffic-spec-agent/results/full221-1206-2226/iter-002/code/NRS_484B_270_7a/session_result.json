@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 94984,
+  "stop_reason": "end_turn",
+  "session_id": "6c4e83cc-265a-4f96-aa8a-e0a9ab74930c",
+  "total_cost_usd": 0.9712256399999999,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 70479,
+   "cache_read_input_tokens": 446082,
+   "output_tokens": 11491,
+   "output_tokens_details": {
+    "thinking_tokens": 4116
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 70479,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 779,
+     "cache_read_input_tokens": 73798,
+     "cache_creation_input_tokens": 1392,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1392
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 11491,
+    "cacheReadInputTokens": 446082,
+    "cacheCreationInputTokens": 70479,
+    "webSearchRequests": 0,
+    "costUSD": 0.9712256399999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4116,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 70479,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0144Ai5Yv8wT1pu4gGWrL1ev",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "No-op placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for NRS_484B_270_7a now passes the gate: the first gate run returned **OK** (8 witnesses, 5 names, composes nothing), so 5 of the 6 runs are unused.\n\n**The rule** follows the node's record exactly:\n- **Who it binds:** the subject `s` is anyone in the bicycle, electric bicycle or electric scooter group. It is written as three `ru_aggregate` atoms joined by \"or\".\n- **When it applies:** always (`tt`).\n- **What is forbidden:** for every motor vehicle `v` other than `s`, all four of these must not hold together:\n  - `s` is moving (not at rest within `p.halt_speed_tolerance`);\n  - their centres approach each other within `p.conflict_horizon`;\n  - their closest centre distance is below `p.conflict_clearance`;\n  - `v` decelerates by at least `p.conflict_response_deceleration`.\n- **What ties `v` to `s`:** the two closest-approach primitives. Where the centres never approach, the \"approach\" condition is false and so nothing is forbidden.\n- **Choices:** none beyond the record. There are no narrowings of my own and the declarations are as the harness wrote them.\n\n**The witnesses** each use a single scene, because the rule only reads the moment being judged:\n- **forbid** (violated): a cyclist swerves into the car's path, the centres meet at 1.5 s, and the car brakes at 4 m/s².\n- **permit** (compliant): the cyclist rides at the lane edge, the closest distance is 3.5 m, and the car does not brake.\n- **idle** (not applicable): the subject is a pedestrian.\n- **blind** (unknown): the forbid scene with the car's acceleration hidden.\n- **branch_1** (compliant): no motor vehicle in the scene.\n- **branch_2** (compliant): the cyclist stands still in the car's path.\n- **branch_3** (compliant, my addition): the car moves away from the cyclist while braking, so they never approach.\n- **branch_4** (compliant, my addition): the car approaches and brakes but never gets closer than 3.5 m.\n\nI had no open doubts, so I wrote no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 5526,
+  "type": "result",
+  "duration_ms": 112471,
+  "uuid": "f54bb7b8-fa12-4018-84c5-1657ccda6d85",
+  "ttft_stream_ms": 1326,
+  "time_to_request_ms": 647,
+  "first_content_frame_ms": 1327,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 11491,
+    "cacheReadInputTokens": 446082,
+    "cacheCreationInputTokens": 70479,
+    "webSearchRequests": 0,
+    "costUSD": 0.9712256399999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4116,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 70479,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:41:02.868Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

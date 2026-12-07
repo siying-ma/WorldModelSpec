@@ -1,0 +1,311 @@
+{
+ "node_id": "LVMC_11_30_020_o1",
+ "law_refs": [
+  "LVMC-11-30-020"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "When traffic-control signals are not in place or not in operation",
+   "role": "trigger"
+  },
+  {
+   "id": "t2",
+   "text": "the driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t3",
+   "text": "shall yield the right-of-way",
+   "role": "obligation"
+  },
+  {
+   "id": "t4",
+   "text": "slowing down or stopping if need be to so yield",
+   "role": "standard"
+  },
+  {
+   "id": "t5",
+   "text": "to a pedestrian",
+   "role": "condition"
+  },
+  {
+   "id": "t6",
+   "text": "crossing the roadway upon which the vehicle is traveling",
+   "role": "condition"
+  },
+  {
+   "id": "t7",
+   "text": "or when the pedestrian is approaching so closely from the opposite one-half of the roadway as to be in danger",
+   "role": "condition"
+  },
+  {
+   "id": "t8",
+   "text": "but no pedestrian shall suddenly leave a curb or other place of safety and walk or run into the path of a vehicle which is so close that it is impossible for the driver to yield",
+   "role": "sibling"
+  },
+  {
+   "id": "t9",
+   "text": "A pedestrians' right-of-way in a crosswalk is modified under the condition and as stated in Section 11.30.060 [LVMC-11-30-060-A, LVMC-11-30-060-B]",
+   "role": "reference"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.control.stop_go_signal_operating"
+   ],
+   "justification": "DEF-NRS-484A-290 makes a traffic-control signal a device “by which traffic is alternately directed to stop or proceed”. drv.control.stop_go_signal_operating (proposed in this plan) holds where a head in that stop-and-go cycle governs, governs a carrier entering, marks the entrance of, or directs crossing on a region, so “not in place or not in operation” is its negation: no such head is associated with the region, or every associated head shows only flashing_red, flashing_yellow or dark, or is covered or inoperative (dev.inoperative), none of which alternately directs traffic to stop or proceed. The place of the signals is the place of the crossing: the crosswalks and intersections the pedestrian occupies (rel.occupies: “a road user's footprint overlaps a lane / region”; st.crosswalk; st.intersection), so a head governing a lane far downstream of a mid-block crossing is not in place at it. The kinds claimed are those the region quantifier ranges over; rel.occupies anchors them to the pedestrian."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "“Vehicle” is admitted as DEF-NRS-484A-320::vehicle (“every device in, upon or by which any person or property is or may be transported or drawn upon a highway”, with its four exclusions), claimed as ru.aggregate and never expanded into classes. “Driver” (DEF-NRS-484A-080: one who “drives or is in actual physical control of a vehicle”) is a relational role, not membership: it is read through the vehicle's controlled motion (observable_reading, agency), so the duty binds the vehicle s. Mapping reused from the run's index (“The driver of a vehicle”)."
+  },
+  {
+   "span": "t3",
+   "atoms": [
+    "kin.accel_longitudinal"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "DEF-NRS-484A-210: right-of-way is the right “to proceed in a lawful manner in preference to another vehicle or pedestrian approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other”. To yield it is to grant the pedestrian precedence: the vehicle does not proceed into the conflict, being at rest (drv.motion.at_rest: “complete cessation from movement, observed on the sampled speed”) or slowing (kin.accel_longitudinal: “acceleration along heading, signed”). Its exclusion “Not a stand-in for: speed” is respected: the deceleration is read as the act of slowing, not as a speed. When precedence is owed is the standard of t4."
+  },
+  {
+   "span": "t5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "“a pedestrian”: admitted aggregate DEF-NRS-484A-165::pedestrian (“a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device”), claimed as ru.aggregate for the road user p the rule quantifies over. p is no binder: the duty exists only while such a pedestrian is present, and the scene with none is judged (not applicable) for s alone."
+  },
+  {
+   "span": "t6",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "“crossing the roadway upon which the vehicle is traveling”: the pedestrian's footprint and the vehicle's both overlap one roadway region r (rel.occupies: “a road user's footprint overlaps a lane / region”; st.roadway: “the part of a highway improved for vehicular traffic, excluding shoulder”, which is DEF-NRS-484A-220's “that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder”). This reuses the run's mapping of “crossing a roadway” (LVMC_11_30_060_A). st.roadway's exclusion (not the sidewalk) holds: a pedestrian on a sidewalk or shoulder is not on r. The vehicle's travelling upon r is its presence on r; a vehicle at rest there already yields."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "t4",
+   "standard": "slowing down or stopping if need be to so yield",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "Traffic conflict technique: the need to yield (the right-of-way definition's danger of a crash from direction, speed and proximity) is an approach of the centres of vehicle and pedestrian, under constant velocities, within the time-to-collision horizon to a closest centre distance below the conflict clearance; slowing down is a longitudinal deceleration at least the conflict-response bound, above coasting and engine-braking levels; stopping is being at rest within the source's speed resolution. Direction, speed and proximity are all read through the constant-velocity projection.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "t9",
+   "rule": "LVMC_11_30_060_A",
+   "map": {
+    "s": "p"
+   },
+   "as": "exception",
+   "reads": "rule"
+  },
+  {
+   "span": "t9",
+   "rule": "LVMC_11_30_060_B",
+   "map": {
+    "s": "p"
+   },
+   "as": "exception",
+   "reads": "rule"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "t7",
+   "why": "The alternative adds no restriction and no situation: a pedestrian on the opposite one-half of the roadway approaching the vehicle's half is on the same roadway, so already a pedestrian crossing the roadway upon which the vehicle travels (t6, read as occupancy of that roadway), and the danger it names is the danger of a crash that the right-of-way definition already makes the occasion of the yield (t4). The disjunct is subsumed by t6, so the duty is the same whether or not its words hold.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The vehicle s occupies a roadway r (rel.occupies, st.roadway) that some pedestrian p (ru.aggregate=DEF-NRS-484A-165::pedestrian, a road user other than s) also occupies; no traffic-control signal is operating at p's place: drv.control.stop_go_signal_operating holds for no crosswalk and no intersection that p occupies; and neither LVMC_11_30_060_A nor LVMC_11_30_060_B applies (ruleApplies) with its subject s mapped to p.",
+ "obligation": "For every pedestrian p selected as in the applicability (re-bound with the same roadway shared with s, the same absence of an operating signal at the crosswalks and intersections p occupies, and the same two exceptions): where the centres of s and p approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) and their centre distance at that closest approach is below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance, same horizon), s yields: s is at rest (drv.motion.at_rest with p.halt_speed_tolerance) or its longitudinal acceleration (kin.accel_longitudinal) is at most the negative of p.conflict_response_deceleration. Judged at every observation.",
+ "params": [
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "t1",
+   "why": "That a signal head is an official device placed or erected by a public authority or railroad is read from its presence in the scene.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "t2",
+   "why": "“the driver” is read through the vehicle's controlled motion: the duty binds the vehicle whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t4",
+   "why": "Slowing down is read at each observation as a longitudinal deceleration of at least the conflict-response bound, stopping as being at rest; a vehicle slowing more gently while the conflict persists is not read as yielding.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "No traffic signal or pedestrian signal head in the scene. Vehicle s travels in a lane of roadway r at a steady speed with zero longitudinal acceleration toward a marked crosswalk c on r, on which pedestrian p walks across s's lane; both occupy r, p occupies c. The centres of s and p approach within the conflict horizon to below the conflict clearance; s is not at rest and not decelerating."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s decelerates more strongly than the conflict-response deceleration at every observation of the conflict until it comes to rest short of c."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Vehicle s travels on roadway r; no pedestrian is in the scene. No other road user is present, and the rule is still decided for s alone."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's longitudinal acceleration is not observed: s is moving and in conflict with p, and whether it is slowing cannot be decided.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but c marks the entrance of the lane s travels in, which a traffic signal head, uncovered and not inoperative, displaying circular_green governs: a signal is in operation at p's crosswalk."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As branch_1, but the head displays flashing_yellow only: it does not alternately direct traffic to stop or proceed, so the signal is not in operation and the duty applies."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but p crosses r away from any crosswalk, at no pedestrian tunnel or overpass and with no pedestrians_prohibited sign: LVMC_11_30_060_A applies to p, and the vehicle's duty toward p is lifted."
+  },
+  {
+   "name": "branch_4",
+   "expected": "compliant",
+   "narrative": "As forbid, but s is at rest short of c while p crosses."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic conflict technique (Hyden 1987); FHWA Surrogate Safety Assessment Model"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "traffic conflict technique (Hyden 1987); AASHTO passenger-car design vehicle"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "vehicle coast-down and engine-braking decelerations; evasive-action criteria of the traffic conflict technique"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of the acquisition profile; standstill thresholds of naturalistic-driving data reduction"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "LVMC_11_30_060_A": "8a22c60751dcff601ba09433ec32a963ad9eff69b62fb6c8665c8fea961ca8b8",
+  "LVMC_11_30_060_B": "b93e9f2f9f6328ce2f51a2665c4acda9d25475658e6ce572435b96015aba1ec4"
+ },
+ "planned_on_concepts": {
+  "drv.control.stop_go_signal_operating": {
+   "kind": "formula",
+   "args": [
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

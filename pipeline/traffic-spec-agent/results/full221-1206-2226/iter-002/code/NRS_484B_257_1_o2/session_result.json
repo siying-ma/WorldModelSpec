@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 430059,
+  "stop_reason": "end_turn",
+  "session_id": "ec9a4701-297a-45ea-9582-4f6a98cfa3af",
+  "total_cost_usd": 2.68175798,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 148377,
+   "cache_read_input_tokens": 1353249,
+   "output_tokens": 49010,
+   "output_tokens_details": {
+    "thinking_tokens": 35101
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 148377,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1014,
+     "cache_read_input_tokens": 151100,
+     "cache_creation_input_tokens": 1988,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1988
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 49010,
+    "cacheReadInputTokens": 1353249,
+    "cacheCreationInputTokens": 148377,
+    "webSearchRequests": 0,
+    "costUSD": 2.68175798,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 35101,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 148377,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its second run (2 of 6 runs used): 11 witnesses, no defects, and the rule composes no other rule.\n\n**The rule** (`NRS_484B_257_1_o2.lean`):\n- **Applicability:** the rule applies when, for some intersection x and some approach lane c that enters it, all of these hold:\n  - the subject is in x and moving;\n  - a stop sign or yield sign governs c;\n  - its most recent entry into x came from c, and while on c before that entry it was at rest. Under a yield sign with no stop sign, a deceleration stronger than `p.deceleration_resolution` also counts.\n  - no police officer directs traffic at x or c, and no traffic signal is running its stop-and-go cycle for x.\n- **Obligation:** it repeats that whole selection of x and c (`∀x ∀c (selection → duty)`). The duty is that, for every highway h with priority at x that c does not lie on, no other vehicle conflicts with the subject. A conflict needs two things:\n  - **Where the vehicle is:** it either entered x from a lane on h, or is still outside x on such a lane and close enough that its distance is at most its speed × `p.yield_critical_gap`.\n  - **A near-collision:** their centres come within `p.conflict_horizon` of each other, ending closer than `p.conflict_clearance`.\n- **\"The observation before its latest entry\":** the language has no \"previous observation\" operator. I expressed it with the entry concept plus `rises (¬P)`, which, at the moment of entry, means P was true one observation earlier. The same construction is used for the subject's lane and the other vehicle's lane.\n- **Narrowings:** none declared.\n\n**Witnesses:** the four planned scenarios (`forbid`, `permit`, `idle`, and `blind` with `st.on_way` masked) plus seven branch witnesses:\n- `branch_1`: yield sign only; the subject slows without stopping → violated.\n- `branch_2`: the other vehicle is still approaching, within the critical headway → violated.\n- `branch_3`: police officer at x → not applicable.\n- `branch_4`: police officer on the subject's lane → not applicable.\n- `branch_5`: green signal on the subject's lane → not applicable.\n- `branch_6`, `branch_7`: compliant; added after gate run 1 (below).\n\n**Gate run 1 (VACUOUS):** no witness exercised the police-officer exception as it is repeated inside the obligation. That repetition only matters when the exception removes one (x, c) pair while another pair still makes the rule apply. I added `branch_6` and `branch_7` to cover it. Each has a second intersection overlapping x, entered by a lane drawn over the subject's lane, with the police officer directing either the subject's lane or x. These scenes use deliberately unusual overlapping map data and serve only as tests.\n\nI wrote `task_result.md` and no `node_report.json`, because I had no doubt left about how the node maps its words.\n\nFiles are in the working directory:\n- `task_result.md`",
+  "ttft_ms": 176489,
+  "type": "result",
+  "duration_ms": 589258,
+  "uuid": "6ead6b8d-c003-4426-ba3b-a3746a64c755",
+  "ttft_stream_ms": 1345,
+  "time_to_request_ms": 721,
+  "first_content_frame_ms": 1345,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 49010,
+    "cacheReadInputTokens": 1353249,
+    "cacheCreationInputTokens": 148377,
+    "webSearchRequests": 0,
+    "costUSD": 2.68175798,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 35101,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 148377,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:32:50.818Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

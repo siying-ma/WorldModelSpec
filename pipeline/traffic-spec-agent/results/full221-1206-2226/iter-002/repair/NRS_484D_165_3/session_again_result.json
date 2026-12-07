@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 54100,
+  "stop_reason": "end_turn",
+  "session_id": "7511a8dc-b834-4f3f-a8b9-bdc120bc0d13",
+  "total_cost_usd": 1.7880911400000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 182055,
+   "cache_read_input_tokens": 182507,
+   "output_tokens": 6629,
+   "output_tokens_details": {
+    "thinking_tokens": 2506
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 182055,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 630,
+     "cache_read_input_tokens": 179191,
+     "cache_creation_input_tokens": 6180,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6180
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6629,
+    "cacheReadInputTokens": 182507,
+    "cacheCreationInputTokens": 182055,
+    "webSearchRequests": 0,
+    "costUSD": 1.7880911400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2506,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 182055,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've rewritten `record.jsonl` for NRS_484D_165_3. It fixes the vacuous gate result and the missing `why` the validator flagged. Nothing has been run on it yet; the gate and validator will check it next.\n\n- **Why the gate failed:** span c6 (\"during the times mentioned in NRS 484D.100\") is joined by \"and\" to c8 (\"insufficient light … within 1,000 feet\"). c8 is itself time (b) of NRS 484D.100, and at night also time (a), so whenever c8 holds the law is already in one of those times. Limb (c), the `lamps_on` sign, could therefore never change the verdict, which is the coder's diagnosis.\n- **Span c6 change:** c6 now maps only to `env.darkness` and `env.visibility` below the literal 1,000 feet, the same element as c8. Its justification quotes the borrowed words in full and explains why limb (c) adds no case. I removed `dev.regulatory_sign`, `dev.governs`, `prim.conditions_hold`, `st.travel_region` and the c6 use of `rel.occupies`. The applicability prose says why: dropping limb (c) narrows the times, but c8 already requires the light to be insufficient, so the overall applicability is the same.\n- **Span c7 reference:** it now has the `why` the validator asked for. Only the time qualifiers are borrowed. No rule of NRS 484D.100 is composed: this law states its own duty for parked or stopped vehicles, and NRS 484D.100 yields to it as a parked-vehicle exception.\n- **Scenarios:** I kept all seven. `branch_1` (a `lamps_on` sign in daylight) stays as a not-applicable case showing the sign alone does not trigger the duty. The `param_proposals` entry for `p.halt_speed_tolerance` is gone because that parameter is already in the catalogue.",
+  "ttft_ms": 25338,
+  "type": "result",
+  "duration_ms": 54831,
+  "uuid": "925d66e4-b68e-402b-8964-973d1c860df8",
+  "ttft_stream_ms": 1545,
+  "time_to_request_ms": 565,
+  "first_content_frame_ms": 1545,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 6629,
+    "cacheReadInputTokens": 182507,
+    "cacheCreationInputTokens": 182055,
+    "webSearchRequests": 0,
+    "costUSD": 1.7880911400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2506,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 182055,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:01:28.346Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

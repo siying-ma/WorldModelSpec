@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 39715,
+  "stop_reason": "end_turn",
+  "session_id": "6e241032-f44c-4920-9b64-34b90604e928",
+  "total_cost_usd": 1.7456802,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 180312,
+   "cache_read_input_tokens": 181950,
+   "output_tokens": 5404,
+   "output_tokens_details": {
+    "thinking_tokens": 935
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 180312,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 585,
+     "cache_read_input_tokens": 178634,
+     "cache_creation_input_tokens": 4994,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4994
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5404,
+    "cacheReadInputTokens": 181950,
+    "cacheCreationInputTokens": 180312,
+    "webSearchRequests": 0,
+    "costUSD": 1.7456802,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 935,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 180312,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the revised record to `record.jsonl`. Nothing has re-run the gate on it yet.\n\n**Why the gate failed:** the planned `branch_1` scene was a bus standing in a taxicab stand, expected to be violated. That can't be reached. The run's reading leaves every motor-vehicle class, the bus included, unresolved under `DEF-LVMC-11-02-140::taxicab`. Under the `ru.aggregate` contract, a road user with an unresolved class is unknown, never \"not a taxicab\". So the bus scene can only come out unknown, and a branch scenario can't expect unknown.\n\n**What changed in the record:**\n- **`branch_1`:** it is now a trailer tracked as its own road user, standing alone in a taxicab stand, expected violated. A trailer is the only vehicle class the reading decides is not a taxicab. The coder's extra witness `branch_9` already used this scene and the gate returned violated for it.\n- **`s6` justification:** it now says why the span uses the city's own taxicab definition rather than `ru.taxicab`, whose contract cites only NRS 484A.270. It also says the taxicab-stand limb is decided only for road users of a class the reading excludes.\n- **`param_proposals`:** I cleared it, because both parameters the rule uses are already in the catalogue.\n\nThe mappings, applicability, obligation, narrowings and the other scenarios are unchanged.\n\n**What the rule still can't decide:** in practice, any car, bus or other motor vehicle in a taxicab stand gets an unknown verdict, because the reading leaves the taxicab definition's coverage unresolved. Fixing that means changing how the reading classifies `DEF-LVMC-11-02-140::taxicab`, which this record can't do.",
+  "ttft_ms": 10879,
+  "type": "result",
+  "duration_ms": 41120,
+  "uuid": "670885c9-051b-47e7-9653-8fbbedede975",
+  "ttft_stream_ms": 2156,
+  "time_to_request_ms": 1288,
+  "first_content_frame_ms": 2156,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 4,
+    "outputTokens": 5404,
+    "cacheReadInputTokens": 181950,
+    "cacheCreationInputTokens": 180312,
+    "webSearchRequests": 0,
+    "costUSD": 1.7456802,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 935,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 180312,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:59:15.084Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

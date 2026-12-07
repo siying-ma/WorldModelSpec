@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 239176,
+  "stop_reason": "end_turn",
+  "session_id": "855f299f-2a9f-477c-bba1-87cca1695953",
+  "total_cost_usd": 1.6124464400000005,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 97392,
+   "cache_read_input_tokens": 589202,
+   "output_tokens": 28441,
+   "output_tokens_details": {
+    "thinking_tokens": 16354
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 97392,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 812,
+     "cache_read_input_tokens": 100336,
+     "cache_creation_input_tokens": 1767,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1767
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 28441,
+    "cacheReadInputTokens": 589202,
+    "cacheCreationInputTokens": 97392,
+    "webSearchRequests": 0,
+    "costUSD": 1.6124464400000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16354,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 97392,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first counted run, with all 16 witnesses giving their expected verdicts. It also confirmed that the rule composes NRS_484B_290_o1 and checked the two no-effect pairs for o2 and o3. One of the 6 runs was used. An earlier run on the untouched skeletons was not counted.\n\n**Rule** (`NRS_484B_287_1c.lean`):\n- **Who it covers:** pedestrians, via the `DEF-NRS-484A-165::pedestrian` aggregate.\n- **When it applies:** all of these must hold:\n  - The pedestrian is in no intersection, and any crosswalk it is in is marked.\n  - It is in a lane on a highway, with one intersection ahead and one behind along the lane's direction, and no other intersection between them.\n  - Devices are in operation at both intersections. That means a signal in its stop-and-go cycle, a stop/yield/flashing-red device on a lane entering the intersection, or a flashing-yellow head governing the intersection or such a lane.\n  - The NRS 484B.290 exception does not apply: no vehicle is one for which NRS_484B_290_o1 applies with this pedestrian as the protected person.\n- **The duty:** while on the roadway, the pedestrian must be moving along some lane it is in, using the halt-speed and along-way tolerances. Being in a marked crosswalk meets the duty.\n- **Narrowings:** I added none. Every span is written as the node maps it.\n\n**Witnesses:** all 10 planned scenarios, plus six extra `branch_` tests:\n- **branch_3, 4, 5 (violated):** the other device options (stop signs, and flashing-yellow heads on the intersections or on the entering lanes).\n- **branch_6, 7, 8 (not applicable):** a pedestrian in an unmarked crosswalk, a pedestrian whose body overlaps an intersection, and an intersection with no device lying between the pedestrian and the signalised one.\n\nOne simplification: `no_effect_2_target` reuses the scene of a vehicle approaching a blind pedestrian. It does not show the \"halted, then moves on\" sequence its narrative describes. NRS_484B_290_o3 has the same applicability as o1, so the scene only needs o3 to apply, and the gate confirmed it does.\n\nI found no defect in the node and wrote no `node_report.json`. The full account is in `task_result.md` in the working directory.",
+  "ttft_ms": 53228,
+  "type": "result",
+  "duration_ms": 378679,
+  "uuid": "d9d08f69-2c5b-4a73-b867-f45c1ef3771b",
+  "ttft_stream_ms": 1357,
+  "time_to_request_ms": 581,
+  "first_content_frame_ms": 1357,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 28441,
+    "cacheReadInputTokens": 589202,
+    "cacheCreationInputTokens": 97392,
+    "webSearchRequests": 0,
+    "costUSD": 1.6124464400000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16354,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 97392,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:33:48.983Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,115 @@
+{
+ "reviewer_verdict": "accept",
+ "rulings": [],
+ "unconfirmed": [],
+ "unusable": [],
+ "schema_defects": [],
+ "undecided": {
+  "facts": 0,
+  "contract": 0,
+  "unstated": 0
+ },
+ "inputs": "430ba141fa414deacbca6f4fe3ecc7d59b555603738191af2369a0e0e1d120d7",
+ "rulings_at": 2,
+ "final": true,
+ "outcome": {
+  "status": "accepted",
+  "reasons": [],
+  "advisories": [
+   "an upheld challenge is met by this body under the current contract; it stays an obligation: challenge 3fa33ef71c18 (t=0 ms), rechecked: the current contract: fails; the body: fails"
+  ],
+  "defer_stage": null
+ },
+ "rows": [
+  {
+   "id": "98194f844facccd40e2f",
+   "row": {
+    "key": "concept:drv.road.priority_way_at",
+    "subject": "drv.road.priority_way_at",
+    "iteration": 2,
+    "item": "divergence 1 (holds_wrongly) at t=0 ms: The intersection lies on h, but h has no incoming approach at this intersection. The only incoming travel region belongs to another way and is stop-controlled, so every approach is yield-controlled; the body's prohibition on controlled approaches of h holds vacuously. — contract: fails, body: holds; contract: \"Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.\"",
+    "ruling": "upheld",
+    "reason": "rechecked under the current contract: fails — The only recorded approach into x is lane 4, which lies on way 3 and not on h (region 2), so h has no approach into x. The stop sign on lane 4 does not change that. — \"at least one approach of h enters x; ... False where one of these fails decidedly, so false where h has no approach into x\"; the body: fails",
+    "schema": "concept_case/1",
+    "case_id": "3fa33ef71c18638e50354198e3e97acb3537595dee0950c12ff6311f0bfff479",
+    "kind": "holds_wrongly",
+    "situation": "The intersection lies on h, but h has no incoming approach at this intersection. The only incoming travel region belongs to another way and is stop-controlled, so every approach is yield-controlled; the body's prohibition on controlled approaches of h holds vacuously.",
+    "contract_words": "Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.",
+    "contract_verdict": "fails",
+    "contract_value": null,
+    "instance": {
+     "literals": {},
+     "nats": {},
+     "params": {}
+    },
+    "grounding": {},
+    "regions": {
+     "x": 1,
+     "h": 2
+    },
+    "trace": {
+     "scenes": [
+      {
+       "t": 0,
+       "structures": [
+        {
+         "id": 1,
+         "kind": "intersection",
+         "ways": [
+          2,
+          3
+         ]
+        },
+        {
+         "id": 2,
+         "kind": "highway"
+        },
+        {
+         "id": 3,
+         "kind": "highway"
+        },
+        {
+         "id": 4,
+         "kind": "lane",
+         "ways": [
+          3
+         ],
+         "lane": {
+          "enters_intersection": 1
+         }
+        }
+       ],
+       "devices": [
+        {
+         "id": 5,
+         "kind": "stop_sign",
+         "governs": [
+          4
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "at": 0,
+    "verdict": "violated",
+    "value": null,
+    "contract_digest": "d4f1a1c6d25dd203b91a105f6ec2ac81520beafbd75198af2e7dcf629d16e3b6",
+    "body_digest": "3c5554b25570d81e595e15437c4a9e9c99010df33d142c4f8a177bd3546e7965",
+    "obligation": "satisfied",
+    "lineage": "3fa33ef71c18638e50354198e3e97acb3537595dee0950c12ff6311f0bfff479",
+    "predecessor": null,
+    "recheck": {
+     "answer": {
+      "verdict": "fails"
+     },
+     "quote": "at least one approach of h enters x; ... False where one of these fails decidedly, so false where h has no approach into x",
+     "contract_digest": "d4f1a1c6d25dd203b91a105f6ec2ac81520beafbd75198af2e7dcf629d16e3b6"
+    },
+    "ruling_id": "98194f844facccd40e2f",
+    "supersedes": "7d75a92b72472a069afd"
+   },
+   "supersedes": null
+  }
+ ]
+}

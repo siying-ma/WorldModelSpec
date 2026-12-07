@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "v8",
+   "why": "'except that the driver of a passenger vehicle may' is read only through ru.aggregate=DEF-NRS-484A-160::passenger_vehicle. The run's reading puts no class in that aggregate as included and leaves every motor-vehicle class unresolved. The written passenger exception is therefore never true: a car that meets every other limb (door open, halt and door times within bounds, no bus or taxicab waiting) gets an unknown verdict, never compliant. The record states this outcome. Still, a defeasance that cannot be satisfied under the run's reading means the exception never lifts a violation in practice.",
+   "check": "Decide whether the reading of DEF-NRS-484A-160::passenger_vehicle should include a class (for example by recording design capacity), or whether an exception that is permanently unknown is the intended result."},
+  {"span": "v10",
+   "why": "'stop there' must be bound again with the applicability's whole zone selection (rule 3c). The first version wrote it as an existential re-selection conjoined inside the passenger exception. The gate found those leaves VACUOUS: the conjunct repeats the applicability, and the exception is never true under this reading. The accepted rule instead writes the duty for every selected zone: forallRegion curb_zone w (s occupies w, and w is a bus_stop with s no bus or a taxicab_stand with s no taxicab) → (not at rest ∨ stop exception ∨ passenger exception). 'There' is thus the zone w. Given the applicability, the two forms are equivalent.",
+   "check": "Confirm that the universal form over the selected zones states the record's 'bound again with that whole selection'."}
+]}

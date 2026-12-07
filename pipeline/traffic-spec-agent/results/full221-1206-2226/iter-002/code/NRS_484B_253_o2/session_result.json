@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "1662f76f8fe7428685383a9984404f1b",
+ "result": {
+  "duration_api_ms": 278077,
+  "stop_reason": "end_turn",
+  "session_id": "3d4356fd-273d-4adf-9f0a-9420a13e076b",
+  "total_cost_usd": 1.96075264,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 121434,
+   "cache_read_input_tokens": 1021112,
+   "output_tokens": 30336,
+   "output_tokens_details": {
+    "thinking_tokens": 19408
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 121434,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 966,
+     "cache_read_input_tokens": 122770,
+     "cache_creation_input_tokens": 3375,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3375
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 30336,
+    "cacheReadInputTokens": 1021112,
+    "cacheCreationInputTokens": 121434,
+    "webSearchRequests": 0,
+    "costUSD": 1.96075264,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19408,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 121434,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run (1 of 6 used): 7 witnesses pass, and the composition with NRS_484B_413_2 is checked. After that run I only added comments to the rule file's header and did not run the gate again. The harness re-runs it on the final files.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_253_o2.lean`):\n- **When it applies:** s, a vehicle, enters an intersection x from an approach lane c it was on at the observation before.\n- **What it requires:** it is violated if another vehicle v meets every condition below at the moment s enters. It is compliant if no such vehicle exists.\n  - v was already in x at the observation before.\n  - v came into x through a lane pointing roughly opposite to c (dot product of the two lane directions below −`p.oncoming_heading_tolerance`).\n  - v showed a left signal, by indicator or by hand, at some point since it came onto that lane.\n  - v complies with NRS_484B_413_2.\n  - v is moving and turning left: its yaw rate is above `p.yaw_rate_resolution`.\n  - The two vehicles' centres would come within `p.conflict_clearance` of each other within `p.conflict_horizon`.\n- **More than one approach lane:** the check is made for every lane s entered from, as the lane-entry contract requires.\n- **One choice of my own, within the record's words:** I split \"a signal at some point since v came onto its lane\" into two stretches: v's time on its approach lane before entering x, and its time inside x. Together they cover every observation from v reaching its lane until now. I declared no narrowings.\n\n**The witnesses:** the four planned ones (`forbid`, `permit`, `idle`, `blind`) plus three extra violated cases:\n- `branch_1`: v's indicator is on only while it is on its approach lane.\n- `branch_2`: v gives a hand signal only on its approach lane.\n- `branch_3`: v gives a hand signal only inside x.\n\nThese make every signal check decide some witness. In all of them v turns only about 0.5° after entering x. That keeps NRS_484B_413_2 from engaging for v, so it counts as complied with.\n\n**One assumption that could break:** I spaced the witness scenes 50 ms apart without knowing the value of `p.heading_since_step_carla_scene_graph`. If that step were shorter than 50 ms, NRS_484B_413_2 would read as unknown in the violated witnesses and they would fail. The gate passed, so the spacing works with this run's value.\n\nNo doubts remain, so there is no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 88176,
+  "type": "result",
+  "duration_ms": 314389,
+  "uuid": "4af33796-55f9-4c1b-8fba-33b2ed6321f9",
+  "ttft_stream_ms": 1634,
+  "time_to_request_ms": 658,
+  "first_content_frame_ms": 1634,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 30336,
+    "cacheReadInputTokens": 1021112,
+    "cacheCreationInputTokens": 121434,
+    "webSearchRequests": 0,
+    "costUSD": 1.96075264,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 19408,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 121434,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T21:28:04.042Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
