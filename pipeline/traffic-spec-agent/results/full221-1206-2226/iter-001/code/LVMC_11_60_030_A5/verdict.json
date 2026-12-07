@@ -1,0 +1,1311 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 11 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "lit": "DEF-LVMC-11-02-150::tour_bus"
+        }
+       ],
+       "atom": "ru_aggregate",
+       "params": []
+      }
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "r"
+                },
+                {
+                 "lit": "bus_stop"
+                }
+               ],
+               "atom": "st_curb_zone_kind",
+               "params": []
+              },
+              "tt"
+             ]
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "curb_zone"
+          },
+          "var": "r"
+         },
+         {
+          "or": [
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "r"
+                  }
+                 ],
+                 "fact": "fact.route_terminus_at_region"
+                },
+                "tt"
+               ]
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "curb_zone"
+            },
+            "var": "r"
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "r"
+                  }
+                 ],
+                 "fact": "fact.route_terminus_at_region"
+                },
+                "tt"
+               ]
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "travel_region"
+            },
+            "var": "r"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "body": {
+           "and": [
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "t"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "var": "t"
+                 }
+                ],
+                "atom": "dev_governs",
+                "params": []
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "travel_region"
+             },
+             "var": "t"
+            },
+            {
+             "and": [
+              {
+               "cmp": "ge",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "d"
+                 }
+                ],
+                "measure": "dev_zone_sign_duration_limit"
+               },
+               "rhs": {
+                "lit": {
+                 "den": 1,
+                 "num": 0
+                },
+                "unit": "second"
+               }
+              },
+              "tt"
+             ]
+            }
+           ]
+          },
+          "exists_device": {
+           "lit": "zone_sign"
+          },
+          "var": "d"
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "t"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "var": "t"
+                 }
+                ],
+                "atom": "dev_governs",
+                "params": []
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "travel_region"
+             },
+             "var": "t"
+            },
+            {
+             "and": [
+              {
+               "cmp": "ge",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "d"
+                 }
+                ],
+                "measure": "dev_zone_sign_duration_limit"
+               },
+               "rhs": {
+                "lit": {
+                 "den": 1,
+                 "num": 0
+                },
+                "unit": "second"
+               }
+              },
+              "tt"
+             ]
+            }
+           ]
+          },
+          "exists_device": {
+           "lit": "regulatory_sign"
+          },
+          "var": "d"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-030::bus"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.route_terminus_at_region"
+   ],
+   "id": "LVMC_11_60_030_A5",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-60-030-A5"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "or": [
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "r"
+             },
+             {
+              "lit": "bus_stop"
+             }
+            ],
+            "atom": "st_curb_zone_kind",
+            "params": []
+           },
+           {
+            "or": [
+             {
+              "body": {
+               "and": [
+                {
+                 "body": {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "t"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "var": "t"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "exists_region": {
+                  "lit": "travel_region"
+                 },
+                 "var": "t"
+                },
+                {
+                 "and": [
+                  {
+                   "cmp": "ge",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "d"
+                     }
+                    ],
+                    "measure": "dev_zone_sign_duration_limit"
+                   },
+                   "rhs": {
+                    "lit": {
+                     "den": 1,
+                     "num": 0
+                    },
+                    "unit": "second"
+                   }
+                  },
+                  {
+                   "and": [
+                    {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "derived": "drv_motion_standing",
+                       "params": [
+                        {
+                         "param": "p.halt_speed_tolerance"
+                        }
+                       ]
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "r"
+                        }
+                       ],
+                       "atom": "rel_occupies",
+                       "params": []
+                      }
+                     ]
+                    },
+                    {
+                     "cmp": "gt",
+                     "lhs": {
+                      "since_rise": {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "drv_motion_standing",
+                         "params": [
+                          {
+                           "param": "p.halt_speed_tolerance"
+                          }
+                         ]
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "r"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        }
+                       ]
+                      }
+                     },
+                     "rhs": {
+                      "args": [
+                       {
+                        "var": "d"
+                       }
+                      ],
+                      "measure": "dev_zone_sign_duration_limit"
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_device": {
+               "lit": "zone_sign"
+              },
+              "var": "d"
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "body": {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "t"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "var": "t"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "exists_region": {
+                  "lit": "travel_region"
+                 },
+                 "var": "t"
+                },
+                {
+                 "and": [
+                  {
+                   "cmp": "ge",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "d"
+                     }
+                    ],
+                    "measure": "dev_zone_sign_duration_limit"
+                   },
+                   "rhs": {
+                    "lit": {
+                     "den": 1,
+                     "num": 0
+                    },
+                    "unit": "second"
+                   }
+                  },
+                  {
+                   "and": [
+                    {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "derived": "drv_motion_standing",
+                       "params": [
+                        {
+                         "param": "p.halt_speed_tolerance"
+                        }
+                       ]
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "r"
+                        }
+                       ],
+                       "atom": "rel_occupies",
+                       "params": []
+                      }
+                     ]
+                    },
+                    {
+                     "cmp": "gt",
+                     "lhs": {
+                      "since_rise": {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "drv_motion_standing",
+                         "params": [
+                          {
+                           "param": "p.halt_speed_tolerance"
+                          }
+                         ]
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "r"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        }
+                       ]
+                      }
+                     },
+                     "rhs": {
+                      "args": [
+                       {
+                        "var": "d"
+                       }
+                      ],
+                      "measure": "dev_zone_sign_duration_limit"
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_device": {
+               "lit": "regulatory_sign"
+              },
+              "var": "d"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "curb_zone"
+       },
+       "var": "r"
+      },
+      {
+       "or": [
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "fact": "fact.route_terminus_at_region"
+             },
+             {
+              "or": [
+               {
+                "body": {
+                 "and": [
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "t"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "var": "t"
+                       }
+                      ],
+                      "atom": "dev_governs",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "travel_region"
+                   },
+                   "var": "t"
+                  },
+                  {
+                   "and": [
+                    {
+                     "cmp": "ge",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "d"
+                       }
+                      ],
+                      "measure": "dev_zone_sign_duration_limit"
+                     },
+                     "rhs": {
+                      "lit": {
+                       "den": 1,
+                       "num": 0
+                      },
+                      "unit": "second"
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "drv_motion_standing",
+                         "params": [
+                          {
+                           "param": "p.halt_speed_tolerance"
+                          }
+                         ]
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "r"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        }
+                       ]
+                      },
+                      {
+                       "cmp": "gt",
+                       "lhs": {
+                        "since_rise": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            }
+                           ],
+                           "derived": "drv_motion_standing",
+                           "params": [
+                            {
+                             "param": "p.halt_speed_tolerance"
+                            }
+                           ]
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "r"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          }
+                         ]
+                        }
+                       },
+                       "rhs": {
+                        "args": [
+                         {
+                          "var": "d"
+                         }
+                        ],
+                        "measure": "dev_zone_sign_duration_limit"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "exists_device": {
+                 "lit": "zone_sign"
+                },
+                "var": "d"
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "t"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "var": "t"
+                       }
+                      ],
+                      "atom": "dev_governs",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "travel_region"
+                   },
+                   "var": "t"
+                  },
+                  {
+                   "and": [
+                    {
+                     "cmp": "ge",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "d"
+                       }
+                      ],
+                      "measure": "dev_zone_sign_duration_limit"
+                     },
+                     "rhs": {
+                      "lit": {
+                       "den": 1,
+                       "num": 0
+                      },
+                      "unit": "second"
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "drv_motion_standing",
+                         "params": [
+                          {
+                           "param": "p.halt_speed_tolerance"
+                          }
+                         ]
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "r"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        }
+                       ]
+                      },
+                      {
+                       "cmp": "gt",
+                       "lhs": {
+                        "since_rise": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            }
+                           ],
+                           "derived": "drv_motion_standing",
+                           "params": [
+                            {
+                             "param": "p.halt_speed_tolerance"
+                            }
+                           ]
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "r"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          }
+                         ]
+                        }
+                       },
+                       "rhs": {
+                        "args": [
+                         {
+                          "var": "d"
+                         }
+                        ],
+                        "measure": "dev_zone_sign_duration_limit"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "exists_device": {
+                 "lit": "regulatory_sign"
+                },
+                "var": "d"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "curb_zone"
+         },
+         "var": "r"
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "fact": "fact.route_terminus_at_region"
+             },
+             {
+              "or": [
+               {
+                "body": {
+                 "and": [
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "t"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "var": "t"
+                       }
+                      ],
+                      "atom": "dev_governs",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "travel_region"
+                   },
+                   "var": "t"
+                  },
+                  {
+                   "and": [
+                    {
+                     "cmp": "ge",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "d"
+                       }
+                      ],
+                      "measure": "dev_zone_sign_duration_limit"
+                     },
+                     "rhs": {
+                      "lit": {
+                       "den": 1,
+                       "num": 0
+                      },
+                      "unit": "second"
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "drv_motion_standing",
+                         "params": [
+                          {
+                           "param": "p.halt_speed_tolerance"
+                          }
+                         ]
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "r"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        }
+                       ]
+                      },
+                      {
+                       "cmp": "gt",
+                       "lhs": {
+                        "since_rise": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            }
+                           ],
+                           "derived": "drv_motion_standing",
+                           "params": [
+                            {
+                             "param": "p.halt_speed_tolerance"
+                            }
+                           ]
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "r"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          }
+                         ]
+                        }
+                       },
+                       "rhs": {
+                        "args": [
+                         {
+                          "var": "d"
+                         }
+                        ],
+                        "measure": "dev_zone_sign_duration_limit"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "exists_device": {
+                 "lit": "zone_sign"
+                },
+                "var": "d"
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "t"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "var": "t"
+                       }
+                      ],
+                      "atom": "dev_governs",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "travel_region"
+                   },
+                   "var": "t"
+                  },
+                  {
+                   "and": [
+                    {
+                     "cmp": "ge",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "d"
+                       }
+                      ],
+                      "measure": "dev_zone_sign_duration_limit"
+                     },
+                     "rhs": {
+                      "lit": {
+                       "den": 1,
+                       "num": 0
+                      },
+                      "unit": "second"
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "drv_motion_standing",
+                         "params": [
+                          {
+                           "param": "p.halt_speed_tolerance"
+                          }
+                         ]
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "r"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        }
+                       ]
+                      },
+                      {
+                       "cmp": "gt",
+                       "lhs": {
+                        "since_rise": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            }
+                           ],
+                           "derived": "drv_motion_standing",
+                           "params": [
+                            {
+                             "param": "p.halt_speed_tolerance"
+                            }
+                           ]
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            },
+                            {
+                             "var": "r"
+                            }
+                           ],
+                           "atom": "rel_occupies",
+                           "params": []
+                          }
+                         ]
+                        }
+                       },
+                       "rhs": {
+                        "args": [
+                         {
+                          "var": "d"
+                         }
+                        ],
+                        "measure": "dev_zone_sign_duration_limit"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "exists_device": {
+                 "lit": "regulatory_sign"
+                },
+                "var": "d"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "travel_region"
+         },
+         "var": "r"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "5ec662bbfc2c2f3e57f836d6",
+  "candidate_digest": "c30e17e27a1168b803349fc0cef169a5dcde47bf37dc470070b215565439a2fa"
+ }
+}

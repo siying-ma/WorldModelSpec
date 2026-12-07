@@ -1,0 +1,247 @@
+{
+ "node_id": "NRS_484B_473_2",
+ "law_refs": [
+  "NRS-484B-473-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "2. Whenever lights are displayed",
+   "role": "trigger"
+  },
+  {
+   "id": "s2",
+   "text": "upon a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "lawfully",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "parked",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "at nighttime",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "upon any highway",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "such lights shall be depressed or dimmed",
+   "role": "obligation"
+  },
+  {
+   "id": "s8",
+   "text": "in the event cowl or parking lamps are not used.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "sig.headlamp"
+   ],
+   "derived": [],
+   "justification": "The lights that can be depressed or dimmed are the headlamps: sig.headlamp 'headlamp state ∈ {off, low_beam, high_beam}'; lights displayed is a state other than off."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; one ru.aggregate atom, never expanded."
+  },
+  {
+   "span": "s4",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "'parked' is DEF-NRS-484A-155: \"the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\": standing (drv.motion.standing, DEF-NRS-484A-250, at rest with no door open, an open door being the conduct of loading or unloading), or a halt (drv.motion.at_rest) held at every observation of the last p.commercial_loading_dwell_time, beyond which loading with a door open is no longer temporary."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "env.darkness"
+   ],
+   "derived": [],
+   "justification": "env.darkness: 'insufficient natural light; the boundary relative to sunset and sunrise is a reading parameter' denotes nighttime as the scene observes it; no calendar assumption is needed."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway 'the entire public way between its boundary lines, including sidewalks and shoulders' (DEF-NRS-484A-095); 'upon' it is s's footprint overlapping it (rel.occupies), the anchor."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "sig.headlamp"
+   ],
+   "derived": [],
+   "justification": "Headlamps 'depressed or dimmed' are the lower beam: sig.headlamp state low_beam; high_beam is the undimmed state the duty forbids."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "sig.headlamp"
+   ],
+   "derived": [],
+   "justification": "The words state which displayed lights the duty concerns: lights used in place of the cowl or parking lamps, i.e. the headlamps (sig.headlamp not off). sig.position_lamp ('position, parking, cowl or tail lamps lit') cannot tell the parking or cowl lamps from the tail lamps, which are lit whenever headlamps are, so it would make the duty never apply; the reading that the dimming duty bears on the headlamps whenever they are displayed carries the words."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s3",
+   "op": "lawful",
+   "who": "s",
+   "scope": "purpose",
+   "purpose": "standing_or_parking",
+   "why": "'lawfully parked' names no rule: s complies with the rules that constrain where, when and how long a road user may stand or be parked, the continuing state the word qualifies."
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is of the aggregate DEF-NRS-484A-320::vehicle; its headlamps are displayed (sig.headlamp state low_beam or high_beam); it is parked: standing (drv.motion.standing, p.halt_speed_tolerance), or at rest (drv.motion.at_rest) at every observation of the window of length p.commercial_loading_dwell_time behind; it complies with every rule of purpose standing_or_parking engaged for it (lawful purpose standing_or_parking s); env.darkness holds; and its footprint overlaps a highway (rel.occupies st.highway).",
+ "obligation": "s's headlamp state is low_beam (not high_beam).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.commercial_loading_dwell_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s4",
+   "why": "The loading or unloading the parking definition excepts is read by its conduct, a door open (drv.motion.standing); 'temporarily' as a halt not yet held for p.commercial_loading_dwell_time.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "At night (darkness), car s stands at rest with doors closed at a curb of a highway where no parking or standing rule restricts it, its headlamps on high beam."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene, headlamps on low beam."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same parked car with headlamps on high beam in daylight (no darkness)."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the headlamp state is not observed.",
+   "masked": [
+    "sig.headlamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "At night, car s on high beam drives along the highway at 15 m/s."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "At night, car s parked with headlamps off and only its position lamps lit."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor and GNSS speed noise floors in naturalistic driving data"
+  },
+  {
+   "name": "p.commercial_loading_dwell_time",
+   "unit": "s",
+   "value": 1200,
+   "convention": "longest curbside dwell of a commercial vehicle delivering or collecting goods or passengers at one address, the upper end of observed urban delivery dwell times (about twenty minutes): a halt with a door open lasting longer is no longer expeditious loading or unloading",
+   "source": "urban freight curbside dwell-time studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

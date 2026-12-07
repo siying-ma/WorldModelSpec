@@ -1,0 +1,294 @@
+{
+ "node_id": "LVMC_11_28_060_o4",
+ "law_refs": [
+  "LVMC-11-28-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "No vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s2",
+   "text": "shall be equipped with",
+   "role": "sibling"
+  },
+  {
+   "id": "s3",
+   "text": "nor shall any person use",
+   "role": "sibling"
+  },
+  {
+   "id": "s4",
+   "text": "upon a vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "any siren, whistle, or bell",
+   "role": "sibling"
+  },
+  {
+   "id": "s6",
+   "text": "except as otherwise permitted in this Section",
+   "role": "sibling"
+  },
+  {
+   "id": "s7",
+   "text": "It is permissible, but not required, that any commercial vehicle be equipped with a theft alarm signal device which is so arranged that it cannot be used by the driver as an ordinary warning signal",
+   "role": "sibling"
+  },
+  {
+   "id": "s8",
+   "text": "Any authorized emergency vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s9",
+   "text": "may be equipped with a siren, whistle or bell capable of emitting sound audible under normal conditions from a distance of not less than five hundred feet",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "but such siren shall not be used",
+   "role": "sibling"
+  },
+  {
+   "id": "s11",
+   "text": "except when such vehicle is operated in response to an emergency call",
+   "role": "condition"
+  },
+  {
+   "id": "s12",
+   "text": "or in the immediate pursuit of an actual or suspected violator of the law",
+   "role": "condition"
+  },
+  {
+   "id": "s13",
+   "text": "in which said latter events",
+   "role": "condition"
+  },
+  {
+   "id": "s14",
+   "text": "the driver of such vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s15",
+   "text": "shall sound such sirens",
+   "role": "obligation"
+  },
+  {
+   "id": "s16",
+   "text": "when necessary to warn",
+   "role": "standard"
+  },
+  {
+   "id": "s17",
+   "text": "pedestrians and other drivers",
+   "role": "condition"
+  },
+  {
+   "id": "s18",
+   "text": "of the approach thereof",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s17",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'pedestrians' is the admitted aggregate DEF-NRS-484A-165::pedestrian. 'other drivers' are the persons who drive or control other vehicles (DEF-NRS-484A-080: 'every person who drives or is in actual physical control of a vehicle'), read through the vehicles they control: the admitted aggregate DEF-NRS-484A-320::vehicle, the emergency vehicle itself excluded."
+  },
+  {
+   "span": "s18",
+   "atoms": [
+    "prim.closest_approach_within"
+   ],
+   "derived": [],
+   "justification": "The approach of the emergency vehicle to a pedestrian or another vehicle is prim.closest_approach_within: 'under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon'; it alone establishes no danger, which the bound of span s16 sets."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'authorized emergency vehicle' is the admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle; ru.aggregate is 'membership of a legal aggregate'."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "'such sirens' of s15 refers to the siren, whistle or bell described here; its sounding is sig.siren, 'a siren, whistle or bell sounding'. The audible-range specification is omitted under the approved abstraction equipment_specification_of_observed_use."
+  },
+  {
+   "span": "s14",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'such vehicle' is the authorized emergency vehicle of s8 (ru.aggregate DEF-NRS-484A-020::authorized_emergency_vehicle); its driver is read through the vehicle on which the siren must sound."
+  },
+  {
+   "span": "s15",
+   "atoms": [
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "Sounding the siren is sig.siren, 'a siren, whistle or bell sounding (audible; a warning lamp is not the sound — the two are separable ...)': a warning lamp lit does not meet the duty."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s16",
+   "standard": "when necessary to warn pedestrians and other drivers of the approach",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.siren_warning_horizon",
+    "p.siren_warning_clearance"
+   ],
+   "convention": "emergency-vehicle warning: a warning is necessary where some pedestrian (ru.aggregate DEF-NRS-484A-165::pedestrian) or other vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and the emergency vehicle approach each other, under constant velocities, within the time other road users need to perceive a siren and clear its path, to a closest-approach centre distance within which their paths conflict; the closest-approach time and distance enter the bound, so a nearer or faster approach is judged by its own magnitude",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s11",
+   "id": "fact.emergency_call_response",
+   "meaning": "the road user is being operated in response to an emergency call",
+   "kind": "emergency",
+   "subjects": "user",
+   "true_when": "the source holds a dispatch or incident record assigning the road user to an emergency call it is answering at the scene",
+   "false_when": "the source holds a record that the road user is answering no emergency call at the scene (on patrol, returning, out of service)"
+  },
+  {
+   "span": "s12",
+   "id": "fact.pursuit_of_violator",
+   "meaning": "the road user is in the immediate pursuit of an actual or suspected violator of the law",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a dispatch or incident record stating that the road user is pursuing an actual or suspected violator at the scene",
+   "false_when": "the source holds a record that the road user is pursuing no one at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s13",
+   "why": "The words point back to the two events of spans s11 and s12, which carry them as declared facts; they add no condition of their own.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is an authorized emergency vehicle (ru.aggregate DEF-NRS-484A-020::authorized_emergency_vehicle) and fact.emergency_call_response (s) or fact.pursuit_of_violator (s) holds at the observation.",
+ "obligation": "Where some road user u other than s that is a pedestrian (ru.aggregate DEF-NRS-484A-165::pedestrian) or a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) approaches s within p.siren_warning_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.siren_warning_clearance, a siren sounds upon s (sig.siren). Violated where such a road user exists and no siren sounds; compliant where the siren sounds or no such road user exists (the subject alone included); unknown where the siren, a road user's class or its approach is unobserved and could change the verdict.",
+ "params": [
+  "p.siren_warning_horizon",
+  "p.siren_warning_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s14",
+   "why": "The driver is not observed; the duty is read on the vehicle on which the siren must sound.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s9",
+   "why": "The rule checks that the siren sounds and omits whether it is audible under normal conditions from the distance the words state.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "s16",
+   "why": "'other drivers' is read through the vehicles they drive (the vehicle aggregate), and the necessity to warn of the approach through the closest approach of each pedestrian or vehicle to the emergency vehicle; the obstruction of view and the road users' awareness of the vehicle are not read."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "An ambulance answering an emergency call (fact declared true) closes on a car ahead in its lane within the warning horizon, the closest approach below the clearance, with no siren sounding."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same ambulance and car, with the siren sounding."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "An ambulance on a routine trip, both facts declared false, closes on a car ahead without a siren."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The ambulance answering an emergency call closes on a car ahead; whether its siren sounds is not observed.",
+   "masked": [
+    "sig.siren"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "An ambulance answering an emergency call drives on an empty road with no other road user in the scene and no siren sounding."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A police car in immediate pursuit (fact.pursuit_of_violator declared true) approaches a pedestrian crossing ahead within the horizon and below the clearance, with no siren sounding."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.siren_warning_horizon",
+   "unit": "s",
+   "value": 8.0,
+   "convention": "time other road users need to perceive an emergency vehicle's siren and clear its path: a perception-reaction time plus a lane-clearing manoeuvre",
+   "source": "emergency-vehicle preemption and yield-to-emergency-vehicle studies"
+  },
+  {
+   "name": "p.siren_warning_clearance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "centre distance at closest approach within which another road user's path conflicts with the emergency vehicle's: about one lane width plus the two half-widths",
+   "source": "lane-width and design-vehicle dimensions of highway design guides"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

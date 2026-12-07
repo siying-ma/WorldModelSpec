@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 79419,
+  "stop_reason": "end_turn",
+  "session_id": "681c248e-2dc8-4bf1-9aca-376587af37c0",
+  "total_cost_usd": 0.8996141000000001,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 66300,
+   "cache_read_input_tokens": 474995,
+   "output_tokens": 9618,
+   "output_tokens_details": {
+    "thinking_tokens": 2773
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 66300,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 669,
+     "cache_read_input_tokens": 69897,
+     "cache_creation_input_tokens": 1114,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1114
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 9618,
+    "cacheReadInputTokens": 474995,
+    "cacheCreationInputTokens": 66300,
+    "webSearchRequests": 0,
+    "costUSD": 0.8996141000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2773,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 66300,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_013Y6c2zdyBmBeK5gP7ErghQ",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_52_340 --help 2>/dev/null | head -0; echo skip",
+     "description": "Placeholder (will be denied)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its witnesses for LVMC-11-52-340 now pass the gate with **OK** on the first counted run.\n\n**How the rule reads:**\n- **Who it covers:** the subject must be a vehicle as NRS 484A.320 defines it (`ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`).\n- **When it applies:** the vehicle is not a City vehicle, and its footprint overlaps a parking space marked as municipal.\n- **What it requires:** the vehicle is not standing (`drv_motion_standing` with `p.halt_speed_tolerance`).\n\n**The one choice I made:** I wrote \"City vehicle\" as \"is an official vehicle\" *and* \"its official kind is municipal\". The kind check alone comes out unknown for a vehicle that has no official kind, such as a private car. That would have made the rule's applicability unknown for every private car. Both parts come from the atom the node already claims, so I declared no narrowing. I have no open doubts about the node, so I wrote no `node_report.json`.\n\n**Witnesses:** besides the six the node planned, I added three so every part of the rule gets tested:\n- `branch_1`: a car standing in a general-designation space (rule does not apply).\n- `branch_2`: a postal official vehicle standing in the municipal space, which is official but not a City vehicle (violated).\n- `branch_3`: a car at rest in the municipal space with its curb door open (compliant).\n\n**Gate runs:** the first two runs were on the untouched skeletons and weren't charged. They returned `DECLARATION_MISMATCH` because the skeleton was missing the node's purpose. The second was a redundant repeat on my part. I added `purposes := [.standingOrParking]`, and the next run returned OK. Separately, I made one malformed shell call early on that the hook refused; it was not a gate run.\n\n`task_result.md` is in the working directory.",
+  "ttft_ms": 5333,
+  "type": "result",
+  "duration_ms": 104970,
+  "uuid": "7b6fd742-d2c4-4650-ab5e-64dbffe357f7",
+  "ttft_stream_ms": 1158,
+  "time_to_request_ms": 390,
+  "first_content_frame_ms": 1158,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 9618,
+    "cacheReadInputTokens": 474995,
+    "cacheCreationInputTokens": 66300,
+    "webSearchRequests": 0,
+    "costUSD": 0.8996141000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2773,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 66300,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:40:41.434Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,210 @@
+{
+ "node_id": "NRS_484B_270_1",
+ "law_refs": [
+  "NRS-484B-270-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "1. The driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "shall not intentionally",
+   "role": "standard"
+  },
+  {
+   "id": "a3",
+   "text": "interfere with the movement of a person",
+   "role": "obligation"
+  },
+  {
+   "id": "a4",
+   "text": "lawfully",
+   "role": "condition"
+  },
+  {
+   "id": "a5",
+   "text": "riding a bicycle, an electric bicycle or an electric scooter",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate=DEF-NRS-484A-130::motor_vehicle, the admitted aggregate for 'motor vehicle' (\"every vehicle which is self-propelled but not operated upon rails\"); 'driver' is no aggregate and is read through the vehicle's controlled motion (observable_reading, agency)."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal"
+   ],
+   "derived": [],
+   "justification": "Interference with the rider's movement is read as the rider being made to give way to s: s and the rider close on each other, prim.closest_approach_within with horizon p.conflict_horizon ('under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon') and prim.closest_approach_distance below p.conflict_clearance, while the rider brakes, kin.accel_longitudinal ('acceleration along heading, signed') at or below minus p.conflict_response_deceleration. The primitives' 'Not a stand-in for: contact ... clearance ... danger of a crash' holds: they bound the conflict only, the rider's braking showing the movement interfered with; 'Not a stand-in for: speed' holds: the acceleration is read, not the speed. 'a person' is the rider, carried with the cycle as one road user."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "The admitted aggregates for 'bicycle' (\"a device propelled by human power upon which a person may ride\"), 'electric bicycle' (\"a device upon which a person may ride\") and 'electric scooter' (\"a vehicle with handlebars and an electric motor that is designed to be ridden on\"): the road user ridden is of one of them; riding is the road user moving with its rider, which the class carries as one road user."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a2",
+   "standard": "intentionally",
+   "concepts": [
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "evasive-action criterion of the traffic-conflict technique: intent, a state of mind, is read only through conduct that shows no attempt to avoid the conflict: s is moving (not drv.motion.at_rest) and does not itself brake at the conflict-response deceleration while the rider must",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "a4",
+   "op": "lawful",
+   "who": "r",
+   "scope": "every",
+   "why": "'lawfully' names no rule: the rider r complies now with every rule engaged for it"
+  }
+ ],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is moving (not drv.motion.at_rest s, p.halt_speed_tolerance) and some road user r of the scene other than s carries ru.aggregate=DEF-NRS-484A-025::bicycle, ru.aggregate=DEF-NRS-484B-017::electric_bicycle or ru.aggregate=DEF-NRS-484B-018::electric_scooter and complies with the rules engaged for it (lawful every r).",
+ "obligation": "Surrogate: for every such r, it is not the case that prim.closest_approach_within s r with horizon p.conflict_horizon holds with prim.closest_approach_distance s r below p.conflict_clearance, while kin.accel_longitudinal r is at or below minus p.conflict_response_deceleration (the rider brakes) and kin.accel_longitudinal s is above minus p.conflict_response_deceleration (s does not).",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a1",
+   "why": "'the driver' is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car at 12 m/s, steers toward a cyclist riding lawfully at the right edge of the lane, so that their closest approach within the conflict horizon falls below the conflict clearance; the cyclist brakes at 3 m/s^2 while s keeps its speed."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s passes the cyclist with a wide lateral spacing; their closest approach stays above the conflict clearance and neither brakes."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No bicycle, electric bicycle or electric scooter is in the scene while s drives."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the longitudinal accelerations of the cyclist and of s are not observed.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As in forbid, but s brakes at 3 m/s^2 as the cyclist does: s shows an attempt to avoid the conflict."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger-car dimensions"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "traffic conflict technique literature (evasive action criteria)"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise of vehicle tracking sources"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

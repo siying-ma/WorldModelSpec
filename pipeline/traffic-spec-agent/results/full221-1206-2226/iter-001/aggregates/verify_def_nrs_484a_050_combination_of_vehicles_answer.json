@@ -1,0 +1,133 @@
+{
+ "digest": "eb2fc1a93a74a35591564e1379fcec155cf6a86a88e1d778da2e2fd2689f89d2",
+ "answer": {
+  "aggregate_id": "DEF-NRS-484A-050::combination_of_vehicles",
+  "classifications": [
+   {
+    "class": "ru.bicycle",
+    "verdict": "supported",
+    "reason": "The human-power exception removes the bicycle and devices it draws by human power from the vehicles required by the controlling definition."
+   },
+   {
+    "class": "ru.bus",
+    "verdict": "supported",
+    "reason": "The bus contract neither requires nor rules out coupled vehicles and does not ensure the motor-vehicle-and-drawn-vehicles structure required by ru.vehicle_combination."
+   },
+   {
+    "class": "ru.child",
+    "verdict": "supported",
+    "reason": "The contract describes a pedestrian person rather than two or more coupled vehicles."
+   },
+   {
+    "class": "ru.commercial_motor_vehicle",
+    "verdict": "supported",
+    "reason": "The contract distinguishes a motor vehicle tracked on its own from a commercial motor-vehicle-and-trailer combination and expressly assigns the latter road user to ru.vehicle_combination."
+   },
+   {
+    "class": "ru.electric_bicycle",
+    "verdict": "supported",
+    "reason": "The vehicle definition expressly excepts electric bicycles, and this class describes the electric bicycle rather than a collection of coupled vehicles."
+   },
+   {
+    "class": "ru.electric_scooter",
+    "verdict": "supported",
+    "reason": "The vehicle definition expressly excepts an electric scooter, and this class describes the scooter rather than a collection of coupled vehicles."
+   },
+   {
+    "class": "ru.emergency_vehicle",
+    "verdict": "supported",
+    "reason": "The authorized-emergency-vehicle definition neither settles coupling nor requires a motor vehicle drawing other vehicles, so it does not establish inclusion, exclusion or complete coverage."
+   },
+   {
+    "class": "ru.fire_apparatus",
+    "verdict": "underdetermined",
+    "reason": "The towing example establishes a qualifying configuration, but coupling alone does not establish that every admitted fire-apparatus road user has the drawing relationship required by ru.vehicle_combination."
+   },
+   {
+    "class": "ru.limousine",
+    "verdict": "underdetermined",
+    "reason": "The limousine towing example does not establish complete coverage because the controlling words require coupling without requiring that one vehicle draw another."
+   },
+   {
+    "class": "ru.moped",
+    "verdict": "underdetermined",
+    "reason": "A moped drawing a trailer supplies a qualifying example, but the quoted contracts do not establish that every admitted coupled moped road user has the drawing relationship required by ru.vehicle_combination."
+   },
+   {
+    "class": "ru.motor_vehicle",
+    "verdict": "underdetermined",
+    "reason": "Self-propulsion and coupling do not establish that every admitted road user consists of a motor vehicle together with vehicles it draws, as the covering contract requires."
+   },
+   {
+    "class": "ru.motorcycle",
+    "verdict": "underdetermined",
+    "reason": "The motorcycle towing example does not establish complete coverage because neither the coupling words nor the motorcycle contract requires every admitted configuration to involve drawing another vehicle."
+   },
+   {
+    "class": "ru.official_vehicle",
+    "verdict": "underdetermined",
+    "reason": "The official-vehicle contract establishes motor-vehicle identity but does not establish that every admitted coupled configuration has the drawing relationship required by ru.vehicle_combination."
+   },
+   {
+    "class": "ru.pedestrian",
+    "verdict": "supported",
+    "reason": "The contract identifies the road user as a person rather than the device they use or a collection of coupled vehicles."
+   },
+   {
+    "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+    "verdict": "supported",
+    "reason": "The contract describes a pedestrian person, which the words requiring two or more coupled vehicles do not admit."
+   },
+   {
+    "class": "ru.rail_vehicle",
+    "verdict": "supported",
+    "reason": "The vehicle definition excepts devices used exclusively upon stationary rails, so coupling such devices does not supply the required vehicles."
+   },
+   {
+    "class": "ru.school_bus",
+    "verdict": "underdetermined",
+    "reason": "The school-bus towing example establishes a qualifying configuration but does not show that every admitted coupled school-bus road user draws another vehicle as ru.vehicle_combination requires."
+   },
+   {
+    "class": "ru.taxicab",
+    "verdict": "underdetermined",
+    "reason": "The taxicab contract and coupling words do not require the drawing relationship on which the claimed coverage by ru.vehicle_combination depends."
+   },
+   {
+    "class": "ru.tour_or_shuttle_bus",
+    "verdict": "underdetermined",
+    "reason": "The shuttle towing example does not establish complete coverage because coupling does not itself require the motor-vehicle-and-drawn-vehicles structure of ru.vehicle_combination."
+   },
+   {
+    "class": "ru.tow_car",
+    "verdict": "underdetermined",
+    "reason": "A tow car's identity and a qualifying towing example do not establish that every coupled tow-car road user is drawing another vehicle, particularly because the definition also admits vehicles exclusively used to render assistance."
+   },
+   {
+    "class": "ru.trailer",
+    "verdict": "supported",
+    "reason": "The contract expressly describes a trailer tracked on its own rather than the drawing vehicle and drawn vehicles tracked together."
+   },
+   {
+    "class": "ru.transit_bus",
+    "verdict": "supported",
+    "reason": "The RTC-bus definition neither settles coupling nor requires a motor vehicle drawing other vehicles, leaving both admission and complete coverage unsettled."
+   },
+   {
+    "class": "ru.trimobile",
+    "verdict": "underdetermined",
+    "reason": "The trimobile contract does not establish that every configuration admitted by the coupling words has the drawing relationship required by ru.vehicle_combination."
+   },
+   {
+    "class": "ru.truck",
+    "verdict": "underdetermined",
+    "reason": "The truck towing example establishes a qualifying configuration, but neither truck identity nor coupling ensures that every admitted road user consists of a motor vehicle and vehicles it draws."
+   },
+   {
+    "class": "ru.vehicle_combination",
+    "verdict": "supported",
+    "reason": "The contract describes a motor vehicle together with at least one vehicle it draws, tracked as one body, satisfying the requirement for two or more vehicles coupled together."
+   }
+  ]
+ }
+}

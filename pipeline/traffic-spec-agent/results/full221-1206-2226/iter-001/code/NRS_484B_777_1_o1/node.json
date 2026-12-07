@@ -1,0 +1,443 @@
+{
+ "node_id": "NRS_484B_777_1_o1",
+ "law_refs": [
+  "NRS-484B-777-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "u1",
+   "text": "1. Every person operating a bicycle, an electric bicycle or an electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "u2",
+   "text": "upon a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "u3",
+   "text": "shall, except:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "u4",
+   "text": "(a) When traveling at a lawful rate of speed",
+   "role": "exception"
+  },
+  {
+   "id": "u5",
+   "text": "commensurate with the speed of",
+   "role": "standard"
+  },
+  {
+   "id": "u6",
+   "text": "any nearby traffic;",
+   "role": "exception"
+  },
+  {
+   "id": "u7",
+   "text": "(b) When preparing to turn left;",
+   "role": "exception"
+  },
+  {
+   "id": "u8",
+   "text": "or",
+   "role": "boilerplate"
+  },
+  {
+   "id": "u9",
+   "text": "(c) When doing so would not be safe,",
+   "role": "standard"
+  },
+  {
+   "id": "u10",
+   "text": "ride as near to the right side of the roadway",
+   "role": "obligation"
+  },
+  {
+   "id": "u11",
+   "text": "as practicable,",
+   "role": "standard"
+  },
+  {
+   "id": "u12",
+   "text": "exercising",
+   "role": "sibling"
+  },
+  {
+   "id": "u13",
+   "text": "due care",
+   "role": "sibling"
+  },
+  {
+   "id": "u14",
+   "text": "when passing",
+   "role": "sibling"
+  },
+  {
+   "id": "u15",
+   "text": "a standing vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "u16",
+   "text": "or one proceeding in the same direction.",
+   "role": "sibling"
+  },
+  {
+   "id": "v1",
+   "text": "2. For purposes of paragraph (c) of subsection 1, the conditions under which it is not safe to operate a bicycle, an electric bicycle or an electric scooter as near to the right side of the roadway as practicable include, without limitation:",
+   "role": "definitional"
+  },
+  {
+   "id": "v2",
+   "text": "(a) When fixed or moving objects, parked or moving vehicles, bicycles, pedestrians, animals or surface hazards impede access to the right side of the roadway.",
+   "role": "definitional"
+  },
+  {
+   "id": "v3",
+   "text": "(b) When a lane is too narrow for a bicycle and a vehicle to travel safely side by side within the lane.",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "u1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"bicycle\", \"electric bicycle\" and \"electric scooter\" are the admitted aggregates DEF-NRS-484A-025, DEF-NRS-484B-017 and DEF-NRS-484B-018 (ru.aggregate, \"membership of a legal aggregate\"); \"operating\" is the device's controlled motion, the negation of drv.motion.at_rest (\"complete cessation from movement\") with p.halt_speed_tolerance."
+  },
+  {
+   "span": "u2",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "\"upon a roadway\": the device's footprint overlaps (rel.occupies) a st.roadway region r, \"the part of a highway improved for vehicular traffic, excluding shoulder\"; r is also the region at which the left-turn intention of u7 is read."
+  },
+  {
+   "span": "u4",
+   "atoms": [
+    "kin.speed",
+    "dev.speed_limit_sign",
+    "dev.speed_limit_beacon",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"traveling at a lawful rate of speed\": the rider's kin.speed (\"magnitude of velocity\") is at most the value of every maximum speed limit sign (dev.speed_limit_sign kind maximum, \"sign stating a maximum or minimum speed, with value and unit\") governing (dev.governs) a travel region its footprint overlaps (rel.occupies, st.travel_region), in effect by the beacon reading (dev.speed_limit_beacon). No rule of the library states a speed duty of these classes that could be composed: the vehicle speed rules bind the vehicle aggregate, which excludes these devices, and a lawful operator over the bicycle rules would include this node itself."
+  },
+  {
+   "span": "u6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.surface_gap",
+    "rel.same_direction"
+   ],
+   "derived": [],
+   "justification": "\"any nearby traffic\": road users t of the admitted aggregate DEF-NRS-484A-285 (\"pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel\"), t not s, travelling the rider's way (rel.same_direction: \"headings aligned\", p.following_heading_tolerance), whose body lies within p.nearby_traffic_reach of the rider's (rel.surface_gap: \"distance between the nearest points of two bodies\"). rel.surface_gap is not a stand-in for anything the words exclude."
+  },
+  {
+   "span": "u10",
+   "atoms": [
+    "prim.region_lateral_offset",
+    "st.road_edge",
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Same words as LVMC_11_40_100_o1 (\"shall ride as near to the right-hand side of the roadway\" -> drv.motion.at_rest, prim.region_lateral_offset, st.road_edge): \"ride\" is the rider moving (not at rest); \"the right side of the roadway\" is the st.road_edge (\"curb or edge of the roadway\") of the roadway it occupies lying to its right, read by prim.region_lateral_offset (\"the signed lateral offset (m, left positive) of a structure region from a road user\"), negative to the right; how near is the practicability bound of u11."
+  },
+  {
+   "span": "v1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "Subsection 2 defines, for paragraph (c), when riding near the right side is not safe for the operator of \"a bicycle, an electric bicycle or an electric scooter\": the admitted aggregates DEF-NRS-484A-025, DEF-NRS-484B-017 and DEF-NRS-484B-018 (ru.aggregate), the subject's own device. Its listed conditions (v2, v3) are what the standard of u9 reads."
+  },
+  {
+   "span": "v2",
+   "atoms": [
+    "st.obstruction",
+    "rel.bearing",
+    "prim.region_lateral_offset",
+    "st.region_geometry",
+    "st.road_edge",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "\"fixed or moving objects ... or surface hazards\" are recorded obstructions (st.obstruction), located by their outline (st.region_geometry); \"parked or moving vehicles, bicycles, pedestrians\" are road users of the admitted aggregates DEF-NRS-484A-320, DEF-NRS-484A-025 and DEF-NRS-484A-165 (ru.aggregate). They \"impede access to the right side of the roadway\" where they lie to the rider's right (rel.bearing lateral component, prim.region_lateral_offset for an obstruction) nearer than the right road edge (st.road_edge, prim.region_lateral_offset) and ahead of or abreast of the rider (rel.bearing longitudinal component)."
+  },
+  {
+   "span": "v3",
+   "atoms": [
+    "st.lane_width",
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "\"a lane is too narrow for a bicycle and a vehicle to travel safely side by side within the lane\": the width (st.lane_width, \"lane width\") of a st.lane the rider's footprint overlaps (rel.occupies) is below the width a bicycle and a vehicle need side by side, the bound of u9."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "u5",
+   "standard": "commensurate with the speed of",
+   "concepts": [
+    "kin.speed",
+    "rel.surface_gap",
+    "rel.same_direction"
+   ],
+   "params": [
+    "p.commensurate_speed_margin",
+    "p.nearby_traffic_reach",
+    "p.following_heading_tolerance"
+   ],
+   "convention": "Speed matching: the rider's speed is commensurate with nearby traffic where at least one traffic road user travelling its way lies within p.nearby_traffic_reach and, for every such road user t, the rider's speed is at least t's speed less p.commensurate_speed_margin (the speed differential below which no platoon forms behind it). The bound moves with each nearby road user's speed.",
+   "surrogate": false
+  },
+  {
+   "span": "u9",
+   "standard": "would not be safe",
+   "concepts": [
+    "st.obstruction",
+    "rel.bearing",
+    "prim.region_lateral_offset",
+    "st.region_geometry",
+    "st.road_edge",
+    "st.lane_width",
+    "st.lane",
+    "rel.occupies"
+   ],
+   "params": [
+    "p.right_side_access_reach",
+    "p.shared_lane_width"
+   ],
+   "convention": "Read through the listed conditions of subsection 2: access to the right side is impeded where an obstruction or a road user of the vehicle, bicycle or pedestrian aggregate lies to the right of the rider, nearer to it across its heading than the right road edge (prim.region_lateral_offset, rel.bearing lateral component), abreast of or ahead of it within p.right_side_access_reach (rel.bearing longitudinal component; st.region_geometry ground distance for an obstruction); a lane is too narrow where a lane the rider's footprint overlaps has a width (st.lane_width) below p.shared_lane_width, the width a bicycle and a car need side by side with their clearances.",
+   "surrogate": false
+  },
+  {
+   "span": "u11",
+   "standard": "as practicable",
+   "concepts": [
+    "prim.region_lateral_offset",
+    "st.road_edge"
+   ],
+   "params": [
+    "p.bicycle_right_edge_offset"
+   ],
+   "convention": "Same reading as LVMC_11_40_100_o1: the magnitude of the lateral offset from the rider's reference point to the right road edge is at most p.bicycle_right_edge_offset, a gutter and edge shy distance plus half a bicycle's operating width.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "u7",
+   "id": "int.left_turn",
+   "meaning": "the road user plans, or is preparing, to make a left turn at the target region"
+  }
+ ],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "u4",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "s, a bicycle, an electric bicycle or an electric scooter, is moving (not drv.motion.at_rest, p.halt_speed_tolerance) with its footprint on a roadway r.",
+ "obligation": "The magnitude of the lateral offset from s to the nearest road edge lying to its right (prim.region_lateral_offset negative) is at most p.bicycle_right_edge_offset. Exceptions (each meets the duty): (a) s's speed is at most the value of every maximum speed limit sign in effect governing a travel region it overlaps, at least one road user t of the traffic aggregate, t not s, travelling its way (rel.same_direction, p.following_heading_tolerance) lies within p.nearby_traffic_reach (rel.surface_gap), and for every such t s's speed is at least t's speed less p.commensurate_speed_margin; (b) the trace declares int.left_turn for s at r; (c) an obstruction, or a road user of the vehicle, bicycle or pedestrian aggregate, lies to the right of s nearer across its heading than the right road edge and abreast of or ahead of s within p.right_side_access_reach, or a lane s's footprint overlaps has a width below p.shared_lane_width.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.bicycle_right_edge_offset",
+  "p.commensurate_speed_margin",
+  "p.nearby_traffic_reach",
+  "p.following_heading_tolerance",
+  "p.right_side_access_reach",
+  "p.shared_lane_width"
+ ],
+ "narrowings": [
+  {
+   "span": "u1",
+   "why": "\"operating\" is read through the device's controlled motion, whoever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "u5",
+   "why": "Commensurate speed requires some nearby traffic travelling the rider's way: with none nearby the exception does not hold.",
+   "kind": "reading"
+  },
+  {
+   "span": "u9",
+   "why": "The catch-all \"include, without limitation\" is read only through the conditions subsection 2 lists, as recorded obstructions, road users of the vehicle, bicycle and pedestrian aggregates and lane widths; animals and surface hazards recorded as no obstruction are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bicycle rides alone on a wide-laned roadway well out from the right edge, no posted limit exceeded, no obstruction or road user to its right, no left-turn plan declared, and no other traffic nearby."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same bicycle rides close to the right edge of the roadway."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The bicycle rides on a sidewalk, off any roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the roadway's edges are not recorded.",
+   "masked": [
+    "st.road_edge"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As in forbid, but the lane the bicycle rides in is narrower than a bicycle and a car need side by side."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "As in forbid, but a car travels the same way close behind the bicycle at about the bicycle's speed, both under the posted limit."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "As in forbid, but the trace declares the rider's plan to turn left off the roadway."
+  },
+  {
+   "name": "branch_4",
+   "expected": "compliant",
+   "narrative": "As in forbid, but a parked car stands ahead of the bicycle between it and the right edge."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle tracking and odometry"
+  },
+  {
+   "name": "p.bicycle_right_edge_offset",
+   "unit": "m",
+   "value": 1.2,
+   "convention": "lateral distance from a cyclist's reference point to the right edge of the roadway within which the cyclist rides as near the right-hand side as practicable: a gutter and edge shy distance plus half a bicycle's operating width",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-level tracking heading noise"
+  },
+  {
+   "name": "p.commensurate_speed_margin",
+   "unit": "m/s",
+   "value": 2.2,
+   "convention": "largest amount by which a rider's speed may fall short of the speed of nearby traffic travelling its way and still be commensurate with it: about five miles per hour, below the speed differential at which following traffic is held back",
+   "source": "Highway Capacity Manual platooning speed differentials"
+  },
+  {
+   "name": "p.nearby_traffic_reach",
+   "unit": "m",
+   "value": 30.0,
+   "convention": "largest gap between the bodies of a rider and another road user travelling its way at which that road user is nearby traffic whose speed the rider's is compared with: about two seconds of travel at urban arterial speed",
+   "source": "urban arterial following headways"
+  },
+  {
+   "name": "p.right_side_access_reach",
+   "unit": "m",
+   "value": 15.0,
+   "convention": "distance ahead of a rider along its heading within which an object or a road user lying to its right impedes its access to the right side of the roadway: about three seconds of travel at cycling speed, the time a rider needs to see and steer around it",
+   "source": "AASHTO bicycle stopping sight distance and perception-reaction time"
+  },
+  {
+   "name": "p.shared_lane_width",
+   "unit": "m",
+   "value": 4.3,
+   "convention": "width of a lane below which a bicycle and a vehicle cannot travel side by side within it: a bicycle's operating width plus a passing clearance plus a passenger car's width with its shy distance (fourteen feet, the shared-lane width of bicycle facility design)",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities, wide outside lane"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

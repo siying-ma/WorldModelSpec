@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 157454,
+  "stop_reason": "end_turn",
+  "session_id": "4aeb9729-9ac3-458f-9e31-7d71a28f5b8c",
+  "total_cost_usd": 1.4025838199999998,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 93221,
+   "cache_read_input_tokens": 776501,
+   "output_tokens": 18696,
+   "output_tokens_details": {
+    "thinking_tokens": 8202
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 93221,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 708,
+     "cache_read_input_tokens": 94632,
+     "cache_creation_input_tokens": 3300,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3300
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 18696,
+    "cacheReadInputTokens": 776501,
+    "cacheCreationInputTokens": 93221,
+    "webSearchRequests": 0,
+    "costUSD": 1.4025838199999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8202,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 93221,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01AAX73GeX462dnxgVkyzDbc",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_16_030 2>&1 | tail -5; echo",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first of the 6 runs: 8 witnesses, 17 names, composes nothing. After that run I only added a header comment to the rule file recording how each span is written. The harness will re-run the gate on the final files.\n\n**The rule** (`LVMC_11_16_030.lean`):\n- **Who it covers (s5):** `ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`.\n- **When it applies:**\n  - s is on a railway crossing x and on a railway track t (s2).\n  - Using `Formula.since`: at some earlier observation, s was not yet on x, was within 100 ft of it, and had no clear view. Since then, s has stayed within 100 ft of x or on it (s4).\n  - \"No clear view\" means either of two things. The sight distance at s's place is shorter than s's distance to x (s6). Or the sight along the track is under 400 ft (s7).\n- **Exceptions, each switching the rule off:**\n  - A railroad flagger governs a lane s occupies (s8).\n  - A railway signal or gate governs a lane s occupies, and it is clearly visible: air visibility and the sight distance at s's place are both at least `p.crossing_signal_visibility_distance` (s9). It is also not showing a train: lights dark, gate up or none, bell silent (s10, s11).\n- **Obligation (s1):** `kin_speed s ≤ 15 mph`.\n\n**The witnesses:** the 7 planned scenes plus one I added, `branch_4`. It has a clear view along the track but a short sight distance at s's place, so the s6 condition is tested on its own (it expects violated).\n\n**One choice the node left open:** the record says \"sight distance at s's place\" but doesn't say which region that is. I read it as any travel region s occupies, for both s6 and the s9 visibility test. I didn't declare this as a narrowing, but I filed it as a doubt in `node_report.json` for a reviewer to decide.\n\nFiles are in `results/full221-1206-2226/iter-001/code/LVMC_11_16_030`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 52167,
+  "type": "result",
+  "duration_ms": 249446,
+  "uuid": "2c5183a4-5eb8-430d-8224-5ba3156aee84",
+  "ttft_stream_ms": 1157,
+  "time_to_request_ms": 382,
+  "first_content_frame_ms": 1158,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 18696,
+    "cacheReadInputTokens": 776501,
+    "cacheCreationInputTokens": 93221,
+    "webSearchRequests": 0,
+    "costUSD": 1.4025838199999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8202,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 93221,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:26:21.589Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

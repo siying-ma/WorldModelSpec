@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 190900,
+  "stop_reason": "end_turn",
+  "session_id": "4a073290-0044-4d5d-b77a-1ea17f60f6e7",
+  "total_cost_usd": 1.3236674000000002,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 80797,
+   "cache_read_input_tokens": 451210,
+   "output_tokens": 23333,
+   "output_tokens_details": {
+    "thinking_tokens": 10760
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 80797,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 965,
+     "cache_read_input_tokens": 83720,
+     "cache_creation_input_tokens": 1788,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1788
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 23333,
+    "cacheReadInputTokens": 451210,
+    "cacheCreationInputTokens": 80797,
+    "webSearchRequests": 0,
+    "costUSD": 1.3236674000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10760,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 80797,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node NRS_484B_270_3_o2 passed the gate on the first of its 6 runs: **OK**, with 16 witnesses and 19 names checked.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_270_3_o2.lean`):\n- **Who and when:** it applies to a motor vehicle (`DEF-NRS-484A-130::motor_vehicle`) whose footprint overlaps a bicycle lane or path.\n- **Duty:** the vehicle must not be in the bicycle lane. Each exception is joined to the duty with `or`, so meeting any one of them complies:\n  - **Device stop:** the vehicle is at rest while a stop sign, or a signal showing circular red, a red arrow or flashing red, governs a lane it overlaps. This comes from the \"stop\" definition (DEF-NRS-484A-260).\n  - **(a) Alley or driveway:** within `p.driveway_access_time` before or after, the vehicle overlaps an alley entrance or a private entrance.\n  - **(b) Disabled vehicle:** the vehicle is recorded disabled.\n  - **(c) Avoiding conflict:** within `p.conflict_avoidance_time` behind, another road user's path came within `p.conflict_clearance` of the vehicle's path inside `p.conflict_horizon`.\n  - **(d) Official duties** and **(f) emergency:** the declared facts are true for the vehicle.\n  - **(e) Police officer:** an officer directing a lane the vehicle overlaps gives an instruction, and the vehicle follows it: at rest under \"stop\", moving under \"proceed\", \"slow\" or \"turn\".\n- **Cases:** the record's seven are declared. The one requiring a halt (device in the bicycle lane) holds only when none of exceptions (a)–(f) applies.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_270_3_o2.lean`): the ten planned scenarios, plus six extra branches so every part of the formula changes some verdict:\n- a head-on conflict that makes the car swerve into the bicycle lane;\n- official business;\n- a police \"stop\" with the car at rest;\n- a police \"proceed\" with the car moving;\n- an emergency;\n- a car leaving a public alley, which tests the look-back window and the alley case.\n\nEvery scene declares both facts false and records the car as not disabled, so the exceptions come out false rather than unknown.\n\nI added no narrowings, because the record already states every reading. I also left no `node_report.json`, since no doubt about the mapping is open. One small choice: I kept \"not in a bicycle lane\" written out as the duty, even though the rule only applies when the car is in one. It never decides a verdict on its own, but it keeps b4 visible in the obligation. Everything is written up in `task_result.md` in the working directory.",
+  "ttft_ms": 79968,
+  "type": "result",
+  "duration_ms": 1266501,
+  "uuid": "1b57f085-069e-4fd0-964e-f09e2d20739a",
+  "ttft_stream_ms": 1289,
+  "time_to_request_ms": 563,
+  "first_content_frame_ms": 1290,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 23333,
+    "cacheReadInputTokens": 451210,
+    "cacheCreationInputTokens": 80797,
+    "webSearchRequests": 0,
+    "costUSD": 1.3236674000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10760,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 80797,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:20:39.953Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

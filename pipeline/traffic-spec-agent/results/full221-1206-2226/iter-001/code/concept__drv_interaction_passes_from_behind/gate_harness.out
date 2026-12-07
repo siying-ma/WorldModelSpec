@@ -1,0 +1,53 @@
+'TrafficSpec.Concepts.interaction.passes_from_behind.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.passes_from_behind.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.passes_from_behind.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"a","sort":{"sort":"track"}},{"name":"b","sort":{"sort":"track"}}],"body":{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"and":[{"rises":{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"since":[{"not":{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}]}]}]},"contract":"Road user a passes road user b from behind at the observation: a draws wholly ahead of b, measured along b's heading, having come up from wholly behind b. It is an event, true at the observation at which a lies wholly ahead of b along b's heading and did not at the observation before, where a lay wholly behind b at some earlier observation and was not wholly behind it at any observation since, and where the headings of a and b are aligned at the observation (rel.same_direction, with heading_tolerance the cosine of the largest angle between the headings still counted as aligned). Wholly ahead: a lies in front of b in b's frame (rel.bearing of a from b, longitudinal component positive) and the projections of the two bodies on b's heading share no length (rel.longitudinal_overlap of b and a, negative); wholly behind: the longitudinal component negative and no shared length. False at every other observation; unknown where the bearing, the overlap or the alignment, at the observation or at an observation the history depends on, is unobserved. Not denoted: on which side or in which lane a passes, how close it passes, whether b is moving or at rest, a road user moving the other way, or a road user never wholly behind b in the recording.","definition":null,"id":"drv.interaction.passes_from_behind","kind":"formula","narrowings":[],"params":[{"name":"heading_tolerance","unit":"ratio"}],"residues":[],"supersedes":null}
+ATOMS	rel_same_direction,rel_bearing,rel_longitudinal_overlap
+READS	rel_same_direction,rel_bearing,rel_longitudinal_overlap
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"and":[{"rises":{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"since":[{"not":{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}]}]}]}
+RAWBODY	{"and":[{"args":[{"var":"a"},{"var":"b"}],"atom":"rel_same_direction","params":[{"param":"heading_tolerance"}]},{"and":[{"rises":{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"ahead"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"since":[{"not":{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}},{"and":[{"args":[{"var":"b"},{"var":"a"},{"lit":"behind"}],"atom":"rel_bearing","params":[]},{"cmp":"lt","lhs":{"args":[{"var":"b"},{"var":"a"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}}]}]}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.interaction.passes_from_behind@w
+WITNESS	fails	drv.interaction.passes_from_behind@w
+WITNESS	blind	drv.interaction.passes_from_behind@w
+OCC	a,b
+OCC	b,a
+OCC	b
+OCC	a
+OCC	b,a
+OCC	b
+OCC	a
+OCC	b,a
+OCC	b
+OCC	a
+INST	drv.interaction.passes_from_behind@w	ok
+TIME	checks	3
+TIME	lint	3
+SCEN	holds	drv.interaction.passes_from_behind@w	compliant	compliant	ok
+TIME	scenario:drv.interaction.passes_from_behind@w/holds	17
+SCEN	fails	drv.interaction.passes_from_behind@w	violated	violated	ok
+TIME	scenario:drv.interaction.passes_from_behind@w/fails	13
+SCEN	blind	drv.interaction.passes_from_behind@w	unknown	unknown	ok
+TIME	scenario:drv.interaction.passes_from_behind@w/blind	20
+TIME	witnesses	50
+DONE_WITNESSES
+'TrafficSpec.Concepts.interaction.passes_from_behind.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.interaction.passes_from_behind.instances' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.Concepts.interaction.passes_from_behind.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.interaction.passes_from_behind@w	7	2
+TIME	adequacy_start	7
+TIME	adequacy	123
+DONE

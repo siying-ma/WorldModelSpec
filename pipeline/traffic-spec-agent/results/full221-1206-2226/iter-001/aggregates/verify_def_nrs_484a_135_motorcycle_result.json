@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-135::motorcycle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes human-powered devices, which the quoted vehicle exception removes from the motor-vehicle prerequisite.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The quoted covering contract promises classification for confirmations under both motorcycle definitions, not for every confirmation under NRS 484A.135 alone.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The admitting words require a motor vehicle, whereas this class describes a pedestrian person.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The basis establishes exhaustive labeling only for the intersection of the two motorcycle definitions, not exhaustive coverage of commercial vehicles admitted under NRS 484A.135.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class confirms electric-bicycle status under the definition governing the express electric-bicycle exception.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract confirms electric-scooter status under NRS 484A.082 or an expressly equivalent definition, and the quoted motor-vehicle definition excludes those scooters.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The covering contract does not promise ru.motorcycle for every authorized emergency vehicle confirmed as a motorcycle under NRS 484A.135 alone.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The words leave motorcycle qualification open, while the quoted basis establishes exhaustive covering classification only under both motorcycle definitions.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The basis does not establish that every limousine potentially admitted under NRS 484A.135 belongs to the narrower jointly classified ru.motorcycle class.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract confirms moped status under NRS 484A.125 or its expressly equivalent definition, and the controlling definition expressly excludes mopeds.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The covering class requires confirmation under both motorcycle definitions, so its quoted exhaustiveness does not extend to NRS 484A.135 alone.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted contract expressly confirms membership under NRS 484A.135 and explicitly includes the required seat or saddle.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The quoted basis does not establish exhaustive coverage of qualifying official vehicles because ru.motorcycle requires confirmation under both statutes rather than NRS 484A.135 alone.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies the road user as a person rather than a vehicle, so the motor-vehicle admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"This class describes pedestrian persons, none of whom is admitted by words restricted to motor vehicles.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member operates only on fixed rails and therefore fails the quoted motor-vehicle requirement that it not be operated upon rails.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The covering contract exhausts confirmations under both motorcycle definitions, which does not establish coverage of every school bus potentially admitted under NRS 484A.135.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The basis does not promise ru.motorcycle for every taxicab confirmed under NRS 484A.135 without also satisfying NRS 486.041.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The quoted joint-classification contract does not establish exhaustive coverage under the controlling motorcycle definition alone.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The proposed covering class is exhaustive only for confirmations under both motorcycle definitions, not every tow car potentially admitted under NRS 484A.135.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes vehicles without motor power, which cannot satisfy the quoted self-propelled prerequisite.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The quoted basis does not establish coverage of every qualifying RTC bus under NRS 484A.135 because ru.motorcycle requires confirmation under both definitions.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Neither the trimobile contract nor the quoted basis establishes that every admitted trimobile avoids the autocycle exclusion in NRS 486.041, so exhaustive coverage by ru.motorcycle is not established.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The covering contract promises exhaustive classification under both motorcycle definitions rather than every truck confirmed under NRS 484A.135 alone.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The words do not settle admission of a combination, and the quoted covering contract establishes exhaustive classification only under both motorcycle definitions rather than the controlling definition alone.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 120293,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16749,
+   "input_tokens_details": {
+    "cache_write_tokens": 16746,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16746
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 5957,
+   "output_tokens_details": {
+    "reasoning_tokens": 4555,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 22706,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_8IKStbAehzYivB4FsughjBPGv_Ap3LpdYXdMQYR1GgpIRFqBs13_Wg2gG4CKB7aWJ0vMfa5ILRuGr-JCD9ljj8Lin_i0HBj7NzUmpXcJq__b8fub2ewMVVB2biXywpxcFwohqUQrO_D48VqjShRI3kbBiWtSH3UF2bv5C8TH1fqgY4U_frXZ8vXBX4Tw9CKbwmHA9jDgrBm9yrz0jw-8CVSjt0ncuwD6SyogxY-GTpMQbLbbf-rc0E1d6Uh4-ht4OfSgxx9IndZhT3Qs9NTXYwe3p812C_awqK9Fkxr1LvQymp7gV4gq4HLFEEw1_Br9fkB5lahkV4lnoD2frdRw66ZLYKrbxzQcv3EbhqyIqLD3tYkO5gU0Y6FbRCNaPkBgU30tivM5TiefiTxJ041BOHJhdnpUeTr0AF4loJG4VdB38J8=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

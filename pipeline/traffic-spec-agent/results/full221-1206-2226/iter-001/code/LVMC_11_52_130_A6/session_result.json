@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 262682,
+  "stop_reason": "end_turn",
+  "session_id": "0114e5a2-e42b-4b58-b7f4-5dfdc78eae4b",
+  "total_cost_usd": 2.1148252400000005,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 126728,
+   "cache_read_input_tokens": 1391622,
+   "output_tokens": 31515,
+   "output_tokens_details": {
+    "thinking_tokens": 16264
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 126728,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1042,
+     "cache_read_input_tokens": 129080,
+     "cache_creation_input_tokens": 2359,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2359
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 31515,
+    "cacheReadInputTokens": 1391622,
+    "cacheCreationInputTokens": 126728,
+    "webSearchRequests": 0,
+    "costUSD": 2.1148252400000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16264,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 126728,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01C3mczdcQvKej8Ja9Fy9Xea",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_52_130_A6 --help 2>/dev/null | head -0; echo skip",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on node LVMC_11_52_130_A6: 14 witnesses all reach their expected verdicts. That took 2 of the 6 counted runs. The first counted run failed to build because I'd written witness speeds as a bare `0`, which `Q` doesn't accept; switching to `Q.zero` fixed it.\n\nI also ran the gate four times on the untouched skeleton files. One was deliberate, to see the baseline; the other three were mistakes. None of them counted against the budget, because the files were identical to the skeletons.\n\n**The rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_52_130_A6.lean`):\n- **Who it covers:** the subject, a member of the vehicle aggregate, whose footprint overlaps a sidewalk.\n- **When it doesn't apply:** any of the three exceptions holds:\n  - **Avoiding conflict (a4):** another road user is on the highway in the subject's path ahead, within the standstill gap.\n  - **Required by law (a5):** some rule of the library requires the subject to halt.\n  - **Directed to stop (a6):** a police officer directs it to stop; or a stop sign or red signal governs its lane and it is halted at the lane's stop line, crosswalk or intersection; or an active railway signal or gate governs its lane and it is not on the crossing.\n- **Duty:** the subject is neither at rest nor standing, so it is violated whenever it halts there.\n\n**Witnesses:** besides the 8 planned scenarios, I added `branch_3` to `branch_8` so every exception path is tested:\n- `branch_3`: another rule requires a halt.\n- `branch_4`: a stop sign with a stop line.\n- `branch_5`: a red signal with a crosswalk.\n- `branch_6`: a stop sign at an unmarked intersection, with marks only on another lane.\n- `branch_7` and `branch_8`: a railway crossing with flashing lights, then with the gate down.\n\nFor the \"required by law\" exception, every witness carries one small stand-in rule (a vehicle in a driveway entrance must halt), so the witnesses don't depend on the real library.\n\n**Choices I made where the node left room:**\n- In the \"directed to stop\" exception, I read \"not in it\" as applying only to the intersection case. The stop-line and crosswalk cases don't exclude a vehicle that is already in the intersection.\n- I wrote \"a red arrow\" as all four arrow directions.\n\n**Doubts for review**, recorded in `node_report.json`:\n- Whether \"not in it\" should also apply to the stop-line and crosswalk cases.\n- The gate noted that 5 witnesses aren't decided when the real library replaces my stand-in rule. On real traces, the \"required by law\" exception may therefore leave this rule's verdict unknown wherever the library can't decide whether a halt is required.\n\nEverything is in the working directory (`.../iter-001/code/LVMC_11_52_130_A6/`):\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 38078,
+  "type": "result",
+  "duration_ms": 318561,
+  "uuid": "94511742-e14e-4cdb-83ef-ba8fdaca3399",
+  "ttft_stream_ms": 1330,
+  "time_to_request_ms": 427,
+  "first_content_frame_ms": 1331,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 31515,
+    "cacheReadInputTokens": 1391622,
+    "cacheCreationInputTokens": 126728,
+    "webSearchRequests": 0,
+    "costUSD": 2.1148252400000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16264,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 126728,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:41:09.868Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

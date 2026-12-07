@@ -1,0 +1,104 @@
+{
+ "verdict": "OK",
+ "details": [
+  "5 witnesses, 4 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "derived": "drv_motion_at_rest",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         }
+        ]
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "derived": "drv_motion_standing",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "lit": "off"
+        }
+       ],
+       "atom": "sig_headlamp",
+       "params": []
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484D_165_4",
+   "intentions": [],
+   "laws": [
+    "NRS-484D-165-4"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "args": [
+     {
+      "var": "s"
+     },
+     {
+      "lit": "low_beam"
+     }
+    ],
+    "atom": "sig_headlamp",
+    "params": []
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "36b67141eb9c7c1b57d53a82",
+  "candidate_digest": "4b1f9b49b4e60cad2b92ad697cd7e449d8bac34b45cd4110be4dc4c750053ced"
+ }
+}

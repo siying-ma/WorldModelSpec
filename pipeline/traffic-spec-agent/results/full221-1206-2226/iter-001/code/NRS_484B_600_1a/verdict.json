@@ -1,0 +1,1505 @@
+{
+ "verdict": "OK",
+ "details": [
+  "17 witnesses, 16 names, composes nothing",
+  "narrowings declared by the coder: 1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "args": [
+      {
+       "var": "s"
+      },
+      {
+       "var": "h"
+      }
+     ],
+     "atom": "rel_occupies",
+     "params": []
+    },
+    "exists_region": {
+     "lit": "highway"
+    },
+    "var": "h"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_600_1a",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-600-1a"
+   ],
+   "narrowings": [
+    {
+     "kind": "reading",
+     "span": "r3",
+     "why": "st.sight_distance is a region's attribute and the record names no region for it: it is read at every highway region s occupies (the applicability's highway selection), the stopping distance within each one's sight distance."
+    }
+   ],
+   "obligation": {
+    "and": [
+     {
+      "and": [
+       {
+        "implies": [
+         {
+          "args": [],
+          "atom": "env_ice_or_snow",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "and": [
+             {
+              "body": {
+               "implies": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "cmp": "le",
+                 "lhs": {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "mul": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         }
+                        ],
+                        "measure": "kin_speed"
+                       },
+                       {
+                        "param": "p.perception_reaction_time"
+                       }
+                      ]
+                     },
+                     {
+                      "add": [
+                       {
+                        "param": "p.stopping_deceleration_ice"
+                       },
+                       {
+                        "param": "p.stopping_deceleration_ice"
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "rhs": {
+                  "mul": [
+                   {
+                    "add": [
+                     {
+                      "param": "p.stopping_deceleration_ice"
+                     },
+                     {
+                      "param": "p.stopping_deceleration_ice"
+                     }
+                    ]
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "h"
+                     }
+                    ],
+                    "measure": "st_sight_distance"
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              "forall_region": {
+               "lit": "highway"
+              },
+              "var": "h"
+             },
+             {
+              "and": [
+               {
+                "cmp": "le",
+                "lhs": {
+                 "add": [
+                  {
+                   "mul": [
+                    {
+                     "mul": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "measure": "kin_speed"
+                      },
+                      {
+                       "param": "p.perception_reaction_time"
+                      }
+                     ]
+                    },
+                    {
+                     "add": [
+                      {
+                       "param": "p.stopping_deceleration_ice"
+                      },
+                      {
+                       "param": "p.stopping_deceleration_ice"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "mul": [
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      }
+                     ],
+                     "measure": "kin_speed"
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      }
+                     ],
+                     "measure": "kin_speed"
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "rhs": {
+                 "mul": [
+                  {
+                   "add": [
+                    {
+                     "param": "p.stopping_deceleration_ice"
+                    },
+                    {
+                     "param": "p.stopping_deceleration_ice"
+                    }
+                   ]
+                  },
+                  {
+                   "args": [],
+                   "measure": "env_visibility"
+                  }
+                 ]
+                }
+               },
+               {
+                "implies": [
+                 {
+                  "args": [],
+                  "atom": "env_darkness",
+                  "params": []
+                 },
+                 {
+                  "cmp": "le",
+                  "lhs": {
+                   "add": [
+                    {
+                     "mul": [
+                      {
+                       "mul": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "measure": "kin_speed"
+                        },
+                        {
+                         "param": "p.perception_reaction_time"
+                        }
+                       ]
+                      },
+                      {
+                       "add": [
+                        {
+                         "param": "p.stopping_deceleration_ice"
+                        },
+                        {
+                         "param": "p.stopping_deceleration_ice"
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "mul": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "measure": "kin_speed"
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "measure": "kin_speed"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  "rhs": {
+                   "mul": [
+                    {
+                     "add": [
+                      {
+                       "param": "p.stopping_deceleration_ice"
+                      },
+                      {
+                       "param": "p.stopping_deceleration_ice"
+                      }
+                     ]
+                    },
+                    {
+                     "param": "p.headlamp_sight_distance"
+                    }
+                   ]
+                  }
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "body": {
+             "implies": [
+              {
+               "and": [
+                {
+                 "not": {
+                  "same": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "b"
+                   }
+                  ]
+                 }
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "b"
+                  }
+                 ],
+                 "derived": "drv_interaction_in_path_ahead",
+                 "params": []
+                }
+               ]
+              },
+              {
+               "cmp": "le",
+               "lhs": {
+                "add": [
+                 {
+                  "mul": [
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     },
+                     {
+                      "param": "p.perception_reaction_time"
+                     }
+                    ]
+                   },
+                   {
+                    "add": [
+                     {
+                      "param": "p.stopping_deceleration_ice"
+                     },
+                     {
+                      "param": "p.stopping_deceleration_ice"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "mul": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     }
+                    ],
+                    "measure": "kin_speed"
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     }
+                    ],
+                    "measure": "kin_speed"
+                   }
+                  ]
+                 }
+                ]
+               },
+               "rhs": {
+                "add": [
+                 {
+                  "mul": [
+                   {
+                    "add": [
+                     {
+                      "param": "p.stopping_deceleration_ice"
+                     },
+                     {
+                      "param": "p.stopping_deceleration_ice"
+                     }
+                    ]
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "b"
+                     }
+                    ],
+                    "measure": "rel_surface_gap"
+                   }
+                  ]
+                 },
+                 {
+                  "mul": [
+                   {
+                    "args": [
+                     {
+                      "var": "b"
+                     }
+                    ],
+                    "measure": "kin_speed"
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "b"
+                     }
+                    ],
+                    "measure": "kin_speed"
+                   }
+                  ]
+                 }
+                ]
+               }
+              }
+             ]
+            },
+            "forall_user": "b"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "implies": [
+           {
+            "and": [
+             {
+              "not": {
+               "args": [],
+               "atom": "env_ice_or_snow",
+               "params": []
+              }
+             },
+             {
+              "or": [
+               {
+                "args": [],
+                "atom": "env_wet_road",
+                "params": []
+               },
+               {
+                "args": [],
+                "atom": "env_precipitation",
+                "params": []
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "and": [
+               {
+                "body": {
+                 "implies": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "h"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "add": [
+                     {
+                      "mul": [
+                       {
+                        "mul": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           }
+                          ],
+                          "measure": "kin_speed"
+                         },
+                         {
+                          "param": "p.perception_reaction_time"
+                         }
+                        ]
+                       },
+                       {
+                        "add": [
+                         {
+                          "param": "p.stopping_deceleration_wet"
+                         },
+                         {
+                          "param": "p.stopping_deceleration_wet"
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     {
+                      "mul": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         }
+                        ],
+                        "measure": "kin_speed"
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         }
+                        ],
+                        "measure": "kin_speed"
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   "rhs": {
+                    "mul": [
+                     {
+                      "add": [
+                       {
+                        "param": "p.stopping_deceleration_wet"
+                       },
+                       {
+                        "param": "p.stopping_deceleration_wet"
+                       }
+                      ]
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "h"
+                       }
+                      ],
+                      "measure": "st_sight_distance"
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                },
+                "forall_region": {
+                 "lit": "highway"
+                },
+                "var": "h"
+               },
+               {
+                "and": [
+                 {
+                  "cmp": "le",
+                  "lhs": {
+                   "add": [
+                    {
+                     "mul": [
+                      {
+                       "mul": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "measure": "kin_speed"
+                        },
+                        {
+                         "param": "p.perception_reaction_time"
+                        }
+                       ]
+                      },
+                      {
+                       "add": [
+                        {
+                         "param": "p.stopping_deceleration_wet"
+                        },
+                        {
+                         "param": "p.stopping_deceleration_wet"
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "mul": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "measure": "kin_speed"
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "measure": "kin_speed"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  "rhs": {
+                   "mul": [
+                    {
+                     "add": [
+                      {
+                       "param": "p.stopping_deceleration_wet"
+                      },
+                      {
+                       "param": "p.stopping_deceleration_wet"
+                      }
+                     ]
+                    },
+                    {
+                     "args": [],
+                     "measure": "env_visibility"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "implies": [
+                   {
+                    "args": [],
+                    "atom": "env_darkness",
+                    "params": []
+                   },
+                   {
+                    "cmp": "le",
+                    "lhs": {
+                     "add": [
+                      {
+                       "mul": [
+                        {
+                         "mul": [
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            }
+                           ],
+                           "measure": "kin_speed"
+                          },
+                          {
+                           "param": "p.perception_reaction_time"
+                          }
+                         ]
+                        },
+                        {
+                         "add": [
+                          {
+                           "param": "p.stopping_deceleration_wet"
+                          },
+                          {
+                           "param": "p.stopping_deceleration_wet"
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "mul": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "measure": "kin_speed"
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "measure": "kin_speed"
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    "rhs": {
+                     "mul": [
+                      {
+                       "add": [
+                        {
+                         "param": "p.stopping_deceleration_wet"
+                        },
+                        {
+                         "param": "p.stopping_deceleration_wet"
+                        }
+                       ]
+                      },
+                      {
+                       "param": "p.headlamp_sight_distance"
+                      }
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "body": {
+               "implies": [
+                {
+                 "and": [
+                  {
+                   "not": {
+                    "same": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "b"
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "b"
+                    }
+                   ],
+                   "derived": "drv_interaction_in_path_ahead",
+                   "params": []
+                  }
+                 ]
+                },
+                {
+                 "cmp": "le",
+                 "lhs": {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "mul": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         }
+                        ],
+                        "measure": "kin_speed"
+                       },
+                       {
+                        "param": "p.perception_reaction_time"
+                       }
+                      ]
+                     },
+                     {
+                      "add": [
+                       {
+                        "param": "p.stopping_deceleration_wet"
+                       },
+                       {
+                        "param": "p.stopping_deceleration_wet"
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "rhs": {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "add": [
+                       {
+                        "param": "p.stopping_deceleration_wet"
+                       },
+                       {
+                        "param": "p.stopping_deceleration_wet"
+                       }
+                      ]
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "b"
+                       }
+                      ],
+                      "measure": "rel_surface_gap"
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "b"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "b"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              "forall_user": "b"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "implies": [
+           {
+            "and": [
+             {
+              "not": {
+               "args": [],
+               "atom": "env_ice_or_snow",
+               "params": []
+              }
+             },
+             {
+              "not": {
+               "or": [
+                {
+                 "args": [],
+                 "atom": "env_wet_road",
+                 "params": []
+                },
+                {
+                 "args": [],
+                 "atom": "env_precipitation",
+                 "params": []
+                }
+               ]
+              }
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "and": [
+               {
+                "body": {
+                 "implies": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "h"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "add": [
+                     {
+                      "mul": [
+                       {
+                        "mul": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           }
+                          ],
+                          "measure": "kin_speed"
+                         },
+                         {
+                          "param": "p.perception_reaction_time"
+                         }
+                        ]
+                       },
+                       {
+                        "add": [
+                         {
+                          "param": "p.stopping_deceleration_dry"
+                         },
+                         {
+                          "param": "p.stopping_deceleration_dry"
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     {
+                      "mul": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         }
+                        ],
+                        "measure": "kin_speed"
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         }
+                        ],
+                        "measure": "kin_speed"
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   "rhs": {
+                    "mul": [
+                     {
+                      "add": [
+                       {
+                        "param": "p.stopping_deceleration_dry"
+                       },
+                       {
+                        "param": "p.stopping_deceleration_dry"
+                       }
+                      ]
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "h"
+                       }
+                      ],
+                      "measure": "st_sight_distance"
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                },
+                "forall_region": {
+                 "lit": "highway"
+                },
+                "var": "h"
+               },
+               {
+                "and": [
+                 {
+                  "cmp": "le",
+                  "lhs": {
+                   "add": [
+                    {
+                     "mul": [
+                      {
+                       "mul": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "measure": "kin_speed"
+                        },
+                        {
+                         "param": "p.perception_reaction_time"
+                        }
+                       ]
+                      },
+                      {
+                       "add": [
+                        {
+                         "param": "p.stopping_deceleration_dry"
+                        },
+                        {
+                         "param": "p.stopping_deceleration_dry"
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "mul": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "measure": "kin_speed"
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "measure": "kin_speed"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  "rhs": {
+                   "mul": [
+                    {
+                     "add": [
+                      {
+                       "param": "p.stopping_deceleration_dry"
+                      },
+                      {
+                       "param": "p.stopping_deceleration_dry"
+                      }
+                     ]
+                    },
+                    {
+                     "args": [],
+                     "measure": "env_visibility"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "implies": [
+                   {
+                    "args": [],
+                    "atom": "env_darkness",
+                    "params": []
+                   },
+                   {
+                    "cmp": "le",
+                    "lhs": {
+                     "add": [
+                      {
+                       "mul": [
+                        {
+                         "mul": [
+                          {
+                           "args": [
+                            {
+                             "var": "s"
+                            }
+                           ],
+                           "measure": "kin_speed"
+                          },
+                          {
+                           "param": "p.perception_reaction_time"
+                          }
+                         ]
+                        },
+                        {
+                         "add": [
+                          {
+                           "param": "p.stopping_deceleration_dry"
+                          },
+                          {
+                           "param": "p.stopping_deceleration_dry"
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "mul": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "measure": "kin_speed"
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "measure": "kin_speed"
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    "rhs": {
+                     "mul": [
+                      {
+                       "add": [
+                        {
+                         "param": "p.stopping_deceleration_dry"
+                        },
+                        {
+                         "param": "p.stopping_deceleration_dry"
+                        }
+                       ]
+                      },
+                      {
+                       "param": "p.headlamp_sight_distance"
+                      }
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "body": {
+               "implies": [
+                {
+                 "and": [
+                  {
+                   "not": {
+                    "same": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "b"
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "b"
+                    }
+                   ],
+                   "derived": "drv_interaction_in_path_ahead",
+                   "params": []
+                  }
+                 ]
+                },
+                {
+                 "cmp": "le",
+                 "lhs": {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "mul": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         }
+                        ],
+                        "measure": "kin_speed"
+                       },
+                       {
+                        "param": "p.perception_reaction_time"
+                       }
+                      ]
+                     },
+                     {
+                      "add": [
+                       {
+                        "param": "p.stopping_deceleration_dry"
+                       },
+                       {
+                        "param": "p.stopping_deceleration_dry"
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "rhs": {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "add": [
+                       {
+                        "param": "p.stopping_deceleration_dry"
+                       },
+                       {
+                        "param": "p.stopping_deceleration_dry"
+                       }
+                      ]
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "b"
+                       }
+                      ],
+                      "measure": "rel_surface_gap"
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "args": [
+                       {
+                        "var": "b"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "b"
+                       }
+                      ],
+                      "measure": "kin_speed"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              "forall_user": "b"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "cmp": "le",
+        "lhs": {
+         "mul": [
+          {
+           "mul": [
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "measure": "kin_speed"
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "measure": "kin_speed"
+            }
+           ]
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "measure": "st_curvature"
+          }
+         ]
+        },
+        "rhs": {
+         "param": "p.curve_lateral_acceleration"
+        }
+       },
+       {
+        "body": {
+         "implies": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "l"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "cmp": "le",
+           "lhs": {
+            "add": [
+             {
+              "mul": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 }
+                ],
+                "measure": "kin_speed"
+               },
+               {
+                "param": "p.lane_keeping_deviation_per_speed"
+               }
+              ]
+             },
+             {
+              "mul": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 }
+                ],
+                "measure": "kin_speed"
+               },
+               {
+                "param": "p.lane_keeping_deviation_per_speed"
+               }
+              ]
+             }
+            ]
+           },
+           "rhs": {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "l"
+               }
+              ],
+              "measure": "st_lane_width"
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "lit": "width"
+               }
+              ],
+              "measure": "kin_extent"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "forall_region": {
+         "lit": "lane"
+        },
+        "var": "l"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "narrowings_added": [
+   {
+    "kind": "reading",
+    "span": "r3",
+    "why": "st.sight_distance is a region's attribute and the record names no region for it: it is read at every highway region s occupies (the applicability's highway selection), the stopping distance within each one's sight distance."
+   }
+  ],
+  "context": "b0dca473b3cfa430554db49e",
+  "candidate_digest": "85950b4a35fc36ef38ed1fc04b150113e925eb870b7012be318d9473fa8bccc3"
+ }
+}

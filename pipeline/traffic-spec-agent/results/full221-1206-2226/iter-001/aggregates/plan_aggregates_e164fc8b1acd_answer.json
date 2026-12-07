@@ -1,0 +1,2567 @@
+{
+ "digest": "d03dc1a908134c75dd01ca3f785c3633bd0e19f03a5fed1e6e52f2c48d10c85c",
+ "answer": {
+  "selection": [
+   {
+    "definition": "DEF-NRS-484A-190",
+    "term": "driveway",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every way or place in private ownership and used for vehicular travel by the owner and those having express or implied permission from the owner",
+    "reason": "The definition denotes a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-190",
+    "term": "private way",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every way or place in private ownership and used for vehicular travel by the owner and those having express or implied permission from the owner",
+    "reason": "The definition denotes a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-195",
+    "term": "public authority",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the Department of Transportation or the local authority having jurisdiction to enact laws or ordinances or adopt regulations relating to traffic over a highway",
+    "reason": "The definition denotes a governmental authority, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-200",
+    "term": "railroad",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "a carrier of persons or property upon cars, other than streetcars, operated upon stationary rails",
+    "reason": "The definition denotes a carrier enterprise operating on rails, not a set of tracked road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-205",
+    "term": "regulatory agency",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "any of the agencies granted police or enforcement powers",
+    "reason": "The definition denotes agencies, which are authorities and not road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-210",
+    "term": "right-of-way",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another vehicle or pedestrian",
+    "reason": "The definition denotes a relational right of precedence, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-215",
+    "term": "road",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the entire width between the boundary lines of every highway outside the territorial limits of a city",
+    "reason": "The definition denotes a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-220",
+    "term": "roadway",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder",
+    "reason": "The definition denotes a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-230",
+    "term": "school bus",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-230::school_bus",
+    "quote": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver",
+    "reason": "The definition denotes a set of motor vehicles that the ontology's classes can classify."
+   },
+   {
+    "definition": "DEF-NRS-484A-240",
+    "term": "sidewalk",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "that portion of a highway between the curb lines or the lateral lines of a highway and the adjacent property lines intended for the use of pedestrians",
+    "reason": "The definition denotes a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-250",
+    "term": "stand",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers",
+    "reason": "The definition denotes a manoeuvre or state of a vehicle, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-250",
+    "term": "standing",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers",
+    "reason": "The definition denotes a manoeuvre or state of a vehicle, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-260",
+    "term": "stopping",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "any halting, even momentarily, of a vehicle, whether occupied or not",
+    "reason": "The definition denotes a manoeuvre or state of a vehicle, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-265",
+    "term": "street",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "the entire width between the boundary lines of every highway inside the territorial limits of a city",
+    "reason": "The definition denotes a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-270",
+    "term": "taxicab",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-270::taxicab",
+    "quote": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee",
+    "reason": "The definition denotes a set of motor vehicles that the ontology's classes can classify."
+   },
+   {
+    "definition": "DEF-NRS-484A-275",
+    "term": "through highway",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "every highway or portion thereof on which vehicular traffic is given the right-of-way",
+    "reason": "The definition denotes a place, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-280",
+    "term": "tow car",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-280::tow_car",
+    "quote": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles",
+    "reason": "The definition denotes a set of motor vehicles that the ontology's classes can classify."
+   },
+   {
+    "definition": "DEF-NRS-484A-285",
+    "term": "traffic",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-285::traffic",
+    "quote": "pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel",
+    "reason": "The definition enumerates kinds of road users; use of a highway for travel is a scene condition that the rule carries."
+   },
+   {
+    "definition": "DEF-NRS-484A-290",
+    "term": "traffic-control signal",
+    "representation": "not_aggregate",
+    "target": null,
+    "quote": "any official traffic-control device, whether manually, electrically or mechanically operated",
+    "reason": "The definition denotes a traffic-control device, not a set of road users."
+   },
+   {
+    "definition": "DEF-NRS-484A-305",
+    "term": "truck",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-305::truck",
+    "quote": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose",
+    "reason": "The definition denotes a set of motor vehicles that the ontology's classes can classify."
+   }
+  ],
+  "aggregates": [
+   {
+    "aggregate_id": "DEF-NRS-484A-230::school_bus",
+    "term": "school bus",
+    "definition": "DEF-NRS-484A-230",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A human-powered bicycle is not a vehicle, so it cannot be a self-propelled motor vehicle."
+     },
+     {
+      "class": "ru.bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device, so it is not a motor vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter"
+       }
+      ],
+      "reason": "Motor vehicle excludes electric bicycles."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter"
+       }
+      ],
+      "reason": "Motor vehicle excludes electric scooters."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.limousine",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.moped",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The road user is the person, whom the source classifies as a pedestrian and not as a vehicle or motor vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device, so it is not a motor vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "used exclusively upon stationary rails"
+       }
+      ],
+      "reason": "Devices used only on rails are neither vehicles nor motor vehicles."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The class's legal classification cites this definition.",
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       }
+      ]
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A trailer is without motor power, so it is not self-propelled and not a motor vehicle."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.truck",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.school_bus, which is included under this very definition.",
+      "covered_by": [
+       "ru.school_bus"
+      ],
+      "basis": [
+       {
+        "class": "ru.school_bus",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a school bus under NRS 484A.230"
+       },
+       {
+        "class": "ru.school_bus",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-270::taxicab",
+    "term": "taxicab",
+    "definition": "DEF-NRS-484A-270",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A human-powered bicycle is not a vehicle, so it cannot be a self-propelled motor vehicle."
+     },
+     {
+      "class": "ru.bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device, so it is not a motor vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter"
+       }
+      ],
+      "reason": "Motor vehicle excludes electric bicycles."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter"
+       }
+      ],
+      "reason": "Motor vehicle excludes electric scooters."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.limousine",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.moped",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The road user is the person, whom the source classifies as a pedestrian and not as a vehicle or motor vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device, so it is not a motor vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "used exclusively upon stationary rails"
+       }
+      ],
+      "reason": "Devices used only on rails are neither vehicles nor motor vehicles."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The class's legal classification cites this definition.",
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       }
+      ]
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A trailer is without motor power, so it is not self-propelled and not a motor vehicle."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.truck",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers, including the driver, and used to transport passengers for a charge or fee"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.taxicab, which is included under this very definition.",
+      "covered_by": [
+       "ru.taxicab"
+      ],
+      "basis": [
+       {
+        "class": "ru.taxicab",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270"
+       },
+       {
+        "class": "ru.taxicab",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-280::tow_car",
+    "term": "tow car",
+    "definition": "DEF-NRS-484A-280",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A human-powered bicycle is not a vehicle, so it cannot be a self-propelled motor vehicle."
+     },
+     {
+      "class": "ru.bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device, so it is not a motor vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter"
+       }
+      ],
+      "reason": "Motor vehicle excludes electric bicycles."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter"
+       }
+      ],
+      "reason": "Motor vehicle excludes electric scooters."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.limousine",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.moped",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The road user is the person, whom the source classifies as a pedestrian and not as a vehicle or motor vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device, so it is not a motor vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "used exclusively upon stationary rails"
+       }
+      ],
+      "reason": "Devices used only on rails are neither vehicles nor motor vehicles."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The class's legal classification cites this definition.",
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       }
+      ]
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A trailer is without motor power, so it is not self-propelled and not a motor vehicle."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.truck",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.tow_car, which is included under this very definition.",
+      "covered_by": [
+       "ru.tow_car"
+      ],
+      "basis": [
+       {
+        "class": "ru.tow_car",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a tow car under NRS 484A.280"
+       },
+       {
+        "class": "ru.tow_car",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-305::truck",
+    "term": "truck",
+    "definition": "DEF-NRS-484A-305",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A human-powered bicycle is not a vehicle, so it cannot be a self-propelled motor vehicle."
+     },
+     {
+      "class": "ru.bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device, so it is not a motor vehicle."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter"
+       }
+      ],
+      "reason": "Motor vehicle excludes electric bicycles."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "The term does not include an electric bicycle or an electric scooter"
+       }
+      ],
+      "reason": "Motor vehicle excludes electric scooters."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.limousine",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.moped",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The road user is the person, whom the source classifies as a pedestrian and not as a vehicle or motor vehicle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device, so it is not a motor vehicle."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled but not operated upon rails"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "used exclusively upon stationary rails"
+       }
+      ],
+      "reason": "Devices used only on rails are neither vehicles nor motor vehicles."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       }
+      ],
+      "reason": "A trailer is without motor power, so it is not self-propelled and not a motor vehicle."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.truck",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The class's legal classification cites this definition.",
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       }
+      ]
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose"
+       }
+      ],
+      "reason": "The words do not decide whether a member of this class is admitted. Any member would carry ru.truck, which is included under this very definition.",
+      "covered_by": [
+       "ru.truck"
+      ],
+      "basis": [
+       {
+        "class": "ru.truck",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a truck under NRS 484A.305"
+       },
+       {
+        "class": "ru.truck",
+        "words": "lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "aggregate_id": "DEF-NRS-484A-285::traffic",
+    "term": "traffic",
+    "definition": "DEF-NRS-484A-285",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A bicycle is excluded from vehicle as a device moved by human power, but it is a conveyance that carries its rider, so the definition admits it."
+     },
+     {
+      "class": "ru.bus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported or drawn upon a highway"
+       }
+      ],
+      "reason": "Every bus is a vehicle."
+     },
+     {
+      "class": "ru.child",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "pedestrians"
+       },
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "The definition admits a person only as a pedestrian. A child walking on a highway is a person afoot and carries ru.pedestrian, which the source lists for every road user it confirms is a pedestrian under NRS 484A.165.",
+      "covered_by": [
+       "ru.pedestrian"
+      ],
+      "basis": [
+       {
+        "class": "ru.child",
+        "words": "pedestrian who is visibly a child"
+       },
+       {
+        "class": "ru.pedestrian",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a pedestrian under NRS 484A.165, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances either singly or together"
+       }
+      ],
+      "reason": "Every commercial motor vehicle, whether a single unit or a combination, is a vehicle or vehicles together."
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "An electric bicycle is excluded from vehicle, but it is a conveyance that carries its rider, so the definition admits it."
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "An electric scooter is excluded from vehicle, but it is a conveyance that carries its rider, so the definition admits it."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "Every authorized emergency vehicle is a vehicle."
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "Fire apparatus is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.limousine",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A limousine is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.moped",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A moped is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A self-propelled vehicle is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A motorcycle is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "An official vehicle is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "pedestrians"
+       },
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device"
+       }
+      ],
+      "reason": "The class's legal classification cites the definition of pedestrian, which this definition admits.",
+      "basis": [
+       {
+        "class": "ru.pedestrian",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a pedestrian under NRS 484A.165"
+       }
+      ]
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "pedestrians"
+       },
+       {
+        "definition": "DEF-NRS-484A-165",
+        "words": "a person afoot"
+       }
+      ],
+      "reason": "The definition admits a person only as a pedestrian. A blind person walking with a white cane on a highway is a person afoot and carries ru.pedestrian, which the source lists for every road user it confirms is a pedestrian under NRS 484A.165.",
+      "covered_by": [
+       "ru.pedestrian"
+      ],
+      "basis": [
+       {
+        "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+        "words": "a pedestrian the source records as wholly or partially blind"
+       },
+       {
+        "class": "ru.pedestrian",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a pedestrian under NRS 484A.165, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A rail device is excluded from vehicle, but a train, tram or streetcar is a conveyance of persons or property; use of a highway is a scene condition."
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A school bus is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A taxicab is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A tour or shuttle bus is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A tow car is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.trailer",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "every device in, upon or by which any person or property is or may be transported or drawn upon a highway"
+       }
+      ],
+      "reason": "A trailer is a device by which property is drawn upon a highway, so it is a vehicle."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "An RTC bus is a vehicle."
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A trimobile is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.truck",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances"
+       }
+      ],
+      "reason": "A truck is a motor vehicle, so it is a vehicle or conveyance."
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-285",
+        "words": "vehicles and other conveyances either singly or together"
+       }
+      ],
+      "reason": "A motor vehicle together with the vehicles it draws is vehicles together."
+     }
+    ]
+   }
+  ]
+ }
+}

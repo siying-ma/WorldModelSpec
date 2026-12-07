@@ -1,0 +1,319 @@
+{
+ "node_id": "LVMC_11_27_010_A",
+ "law_refs": [
+  "LVMC-11-27-010-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle",
+   "ru.trailer"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) Except as otherwise provided in Subsection (B), it is unlawful to operate",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "a motorized vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "upon or within a right-of-way that",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "(1) Has been designated on an official trails plan as an equestrian trail, multi-use trail, or other trail not intended for use by motorized vehicles",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "(2) Has been dedicated to the City for use as such a trail",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "and (3) Has been posted with appropriate signs to indicate that motorized vehicles are prohibited",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "(B) The provisions of Subsection (A) do not apply to: (1) An emergency vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "(2) Any vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s9",
+   "text": "that is being used in connection with maintenance of the right-of-way",
+   "role": "exception"
+  },
+  {
+   "id": "s10",
+   "text": "or (3) Any motorized wheelchair or other device that is designed for and used by a mobility-impaired person",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'operate' is read through the vehicle's controlled motion: drv.motion.at_rest states 'The road user is at rest at the observation', and a vehicle not at rest on the right-of-way is operated upon it. 'Except as otherwise provided in Subsection (B)' introduces the exceptions of (B), carried on spans s7 to s10."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.trailer"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle. The law's own qualifier 'motorized' leaves out the members without motor power: ru.trailer is 'a vehicle without motor power, built to be drawn by a motor vehicle', so the rule reads the aggregate and not ru.trailer."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The applicable definition of right-of-way (DEF-NRS-484A-210, 'the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another') is a right, not a place; the words 'upon or within a right-of-way that ... Has been dedicated to the City for use as such a trail' use it for the land the trail occupies, carried whole by the regions the signs of s4 and s6 govern (flagged for the operator). The right-of-way is read as the strip of land the trail occupies: a travel region (st.travel_region, 'the union of the kinds a device can govern') that the signs of s4 and s6 govern; 'upon or within' is rel.occupies, 'a road user's footprint overlaps a lane / region'."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "The trail designation is displayed on the road by a trail zone sign: dev.zone_sign is 'a sign that begins or ends a signed zone along the road; kind ∈ {..., trail}', read on the region it governs (dev.governs). Where a category is also marked on the road by a sign, the sign is the atom."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "justification": "Signs indicating that motorized vehicles are prohibited are dev.regulatory_sign of code motor_vehicles_prohibited ('a point regulation by catalogue code ... motor_vehicles_prohibited'), read on the region they govern (dev.governs) while their conditions hold (prim.conditions_hold)."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "ru.emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.emergency_vehicle is 'an authorized emergency vehicle' under NRS 484A.020; the words name the vehicle's identity only, which the class carries. 'The provisions of Subsection (A) do not apply to' introduces the exceptions."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; the exception of s9 is read of the subject vehicle."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "ru.pedestrian"
+   ],
+   "derived": [],
+   "justification": "ru.pedestrian is 'a person on foot, in a manual or motorized wheelchair, or on a device the jurisdiction treats as on foot ... the wheelchair or device is how that person moves'; a motorized wheelchair or a device designed for and used by a mobility-impaired person is the pedestrian's means of moving, and such a road user is excepted."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "s5",
+   "id": "asm.trails_dedicated_to_city",
+   "meaning": "the trails the trace's map contains are dedicated to the incorporated city for use as trails"
+  }
+ ],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s9",
+   "id": "fact.maintenance_work_on_region",
+   "meaning": "the road user is being used, at the scene, in connection with maintenance of the region",
+   "kind": "duty",
+   "subjects": "user_region",
+   "true_when": "the source holds a work assignment or work log placing the road user in maintenance work on the region in progress at the scene",
+   "false_when": "the source holds a record that the road user is not used for any maintenance of the region at the scene (a vehicle of the public, or one whose work assignment is elsewhere)"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "s1",
+   "name": "on_posted_trail",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The motorized vehicle, no emergency vehicle and not declared used for maintenance of the region, has its footprint on a travel region governed by a trail zone sign and by a motor_vehicles_prohibited sign whose conditions hold, the trace declaring the trails dedicated to the city: any motion there is operating upon the trail, so the duty requires the vehicle to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "s6",
+   "why": "The duty applies only on a right-of-way posted with signs indicating that motorized vehicles are prohibited: it is the instruction those signs give the vehicles on the region they govern."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s7",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s9",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s10",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.trailer"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and not a trailer (ru.trailer), is not an emergency vehicle (ru.emergency_vehicle) and not a pedestrian (ru.pedestrian); the trace declares asm.trails_dedicated_to_city; and at the observation s's footprint overlaps (rel.occupies) some travel region r governed (dev.governs) both by a dev.zone_sign of kind trail and by a dev.regulatory_sign of code motor_vehicles_prohibited whose conditions hold for s (prim.conditions_hold), and for that same r fact.maintenance_work_on_region (s, r) does not hold.",
+ "obligation": "At such an observation s is at rest (drv.motion.at_rest with p.halt_speed_tolerance). Violated where s moves on such a region; compliant where it is at rest; unknown where the overlap, the governance, the sign's conditions, the assumption, the declared fact or the speed is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'operate' is read through the vehicle's motion: a vehicle not at rest is taken to be operated, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s4",
+   "why": "The designation on an official trails plan is presumed from the trail zone sign the scene records as governing the region; which kind of trail (equestrian, multi-use, other) is not distinguished, the region's not being intended for motorized vehicles being shown by the sign of s6.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car drives along a path governed by a trail zone sign and an unconditional motor_vehicles_prohibited sign; the trace declares asm.trails_dedicated_to_city; the maintenance fact is declared false."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same car at rest on that path (speed below the halt tolerance)."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives on an ordinary roadway that no trail or prohibition sign governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car moves beside the posted trail; whether its footprint overlaps the trail region is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "An ambulance (ru.emergency_vehicle) drives along the posted trail."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A maintenance truck drives along the posted trail with fact.maintenance_work_on_region declared true for it and the trail region."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "A car drives along a path governed by a trail zone sign only, with no motor_vehicles_prohibited sign."
+  },
+  {
+   "name": "stop_on_posted_trail_halt",
+   "expected": "compliant",
+   "narrative": "A car on the posted trail (both signs governing, assumption declared, maintenance fact false) is at rest."
+  },
+  {
+   "name": "stop_on_posted_trail_drive",
+   "expected": "violated",
+   "narrative": "The same car on the same trail moves at ordinary driving speed."
+  },
+  {
+   "name": "stop_on_posted_trail_creep",
+   "expected": "violated",
+   "narrative": "The same car on the same trail creeps at a walking pace above the halt tolerance."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A car drives along the path that the trail zone sign and the motor_vehicles_prohibited sign govern, assumption declared, maintenance fact false."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes without the two signs."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of instrumented-vehicle and simulator recordings"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

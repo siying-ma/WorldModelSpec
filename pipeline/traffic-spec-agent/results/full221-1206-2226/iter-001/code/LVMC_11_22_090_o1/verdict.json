@@ -1,0 +1,153 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "rises": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "lit": "traffic"
+        }
+       ],
+       "atom": "sig_door_open",
+       "params": []
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_22_090_o1",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-22-090"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "u"
+          },
+          {
+           "lit": "DEF-NRS-484A-285::traffic"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        },
+        {
+         "not": {
+          "args": [
+           {
+            "var": "u"
+           }
+          ],
+          "derived": "drv_motion_at_rest",
+          "params": [
+           {
+            "param": "p.halt_speed_tolerance"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "not": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "u"
+           }
+          ],
+          "derived": "prim_closest_approach_within",
+          "params": [
+           {
+            "param": "p.door_opening_horizon"
+           }
+          ]
+         },
+         {
+          "cmp": "lt",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "u"
+            }
+           ],
+           "params": [
+            {
+             "param": "p.door_opening_horizon"
+            }
+           ],
+           "quantity": "prim_closest_approach_distance"
+          },
+          "rhs": {
+           "param": "p.door_opening_clearance"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "forall_user": "u"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "5034b0997d88c76d497d8e1b",
+  "candidate_digest": "f8d02eddea049fbf2b952747607249d31ef5d1dfddeb390f51212ce871822756"
+ }
+}

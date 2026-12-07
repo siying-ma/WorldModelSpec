@@ -1,0 +1,378 @@
+{
+ "node_id": "LVMC_11_52_130_A3",
+ "law_refs": [
+  "LVMC-11-52-130-A3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or the directions of a police officer or a traffic control device",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "in any of the following places",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s8",
+   "text": "(3) At any location on a highway, street or public thoroughfare",
+   "role": "condition"
+  },
+  {
+   "id": "s9",
+   "text": "where official signs have been posted to prohibit or restrict stopping, standing or parking",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "based upon a determination that such activity is dangerous or would unduly interfere with the free movement of traffic",
+   "role": "condition"
+  },
+  {
+   "id": "s11",
+   "text": "including adjacent to any curb or road surface which is painted red",
+   "role": "condition"
+  },
+  {
+   "id": "s12",
+   "text": "and is posted with signage indicating \"NO STOPPING, STANDING OR PARKING\"; \"EMERGENCY VEHICLES ONLY\"; or \"ARMORED CARS ONLY\"",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: \"the road user whose conduct a rule judges (the ego)\"; the person is read through the vehicle the duty concerns, as the index maps \"No person\"."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "\"stop\" here is prohibited, so DEF-NRS-484A-260 applies by its own scope (\"when prohibited, any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device\"): any halt, drv.motion.at_rest (\"complete cessation from movement\"); the definition's exceptions are the ones this text states in s4–s6 and are carried there. \"stand\" (DEF-NRS-484A-250: \"the halting of a vehicle ... otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\") is drv.motion.standing; \"park\" (DEF-NRS-484A-155: \"the standing of a vehicle ... otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\") is a kind of standing, read by the same concept."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed whole."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [],
+   "justification": "\"other traffic\" is the admitted aggregate DEF-NRS-484A-285::traffic (\"pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel\"), every road user other than s that carries it, in whichever lane. The conflict the halt avoids is read through the conflict between s's path at the halt and that road user's: prim.closest_approach_within (\"the centres of two road users approach each other at some time between the observation and the horizon\") within p.conflict_horizon and prim.closest_approach_distance (\"the centre distance at that closest approach\") below p.conflict_clearance. These are not read as contact or crash danger, which their contracts exclude; they bound the conflict the words name."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.traffic_signal",
+    "dev.stop_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.stop_line",
+    "st.entrance_of",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "\"police officer\" (DEF-NRS-484A-180: \"every officer authorized to direct or regulate traffic\") is dev.human_direction role police_officer with indication stop, governing (dev.governs) a travel region (st.travel_region) s occupies (rel.occupies): the direction given to s. \"a traffic control device\" directs s to halt through a traffic signal head (dev.traffic_signal) displaying circular_red, a red_arrow or flashing_red that governs a travel region s occupies, or a stop sign (dev.stop_sign) governing the carrier s occupies, at the stop line that marks that carrier's entrance (st.stop_line, st.entrance_of) within p.stop_point_tolerance of the body of s (st.region_geometry). A device's presence alone is not read as an instruction: its indication and its association with s are."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "\"highway\" (DEF-NRS-484A-095: \"the entire width between the boundary lines of every way dedicated to a public authority when any part of the way is open to the use of the public for purposes of vehicular traffic\"), \"street\" (DEF-NRS-484A-265: \"every highway inside the territorial limits of a city\") and \"public thoroughfare\" are all st.highway (\"the entire public way between its boundary lines, including sidewalks and shoulders\"); rel.occupies anchors the vehicle on it. Not read as the roadway, which the contract excludes."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "Signs posted to prohibit or restrict stopping, standing or parking are dev.regulatory_sign of code no_stopping, no_standing or no_parking (\"a point regulation by catalogue code\"); the location they are posted for is a travel region they govern (dev.governs) that the vehicle occupies (rel.occupies, st.travel_region); \"restrict\" is read through the sign's structured conditions holding for the vehicle at the observation (prim.conditions_hold), since the sign is not a stand-in for whether its condition holds. Their being official and posted is presumed from their presence (status reading)."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "dev.regulatory_sign"
+   ],
+   "derived": [],
+   "justification": "The determination that the activity is dangerous or would unduly interfere with traffic is the authority's reason for posting the sign; it is read through the posted regulatory sign itself (dev.regulatory_sign), whose presence is the evidence of that determination (status reading)."
+  },
+  {
+   "span": "s11",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "A curb or road surface painted red is st.curb_zone with colour red (\"colour ∈ {red, ...} where the curb itself is painted\"); \"adjacent to\" is the vehicle's footprint overlapping that curb zone (rel.occupies, which lists the curb zone among its regions), as the index maps \"(A) Red\"."
+  },
+  {
+   "span": "s12",
+   "atoms": [
+    "st.curb_zone",
+    "ru.emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "The signage on the red curb is the curb zone's kind: \"NO STOPPING, STANDING OR PARKING\" is kind no_stopping; \"EMERGENCY VEHICLES ONLY\" and \"ARMORED CARS ONLY\" restrict the zone to a class, kind restricted_parking. \"ONLY\" leaves the named classes outside the restriction: an emergency vehicle (ru.emergency_vehicle, \"an authorized emergency vehicle\"; its class is read, not a lamp or a response, which its contract excludes) and an armored car (ru.official_vehicle kind armored_car). The kind does not tell which of the two legends a restricted zone carries, so a red restricted_parking zone binds every vehicle of neither class."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "\"in compliance with law\" names no rule: it excepts a halt where some rule of the library requires s to halt there."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "The words prohibit stopping, standing or parking at signed places: the rule constrains where a vehicle may be at rest."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps (rel.occupies) a highway (st.highway) and either (i) a regulatory sign (dev.regulatory_sign) of code no_stopping, no_standing or no_parking governs (dev.governs) a travel region (st.travel_region) s occupies and its conditions hold for s (prim.conditions_hold), or (ii) the footprint of s overlaps a curb zone (st.curb_zone) whose colour is red and whose kind is no_stopping, or whose kind is restricted_parking where s is neither an emergency vehicle (ru.emergency_vehicle) nor an official vehicle of kind armored_car (ru.official_vehicle).",
+ "obligation": "s does not show the act its place restricts: where a no_stopping sign of (i) or a red curb zone of (ii) applies, s is not at rest (drv.motion.at_rest with speed_tolerance p.halt_speed_tolerance); where only no_standing or no_parking signs of (i) apply, s is not standing (drv.motion.standing with p.halt_speed_tolerance). The duty is met as well where (a) some other road user of the traffic aggregate (ru.aggregate=DEF-NRS-484A-285::traffic) approaches s within p.conflict_horizon (prim.closest_approach_within) to a centre distance below p.conflict_clearance (prim.closest_approach_distance); (b) some rule of the library requires s to halt here (required_by halt); or (c) a police officer (dev.human_direction role police_officer) governing a travel region s occupies indicates stop, a traffic signal head (dev.traffic_signal) displaying circular_red, a red_arrow or flashing_red governs a travel region s occupies, or a stop sign (dev.stop_sign) governs a carrier s occupies whose entrance a stop line marks (st.entrance_of) with the body of s within p.stop_point_tolerance of that line (st.region_geometry). Violated where s shows the restricted act and none of (a)–(c) holds; unknown where an atom or a case the verdict turns on is unknown.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "\"stop, stand or park\" is read against what the posting restricts: a no_stopping sign or a red no-stopping or restricted curb forbids any halt, a no_standing or no_parking sign forbids standing (parking read through the same open-door reading as standing).",
+   "kind": "reading"
+  },
+  {
+   "span": "s9",
+   "why": "The signs' being official and posted by the authority is presumed from their presence on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s10",
+   "why": "The determination that the activity is dangerous or would interfere with traffic is the authority's reason for posting, presumed from the posted sign or the signed red curb.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car is at rest in a lane governed by a no_stopping regulatory sign with empty conditions; no other road user, officer, signal or stop sign is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car is at rest in that lane while a police officer governing the lane indicates stop."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car is at rest in a lane that no stopping, standing or parking sign governs, beside a white curb zone."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car is at rest next to a no_stopping sign; what the sign governs is not observed and no red curb zone is under it.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The car is at rest over a red curb zone of kind no_stopping; no sign governs its lane."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "An ambulance (ru.emergency_vehicle) is at rest over a red curb zone of kind restricted_parking; no sign governs its lane."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "The car is at rest with its curb door open in a lane governed by a no_parking sign whose conditions hold."
+  },
+  {
+   "name": "branch_4",
+   "expected": "compliant",
+   "narrative": "The car halts in the no_stopping lane while another vehicle cutting in ahead approaches it within the conflict horizon to below the conflict clearance."
+  },
+  {
+   "name": "branch_5",
+   "expected": "compliant",
+   "narrative": "The car drives through the no_stopping lane without halting."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A car in a lane governed by a no_stopping sign with empty conditions, no other road user, officer or device present, is at rest."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same car in the same lane is moving."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle localisation and odometry"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger-car design dimensions"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique (time-to-collision studies)"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "passenger-car design length"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

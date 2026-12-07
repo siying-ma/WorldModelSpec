@@ -1,0 +1,403 @@
+{
+ "node_id": "NRS_484B_270_3_o2",
+ "law_refs": [
+  "NRS-484B-270-3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "3.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b2",
+   "text": "The driver of a motor vehicle shall yield the right-of-way to any person riding a bicycle, an electric bicycle or an electric scooter or a pedestrian as provided in subsection 6 of NRS 484B.297 [NRS-484B-297-6] on the pathway or lane",
+   "role": "sibling"
+  },
+  {
+   "id": "b3",
+   "text": "The driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b4",
+   "text": "shall not enter, stop, stand, park or drive within",
+   "role": "obligation"
+  },
+  {
+   "id": "b5",
+   "text": "a pathway or lane provided for bicycles, electric bicycles or electric scooters",
+   "role": "trigger"
+  },
+  {
+   "id": "b6",
+   "text": "except:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b7",
+   "text": "(a) When entering or exiting an alley or driveway",
+   "role": "exception"
+  },
+  {
+   "id": "b8",
+   "text": "(b) When operating or parking a disabled vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "b9",
+   "text": "(c) To avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "b10",
+   "text": "(d) In the performance of official duties",
+   "role": "exception"
+  },
+  {
+   "id": "b11",
+   "text": "(e) In compliance with the directions of a police officer",
+   "role": "exception"
+  },
+  {
+   "id": "b12",
+   "text": "or",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b13",
+   "text": "(f) In an emergency",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as the aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails'); ru.aggregate 'membership of a legal aggregate'. 'The driver of' is a relational role, read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "rel.occupies",
+    "dev.governs",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The five acts together reach every observation at which the vehicle's footprint overlaps the lane (rel.occupies 'a road user's footprint overlaps a lane / region'): to enter is the first such observation and to drive within is moving there; to stop, 'when prohibited', is by DEF-NRS-484A-260 'any halting, even momentarily, of a vehicle, whether occupied or not', read as drv.motion.at_rest, and standing (DEF-NRS-484A-250 'the halting of a vehicle ... otherwise than for the purpose of and while actually engaged in receiving or discharging passengers') and parking (DEF-NRS-484A-155 'the standing of a vehicle') are halts it already covers. DEF-NRS-484A-255 ('Stop, when required') does not apply: the word is prohibited here. The exception DEF-NRS-484A-260 carries with the word, 'except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device', is carried whole: the conflict and the officer are read as in (c) and (e); a halt in compliance with an official traffic-control device is read as the vehicle at rest while a stop sign (dev.stop_sign 'regulatory sign requiring a full halt') or a traffic signal head (dev.traffic_signal) displaying circular_red, red_arrow or flashing_red governs (dev.governs 'the travel regions whose traffic the device controls') a travel region (st.travel_region) the vehicle's footprint overlaps. dev.governs is 'Not a stand-in for: a position': it is read only for which region's traffic the device directs to halt, not for where."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "rel.occupies",
+    "st.bicycle_lane_or_path"
+   ],
+   "derived": [],
+   "justification": "st.bicycle_lane_or_path 'lane or separate path reserved for bicycles and the devices a jurisdiction groups with them' is a pathway or lane provided for bicycles, electric bicycles or electric scooters (the words name the lane's kind, not road users the duty turns on); rel.occupies anchors the vehicle in it."
+  },
+  {
+   "span": "b7",
+   "atoms": [
+    "st.driveway_or_alley_entrance",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.driveway_or_alley_entrance 'the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway'. 'driveway' is defined (DEF-NRS-484A-190 'every way or place in private ownership and used for vehicular travel'), read as an entrance whose **private** attribute is true ('the way or property the entrance leads into is private'), whatever its kind; 'alley' (DEF-NRS-484A-015 'a highway ... Which primarily services access to the rear entrance of abutting property') as an entrance of kind alley. Entering or exiting is read as the vehicle's footprint overlapping such an entrance (rel.occupies) at some observation of the window of p.driveway_access_time ahead (entering) or behind (exiting) the observation."
+  },
+  {
+   "span": "b8",
+   "atoms": [
+    "ru.disabled",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.disabled 'the vehicle cannot move under its own power (broken down, wrecked, without fuel or charge), as the source records it' is a disabled vehicle; 'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'), read of the subject itself. Its exclusion 'Not a stand-in for: a halted vehicle, one showing hazard lamps' is respected: the hazard lamps the subject shows are not read. Operating or parking it covers both its motion and its halt."
+  },
+  {
+   "span": "b9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [],
+   "justification": "'traffic' is admitted as DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'). Conflict with it is read, as the ontology reads an exception for a halt or a move made to avoid conflict with other traffic, through the conflict between the subject's path and another road user's, whichever lane that road user is in: some road user of the aggregate other than s whose centre and s's approach within p.conflict_horizon (prim.closest_approach_within) to a closest distance below p.conflict_clearance (prim.closest_approach_distance), at the observation or at some observation of the window of p.conflict_avoidance_time behind it (onceWithin), within which the vehicle's move into the lane answers to it. The primitives are 'Not a stand-in for: contact between bodies ... or the danger of a crash' alone: here they bound the conflict a parameter sets, which the exception names."
+  },
+  {
+   "span": "b11",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "dev.human_direction 'a person directing traffic and the direction given; role ∈ {police_officer, ...}; indication ∈ {stop, proceed, slow, turn(dir)}' of role police_officer, governing (dev.governs) a travel region the vehicle's footprint overlaps, is a police officer's direction to it; 'Not a stand-in for: a permission ... a role is never read as another': only role police_officer is read. Compliance is read from what was directed: at rest (drv.motion.at_rest) where the indication is stop, not at rest where it is proceed, slow or turn."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "b10",
+   "id": "fact.on_official_business",
+   "meaning": "the road user is being operated on the official business of the service that operates it",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a route, dispatch or work record of the operating service placing the road user on an official run (a collection or delivery route) under way at the scene",
+   "false_when": "the source holds a record that the road user is out of service, off its run or used for another purpose at the scene"
+  },
+  {
+   "span": "b13",
+   "id": "fact.emergency_at_hand",
+   "meaning": "an emergency involving the road user, its occupants or its immediate surroundings is under way and its conduct answers to it",
+   "kind": "emergency",
+   "subjects": "user",
+   "true_when": "the source holds an incident record of an emergency (a medical emergency of an occupant, a fire, a crash, a mechanical failure endangering occupants) involving the road user, its occupants or its immediate surroundings at the scene",
+   "false_when": "the source holds a record that no emergency involves the road user, its occupants or its immediate surroundings at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "b4",
+   "name": "halted_for_device_in_bicycle_lane",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint overlaps a bicycle lane or path, a stop sign or a traffic signal head displaying circular_red, red_arrow or flashing_red governs a travel region its footprint overlaps, and none of the exceptions (a) to (f) holds: moving there is driving within the lane, and only a halt in compliance with the device is excepted, so the vehicle is required to be at rest."
+  },
+  {
+   "span": "b7",
+   "name": "entering_or_exiting_alley_or_driveway",
+   "kind": "permits",
+   "situation": "The vehicle's footprint overlaps a bicycle lane or path and, at some observation within p.driveway_access_time ahead of or behind the observation, overlaps a driveway or alley entrance of kind alley or recorded private: it may enter and drive within the lane to cross it."
+  },
+  {
+   "span": "b8",
+   "name": "disabled_vehicle",
+   "kind": "permits",
+   "situation": "The vehicle, recorded disabled (ru.disabled), overlaps a bicycle lane or path: it may be operated or stand there."
+  },
+  {
+   "span": "b9",
+   "name": "avoiding_conflict",
+   "kind": "permits",
+   "situation": "The vehicle overlaps a bicycle lane or path and, at the observation or within p.conflict_avoidance_time before it, some road user of the traffic aggregate other than it approached it within p.conflict_horizon to below p.conflict_clearance: it may enter, halt or drive within the lane to avoid that conflict."
+  },
+  {
+   "span": "b10",
+   "name": "official_duties",
+   "kind": "permits",
+   "situation": "The vehicle overlaps a bicycle lane or path and the source declares it operated on official business (fact.on_official_business): it may enter, halt or drive within the lane."
+  },
+  {
+   "span": "b11",
+   "name": "police_direction",
+   "kind": "permits",
+   "situation": "The vehicle overlaps a bicycle lane or path, a police officer governing a travel region it overlaps directs it, and it complies (at rest under a stop indication, moving under proceed, slow or turn): it may be in the lane."
+  },
+  {
+   "span": "b13",
+   "name": "emergency",
+   "kind": "permits",
+   "situation": "The vehicle overlaps a bicycle lane or path and the source declares an emergency at hand for it (fact.emergency_at_hand): it may enter, halt or drive within the lane."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "b7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "b8",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "b9",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "b10",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "b11",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "b13",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "The vehicle s's footprint overlaps a bicycle lane or path at the observation (rel.occupies).",
+ "obligation": "One of: (stop exception of DEF-NRS-484A-260) s is at rest (drv.motion.at_rest with p.halt_speed_tolerance) and a stop sign, or a traffic signal head displaying circular_red, red_arrow (any direction) or flashing_red, governs a travel region s's footprint overlaps; (a) at some observation of the window of p.driveway_access_time ahead (within) or behind (onceWithin), s's footprint overlaps a driveway or alley entrance of kind alley or whose private attribute is true; (b) s is of the vehicle aggregate and recorded disabled (ru.disabled); (c) at some observation of the window of p.conflict_avoidance_time behind the observation (onceWithin), some road user of the traffic aggregate other than s approaches s within p.conflict_horizon to a closest centre distance below p.conflict_clearance; (d) fact.on_official_business is declared true for s; (e) a dev.human_direction of role police_officer governs a travel region s's footprint overlaps and s complies with its indication (at rest where stop; not at rest where proceed, slow or turn); (f) fact.emergency_at_hand is declared true for s.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.driveway_access_time",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.conflict_avoidance_time"
+ ],
+ "narrowings": [
+  {
+   "span": "b3",
+   "why": "'The driver of' is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "b4",
+   "why": "the prohibition is read as one on any presence of the vehicle's footprint in the lane, moving or halted; the acts it lists are each such a presence",
+   "kind": "reading"
+  },
+  {
+   "span": "b9",
+   "why": "the purpose of avoiding a conflict is read through the conflict it answers: another road user of traffic in conflict with the vehicle at the observation or within the window behind it",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car drives along a bicycle lane at 8 m/s for 50 m with no driveway or alley entrance near, no conflict, no officer, no declared official business or emergency, and nothing disabled."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car crosses the bicycle lane and 2 s later its footprint overlaps a private driveway entrance it turns into."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives in a general lane beside the bicycle lane; its footprint never overlaps the bicycle lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car drives near the bicycle lane edge, but whether its footprint overlaps the lane is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A car recorded disabled (ru.disabled true) stands in the bicycle lane."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "A car in the bicycle lane is at rest while a traffic signal head governing the lane it overlaps displays circular_red."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "Same as branch_2 but the car creeps forward at 1 m/s under the red indication, no exception holding."
+  },
+  {
+   "name": "stop_halted_for_device_in_bicycle_lane_halt",
+   "expected": "compliant",
+   "narrative": "A car overlaps the bicycle lane; a stop sign governs the bicycle lane it overlaps; no exception (a) to (f) holds; the car is at rest."
+  },
+  {
+   "name": "stop_halted_for_device_in_bicycle_lane_drive",
+   "expected": "violated",
+   "narrative": "The same situation, the car drives on at 6 m/s within the lane."
+  },
+  {
+   "name": "stop_halted_for_device_in_bicycle_lane_creep",
+   "expected": "violated",
+   "narrative": "The same situation, the car creeps at 0.5 m/s within the lane."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  },
+  {
+   "name": "p.driveway_access_time",
+   "unit": "s",
+   "value": 5.0,
+   "convention": "time a vehicle turning into or out of a driveway or alley takes to cross the bicycle lane beside the entrance at turning speed: a vehicle length plus the lane width at about 2 m/s",
+   "source": "driveway turning speed figures (AASHTO Green Book, driveway design)"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique (Hydén 1987; Hayward 1972)"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design vehicle dimensions (AASHTO Green Book, passenger car)"
+  },
+  {
+   "name": "p.conflict_avoidance_time",
+   "unit": "s",
+   "value": 5.0,
+   "convention": "time a vehicle that has moved out of its path to avoid a conflict with other traffic remains out of it: a lateral evasive manoeuvre and the return to its lane",
+   "source": "lane-change and evasive manoeuvre durations (naturalistic driving studies, 3 to 6 s)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

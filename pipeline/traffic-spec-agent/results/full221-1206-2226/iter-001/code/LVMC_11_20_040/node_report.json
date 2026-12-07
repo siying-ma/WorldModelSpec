@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "o1",
+   "why": "The record says: 'The entry is unknown, never absent, where the observation before does not show s's place relative to the mark through its carrier (no earlier observation, no mapped carrier, or an unobserved association).' The rule reads the entry through drv.position.enters_region, as the record maps it. Core's `rises` is false at the recording's first observation, so an entry at the first observation reads as no entry, and the rule is then not applicable rather than unknown. An unobserved occupancy at the observation before does make it unknown, as the concept's contract says.",
+   "check": "Decide whether 'no earlier observation' must make the duty unknown. If it must, the record needs an element that reaches that case: the planned concept cannot."},
+  {"span": "o1",
+   "why": "No operator reads the previous observation. So the search that runs back from the observation before the entry is written at the entry as `rises (rel_occupies s x ∨ ¬ since (¬(start ∨ previous entry)) halt)`. At the entry s occupies x, and at the observation before it did not, so the formula holds exactly when the search succeeded at that observation. This keeps the entry being judged from ending its own search, and it does not count a halt made at the entry observation itself.",
+   "check": "Confirm that this construction states 'the search runs back from the entry' as the record intends: a halt at the entry observation itself does not count."}
+]}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 119353,
+  "stop_reason": "end_turn",
+  "session_id": "72d8e6a7-b1f5-4433-ab1e-1d69a5043478",
+  "total_cost_usd": 1.20025818,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 88349,
+   "cache_read_input_tokens": 463279,
+   "output_tokens": 14582,
+   "output_tokens_details": {
+    "thinking_tokens": 5827
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 88349,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 631,
+     "cache_read_input_tokens": 91544,
+     "cache_creation_input_tokens": 1516,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1516
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 14582,
+    "cacheReadInputTokens": 463279,
+    "cacheCreationInputTokens": 88349,
+    "webSearchRequests": 0,
+    "costUSD": 1.20025818,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5827,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88349,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of 6 runs: 7 witnesses, 12 names, no compositions, and one narrowing I declared.\n\n**Gate runs**\n1. `CHECK_FAIL` on units. I had compared the \"approaching\" test (velocity dotted with the vector to the bridge) against a zero in metres, but that product is in m²/s. I rewrote it as \"x term > −(y term)\", so both sides have the same unit and no literal is needed.\n2. `OK`.\n\n**The rule**\n- **Who it applies to:** the subject is a vehicle (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** all three of these hold:\n  - the subject is not on a one-way roadway;\n  - some lane the subject occupies has a sight distance below its speed × `p.passing_sight_time`;\n  - some bridge, viaduct or tunnel is within `Units.feet 100` of the subject's body, and the subject is moving toward that structure's reference point.\n- **What it requires:** there is no lane the subject occupies and moves against, judged by `drv_motion_moves_against_carrier` with the halt-speed and heading tolerances.\n\n**One choice I made (declared as a narrowing on c3):** the sight distance is recorded per region, and the node doesn't say which region counts as \"the subject's place\". I read it as any lane the subject's footprint overlaps; one such lane with a short sight distance is enough.\n\n**Witnesses:** the six planned scenarios all return their planned verdicts. I added `branch_3` (subject just past the bridge, moving away, expected not applicable) so the \"approaching\" condition is actually tested.\n\nI didn't write `node_report.json`, because the c3 choice is already on the rule's record as a narrowing.\n\nFiles are in `NRS_484B_213_2c/`:\n- task_result.md\n\nThe rule and witness edits are in the two library files the harness assigned.",
+  "ttft_ms": 14114,
+  "type": "result",
+  "duration_ms": 142091,
+  "uuid": "09f9711a-a03d-41c7-ab50-980099ee473c",
+  "ttft_stream_ms": 1295,
+  "time_to_request_ms": 427,
+  "first_content_frame_ms": 1295,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 14582,
+    "cacheReadInputTokens": 463279,
+    "cacheCreationInputTokens": 88349,
+    "webSearchRequests": 0,
+    "costUSD": 1.20025818,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5827,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88349,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:46:30.792Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

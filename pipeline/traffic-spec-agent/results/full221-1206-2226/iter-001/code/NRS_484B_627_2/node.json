@@ -1,0 +1,387 @@
+{
+ "node_id": "NRS_484B_627_2",
+ "law_refs": [
+  "NRS-484B-627-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "2. A person",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "shall not bring a vehicle to a complete stop",
+   "role": "obligation"
+  },
+  {
+   "id": "a3",
+   "text": "upon a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "a4",
+   "text": "so as to impede or block the normal and reasonable movement",
+   "role": "standard"
+  },
+  {
+   "id": "a5",
+   "text": "of traffic",
+   "role": "condition"
+  },
+  {
+   "id": "a6",
+   "text": "unless the stop is necessary",
+   "role": "standard"
+  },
+  {
+   "id": "a7",
+   "text": "for safe operation",
+   "role": "exception"
+  },
+  {
+   "id": "a8",
+   "text": "or in compliance with law.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "Reused mapping (\"A person\" -> ru.subject): \"the road user whose conduct a rule judges\"; the person's duty is judged on the vehicle it brings to a stop (agency reading on a2)."
+  },
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "kin.speed",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead",
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "\"a vehicle\" is the admitted aggregate DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"). \"stop\" is defined ambiguously; the stop is prohibited here, so DEF-NRS-484A-260 applies by its own scope: \"Stop\" or \"stopping\" means, \"when prohibited, any halting, even momentarily, of a vehicle\", and \"complete stop\" is that halting read as drv.motion.at_rest (\"complete cessation from movement, observed on the sampled speed\", kin.speed within p.halt_speed_tolerance). The definition's exception is carried with the word, whole: \"except when necessary to avoid conflict with other traffic\" is read through the conflict between s and other road users of the traffic aggregate: some road user u approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_within, prim.closest_approach_distance), or u lies in s's path ahead (drv.interaction.in_path_ahead(s, u): \"b is in front of a along a's heading and within the width a's body sweeps\") with the surface gap (rel.surface_gap) at most p.queue_standstill_gap, whichever lane u is in; \"or in compliance with the directions of a police officer or official traffic-control device\" is read from the instruction sources: a police officer's direction of indication stop (dev.human_direction, role police_officer) governing (dev.governs) a travel region s's footprint overlaps (rel.occupies); s at rest at the stopping place of an approach carrier c into intersection x (drv.position.halted_short_of_entrance_mark(s, c, x), st.lane_enters, st.intersection) where c is governed by a stop sign (dev.stop_sign) or by a traffic signal head (dev.traffic_signal) displaying circular_red, red_arrow or flashing_red; or a railway signal or gate (dev.railway_signal_or_gate) with lights flashing or gate lowering or down governing a travel region s overlaps. The closest-approach primitives are \"Not a stand-in for: contact between bodies\": they bound a conflict, not a collision, which is what the definition's words need."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "\"upon a roadway\": the vehicle's footprint overlaps (rel.occupies) a st.roadway region, \"the part of a highway improved for vehicular traffic, excluding shoulder\" (DEF-NRS-484A-220 \"exclusive of the shoulder\"); its exclusion of the sidewalk does not apply since a halt on the shoulder is not on the roadway."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "\"traffic\" is the admitted aggregate DEF-NRS-484A-285, claimed as ru.aggregate (\"membership of a legal aggregate\") of the road users whose movement is impeded."
+  },
+  {
+   "span": "a7",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "A stop \"for safe operation\" is one that keeps s from a conflict: some road user u (any class) approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_within: \"the centres of two road users approach each other at some time between the observation and the horizon\"; prim.closest_approach_distance), or lies in s's path ahead (drv.interaction.in_path_ahead) with the surface gap (rel.surface_gap) at most p.queue_standstill_gap, so that s cannot move on without coming up to it."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a4",
+   "standard": "impede or block the normal and reasonable movement",
+   "concepts": [
+    "drv.interaction.in_path_ahead",
+    "rel.surface_gap",
+    "kin.speed"
+   ],
+   "params": [
+    "p.following_time_headway_dry",
+    "p.queue_standstill_gap"
+   ],
+   "convention": "The halted vehicle impedes or blocks a traffic road user t where it lies in t's path ahead (drv.interaction.in_path_ahead(t, s)) and the surface gap between them is at most t's speed times p.following_time_headway_dry plus p.queue_standstill_gap: t, at its speed, reaches the halted vehicle within the following headway, or is held at standstill spacing behind it. The bound grows with t's speed.",
+   "surrogate": false
+  },
+  {
+   "span": "a6",
+   "standard": "necessary",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.interaction.in_path_ahead",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.queue_standstill_gap"
+   ],
+   "convention": "Traffic-conflict technique: a halt is necessary where, without it, s would be in a serious conflict with another road user (closest approach within p.conflict_horizon below p.conflict_clearance), or where a road user in s's path ahead holds it at the standstill spacing of queued vehicles (p.queue_standstill_gap).",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "a8",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "\"in compliance with law\" names no rule: it excepts a halt that some rule of the corpus requires of the vehicle at the observation."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "a2",
+   "why": "The rule constrains where a vehicle may be brought to rest: not upon a roadway so as to impede traffic."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "a8",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a roadway (rel.occupies, st.roadway).",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance) while some road user t of the traffic aggregate, t not s, has s in its path ahead (drv.interaction.in_path_ahead(t, s)) with the surface gap at most t's speed times p.following_time_headway_dry plus p.queue_standstill_gap. Exceptions (each meets the duty): (i) some road user u, u not s, approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance, or lies in s's path ahead with the surface gap at most p.queue_standstill_gap (the definition's conflict exception and the stop necessary for safe operation); (ii) a police officer's direction of indication stop governs a travel region s overlaps; (iii) s is at rest at the stopping place of an approach carrier c of an intersection x (drv.position.halted_short_of_entrance_mark, p.halt_speed_tolerance, p.stop_point_tolerance) where a stop sign governs c or a traffic signal head governing c displays circular_red, red_arrow or flashing_red; (iv) a railway signal or gate governing a travel region s overlaps shows lights flashing or gate lowering or down; (v) requiredBy halt holds for s.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.following_time_headway_dry",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "why": "\"A person shall not bring a vehicle\" is read through the vehicle's controlled motion, whoever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a4",
+   "why": "\"normal and reasonable movement\" is read as the movement of a traffic road user in whose path the halted vehicle lies, within the headway bound; traffic that could change lanes around it is still counted as impeded.",
+   "kind": "reading"
+  },
+  {
+   "span": "a6",
+   "why": "Necessity for safe operation is read only through conflicts with other road users; a defect of the vehicle or a hazard that is no road user is not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car halts in a lane of a roadway with free road ahead, no device or officer directing it, while a car behind it in the same lane approaches and reaches it within the following headway."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same car keeps moving along the roadway with the follower behind it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car halts in a parking lot off any roadway, a car behind it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the halted car's speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As in forbid, but a police officer whose direction governs the car's lane shows stop."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "As in forbid, but a stopped truck lies in the car's path ahead at queue spacing."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "The car halts on the roadway with no road user anywhere behind it."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A car comes to rest and stays standing in a lane of a roadway with free road ahead, no device or officer directing it, while a car behind it in the same lane is held at standstill spacing behind it."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "In the same situation, the car keeps driving along the lane instead of coming to rest, the car behind following it."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle tracking and odometry"
+  },
+  {
+   "name": "p.following_time_headway_dry",
+   "unit": "s",
+   "value": 2.0,
+   "convention": "two-second following rule on a dry surface",
+   "source": "driver handbook following-distance rule"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "car-following standstill distance (Wiedemann)"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "Swedish traffic conflict technique"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger car dimensions"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "MUTCD stop line placement and design passenger car length"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

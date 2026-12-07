@@ -1,0 +1,172 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "args": [
+      {
+       "var": "s"
+      },
+      {
+       "var": "r"
+      }
+     ],
+     "atom": "rel_occupies",
+     "params": []
+    },
+    "exists_region": {
+     "lit": "sidewalk"
+    },
+    "var": "r"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-025::bicycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-082::electric_bicycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-083::electric_scooter"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_40_180_C_o1",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-40-180-C"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "p"
+          },
+          {
+           "lit": "DEF-NRS-484A-165::pedestrian"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "p"
+            }
+           ],
+           "derived": "prim_closest_approach_within",
+           "params": [
+            {
+             "param": "p.pedestrian_yield_horizon"
+            }
+           ]
+          },
+          {
+           "cmp": "lt",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "p"
+             }
+            ],
+            "params": [
+             {
+              "param": "p.pedestrian_yield_horizon"
+             }
+            ],
+            "quantity": "prim_closest_approach_distance"
+           },
+           "rhs": {
+            "param": "p.pedestrian_yield_clearance"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     ]
+    },
+    "forall_user": "p"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "df3e5e56e70a1c8956363f28",
+  "candidate_digest": "ee9f60b9a6fc90f2a44ed6ebda8ac3cac5eff3db313cfb3275072626053cd22a"
+ }
+}

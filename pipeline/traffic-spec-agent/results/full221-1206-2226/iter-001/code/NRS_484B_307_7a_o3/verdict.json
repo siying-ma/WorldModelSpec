@@ -1,0 +1,529 @@
+{
+ "verdict": "OK",
+ "details": [
+  "9 witnesses, 12 names, composes nothing",
+  "reported, not judged: 3 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "body": {
+      "body": {
+       "and": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "h"
+            },
+            {
+             "var": "c"
+            }
+           ],
+           "atom": "dev_governs",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "c"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "atom": "st_lane_enters",
+             "params": []
+            },
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "c"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "since": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "x"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "c"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "args": [
+            {
+             "var": "h"
+            },
+            {
+             "lit": "flashing_yellow_arrow(left)"
+            }
+           ],
+           "atom": "dev_traffic_signal_shows",
+           "params": []
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "h"
+              },
+              {
+               "lit": "flashing_yellow_arrow(right)"
+              }
+             ],
+             "atom": "dev_traffic_signal_shows",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "h"
+              },
+              {
+               "lit": "flashing_yellow_arrow(u_turn)"
+              }
+             ],
+             "atom": "dev_traffic_signal_shows",
+             "params": []
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "travel_region"
+      },
+      "var": "c"
+     },
+     "exists_region": {
+      "lit": "intersection"
+     },
+     "var": "x"
+    },
+    "exists_device": {
+     "lit": "traffic_signal"
+    },
+    "var": "h"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-285::traffic"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-320::vehicle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_307_7a_o3",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-307-7a"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "body": {
+      "body": {
+       "implies": [
+        {
+         "and": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "h"
+              },
+              {
+               "var": "c"
+              }
+             ],
+             "atom": "dev_governs",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "c"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "st_lane_enters",
+               "params": []
+              },
+              {
+               "or": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "c"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "since": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "x"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "c"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "h"
+              },
+              {
+               "lit": "flashing_yellow_arrow(left)"
+              }
+             ],
+             "atom": "dev_traffic_signal_shows",
+             "params": []
+            },
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "h"
+                },
+                {
+                 "lit": "flashing_yellow_arrow(right)"
+                }
+               ],
+               "atom": "dev_traffic_signal_shows",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "h"
+                },
+                {
+                 "lit": "flashing_yellow_arrow(u_turn)"
+                }
+               ],
+               "atom": "dev_traffic_signal_shows",
+               "params": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "body": {
+          "implies": [
+           {
+            "and": [
+             {
+              "not": {
+               "same": [
+                {
+                 "var": "o"
+                },
+                {
+                 "var": "s"
+                }
+               ]
+              }
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "o"
+                 },
+                 {
+                  "lit": "DEF-NRS-484A-285::traffic"
+                 }
+                ],
+                "atom": "ru_aggregate",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "o"
+                   },
+                   {
+                    "var": "x"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "lawful": {
+                     "purpose": "device_instruction"
+                    },
+                    "who": "o"
+                   },
+                   {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "o"
+                       }
+                      ],
+                      "derived": "prim_closest_approach_within",
+                      "params": [
+                       {
+                        "param": "p.conflict_horizon"
+                       }
+                      ]
+                     },
+                     {
+                      "cmp": "lt",
+                      "lhs": {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "o"
+                        }
+                       ],
+                       "params": [
+                        {
+                         "param": "p.conflict_horizon"
+                        }
+                       ],
+                       "quantity": "prim_closest_approach_distance"
+                      },
+                      "rhs": {
+                       "param": "p.conflict_clearance"
+                      }
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "derived": "drv_motion_at_rest",
+              "params": [
+               {
+                "param": "p.halt_speed_tolerance"
+               }
+              ]
+             },
+             {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                }
+               ],
+               "measure": "kin_accel_longitudinal"
+              },
+              "rhs": {
+               "neg": {
+                "param": "p.conflict_response_deceleration"
+               }
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "forall_user": "o"
+        }
+       ]
+      },
+      "forall_region": {
+       "lit": "travel_region"
+      },
+      "var": "c"
+     },
+     "forall_region": {
+      "lit": "intersection"
+     },
+     "var": "x"
+    },
+    "forall_device": {
+     "lit": "traffic_signal"
+    },
+    "var": "h"
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#lawful:purpose:device_instruction"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:purpose:device_instruction: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 1577d7363526"
+   },
+   {
+    "witness": "purpose_device_instruction_on",
+    "expected": "violated",
+    "sets": [
+     "#lawful:purpose:device_instruction"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:purpose:device_instruction: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 1577d7363526"
+   },
+   {
+    "witness": "branch_3",
+    "expected": "compliant",
+    "sets": [
+     "#lawful:purpose:device_instruction"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:purpose:device_instruction: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 1577d7363526"
+   }
+  ],
+  "context": "596a9768c8cb63e20fc6d73c",
+  "candidate_digest": "d95a2f8c711ab1f4107b212f75b6965c44d63d0fd7b4523b641fdc2e1633b1c8"
+ }
+}

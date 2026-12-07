@@ -1,0 +1,592 @@
+{
+ "node_id": "NRS_484B_210_1",
+ "law_refs": [
+  "NRS-484B-210-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "1. The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t2",
+   "text": "may overtake and pass upon the right of another vehicle only under the following conditions:",
+   "role": "obligation"
+  },
+  {
+   "id": "t3",
+   "text": "(a) When the driver of the vehicle overtaken is making or signaling to make a left turn.",
+   "role": "exception"
+  },
+  {
+   "id": "t4",
+   "text": "(b) Upon a highway with unobstructed pavement which is not occupied by parked vehicles",
+   "role": "exception"
+  },
+  {
+   "id": "t5",
+   "text": "and which is of sufficient width for two or more lines of moving vehicles in each direction.",
+   "role": "exception"
+  },
+  {
+   "id": "t6",
+   "text": "(c) Upon a highway with unobstructed pavement which is not marked as a traffic lane and which is not occupied by parked vehicles,",
+   "role": "exception"
+  },
+  {
+   "id": "t7",
+   "text": "if the vehicle that is overtaking and passing another vehicle:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t8",
+   "text": "(1) Except as otherwise provided in subsection 4 [(4) appended below],",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t9",
+   "text": "does not travel more than 200 feet in the section of pavement not marked as a traffic lane;",
+   "role": "exception"
+  },
+  {
+   "id": "t10",
+   "text": "or (2) While being driven in the section of pavement not marked as a traffic lane,",
+   "role": "exception"
+  },
+  {
+   "id": "t11",
+   "text": "does not travel through an intersection or past any private way that is used to enter or exit the highway.",
+   "role": "exception"
+  },
+  {
+   "id": "t12",
+   "text": "(d) Upon any highway on which traffic is restricted to one direction of movement,",
+   "role": "exception"
+  },
+  {
+   "id": "t13",
+   "text": "where the highway is free from obstructions and of sufficient width for two or more lines of moving vehicles.",
+   "role": "exception"
+  },
+  {
+   "id": "t14",
+   "text": "4. The provisions of subparagraph (1) of paragraph (c) of subsection 1 do not apply to:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t15",
+   "text": "(a) An authorized emergency vehicle described in NRS 484A.480;",
+   "role": "exception"
+  },
+  {
+   "id": "t16",
+   "text": "(b) A vehicle which has been issued a permit to operate as an authorized emergency vehicle pursuant to NRS 484A.490;",
+   "role": "exception"
+  },
+  {
+   "id": "t17",
+   "text": "(c) A traffic incident management vehicle;",
+   "role": "exception"
+  },
+  {
+   "id": "t18",
+   "text": "(d) A tow car;",
+   "role": "exception"
+  },
+  {
+   "id": "t19",
+   "text": "(e) A coroner vehicle;",
+   "role": "exception"
+  },
+  {
+   "id": "t20",
+   "text": "or (f) A public transit motor bus,",
+   "role": "exception"
+  },
+  {
+   "id": "t21",
+   "text": "that is being driven on the paved shoulder of a highway where lawfully placed signage allows that vehicle to use the shoulder in that manner.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"a vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\", with its exclusions), read of the subject through ru.aggregate; \"The driver\" is a relational role read through the vehicle's controlled motion, never as membership."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.bearing"
+   ],
+   "derived": [
+    "drv.interaction.passes_alongside",
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"may overtake and pass upon the right of another vehicle only under the following conditions\": \"only\" confines the passing to the listed conditions, so passing on the right outside them is forbidden. The act is the subject moving past another vehicle v (ru.aggregate DEF-NRS-484A-320::vehicle) side by side and faster, travelling the same way: drv.interaction.passes_alongside(s, v) (\"side by side with it and faster than it, travelling the same way\"), with v to the subject's left, i.e. the subject on v's right (rel.bearing: \"direction of b from a in a's frame (for 'on the right of' …)\", the lateral component of v from s positive, left positive). To overtake is to pass a vehicle that is travelling: v is not at rest (drv.motion.at_rest false). Not a stand-in: passes_alongside does not say on which side, which rel.bearing gives."
+  },
+  {
+   "span": "t3",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal",
+    "kin.yaw_rate",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "\"the driver of the vehicle overtaken is making or signaling to make a left turn\": the overtaken vehicle v's intention is not observable and is read through what v shows: its turn indicator lit left (sig.turn_indicator: \"state ∈ {off, left, right, both}\"; both is hazard lamps, not a left signal) or an arm signal of meaning left (sig.hand_signal), or the left turn under way: v occupies an intersection (rel.occupies, st.intersection) while its heading turns to the left (kin.yaw_rate: \"positive when the heading turns to the left\") faster than p.yaw_rate_resolution. Not a stand-in: the indicator is read as the signal, not as the turn; the yaw rate is not read as road curvature, since it is read only inside an intersection."
+  },
+  {
+   "span": "t4",
+   "atoms": [
+    "st.highway",
+    "rel.occupies",
+    "st.lane",
+    "st.obstruction",
+    "st.region_geometry",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "\"Upon a highway with unobstructed pavement which is not occupied by parked vehicles\": the subject's footprint overlaps a lane L (rel.occupies, st.lane) of a highway (st.highway); no other vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) that is standing (drv.motion.standing, the halting of a vehicle that parking includes) occupies L, and no obstruction (st.obstruction of kind debris, excavation, barrier, stalled_vehicle_wreckage or other, or a hose not recorded protected) lies within p.pavement_obstruction_reach of the subject's body (st.region_geometry: \"the ground distance from a road user's body outline to it\"). The pavement is read as the lane the subject travels and the pavement about it within that reach. Not a stand-in: region_geometry is a distance, not occupancy; a standing vehicle is not read as a disabled one."
+  },
+  {
+   "span": "t5",
+   "atoms": [
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_direction",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "\"of sufficient width for two or more lines of moving vehicles in each direction\": width for lines of vehicles is read through the lanes the map records, each \"a longitudinal strip of roadway for one line of vehicles\" (st.lane): the count of lanes in L's direction (st.lane_adjacency count) is at least two, and some lane L' lying on the same highway (st.on_way) has a designated direction opposed to L's (st.lane_direction, the product of the normalised directions negative) and a count of at least two. Not a stand-in: lane_adjacency is not read as a marking."
+  },
+  {
+   "span": "t6",
+   "atoms": [
+    "st.highway",
+    "rel.occupies",
+    "st.shoulder",
+    "st.roadway",
+    "st.lane",
+    "st.obstruction",
+    "st.region_geometry",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "\"Upon a highway with unobstructed pavement which is not marked as a traffic lane\": the subject's footprint is on pavement no lane marks, P(s): it overlaps a shoulder recorded paved (st.shoulder: \"paved attribute\"), or it overlaps a roadway (st.roadway) and no lane (st.lane), on a highway (st.highway). \"not occupied by parked vehicles\" and \"unobstructed\": no other standing vehicle (drv.motion.standing, ru.aggregate DEF-NRS-484A-320::vehicle) occupies the shoulder or roadway region the subject occupies, and no obstruction (st.obstruction, kinds as in (b)) lies within p.pavement_obstruction_reach of the subject's body (st.region_geometry). Not a stand-in: a shoulder is \"not intended for vehicular traffic\", which is the pavement not marked as a lane; the roadway is not read as the sidewalk."
+  },
+  {
+   "span": "t9",
+   "atoms": [
+    "kin.path_length",
+    "rel.occupies",
+    "st.shoulder",
+    "st.roadway",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "\"does not travel more than 200 feet in the section of pavement not marked as a traffic lane\": the path length over which P(s) (as in (c)) has held continuously, Term.distanceWhile s P(s), read from kin.path_length (\"distance travelled along the body's path\"), is at most the stated two hundred feet (a literal). Not a stand-in: the path length is the distance travelled, not the ground distance between points."
+  },
+  {
+   "span": "t10",
+   "atoms": [
+    "rel.occupies",
+    "st.shoulder",
+    "st.roadway",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "\"While being driven in the section of pavement not marked as a traffic lane\": the history read is the current continuous run of P(s) (a paved shoulder, or a roadway outside every lane, under the subject's footprint: rel.occupies), back to the observation at which P(s) last became true."
+  },
+  {
+   "span": "t11",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.driveway_or_alley_entrance"
+   ],
+   "derived": [],
+   "justification": "\"does not travel through an intersection or past any private way that is used to enter or exit the highway\": at no observation of the current run of P(s) has the subject's footprint overlapped (rel.occupies) an intersection (st.intersection) or an entrance (st.driveway_or_alley_entrance: \"the place where a driveway, a private road … meets the highway\") of kind driveway, private_road or property whose private attribute is true (DEF-NRS-484A-190 \"every way or place in private ownership and used for vehicular travel\"); written as: not (P(s) since (P(s) and such an overlap)). Travelling past a private way along the unmarked pavement is read as crossing the place where it meets the highway. Not a stand-in: an entrance is no intersection; the private attribute, not the kind, says it is private."
+  },
+  {
+   "span": "t12",
+   "atoms": [
+    "rel.occupies",
+    "st.one_way_roadway"
+   ],
+   "derived": [],
+   "justification": "\"Upon any highway on which traffic is restricted to one direction of movement\": the subject's footprint overlaps (rel.occupies) a one-way roadway (st.one_way_roadway: \"roadway on which traffic is restricted to one direction\"). \"traffic\" here describes the road, not road users the duty turns on."
+  },
+  {
+   "span": "t13",
+   "atoms": [
+    "st.obstruction",
+    "st.region_geometry",
+    "st.lane",
+    "st.lane_adjacency",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "\"free from obstructions\": no obstruction (st.obstruction, kinds as in (b)) lies within p.pavement_obstruction_reach of the subject's body (st.region_geometry); \"of sufficient width for two or more lines of moving vehicles\": the subject occupies (rel.occupies) a lane (st.lane) whose count of lanes in its direction (st.lane_adjacency) is at least two (literal)."
+  },
+  {
+   "span": "t15",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"An authorized emergency vehicle\" is the admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle, read of the subject; NRS 484A.480, cited for the description, has no line of the corpus and the aggregate carries the class it describes."
+  },
+  {
+   "span": "t17",
+   "atoms": [
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"A traffic incident management vehicle\": ru.official_vehicle \"a motor vehicle in official or contracted road service … kind ∈ {…, incident_management, …}\", kind incident_management. Not a stand-in for an emergency vehicle: none is read."
+  },
+  {
+   "span": "t18",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-280::tow_car"
+   ],
+   "derived": [],
+   "justification": "\"A tow car\" is the admitted aggregate DEF-NRS-484A-280::tow_car, read of the subject; ru.aggregate carries membership, never a towing act."
+  },
+  {
+   "span": "t19",
+   "atoms": [
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "\"A coroner vehicle\": ru.official_vehicle of kind coroner (\"kind ∈ {…, coroner, …}\")."
+  },
+  {
+   "span": "t20",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "ru.transit_bus"
+   ],
+   "derived": [],
+   "justification": "\"A public transit motor bus\": \"bus\" is the admitted aggregate DEF-NRS-484A-030::bus; the public transit service is read by ru.transit_bus (\"an RTC bus\", the regional public transit bus), carried beside the aggregate: the subject is a member of the bus aggregate and carries ru.transit_bus. Not a stand-in: ru.transit_bus is not a tour or shuttle bus."
+  },
+  {
+   "span": "t21",
+   "atoms": [
+    "rel.occupies",
+    "st.shoulder",
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "justification": "\"being driven on the paved shoulder of a highway where lawfully placed signage allows that vehicle to use the shoulder in that manner\": the subject's footprint overlaps (rel.occupies) a shoulder recorded paved (st.shoulder) governed (dev.governs) by a regulatory sign of code shoulder_use_permitted (dev.regulatory_sign) whose conditions hold for the subject (prim.conditions_hold: \"any occupancy or class condition is met\"). The qualification is read of every class listed in subsection 4. \"lawfully placed\" is read by the sign's presence."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "t16",
+   "id": "fact.emergency_vehicle_permit",
+   "meaning": "the road user holds a permit, issued by the competent state authority, to operate as an authorized emergency vehicle",
+   "kind": "permit",
+   "subjects": "user",
+   "true_when": "the source holds a permit record issued for the road user authorizing it to operate as an authorized emergency vehicle, in force at the scene",
+   "false_when": "the source holds a record that the road user holds no such permit, or that its permit is not in force at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "t3",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t4",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t9",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t10",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t11",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t12",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t13",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t15",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t16",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t17",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t18",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t19",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t20",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "t21",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and passes some vehicle on the right at the judged observation: there is a road user v, a member of DEF-NRS-484A-320::vehicle, not at rest (drv.motion.at_rest(v) false, speed_tolerance p.halt_speed_tolerance), such that drv.interaction.passes_alongside(s, v) holds (heading_tolerance p.following_heading_tolerance, speed_tolerance p.halt_speed_tolerance) and v lies to s's left (rel.bearing of v from s, lateral component positive).",
+ "obligation": "For every such v, at least one condition holds at the judged observation. (a) v's turn indicator (sig.turn_indicator) shows left, or v gives a hand signal (sig.hand_signal) of meaning left, or v occupies an intersection (st.intersection) with its yaw rate (kin.yaw_rate) above p.yaw_rate_resolution. (b) s occupies a lane L lying on a highway h (st.on_way, st.highway) whose count of lanes in its direction (st.lane_adjacency) is at least two; some lane L' on h has a designated direction opposed to L's (st.lane_direction) and a count of at least two; no vehicle other than s and v that is standing (drv.motion.standing, speed_tolerance p.halt_speed_tolerance) occupies L; and no obstruction (st.obstruction of kind debris, excavation, barrier, stalled_vehicle_wreckage or other, or a hose not recorded protected) lies within p.pavement_obstruction_reach of s's body (st.region_geometry). (c) P(s) holds (s occupies a shoulder recorded paved, or a roadway and no lane, on a highway); no standing vehicle other than v occupies the shoulder or roadway region s occupies; no obstruction lies within p.pavement_obstruction_reach of s's body; and either (1) the path length over which P(s) has held continuously (Term.distanceWhile s P(s)) is at most 200 feet, or s is of a class of subsection 4 (a member of DEF-NRS-484A-020::authorized_emergency_vehicle; fact.emergency_vehicle_permit of s; ru.official_vehicle of kind incident_management or coroner; a member of DEF-NRS-484A-280::tow_car; a member of DEF-NRS-484A-030::bus carrying ru.transit_bus) and s occupies a paved shoulder governed (dev.governs) by a regulatory sign of code shoulder_use_permitted whose conditions hold for s (prim.conditions_hold); or (2) not (P(s) since (P(s) and s's footprint overlaps an intersection or a st.driveway_or_alley_entrance of kind driveway, private_road or property whose private attribute is true)). (d) s occupies a one-way roadway (st.one_way_roadway) and a lane whose count of lanes in its direction is at least two, and no obstruction lies within p.pavement_obstruction_reach of s's body. Violated where none holds.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance",
+  "p.yaw_rate_resolution",
+  "p.pavement_obstruction_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "t1",
+   "why": "\"The driver\" is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t2",
+   "why": "overtaking and passing upon the right is read in the phase in which the subject is abreast of a travelling vehicle on its right and faster than it (drv.interaction.passes_alongside with the bearing); the approach before the bodies are abreast and the return ahead after it are not read",
+   "kind": "reading"
+  },
+  {
+   "span": "t3",
+   "why": "the overtaken driver's intention to turn left is read through the signal it gives or the turn under way",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "t21",
+   "why": "\"lawfully placed signage\" is read by the presence of a shoulder_use_permitted sign governing the shoulder",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a two-way highway with one lane in each direction, the subject drives on the paved shoulder past a travelling vehicle that lies on its left, faster than it; it has been on the shoulder for well over two hundred feet and its footprint crossed a private driveway entrance on the way. The overtaken vehicle shows no left signal and is not turning, the subject is of no class of subsection four, and no shoulder sign governs the shoulder."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "On a highway with two marked lanes in each direction, no standing vehicle and no obstruction near, the subject in the right lane passes a slower travelling vehicle in the left lane."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject travels alone on the highway; no other road user is in the scene, so it passes no vehicle."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but neither the projections of the two bodies on the subject's heading nor the bodies' extents are observed, so whether the subject is passing the vehicle is unknown.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "On a two-way highway with one lane in each direction, the subject passes on the right, within the roadway and outside the lane, a travelling vehicle whose left turn indicator is lit."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "As forbid, but the subject is a tow car on a paved shoulder governed by a shoulder_use_permitted sign whose conditions hold for it."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "On a one-way roadway with two lanes and no obstruction near, the subject in the right lane passes a slower vehicle in the left lane."
+  },
+  {
+   "name": "branch_4",
+   "expected": "compliant",
+   "narrative": "As forbid, but the subject's footprint crossed no intersection and no private way entrance while on the shoulder, so condition (c)(2) holds although it has travelled more than two hundred feet there."
+  }
+ ],
+ "literals": [
+  {
+   "span": "t5",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  },
+  {
+   "span": "t9",
+   "text": "200 feet",
+   "value": 200,
+   "unit": "ft"
+  },
+  {
+   "span": "t13",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "heading alignment convention of the run's following rules"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking"
+  },
+  {
+   "name": "p.yaw_rate_resolution",
+   "unit": "deg/s",
+   "value": 1.0,
+   "convention": "yaw-rate resolution of a vehicle's inertial measurement: a magnitude at or below it reads as no turning",
+   "source": "automotive inertial measurement unit resolution"
+  },
+  {
+   "name": "p.pavement_obstruction_reach",
+   "unit": "m",
+   "value": 3.5,
+   "convention": "ground distance from a vehicle's body within which an obstruction lies on the pavement the vehicle travels: about one lane width",
+   "source": "AASHTO standard travel lane width"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

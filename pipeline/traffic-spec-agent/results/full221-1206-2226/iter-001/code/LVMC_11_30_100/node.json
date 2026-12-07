@@ -1,0 +1,272 @@
+{
+ "node_id": "LVMC_11_30_100",
+ "law_refs": [
+  "LVMC-11-30-100"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "Where sidewalks are not provided",
+   "role": "condition"
+  },
+  {
+   "id": "g2",
+   "text": "any pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "g3",
+   "text": "walking along and upon",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "a street",
+   "role": "condition"
+  },
+  {
+   "id": "g5",
+   "text": "shall, when practicable",
+   "role": "standard"
+  },
+  {
+   "id": "g7",
+   "text": "walk only on the left side of the roadway or its shoulder facing traffic which may approach from the opposite direction",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "st.sidewalk",
+    "st.highway",
+    "st.on_way",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "The negation of LVMC_11_30_090's “Where sidewalks are provided”: no sidewalk (st.sidewalk, DEF-NRS-484A-240) lies on the way h of the carrier the pedestrian walks on (st.on_way, st.highway) within p.sidewalk_reach of its body (st.region_geometry ground distance), the reach anchoring the region to the road user."
+  },
+  {
+   "span": "g2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "“any pedestrian”: admitted aggregate DEF-NRS-484A-165::pedestrian (“a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device”)."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.shoulder"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "“walking along and upon”: the pedestrian's footprint overlaps a lane (st.lane) or a shoulder (st.shoulder: “the part of the highway beside the roadway not intended for vehicular traffic”) of the street (rel.occupies) and it moves along that carrier's axis in either sense (drv.motion.moves_along_carrier), as LVMC_11_30_090 reads walking along."
+  },
+  {
+   "span": "g7",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.shoulder"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "“walk only on the left side of the roadway or its shoulder facing traffic which may approach from the opposite direction”: on a two-way roadway the left side, looking the way the pedestrian walks, is the side whose lanes and shoulder carry traffic toward it. Traffic which “may approach” is potential traffic, read through the designated direction of the carrier (st.lane_direction, read by the concept: “direction of travel designated for a structure a vehicle travels in — a lane ... or shoulder”), not through road users present: the pedestrian complies where, on every lane and shoulder it occupies (rel.occupies; st.lane; st.shoulder), it moves against the carrier's direction (drv.motion.moves_against_carrier). “only”: every carrier it occupies, so straddling into a with-traffic lane is not the left side."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "g5",
+   "standard": "when practicable",
+   "concepts": [
+    "st.impassable_section",
+    "prim.region_lateral_offset",
+    "st.region_geometry"
+   ],
+   "params": [
+    "p.walkway_practicability_reach"
+   ],
+   "convention": "Walking on the left side is impracticable where the ground there cannot be traversed: an impassable section (missing, broken, closed or too narrow ground beside the roadway) lies on the pedestrian's left (prim.region_lateral_offset positive) within the practicability reach, the width of a two-lane roadway with shoulders (AASHTO cross-section widths).",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "g4",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "The trace declares asm.within_city_limits (a street is a highway inside the territorial limits of a city); the pedestrian s occupies a lane or shoulder c (rel.occupies, st.lane, st.shoulder) along which it moves (drv.motion.moves_along_carrier(s, c) with p.halt_speed_tolerance and p.pedestrian_along_way_tolerance); and no sidewalk (st.sidewalk) lying on the way h of c (st.on_way, st.highway) is within p.sidewalk_reach of s's body (st.region_geometry ground distance).",
+ "obligation": "For every lane or shoulder c that s occupies, s moves against c's designated direction (drv.motion.moves_against_carrier(s, c) with p.halt_speed_tolerance and p.pedestrian_along_way_tolerance); or walking on the left side is impracticable: some impassable section (st.impassable_section) lies on s's left (prim.region_lateral_offset positive) at a ground distance (st.region_geometry) of at most p.walkway_practicability_reach.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance",
+  "p.sidewalk_reach",
+  "p.walkway_practicability_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "g7",
+   "why": "“the left side ... facing traffic” is read as moving against the designated direction of every lane and shoulder the pedestrian occupies; on a one-way roadway this reads facing traffic only, whichever side the pedestrian is on, and a shoulder whose direction the source does not record leaves the duty unknown. “walk” is read as moving, whatever the gait, wheelchair or device.",
+   "kind": "reading"
+  },
+  {
+   "span": "g5",
+   "why": "Practicability is read only through impassable ground on the pedestrian's left within the reach; traffic to be crossed to reach the left side, and other factors, are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "The trace declares the scene within city limits. No sidewalk lies on way h. Pedestrian s walks in a lane of h along its designated direction, with the traffic of that lane; no impassable section is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s walks on the shoulder of the other side, against the shoulder's designated direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but a sidewalk lies on h well within the sidewalk reach of s."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the designated direction of the lane s occupies is not observed: whether s walks along it, and against it, cannot be decided.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but an impassable section lies on s's left within the practicability reach: walking on the left side is not practicable."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the trace declares the scene outside any city's limits."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of the acquisition profile; standstill thresholds of naturalistic-driving data reduction"
+  },
+  {
+   "name": "p.pedestrian_along_way_tolerance",
+   "unit": "ratio",
+   "value": 0.87,
+   "convention": "cosine of the largest angle between a pedestrian's motion and a lane's axis still counted as moving along the way: a pedestrian moving within it walks along the roadway, one moving farther off it crosses",
+   "source": "pedestrian path deviation in walking studies"
+  },
+  {
+   "name": "p.sidewalk_reach",
+   "unit": "m",
+   "value": 12.0,
+   "convention": "ground distance from a pedestrian on the roadway within which a sidewalk of the same way counts as provided at its place: the width of a two-lane roadway with a parking lane on each side",
+   "source": "AASHTO lane and parking-lane widths"
+  },
+  {
+   "name": "p.walkway_practicability_reach",
+   "unit": "m",
+   "value": 15.0,
+   "convention": "ground distance from a pedestrian within which an impassable section on its left makes walking on the left side impracticable: the width of a two-lane roadway with shoulders, rounded up",
+   "source": "AASHTO lane and shoulder widths"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

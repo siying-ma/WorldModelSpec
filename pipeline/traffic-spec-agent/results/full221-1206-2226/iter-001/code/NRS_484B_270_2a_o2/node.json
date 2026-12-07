@@ -1,0 +1,307 @@
+{
+ "node_id": "NRS_484B_270_2a_o2",
+ "law_refs": [
+  "NRS-484B-270-2a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "A1",
+   "text": "2. When overtaking or passing",
+   "role": "trigger"
+  },
+  {
+   "id": "A2",
+   "text": "a bicycle, an electric bicycle or an electric scooter",
+   "role": "trigger"
+  },
+  {
+   "id": "A3",
+   "text": "proceeding in the same direction",
+   "role": "trigger"
+  },
+  {
+   "id": "A4",
+   "text": "the driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "A5",
+   "text": "shall exercise due care",
+   "role": "sibling"
+  },
+  {
+   "id": "A6",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "A7",
+   "text": "(a) If there is more than one lane for traffic proceeding in the same direction",
+   "role": "condition"
+  },
+  {
+   "id": "A8",
+   "text": "move the vehicle to the lane to the immediate left",
+   "role": "obligation"
+  },
+  {
+   "id": "A9",
+   "text": "if the lane is available",
+   "role": "condition"
+  },
+  {
+   "id": "A10",
+   "text": "and moving into the lane is reasonably safe",
+   "role": "standard"
+  },
+  {
+   "id": "A11",
+   "text": "or",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "A1",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "drv.interaction.passes_alongside s b: 'Road user a moves past road user b at the observation, side by side with it and faster than it, travelling the same way' (heading_tolerance p.following_heading_tolerance, speed_tolerance p.halt_speed_tolerance): the overtaking or passing under way. What it does not denote (the side, the lane) is read by other elements."
+  },
+  {
+   "span": "A2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "The admitted aggregates for 'bicycle' (\"a device propelled by human power upon which a person may ride\"), 'electric bicycle' (\"a device upon which a person may ride\") and 'electric scooter' (\"a vehicle with handlebars and an electric motor that is designed to be ridden on\"): the road user b overtaken is of one of them."
+  },
+  {
+   "span": "A3",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "rel.same_direction s b: 'headings aligned: the cosine of the angle between the headings is above its tolerance' (p.following_heading_tolerance); 'proceeding' is b moving: not drv.motion.at_rest b ('The road user is at rest at the observation')."
+  },
+  {
+   "span": "A4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate=DEF-NRS-484A-130::motor_vehicle, the admitted aggregate for 'motor vehicle' (\"every vehicle which is self-propelled but not operated upon rails\"); 'driver' is no aggregate and is read through the vehicle's controlled motion (observable_reading, agency)."
+  },
+  {
+   "span": "A7",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "st.lane_adjacency carries 'the count of lanes in that direction', read on the lane L (st.lane) b's footprint overlaps (rel.occupies: 'a road user's footprint overlaps a lane / region'): more than one (the literal one). 'traffic' here names the lanes' use, not road users. 'Not a stand-in for: the marking between two lanes' holds."
+  },
+  {
+   "span": "A8",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "'the lane to the immediate left' is the left neighbour Ll of the rider's lane L under st.lane_adjacency ('left / right neighbouring lane of the same direction, lying side by side with it'); having moved the vehicle there is s's footprint overlapping no part of L (rel.occupies) while it passes. A move into a neighbour of the same direction is what the contract calls a lane change, so its 'Not a stand-in for: the marking between two lanes' does not apply."
+  },
+  {
+   "span": "A9",
+   "atoms": [
+    "st.lane_adjacency",
+    "rel.occupies",
+    "st.lane",
+    "rel.longitudinal_overlap"
+   ],
+   "derived": [],
+   "justification": "The lane is available where L has a recorded left neighbour Ll (st.lane_adjacency) and no road user whose footprint overlaps Ll (rel.occupies, st.lane) lies side by side with s (rel.longitudinal_overlap above zero: 'the bodies overlap along the subject's heading (side by side)'), which would hold the lane. The overlap is 'a projection, so neither a contact nor a distance between the bodies': it is read only as occupying the place s would take."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "A10",
+   "standard": "reasonably safe",
+   "concepts": [
+    "rel.surface_gap",
+    "kin.speed",
+    "rel.occupies",
+    "st.lane"
+   ],
+   "params": [
+    "p.lane_change_critical_gap"
+   ],
+   "convention": "lane-change gap acceptance: moving into Ll is reasonably safe where no road user whose footprint overlaps Ll has a surface gap to s (rel.surface_gap) shorter than s's speed (kin.speed) times the critical time gap",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user b of the scene other than s carries ru.aggregate=DEF-NRS-484A-025::bicycle, ru.aggregate=DEF-NRS-484B-017::electric_bicycle or ru.aggregate=DEF-NRS-484B-018::electric_scooter; b is moving (not drv.motion.at_rest b, p.halt_speed_tolerance) with its heading aligned with s's (rel.same_direction s b, p.following_heading_tolerance); s passes alongside b (drv.interaction.passes_alongside s b, p.following_heading_tolerance, p.halt_speed_tolerance); b occupies a lane L (rel.occupies b L, st.lane) whose count of lanes in its direction (st.lane_adjacency count) is greater than the literal one; L has a left neighbour Ll (st.lane_adjacency left) that is available: no road user other than s whose footprint overlaps Ll has rel.longitudinal_overlap s with it above zero; and moving into Ll is reasonably safe: no road user other than s whose footprint overlaps Ll has rel.surface_gap to s below kin.speed s times p.lane_change_critical_gap.",
+ "obligation": "For every such b and L: s's footprint does not overlap L (not rel.occupies s L). Violated where s passes the rider while still occupying the rider's lane although the lane to its immediate left is available and moving into it is reasonably safe.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance",
+  "p.lane_change_critical_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "A4",
+   "why": "'the driver' is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "A8",
+   "why": "having moved to the lane to the immediate left is read as no longer occupying the rider's lane while passing; a vehicle that has moved further left has also left the rider's lane and is not held in violation; a rider outside every lane (a bicycle lane, a shoulder) has no lane of its own to leave, and the duty is not read there",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Two lanes in one direction; a cyclist rides at 6 m/s in the right lane; s, a car at 15 m/s, passes it while staying in the right lane; the left lane is empty."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same road; s moves wholly into the left lane before coming alongside the cyclist and passes it from there."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives in the right lane with no bicycle, electric bicycle or electric scooter in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the lanes' neighbour records and counts are not observed.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As in forbid, but a truck in the left lane is abreast of s: the lane is not available."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As in forbid, but a car in the left lane is 10 m behind s, closing at 25 m/s while s travels at 15 m/s: moving into the lane is not reasonably safe."
+  }
+ ],
+ "literals": [
+  {
+   "span": "A7",
+   "text": "one",
+   "value": 1,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-following heading tolerance of vehicle trajectory analysis"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise of vehicle tracking sources"
+  },
+  {
+   "name": "p.lane_change_critical_gap",
+   "unit": "s",
+   "value": 2.0,
+   "convention": "critical time gap of lane-change gap acceptance: a road user in the target lane, or an obstruction toward it, nearer than the distance the subject covers in this time leaves no acceptable gap for the lane change",
+   "source": "lane-change gap acceptance studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

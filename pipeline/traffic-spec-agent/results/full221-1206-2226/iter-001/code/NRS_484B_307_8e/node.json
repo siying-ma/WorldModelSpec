@@ -1,0 +1,238 @@
+{
+ "node_id": "NRS_484B_307_8e",
+ "law_refs": [
+  "NRS-484B-307-8e"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "8. Where the signal is a steady red signal alone:",
+   "role": "trigger"
+  },
+  {
+   "id": "e2",
+   "text": "(e) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "e3",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "e4",
+   "text": "may not proceed on or through any private or public property",
+   "role": "obligation"
+  },
+  {
+   "id": "e5",
+   "text": "to enter the intersecting",
+   "role": "condition"
+  },
+  {
+   "id": "e6",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "e7",
+   "text": "where traffic is not facing a red signal",
+   "role": "condition"
+  },
+  {
+   "id": "e8",
+   "text": "to avoid the red signal.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {circular_green, circular_yellow, circular_red, ...}; several states may be displayed at once'. A steady red signal alone is a head displaying circular_red and no other state; same mapping as the lead-in of NRS_484B_307_8a_o1."
+  },
+  {
+   "span": "e2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Admitted aggregates of this law: DEF-NRS-484A-285 'Traffic means pedestrians, ridden or herded animals, vehicles and other conveyances', and 'vehicular' traffic is the part of it that is a vehicle under DEF-NRS-484A-320 'every device in, upon or by which any person or property is or may be transported'. Both aggregate ids are claimed, never expanded into classes."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "Facing the signal: the head is recorded as governing (dev.governs 'the travel regions whose traffic the device controls') the approach carrier c the subject's footprint overlaps (rel.occupies), c being 'the intersection region a directed approach carrier runs into' (st.lane_enters) for intersection x. dev.governs is 'not a stand-in for a position': it is read only as which head faces the carrier, not where a halt is made."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "Private or public property is ground off the public way: st.highway is 'the entire public way between its boundary lines, including sidewalks and shoulders', so a footprint that overlaps no highway region (rel.occupies false for every st.highway region) is on property abutting the way, private or public alike. Not a stand-in for the roadway: the whole way, sidewalks and shoulders included, is excluded, so a vehicle cutting a corner across the sidewalk alone is not on property."
+  },
+  {
+   "span": "e5",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.on_way",
+    "st.intersection",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "To enter the intersecting street: drv.position.enters_region (its footprint 'overlaps the region here and did not overlap it at the previous observation') of a travel region r that lies on (st.on_way 'the public way ... a structure region lies on') a highway h2 on which x also lies ('an intersection lies on every way that meets there'), where the approach carrier c does not lie on h2, so h2 is the way intersecting c's way at x."
+  },
+  {
+   "span": "e7",
+   "atoms": [
+    "dev.governs",
+    "dev.traffic_signal",
+    "st.travel_region",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "Where traffic is not facing a red signal: the subject, a member of the traffic aggregate, enters a part of the intersecting street whose traffic faces no red: no traffic signal head governing the travel region r it enters, nor any carrier of h2 entering x that r is, displays circular_red (dev.traffic_signal state circular_red; dev.governs)."
+  },
+  {
+   "span": "e8",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "dev.governs",
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "The purpose 'to avoid the red signal' is read through the route that shows it: from the observation at which the subject occupied c under the steady red to the entry onto h2, the subject's footprint never overlapped x (rel.occupies of st.intersection false), and the head governing c displayed circular_red alone throughout (dev.traffic_signal, dev.governs), so the street was reached around the red within the same red indication."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "e6",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "e4",
+   "why": "The paragraph states what a steady red signal alone instructs the vehicular traffic it faces: not to go around it through property."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle of the traffic aggregate; the trace declares asm.within_city_limits; at some observation at or before the judged one, s occupied an approach carrier c of intersection x (st.lane_enters c x) governed by a traffic signal head h displaying circular_red alone, and since that observation h has displayed circular_red alone at every observation and s has not occupied x.",
+ "obligation": "s does not, at the judged observation, enter (drv.position.enters_region) a travel region r lying on a highway h2 on which x lies and on which c does not lie, where no traffic signal head governing r displays circular_red, after its footprint has overlapped no highway region (off the public way, on property) at some observation since it last occupied c under that red.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "e8",
+   "why": "The purpose to avoid the red signal is read through the conduct that shows it: reaching the intersecting street around x, via property, while the red that faced the subject is still displayed.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "e4",
+   "why": "Private or public property is read as any ground outside every highway region; a property entrance lying within the highway (a driveway apron) is still on the way.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s halts on c facing a steady red alone at x, turns into a service-station driveway, crosses the lot off every highway region, and enters a lane of the intersecting highway h2 whose head shows circular_green while c's head still shows circular_red."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s waits on c facing the steady red alone and stays on the public way; it enters no region of h2 off the highway."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "c's head shows circular_green; s drives straight through x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the occupancy of the subject relative to the highway regions is not observed while it crosses the lot.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "Scenes of forbid with the traffic signal heads present."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes with no traffic signal head in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

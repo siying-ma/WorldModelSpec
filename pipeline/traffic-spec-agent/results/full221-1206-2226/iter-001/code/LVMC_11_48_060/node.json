@@ -1,0 +1,171 @@
+{
+ "node_id": "LVMC_11_48_060",
+ "law_refs": [
+  "LVMC-11-48-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-305::truck"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "Streets",
+   "role": "condition"
+  },
+  {
+   "id": "f2",
+   "text": "other than truck routes",
+   "role": "condition"
+  },
+  {
+   "id": "f3",
+   "text": "shall not be used",
+   "role": "obligation"
+  },
+  {
+   "id": "f4",
+   "text": "as through routes from one truck route to another",
+   "role": "trigger"
+  },
+  {
+   "id": "f5",
+   "text": "unless pick-up, delivery or essential use is required enroute",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "'Streets' (DEF-NRS-484A-265, \"the entire width between the boundary lines of every highway inside the territorial limits of a city\") are used where the vehicle's footprint overlaps (rel.occupies) a travel region (st.travel_region) lying on a highway (st.on_way, st.highway 'the entire public way between its boundary lines'). A street is used beyond the junction of two truck routes only where that travel region is no intersection (st.intersection, 'the region where two roadways meet'): an intersection lies on every way that meets there, so passing through the junction of the two routes is no use of a third street."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "A truck route is marked on the road by a regulatory sign of code truck_route (dev.regulatory_sign); where a designation is also marked by a sign, the sign is the atom. A street other than a truck route is a travel region no such sign governs (dev.governs 'the travel regions whose traffic the device controls')."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-305::truck",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "The passive 'shall not be used' names the use the truck-route section governs: use by trucks, the vehicles truck routes are for. 'truck' is the defined term of DEF-NRS-484A-305 (\"every motor vehicle which is used for the transportation or delivery of goods with a body built and designed for that purpose\"), admitted as DEF-NRS-484A-305::truck; the use is the truck's footprint on the street, rel.occupies."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "A through route 'from one truck route to another' is a passage that begins on one truck route and ends on another: the truck's footprint leaves a travel region t1 governed by a truck_route sign (dev.regulatory_sign, dev.governs) lying on highway h1 (st.on_way), overlaps no truck-route region for a stretch, and then overlaps a travel region t2 governed by a truck_route sign that does not lie on h1: 'another' route is one on another highway, since leaving a route and coming back to the same highway is no passage between two routes; rel.occupies reads each footprint."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "f5",
+   "id": "fact.call_due_enroute",
+   "meaning": "the road user's current trip has a pick-up, a delivery or another essential call to make at a place along the way it is travelling",
+   "kind": "assignment",
+   "subjects": "user",
+   "true_when": "the source holds a trip, dispatch or work record for the road user listing a pick-up, a delivery or another essential call at a place along the way it is travelling at the scene",
+   "false_when": "the source holds a trip, dispatch or work record for the road user listing no call along the way it is travelling at the scene (a trip whose calls all lie elsewhere)"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "f5",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-305::truck"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a truck (ru.aggregate DEF-NRS-484A-305::truck), reaches a truck route at the observation: its footprint overlaps a travel region t2 governed by a regulatory sign of code truck_route, and at the previous observation it overlapped no travel region a truck_route sign governs; since it last overlapped a travel region t1 governed by a truck_route sign and lying on a highway h1 on which t2 does not lie, it has overlapped no truck-route travel region (the stretch); and the source declared fact.call_due_enroute true for s at no observation of the stretch.",
+ "obligation": "Event: the arrival on truck route t2; recognition: the observation of arrival; history: the stretch since s last overlapped truck-route region t1, never before it. At no observation of the stretch did s's footprint overlap a travel region that is no intersection, that no truck_route sign governs and that lies on a highway (a street other than a truck route). Violated where it did at some observation of the stretch; compliant where the stretch passed only through intersections; unknown where a region's governance, its kind or s's occupancy at an observation of the stretch is unobserved and could change the verdict. Where the departure from t1 lies before the recording, the rule is not engaged.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "f2",
+   "why": "A street's designation as a truck route is read through a truck_route regulatory sign governing the travel region; the sign's presence is the evidence of the designation, and a route segment whose carriers no sign is recorded as governing is read as no truck route.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "f3",
+   "why": "The users the passive words govern are read as trucks, the vehicles truck routes serve; 'used' is read through the truck's controlled motion along the streets.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a truck, leaves lane t1 governed by a truck_route sign on highway h1, travels on lane u of highway h3 that no truck_route sign governs and that is no intersection, then enters lane t2 governed by a truck_route sign on highway h2; the source declares fact.call_due_enroute false for s throughout."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s leaves truck-route lane t1 on h1 and enters truck-route lane t2 on h2 directly, overlapping only the intersection of h1 and h2 between them."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels along truck-route lane t1 throughout and reaches no other truck route."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but what the signs of the scene govern is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As in forbid, but the source declares fact.call_due_enroute true for s while it is on lane u."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

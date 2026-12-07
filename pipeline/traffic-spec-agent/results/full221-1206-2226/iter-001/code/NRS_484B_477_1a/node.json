@@ -1,0 +1,377 @@
+{
+ "node_id": "NRS_484B_477_1a",
+ "law_refs": [
+  "NRS-484B-477-1a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. Unless otherwise provided by ordinance of the local authority having jurisdiction,",
+   "role": "exception"
+  },
+  {
+   "id": "s2",
+   "text": "a person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall not: (a) Stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "within an alley",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "in a business district",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "except for the expeditious",
+   "role": "standard"
+  },
+  {
+   "id": "s8",
+   "text": "loading or unloading of goods.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'; the person is judged through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "dev.railway_signal_or_gate",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.occupies",
+    "rel.surface_gap",
+    "st.intersection",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead",
+    "drv.motion.at_rest",
+    "drv.motion.standing",
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "'Stop' in a prohibition is DEF-NRS-484A-260: \"any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device\"; drv.motion.at_rest 'The road user is at rest at the observation'. Standing (DEF-NRS-484A-250, drv.motion.standing) and parking (DEF-NRS-484A-155 \"the standing of a vehicle\") are halts the stop covers. The definition's exceptions go with the word: conflict with another road user using the way for travel (prim.closest_approach_within / prim.closest_approach_distance with p.conflict_horizon, p.conflict_clearance; drv.interaction.in_path_ahead with rel.surface_gap at most p.queue_standstill_gap), a police officer's stop direction (dev.human_direction role police_officer, indication stop) governing a travel region s overlaps, and a device's direction to halt (a stop sign or a red, flashing red or yellow signal head governing the carrier at whose stopping place s halts, drv.position.halted_short_of_entrance_mark, st.intersection; a flashing railway signal or lowered gate governing a region s overlaps)."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; one ru.aggregate atom, never expanded."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.alley"
+   ],
+   "derived": [],
+   "justification": "st.alley 'a narrow way within a block serving the rear of properties' denotes DEF-NRS-484A-015 \"Within a city block set apart for public use, vehicular traffic and local convenience\" and \"Which primarily services access to the rear entrance of abutting property\"; 'within' it is s's footprint overlapping it (rel.occupies), the anchor."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "The purpose of loading or unloading goods is read by the conduct it explains: a door of s open (sig.door_open 'a door open; side ∈ {traffic, curb}') while s is at rest."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s7",
+   "standard": "expeditious (loading or unloading)",
+   "concepts": [
+    "drv.motion.at_rest",
+    "sig.door_open"
+   ],
+   "params": [
+    "p.commercial_loading_dwell_time"
+   ],
+   "convention": "Urban freight curbside dwell-time convention: a halt for loading or unloading goods is expeditious while s, at rest with a door open, has not been at rest at every observation of the window of length p.commercial_loading_dwell_time behind; a longer halt is no longer expeditious.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "s1",
+   "id": "asm.local_ordinance_on_alley_halting",
+   "meaning": "the trace's scene lies within the jurisdiction of a local authority whose ordinance makes its own provision for stopping, standing or parking vehicles in alleys"
+  },
+  {
+   "span": "s6",
+   "id": "asm.in_business_district",
+   "meaning": "the trace's scene lies within a business district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "The node forbids a vehicle to stop, stand or park within an alley of a business district: it constrains where a road user may stand or be parked."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s1",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is of the aggregate DEF-NRS-484A-320::vehicle, its footprint overlaps an alley (rel.occupies st.alley), the assumption asm.in_business_district holds, and the assumption asm.local_ordinance_on_alley_halting does not hold.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance), or one of these holds: s has a door open (sig.door_open) and has not been at rest at every observation of the window of length p.commercial_loading_dwell_time behind (expeditious loading or unloading of goods); some road user o other than s approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance, or lies in s's path ahead (drv.interaction.in_path_ahead) with a surface gap of at most p.queue_standstill_gap; a dev.human_direction of role police_officer with indication stop governs a travel region s overlaps; s is at rest at the stopping place of an approach through a carrier c into an intersection x (drv.position.halted_short_of_entrance_mark, p.stop_point_tolerance) where c is governed by a stop sign or a traffic signal head displaying circular_red, a red_arrow, flashing_red or circular_yellow; or a railway signal or gate governing a region s overlaps shows flashing lights or a gate lowering or down.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance",
+  "p.commercial_loading_dwell_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'a person ... a vehicle': who controls the vehicle is not observable; the duty binds the vehicle's halting.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s8",
+   "why": "The purpose of loading or unloading goods is read by its conduct, a door open while at rest; the door does not tell goods from passengers.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "asm.in_business_district declared, asm.local_ordinance_on_alley_halting declared not to hold; car s stands at rest in an alley with all doors closed; no other road user, officer or device."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same alley; s, a truck, stands at rest with its curb door open for 5 minutes, unloading goods."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same assumptions; car s stands at rest on a street, overlapping no alley."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but whether s's footprint overlaps the alley is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "As permit, but s has been at rest with its door open throughout the last p.commercial_loading_dwell_time."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but asm.local_ordinance_on_alley_halting is declared to hold."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "As forbid, but s drives through the alley at 4 m/s."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "Assumptions as forbid; car s comes to rest in the alley with all doors closed; no other road user, officer or device."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "Same situation, but s creeps through the alley at 1 m/s without coming to rest."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor and GNSS speed noise floors in naturalistic driving data"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger car dimensions (AASHTO Green Book)"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "car-following model standstill distance (e.g. Wiedemann, IDM jam distance)"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger car length (AASHTO Green Book)"
+  },
+  {
+   "name": "p.commercial_loading_dwell_time",
+   "unit": "s",
+   "value": 1200,
+   "convention": "longest curbside dwell of a commercial vehicle delivering or collecting goods or passengers at one address, the upper end of observed urban delivery dwell times (about twenty minutes): a halt with a door open lasting longer is no longer expeditious loading or unloading",
+   "source": "urban freight curbside dwell-time studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

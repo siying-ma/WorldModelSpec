@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "g1",
+   "why": "The record lists ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle as the subject binder's class_elements, and its applicability text says only 's is an authorized emergency vehicle'. The first gate run put the atom in the binder class with applicability `.tt`. It failed WITNESS_FAIL because the two permits cases need an `outside` control (class holds, applicability fails), which no scene can give when the applicability is `.tt`. The accepted rule has binder class `.tt` and applicability `ru_aggregate s \"DEF-NRS-484A-020::authorized_emergency_vehicle\"`. Verdicts are the same on every trace, but the class atom now sits in the applicability, not in the binder class the record names.",
+   "check": "Decide whether a node whose only restriction is the subject class may carry it in the applicability to satisfy the permits-case `outside` control. If not, the plan must give the cases an applicability that can fail while the class holds, or the case controls must accept a class-only restriction."}
+]}

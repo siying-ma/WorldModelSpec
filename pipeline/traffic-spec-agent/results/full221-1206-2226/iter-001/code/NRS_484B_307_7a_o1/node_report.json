@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "d3",
+   "why": "'facing the signal' maps to rel.occupies s c, st.lane_enters c x and dev.governs h c, with c of kind st.travel_region. The intersection x is itself a travel region that the subject occupies at the entry, and Core reads st_lane_enters on an intersection (no lane record) as unknown rather than false. The written rule therefore adds `not (same c x)` to the carrier selection. That is implied by the relation, but it is not stated in the record.",
+   "check": "Decide whether the `not (same c x)` guard is an acceptable writing of st.lane_enters c x, or whether st_lane_enters should be false on a region that is no carrier."},
+  {"span": "d5",
+   "why": "The record selects 'a carrier c' and checks the movement against indications on heads governing c. The written rule requires the movement and the caution for every carrier facing a turn arrow at the entry, following the st.lane_enters contract, and reads the heading change forward from the entry with until(not leaves, leaves ∧ M(dir)). The arrow's own movement (d5) and the other indications (d6, meets_duty) are combined per direction in one disjunction, not written as a separate `.or duty exception`.",
+   "check": "Confirm that the every-carrier reading and the per-direction combination of the d5 and d6 limbs state what the record states."},
+  {"span": "d1",
+   "why": "The planned narrative for purpose_device_instruction_off has the flashing-yellow-arrow head governing only the neighbouring left-turn lane. The gate's paired device_instruction control rejected that witness ('the second witness holds a device'), so it now holds no device at all.",
+   "check": "Update the narrative of purpose_device_instruction_off to match the control (no device), or relax the control."}
+]}

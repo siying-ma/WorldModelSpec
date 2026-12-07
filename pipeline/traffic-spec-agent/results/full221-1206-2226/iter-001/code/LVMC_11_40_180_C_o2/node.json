@@ -1,0 +1,238 @@
+{
+ "node_id": "LVMC_11_40_180_C_o2",
+ "law_refs": [
+  "LVMC-11-40-180-C"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(C) Whenever any person is riding a bicycle, electric bicycle, or electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "upon a sidewalk",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "such person shall yield",
+   "role": "sibling"
+  },
+  {
+   "id": "s4",
+   "text": "the right-of-way",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "to any pedestrian",
+   "role": "sibling"
+  },
+  {
+   "id": "s6",
+   "text": "and shall give audible signal",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "before overtaking and passing",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "such pedestrian",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate'; the three ids are admitted for this law. 'is riding' is read through the device's controlled motion (observable_reading, agency)."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.sidewalk"
+   ],
+   "derived": [],
+   "justification": "st.sidewalk: 'area for pedestrians between roadway and property line' (DEF-NRS-484A-240); rel.occupies anchors the subject's footprint on it at the pass. Not a crosswalk."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "sig.horn",
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "An audible signal from a rider is a horn or a bell sounding: sig.horn 'an ordinary horn ... sounding (audible; no visible state stands in for it)' and sig.siren 'a siren, whistle or bell sounding (audible ...)', the bell a bicycle carries. Neither is a lamp: no visible state is read."
+  },
+  {
+   "span": "s7",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_from_behind",
+    "drv.interaction.wholly_behind"
+   ],
+   "justification": "drv.interaction.passes_from_behind: 'Road user a passes road user b from behind at the observation: a draws wholly ahead of b, measured along b's heading, having come up from wholly behind b' is the overtaking and passing, the event the signal precedes; drv.interaction.wholly_behind: 'Road user a lies wholly behind road user b at the observation' marks the stretch before the overtaking began, in which the signal is due. Their exclusions (side, lane, closeness) are not what the condition needs."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "pedestrian: admitted aggregate DEF-NRS-484A-165::pedestrian; 'such pedestrian' is each pedestrian of the scene the rider overtakes and passes, as 'any pedestrian' introduces it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The subject is a bicycle, an electric bicycle or an electric scooter (ru.aggregate of one of the three admitted ids) whose footprint overlaps a sidewalk (rel.occupies, st.sidewalk) at the judged observation.",
+ "obligation": "An act before an event, the words fixing the order and no timing of their own. Event: for each road user p of the pedestrian aggregate (ru.aggregate=DEF-NRS-484A-165::pedestrian), an observation at which the subject passes p from behind (drv.interaction.passes_from_behind s p, heading tolerance p.following_heading_tolerance). Act: the subject's horn or bell sounding (sig.horn or sig.siren of the subject). History bound: the search runs back from the pass to the latest observation at which the subject lay wholly behind p (drv.interaction.wholly_behind s p) and through the whole run of consecutive observations ending there at which it lay wholly behind p, together with the observation just before that run; it ends at the start of that run, and where the run is already under way at the first observation it decides from what the recording holds. A signal given once the subject is no longer wholly behind p (alongside it) is not before the overtaking. Met where a signal is found in that stretch; violated where the stretch holds none; unknown only where an unobserved signal state, or an unobserved bearing or overlap that could move the stretch, could hide one and none is recorded. Each pass of the same pedestrian owes its own signal: a signal before an earlier run behind p does not count. A scene with no pedestrian passed is compliant.",
+ "params": [
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'is riding' is read through the device's controlled motion on the sidewalk, whoever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "'audible signal' is read through a horn or a bell sounding on the subject; a spoken warning is not carried by the vocabulary and is not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bicycle on the sidewalk comes up from wholly behind a pedestrian walking the same way and passes it without sounding a horn or bell."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The bicycle rings its bell while still wholly behind the pedestrian, then overtakes and passes it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A bicycle rides on the roadway and passes a pedestrian walking on the adjacent sidewalk; its footprint overlaps no sidewalk."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A bicycle on the sidewalk comes up behind a pedestrian and passes it, but whether its horn or bell sounded during the approach is not observed.",
+   "masked": [
+    "sig.horn",
+    "sig.siren"
+   ]
+  },
+  {
+   "name": "history_boundary",
+   "expected": "violated",
+   "narrative": "The recording begins with the bicycle already wholly behind the pedestrian on the sidewalk; no signal is recorded before it overtakes and passes the pedestrian.",
+   "boundary": "the start of the bicycle's approach from wholly behind the pedestrian, which lies before the recording"
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The bicycle rings its bell only once it is alongside the pedestrian, after leaving the stretch wholly behind it, and then completes the pass."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "An electric scooter rides along a sidewalk with no pedestrian in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "car-following identification in naturalistic driving studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.wholly_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

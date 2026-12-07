@@ -1,0 +1,288 @@
+{
+ "node_id": "LVMC_11_46_030_o2",
+ "law_refs": [
+  "LVMC-11-46-030"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "It shall be unlawful for any person driving or operating, propelling or causing to be propelled",
+   "role": "subject"
+  },
+  {
+   "id": "d2",
+   "text": "any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "d3",
+   "text": "to fail to stop",
+   "role": "sibling"
+  },
+  {
+   "id": "d4",
+   "text": "not less than fifty feet from the nearest side of",
+   "role": "condition"
+  },
+  {
+   "id": "d5",
+   "text": "a school pedestrian lane",
+   "role": "condition"
+  },
+  {
+   "id": "d6",
+   "text": "where any signal device, flagman or other person is stationed",
+   "role": "condition"
+  },
+  {
+   "id": "d7",
+   "text": "giving warning that children are about to cross or are crossing the street",
+   "role": "condition"
+  },
+  {
+   "id": "d8",
+   "text": "and it is further declared unlawful to proceed",
+   "role": "obligation"
+  },
+  {
+   "id": "d9",
+   "text": "until such signal has stopped, raised, or been removed, or the flagman or person stationed at such pedestrian lane has given a signal to go, or has left the locality",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is 'the road user whose conduct a rule judges (the ego)': the person driving, operating, propelling or causing the vehicle to be propelled is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "d2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the defined term of DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is claimed whole."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "prim.region_gap_along",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "The place the vehicle must not proceed from is the stop place the words fix, not less than fifty feet from the crossing's nearest side: the zone in which it must not move is read by prim.region_gap_along(s, c, k), the gap 'between the interval that the road user's body outline covers on that direction and the interval that the region's boundary covers on it' along the carrier's direction (to the near side), below fifty feet, with the vehicle not past the crossing, prim.region_offset_along(s, c, k) at least zero ('its sign gives the side')."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "st.crosswalk",
+    "st.highway",
+    "st.on_way",
+    "st.travel_region",
+    "rel.occupies",
+    "dev.zone_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "A 'pedestrian lane' is st.crosswalk, 'marked crossing, or the unmarked prolongation of sidewalks at an intersection', tied to the vehicle's carrier k (rel.occupies, k a st.travel_region) through the highway both lie on (st.on_way, h of kind st.highway). 'school': a dev.zone_sign of kind school_crossing, not ending a zone, governs k (dev.governs). The word 'pedestrian' names the crossing, not a road user the duty turns on."
+  },
+  {
+   "span": "d6",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'any signal device' is dev.crossing_warning_signal, 'a signal device at a pedestrian or school crossing that warns of persons crossing'; 'flagman or other person' is dev.human_direction, 'a person directing traffic and the direction given', of any role; 'stationed' is read through dev.governs of the carrier k the crossing lies across, never through nearness."
+  },
+  {
+   "span": "d7",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction"
+   ],
+   "derived": [],
+   "justification": "The warning given is a crossing warning signal whose 'active attribute' is true, or a person whose 'indication' is stop; what it announces is read through the indication, not through children in the scene."
+  },
+  {
+   "span": "d8",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Not to proceed is to remain at rest: drv.motion.at_rest(s), 'complete cessation from movement' (DEF-NRS-484A-255) within the speed tolerance; any motion within the zone while the warning stands is proceeding."
+  },
+  {
+   "span": "d9",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "The signal 'has stopped, raised, or been removed': no crossing warning signal governing k is active (its 'active attribute' false, or no such device governs k); the person 'has given a signal to go': a dev.human_direction governing k shows indication proceed; the person 'has left the locality': no person directing stop governs k. Each ends the warning, and the duty with it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "d8",
+   "name": "within_warned_crossing_zone",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "A school_crossing zone sign governs the carrier the vehicle occupies; a crossing warning signal governing it is active or a person governing it directs stop, and no person governing it directs proceed; a crosswalk on the same highway is not behind the vehicle along the carrier and the vehicle's body is less than fifty feet from its near side along the carrier: the vehicle is required to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "d8",
+   "why": "Remaining at rest is the instruction the crossing warning signal or the person directing traffic, governing the carrier the vehicle travels on, gives it until the warning ends."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "d9",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), has its footprint on a travel region k (rel.occupies); a crosswalk c lies on a highway h on which k lies (st.on_way); a zone sign of kind school_crossing that does not end a zone governs k; s is in the zone: prim.region_offset_along(s, c, k) at least zero and prim.region_gap_along(s, c, k) below fifty feet; the warning holds: some dev.crossing_warning_signal governing k is active, or some dev.human_direction governing k shows indication stop; and the exception does not hold: no dev.human_direction governing k shows indication proceed.",
+ "obligation": "The subject is at rest at the observation: drv.motion.at_rest(s) with p.halt_speed_tolerance. Violated where it moves; compliant where it is at rest; unknown where its speed is unobserved. The duty is owed through every carrier s occupies and for every such crosswalk.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "d1",
+   "why": "The person driving, operating, propelling or causing the vehicle to be propelled is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d5",
+   "why": "The crossing's designation as a school crossing is read through the posted school_crossing zone sign governing the vehicle's carrier.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "d8",
+   "why": "'proceed' is read as motion within the place the stop is owed before (the fifty-foot zone up to the crossing) or onto the crossing; motion farther upstream is the approach the first obligation judges.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A school_crossing zone sign and a person directing stop govern lane k; crosswalk c on the same highway lies just ahead of s, well within fifty feet; s moves forward well above the halt speed tolerance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s stays at rest while the person directs stop."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same scene, but the person governing k now shows indication proceed: the warning has ended."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same scene as forbid; the speed of s is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "stop_within_warned_crossing_zone_halt",
+   "expected": "compliant",
+   "narrative": "A school_crossing zone sign and an active crossing warning signal govern lane k; crosswalk c lies just ahead of s, within fifty feet; s is at rest."
+  },
+  {
+   "name": "stop_within_warned_crossing_zone_drive",
+   "expected": "violated",
+   "narrative": "The same situation; s moves toward the crosswalk at an ordinary urban speed."
+  },
+  {
+   "name": "stop_within_warned_crossing_zone_creep",
+   "expected": "violated",
+   "narrative": "The same situation; s creeps toward the crosswalk at a walking pace, still above the halt speed tolerance."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "As in forbid: the person directing stop governs k while s moves within the zone."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scene without the person directing traffic and without any crossing warning signal: s moves within the zone and no warning is given."
+  }
+ ],
+ "literals": [
+  {
+   "span": "d4",
+   "text": "fifty feet",
+   "value": 50,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement resolution of vehicle tracking sources; proposed this iteration by LVMC_11_12_070_A_o1"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

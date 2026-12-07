@@ -1,0 +1,360 @@
+{
+ "node_id": "LVMC_11_52_130_A9",
+ "law_refs": [
+  "LVMC-11-52-130-A9"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "shall stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "a3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "a5",
+   "text": "in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "a6",
+   "text": "or the directions of a police officer or a traffic control device",
+   "role": "exception"
+  },
+  {
+   "id": "a7",
+   "text": "in any of the following places",
+   "role": "boilerplate"
+  },
+  {
+   "id": "p1",
+   "text": "(9) Within twenty feet of a driveway entrance to any fire station",
+   "role": "condition"
+  },
+  {
+   "id": "p2",
+   "text": "and, on the side of a public street or thoroughfare opposite the entrance to any fire station",
+   "role": "condition"
+  },
+  {
+   "id": "p3",
+   "text": "within seventy-five feet of such station",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. 'No person shall stop, stand or park a vehicle' binds the conduct of the vehicle; who or what controls it is read through the vehicle's controlled motion (observable_reading, category agency)."
+  },
+  {
+   "span": "a2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "'Stop', where it is prohibited, is DEF-NRS-484A-260 (scope 'when prohibited'): 'any halting, even momentarily, of a vehicle, whether occupied or not'; drv.motion.at_rest 'The road user is at rest at the observation' (speed_tolerance = p.halt_speed_tolerance). 'Stand' is DEF-NRS-484A-250 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers', carried by drv.motion.standing; 'park' is DEF-NRS-484A-155 'the standing of a vehicle', a standing. Violated wherever the vehicle is at rest. The exception of DEF-NRS-484A-260 is restated in spans a4 to a6 and carried there whole."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is defined by DEF-NRS-484A-320 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway, except: ...' and admitted as the aggregate DEF-NRS-484A-320::vehicle; claimed as the aggregate."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.occupies",
+    "st.highway",
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "The halt is necessary to avoid conflict with other traffic where another road user (not the subject) of the aggregate DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel'; 'using any highway' carried as rel.occupies of a st.highway region) lies in the subject's path ahead (drv.interaction.in_path_ahead 'so that a cannot move straight ahead without coming up to b') with rel.surface_gap ('distance between the nearest points of two bodies') at most p.queue_standstill_gap. Read across lanes, never by the halt's duration."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "rel.occupies",
+    "st.travel_region",
+    "st.entrance_of",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.lane_enters",
+    "st.intersection",
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "A halt in compliance with the directions of a police officer or a traffic control device: (i) a police officer (DEF-NRS-484A-180 'every officer authorized to direct or regulate traffic'), dev.human_direction 'a person directing traffic and the direction given' of role police_officer with indication stop, governing (dev.governs) a travel region (st.travel_region) the subject occupies (rel.occupies); no fire official is read as a police officer; (ii) a stop sign (dev.stop_sign 'regulatory sign requiring a full halt') or a traffic signal head (dev.traffic_signal) showing circular_red, a red_arrow or flashing_red governing a carrier the subject occupies, the subject's body within p.stop_point_tolerance (st.region_geometry) of a stop line (st.stop_line) or crosswalk (st.crosswalk) marking that carrier's entrance (st.entrance_of) or, with no such mark, of the intersection (st.intersection) the carrier enters (st.lane_enters), not in it; (iii) a railway signal or gate (dev.railway_signal_or_gate) with lights flashing or gate lowering or down governing a carrier the subject occupies, the subject not on the crossing (st.railway_crossing). dev.governs is 'not a stand-in for a position'; a device without such an indication is no direction to halt."
+  },
+  {
+   "span": "p1",
+   "atoms": [
+    "st.fire_station_entrance",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.fire_station_entrance 'the driveway entrance of a fire station' is the feature the words name. 'driveway' is DEF-NRS-484A-190 'every way or place in private ownership and used for vehicular travel by the owner and those having express or implied permission from the owner, but not by other persons': a station's driveway is used by its apparatus and not by other persons, and the law's own words 'any fire station' reach every station's driveway whatever its owner, so the ownership condition does not narrow the place. The distance is the st.region_geometry ground distance from the subject's body outline to the entrance (zero where they overlap), at most 'twenty feet' (literal), on either side of the street."
+  },
+  {
+   "span": "p2",
+   "atoms": [
+    "st.highway",
+    "st.on_way",
+    "st.fire_station_entrance",
+    "rel.occupies",
+    "st.road_edge",
+    "prim.region_lateral_offset",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'street' is DEF-NRS-484A-265 'the entire width between the boundary lines of every highway inside the territorial limits of a city'; 'or thoroughfare' joins every public way, so the city-limit condition does not restrict the place and the way is st.highway 'the entire public way between its boundary lines', read as the highway the entrance lies on (st.on_way 'the public way (a highway region) a structure region lies on') and the subject's footprint overlaps (rel.occupies). The side of that way the subject is on is the side of its roadway edge (st.road_edge 'curb or edge of the roadway') nearest the subject's body (st.region_geometry ground distance, the least over the road edges lying on that way); the subject is on the side opposite the entrance where that nearest edge and the entrance lie on opposite sides of the subject across its heading (prim.region_lateral_offset 'the signed lateral offset (m, left positive) of a structure region from a road user', the two offsets of opposite sign). 'the entrance to any fire station' is the same st.fire_station_entrance region: one variable."
+  },
+  {
+   "span": "p3",
+   "atoms": [
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'such station' is the station whose entrance span p2 names; its place on the street the opposite side faces is that entrance, so the bound is the st.region_geometry ground distance from the subject's body outline to the same entrance region, at most 'seventy-five feet' (literal). The reading is disclosed in PLAN.md."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "a5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: it excepts a halt that some rule of the corpus requires of the vehicle there, so it reads every rule of the library that requires the vehicle to be at rest, and is false where none does."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "a2",
+   "why": "The words forbid the vehicle to stop, stand or park near a fire station entrance: the rule constrains where a road user may stand or be parked."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a4",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "a5",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "a6",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "For some fire station entrance e: the ground distance from the subject's body to e is at most twenty feet; or the subject's footprint overlaps a highway h on which e lies, the road edge lying on h nearest the subject's body and e lie on opposite sides of the subject across its heading (prim.region_lateral_offset of opposite sign), and the ground distance from the subject's body to e is at most seventy-five feet. The duty does not apply where another road user of the traffic aggregate, on a highway, lies in the subject's path ahead with the gap between their bodies at most the standstill gap; where some rule of the library requires the subject to halt; or where a police officer, a stop sign, a red or flashing-red traffic signal, or an active railway signal or gate directs it to halt there, as span a6 reads.",
+ "obligation": "The subject is not stopped, standing or parked there: it is not at rest (drv.motion.at_rest) and not standing (drv.motion.standing); violated at every observation at which it is at rest while the duty applies.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a1",
+   "why": "'No person shall stop, stand or park a vehicle' is read through the vehicle's controlled motion, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "The subject, a vehicle, is at rest at the curb within twenty feet of a fire station entrance on the same side; no other road user, device or officer is in the scene: violated on the subject alone."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The subject drives past the fire station entrance at a speed well above the halt tolerance, within twenty feet of it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject is at rest with no fire station entrance in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The subject is at rest near a fire station entrance, but the source records no body outline for it, so its distances to the entrance and the road edges are unknown.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The subject is at rest at the far curb across the street from a fire station entrance, farther than twenty but within seventy-five feet of it; the road edge nearest it lies on its right and the entrance on its left."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "The subject is at rest at the curb on the entrance's own side, farther than twenty but within seventy-five feet of the entrance; the nearest road edge and the entrance lie on the same side of it."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "The subject is at rest within twenty feet of a fire station entrance; another vehicle on the highway is at rest directly in its path ahead within the standstill gap."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The situation of the forbid scenario: the subject is at rest with its doors closed at the place the rule names, no other road user, device or officer in the scene and no exception holding."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same scene and place as purpose_standing_or_parking_halt, but the subject moves through the place at a speed well above the halt tolerance: it neither stands nor parks there."
+  }
+ ],
+ "literals": [
+  {
+   "span": "p1",
+   "text": "twenty feet",
+   "value": 20,
+   "unit": "ft"
+  },
+  {
+   "span": "p3",
+   "text": "seventy-five feet",
+   "value": 75,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "standstill detection practice in naturalistic driving and vehicle telemetry"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "jam spacing of car-following models"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "stop-line compliance studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

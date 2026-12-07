@@ -1,0 +1,246 @@
+{
+ "node_id": "NRS_484B_223_1b",
+ "law_refs": [
+  "NRS-484B-223-1b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "1. If a highway has two or more clearly marked lanes for traffic traveling in one direction",
+   "role": "condition"
+  },
+  {
+   "id": "d2",
+   "text": "vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "d3",
+   "text": "must: (b) Not be moved from that lane until the driver has given the appropriate turn signal and ascertained",
+   "role": "obligation"
+  },
+  {
+   "id": "d4",
+   "text": "that such movement can be made with safety.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_marking"
+   ],
+   "derived": [],
+   "justification": "Same atoms as the mapping index's 'which has two or more clearly marked lanes for traveling in the same direction,' (NRS_484B_208_1): two lanes (st.lane) of one direction lying side by side are a lane and its neighbour (st.lane_adjacency, 'left / right neighbouring lane of the same direction'), here the lane left and the lane entered; 'clearly marked' is read by the ontology's convention as a painted line on the side the lanes share (st.lane_marking type broken, solid, double_solid, solid_broken or dotted; curb and none are no painted marking). 'traffic' names the lanes' use, not road users the duty turns on. The lanes lie on the highway (DEF-NRS-484A-095: 'the entire width between the boundary lines of every way')."
+  },
+  {
+   "span": "d2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway'."
+  },
+  {
+   "span": "d3",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal",
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.lane.enters_neighbour_lane"
+   ],
+   "justification": "Being 'moved from that lane' into the other marked lane is the lane change drv.lane.enters_neighbour_lane: 'Road user u moves from the lane origin into the lane target, the neighbouring lane of the same direction on the given side ... read as the event at which u's body first reaches the neighbouring lane'; 'that lane' is origin, the lane the vehicle occupies (rel.occupies, st.lane). 'the appropriate turn signal' is the signal of the side moved to: sig.turn_indicator state left or right, or sig.hand_signal meaning left or right; the indicator is 'not a stand-in for the turn or lane change itself', which the concept reads apart. 'the driver' and 'ascertained' are read by the readings declared on this span."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "d4",
+   "standard": "such movement can be made with safety",
+   "concepts": [
+    "rel.surface_gap",
+    "kin.speed",
+    "rel.occupies",
+    "st.lane",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.lane_change_critical_gap",
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "Lane-change gap acceptance and the traffic-conflict technique, read at the observation the body reaches the target lane: no other road user occupying the target lane (rel.occupies, st.lane) has a surface gap to the subject (rel.surface_gap) below the larger of the two road users' speeds (kin.speed) times the critical gap p.lane_change_critical_gap, so the gap moves with the speeds; and no road user of the scene approaches the subject within p.conflict_horizon (prim.closest_approach_within) to a closest approach distance (prim.closest_approach_distance) below p.conflict_clearance.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, moves at the observation from a lane origin into a lane target: drv.lane.enters_neighbour_lane(s, origin, target, side) holds for side left or right (alignment_tolerance p.following_heading_tolerance), and origin's marking on that side (st.lane_marking) is a painted line, of type broken, solid, double_solid, solid_broken or dotted.",
+ "obligation": "For every such origin, target and side, rebound with the whole selection: (i) at the observation the subject shows the signal of that side (sig.turn_indicator state equal to the side, or sig.hand_signal meaning equal to the side); and (ii) the movement can be made with safety: no other road user occupying target has a surface gap to the subject (rel.surface_gap) below the larger of the two road users' speeds (kin.speed) times p.lane_change_critical_gap, and no other road user of the scene approaches the subject within p.conflict_horizon (prim.closest_approach_within) to a closest approach distance (prim.closest_approach_distance) below p.conflict_clearance. Violated where (i) or (ii) fails.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.lane_change_critical_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "d1",
+   "why": "'clearly marked' is read by the ontology's convention: the painted line between the two lanes as the scene records it; its clarity or wear is not modelled.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "d3",
+   "why": "'the driver' is read through the vehicle's controlled motion: the duty binds the vehicle moved, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d3",
+   "why": "'ascertained that such movement can be made with safety' is a duty to ascertain, read by the outcome it secures: the movement made within the safety bound of d4 at the moment the body reaches the target lane.",
+   "kind": "observable_reading",
+   "category": "perception"
+  },
+  {
+   "span": "d3",
+   "why": "'has given the appropriate turn signal' before the move is read as the signal of the side shown at the observation the body first reaches the neighbouring lane; a signal given earlier and cancelled before that observation does not count, and its duration is not judged here.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car alone on a two-lane one-direction roadway with a broken white line between the lanes moves from lane 2 into lane 1, its left neighbour, with the indicator off and no hand signal."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same move with the left indicator on when the body reaches lane 1; lane 1 is empty and no road user approaches."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car keeps to lane 2 throughout."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The same move into an empty lane 1, but this source observes neither the turn indicator nor hand signals.",
+   "masked": [
+    "sig.turn_indicator",
+    "sig.hand_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The car signals left and moves into lane 1 while another car travels in lane 1 alongside it, the surface gap between them far below the critical gap times their speed."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "The two lanes are separated by no painted marking (type none); the car moves into the left neighbour without signalling."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "geometric convention for car-following heading alignment"
+  },
+  {
+   "name": "p.lane_change_critical_gap",
+   "unit": "s",
+   "value": 2.0,
+   "convention": "critical time gap of lane-change gap acceptance: a road user in the target lane, or an obstruction toward it, nearer than the distance the subject covers in this time leaves no acceptable gap for the lane change",
+   "source": "lane-change gap acceptance studies"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique literature"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger car design dimensions"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.lane.enters_neighbour_lane": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "origin",
+     "region",
+     []
+    ],
+    [
+     "target",
+     "region",
+     []
+    ],
+    [
+     "side",
+     "literal",
+     [
+      "left",
+      "right"
+     ]
+    ]
+   ],
+   "params": [
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

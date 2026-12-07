@@ -1,0 +1,175 @@
+{
+ "node_id": "NRS_486_351_1",
+ "law_refs": [
+  "NRS-486-351-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-486-041::motorcycle",
+   "ru.aggregate=DEF-NRS-486-038::moped"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "1. A person",
+   "role": "subject"
+  },
+  {
+   "id": "h2",
+   "text": "except a police officer in the performance of his or her duty",
+   "role": "exception"
+  },
+  {
+   "id": "h3",
+   "text": "shall not drive",
+   "role": "condition"
+  },
+  {
+   "id": "h4",
+   "text": "a motorcycle or moped",
+   "role": "subject"
+  },
+  {
+   "id": "h5",
+   "text": "between moving or stationary vehicles occupying adjacent traffic lanes",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "h1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "'A person' is the road user whose conduct the rule judges, ru.subject 'the road user whose conduct a rule judges (the ego)', as 'A person' was mapped for NRS_484B_153_2; the person's conduct is the conduct of the motorcycle or moped it drives."
+  },
+  {
+   "span": "h3",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "Driving the motorcycle or moped is read through its controlled position on the lanes of the way, its footprint on a lane (rel.occupies, st.lane), moving or halted, a vehicle on the road being taken to be driven (observable_reading, agency)."
+  },
+  {
+   "span": "h4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped"
+   ],
+   "derived": [],
+   "justification": "'motorcycle' of DEF-NRS-486-041, 'every motor vehicle equipped with a seat or a saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground', admitted as DEF-NRS-486-041::motorcycle; 'moped' of DEF-NRS-486-038, 'a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine', admitted as DEF-NRS-486-038::moped; the subject is of either."
+  },
+  {
+   "span": "h5",
+   "atoms": [
+    "rel.bearing",
+    "rel.longitudinal_overlap",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "Between two vehicles: abreast of each, rel.longitudinal_overlap 'the bodies overlap along the subject's heading (side by side)' above zero, with one on the subject's left and the other on its right, rel.bearing 'direction of b from a in a's frame (for \"on the right of\" ...)', its lateral component positive for one and negative for the other. rel.longitudinal_overlap is 'neither a contact nor a distance between the bodies', and none is asked. 'moving or stationary' covers every state of motion of the vehicles, so no motion condition is added. Vehicles (DEF-NRS-484A-320, 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway', the aggregate DEF-NRS-484A-320::vehicle) each occupying a lane (rel.occupies, st.lane 'a longitudinal strip of roadway for one line of vehicles'), the two lanes adjacent: neighbours side by side, st.lane_adjacency 'left / right neighbouring lane of the same direction, lying side by side with it', or two lanes the subject's footprint overlaps both of, which then lie side by side whatever their directions. 'Not a stand-in for: the marking between two lanes' does not apply. 'traffic lanes' names lanes traffic uses; the word adds no class of road users."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "h2",
+   "id": "fact.driven_by_police_officer_on_duty",
+   "meaning": "the road user is driven by a police officer who is performing his or her duty at the time",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a patrol, dispatch or duty record placing the road user's rider, a police officer, on duty and using the road user for that duty at the scene",
+   "false_when": "the source holds a record that the road user's rider is not a police officer, or is a police officer not performing his or her duty at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "h2",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped"
+   ]
+  }
+ ],
+ "applicability": "s is a motorcycle (DEF-NRS-486-041::motorcycle) or a moped (DEF-NRS-486-038::moped), and the source does not declare fact.driven_by_police_officer_on_duty true for s (where it is not declared either way, the duty's application is unknown wherever it changes the verdict).",
+ "obligation": "There are no road users v1 and v2 of the vehicle aggregate, distinct from s and from each other, and lanes L1 and L2, distinct, with v1's footprint overlapping L1 and v2's overlapping L2, L1 and L2 neighbours (st.lane_adjacency) or both overlapped by s's footprint, such that s is abreast of v1 and of v2 (rel.longitudinal_overlap of s and each above zero) with v1 on s's left (rel.bearing of v1 from s, lateral component positive) and v2 on its right (rel.bearing of v2 from s, lateral component negative).",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "h3",
+   "why": "'shall not drive' is read through the two-wheeler's position on the lanes, moving or halted, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "h5",
+   "why": "Adjacent lanes are read as same-direction neighbours (st.lane_adjacency), or as any two lanes the subject's footprint overlaps both of; two opposing lanes side by side whose line the subject does not straddle are not read as adjacent, since no atom relates them.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a motorcycle, rides on the line between lanes L1 and L2, same-direction neighbours, abreast of a car v1 in L1 on its left and a car v2 in L2 on its right; the source declares fact.driven_by_police_officer_on_duty false for s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s rides within L2 wholly behind the car v2 and not abreast of any vehicle; the fact is declared false."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s, a car (neither motorcycle nor moped), travels in L1 abreast of other cars."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s rides abreast of a car in L1 and a car in L2, neighbouring lanes, but the bearing of the cars from s is not observed; the fact is declared false.",
+   "masked": [
+    "rel.bearing",
+    "kin.heading",
+    "rel.longitudinal_overlap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The forbid scene, but the source declares fact.driven_by_police_officer_on_duty true for s."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s rides alone on a multilane highway; no other vehicle is in the scene; the fact is declared false."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

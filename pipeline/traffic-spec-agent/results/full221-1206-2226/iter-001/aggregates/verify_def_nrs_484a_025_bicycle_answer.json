@@ -1,0 +1,133 @@
+{
+ "digest": "3443923dee24711afaa47800185782d9a830a1246f655c02c2bd3f4a559675a6",
+ "answer": {
+  "aggregate_id": "DEF-NRS-484A-025::bicycle",
+  "classifications": [
+   {
+    "class": "ru.bicycle",
+    "verdict": "supported",
+    "reason": "The quoted legal-classification contract carries NRS 484A.025 in full."
+   },
+   {
+    "class": "ru.bus",
+    "verdict": "supported",
+    "reason": "The bus definition requires a vehicle, whose supplied meaning excludes devices moved by human power."
+   },
+   {
+    "class": "ru.child",
+    "verdict": "supported",
+    "reason": "The contract describes a pedestrian person, whereas the admitting words require a device."
+   },
+   {
+    "class": "ru.commercial_motor_vehicle",
+    "verdict": "supported",
+    "reason": "The legal classification requires a motor vehicle or a combination drawn by one, and the nested vehicle definition excludes human-powered devices."
+   },
+   {
+    "class": "ru.electric_bicycle",
+    "verdict": "supported",
+    "reason": "The contract does not settle bicycle admission, but the quoted exhaustive ru.bicycle classification supplies the required coverage for any qualifying member."
+   },
+   {
+    "class": "ru.electric_scooter",
+    "verdict": "contradicted",
+    "reason": "The contract equates the three state scooter definitions, including NRS 484A.082, whose supplied meaning of vehicle excludes human-powered devices and therefore prevents bicycle admission."
+   },
+   {
+    "class": "ru.emergency_vehicle",
+    "verdict": "supported",
+    "reason": "An authorized emergency vehicle must be a vehicle under the supplied definition, which excludes devices moved by human power."
+   },
+   {
+    "class": "ru.fire_apparatus",
+    "verdict": "supported",
+    "reason": "The contract identifies motor-vehicle fire apparatus rather than a human-powered bicycle."
+   },
+   {
+    "class": "ru.limousine",
+    "verdict": "supported",
+    "reason": "The limousine classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices."
+   },
+   {
+    "class": "ru.moped",
+    "verdict": "supported",
+    "reason": "The bicycle definition expressly excepts a moped, and the contract carries that legal kind."
+   },
+   {
+    "class": "ru.motor_vehicle",
+    "verdict": "supported",
+    "reason": "The class contract expressly excludes bicycles."
+   },
+   {
+    "class": "ru.motorcycle",
+    "verdict": "supported",
+    "reason": "The carried motorcycle definitions require a motor vehicle, whose nested vehicle definition excludes human-powered devices."
+   },
+   {
+    "class": "ru.official_vehicle",
+    "verdict": "supported",
+    "reason": "The contract restricts this class to road users the source classifies as motor vehicles, whose ontology contract excludes bicycles."
+   },
+   {
+    "class": "ru.pedestrian",
+    "verdict": "supported",
+    "reason": "The tracked road user is a person rather than the wheelchair or device used for movement."
+   },
+   {
+    "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+    "verdict": "supported",
+    "reason": "The contract describes a pedestrian person, not a rideable device."
+   },
+   {
+    "class": "ru.rail_vehicle",
+    "verdict": "supported",
+    "reason": "Exclusive rail use does not itself defeat the bicycle admitting words, and the quoted exhaustive ru.bicycle contract supplies coverage wherever those words admit a member."
+   },
+   {
+    "class": "ru.school_bus",
+    "verdict": "supported",
+    "reason": "The school-bus classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices."
+   },
+   {
+    "class": "ru.taxicab",
+    "verdict": "supported",
+    "reason": "The taxicab classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices."
+   },
+   {
+    "class": "ru.tour_or_shuttle_bus",
+    "verdict": "supported",
+    "reason": "The tour-or-shuttle-bus classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices."
+   },
+   {
+    "class": "ru.tow_car",
+    "verdict": "supported",
+    "reason": "The tow-car classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices."
+   },
+   {
+    "class": "ru.trailer",
+    "verdict": "underdetermined",
+    "reason": "Being without motor power and built for motor-vehicle towing does not establish that a trailer cannot also satisfy the human-power, riding and wheel conditions."
+   },
+   {
+    "class": "ru.transit_bus",
+    "verdict": "supported",
+    "reason": "The RTC-bus definition requires a vehicle, whose supplied meaning excludes devices moved by human power."
+   },
+   {
+    "class": "ru.trimobile",
+    "verdict": "supported",
+    "reason": "The trimobile classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices."
+   },
+   {
+    "class": "ru.truck",
+    "verdict": "supported",
+    "reason": "The truck classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices."
+   },
+   {
+    "class": "ru.vehicle_combination",
+    "verdict": "supported",
+    "reason": "The contract describes a motor vehicle together with the vehicles it draws, rather than a human-powered bicycle."
+   }
+  ]
+ }
+}

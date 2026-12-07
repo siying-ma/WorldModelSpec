@@ -1,0 +1,205 @@
+{
+ "node_id": "NRS_484B_227_1_o2",
+ "law_refs": [
+  "NRS-484B-227-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "subj",
+   "text": "1. Every vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t",
+   "text": "driven upon a divided highway",
+   "role": "trigger"
+  },
+  {
+   "id": "o1",
+   "text": "must be driven only upon the right-hand roadway",
+   "role": "sibling"
+  },
+  {
+   "id": "o2",
+   "text": "and must not be driven over, across or within any dividing space, barrier or section or make any left turn, semicircular turn or U-turn",
+   "role": "obligation"
+  },
+  {
+   "id": "ex",
+   "text": "except through an opening in the barrier or dividing section or space or at a crossover or intersection established by a public authority",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "subj",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicle' (DEF-NRS-484A-320: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway') is admitted as DEF-NRS-484A-320::vehicle; ru.aggregate, 'membership of a legal aggregate', one atom."
+  },
+  {
+   "span": "t",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.on_way",
+    "st.median_or_divider",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "'Divided highway' (DEF-NRS-484A-070: 'a highway divided into two or more roadways by means of a physical barrier or dividing section'): a st.highway region ('the entire public way between its boundary lines'; not a stand-in for the roadway, read separately) on which (st.on_way) a st.median_or_divider ('physical barrier or dividing section between roadways') and two distinct st.roadway regions ('separate roadways of a divided highway are separate') lie; 'driven upon': rel.occupies of that highway ('a road user's footprint overlaps a lane / region'), the vehicle on the road taken to be driven (agency)."
+  },
+  {
+   "span": "o2",
+   "atoms": [
+    "rel.occupies",
+    "st.median_or_divider",
+    "st.on_way",
+    "st.lane",
+    "st.roadway",
+    "kin.heading",
+    "st.lane_direction"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'driven over, across or within any dividing space, barrier or section': the subject's footprint overlaps (rel.occupies, 'a road user's footprint overlaps a lane / region') a st.median_or_divider ('physical barrier or dividing section between roadways') lying on the divided highway (st.on_way). 'make any left turn, semicircular turn or U-turn' ('U-turn', DEF-NRS-484B-077: 'the turning of a vehicle upon a highway so as to proceed in the opposite direction, whether accomplished by one continuous movement or not'): while moving (not drv.motion.at_rest, 'The road user is at rest at the observation'), the subject's heading (kin.heading, 'direction the body points', read normalised) on a lane or roadway of the divided highway is turned left of that carrier's designated direction (st.lane_direction, 'direction of travel designated for a structure a vehicle travels in') beyond the same-way bound, or is opposed to it: the turn under way, read against the road's own direction so that a bend of the road is no turn. kin.heading is no stand-in for a path here: the heading is compared with the carrier's direction at the observation, which is the turn's state, not its path."
+  },
+  {
+   "span": "ex",
+   "atoms": [
+    "rel.occupies",
+    "st.median_or_divider",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'through an opening in the barrier or dividing section or space or at a crossover': st.median_or_divider with its 'opening attribute where a crossover exists' true, occupied by the subject (rel.occupies); 'or intersection': st.intersection, 'the region where two roadways meet, bounded by the prolongation of their edges' (DEF-NRS-484A-105, 'The area embraced within the prolongation or connection of the lateral curb lines'), occupied by the subject. 'established by a public authority' (DEF-NRS-484A-195) is read through the feature's presence (status)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "ex",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, has its footprint on a highway h (rel.occupies s h) on which a median or divider lies (st.median_or_divider, st.on_way) and on which two distinct roadways lie (st.roadway, st.on_way): h is a divided highway.",
+ "obligation": "At each such observation: (a) s's footprint overlaps no median or divider lying on h (rel.occupies, st.median_or_divider, st.on_way); and (b) where s is moving (not drv.motion.at_rest s, p.halt_speed_tolerance) and occupies a lane or roadway c lying on h, its heading (kin.heading) is neither turned to the left of c's designated direction (st.lane_direction) beyond the same-way bound (the dot product of heading and direction below p.following_heading_tolerance and the cross product of direction and heading positive: a left turn under way) nor opposed to it (the dot product below minus p.following_heading_tolerance: a semicircular turn or U-turn). Violated where (a) or (b) fails. Exception (meets_duty): an observation at which s's footprint overlaps an intersection, or a median or divider whose opening attribute is true, is compliant. Unknown where an occupancy, a direction or the heading is unobserved and could decide.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "o2",
+   "why": "A turn is read as the heading's departure from the designated direction of the lane or roadway the vehicle is on (to the left beyond the same-way bound, or opposed), not as a heading change over a window, so that a bend of the highway is not a turn; a turn begun on a region that carries no direction is read only through the median it crosses.",
+   "kind": "reading"
+  },
+  {
+   "span": "o2",
+   "why": "'driven over, across or within' is read through the vehicle's footprint on the median or divider, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "ex",
+   "why": "'established by a public authority' is read through the presence of the opening, crossover or intersection on the map.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s drives across the median of a divided highway where the median region's opening attribute is false."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s crosses the median through a median region whose opening attribute is true, then joins the other roadway moving with its direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives on an undivided two-way highway: no median or divider lies on it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is beside the median of a divided highway; whether its footprint overlaps the median (opening false) is not observed, and it moves with its lane's direction.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "Away from any intersection or opening, s turns around within the roadway of a divided highway: its heading becomes opposed to its lane's designated direction while it moves."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviation practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

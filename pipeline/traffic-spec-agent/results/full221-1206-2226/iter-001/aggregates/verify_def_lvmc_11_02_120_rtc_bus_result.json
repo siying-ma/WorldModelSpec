@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-120::rtc_bus\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a human-powered device, which the controlling meaning of vehicle expressly excludes.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named RTC-owned, RTC-marked 40-seat bus satisfies the admitting conditions, and the quoted ru.transit_bus contract supplies complete coverage of admitted buses.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person rather than a vehicle, so the admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Although commercial-vehicle membership does not settle RTC-bus membership, the quoted ru.transit_bus contract exhaustively records confirmed membership under the definition reviewed and marks undecidable membership unobserved.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class carries the electric-bicycle classification expressly excepted from the controlling meaning of vehicle.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes the electric-scooter kind expressly excepted from the controlling meaning of vehicle.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Emergency-vehicle classification neither establishes nor precludes RTC-bus membership, and the quoted exact-definition ru.transit_bus contract supplies the required exhaustive coverage.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The fire-apparatus contract does not decide the RTC-bus conditions, while the quoted ru.transit_bus contract exhaustively covers confirmed RTC buses and marks undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine definition's limit of ten persons including the driver conflicts with the RTC-bus minimum of eleven.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The moped contract states no incompatible passenger limit, and the quoted exact-definition ru.transit_bus contract supplies exhaustive coverage despite undecided RTC-bus membership.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Motor-vehicle membership does not settle the RTC-bus conditions, but the quoted ru.transit_bus contract exhaustively records confirmed membership under this definition and marks undecidable membership unobserved.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motorcycle contract does not rule out the RTC-bus conditions, and the quoted exact-definition ru.transit_bus contract supplies complete coverage of any admitted members.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Official-service classification does not settle RTC-bus membership, while the quoted ru.transit_bus contract provides the required exhaustive classification under the definition reviewed.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is expressly a person rather than their mobility device, so the vehicle-only admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes a pedestrian person rather than a vehicle or device.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Devices used exclusively on fixed rails fall within the express stationary-rails exception to vehicle.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"School-bus classification leaves the RTC ownership or operation and marking conditions unsettled, and the quoted exact-definition ru.transit_bus contract supplies exhaustive coverage.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab definition limits designed accommodation and transport to six persons including the driver, below the RTC-bus minimum of eleven.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tour-or-shuttle-bus contract does not settle RTC-bus membership, but the quoted ru.transit_bus contract exhaustively records confirmed membership under this definition and marks undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The towing-or-assistance contract does not rule out all RTC-bus overlap, and the quoted exact-definition ru.transit_bus contract supplies complete coverage of any admitted members.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC-bus definition requires a vehicle rather than motor power, and the quoted exact-definition ru.transit_bus contract supplies exhaustive coverage where a trailer's membership remains undecided.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract explicitly carries RTC-bus membership under the exact definition reviewed.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile contract imposes no incompatible passenger limit, and the quoted ru.transit_bus contract supplies exhaustive coverage under the exact definition reviewed.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The truck contract does not settle or preclude the RTC-bus conditions, and the quoted exact-definition ru.transit_bus contract supplies complete coverage of any admitted members.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The words and combination contract leave RTC-bus membership undecided, while the quoted ru.transit_bus contract exhaustively records confirmed membership under this definition and marks undecidable membership unobserved.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 54191,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16791,
+   "input_tokens_details": {
+    "cache_write_tokens": 16788,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16788
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 2970,
+   "output_tokens_details": {
+    "reasoning_tokens": 1552,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 19761,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_F6p8dfJjkLtg2OpMZ8NHbBIGqmCyIBcY6ALrvaq2CtOZ4rm0wGo7ygZsXELdSuZq2yNQ-ctkzkegvCjHosRH8O-1tgjSNEmb4Kg5uCFo0lhTmAnKP3U_ccux_RmTCjhyGwr42Om6GvVI7BPwT714-BrcGVWBBWb5fGn9KVghv88LwqWYNhHX7iUC3aBEC4uZMXRoJ5P9m9_smet1BjoAPihqNTUnldTvGhUGzsD8tveQFwQdWymIkyWM2iFUKvrBTtXY4zXHcYl2-uKVLdwrD1JetoHZNycOfGmGAScDUuvAATNUwyy6sldDzbaAzrHGBayc-R8ndlNV3TbgXpW-n1p6jSc9tK5te0k80u7Wv5jJIufpES68_MroMy4TU1iEfc4Kfg2fRmTp8CbfJz2alzPXM0Sf1wuy4wDrcyjmeajvClA=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

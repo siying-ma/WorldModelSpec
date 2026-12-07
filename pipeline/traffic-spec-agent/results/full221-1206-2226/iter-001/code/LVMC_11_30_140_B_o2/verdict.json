@@ -1,0 +1,314 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484A-165::pedestrian"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "not": {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "atom": "ru_pedestrian_with_white_cane_or_guide_animal",
+           "params": []
+          }
+         }
+        ]
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-320::vehicle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       }
+      ]
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "p"
+            }
+           ],
+           "atom": "ru_pedestrian_with_white_cane_or_guide_animal",
+           "params": []
+          },
+          {
+           "not": {
+            "same": [
+             {
+              "var": "p"
+             },
+             {
+              "var": "s"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "p"
+              }
+             ],
+             "derived": "prim_closest_approach_within",
+             "params": [
+              {
+               "param": "p.pedestrian_crossing_conflict_horizon"
+              }
+             ]
+            },
+            {
+             "cmp": "lt",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "p"
+               }
+              ],
+              "params": [
+               {
+                "param": "p.pedestrian_crossing_conflict_horizon"
+               }
+              ],
+              "quantity": "prim_closest_approach_distance"
+             },
+             "rhs": {
+              "param": "p.pedestrian_crossing_conflict_clearance"
+             }
+            }
+           ]
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "p"
+            }
+           ],
+           "atom": "rel_contact",
+           "params": []
+          }
+         ]
+        }
+       ]
+      },
+      "exists_user": "p"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-165::pedestrian"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-320::vehicle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_30_140_B_o2",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-30-140-B"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "implies": [
+     {
+      "rises": {
+       "not": {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "derived": "drv_motion_at_rest",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "body": {
+       "implies": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "p"
+            }
+           ],
+           "atom": "ru_pedestrian_with_white_cane_or_guide_animal",
+           "params": []
+          },
+          {
+           "not": {
+            "same": [
+             {
+              "var": "p"
+             },
+             {
+              "var": "s"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "not": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "p"
+             }
+            ],
+            "atom": "rel_contact",
+            "params": []
+           }
+          },
+          {
+           "not": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "p"
+               }
+              ],
+              "derived": "prim_closest_approach_within",
+              "params": [
+               {
+                "param": "p.pedestrian_crossing_conflict_horizon"
+               }
+              ]
+             },
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "p"
+                }
+               ],
+               "params": [
+                {
+                 "param": "p.pedestrian_crossing_conflict_horizon"
+                }
+               ],
+               "quantity": "prim_closest_approach_distance"
+              },
+              "rhs": {
+               "param": "p.pedestrian_crossing_conflict_clearance"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "forall_user": "p"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "Every mark of a blind pedestrian is read together through ru.pedestrian_with_white_cane_or_guide_animal ('a law that names fewer of the marks is read with all of them'), so a quality of the assisting person restricts nothing: the duty is the same whether or not the assistant has it."
+   ],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "context": "7108e04916f280c83d72939c",
+  "candidate_digest": "8d612b177e0e3e0630b1a1651ae193a914047956e63e7f0c41f3fa8638a6f443"
+ }
+}

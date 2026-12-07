@@ -1,0 +1,248 @@
+{
+ "node_id": "LVMC_11_20_060_o1",
+ "law_refs": [
+  "LVMC-11-20-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "c1",
+   "text": "within a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "t1",
+   "text": "emerging or entering an alley, driveway or building",
+   "role": "trigger"
+  },
+  {
+   "id": "o1",
+   "text": "shall stop such vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "t2",
+   "text": "immediately prior to driving onto a sidewalk or onto the sidewalk area extending across any alleyway or driveway",
+   "role": "trigger"
+  },
+  {
+   "id": "o2",
+   "text": "yielding the right-of-way to",
+   "role": "sibling"
+  },
+  {
+   "id": "c2",
+   "text": "any pedestrian",
+   "role": "sibling"
+  },
+  {
+   "id": "d1",
+   "text": "as may be necessary to avoid collision",
+   "role": "sibling"
+  },
+  {
+   "id": "b1",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t3",
+   "text": "upon entering the roadway",
+   "role": "sibling"
+  },
+  {
+   "id": "o3",
+   "text": "shall yield the right-of-way to",
+   "role": "sibling"
+  },
+  {
+   "id": "c3",
+   "text": "all vehicles approaching on said roadway",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); 'The driver' (DEF-NRS-484A-080) is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "t1",
+   "atoms": [
+    "st.driveway_or_alley_entrance",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.driveway_or_alley_entrance: 'the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway'. 'an alley' = kind alley (DEF-NRS-484A-015 'a highway ... Within a city block set apart for public use'); 'driveway' = DEF-NRS-484A-190 'every way or place in private ownership and used for vehicular travel', read through the private attribute ('the way or property the entrance leads into is private'), never from the kind; 'building' = kind property ('an entrance into abutting property (a lot, a garage, a parking area)'). Emerging from or entering it is read as the subject's footprint overlapping that entrance e (rel.occupies) at the observation it drives onto the sidewalk. Not a stand-in for an intersection: no junction of roadways is read."
+  },
+  {
+   "span": "o1",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' when required is DEF-NRS-484A-255 'complete cessation from movement' = drv.motion.at_rest, which quotes it."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "st.sidewalk",
+    "rel.occupies",
+    "kin.path_length"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'a sidewalk or ... the sidewalk area extending across any alleyway or driveway' = st.sidewalk ('area for pedestrians between roadway and property line') = DEF-NRS-484A-240 'that portion of a highway between the curb lines or the lateral lines of a highway and the adjacent property lines intended for the use of pedestrians'; 'driving onto' is drv.position.enters_region on that sidewalk region w; the halt is to be off w (rel.occupies). 'immediately prior' fixes the act's own timing: a halt within the last stretch of path before the entry, a .path window, which claims kin.path_length ('distance travelled along the body's path')."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "c1",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Under asm.in_business_or_residence_district, s is a vehicle that, at the observation, enters a sidewalk region w (drv.position.enters_region s w) while its footprint overlaps an entrance e (st.driveway_or_alley_entrance) of kind alley, of kind property, or recorded private.",
+ "obligation": "At that entry, s was at rest (drv.motion.at_rest with p.halt_speed_tolerance) with its footprint not overlapping w at some observation within the last p.stop_point_tolerance of path s travelled (a .path window behind the entry, kin.path_length). Violated where no such halt lies in that window; compliant where one does; unknown where s's speed or its occupancy of w is unobserved in the window and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The driver' is read through the vehicle's controlled motion; who or what controls it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "o1",
+   "why": "'immediately prior' is read as a halt within one stop-point tolerance of path before the sidewalk is entered, the same bound within which a halt counts at a place elsewhere in the corpus.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "In a declared residence district a car backs or drives out of a private driveway entrance and onto the sidewalk without coming to rest anywhere in the last stretch before the sidewalk."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same driveway; the car comes to rest with its front just short of the sidewalk, then drives onto it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car travels along the roadway and enters no sidewalk region."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car emerges from the driveway onto the sidewalk, but its speed is unrecorded over the last stretch before the sidewalk.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The car comes to rest deep inside the driveway, farther back than the stop-point tolerance, then rolls onto the sidewalk without halting again."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "Turning from the roadway into an alley entrance, the car comes to rest short of the sidewalk area across the alley, then drives onto it."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle odometry and tracking sources"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "MUTCD stop-line placement (4 ft ahead of a crosswalk) and AASHTO passenger-car design length"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

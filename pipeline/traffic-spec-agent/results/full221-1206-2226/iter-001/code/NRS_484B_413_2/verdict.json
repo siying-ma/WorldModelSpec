@@ -1,0 +1,797 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 10 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "or": [
+     {
+      "body": {
+       "or": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "x"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "rises": {
+            "cmp": "ge",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "params": [
+              {
+               "param": "p.heading_since_step_carla_scene_graph"
+              }
+             ],
+             "quantity": "drv_motion_heading_change_since_entry"
+            },
+            "rhs": {
+             "param": "p.turn_heading_min"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "x"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "rises": {
+            "cmp": "le",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "params": [
+              {
+               "param": "p.heading_since_step_carla_scene_graph"
+              }
+             ],
+             "quantity": "drv_motion_heading_change_since_entry"
+            },
+            "rhs": {
+             "neg": {
+              "param": "p.turn_heading_min"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "intersection"
+      },
+      "var": "x"
+     },
+     {
+      "body": {
+       "body": {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "origin"
+           },
+           {
+            "var": "target"
+           },
+           {
+            "lit": "left"
+           }
+          ],
+          "derived": "drv_lane_enters_neighbour_lane",
+          "params": [
+           {
+            "param": "p.following_heading_tolerance"
+           }
+          ]
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "origin"
+           },
+           {
+            "var": "target"
+           },
+           {
+            "lit": "right"
+           }
+          ],
+          "derived": "drv_lane_enters_neighbour_lane",
+          "params": [
+           {
+            "param": "p.following_heading_tolerance"
+           }
+          ]
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "lane"
+       },
+       "var": "target"
+      },
+      "exists_region": {
+       "lit": "lane"
+      },
+      "var": "origin"
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.in_business_or_residence_district",
+    "asm.in_business_or_residence_district"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_413_2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-413-2"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "and": [
+     {
+      "body": {
+       "and": [
+        {
+         "implies": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "rises": {
+              "cmp": "ge",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "params": [
+                {
+                 "param": "p.heading_since_step_carla_scene_graph"
+                }
+               ],
+               "quantity": "drv_motion_heading_change_since_entry"
+              },
+              "rhs": {
+               "param": "p.turn_heading_min"
+              }
+             }
+            }
+           ]
+          },
+          {
+           "since": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "derived": "drv_position_enters_region",
+               "params": []
+              },
+              {
+               "or": [
+                {
+                 "body": {
+                  "or": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "lit": "left"
+                     }
+                    ],
+                    "atom": "sig_turn_indicator",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "lit": "left"
+                     }
+                    ],
+                    "atom": "sig_hand_signal",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "holds_for": "path",
+                 "length": {
+                  "lit": {
+                   "den": 25,
+                   "num": 2286
+                  },
+                  "unit": "metre"
+                 },
+                 "subject": "s"
+                },
+                {
+                 "and": [
+                  {
+                   "asm": "asm.in_business_or_residence_district"
+                  },
+                  {
+                   "body": {
+                    "or": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "lit": "left"
+                       }
+                      ],
+                      "atom": "sig_turn_indicator",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "lit": "left"
+                       }
+                      ],
+                      "atom": "sig_hand_signal",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "holds_for": "path",
+                   "length": {
+                    "lit": {
+                     "den": 25,
+                     "num": 762
+                    },
+                    "unit": "metre"
+                   },
+                   "subject": "s"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "implies": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "rises": {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "params": [
+                {
+                 "param": "p.heading_since_step_carla_scene_graph"
+                }
+               ],
+               "quantity": "drv_motion_heading_change_since_entry"
+              },
+              "rhs": {
+               "neg": {
+                "param": "p.turn_heading_min"
+               }
+              }
+             }
+            }
+           ]
+          },
+          {
+           "since": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "derived": "drv_position_enters_region",
+               "params": []
+              },
+              {
+               "or": [
+                {
+                 "body": {
+                  "or": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "lit": "right"
+                     }
+                    ],
+                    "atom": "sig_turn_indicator",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "lit": "right"
+                     }
+                    ],
+                    "atom": "sig_hand_signal",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "holds_for": "path",
+                 "length": {
+                  "lit": {
+                   "den": 25,
+                   "num": 2286
+                  },
+                  "unit": "metre"
+                 },
+                 "subject": "s"
+                },
+                {
+                 "and": [
+                  {
+                   "asm": "asm.in_business_or_residence_district"
+                  },
+                  {
+                   "body": {
+                    "or": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "lit": "right"
+                       }
+                      ],
+                      "atom": "sig_turn_indicator",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "lit": "right"
+                       }
+                      ],
+                      "atom": "sig_hand_signal",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "holds_for": "path",
+                   "length": {
+                    "lit": {
+                     "den": 25,
+                     "num": 762
+                    },
+                    "unit": "metre"
+                   },
+                   "subject": "s"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "forall_region": {
+       "lit": "intersection"
+      },
+      "var": "x"
+     },
+     {
+      "body": {
+       "body": {
+        "and": [
+         {
+          "implies": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "origin"
+             },
+             {
+              "var": "target"
+             },
+             {
+              "lit": "left"
+             }
+            ],
+            "derived": "drv_lane_enters_neighbour_lane",
+            "params": [
+             {
+              "param": "p.following_heading_tolerance"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "body": {
+               "or": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "lit": "left"
+                  }
+                 ],
+                 "atom": "sig_turn_indicator",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "lit": "left"
+                  }
+                 ],
+                 "atom": "sig_hand_signal",
+                 "params": []
+                }
+               ]
+              },
+              "holds_for": "path",
+              "length": {
+               "lit": {
+                "den": 25,
+                "num": 2286
+               },
+               "unit": "metre"
+              },
+              "subject": "s"
+             },
+             {
+              "and": [
+               {
+                "asm": "asm.in_business_or_residence_district"
+               },
+               {
+                "body": {
+                 "or": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "lit": "left"
+                    }
+                   ],
+                   "atom": "sig_turn_indicator",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "lit": "left"
+                    }
+                   ],
+                   "atom": "sig_hand_signal",
+                   "params": []
+                  }
+                 ]
+                },
+                "holds_for": "path",
+                "length": {
+                 "lit": {
+                  "den": 25,
+                  "num": 762
+                 },
+                 "unit": "metre"
+                },
+                "subject": "s"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "implies": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "origin"
+             },
+             {
+              "var": "target"
+             },
+             {
+              "lit": "right"
+             }
+            ],
+            "derived": "drv_lane_enters_neighbour_lane",
+            "params": [
+             {
+              "param": "p.following_heading_tolerance"
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "body": {
+               "or": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "lit": "right"
+                  }
+                 ],
+                 "atom": "sig_turn_indicator",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "lit": "right"
+                  }
+                 ],
+                 "atom": "sig_hand_signal",
+                 "params": []
+                }
+               ]
+              },
+              "holds_for": "path",
+              "length": {
+               "lit": {
+                "den": 25,
+                "num": 2286
+               },
+               "unit": "metre"
+              },
+              "subject": "s"
+             },
+             {
+              "and": [
+               {
+                "asm": "asm.in_business_or_residence_district"
+               },
+               {
+                "body": {
+                 "or": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "lit": "right"
+                    }
+                   ],
+                   "atom": "sig_turn_indicator",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "lit": "right"
+                    }
+                   ],
+                   "atom": "sig_hand_signal",
+                   "params": []
+                  }
+                 ]
+                },
+                "holds_for": "path",
+                "length": {
+                 "lit": {
+                  "den": 25,
+                  "num": 762
+                 },
+                 "unit": "metre"
+                },
+                "subject": "s"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "forall_region": {
+        "lit": "lane"
+       },
+       "var": "target"
+      },
+      "forall_region": {
+       "lit": "lane"
+      },
+      "var": "origin"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The words affirm that the duty holds whatever the weather; no element of the rule reads the weather, so the duty is the same whether it is fair or foul."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "44dfabe0b63f446a13b12b99",
+  "candidate_digest": "711218b3c94fa41c581f92fcd6cb91f1ac8b1ca46ddc791393cedd6d63c01380"
+ }
+}

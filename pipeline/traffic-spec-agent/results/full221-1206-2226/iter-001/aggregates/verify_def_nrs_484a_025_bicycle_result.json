@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-025::bicycle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract carries NRS 484A.025 in full.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bus definition requires a vehicle, whose supplied meaning excludes devices moved by human power.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas the admitting words require a device.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The legal classification requires a motor vehicle or a combination drawn by one, and the nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract does not settle bicycle admission, but the quoted exhaustive ru.bicycle classification supplies the required coverage for any qualifying member.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"contradicted\",\n      \"reason\": \"The contract equates the three state scooter definitions, including NRS 484A.082, whose supplied meaning of vehicle excludes human-powered devices and therefore prevents bicycle admission.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"An authorized emergency vehicle must be a vehicle under the supplied definition, which excludes devices moved by human power.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies motor-vehicle fire apparatus rather than a human-powered bicycle.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bicycle definition expressly excepts a moped, and the contract carries that legal kind.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract expressly excludes bicycles.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried motorcycle definitions require a motor vehicle, whose nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract restricts this class to road users the source classifies as motor vehicles, whose ontology contract excludes bicycles.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is a person rather than the wheelchair or device used for movement.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not a rideable device.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Exclusive rail use does not itself defeat the bicycle admitting words, and the quoted exhaustive ru.bicycle contract supplies coverage wherever those words admit a member.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school-bus classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tour-or-shuttle-bus classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tow-car classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Being without motor power and built for motor-vehicle towing does not establish that a trailer cannot also satisfy the human-power, riding and wheel conditions.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC-bus definition requires a vehicle, whose supplied meaning excludes devices moved by human power.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The truck classification requires a motor vehicle, whose nested vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a motor vehicle together with the vehicles it draws, rather than a human-powered bicycle.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 233149,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15232,
+   "input_tokens_details": {
+    "cache_write_tokens": 15229,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15229
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 9498,
+   "output_tokens_details": {
+    "reasoning_tokens": 8286,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 24730,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_qSpCklWkR0xm3L8nX8BZUtfPJVc2aXdqxOjRqojwdgiUQZW7ytZOWatYMglmAGALObpsfjNKn-PvCAQj50wPZZwsxy5wldMGa1mXWtOlmzHWguaJJNR-wxNJfYnc_7jaiZ2U8LpuntKM4k7KeKJrAWd2iIDpQCQ56xxlHMCMjPA1HtsOLZlynauym4ZNt61rAcaDXxLFshzEYvo08Ubz5HJyt7JD09IQpe8_30SlB182NpLUXnNxHJBsnie6xZ5ETY5oWDpdPdoL6O7jNqjtqk0PgEZEmHVNMT8lEHU6pfA-LbGKey3OElAGSIO5lRXPV9-GErBEdKyVGMXLok_J9pSEbUp2kIKb4VgBa6k0fCNINqID6yj9FhxqFCNr_-g_n-3-du5wuDoXOXznx1gXFIe2rvTA8WkAv6XK1vg3xcLwUx0=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

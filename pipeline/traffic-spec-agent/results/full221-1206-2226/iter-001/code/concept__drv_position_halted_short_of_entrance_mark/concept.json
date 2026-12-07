@@ -1,0 +1,113 @@
+{
+ "concept_id": "drv.position.halted_short_of_entrance_mark",
+ "kind": "formula",
+ "contract": "Road user u is at rest at the stopping place of its approach through the carrier c into the intersection x, at the observation. Its approach: u's footprint overlaps c and does not overlap x (rel.occupies), and c is a carrier whose entrance end is x (st.lane_enters). Its stopping place: a stop line (st.stop_line) or a crosswalk (st.crosswalk) that the source records as marking the entrance of c (st.entrance_of); or, where the source records that no stop line and no crosswalk marks the entrance of c (the entrance lists of the scene's stop lines and crosswalks observed), the edge of x itself. At the place: the place lies at or ahead of u's reference point along the designated direction of c (prim.region_offset_along of the place, at least zero), u's footprint overlaps neither a crosswalk taken as the place nor x (a stop line may be overlapped), and the ground distance between u's body and the place (st.region_geometry) is at most stop_point_tolerance, the bound within which a halt counts as made at the place. At rest: u's speed is within speed_tolerance, a magnitude standing only for the source's speed resolution (drv.motion.at_rest). It holds where u is at rest at one such place; it fails where u moves faster than speed_tolerance, where u's footprint is off c or on x, where c does not enter x, or where every such place lies behind u, is a crosswalk u's footprint overlaps, or lies farther from u's body than stop_point_tolerance; it is unknown where u's speed, an occupancy, the entry of c, a mark's association with c, the direction of c or a distance is unobserved and could change the answer. Not denoted: how long u has been at rest or when it halted, which device governs c, why u halted, u's heading, or whether u reached the place by moving forward.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  },
+  {
+   "name": "c",
+   "sort": "region"
+  },
+  {
+   "name": "x",
+   "sort": "region"
+  }
+ ],
+ "params": [
+  {
+   "name": "speed_tolerance",
+   "unit": "m/s",
+   "meaning": "the largest sampled speed still read as at rest: the source's speed resolution"
+  },
+  {
+   "name": "stop_point_tolerance",
+   "unit": "m",
+   "meaning": "the largest ground distance between the road user's body and the place at which a halt still counts as made at the place"
+  }
+ ],
+ "elements": [
+  {
+   "span": "u's footprint overlaps c and does not overlap x (rel.occupies)",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "concepts": [],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region'; c is of the kinds st.travel_region gathers ('a lane and the kinds that refine it, ... a roadway ..., a shoulder'), x is an st.intersection ('the region where two roadways meet'). Occupancy is read as overlap only, never as a distance."
+  },
+  {
+   "span": "c is a carrier whose entrance end is x (st.lane_enters)",
+   "atoms": [
+    "st.lane_enters"
+   ],
+   "concepts": [],
+   "justification": "st.lane_enters: 'the intersection region a directed approach carrier runs into at its entrance end — the carrier is an approach to that intersection'; it is 'not a stand-in for ... the subject's presence in the intersection (rel.occupies), or the region a device governs (dev.governs)', neither of which is read from it."
+  },
+  {
+   "span": "a stop line (st.stop_line) or a crosswalk (st.crosswalk) that the source records as marking the entrance of c (st.entrance_of)",
+   "atoms": [
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of"
+   ],
+   "concepts": [],
+   "justification": "st.entrance_of: 'the carrier whose entrance into an intersection a stop line or a crosswalk marks — exactly that carrier's entrance, the line or crossing a vehicle approaching through that carrier halts at or before'; 'where the source observes a line's entrances its list is complete'. st.stop_line: 'the transverse place where vehicles halt for a device'; st.crosswalk: 'marked crossing, or the unmarked prolongation of sidewalks at an intersection'. The association is 'not a stand-in for distance to the line', which is read separately."
+  },
+  {
+   "span": "the place lies at or ahead of u's reference point along the designated direction of c (prim.region_offset_along of the place, at least zero)",
+   "atoms": [
+    "prim.region_offset_along"
+   ],
+   "concepts": [],
+   "justification": "prim.region_offset_along: 'the signed distance (m) from a road user's reference point (kin.position) to a structure region (st.region_geometry), measured along a carrier's designated direction (st.lane_direction)'; its sign gives the side of the place, as the ontology's convention for an act due at a place requires ('the side of the mark is read along that carrier's designated direction ... never along the road user's heading'). It is not read as a distance to the place."
+  },
+  {
+   "span": "the ground distance between u's body and the place (st.region_geometry) is at most stop_point_tolerance",
+   "atoms": [
+    "st.region_geometry"
+   ],
+   "concepts": [],
+   "justification": "st.region_geometry: 'the ground distance from a road user's body outline to it (zero when they overlap)'; 'every distance to the mark, the tolerance and the zone's bound included, is the distance between the road user's body and the mark'. It is 'not a stand-in for occupancy', which rel.occupies reads."
+  },
+  {
+   "span": "u's speed is within speed_tolerance, a magnitude standing only for the source's speed resolution (drv.motion.at_rest)",
+   "atoms": [],
+   "concepts": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.motion.at_rest: 'The road user is at rest at the observation: \"complete cessation from movement\", observed on the sampled speed'; its speed_tolerance is passed through as this concept's speed_tolerance."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A car occupies an approach lane c entering intersection x; a stop line recorded as marking c's entrance lies ahead of it along c; its body is within stop_point_tolerance of the line, it does not overlap x, and its speed is within speed_tolerance."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "The same car stands at rest on c several car lengths short of the stop line, its body farther from the line than stop_point_tolerance, with no other mark recorded for c."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car stands at rest just short of a stop line, but which carriers the stop line marks is not observed, and no crosswalk is recorded for c.",
+   "masked": [
+    "st.entrance_of"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_307_8a_o1",
+  "NRS_484B_307_8a_o2",
+  "NRS_484B_307_8c",
+  "NRS_484B_307_8d"
+ ]
+}

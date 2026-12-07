@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 91844,
+  "stop_reason": "end_turn",
+  "session_id": "d4764937-b5e0-4853-9bb7-d296862a3bb9",
+  "total_cost_usd": 0.8117122200000002,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 57910,
+   "cache_read_input_tokens": 231901,
+   "output_tokens": 11411,
+   "output_tokens_details": {
+    "thinking_tokens": 4010
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 57910,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 755,
+     "cache_read_input_tokens": 61532,
+     "cache_creation_input_tokens": 1089,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1089
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 11411,
+    "cacheReadInputTokens": 231901,
+    "cacheCreationInputTokens": 57910,
+    "webSearchRequests": 0,
+    "costUSD": 0.8117122200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4010,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 57910,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of six runs. It reported 8 witnesses and 11 names, and the rule composes no other rule.\n\n**Rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_600_1c.lean`):\n- **Class:** `s` is a member of the `DEF-NRS-484A-320::vehicle` aggregate.\n- **Applicability:** `s` is the subject, and there is a travel region `r` it occupies that is governed by a speed limit sign `d` of kind maximum, structure_maximum or zone whose limit is in effect there.\n- **Limit in effect:** either no speed limit beacon governs `r`, or every beacon governing `r` is flashing. The beacon test only counts where `d` is the only speed limit sign governing `r`; with two or more signs and a beacon, whether the limit applies stays unknown, as the record says.\n- **Obligation:** for every sign and region chosen that same way, `kin_speed s ≤ dev_speed_limit_sign_value d`.\n\n**Witnesses:** all are built on lanes 300 m long with a car moving east.\n- The five planned ones are there: `forbid`, `permit`, `idle`, `blind` (speed masked) and `branch_1`.\n- I added `branch_2` (violated): the zone sign's limit applies because its beacon is flashing.\n- The first gate run returned `VACUOUS`: no witness exercised three checks, namely the \"only sign governing `r`\" test (in both formulas) and the \"no beacon\" test in the obligation. I added two witnesses to cover them:\n  - `branch_3` (not applicable): a second sign governs only the next lane.\n  - `branch_4` (compliant): the car straddles a lane with a 29 m/s maximum sign and no beacon, and a lane with an 11 m/s zone sign whose beacon is not flashing.\n\nI made one choice the record left open: \"two or more such signs\" counts speed limit signs of any kind, following the record's words \"governed by that sign alone among speed limit signs\". This follows the record's words, so I declared no narrowing and wrote no `node_report.json`.\n\n`task_result.md` is in the working directory.",
+  "ttft_ms": 25710,
+  "type": "result",
+  "duration_ms": 115091,
+  "uuid": "5e9ac66e-d141-4579-b3c9-7c2c2e5167fc",
+  "ttft_stream_ms": 1238,
+  "time_to_request_ms": 492,
+  "first_content_frame_ms": 1238,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 11411,
+    "cacheReadInputTokens": 231901,
+    "cacheCreationInputTokens": 57910,
+    "webSearchRequests": 0,
+    "costUSD": 0.8117122200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4010,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 57910,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:00:09.765Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

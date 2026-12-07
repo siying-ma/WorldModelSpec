@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-025::bicycle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract carries NRS 484A.025 in full, including its wheel requirements and moped exception.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bus definition requires a vehicle whose applicable definition excludes human-powered devices, whereas the bicycle definition requires human propulsion.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not the rideable device the admitting words require.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited definitions describe a motor vehicle or motor-vehicle-and-trailer combination, with the applicable vehicle definition excluding human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Although admission of motor-assisted members is undecided, the quoted covering contract supplies an included classification under this very definition for every confirmed qualifying member and marks undecided cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly equates the three state classifications, including NRS 484A.082, whose applicable vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The authorized-emergency-vehicle definition requires a vehicle under the supplied meaning that excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies motor-vehicle fire apparatus rather than a device propelled by human power.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine definition requires a motor vehicle, and the supplied nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bicycle definition expressly excepts the moped kind carried by the class's legal classification.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract expressly excludes bicycles, so no member belongs to the kind admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited motorcycle classification requires a motor vehicle whose nested vehicle meaning excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly confines the class to motor vehicles rather than human-powered rideable devices.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is expressly the person rather than any wheelchair or device used, so the device-only admitting words do not reach it.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not a rideable device propelled by human power.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Rail-only use is not excepted here, and any human-powered, rideable rail device satisfying the wheel requirements is accounted for by the quoted exhaustive bicycle classification.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school-bus definition requires a motor vehicle whose applicable nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab definition requires a motor vehicle whose applicable nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tour-or-shuttle-bus definition requires a motor vehicle whose applicable nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tow-car definition requires a motor vehicle whose applicable nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"contradicted\",\n      \"reason\": \"The contract permits a human-powered, rideable trailer with qualifying tandem wheels, and every such admitted member is accounted for by the already quoted exhaustive bicycle classification.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC-bus definition requires a vehicle under the supplied meaning that excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile definition requires a motor vehicle whose applicable nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The truck definition requires a motor vehicle whose applicable nested vehicle definition excludes human-powered devices.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a motor vehicle drawing other vehicles as one tracked body, rather than a device propelled by human power.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 117571,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15919,
+   "input_tokens_details": {
+    "cache_write_tokens": 15916,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15916
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 5922,
+   "output_tokens_details": {
+    "reasoning_tokens": 4660,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 21841,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_578bLGt41WCew26jQiO6aYv878kH7QcPHdmsBKL7MZfm9DWhz-gatyv_DwcCtu5snj1krVMfRidsP49VEjnhVgyN8wZkImQ_AYhmCEb2mtnNJdKwRzI530vHuF6692zWh0d0_iuXq7d-zs8GpnnnQRBMoPgx140ewsveM8-l6f4Og1MaLkpnNK5uMvFvQQ2KAi3RXFEmNArRqYB2Rjt2GiNW0Ad77NIMFcb9gb1Fn1r5ryTDdi6n72y6J4JN9AYYjVqjDjnUB8-VhPiQVz8AMks2cH20oHJz5g4zi5SOX3ntuLgi4ZJBObcXTIMiluWN-PdpU19G0sG4aXzHVWPUgKvQwd4MFKRV-cIkKao8ZIogvuIL8PJFHxaUDS6zo-rRu8RDaTcsCSxet3V3LV4JCfmXMPqio6WonqeWViACMAKCoOk=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

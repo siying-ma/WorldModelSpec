@@ -1,0 +1,415 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 9 names, composes nothing",
+  "narrowings declared by the coder: 1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": "tt",
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-025::bicycle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_40_130",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-40-130"
+   ],
+   "narrowings": [
+    {
+     "kind": "reading",
+     "span": "s3",
+     "why": "the place's sight distance is read at every roadway the bicycle occupies (the stopping distance bounded by each); where it occupies no roadway no place's sight distance is read, the visibility and bend bounds still are"
+    }
+   ],
+   "obligation": {
+    "and": [
+     {
+      "body": {
+       "implies": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "r"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "cmp": "le",
+         "lhs": {
+          "add": [
+           {
+            "mul": [
+             {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "measure": "kin_speed"
+             },
+             {
+              "param": "p.bicycle_perception_reaction_time"
+             }
+            ]
+           },
+           {
+            "cond": {
+             "args": [],
+             "atom": "env_ice_or_snow",
+             "params": []
+            },
+            "else": {
+             "cond": {
+              "args": [],
+              "atom": "env_wet_road",
+              "params": []
+             },
+             "else": {
+              "div": [
+               {
+                "mul": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   }
+                  ],
+                  "measure": "kin_speed"
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   }
+                  ],
+                  "measure": "kin_speed"
+                 }
+                ]
+               },
+               {
+                "add": [
+                 {
+                  "param": "p.bicycle_braking_deceleration_dry"
+                 },
+                 {
+                  "param": "p.bicycle_braking_deceleration_dry"
+                 }
+                ]
+               }
+              ]
+             },
+             "then": {
+              "div": [
+               {
+                "mul": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   }
+                  ],
+                  "measure": "kin_speed"
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   }
+                  ],
+                  "measure": "kin_speed"
+                 }
+                ]
+               },
+               {
+                "add": [
+                 {
+                  "param": "p.bicycle_braking_deceleration_wet"
+                 },
+                 {
+                  "param": "p.bicycle_braking_deceleration_wet"
+                 }
+                ]
+               }
+              ]
+             }
+            },
+            "then": {
+             "div": [
+              {
+               "mul": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "measure": "kin_speed"
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "measure": "kin_speed"
+                }
+               ]
+              },
+              {
+               "add": [
+                {
+                 "param": "p.bicycle_braking_deceleration_ice"
+                },
+                {
+                 "param": "p.bicycle_braking_deceleration_ice"
+                }
+               ]
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "rhs": {
+          "args": [
+           {
+            "var": "r"
+           }
+          ],
+          "measure": "st_sight_distance"
+         }
+        }
+       ]
+      },
+      "forall_region": {
+       "lit": "roadway"
+      },
+      "var": "r"
+     },
+     {
+      "and": [
+       {
+        "cmp": "le",
+        "lhs": {
+         "add": [
+          {
+           "mul": [
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "measure": "kin_speed"
+            },
+            {
+             "param": "p.bicycle_perception_reaction_time"
+            }
+           ]
+          },
+          {
+           "cond": {
+            "args": [],
+            "atom": "env_ice_or_snow",
+            "params": []
+           },
+           "else": {
+            "cond": {
+             "args": [],
+             "atom": "env_wet_road",
+             "params": []
+            },
+            "else": {
+             "div": [
+              {
+               "mul": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "measure": "kin_speed"
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "measure": "kin_speed"
+                }
+               ]
+              },
+              {
+               "add": [
+                {
+                 "param": "p.bicycle_braking_deceleration_dry"
+                },
+                {
+                 "param": "p.bicycle_braking_deceleration_dry"
+                }
+               ]
+              }
+             ]
+            },
+            "then": {
+             "div": [
+              {
+               "mul": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "measure": "kin_speed"
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "measure": "kin_speed"
+                }
+               ]
+              },
+              {
+               "add": [
+                {
+                 "param": "p.bicycle_braking_deceleration_wet"
+                },
+                {
+                 "param": "p.bicycle_braking_deceleration_wet"
+                }
+               ]
+              }
+             ]
+            }
+           },
+           "then": {
+            "div": [
+             {
+              "mul": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 }
+                ],
+                "measure": "kin_speed"
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 }
+                ],
+                "measure": "kin_speed"
+               }
+              ]
+             },
+             {
+              "add": [
+               {
+                "param": "p.bicycle_braking_deceleration_ice"
+               },
+               {
+                "param": "p.bicycle_braking_deceleration_ice"
+               }
+              ]
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "rhs": {
+         "args": [],
+         "measure": "env_visibility"
+        }
+       },
+       {
+        "cmp": "le",
+        "lhs": {
+         "mul": [
+          {
+           "mul": [
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "measure": "kin_speed"
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "measure": "kin_speed"
+            }
+           ]
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "measure": "st_curvature"
+          }
+         ]
+        },
+        "rhs": {
+         "param": "p.bicycle_lateral_acceleration_max"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "narrowings_added": [
+   {
+    "kind": "reading",
+    "span": "s3",
+    "why": "the place's sight distance is read at every roadway the bicycle occupies (the stopping distance bounded by each); where it occupies no roadway no place's sight distance is read, the visibility and bend bounds still are"
+   }
+  ],
+  "context": "95252e1dd0f6c620b8add60c",
+  "candidate_digest": "3fa90be46ba665317dae290a6a8f7f4e0e154ef41832664d45580d2d1ca54078"
+ }
+}

@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "b3",
+   "why": "The planned blind narrative is 'As forbid at the end of the pull-over time, but the road edge geometry is not recorded', with st.road_edge masked. Masking st.road_edge blanks only the kind (unobservedKinds), not the boundary, which is st.region_geometry. In the forbid geometry (s 6 m from the edge) the offset bound fails whatever the strip's kind, so that trace stays violated. The blind witness was therefore built on the pull-over geometry instead: s stands 1 m left of the right edge strip, parallel and outside any intersection. Observed it is compliant; masked it is unknown.",
+   "check": "Decide whether the blind scenario should be re-planned on the pull-over geometry, or should mask st.region_geometry if 'geometry not recorded' is meant."},
+  {"span": "p6",
+   "why": "The record says the officer 'gives any indication (stop, proceed, slow or turn)'. The rule writes this as a disjunction of dev_human_direction_indication over stop, proceed, slow and turn(left), turn(right), turn(straight), turn(u_turn). That means any officer indication on a region s occupies lifts the duty, even one that agrees with pulling over.",
+   "check": "Confirm that 'otherwise directed' is meant to be read as any indication at all, as the record maps it."}
+]}

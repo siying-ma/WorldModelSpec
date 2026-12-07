@@ -1,0 +1,250 @@
+{
+ "node_id": "LVMC_11_43_010_B_o2",
+ "law_refs": [
+  "LVMC-11-43-010-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "The following regulations pertain to the operation of",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b2",
+   "text": "vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "b3",
+   "text": "within a roundabout",
+   "role": "condition"
+  },
+  {
+   "id": "b4",
+   "text": "(B) The operator of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b5",
+   "text": "entering a roundabout",
+   "role": "trigger"
+  },
+  {
+   "id": "b6",
+   "text": "shall yield the right-of-way to vehicles already in the roundabout",
+   "role": "sibling"
+  },
+  {
+   "id": "b7",
+   "text": "and wait",
+   "role": "obligation"
+  },
+  {
+   "id": "b8",
+   "text": "for a gap",
+   "role": "standard"
+  },
+  {
+   "id": "b9",
+   "text": "in traffic",
+   "role": "condition"
+  },
+  {
+   "id": "b10",
+   "text": "before entering",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the defined term of DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is claimed whole."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [],
+   "justification": "st.roundabout, 'a rotary intersection: its central island, its circulatory roadway and its entry and exit approaches', is the roundabout of DEF-LVMC-11-02-130 (\"encompasses the area bounded by the outermost curb line\"); 'within' is rel.occupies, 'a road user's footprint overlaps a lane / region', which holds at the observation of entry."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'The operator of a vehicle' names the vehicle whose conduct is judged: the admitted aggregate DEF-NRS-484A-320::vehicle; the operator is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "drv.position.enters_region(s, r): 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation', with r a region of kind st.roundabout; the roundabout entered is the one the lead-in names, bound once as r."
+  },
+  {
+   "span": "b7",
+   "atoms": [],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "To wait for a gap before entering is to enter only into a gap: the duty is judged at the observation of entry, drv.position.enters_region(s, r) ('true at the observation of entry only'). No halt is required where a gap is already open when the vehicle arrives."
+  },
+  {
+   "span": "b9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "'traffic' is the defined term of DEF-NRS-484A-285, \"pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel\", admitted as DEF-NRS-484A-285::traffic: every road user of the scene of that aggregate other than the subject, wherever it is."
+  },
+  {
+   "span": "b10",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'before entering' fixes the moment the gap is judged: the observation at which the subject enters r, drv.position.enters_region(s, r), read on rel.occupies ('a road user's footprint overlaps a lane / region'); the gap must be open then."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "b8",
+   "standard": "a gap: an interval in the traffic long enough for the vehicle to enter without the danger of a crash",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.yield_critical_gap",
+    "p.conflict_clearance"
+   ],
+   "convention": "Gap acceptance with the traffic-conflict technique: the gap is open where no road user of the traffic, under constant velocities, comes closest to the entering vehicle within the critical headway (p.yield_critical_gap) at a centre distance below the conflict clearance (p.conflict_clearance); a smaller time to that approach is no gap.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), enters a roundabout region r at the observation: drv.position.enters_region(s, r) with r of kind st.roundabout.",
+ "obligation": "At the observation of entry into r, for every road user t other than the subject, of the aggregate DEF-NRS-484A-285::traffic, wherever it is in the scene, it is not the case that the centres of s and t come closest within p.yield_critical_gap (prim.closest_approach_within(s, t)) at a centre distance below p.conflict_clearance (prim.closest_approach_distance(s, t) with horizon p.yield_critical_gap). Violated where such a t is in conflict; compliant where none is, including where no other road user is present; unknown where the conflict or the entry is unknown and no t is decidedly in conflict.",
+ "params": [
+  "p.yield_critical_gap",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "b4",
+   "why": "'The operator' is read through the vehicle's controlled motion, whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "b7",
+   "why": "'wait' requires no halt of its own: a vehicle that reaches the roundabout with a gap already open meets the duty by entering into it; the duty is judged at the entry.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s enters roundabout r while t, a pedestrian of the traffic on a crosswalk inside r, is on a course with s so that their centres come closest well within the critical gap at a centre distance below the conflict clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s enters roundabout r with no other road user in the scene: the gap is open and the duty is met by the subject alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s waits on its approach lane short of r: its footprint does not overlap r at the observation or at the one before."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "t is on a conflicting course; the occupancy of s on r is not observed, so whether s enters cannot be decided.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s enters r while t, a vehicle of the traffic approaching the next entry, is moving away from s: their centres do not approach within the critical gap."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.yield_critical_gap",
+   "unit": "s",
+   "value": 5.0,
+   "convention": "critical headway of gap acceptance at a two-way stop-controlled intersection: the shortest time gap to an approaching major-street vehicle a minor-street driver accepts for entering; a smaller time to arrival is an immediate hazard",
+   "source": "Highway Capacity Manual critical headway values; proposed this iteration by LVMC_11_12_070_A_o2"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger car design dimensions; proposed this iteration by LVMC_11_22_010"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

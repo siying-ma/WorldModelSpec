@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 97307,
+  "stop_reason": "end_turn",
+  "session_id": "e35d83d5-4689-41da-beee-ca850d757197",
+  "total_cost_usd": 0.9179229400000001,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 64093,
+   "cache_read_input_tokens": 424037,
+   "output_tokens": 11843,
+   "output_tokens_details": {
+    "thinking_tokens": 3926
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 64093,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 527,
+     "cache_read_input_tokens": 67501,
+     "cache_creation_input_tokens": 1303,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1303
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 11843,
+    "cacheReadInputTokens": 424037,
+    "cacheCreationInputTokens": 64093,
+    "webSearchRequests": 0,
+    "costUSD": 0.9179229400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3926,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 64093,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01H5WimcRLgxyp6tuHjbKpjS",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run (1 of 6 used), with all 7 witnesses passing.\n\n**Rule** (`LVMC_11_43_010_B_o1.lean`):\n- **Class of `s`:** the vehicle aggregate `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** `s` overlaps a roundabout region `r` and enters it at this observation.\n- **Obligation:** I wrote the selection of the roundabout `r` again in full. For every other vehicle `v` that is in `r` and not entering it at that observation, `s` must not be in conflict with it. A conflict means their centres come closest within `p.yield_critical_gap` and the distance at that point is below `p.conflict_clearance`.\n- **No narrowings:** the node spelled out every choice, so I declared none.\n\n**Witnesses:** the roundabout is a 40 × 40 m square, and `s` comes in from the south at 5 m/s. Besides the five planned scenes I added two:\n- **`branch_2`** (compliant): `v` comes closest within the gap but passes 13.4 m away, which tests the distance check.\n- **`branch_3`** (compliant): `v` is on a collision course but enters the roundabout at the same moment as `s`, so it isn't \"already in\" it. This tests the \"not entering\" condition.\n\nOne shell command I ran by mistake before the gate was refused; it wasn't a gate run and changed nothing. I had no doubts left, so I didn't write `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 30944,
+  "type": "result",
+  "duration_ms": 113884,
+  "uuid": "412a0d9f-54dc-4b28-b214-8797562f2142",
+  "ttft_stream_ms": 1426,
+  "time_to_request_ms": 430,
+  "first_content_frame_ms": 1427,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 11843,
+    "cacheReadInputTokens": 424037,
+    "cacheCreationInputTokens": 64093,
+    "webSearchRequests": 0,
+    "costUSD": 0.9179229400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3926,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 64093,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:33:30.927Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

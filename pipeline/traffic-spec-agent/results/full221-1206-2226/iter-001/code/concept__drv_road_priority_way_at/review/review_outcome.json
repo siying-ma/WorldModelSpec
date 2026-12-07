@@ -1,0 +1,112 @@
+{
+ "reviewer_verdict": "return",
+ "rulings": [
+  {
+   "item": "divergence 1 (holds_wrongly) at t=0 ms: The intersection lies on h, but h has no incoming approach at this intersection. The only incoming travel region belongs to another way and is stop-controlled, so every approach is yield-controlled; the body's prohibition on controlled approaches of h holds vacuously. — contract: fails, body: holds; contract: \"Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.\"",
+   "ruling": "upheld",
+   "why": "In the executed scene the only travel region entering intersection 1 is lane 4 (on way 3), which stop sign 5 governs. Every approach to x is therefore yield-controlled, and h has no uncontrolled approach. The contract expressly excludes such an intersection, so it fails there, while the body holds only because its universal condition over h's approaches is vacuously true. — \"Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.\""
+  }
+ ],
+ "unconfirmed": [],
+ "unusable": [],
+ "schema_defects": [],
+ "undecided": {
+  "facts": 0,
+  "contract": 0,
+  "unstated": 0
+ },
+ "inputs": "535b94353d5651180d7957e7081de119952402b8ebfe0b37a1854c0c66454ec7",
+ "rulings_at": 1,
+ "final": true,
+ "outcome": {
+  "status": "returned",
+  "reasons": [
+   "divergence 1 (holds_wrongly) at t=0 ms: The intersection lies on h, but h has no incoming approach at this intersection. The only incoming travel region belongs to another way and is stop-controlled … — contract: fails, body: holds; contract: \"Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none …\" — upheld: In the executed scene the only travel region entering intersection 1 is lane 4 (on way 3), which stop sign 5 governs. Every approach to x is therefore yield-controlled, and h has no uncontrolled approach. The contract expressly excludes such an intersection, so it fails there, while the body holds only because its universal condition over h's approaches is vacuously true. — \"Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.\""
+  ],
+  "advisories": [],
+  "defer_stage": null
+ },
+ "rows": [
+  {
+   "id": "7d75a92b72472a069afd",
+   "row": {
+    "key": "concept:drv.road.priority_way_at",
+    "subject": "drv.road.priority_way_at",
+    "iteration": 1,
+    "item": "divergence 1 (holds_wrongly) at t=0 ms: The intersection lies on h, but h has no incoming approach at this intersection. The only incoming travel region belongs to another way and is stop-controlled, so every approach is yield-controlled; the body's prohibition on controlled approaches of h holds vacuously. — contract: fails, body: holds; contract: \"Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.\"",
+    "ruling": "upheld",
+    "reason": "In the executed scene the only travel region entering intersection 1 is lane 4 (on way 3), which stop sign 5 governs. Every approach to x is therefore yield-controlled, and h has no uncontrolled approach. The contract expressly excludes such an intersection, so it fails there, while the body holds only because its universal condition over h's approaches is vacuously true. — \"Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.\"",
+    "schema": "concept_case/1",
+    "case_id": "3fa33ef71c18638e50354198e3e97acb3537595dee0950c12ff6311f0bfff479",
+    "kind": "holds_wrongly",
+    "situation": "The intersection lies on h, but h has no incoming approach at this intersection. The only incoming travel region belongs to another way and is stop-controlled, so every approach is yield-controlled; the body's prohibition on controlled approaches of h holds vacuously.",
+    "contract_words": "Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.",
+    "contract_verdict": "fails",
+    "contract_value": null,
+    "instance": {
+     "literals": {},
+     "nats": {},
+     "params": {}
+    },
+    "grounding": {},
+    "regions": {
+     "x": 1,
+     "h": 2
+    },
+    "trace": {
+     "scenes": [
+      {
+       "t": 0,
+       "structures": [
+        {
+         "id": 1,
+         "kind": "intersection",
+         "ways": [
+          2,
+          3
+         ]
+        },
+        {
+         "id": 2,
+         "kind": "highway"
+        },
+        {
+         "id": 3,
+         "kind": "highway"
+        },
+        {
+         "id": 4,
+         "kind": "lane",
+         "ways": [
+          3
+         ],
+         "lane": {
+          "enters_intersection": 1
+         }
+        }
+       ],
+       "devices": [
+        {
+         "id": 5,
+         "kind": "stop_sign",
+         "governs": [
+          4
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "at": 0,
+    "verdict": "compliant",
+    "value": null,
+    "contract_digest": "56474a8448cb745fdcf04cfed4423d560e26fa1c08ad9f43cdc9fb3f3ee1e1f5",
+    "body_digest": "8333b80a0f1059d7eceb1c729a7239579d33f3487eab85b404d3c98543aac936",
+    "obligation": "open",
+    "ruling_id": "7d75a92b72472a069afd",
+    "supersedes": null
+   },
+   "supersedes": null
+  }
+ ]
+}

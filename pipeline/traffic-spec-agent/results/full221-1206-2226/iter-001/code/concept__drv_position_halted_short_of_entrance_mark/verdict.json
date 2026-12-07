@@ -1,0 +1,377 @@
+{
+ "verdict": "OK",
+ "details": [
+  "5 witnesses, 10 names, reads 11 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.position",
+   "kin.speed",
+   "rel.occupies",
+   "st.crosswalk",
+   "st.entrance_of",
+   "st.intersection",
+   "st.lane_direction",
+   "st.lane_enters",
+   "st.region_geometry",
+   "st.stop_line",
+   "st.travel_region"
+  ],
+  "refs": [
+   "drv.motion.at_rest"
+  ],
+  "canonical_body": "{\"and\":[{\"cmp\":\"le\",\"lhs\":{\"args\":[{\"var\":\"$a0\"}],\"measure\":\"kin_speed\"},\"rhs\":{\"param\":\"$p0\"}},{\"and\":[{\"and\":[{\"args\":[{\"var\":\"$a1\"}],\"atom\":\"st_travel_region\",\"params\":[]},{\"and\":[{\"args\":[{\"var\":\"$a2\"}],\"atom\":\"st_intersection\",\"params\":[]},{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"atom\":\"rel_occupies\",\"params\":[]},{\"and\":[{\"not\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a2\"}],\"atom\":\"rel_occupies\",\"params\":[]}},{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a2\"}],\"atom\":\"st_lane_enters\",\"params\":[]}]}]}]}]},{\"or\":[{\"body\":{\"and\":[{\"args\":[{\"var\":\"$b0\"},{\"var\":\"$a1\"}],\"atom\":\"st_entrance_of\",\"params\":[]},{\"and\":[{\"cmp\":\"ge\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$b0\"},{\"var\":\"$a1\"}],\"params\":[],\"quantity\":\"prim_region_offset_along\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}},{\"cmp\":\"le\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$b0\"}],\"measure\":\"st_region_geometry_distance\"},\"rhs\":{\"param\":\"$p1\"}}]}]},\"exists_region\":{\"lit\":\"stop_line\"},\"var\":\"$b0\"},{\"or\":[{\"body\":{\"and\":[{\"args\":[{\"var\":\"$b1\"},{\"var\":\"$a1\"}],\"atom\":\"st_entrance_of\",\"params\":[]},{\"and\":[{\"not\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$b1\"}],\"atom\":\"rel_occupies\",\"params\":[]}},{\"and\":[{\"cmp\":\"ge\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$b1\"},{\"var\":\"$a1\"}],\"params\":[],\"quantity\":\"prim_region_offset_along\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}},{\"cmp\":\"le\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$b1\"}],\"measure\":\"st_region_geometry_distance\"},\"rhs\":{\"param\":\"$p1\"}}]}]}]},\"exists_region\":{\"lit\":\"crosswalk\"},\"var\":\"$b1\"},{\"and\":[{\"body\":{\"not\":{\"args\":[{\"var\":\"$b2\"},{\"var\":\"$a1\"}],\"atom\":\"st_entrance_of\",\"params\":[]}},\"forall_region\":{\"lit\":\"stop_line\"},\"var\":\"$b2\"},{\"and\":[{\"body\":{\"not\":{\"args\":[{\"var\":\"$b3\"},{\"var\":\"$a1\"}],\"atom\":\"st_entrance_of\",\"params\":[]}},\"forall_region\":{\"lit\":\"crosswalk\"},\"var\":\"$b3\"},{\"and\":[{\"cmp\":\"ge\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a2\"},{\"var\":\"$a1\"}],\"params\":[],\"quantity\":\"prim_region_offset_along\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}},{\"cmp\":\"le\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a2\"}],\"measure\":\"st_region_geometry_distance\"},\"rhs\":{\"param\":\"$p1\"}}]}]}]}]}]}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "cmp": "le",
+     "lhs": {
+      "args": [
+       {
+        "var": "u"
+       }
+      ],
+      "measure": "kin_speed"
+     },
+     "rhs": {
+      "param": "speed_tolerance"
+     }
+    },
+    {
+     "and": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "c"
+          }
+         ],
+         "atom": "st_travel_region",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "x"
+            }
+           ],
+           "atom": "st_intersection",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "u"
+              },
+              {
+               "var": "c"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "not": {
+                "args": [
+                 {
+                  "var": "u"
+                 },
+                 {
+                  "var": "x"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               }
+              },
+              {
+               "args": [
+                {
+                 "var": "c"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "st_lane_enters",
+               "params": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "or": [
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "l"
+             },
+             {
+              "var": "c"
+             }
+            ],
+            "atom": "st_entrance_of",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "cmp": "ge",
+              "lhs": {
+               "args": [
+                {
+                 "var": "u"
+                },
+                {
+                 "var": "l"
+                },
+                {
+                 "var": "c"
+                }
+               ],
+               "params": [],
+               "quantity": "prim_region_offset_along"
+              },
+              "rhs": {
+               "lit": {
+                "den": 1,
+                "num": 0
+               },
+               "unit": "metre"
+              }
+             },
+             {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "u"
+                },
+                {
+                 "var": "l"
+                }
+               ],
+               "measure": "st_region_geometry_distance"
+              },
+              "rhs": {
+               "param": "stop_point_tolerance"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "stop_line"
+         },
+         "var": "l"
+        },
+        {
+         "or": [
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "w"
+               },
+               {
+                "var": "c"
+               }
+              ],
+              "atom": "st_entrance_of",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "not": {
+                 "args": [
+                  {
+                   "var": "u"
+                  },
+                  {
+                   "var": "w"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                }
+               },
+               {
+                "and": [
+                 {
+                  "cmp": "ge",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "u"
+                    },
+                    {
+                     "var": "w"
+                    },
+                    {
+                     "var": "c"
+                    }
+                   ],
+                   "params": [],
+                   "quantity": "prim_region_offset_along"
+                  },
+                  "rhs": {
+                   "lit": {
+                    "den": 1,
+                    "num": 0
+                   },
+                   "unit": "metre"
+                  }
+                 },
+                 {
+                  "cmp": "le",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "u"
+                    },
+                    {
+                     "var": "w"
+                    }
+                   ],
+                   "measure": "st_region_geometry_distance"
+                  },
+                  "rhs": {
+                   "param": "stop_point_tolerance"
+                  }
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "crosswalk"
+           },
+           "var": "w"
+          },
+          {
+           "and": [
+            {
+             "body": {
+              "not": {
+               "args": [
+                {
+                 "var": "l2"
+                },
+                {
+                 "var": "c"
+                }
+               ],
+               "atom": "st_entrance_of",
+               "params": []
+              }
+             },
+             "forall_region": {
+              "lit": "stop_line"
+             },
+             "var": "l2"
+            },
+            {
+             "and": [
+              {
+               "body": {
+                "not": {
+                 "args": [
+                  {
+                   "var": "w2"
+                  },
+                  {
+                   "var": "c"
+                  }
+                 ],
+                 "atom": "st_entrance_of",
+                 "params": []
+                }
+               },
+               "forall_region": {
+                "lit": "crosswalk"
+               },
+               "var": "w2"
+              },
+              {
+               "and": [
+                {
+                 "cmp": "ge",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "u"
+                   },
+                   {
+                    "var": "x"
+                   },
+                   {
+                    "var": "c"
+                   }
+                  ],
+                  "params": [],
+                  "quantity": "prim_region_offset_along"
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 1,
+                   "num": 0
+                  },
+                  "unit": "metre"
+                 }
+                },
+                {
+                 "cmp": "le",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "u"
+                   },
+                   {
+                    "var": "x"
+                   }
+                  ],
+                  "measure": "st_region_geometry_distance"
+                 },
+                 "rhs": {
+                  "param": "stop_point_tolerance"
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "context": "281b6532ddff21abd285330c",
+  "candidate_digest": "c8cf8279f568a3655e693beb89ac92f8b6c8e42d9f73d2dea1e369550fc3a1a8"
+ }
+}

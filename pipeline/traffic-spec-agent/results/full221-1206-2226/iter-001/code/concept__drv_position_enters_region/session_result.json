@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 37673,
+  "stop_reason": "end_turn",
+  "session_id": "474b9a44-db0b-48d0-ab7f-8613d7fb1385",
+  "total_cost_usd": 0.5087968600000001,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 41970,
+   "cache_read_input_tokens": 176913,
+   "output_tokens": 4568,
+   "output_tokens_details": {
+    "thinking_tokens": 688
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 41970,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 542,
+     "cache_read_input_tokens": 45816,
+     "cache_creation_input_tokens": 865,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 865
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 4568,
+    "cacheReadInputTokens": 176913,
+    "cacheCreationInputTokens": 41970,
+    "webSearchRequests": 0,
+    "costUSD": 0.5087968600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 688,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 41970,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`drv.position.enters_region` is done and passed the gate (`OK`) on the first of six runs.\n\n**Body:** `.rises (.atom \"rel_occupies\" [s, r] [])`. It is true when the road user's footprint overlaps the region at this observation and did not at the one before. `rises` passes unknowns through, so the result is unknown where either of the two occupancies is unobserved. That is what the contract asks for. I declared no narrowings, because the contract itself says to read entry as a rise of the occupancy.\n\n**Witnesses:** an intersection (region 100) is the rectangle x ∈ [0, 20], y ∈ [-10, 10], with a 4 m × 2 m car heading east along y = 0. There are three observations 1 s apart, and occupancy is worked out from the footprint.\n\n| Scenario | Expected | Car positions (x) | Judged at |\n|---|---|---|---|\n| holds | compliant | -10 (outside), 3 (inside), 15 | t = 1000 ms |\n| fails | violated | 5, 10, 15 (inside throughout) | t = 2000 ms |\n| blind | unknown | same as holds, with `rel.occupies` masked | t = 1000 ms |\n\nEach scenario is judged at a single observation, never the first one in the trace, since the first has no earlier observation to compare against. That window was the only choice the record left to me.\n\nFiles are in `TrafficSpec/Concepts/position/` and `TrafficSpecWitness/Concepts/position/`:\n- enters_region.lean (concept)\n- enters_region.lean (witnesses)\n- task_result.md (in the working directory)",
+  "ttft_ms": 7197,
+  "type": "result",
+  "duration_ms": 56867,
+  "uuid": "1c37c517-d34d-4d91-9498-48654b4413f1",
+  "ttft_stream_ms": 985,
+  "time_to_request_ms": 385,
+  "first_content_frame_ms": 985,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 4568,
+    "cacheReadInputTokens": 176913,
+    "cacheCreationInputTokens": 41970,
+    "webSearchRequests": 0,
+    "costUSD": 0.5087968600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 688,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 41970,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:14:11.140Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

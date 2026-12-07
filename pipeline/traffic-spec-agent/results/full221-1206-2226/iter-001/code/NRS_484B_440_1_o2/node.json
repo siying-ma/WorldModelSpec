@@ -1,0 +1,480 @@
+{
+ "node_id": "NRS_484B_440_1_o2",
+ "law_refs": [
+  "NRS-484B-440-1",
+  "NRS-484B-440-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. Upon any highway",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "outside of a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "no person",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "shall stop, park or leave standing",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "whether attended or unattended",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "upon the paved or main-traveled part of the highway",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "when it is practicable to stop, park or so leave such vehicle off such part of the highway",
+   "role": "sibling"
+  },
+  {
+   "id": "s9",
+   "text": "but in every event",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s10",
+   "text": "an unobstructed width of the highway opposite a standing vehicle shall be left",
+   "role": "obligation"
+  },
+  {
+   "id": "s11",
+   "text": "for the free passage of other vehicles",
+   "role": "standard"
+  },
+  {
+   "id": "s12",
+   "text": "and a clear view of such stopped vehicles shall be available from a distance of 200 feet in each direction upon such highway",
+   "role": "sibling"
+  },
+  {
+   "id": "s13",
+   "text": "2. This section shall not apply to the driver of any vehicle which is disabled",
+   "role": "exception"
+  },
+  {
+   "id": "s14",
+   "text": "while on the paved or main-traveled portion of a highway",
+   "role": "exception"
+  },
+  {
+   "id": "s15",
+   "text": "in such manner and to such extent that it is impossible to avoid stopping",
+   "role": "exception"
+  },
+  {
+   "id": "s16",
+   "text": "and temporarily leaving such disabled vehicle in such position",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'Upon any highway': s's footprint overlaps (rel.occupies) a region h of kind st.highway ('the entire public way between its boundary lines'). Index: 'on any highway' -> rel.occupies, st.highway."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject, 'the road user whose conduct a rule judges'; the person who leaves the vehicle standing is read through the vehicle's conduct (agency, disclosed)."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'any vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; claimed as the aggregate."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "'the paved or main-traveled part of the highway' is the roadway (st.roadway, 'the part of a highway improved for vehicular traffic, excluding shoulder') lying on h (st.on_way), s's footprint overlapping it (rel.occupies); 'in every event' ties the width duty to the vehicles the first clause speaks of, those on that part."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "drv.motion.standing",
+    "drv.motion.at_rest",
+    "prim.region_lateral_offset",
+    "st.road_edge",
+    "st.on_way",
+    "st.region_geometry",
+    "kin.extent",
+    "rel.surface_gap",
+    "rel.longitudinal_overlap",
+    "rel.bearing",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.interaction.in_path_ahead",
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.standing",
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead",
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "'a standing vehicle' is s standing (drv.motion.standing, the concept on DEF-NRS-484A-250 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers'); as the vehicle stopped, parked or left standing of the first clause it is read with the stop definition's exception (DEF-NRS-484A-260 'except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device'), carried as in NRS_484B_440_1_o1 (in_path_ahead within p.queue_standstill_gap or closest approach within p.conflict_horizon below p.conflict_clearance; a police officer's stop direction governing a travel region s overlaps; a halt at the stopping place of a carrier governed by a stop sign or a red or flashing-red signal head, or a railway signal or gate active over a region s overlaps). 'an unobstructed width of the highway opposite' it is the clear width beside s on one side: the lateral distance from the side of s's body (kin.extent width) to the roadway edge (st.road_edge, 'curb or edge of the roadway', lying on h through st.on_way, its offset read by prim.region_lateral_offset across s's heading, the edge's outline from st.region_geometry), cut short by any other road user at rest abreast of s on that side (rel.longitudinal_overlap above zero, side from rel.bearing, lateral gap from rel.surface_gap)."
+  },
+  {
+   "span": "s13",
+   "atoms": [
+    "ru.disabled",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'any vehicle which is disabled': ru.disabled, 'the vehicle cannot move under its own power ..., as the source records it'; never presumed from hazard lamps or a halt."
+  },
+  {
+   "span": "s14",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "'while on the paved or main-traveled portion of a highway': s's footprint overlaps a roadway lying on a highway, as for s7."
+  },
+  {
+   "span": "s15",
+   "atoms": [
+    "ru.disabled"
+   ],
+   "derived": [],
+   "justification": "'impossible to avoid stopping': the vehicle 'cannot move under its own power' (ru.disabled)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s11",
+   "standard": "for the free passage of other vehicles",
+   "concepts": [
+    "prim.region_lateral_offset",
+    "kin.extent",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.free_passage_width"
+   ],
+   "convention": "design vehicle width plus lateral clearances: the width left is enough for free passage where, on at least one side of s, the clear lateral width between s's body and the nearer of the roadway edge and any road user at rest abreast of s on that side is at least p.free_passage_width.",
+   "surrogate": false
+  },
+  {
+   "span": "s16",
+   "standard": "temporarily leaving such disabled vehicle in such position",
+   "concepts": [
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.disabled_vehicle_removal_time",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "incident clearance time: leaving the disabled vehicle is temporary unless s has been at rest at every observation of the window of length p.disabled_vehicle_removal_time behind the observation.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "s2",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s10",
+   "why": "The duty constrains how a vehicle may be left standing on the roadway: with free width beside it."
+  }
+ ],
+ "residues": [
+  {
+   "span": "s6",
+   "why": "'whether attended or unattended' adds no restriction: the duty is the same whether or not anyone is in or with the vehicle.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s13",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s14",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s15",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle; asm.in_business_or_residence_district does not hold; s's footprint overlaps a highway h and a roadway lying on h; s is standing (drv.motion.standing, p.halt_speed_tolerance) and its halt is not one the stop definition excepts (no road user in its path ahead within p.queue_standstill_gap or approaching it within p.conflict_horizon below p.conflict_clearance, no police officer's stop direction governing a travel region it overlaps, no halt at the stopping place of a carrier governed by a stop sign or a circular_red, red_arrow or flashing_red signal head within p.stop_point_tolerance, no active railway signal or gate governing a region it overlaps); and the disabled-vehicle exception does not hold (s recorded disabled on a roadway and not at rest throughout the window p.disabled_vehicle_removal_time behind).",
+ "obligation": "On at least one side of s, the clear lateral width between the side of s's body and the nearer of (a) the edge of the roadway on that side (a st.road_edge region lying on h, its distance the magnitude of prim.region_lateral_offset less half s's width) and (b) any other road user at rest whose body is abreast of s on that side (rel.longitudinal_overlap above zero, rel.bearing lateral component of that sign, lateral rel.surface_gap) is at least p.free_passage_width. Violated where on both sides it is less.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.free_passage_width",
+  "p.disabled_vehicle_removal_time",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s3",
+   "why": "'no person' is read through the vehicle's conduct, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s13",
+   "why": "'the driver of' a disabled vehicle is read through the vehicle itself.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s10",
+   "why": "the width of the highway left is measured to the roadway edge, the shoulder beyond it not counted, and is narrowed only by road users at rest abreast of s; objects that are no road user are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Rural highway (asm false); s, not disabled, standing on a 7 m roadway with its right side 0.3 m from the right edge; vehicle u at rest abreast of s on its left with a 1 m lateral gap; no device, no officer, nothing in s's path."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Rural highway; s standing at the right edge of a 7 m roadway, 4.5 m clear to the left edge, no road user abreast."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Rural highway; s drives along the roadway and never halts."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Rural highway; s standing mid-roadway, no road user abreast, the roadway edges not observed.",
+   "masked": [
+    "st.road_edge"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "s and u halted abreast on the roadway, each at the stopping place of an approach carrier governed by a signal head displaying circular_red."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "Rural highway (asm false); s, not disabled, with its right side 0.3 m from the right roadway edge and vehicle u at rest abreast on its left 1 m away, no device, nothing in s's path: s at rest with its doors closed."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same scene; s moves along the roadway at 2 m/s beside u."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of the acquisition profile"
+  },
+  {
+   "name": "p.free_passage_width",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "clear width beside a standing vehicle that a passing vehicle needs to pass it freely: a design passenger vehicle's width (about 2.1 m) plus lateral clearances, a narrow lane width",
+   "source": "AASHTO Green Book design vehicle dimensions and minimum lane widths"
+  },
+  {
+   "name": "p.disabled_vehicle_removal_time",
+   "unit": "s",
+   "value": 3600.0,
+   "convention": "time within which a disabled vehicle left on the traveled way is removed by its driver or a summoned tow: the typical clearance time of a disabled-vehicle incident (about one hour); a stay beyond it is no longer temporary",
+   "source": "FHWA Traffic Incident Management Handbook, incident clearance times"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "AASHTO Green Book design passenger car dimensions"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique (Hayward 1972; Hyden 1987)"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "car-following standstill spacing (Highway Capacity Manual queue spacing)"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "AASHTO Green Book design passenger car length"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

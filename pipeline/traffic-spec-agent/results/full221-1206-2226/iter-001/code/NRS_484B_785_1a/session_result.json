@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 82597,
+  "stop_reason": "end_turn",
+  "session_id": "b22b58f3-f774-463c-9339-9951b216691d",
+  "total_cost_usd": 0.87756482,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 65788,
+   "cache_read_input_tokens": 320971,
+   "output_tokens": 10362,
+   "output_tokens_details": {
+    "thinking_tokens": 3039
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 65788,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 805,
+     "cache_read_input_tokens": 69129,
+     "cache_creation_input_tokens": 1370,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1370
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 10362,
+    "cacheReadInputTokens": 320971,
+    "cacheCreationInputTokens": 65788,
+    "webSearchRequests": 0,
+    "costUSD": 0.87756482,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3039,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65788,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed on the first of six runs: `OK`, 9 witnesses, composes nothing.\n\n**Rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_785_1a.lean`):\n- **Class:** the subject `s` is a member of the aggregate `DEF-NRS-484B-018::electric_scooter`.\n- **Applicability:** all four of these must hold:\n  - the scooter is moving, meaning not at rest by `drv_motion_at_rest` with `p.halt_speed_tolerance`;\n  - its footprint is on a roadway or a bicycle lane or path;\n  - its speed is at most `Units.mph 15`;\n  - the ordinance exception does not hold. That exception is the trace declaring `asm.local_micromobility_ordinance` together with a `bicycle_ebike_escooter_prohibited` regulatory sign whose conditions hold, governing a travel region the scooter occupies. Because the exception lifts the duty, it is negated in the applicability.\n- **Permission:** the obligation is `tt`, `permission := true`, and there is one `permits` case, `operate_within_speed`, whose permitted act is the scooter moving.\n- **Borrowed text:** the LVMC 11.40.185(A) reference is a borrowed definition, not a call to another rule. The exception's own atoms carry its words.\n- **Narrowings:** none. I made no choice beyond what the node maps.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_785_1a.lean`):\n- **Planned:** `permit` (compliant, roadway at 4 m/s), `idle` (not applicable, 10 m/s), `blind` (unknown, speed masked) and `branch_1` (not applicable, prohibition sign on the lane the scooter rides in).\n- **Added:** I wrote five more, `branch_2` to `branch_6`, all compliant, so each part of the formula changes a verdict somewhere:\n  - bicycle lane with no sign;\n  - ordinance assumption declared false;\n  - sign conditions not holding (weekends only, on a Monday);\n  - a sign with a different code;\n  - the sign governing the lane while the scooter rides on the roadway.\n\n`task_result.md` is in the working directory. No doubts are left open, so I didn't write `node_report.json`.",
+  "ttft_ms": 22871,
+  "type": "result",
+  "duration_ms": 93370,
+  "uuid": "b2e878af-54c7-41a7-a70d-aa538b0fe5f9",
+  "ttft_stream_ms": 1449,
+  "time_to_request_ms": 573,
+  "first_content_frame_ms": 1449,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 10362,
+    "cacheReadInputTokens": 320971,
+    "cacheCreationInputTokens": 65788,
+    "webSearchRequests": 0,
+    "costUSD": 0.87756482,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3039,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65788,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:02:19.224Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

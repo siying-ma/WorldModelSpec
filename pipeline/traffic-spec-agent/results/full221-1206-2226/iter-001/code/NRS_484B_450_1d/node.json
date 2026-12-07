@@ -1,0 +1,475 @@
+{
+ "node_id": "NRS_484B_450_1d",
+ "law_refs": [
+  "NRS-484B-450-1d"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. A person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "or in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or the directions of a police officer",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "or official traffic-control device",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "in any of the following places:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "p1",
+   "text": "(d) Within 15 feet of a fire hydrant",
+   "role": "condition"
+  },
+  {
+   "id": "p2",
+   "text": "in a place where parallel parking is permitted",
+   "role": "condition"
+  },
+  {
+   "id": "p3",
+   "text": "or within 20 feet of a fire hydrant",
+   "role": "condition"
+  },
+  {
+   "id": "p4",
+   "text": "if angle parking is permitted",
+   "role": "condition"
+  },
+  {
+   "id": "p5",
+   "text": "and a local ordinance requires the greater distance;",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. 'A person' who stops, stands or parks a vehicle is read through that vehicle's controlled motion (observable_reading, agency): the duty binds the vehicle's conduct whoever or whatever controls it, and the vehicle is the binder s."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "'stop' has two posted definitions, each stating its scope; this clause prohibits, so DEF-NRS-484A-260 ('when prohibited') is the one in scope: \"any halting, even momentarily, of a vehicle, whether occupied or not\". drv.motion.at_rest ('The road user is at rest at the observation') is that halting at each observation, however brief; the definition's exception (\"except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device\") is carried whole by spans s4, s6 and s7, which repeat it. 'stand' (DEF-NRS-484A-250, \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\") is drv.motion.standing; 'park' (DEF-NRS-484A-155, \"the standing of a vehicle, whether occupied or not, otherwise than temporarily\") is a standing, so a parked or standing vehicle is at rest and the three prohibitions together forbid any halt: the duty is that s is neither at rest nor standing. Neither concept states a duration, a place or a purpose, which the rule states itself."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate'. 'vehicle' is admitted as DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), claimed whole and never expanded into classes."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "The exception the definition of stopping carries is read, as the ontology's convention on the exceptions a defined act carries requires, through the conflict between s and other road users whichever lane they are in: drv.interaction.in_path_ahead ('b lies in road user a's path ahead ... so that a cannot move straight ahead without coming up to b') with rel.surface_gap ('distance between the nearest points of two bodies') at most p.queue_standstill_gap reads a halt held in place by traffic ahead; prim.closest_approach_within and prim.closest_approach_distance ('the centres of two road users approach each other at some time between the observation and the horizon'; 'the centre distance at that closest approach') read a halt made while another road user closes on s from any lane. Their exclusions (contact, clearance between bodies, danger of a crash) do not arise: the rule reads an approach within the conflict horizon, the conflict-technique measure, not a crash. 'other traffic' is ru.aggregate=DEF-NRS-484A-285::traffic (\"pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel\"), 'other' excluding s."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction: 'a person directing traffic and the direction given; role ... police_officer ...; indication ... stop ...'. A police officer (DEF-NRS-484A-180, \"every officer authorized to direct or regulate traffic\") is role police_officer and the direction to halt is indication stop; it reaches s where it governs (dev.governs, 'the travel regions whose traffic the device controls') a travel region (st.travel_region) s's footprint overlaps (rel.occupies). Not a stand-in for a permission: the indication given is read, and no other role is read as a police officer."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.governs",
+    "dev.railway_signal_or_gate",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "rel.occupies",
+    "st.intersection",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "An official traffic-control device (DEF-NRS-484A-145, \"every sign, signal, marking and device ... placed or erected by a public authority or railroad for the purpose of regulating, warning or guiding traffic\") directs s to halt where a stop sign (dev.stop_sign, 'regulatory sign requiring a full halt'), a traffic signal head showing circular_red, red_arrow or flashing_red (dev.traffic_signal) or a railway signal or gate with lights flashing or gate lowering or down (dev.railway_signal_or_gate) governs (dev.governs) the travel region s is on (rel.occupies, st.travel_region). Compliance with the halt a stop sign or signal head directs is read where that halt is made: drv.position.halted_short_of_entrance_mark ('at rest at the stopping place of its approach through the carrier c into the intersection x') on the carrier c the device governs and the intersection x (st.intersection) it enters; a halt elsewhere is no compliance with that device. The device's presence is the evidence it is official (observable_reading, status)."
+  },
+  {
+   "span": "p1",
+   "atoms": [
+    "st.fire_hydrant",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.fire_hydrant: 'a fire hydrant beside the roadway'. 'Within' the stated distance is the ground distance from s's body outline to the hydrant's region, st.region_geometry ('the ground distance from a road user's body outline to it (zero when they overlap)'), at most the literal of this span. Not a stand-in for occupancy: the words state a distance and it is read as stated."
+  },
+  {
+   "span": "p2",
+   "atoms": [
+    "dev.governs",
+    "dev.regulatory_sign",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.curb_zone",
+    "st.travel_region",
+    "dev.governs_parking_space",
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "'parking' (DEF-NRS-484A-155, \"the standing of a vehicle, whether occupied or not, otherwise than temporarily\") is permitted at s's place where no prohibition of it holds there: no dev.regulatory_sign of code no_parking, no_standing or no_stopping whose conditions hold (prim.conditions_hold) governs (dev.governs) a travel region (st.travel_region) s's footprint overlaps (rel.occupies), and s's footprint overlaps no st.curb_zone ('a signed or marked length of curb') of kind no_parking, no_stopping or fire_lane. It is parallel parking that is permitted where angle parking is not: s's footprint overlaps no st.parking_space that an angle_parking sign whose conditions hold governs (dev.governs_parking_space) and none whose angle_marking is true. The permission is read through the signs and markings the road shows (observable_reading, status). The parking_permitted sign is not read as the absence of a prohibition, nor its absence as a prohibition: the prohibiting signs and zones are read themselves; a space's angle or axis is never read as an angle marking, only angle_marking is."
+  },
+  {
+   "span": "p3",
+   "atoms": [
+    "st.fire_hydrant",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "As span p1: st.fire_hydrant, 'a fire hydrant beside the roadway', and the ground distance from s's body outline to it (st.region_geometry) at most the literal of this span."
+  },
+  {
+   "span": "p4",
+   "atoms": [
+    "dev.governs_parking_space",
+    "dev.regulatory_sign",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "Angle parking is permitted at s's place where s's footprint overlaps (rel.occupies) a st.parking_space that a dev.regulatory_sign of code angle_parking whose conditions hold (prim.conditions_hold) governs (dev.governs_parking_space, 'the parking spaces ... an angle_parking regulatory sign ... governs'), or whose angle_marking is true ('the source confirms that the space's markings are an official marking indicating the angle of parking'). The space's geometry, angle and axis are not read as the marking, as the contract excludes; the sign's or marking's presence is the evidence of the permission (observable_reading, status)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "p5",
+   "id": "asm.local_ordinance_greater_hydrant_distance",
+   "meaning": "the trace's scene lies within the territory of a local authority whose ordinance requires, where angle parking is permitted, a greater clearance between a stopped, standing or parked vehicle and a fire hydrant than where parallel parking is permitted"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: it excepts a halt some rule of the corpus requires of s here, read by requiredBy over the library's requires cases; a rule not engaged excuses nothing."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "The words forbid a vehicle to stop, stand or park in the listed places: the rule constrains where a road user may remain at rest."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle). The node applies at an observation where (A) for some fire hydrant f (st.fire_hydrant) the ground distance from s's body outline to f (st.region_geometry) is at most the literal of span p1, and parallel parking is permitted at s's place: no regulatory sign of code no_parking, no_standing or no_stopping whose conditions hold (prim.conditions_hold) governs (dev.governs) a travel region s's footprint overlaps (rel.occupies), s's footprint overlaps no curb zone (st.curb_zone) of kind no_parking, no_stopping or fire_lane, and angle parking is not permitted at s's place; or (B) for some fire hydrant f that distance is at most the literal of span p3, angle parking is permitted at s's place (s's footprint overlaps a parking space, st.parking_space, that an angle_parking regulatory sign whose conditions hold governs, dev.governs_parking_space, or whose angle_marking is true), and the assumption asm.local_ordinance_greater_hydrant_distance holds.",
+ "obligation": "At every observation at which the node applies, s is not halted: drv.motion.at_rest of s with p.halt_speed_tolerance does not hold and drv.motion.standing of s with p.halt_speed_tolerance does not hold. A halt is excepted, and the duty met, where any of the following holds at that observation, the four joined by or: (i) to avoid conflict with other traffic: some road user t of the traffic aggregate (ru.aggregate=DEF-NRS-484A-285::traffic) other than s lies in s's path ahead (drv.interaction.in_path_ahead s t) with the surface gap between their bodies (rel.surface_gap) at most p.queue_standstill_gap, or some road user t of the traffic aggregate other than s, in whatever lane, approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance; (ii) in compliance with law: some rule of the library requires s to halt here (requiredBy halt s); (iii) the directions of a police officer: a dev.human_direction of role police_officer with indication stop governs (dev.governs) a travel region s's footprint overlaps (rel.occupies); (iv) an official traffic-control device: s is at rest at the stopping place of its approach through a travel region c it overlaps into an intersection x (drv.position.halted_short_of_entrance_mark s c x with p.halt_speed_tolerance and p.stop_point_tolerance) while a stop sign, or a traffic signal head displaying circular_red, red_arrow of any direction or flashing_red, governs c; or a railway signal or gate whose lights are flashing or whose gate is lowering or down governs a travel region s's footprint overlaps. No other road user is a binder: the duty binds s alone where no other road user is present.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "kind": "observable_reading",
+   "category": "agency",
+   "why": "'A person' who stops, stands or parks a vehicle is read through the vehicle's controlled motion; who or what is at the controls is not observed."
+  },
+  {
+   "span": "s7",
+   "kind": "observable_reading",
+   "category": "status",
+   "why": "That a stop sign, signal head or railway signal or gate is an official traffic-control device is read through its presence on the road."
+  },
+  {
+   "span": "p2",
+   "kind": "observable_reading",
+   "category": "status",
+   "why": "That parking is permitted at the place is read through the road's signs and markings: no prohibiting sign whose conditions hold, no prohibiting curb zone, and no angle-parking sign or marking at the space."
+  },
+  {
+   "span": "p4",
+   "kind": "observable_reading",
+   "category": "status",
+   "why": "That angle parking is permitted is read through an angle_parking sign governing the space or an official angle marking of the space."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A vehicle s at rest at the curb, its body nearer a fire hydrant than the literal of span p1, on a lane no prohibiting sign governs, overlapping no curb zone and no parking space; no other road user, police direction or halting device is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same place, s moving past the hydrant faster than p.halt_speed_tolerance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s at rest at the curb, farther from every fire hydrant than the literal of span p3."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s at rest at the curb beside a fire hydrant whose boundary is not recorded, so the distance from s's body to it is unknown.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The forbid scene: s at rest at the curb nearer a hydrant than the literal of span p1 in a parallel-parking place, alone."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same scene with s moving past the hydrant faster than p.halt_speed_tolerance."
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s at rest nearer a hydrant than the literal of span p1 in a parallel-parking place, held behind a vehicle halted in its path ahead with the gap between their bodies within p.queue_standstill_gap."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s at rest nearer a hydrant than the literal of span p1 in a parallel-parking place, a police officer's direction with indication stop governing the lane s occupies."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "s at rest in a parking space whose angle_marking is true, its body farther from a hydrant than the literal of span p1 and nearer than the literal of span p3, the assumption asm.local_ordinance_greater_hydrant_distance declared true; no other road user or device."
+  },
+  {
+   "name": "branch_4",
+   "expected": "not_applicable",
+   "narrative": "The branch_3 scene with the assumption asm.local_ordinance_greater_hydrant_distance declared false."
+  }
+ ],
+ "literals": [
+  {
+   "span": "p1",
+   "text": "15 feet",
+   "value": 15,
+   "unit": "ft"
+  },
+  {
+   "span": "p3",
+   "text": "20 feet",
+   "value": 20,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of vehicle tracking sensors"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "standstill spacing of car-following models and queue surveys"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique time-to-collision studies"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger-car dimensions of highway geometric design"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger-car length of highway geometric design"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

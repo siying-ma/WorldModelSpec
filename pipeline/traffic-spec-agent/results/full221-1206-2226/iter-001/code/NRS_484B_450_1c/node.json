@@ -1,0 +1,378 @@
+{
+ "node_id": "NRS_484B_450_1c",
+ "law_refs": [
+  "NRS-484B-450-1c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. A person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "or in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or the directions of a police officer",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "or official traffic-control device",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "in any of the following places",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s9",
+   "text": "(c) Within an intersection",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject, 'the road user whose conduct a rule judges (the ego)'; 'A person' who stops the vehicle is read through the vehicle's conduct (agency, disclosed). Index: 'A person' -> ru.subject."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "'stop' is prohibited, so DEF-NRS-484A-260 applies: 'any halting, even momentarily, of a vehicle, whether occupied or not' (drv.motion.at_rest, kin.speed within p.halt_speed_tolerance); 'stand' (DEF-NRS-484A-250, drv.motion.standing) and 'park' (DEF-NRS-484A-155, 'the standing of a vehicle') are halts it contains, so the prohibited conduct is s at rest. The stop definition's exceptions are the law's own s4, s6 and s7 and are carried there. Index: 'shall stop, stand or park' -> drv.motion.at_rest, drv.motion.standing."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; claimed as the aggregate."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Read through the conflict between s's path at the halt and another road user's whichever lane it is in: some road user t of the admitted aggregate DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel'), other than s, either lies in s's path ahead (drv.interaction.in_path_ahead: 'b is in front of a along a's heading and within the width a's body sweeps moving straight on') with rel.surface_gap at most p.queue_standstill_gap, or approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance. The primitives' 'not a stand-in for contact or the danger of a crash' does not apply: the words ask for a conflict, which clearance and horizon bound. Index: these words -> closest approach and traffic (LVMC_11_52_130_A3); in_path_ahead is added because a vehicle held within an intersection by a stopped queue ahead approaches no one."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'the directions of a police officer' (DEF-NRS-484A-180 'every officer authorized to direct or regulate traffic'): dev.human_direction role police_officer, indication stop, governing (dev.governs) a travel region (st.travel_region, the intersection included) s's footprint overlaps (rel.occupies). Index: '(e) In compliance with the directions of a police officer' -> dev.governs, dev.human_direction, rel.occupies, st.travel_region."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "'official traffic-control device' (DEF-NRS-484A-145 'every sign, signal, marking and device ... placed or erected by a public authority or railroad for the purpose of regulating, warning or guiding traffic'), its direction to halt read from the device's content and where it requires the halt: s at rest at the stopping place of an approach carrier c (st.travel_region) into an intersection x (st.intersection) (drv.position.halted_short_of_entrance_mark, p.halt_speed_tolerance, p.stop_point_tolerance) where c is governed (dev.governs) by a stop sign (dev.stop_sign) or by a traffic signal head (dev.traffic_signal) displaying circular_red, red_arrow or flashing_red; or a railway signal or gate (dev.railway_signal_or_gate) with lights flashing or gate lowering or down governing a travel region s's footprint overlaps (rel.occupies). 'official' is read through the device's presence (status, disclosed)."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'Within an intersection' (DEF-NRS-484A-105 'the area embraced within the prolongation or connection of the lateral curb lines ... of the roadways of two highways which join', 'The junction of an alley with a street, road or highway shall not constitute an intersection'): s's footprint overlaps (rel.occupies) a region of kind st.intersection ('the region where two roadways meet, bounded by the prolongation of their edges; a junction where an alley meets another way ... is no intersection'), which makes the alley exclusion itself. Index: 'within an intersection' -> rel.occupies, st.intersection."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: it excepts a halt that some rule of the library requires of s at the observation."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "The duty constrains where a vehicle may stop, stand or park: not within an intersection."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle and its footprint overlaps an intersection region.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance), or its halt is excepted: (a) some road user t of the traffic aggregate other than s lies in s's path ahead with rel.surface_gap at most p.queue_standstill_gap, or approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; or (b) requiredBy(halt, s) holds; or (c) a police officer's direction with indication stop governs a travel region s's footprint overlaps; or (d) s is at rest at the stopping place of an approach carrier into an intersection (drv.position.halted_short_of_entrance_mark, p.stop_point_tolerance) governed by a stop sign or by a traffic signal head displaying circular_red, red_arrow or flashing_red, or a railway signal or gate with lights flashing or gate lowering or down governs a travel region s's footprint overlaps. Violated where s is at rest within the intersection with none of (a) to (d).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'A person' is read through the vehicle's conduct, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s7",
+   "why": "'official' traffic-control device: the status is read through the device's presence in the scene.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a passenger car, at rest for 20 s with its footprint overlapping an intersection; no other road user, no device, no officer."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives through the intersection at 8 m/s without halting."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s at rest in a lane mid-block, its footprint overlapping no intersection."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s's footprint overlaps the intersection and its speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s at rest within the intersection behind vehicle t at rest directly in its path ahead with a 2 m surface gap (a queue that has not cleared)."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s at rest within the intersection while a police officer's direction with indication stop governs the intersection."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s's footprint overlaps the intersection, no other road user, no device: s at rest."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same scene; s moves through the intersection at 3 m/s."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of the acquisition profile"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "AASHTO Green Book design passenger car dimensions"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique (Hayward 1972; Hyden 1987)"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "car-following standstill spacing (Highway Capacity Manual queue spacing)"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "AASHTO Green Book design passenger car length"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

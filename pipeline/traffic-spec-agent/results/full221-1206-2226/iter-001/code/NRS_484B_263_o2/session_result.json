@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 166396,
+  "stop_reason": "end_turn",
+  "session_id": "0d02b8bd-46f7-4822-8aa5-39a39416ece4",
+  "total_cost_usd": 1.15803908,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 73685,
+   "cache_read_input_tokens": 343374,
+   "output_tokens": 19728,
+   "output_tokens_details": {
+    "thinking_tokens": 9056
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 73685,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 847,
+     "cache_read_input_tokens": 75945,
+     "cache_creation_input_tokens": 2451,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2451
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 19728,
+    "cacheReadInputTokens": 343374,
+    "cacheCreationInputTokens": 73685,
+    "webSearchRequests": 0,
+    "costUSD": 1.15803908,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9056,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 73685,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01FW2ZnJDW2Ge3ErodqdW6m8",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_263_o2 --help 2>/dev/null | head -0",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed node `NRS_484B_263_o2` with **OK** on its second run, using 2 of 6. The rule and witness files are written, along with `task_result.md` and `node_report.json`.\n\n**Gate runs**\n1. **VACUOUS**, for two reasons. One check, that a lane is not a ramp lane, carried a redundant occupancy test that did nothing; I removed it. The other path, a vehicle leaving the highway through an exit lane, had no witness; I added one (`branch_6`, a vehicle exits while another closes from behind; expects violated).\n2. **OK**: \"10 witnesses, 9 names, composes nothing\". I only declared 10 witnesses, all with different names, and the gate doesn't say why it counts 9 names.\n\n**What the rule says**\n- **Applies when:** the vehicle is on a controlled-access highway and is in a ramp lane and a through lane at the same time, moving from one into the other. The move into the new lane has to happen inside the recording.\n- **Violated when:** the vehicle is not at rest and another vehicle on that highway, in a lane, comes within 2.5 m within 5 s and also within 3 s.\n\n**Witnesses:** the five planned ones, plus five I added so that every condition in the rule changes at least one verdict:\n- the subject at rest (compliant);\n- the other vehicle on the highway but in no lane (compliant);\n- the other vehicle in a lane but off the controlled-access highway (compliant);\n- a pedestrian instead of a vehicle (compliant);\n- an exit from the highway (violated).\n\n**Open doubts** (recorded in `node_report.json` for review):\n- **The 5 s \"immediate hazard\" test never decides anything on its own.** With the reading's values, any vehicle that passes the 3 s test also passes the 5 s test, since both use the same 2.5 m distance. The rule is in practice the 3 s test. If the blueprint meant the hazard to last until the 3 s test clears, that needs a different formula.\n- **A recording that starts with the vehicle already across both lanes never triggers the rule.** The rule needs to see the vehicle move into the second lane.\n\nAlso, the `blind` witness hides occupancy for every vehicle, not only the approaching one, because the planned mask hides that field for everyone.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_263_o2`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 69847,
+  "type": "result",
+  "duration_ms": 191201,
+  "uuid": "adda9af4-50eb-44ef-a5a5-4bc2d71142ec",
+  "ttft_stream_ms": 1496,
+  "time_to_request_ms": 536,
+  "first_content_frame_ms": 1497,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 19728,
+    "cacheReadInputTokens": 343374,
+    "cacheCreationInputTokens": 73685,
+    "webSearchRequests": 0,
+    "costUSD": 1.15803908,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9056,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 73685,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:52:49.847Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

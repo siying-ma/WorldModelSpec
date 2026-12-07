@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 359175,
+  "stop_reason": "end_turn",
+  "session_id": "a5bd3572-abb3-462e-a3f3-a8f2dbd3ced0",
+  "total_cost_usd": 2.2666045600000007,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 126938,
+   "cache_read_input_tokens": 997888,
+   "output_tokens": 42269,
+   "output_tokens_details": {
+    "thinking_tokens": 27565
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 126938,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 843,
+     "cache_read_input_tokens": 129818,
+     "cache_creation_input_tokens": 1831,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1831
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 42269,
+    "cacheReadInputTokens": 997888,
+    "cacheCreationInputTokens": 126938,
+    "webSearchRequests": 0,
+    "costUSD": 2.2666045600000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27565,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 126938,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_450_1k passed the gate with **OK** on the first counted run, with all 18 witnesses. The earlier run on the unchanged skeleton files didn't count against the budget, so 5 of the 6 runs are left.\n\nThe gate also printed a note: \"5 witness(es) not decided with the run's library as the rule-set members\". It reports this without judging it. All the witnesses use a small test rule of my own (a flagger's stop direction that requires a halt). So the note means that against the run's real rule library, the \"in compliance with law\" exception (`requiredBy halt s`) leaves those 5 witnesses undecided.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_450_1k.lean`):\n- **Who it covers:** the subject must be a vehicle under the DEF-NRS-484A-320 definition.\n- **When it applies:** all of these hold:\n  - an obstruction lies on a highway the vehicle occupies;\n  - the vehicle is abreast of it along a lane it occupies (zero gap along the lane);\n  - the halt would obstruct traffic: the vehicle is closer than `p.free_passage_width` both to the obstruction and to a road edge on the opposite side.\n- **The duty:** the vehicle is neither at rest nor standing. Any of the four exceptions also satisfies the duty:\n  - **Avoiding conflict:** a road user is directly ahead within `p.queue_standstill_gap`, or one is closing in within the conflict horizon.\n  - **Compliance with law:** some rule requires the halt.\n  - **Police:** a police officer's stop direction governs a lane the vehicle occupies.\n  - **Traffic-control device:** the vehicle is halted at the stop place under a stop sign or red signal, or a railway signal or gate is active.\n\nI made two choices the blueprint left open, and neither narrows its meaning:\n- \"Opposite sign\" is written as the two left/right pairings joined by \"or\".\n- \"Red arrow of any direction\" lists each arrow direction.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_450_1k.lean`): besides the 9 planned scenarios, I added branch_4 to branch_12 so that every exception and every applicability condition is tested at least once.\n\nI left no open questions about the node, so I didn't write `node_report.json`.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_450_1k`:\n- task_result.md",
+  "ttft_ms": 147529,
+  "type": "result",
+  "duration_ms": 399427,
+  "uuid": "e6e1b899-683f-4feb-8904-a7db21b38d00",
+  "ttft_stream_ms": 1564,
+  "time_to_request_ms": 428,
+  "first_content_frame_ms": 1564,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 42269,
+    "cacheReadInputTokens": 997888,
+    "cacheCreationInputTokens": 126938,
+    "webSearchRequests": 0,
+    "costUSD": 2.2666045600000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27565,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 126938,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:53:34.041Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

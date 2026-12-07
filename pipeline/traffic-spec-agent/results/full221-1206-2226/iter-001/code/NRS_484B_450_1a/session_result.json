@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 247935,
+  "stop_reason": "end_turn",
+  "session_id": "38317f89-db70-4fbd-a16d-6acdc66e9acc",
+  "total_cost_usd": 1.8064734599999999,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 108111,
+   "cache_read_input_tokens": 944463,
+   "output_tokens": 29419,
+   "output_tokens_details": {
+    "thinking_tokens": 15662
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 108111,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 868,
+     "cache_read_input_tokens": 110629,
+     "cache_creation_input_tokens": 2193,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2193
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 29419,
+    "cacheReadInputTokens": 944463,
+    "cacheCreationInputTokens": 108111,
+    "webSearchRequests": 0,
+    "costUSD": 1.8064734599999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15662,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 108111,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passes `NRS_484B_450_1a` with **OK** on the second run (15 witnesses), using 2 of the 6 allowed runs.\n\nThe gate also printed a note: \"4 witness(es) not decided with the run's library as the rule-set members\". It reported these and did not judge them. They are probably the scenes whose verdict depends on \"in compliance with law\" (the `requiredBy` check). In the witnesses that check reads a small stand-in rule I wrote (a flagger's stop order requires a halt), not the real library.\n\n**Rule**\n- **Who it binds:** a vehicle, and only when it is the road user being judged and its footprint overlaps a sidewalk.\n- **The duty:** it must not be stopped, standing or parked there (at rest, or standing). The halt is allowed when any of the four exceptions holds:\n  - **Avoiding conflict:** another road user is directly in its path within the queue gap, or is closing on it within the conflict time and distance limits.\n  - **Required by law:** some rule in the library requires it to halt.\n  - **Police officer:** an officer's stop direction controls a lane it overlaps.\n  - **Traffic-control device:** it is halted at the stop line of its approach and that approach has a stop sign or a red signal, or an active railway signal or gate controls a lane it overlaps.\n- Subsection 3 (bicycles and scooters on sidewalks) is left out as the plan says: those are not \"vehicles\" under the definition, so it never applies.\n\n**Choices the plan left open**\n- \"Red arrow\" counts an arrow pointing in any direction.\n- The gap to a road user ahead is the plain distance between the two bodies.\n- A halt with a door open still counts as a stop.\n\n**Witnesses:** the 8 planned scenes plus `branch_3` to `branch_9`, one for each exception that the planned scenes don't reach. `branch_3` is a violation: a pedestrian stands ahead but too far away to count as conflict.\n\n**Gate runs**\n1. **WITNESS_FAIL:** the `blind` scene came out unknown because the car's door state wasn't set, not only because its speed was hidden. I set the car's doors to observed-closed in every scene.\n2. **OK.**\n\nI recorded one doubt in `node_report.json`. A red arrow normally stops only the movement it points to, so a car going straight under a left red arrow is currently excused. A reviewer should decide whether that limb should depend on the car's movement.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_450_1a/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 104300,
+  "type": "result",
+  "duration_ms": 282407,
+  "uuid": "d7dbd49f-50e8-4792-a887-0c86f134716c",
+  "ttft_stream_ms": 1359,
+  "time_to_request_ms": 571,
+  "first_content_frame_ms": 1359,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 29419,
+    "cacheReadInputTokens": 944463,
+    "cacheCreationInputTokens": 108111,
+    "webSearchRequests": 0,
+    "costUSD": 1.8064734599999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15662,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 108111,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:46:24.232Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

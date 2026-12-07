@@ -1,0 +1,175 @@
+{
+ "node_id": "NRS_484B_220_1",
+ "law_refs": [
+  "NRS-484B-220-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "h1",
+   "text": "1. Upon a highway designated and signposted for one-way traffic",
+   "role": "condition"
+  },
+  {
+   "id": "h2",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "h3",
+   "text": "shall be driven only in the direction designated.",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "h1",
+   "atoms": [
+    "st.one_way_roadway",
+    "rel.occupies",
+    "dev.regulatory_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "Same words as the mapping index's 'Upon any highway on which traffic is restricted to one direction of movement' (rel.occupies, st.one_way_roadway): st.one_way_roadway is the 'roadway on which traffic is restricted to one direction', refining st.roadway, 'the part of a highway improved for vehicular traffic' (DEF-NRS-484A-095 highway: 'the entire width between the boundary lines of every way'), so 'one-way traffic' names the roadway's restriction, not road users the duty turns on. 'designated' is the roadway's kind; 'signposted' is a dev.regulatory_sign of code one_way governing it (dev.governs, 'the travel regions whose traffic the device controls ... roadway, one-way roadway'); the sign is a condition, not a manoeuvre (its exclusion). rel.occupies anchors the subject on that roadway."
+  },
+  {
+   "span": "h2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway', its exceptions carried by the reading's classification."
+  },
+  {
+   "span": "h3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "Driving other than in the direction designated is moving against the one-way roadway's designated direction: drv.motion.moves_against_carrier, 'moves along the carrier c against c's designated direction ... the component of its velocity (kin.velocity) along c's designated direction (st.lane_direction, read normalised) is negative'. A roadway carries a direction (st.lane_direction: 'a roadway, one-way roadway'). The concept's 'whether u is on c' is left to the caller, which h1's occupancy gives."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, occupies (rel.occupies) a one-way roadway r (st.one_way_roadway) that a dev.regulatory_sign of code one_way governs (dev.governs).",
+ "obligation": "For every such roadway r at the observation, the subject does not move against r's designated direction: drv.motion.moves_against_carrier(s, r) (speed_tolerance p.halt_speed_tolerance, alignment_tolerance p.following_heading_tolerance) is false; violated where it holds.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "h1",
+   "why": "'designated and signposted' is read through the roadway's one-way kind and the one_way sign governing it on the road; their official status is presumed from their presence.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "h3",
+   "why": "'shall be driven' is read through the vehicle's controlled motion, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "h3",
+   "why": "'only in the direction designated' is read as not moving against the designated direction within the alignment tolerance; motion across the roadway at a larger angle (crossing it, manoeuvring at an angle) is not judged as driving in another direction.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car on a one-way roadway governed by a one_way sign drives along it against the roadway's designated direction."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same car drives along the one-way roadway in its designated direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car drives on a two-way roadway; no one-way roadway is occupied."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car is on the signed one-way roadway but its velocity is not observed: whether it moves against the direction is unknown.",
+   "masked": [
+    "kin.velocity"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle sensing"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "geometric convention for car-following heading alignment"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

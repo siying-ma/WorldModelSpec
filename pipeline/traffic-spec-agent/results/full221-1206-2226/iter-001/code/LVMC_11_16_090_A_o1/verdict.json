@@ -1,0 +1,207 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "h"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "highway"
+      },
+      "var": "h"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_16_090_A_o1",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-16-090-A"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "or": [
+      {
+       "body": {
+        "and": [
+         {
+          "not": {
+           "same": [
+            {
+             "var": "u"
+            },
+            {
+             "var": "s"
+            }
+           ]
+          }
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "u"
+             },
+             {
+              "lit": "DEF-NRS-484A-130::motor_vehicle"
+             }
+            ],
+            "atom": "ru_aggregate",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "u"
+               }
+              ],
+              "atom": "rel_same_direction",
+              "params": [
+               {
+                "param": "p.following_heading_tolerance"
+               }
+              ]
+             },
+             {
+              "and": [
+               {
+                "cmp": "ge",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "u"
+                  }
+                 ],
+                 "measure": "rel_longitudinal_overlap"
+                },
+                "rhs": {
+                 "lit": {
+                  "den": 1,
+                  "num": 0
+                 },
+                 "unit": "metre"
+                }
+               },
+               {
+                "and": [
+                 {
+                  "cmp": "ge",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "s"
+                    }
+                   ],
+                   "measure": "kin_accel_longitudinal"
+                  },
+                  "rhs": {
+                   "param": "p.hard_acceleration"
+                  }
+                 },
+                 {
+                  "cmp": "ge",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "u"
+                    }
+                   ],
+                   "measure": "kin_accel_longitudinal"
+                  },
+                  "rhs": {
+                   "param": "p.hard_acceleration"
+                  }
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "exists_user": "u"
+      },
+      {
+       "cmp": "ge",
+       "lhs": {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "measure": "kin_accel_longitudinal"
+       },
+       "rhs": {
+        "param": "p.exhibition_acceleration"
+       }
+      }
+     ]
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "context": "1a7c6525f1b9da47b2f331e9",
+  "candidate_digest": "6e6ec37c2e24a1a5363a007e51f4044abe828170c3729d6734f5fb5e4516db3e"
+ }
+}

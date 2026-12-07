@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 120371,
+  "stop_reason": "end_turn",
+  "session_id": "feffe829-5d4a-40e8-b19c-7fef81e07d11",
+  "total_cost_usd": 1.0737410200000002,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 75437,
+   "cache_read_input_tokens": 442141,
+   "output_tokens": 14207,
+   "output_tokens_details": {
+    "thinking_tokens": 6467
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 75437,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 659,
+     "cache_read_input_tokens": 78167,
+     "cache_creation_input_tokens": 1981,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1981
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 14207,
+    "cacheReadInputTokens": 442141,
+    "cacheCreationInputTokens": 75437,
+    "webSearchRequests": 0,
+    "costUSD": 1.0737410200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6467,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75437,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used), with 8 witnesses passing.\n\n**The rule** (`LVMC_11_16_060.lean`):\n- **Who it applies to:** the subject vehicle (`ru_subject s`).\n- **When it applies:** `s` occupies a highway, and no different limit is posted. \"Posted\" means `s` occupies a lane or other travel region that a speed limit sign governs, and:\n  - the sign is of a kind that states a limit (maximum, structure_maximum or zone; a minimum sign doesn't count);\n  - its limit is in effect there. That's automatic if no beacon governs the region. If beacons do, it holds only while they flash, and it's left undecided when two or more signs govern that region, as the node specifies;\n  - its value isn't 25 mph.\n- **The duty:** speed ≤ 25 mph, written as `Units.mph 25`.\n\n**The witnesses:** the six the node planned (`forbid`, `permit`, `idle`, `blind`, `branch_1`, `branch_2`), plus two I added to test the beacon logic:\n- `branch_3` (violated): a 45 mph sign with a dark beacon governs `s`'s lane, a 35 mph sign governs only the other lane, and `s` is driving at 20 m/s.\n- `branch_4` (not applicable): the same scene with the beacon flashing and `s` at 15 m/s.\n\n**One open doubt, sent to the operator in `node_report.json`:** the node says the result is undecided where \"two or more such signs\" govern a beacon-governed region. I read \"such signs\" as any speed limit sign, following the node's other phrase, \"the only speed limit sign governing it\". If it means only the signs that state a limit, then a region with one maximum sign, one minimum sign and a beacon would come out undecided under my rule, when the node would decide it by whether the beacon flashes. A reviewer should pick one reading.\n\n`task_result.md` in the working directory has the full record.",
+  "ttft_ms": 14191,
+  "type": "result",
+  "duration_ms": 132834,
+  "uuid": "f52d2a3d-ac40-48d2-a7a2-e58909db4fc5",
+  "ttft_stream_ms": 1118,
+  "time_to_request_ms": 383,
+  "first_content_frame_ms": 1119,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 14207,
+    "cacheReadInputTokens": 442141,
+    "cacheCreationInputTokens": 75437,
+    "webSearchRequests": 0,
+    "costUSD": 1.0737410200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6467,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75437,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:24:18.585Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

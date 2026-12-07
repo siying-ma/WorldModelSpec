@@ -1,0 +1,489 @@
+{
+ "node_id": "NRS_484B_307_8d",
+ "law_refs": [
+  "NRS-484B-307-8d"
+ ],
+ "permission": true,
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+   "ru.aggregate=DEF-NRS-484A-125::moped",
+   "ru.trimobile",
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "m1",
+   "text": "8. Where the signal is a steady red signal alone:",
+   "role": "trigger"
+  },
+  {
+   "id": "m2",
+   "text": "(d) After complying with the requirement to stop,",
+   "role": "condition"
+  },
+  {
+   "id": "m3",
+   "text": "a person driving a motorcycle, moped or trimobile or riding a bicycle, an electric bicycle or an electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "m4",
+   "text": "may proceed straight through or turn right or left",
+   "role": "permission"
+  },
+  {
+   "id": "m5",
+   "text": "if:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "m6",
+   "text": "(1) The person waits for two complete cycles of the lights or lighted arrows of the applicable official traffic-control device",
+   "role": "condition"
+  },
+  {
+   "id": "m7",
+   "text": "and the signal does not change",
+   "role": "condition"
+  },
+  {
+   "id": "m8",
+   "text": "because of a malfunction or because the signal failed to detect the presence of the motorcycle, moped, trimobile, bicycle, electric bicycle or electric scooter;",
+   "role": "condition"
+  },
+  {
+   "id": "m9",
+   "text": "(2) No other device at the place prohibits either or both such turns, if applicable;",
+   "role": "condition"
+  },
+  {
+   "id": "m10",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "m11",
+   "text": "(3) The person yields the right-of-way",
+   "role": "condition"
+  },
+  {
+   "id": "m12",
+   "text": "to pedestrians",
+   "role": "condition"
+  },
+  {
+   "id": "m13",
+   "text": "and other traffic",
+   "role": "condition"
+  },
+  {
+   "id": "m14",
+   "text": "proceeding as directed by the signal at the intersection.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "m1",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {..., circular_red, ...}; several states may be displayed at once'. 'A steady red signal alone' is circular_red and no other state, displayed by the head governing (dev.governs, 'the travel regions whose traffic the device controls') the carrier c (st.travel_region) the subject's footprint overlaps (rel.occupies) whose entrance end is the intersection x (st.lane_enters): the signal the subject faces. dev.governs is 'not a stand-in for a position'."
+  },
+  {
+   "span": "m2",
+   "atoms": [
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "'After complying with the requirement to stop' refers to the stop paragraph (a) requires ('“Stop,” when required, means complete cessation from movement', DEF-NRS-484A-255) before the near-side crosswalk, at the stop line a sign or pavement marking indicates, or before the intersection. The act itself is carried in full, since the classes of this paragraph include road users paragraph (a)'s subject does not admit: since the onset of the current steady red, the subject has been at rest at the stopping place of its approach through c into x (drv.position.halted_short_of_entrance_mark)."
+  },
+  {
+   "span": "m3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+    "ru.aggregate=DEF-NRS-484A-125::moped",
+    "ru.trimobile",
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "Each class named is claimed as the run admits it: 'motorcycle' (DEF-NRS-484A-135, 'every motor vehicle equipped with a seat or saddle ...') as DEF-NRS-484A-135::motorcycle; 'moped' (DEF-NRS-484A-125, 'a motor-driven scooter, motor-driven cycle or similar vehicle ...') as DEF-NRS-484A-125::moped; 'bicycle' (DEF-NRS-484A-025) as DEF-NRS-484A-025::bicycle; 'electric bicycle' (DEF-NRS-484B-017) as DEF-NRS-484B-017::electric_bicycle; 'electric scooter' (DEF-NRS-484B-018) as DEF-NRS-484B-018::electric_scooter, each an ru.aggregate. 'trimobile' has no applicable posted definition, so it is mapped to its class atom ru.trimobile: 'a motor vehicle with handlebars and a saddle seat, designed to travel with three wheels in contact with the ground'; its 'not a stand-in for a motorcycle with a sidecar' clause is respected, the motorcycle being its own aggregate. The road user is the one alternative class it carries; 'a person driving ... or riding' is read through the vehicle's controlled motion (narrowing)."
+  },
+  {
+   "span": "m4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.motion.at_rest"
+   ],
+   "justification": "'proceed straight through or turn right or left' is the act permitted: the subject moves (not drv.motion.at_rest) from its stopping place, its footprint enters x (drv.position.enters_region, 'overlaps the region (rel.occupies) here and did not overlap it at the previous observation') and moves through it, by any movement."
+  },
+  {
+   "span": "m6",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs",
+    "st.lane_enters",
+    "st.on_way",
+    "st.highway",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "'waits' is the subject at rest at its stopping place (drv.position.halted_short_of_entrance_mark) from its halt. 'two complete cycles of the lights or lighted arrows of the applicable official traffic-control device' is read on the signal installation at x: a cycle is counted at each onset of a green indication (circular_green or a green_arrow, dev.traffic_signal) on heads governing (dev.governs) carriers (st.travel_region) whose entrance end is x (st.lane_enters) and that lie on a highway (st.highway, st.on_way) on which c does not lie; at least the literal two such onsets are counted since the halt. The device is 'official' (DEF-NRS-484A-145, 'every sign, signal, marking and device ... placed or erected by a public authority') by its presence in the scene (status reading)."
+  },
+  {
+   "span": "m7",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'the signal does not change': the head governing c (dev.governs) has displayed circular_red and no other state (dev.traffic_signal) at every observation since the subject's halt."
+  },
+  {
+   "span": "m9",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry",
+    "drv.position.leaves_region"
+   ],
+   "justification": "'No other device at the place prohibits either or both such turns, if applicable': no regulatory sign (dev.regulatory_sign, 'code ∈ {..., no_left_turn, no_right_turn, ...}') whose conditions hold at the observation (prim.conditions_hold) governs c or x (dev.governs, 'the travel regions whose traffic the device controls') with the code prohibiting the turn the subject makes; 'if applicable' confines the condition to a turn actually made: the turn is read at the subject's leaving x (drv.position.leaves_region; rel.occupies of x), its signed heading change since entry (drv.motion.heading_change_since_entry, 'left positive') at least the turn bound to that side. A straight movement meets no such prohibition."
+  },
+  {
+   "span": "m11",
+   "atoms": [
+    "kin.accel_longitudinal",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'The person yields the right-of-way' read with DEF-NRS-484A-210 ('approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'): prim.closest_approach_within ('the centres of two road users approach each other at some time between the observation and the horizon') with prim.closest_approach_distance below a clearance bounds when precedence is owed, never read as contact (their 'not a stand-in for' clause); precedence is granted at rest (drv.motion.at_rest) or decelerating (kin.accel_longitudinal, 'acceleration along heading, signed')."
+  },
+  {
+   "span": "m12",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrians' uses DEF-NRS-484A-165, admitted as DEF-NRS-484A-165::pedestrian, as the mapping index maps 'to pedestrians' for NRS_484B_307_3a."
+  },
+  {
+   "span": "m13",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "'other traffic' uses DEF-NRS-484A-285 ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel'), admitted as DEF-NRS-484A-285::traffic; 'other' excludes the subject."
+  },
+  {
+   "span": "m14",
+   "atoms": [
+    "dev.governs",
+    "dev.governs_crossing",
+    "dev.pedestrian_signal",
+    "dev.traffic_signal",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'proceeding as directed by the signal at the intersection': the other road user moves (not drv.motion.at_rest) and either its footprint overlaps (rel.occupies) a carrier (st.travel_region) whose entrance end is x (st.lane_enters), or x having entered from one, that a traffic signal head governs (dev.governs) displaying circular_green or a green_arrow (dev.traffic_signal); or its footprint overlaps a crosswalk (st.crosswalk) recorded as marking the entrance of a carrier entering x (st.entrance_of) whose crossing a head directs (dev.governs_crossing) displaying walk or dont_walk_flashing with its countdown (dev.pedestrian_signal), or circular_green. dev.governs_crossing is 'not a stand-in for ... nearness'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "m4",
+   "name": "proceed_on_unchanging_red",
+   "kind": "permits",
+   "situation": "The node applies to the subject: a motorcycle, moped, trimobile, bicycle, electric bicycle or electric scooter that, facing the steady red alone, has been at rest at the stopping place of its approach since the red's onset, has waited there while the head governing its carrier kept displaying circular_red alone and green indications of the intersecting way's heads began at least the literal two times; no regulatory sign of code no_left_turn (no_right_turn) whose conditions hold governs its carrier or x where it makes that turn at x; and no pedestrian or other traffic proceeding as directed by the signal at x approaches it within the horizon to below the clearance, or, where one does, it is at rest or decelerating at least p.conflict_response_deceleration: it may move from its stopping place into x and through it, straight or turning."
+  }
+ ],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "m8",
+   "why": "The cause of the signal's indication (a malfunction, a detector failing to detect the road user) is not observable; per the ontology a span naming it 'is read through the outcome it explains, the indication the device holds over the time the words state, and adds no condition beyond that outcome', which m7 carries. The duty is the same whatever the cause.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+    "ru.aggregate=DEF-NRS-484A-125::moped",
+    "ru.trimobile",
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The subject, of one of the classes motorcycle, moped, trimobile, bicycle, electric bicycle or electric scooter, has its footprint overlapping (rel.occupies) a carrier c (st.travel_region) whose entrance end is an intersection x (st.lane_enters), or overlapping x having last entered it from such a carrier; a traffic signal head h governing c (dev.governs) displays circular_red and no other state; since the onset of that display the subject has been at rest at the stopping place of its approach through c (drv.position.halted_short_of_entrance_mark of the subject, c and x, with p.halt_speed_tolerance and p.stop_point_tolerance); h has displayed circular_red alone at every observation since that halt; and since that halt, the onsets of a green indication (circular_green or a green_arrow) on heads governing carriers whose entrance end is x and that lie on a highway on which c does not lie number at least the literal two (count of rising edges).",
+ "obligation": "tt: a permission node; it requires nothing and is never violated. It permits the act of its case: moving from the stopping place into x and through it, straight or turning, where no regulatory sign of code no_left_turn or no_right_turn whose conditions hold (prim.conditions_hold) governs c or x (dev.governs) for the turn the subject makes at x (its heading change since entry at its leaving x, drv.motion.heading_change_since_entry with step p.heading_since_step_carla_scene_graph, at least p.turn_heading_min to the prohibited side), and where the subject yields: no pedestrian (DEF-NRS-484A-165::pedestrian) or other traffic (DEF-NRS-484A-285::traffic) proceeding as directed by the signal at x (moving, on a carrier entering x, or within x having entered from one, governed by a head displaying circular_green or a green_arrow, or on a crosswalk of x whose crossing a head directs displaying walk, dont_walk_flashing with its countdown, or circular_green) approaches the subject within the horizon (prim.closest_approach_within: p.pedestrian_crossing_conflict_horizon for a pedestrian, p.conflict_horizon otherwise) to below the clearance (prim.closest_approach_distance: p.pedestrian_crossing_conflict_clearance, p.conflict_clearance), unless the subject is at rest or decelerating (kin.accel_longitudinal at most minus p.conflict_response_deceleration).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance",
+  "p.turn_heading_min",
+  "p.heading_since_step_carla_scene_graph",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_response_deceleration"
+ ],
+ "narrowings": [
+  {
+   "span": "m3",
+   "why": "'a person driving ... or riding' is read through the controlled motion of the motorcycle, moped, trimobile, bicycle, electric bicycle or electric scooter, whoever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "m6",
+   "why": "'official' traffic-control device: the signal's presence in the scene is the evidence of its official status.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A motorcycle halts at the stop line of c under circular_red alone; while it waits the head governing c keeps displaying circular_red alone and the cross street's heads begin circular_green twice; no turn prohibition sign governs c or x; with no other road user near, the motorcycle proceeds straight into and through x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A passenger car, of none of the named classes, waits at the stop line through the same two cross-street greens and proceeds."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The motorcycle waits at the stop line through two cross-street greens, but which travel regions the heads govern is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  }
+ ],
+ "literals": [
+  {
+   "span": "m6",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle tracking data"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "AASHTO design passenger car dimensions"
+  },
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "intersection turning-movement geometry"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "AASHTO design vehicle dimensions"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic conflict technique literature for vehicle-pedestrian conflicts"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "AASHTO design vehicle dimensions and pedestrian space studies"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "naturalistic driving studies of braking responses"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

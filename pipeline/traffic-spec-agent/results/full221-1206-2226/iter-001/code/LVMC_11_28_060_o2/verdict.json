@@ -1,0 +1,98 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 2 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "not": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+        }
+       ],
+       "atom": "ru_aggregate",
+       "params": []
+      },
+      {
+       "or": [
+        {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "fact": "fact.emergency_call_response"
+        },
+        {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "fact": "fact.pursuit_of_violator"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.emergency_call_response",
+    "fact.pursuit_of_violator"
+   ],
+   "id": "LVMC_11_28_060_o2",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-28-060"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "args": [
+      {
+       "var": "s"
+      }
+     ],
+     "atom": "sig_siren",
+     "params": []
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The words point to the permissions this line itself states; the permitted use, by an authorized emergency vehicle answering an emergency call or in pursuit, is carried on spans s8, s11 and s12, so the duty is the same whether or not these words are read."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "f548dbab26266b3476a8ca2b",
+  "candidate_digest": "d8d8449bb9776b60651c0c7cc86c23ecb68f09897942a07f643283f06e96bbc8"
+ }
+}

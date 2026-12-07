@@ -1,0 +1,63 @@
+'TrafficSpec.Rules.NRS_484D_400_5.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484D_400_5.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[{"kind":"permits","name":"siren_on_call_or_pursuit"},{"kind":"permits","name":"warning_lamps_without_siren"}],"facts":["fact.emergency_call_response","fact.pursuit_of_violator"],"id":"NRS_484D_400_5","intentions":[],"laws":["NRS-484D-400-5"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["The audible range describes the device the vehicle may be equipped with; the restriction on using the siren binds its use whatever range the device has, so the duty is the same whether or not the device meets that range.","The warning of pedestrians and other drivers is what a sounding siren gives whoever is about; the permission in the event of an emergency call or a pursuit does not depend on anyone being present, so the duty is the same whether or not the words hold."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},"assumptions":[],"binders":[{"cls":"tt","name":"s"}],"cases":[{"kind":"permits","name":"siren_on_call_or_pursuit","shown":{"args":[{"var":"s"}],"atom":"sig_siren","params":[]},"when":{"or":[{"args":[{"var":"s"}],"fact":"fact.emergency_call_response"},{"args":[{"var":"s"}],"fact":"fact.pursuit_of_violator"}]}},{"kind":"permits","name":"warning_lamps_without_siren","shown":{"and":[{"or":[{"args":[{"var":"s"},{"lit":"red"}],"atom":"sig_warning_lamp","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"blue"}],"atom":"sig_warning_lamp","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"amber"}],"atom":"sig_warning_lamp","params":[]},{"args":[{"var":"s"},{"lit":"white"}],"atom":"sig_warning_lamp","params":[]}]}]}]},{"not":{"args":[{"var":"s"}],"atom":"sig_siren","params":[]}}]},"when":"tt"}],"facts":["fact.emergency_call_response","fact.pursuit_of_violator"],"id":"NRS_484D_400_5","intentions":[],"laws":["NRS-484D-400-5"],"narrowings":[],"obligation":{"or":[{"not":{"args":[{"var":"s"}],"atom":"sig_siren","params":[]}},{"or":[{"args":[{"var":"s"}],"fact":"fact.emergency_call_response"},{"args":[{"var":"s"}],"fact":"fact.pursuit_of_violator"}]}]},"permission":false,"purposes":[],"residues":["The audible range describes the device the vehicle may be equipped with; the restriction on using the siren binds its use whatever range the device has, so the duty is the same whether or not the device meets that range.","The warning of pedestrians and other drivers is what a sounding siren gives whoever is about; the permission in the event of an emergency call or a pursuit does not depend on anyone being present, so the duty is the same whether or not the words hold."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},"assumptions":[],"binders":[{"cls":"tt","name":"s"}],"cases":[{"kind":"permits","name":"siren_on_call_or_pursuit","shown":{"args":[{"var":"s"}],"atom":"sig_siren","params":[]},"when":{"or":[{"args":[{"var":"s"}],"fact":"fact.emergency_call_response"},{"args":[{"var":"s"}],"fact":"fact.pursuit_of_violator"}]}},{"kind":"permits","name":"warning_lamps_without_siren","shown":{"and":[{"or":[{"args":[{"var":"s"},{"lit":"red"}],"atom":"sig_warning_lamp","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"blue"}],"atom":"sig_warning_lamp","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"amber"}],"atom":"sig_warning_lamp","params":[]},{"args":[{"var":"s"},{"lit":"white"}],"atom":"sig_warning_lamp","params":[]}]}]}]},{"not":{"args":[{"var":"s"}],"atom":"sig_siren","params":[]}}]},"when":"tt"}],"facts":["fact.emergency_call_response","fact.pursuit_of_violator"],"id":"NRS_484D_400_5","intentions":[],"laws":["NRS-484D-400-5"],"narrowings":[],"obligation":{"or":[{"not":{"args":[{"var":"s"}],"atom":"sig_siren","params":[]}},{"or":[{"args":[{"var":"s"}],"fact":"fact.emergency_call_response"},{"args":[{"var":"s"}],"fact":"fact.pursuit_of_violator"}]}]},"permission":false,"purposes":[],"residues":["The audible range describes the device the vehicle may be equipped with; the restriction on using the siren binds its use whatever range the device has, so the duty is the same whether or not the device meets that range.","The warning of pedestrians and other drivers is what a sounding siren gives whoever is about; the permission in the event of an emergency call or a pursuit does not depend on anyone being present, so the duty is the same whether or not the words hold."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,sig_siren,sig_warning_lamp
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-020::authorized_emergency_vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.siren
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+OCC	s	applicability
+OCC	s	obligation
+OCC	s	case siren_on_call_or_pursuit shown
+OCC	s	case warning_lamps_without_siren shown
+OCC	s	case warning_lamps_without_siren shown
+OCC	s	case warning_lamps_without_siren shown
+OCC	s	case warning_lamps_without_siren shown
+OCC	s	case warning_lamps_without_siren shown
+TIME	occurrences	0
+TIME	checks	2
+TIME	lint	2
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	10
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	9
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	9
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	13
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	9
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	9
+CASE	permit	0	positive
+CASE	idle	0	outside
+CASE	idle	1	outside
+CASE	branch_1	0	positive
+CASE	branch_2	0	exception
+CASE	branch_2	1	positive
+TIME	witnesses	178
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484D_400_5.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484D_400_5.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484D_400_5	4	5
+TIME	adequacy_start	8
+TIME	adequacy	143
+DONE

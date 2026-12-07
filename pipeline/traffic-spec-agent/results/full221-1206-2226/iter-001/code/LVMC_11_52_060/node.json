@@ -1,0 +1,166 @@
+{
+ "node_id": "LVMC_11_52_060",
+ "law_refs": [
+  "LVMC-11-52-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "In no case shall any part of any vehicle, part of the load of such vehicle or trailer attached to such vehicle, project into the street more than fifteen feet measured on a line at right angles to the curb",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.highway",
+    "st.road_edge",
+    "st.region_geometry",
+    "st.lane",
+    "st.roadway",
+    "st.lane_direction",
+    "kin.heading",
+    "kin.extent"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"any vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed whole; a trailer (DEF-LVMC-11-02-170: \"a vehicle ... designed and constructed to be drawn by a motor vehicle\") is itself a vehicle, so an attached trailer tracked on its own is judged as a subject, and one tracked with its drawing vehicle as one body is part of that body's extent. \"the street\" (DEF-NRS-484A-265: \"every highway inside the territorial limits of a city\") is st.highway, anchored by rel.occupies. \"the curb\" is st.road_edge (\"curb or edge of the roadway\"). The farthest part of the body from the curb, measured at right angles to it, is the ground distance from the body to the curb (st.region_geometry) plus the body's extent across the curb's direction: kin.extent (\"a formula reads the full length, width\") times the components of kin.heading across and along the designated direction (st.lane_direction) of the lane or roadway the vehicle occupies (rel.occupies, st.lane, st.roadway), which runs with the curb. A projection is the position of a vehicle at rest (drv.motion.at_rest), not of one travelling along the street."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s1",
+   "why": "The words constrain where a vehicle at rest may lie: how far it may project into the street from the curb."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps (rel.occupies) a highway (st.highway).",
+ "obligation": "Where s is at rest (drv.motion.at_rest with speed_tolerance p.halt_speed_tolerance), no part of it lies more than fifteen feet from the curb measured at right angles to the curb. For a lane or roadway c that s occupies with a designated direction d (st.lane_direction, read normalised) and the normalised heading h of s (kin.heading), the projection of s from a road edge e (st.road_edge) is the ground distance from the body of s to e (st.region_geometry) plus the full length of s (kin.extent) times the absolute cross component of d and h, plus its full width times the absolute dot product of d and h. Violated where s is at rest and, for such a carrier c, the projection from every road edge exceeds fifteen feet (the farthest part lies beyond fifteen feet from the nearest curb); compliant where s is not at rest or some road edge gives a projection of at most fifteen feet; unknown where a distance, the heading, the extent or every such direction is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "\"project into the street\" is read for a vehicle at rest: a vehicle travelling along or across the street is not projecting into it. A vehicle halted in traffic far from the curb is read as at rest too.",
+   "kind": "reading"
+  },
+  {
+   "span": "s1",
+   "why": "\"part of the load\" is read through the body extent the source records: a load that the source tracks as part of the body is counted; a load beyond the recorded extent is not observed.",
+   "kind": "reading"
+  },
+  {
+   "span": "s1",
+   "why": "\"the curb\" is the road edge nearest the vehicle, and the line at right angles to it is taken across the designated direction of the lane or roadway the vehicle occupies, which runs with the curb.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A ten-metre vehicle combination is at rest at right angles to the curb, its rear at the curb, overlapping the lane beside it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car is at rest parallel to the curb, its body a quarter metre from it, about two metres across."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car stands in an off-street parking lot overlapping no highway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car is at rest at an angle near the curb, its body a metre from it; the direction of the lane it occupies is not observed.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A car drives along a lane eight metres from the curb."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "The ten-metre vehicle combination at right angles to the curb, its rear at the curb, is at rest."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same combination in the same place is moving."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s1",
+   "text": "fifteen feet",
+   "value": 15,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle localisation and odometry"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

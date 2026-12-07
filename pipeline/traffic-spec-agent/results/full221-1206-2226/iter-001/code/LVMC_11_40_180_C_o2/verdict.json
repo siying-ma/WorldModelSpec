@@ -1,0 +1,205 @@
+{
+ "verdict": "OK",
+ "details": [
+  "9 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "args": [
+      {
+       "var": "s"
+      },
+      {
+       "var": "r"
+      }
+     ],
+     "atom": "rel_occupies",
+     "params": []
+    },
+    "exists_region": {
+     "lit": "sidewalk"
+    },
+    "var": "r"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-025::bicycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-082::electric_bicycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-083::electric_scooter"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_40_180_C_o2",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-40-180-C"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "p"
+          },
+          {
+           "lit": "DEF-NRS-484A-165::pedestrian"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "p"
+          }
+         ],
+         "derived": "drv_interaction_passes_from_behind",
+         "params": [
+          {
+           "param": "p.following_heading_tolerance"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "since": [
+        {
+         "not": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "p"
+           }
+          ],
+          "derived": "drv_interaction_wholly_behind",
+          "params": []
+         }
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "p"
+            }
+           ],
+           "derived": "drv_interaction_wholly_behind",
+           "params": []
+          },
+          {
+           "since": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "p"
+              }
+             ],
+             "derived": "drv_interaction_wholly_behind",
+             "params": []
+            },
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                }
+               ],
+               "atom": "sig_horn",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "s"
+                }
+               ],
+               "atom": "sig_siren",
+               "params": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_user": "p"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "41646bf104eed211a50ea089",
+  "candidate_digest": "f4b958b8b412bdf30dea13bbbb2322799c23baf45e9aecbca925932cdd9e6581"
+ }
+}

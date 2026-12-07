@@ -1,0 +1,404 @@
+{
+ "verdict": "OK",
+ "details": [
+  "12 witnesses, 16 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-070::commercial_vehicle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "or": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "lit": "DEF-LVMC-11-02-110::recreational_vehicle"
+             }
+            ],
+            "atom": "ru_aggregate",
+            "params": []
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "lit": "DEF-LVMC-11-02-170::trailer"
+               }
+              ],
+              "atom": "ru_aggregate",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "atom": "ru_vehicle_combination",
+              "params": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "cmp": "ge",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "lit": "length"
+              }
+             ],
+             "measure": "kin_extent"
+            },
+            "rhs": {
+             "lit": {
+              "den": 625,
+              "num": 4572
+             },
+             "unit": "metre"
+            }
+           },
+           {
+            "cmp": "gt",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "measure": "ru_unladen_mass"
+            },
+            "rhs": {
+             "lit": {
+              "den": 12500,
+              "num": 45359237
+             },
+             "unit": "kilogram"
+            }
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "body": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "h"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            "exists_region": {
+             "lit": "highway"
+            },
+            "var": "h"
+           },
+           {
+            "and": [
+             {
+              "asm": "asm.within_city_limits"
+             },
+             {
+              "and": [
+               {
+                "asm": "asm.street_adjacent_to_residence_school_or_park"
+               },
+               {
+                "and": [
+                 {
+                  "not": {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "r"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     {
+                      "body": {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "d"
+                          },
+                          {
+                           "lit": "parking_permitted"
+                          }
+                         ],
+                         "atom": "dev_regulatory_sign_code",
+                         "params": []
+                        },
+                        {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "d"
+                            },
+                            {
+                             "var": "r"
+                            }
+                           ],
+                           "atom": "dev_governs",
+                           "params": []
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "d"
+                            },
+                            {
+                             "var": "s"
+                            }
+                           ],
+                           "derived": "prim_conditions_hold",
+                           "params": []
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      "exists_device": {
+                       "lit": "regulatory_sign"
+                      },
+                      "var": "d"
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "travel_region"
+                   },
+                   "var": "r"
+                  }
+                 },
+                 {
+                  "not": {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "lit": "DEF-LVMC-11-02-070::commercial_vehicle"
+                      }
+                     ],
+                     "atom": "ru_aggregate",
+                     "params": []
+                    },
+                    {
+                     "or": [
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "drv_motion_at_rest",
+                         "params": [
+                          {
+                           "param": "p.halt_speed_tolerance"
+                          }
+                         ]
+                        },
+                        {
+                         "and": [
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "s"
+                              },
+                              {
+                               "lit": "traffic"
+                              }
+                             ],
+                             "atom": "sig_door_open",
+                             "params": []
+                            },
+                            {
+                             "args": [
+                              {
+                               "var": "s"
+                              },
+                              {
+                               "lit": "curb"
+                              }
+                             ],
+                             "atom": "sig_door_open",
+                             "params": []
+                            }
+                           ]
+                          },
+                          {
+                           "cmp": "le",
+                           "lhs": {
+                            "since_rise": {
+                             "args": [
+                              {
+                               "var": "s"
+                              }
+                             ],
+                             "derived": "drv_motion_at_rest",
+                             "params": [
+                              {
+                               "param": "p.halt_speed_tolerance"
+                              }
+                             ]
+                            }
+                           },
+                           "rhs": {
+                            "param": "p.commercial_loading_dwell_time"
+                           }
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "fact": "fact.essential_work_nearby"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_limits",
+    "asm.street_adjacent_to_residence_school_or_park",
+    "asm.street_adjacent_to_residence_school_or_park"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.essential_work_nearby"
+   ],
+   "id": "LVMC_11_52_305_A",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-52-305-A"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "args": [
+      {
+       "var": "s"
+      }
+     ],
+     "derived": "drv_motion_standing",
+     "params": [
+      {
+       "param": "p.halt_speed_tolerance"
+      }
+     ]
+    }
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [
+    "'this Section' is LVMC 11.52.305; the only other provision of it supplied to the corpus is subsection (B), which this line carries in its own exception spans s12 to s15; no other node of the section exists in the corpus or the library, so the rest of the section is outside the corpus and nothing further is composed"
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "64a00d383c204ba727e31d1c",
+  "candidate_digest": "374b2ba8b398fd70d4f9ce0a40a8894e0265201bdf5033cd69c828b1f5dacf6f"
+ }
+}

@@ -1,0 +1,57 @@
+'TrafficSpec.Rules.LVMC_11_60_040.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_60_040.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":["asm.within_city_limits"],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_60_040","intentions":[],"laws":["LVMC-11-60-040"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["standing_or_parking"],"residues":["The provision only declines to prevent such a stop; whether it accords with the other stopping or parking regulations is judged by those regulations themselves. Under this provision a halt with a door open is no standing (DEF-NRS-484A-250), so the verdict is the same whether or not the words hold."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"and":[{"asm":"asm.within_city_limits"},{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"}]},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"z"},{"lit":"taxicab_stand"}],"atom":"st_curb_zone_kind","params":[]}]},"exists_region":{"lit":"curb_zone"},"var":"z"}}]}]},"assumptions":["asm.within_city_limits"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-140::taxicab"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_60_040","intentions":[],"laws":["LVMC-11-60-040"],"narrowings":[],"obligation":{"or":[{"not":{"args":[{"var":"s"}],"derived":"drv_motion_standing","params":[{"param":"p.halt_speed_tolerance"}]}},{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]},{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}]}]},"permission":false,"purposes":["standing_or_parking"],"residues":["The provision only declines to prevent such a stop; whether it accords with the other stopping or parking regulations is judged by those regulations themselves. Under this provision a halt with a door open is no standing (DEF-NRS-484A-250), so the verdict is the same whether or not the words hold."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},{"and":[{"and":[{"asm":"asm.within_city_limits"},{"body":{"args":[{"var":"s"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"}]},{"not":{"body":{"and":[{"args":[{"var":"s"},{"var":"z"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"z"},{"lit":"taxicab_stand"}],"atom":"st_curb_zone_kind","params":[]}]},"exists_region":{"lit":"curb_zone"},"var":"z"}}]}]},"assumptions":["asm.within_city_limits"],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-140::taxicab"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_60_040","intentions":[],"laws":["LVMC-11-60-040"],"narrowings":[],"obligation":{"or":[{"not":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]}},{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}]}]},"permission":false,"purposes":["standing_or_parking"],"residues":["The provision only declines to prevent such a stop; whether it accords with the other stopping or parking regulations is judged by those regulations themselves. Under this provision a halt with a door open is no standing (DEF-NRS-484A-250), so the verdict is the same whether or not the words hold."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_highway,rel_occupies,st_curb_zone,st_curb_zone_kind,drv_motion_standing,drv_motion_at_rest,sig_door_open
+COMPOSES	
+AGGREGATES	DEF-LVMC-11-02-140::taxicab	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.door_open
+MANIFEST	branch_1	
+MANIFEST	purpose_standing_or_parking_halt	
+MANIFEST	purpose_standing_or_parking_move	
+OCC	s	class s
+OCC	s	applicability
+OCC	?h	applicability
+OCC	s,h	applicability
+OCC	?z	applicability
+OCC	s,z	applicability
+OCC	z	applicability
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	42
+SCEN	forbid	violated	?	forbid: expected violated, got unknown [aggregate_unresolved:DEF-LVMC-11-02-140::taxicab]
+TIME	scenario:forbid	14
+SCEN	permit	compliant	?	permit: expected compliant, got unknown [aggregate_unresolved:DEF-LVMC-11-02-140::taxicab]
+TIME	scenario:permit	11
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	11
+SCEN	blind	unknown	?	blind: unknown for [aggregate_unresolved:DEF-LVMC-11-02-140::taxicab], not for an atom the manifest masks
+TIME	scenario:blind	13
+SCEN	branch_1	compliant	?	branch_1: expected compliant, got unknown [aggregate_unresolved:DEF-LVMC-11-02-140::taxicab]
+TIME	scenario:branch_1	11
+SCEN	purpose_standing_or_parking_halt	violated	?	purpose_standing_or_parking_halt: expected violated, got unknown [aggregate_unresolved:DEF-LVMC-11-02-140::taxicab]
+TIME	scenario:purpose_standing_or_parking_halt	11
+SCEN	purpose_standing_or_parking_move	compliant	?	purpose_standing_or_parking_move: expected compliant, got unknown [aggregate_unresolved:DEF-LVMC-11-02-140::taxicab]
+TIME	scenario:purpose_standing_or_parking_move	11
+PAIRDEFECT	purpose standing_or_parking	the first witness is unknown, not violated: the duty does not turn on standing_or_parking
+TIME	witnesses	107
+DONE_WITNESSES

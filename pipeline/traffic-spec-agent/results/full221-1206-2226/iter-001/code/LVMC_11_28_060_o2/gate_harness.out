@@ -1,0 +1,55 @@
+'TrafficSpec.Rules.LVMC_11_28_060_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_28_060_o2.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":["fact.emergency_call_response","fact.pursuit_of_violator"],"id":"LVMC_11_28_060_o2","intentions":[],"laws":["LVMC-11-28-060"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["The words point to the permissions this line itself states; the permitted use, by an authorized emergency vehicle answering an emergency call or in pursuit, is carried on spans s8, s11 and s12, so the duty is the same whether or not these words are read."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"not":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"}],"fact":"fact.emergency_call_response"},{"args":[{"var":"s"}],"fact":"fact.pursuit_of_violator"}]}]}},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":["fact.emergency_call_response","fact.pursuit_of_violator"],"id":"LVMC_11_28_060_o2","intentions":[],"laws":["LVMC-11-28-060"],"narrowings":[],"obligation":{"not":{"args":[{"var":"s"}],"atom":"sig_siren","params":[]}},"permission":false,"purposes":[],"residues":["The words point to the permissions this line itself states; the permitted use, by an authorized emergency vehicle answering an emergency call or in pursuit, is carried on spans s8, s11 and s12, so the duty is the same whether or not these words are read."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"not":{"and":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-020::authorized_emergency_vehicle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"}],"fact":"fact.emergency_call_response"},{"args":[{"var":"s"}],"fact":"fact.pursuit_of_violator"}]}]}},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":["fact.emergency_call_response","fact.pursuit_of_violator"],"id":"LVMC_11_28_060_o2","intentions":[],"laws":["LVMC-11-28-060"],"narrowings":[],"obligation":{"not":{"args":[{"var":"s"}],"atom":"sig_siren","params":[]}},"permission":false,"purposes":[],"residues":["The words point to the permissions this line itself states; the permitted use, by an authorized emergency vehicle answering an emergency call or in pursuit, is carried on spans s8, s11 and s12, so the duty is the same whether or not these words are read."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,sig_siren
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle	DEF-NRS-484A-020::authorized_emergency_vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	sig.siren
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+OCC	s	class s
+OCC	s	applicability
+OCC	s	obligation
+TIME	occurrences	1
+TIME	checks	1
+TIME	lint	4
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	10
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	9
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	10
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	12
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	10
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	9
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	9
+TIME	witnesses	70
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_28_060_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_28_060_o2.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_28_060_o2	4	6
+TIME	adequacy_start	8
+TIME	adequacy	182
+DONE

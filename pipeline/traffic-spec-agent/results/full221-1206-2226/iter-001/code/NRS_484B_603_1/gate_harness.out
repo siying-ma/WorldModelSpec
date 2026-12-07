@@ -1,0 +1,192 @@
+'TrafficSpec.Rules.NRS_484B_603_1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_603_1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_603_1","intentions":[],"laws":["NRS-484B-603-1"],"narrowings":[{"kind":"reading","span":"a12","why":"'st.sight_distance at its position' is read as the sight distance of every travel region the vehicle's footprint overlaps (lane, roadway, intersection): the distance must be within each of them."},{"kind":"reading","span":"a12","why":"'each other highway the intersection lies on' is read as each highway the intersection lies on (st.on_way) that the vehicle's footprint does not overlap (rel.occupies): inside the intersection, where it overlaps every way meeting there, no sight along a way is read."}],"operationalizations":[{"concepts":["kin.extent","rel.occupies","st.curvature","st.lane","st.lane_width"],"params":["p.lane_keeping_deviation_per_speed","p.curve_lateral_acceleration","p.curvature_resolution"],"standard":"narrow or winding highway","surrogate":false},{"concepts":["prim.closest_approach_distance","prim.closest_approach_within","rel.surface_gap"],"params":["p.conflict_horizon","p.conflict_clearance","p.perception_reaction_time"],"standard":"special hazards exist or may exist with respect to pedestrians or other traffic","surrogate":false},{"concepts":["drv.interaction.in_path_ahead","env.darkness","env.ice_or_snow","env.precipitation","env.visibility","env.wet_road","kin.speed","rel.occupies","rel.surface_gap","st.highway","st.sight_distance"],"params":["p.perception_reaction_time","p.stopping_deceleration_dry","p.stopping_deceleration_wet","p.stopping_deceleration_ice","p.headlamp_sight_distance","p.crest_vicinity_reach"],"standard":"speed must be decreased as may be necessary to avoid colliding","surrogate":true},{"concepts":["drv.interaction.in_path_ahead","kin.speed","rel.surface_gap"],"params":["p.perception_reaction_time","p.stopping_deceleration_dry"],"standard":"the duty of all persons to use due care","surrogate":true}],"permission":false,"purposes":[],"residues":["The words deny that a speed below the prescribed limits relieves the duty: the duty is the same whatever the posted limit, so no condition is read."],"rule_sets":[],"surrogate":true}
+RULEJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_603_1","intentions":[],"laws":["NRS-484B-603-1"],"narrowings":[{"kind":"reading","span":"a12","why":"'st.sight_distance at its position' is read as the sight distance of every travel region the vehicle's footprint overlaps (lane, roadway, intersection): the distance must be within each of them."},{"kind":"reading","span":"a12","why":"'each other highway the intersection lies on' is read as each highway the intersection lies on (st.on_way) that the vehicle's footprint does not overlap (rel.occupies): inside the intersection, where it overlaps every way meeting there, no sight along a way is read."}],"obligation":{"and":[{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"o"}],"derived":"drv_interaction_in_path_ahead","params":[]},{"body":{"args":[{"var":"o"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"}]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[{"var":"s"},{"var":"o"}],"measure":"rel_surface_gap"}}]},"forall_user":"o"},{"and":[{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"q"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"q"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[{"var":"s"},{"var":"q"}],"measure":"rel_surface_gap"}}]},"forall_user":"q"},{"and":[{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[],"measure":"env_visibility"}},{"and":[{"implies":[{"args":[],"atom":"env_darkness","params":[]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"param":"p.headlamp_sight_distance"}}]},{"and":[{"implies":[{"or":[{"body":{"or":[{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c"},{"var":"i"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"c"}]},"exists_region":{"lit":"intersection"},"var":"i"},{"or":[{"body":{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"k"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crest_vicinity_reach"}},"exists_region":{"lit":"crest"},"var":"k"},{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"st_curvature"},"rhs":{"param":"p.curvature_resolution"}}]}]},{"body":{"implies":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[{"var":"r"}],"measure":"st_sight_distance"}}]},"forall_region":{"lit":"travel_region"},"var":"r"}]},{"and":[{"body":{"implies":[{"or":[{"args":[{"var":"s"},{"var":"j"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"e"},{"var":"j"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"e"}]},{"body":{"implies":[{"and":[{"args":[{"var":"j"},{"var":"w"}],"atom":"st_on_way","params":[]},{"not":{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}}]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[{"var":"s"},{"var":"w"}],"measure":"st_sight_along_way"}}]},"forall_region":{"lit":"highway"},"var":"w"}]},"forall_region":{"lit":"intersection"},"var":"j"},{"and":[{"cmp":"le","lhs":{"mul":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"args":[{"var":"s"}],"measure":"st_curvature"}]},"rhs":{"param":"p.curve_lateral_acceleration"}},{"body":{"implies":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"cmp":"ge","lhs":{"sub":[{"args":[{"var":"l"}],"measure":"st_lane_width"},{"args":[{"var":"s"},{"lit":"width"}],"measure":"kin_extent"}]},"rhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.lane_keeping_deviation_per_speed"}]},{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.lane_keeping_deviation_per_speed"}]}]}}]},"forall_region":{"lit":"lane"},"var":"l"}]}]}]}]}]}]}]},"permission":false,"purposes":[],"residues":["The words deny that a speed below the prescribed limits relieves the duty: the duty is the same whatever the posted limit, so no condition is read."],"sampled_duration":false,"surrogate":true}
+RULEXJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_603_1","intentions":[],"laws":["NRS-484B-603-1"],"narrowings":[{"kind":"reading","span":"a12","why":"'st.sight_distance at its position' is read as the sight distance of every travel region the vehicle's footprint overlaps (lane, roadway, intersection): the distance must be within each of them."},{"kind":"reading","span":"a12","why":"'each other highway the intersection lies on' is read as each highway the intersection lies on (st.on_way) that the vehicle's footprint does not overlap (rel.occupies): inside the intersection, where it overlaps every way meeting there, no sight along a way is read."}],"obligation":{"and":[{"body":{"implies":[{"and":[{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"o"},{"lit":"x"}],"measure":"rel_bearing"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"s"},{"var":"o"},{"lit":"y"}],"measure":"rel_bearing"}},"rhs":{"mul":[{"lit":{"den":2,"num":1},"unit":"ratio"},{"add":[{"args":[{"var":"s"},{"lit":"width"}],"measure":"kin_extent"},{"args":[{"var":"o"},{"lit":"width"}],"measure":"kin_extent"}]}]}}]},{"body":{"args":[{"var":"o"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"}]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[{"var":"s"},{"var":"o"}],"measure":"rel_surface_gap"}}]},"forall_user":"o"},{"and":[{"body":{"implies":[{"and":[{"args":[{"var":"s"},{"var":"q"}],"derived":"prim_closest_approach_within","params":[{"param":"p.conflict_horizon"}]},{"cmp":"lt","lhs":{"args":[{"var":"s"},{"var":"q"}],"params":[{"param":"p.conflict_horizon"}],"quantity":"prim_closest_approach_distance"},"rhs":{"param":"p.conflict_clearance"}}]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[{"var":"s"},{"var":"q"}],"measure":"rel_surface_gap"}}]},"forall_user":"q"},{"and":[{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[],"measure":"env_visibility"}},{"and":[{"implies":[{"args":[],"atom":"env_darkness","params":[]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"param":"p.headlamp_sight_distance"}}]},{"and":[{"implies":[{"or":[{"body":{"or":[{"args":[{"var":"s"},{"var":"i"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"c"},{"var":"i"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"c"}]},"exists_region":{"lit":"intersection"},"var":"i"},{"or":[{"body":{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"k"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crest_vicinity_reach"}},"exists_region":{"lit":"crest"},"var":"k"},{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"st_curvature"},"rhs":{"param":"p.curvature_resolution"}}]}]},{"body":{"implies":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[{"var":"r"}],"measure":"st_sight_distance"}}]},"forall_region":{"lit":"travel_region"},"var":"r"}]},{"and":[{"body":{"implies":[{"or":[{"args":[{"var":"s"},{"var":"j"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"s"},{"var":"e"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"e"},{"var":"j"}],"atom":"st_lane_enters","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"e"}]},{"body":{"implies":[{"and":[{"args":[{"var":"j"},{"var":"w"}],"atom":"st_on_way","params":[]},{"not":{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}}]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.perception_reaction_time"}]},{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"or":[{"args":[],"atom":"env_wet_road","params":[]},{"args":[],"atom":"env_precipitation","params":[]}]},"else":{"param":"p.stopping_deceleration_dry"},"then":{"param":"p.stopping_deceleration_wet"}},"then":{"param":"p.stopping_deceleration_ice"}}]}]}]},"rhs":{"args":[{"var":"s"},{"var":"w"}],"measure":"st_sight_along_way"}}]},"forall_region":{"lit":"highway"},"var":"w"}]},"forall_region":{"lit":"intersection"},"var":"j"},{"and":[{"cmp":"le","lhs":{"mul":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"args":[{"var":"s"}],"measure":"st_curvature"}]},"rhs":{"param":"p.curve_lateral_acceleration"}},{"body":{"implies":[{"args":[{"var":"s"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"cmp":"ge","lhs":{"sub":[{"args":[{"var":"l"}],"measure":"st_lane_width"},{"args":[{"var":"s"},{"lit":"width"}],"measure":"kin_extent"}]},"rhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.lane_keeping_deviation_per_speed"}]},{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.lane_keeping_deviation_per_speed"}]}]}}]},"forall_region":{"lit":"lane"},"var":"l"}]}]}]}]}]}]}]},"permission":false,"purposes":[],"residues":["The words deny that a speed below the prescribed limits relieves the duty: the duty is the same whatever the posted limit, so no condition is read."],"sampled_duration":false,"surrogate":true}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,drv_interaction_in_path_ahead,st_highway,rel_occupies,kin_speed,env_ice_or_snow,env_wet_road,env_precipitation,rel_surface_gap,prim_closest_approach_within,prim_closest_approach_distance,env_visibility,env_darkness,st_intersection,st_travel_region,st_lane_enters,st_crest,st_region_geometry_distance,st_curvature,st_sight_distance,st_on_way,st_sight_along_way,st_lane,st_lane_width,kin_extent
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.speed
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+MANIFEST	branch_10	
+MANIFEST	branch_11	
+MANIFEST	branch_12	
+MANIFEST	branch_13	
+MANIFEST	branch_14	
+MANIFEST	branch_15	
+MANIFEST	branch_16	
+MANIFEST	branch_17	
+MANIFEST	branch_18	
+OCC	s	class s
+OCC	?o	obligation
+OCC	s,o	obligation
+OCC	?h	obligation
+OCC	o,h	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC	s,o	obligation
+OCC	?q	obligation
+OCC	s,q	obligation
+OCC	s,q	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC	s,q	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC	?i	obligation
+OCC	s,i	obligation
+OCC	?c	obligation
+OCC	s,c	obligation
+OCC	c,i	obligation
+OCC	?k	obligation
+OCC	s,k	obligation
+OCC	s	obligation
+OCC	?r	obligation
+OCC	s,r	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC	r	obligation
+OCC	?j	obligation
+OCC	s,j	obligation
+OCC	?e	obligation
+OCC	s,e	obligation
+OCC	e,j	obligation
+OCC	?w	obligation
+OCC	j,w	obligation
+OCC	s,w	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC		obligation
+OCC	s,w	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	?l	obligation
+OCC	s,l	obligation
+OCC	l	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+TIME	occurrences	0
+TIME	checks	8
+TIME	lint	55
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	92
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	141
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	152
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	453
+SCEN	branch_1	violated	violated	ok
+TIME	scenario:branch_1	170
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	170
+SCEN	branch_3	compliant	compliant	ok
+TIME	scenario:branch_3	148
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	184
+SCEN	branch_5	compliant	compliant	ok
+TIME	scenario:branch_5	154
+SCEN	branch_6	violated	violated	ok
+TIME	scenario:branch_6	98
+SCEN	branch_7	violated	violated	ok
+TIME	scenario:branch_7	141
+SCEN	branch_8	violated	violated	ok
+TIME	scenario:branch_8	85
+SCEN	branch_9	violated	violated	ok
+TIME	scenario:branch_9	93
+SCEN	branch_10	violated	violated	ok
+TIME	scenario:branch_10	92
+SCEN	branch_11	violated	violated	ok
+TIME	scenario:branch_11	216
+SCEN	branch_12	violated	violated	ok
+TIME	scenario:branch_12	203
+SCEN	branch_13	violated	violated	ok
+TIME	scenario:branch_13	296
+SCEN	branch_14	compliant	compliant	ok
+TIME	scenario:branch_14	279
+SCEN	branch_15	violated	violated	ok
+TIME	scenario:branch_15	205
+SCEN	branch_16	violated	violated	ok
+TIME	scenario:branch_16	204
+SCEN	branch_17	violated	violated	ok
+TIME	scenario:branch_17	141
+SCEN	branch_18	violated	violated	ok
+TIME	scenario:branch_18	294
+TIME	witnesses	4011
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_603_1.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_603_1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_603_1	25	21
+TIME	adequacy_start	48
+TIME	adequacy	87583
+DONE

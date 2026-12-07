@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 148201,
+  "stop_reason": "end_turn",
+  "session_id": "9b3c2016-be34-4c64-9004-065ddb41183c",
+  "total_cost_usd": 1.47512002,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 106537,
+   "cache_read_input_tokens": 714451,
+   "output_tokens": 17288,
+   "output_tokens_details": {
+    "thinking_tokens": 8489
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 106537,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 867,
+     "cache_read_input_tokens": 109606,
+     "cache_creation_input_tokens": 1642,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1642
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 17288,
+    "cacheReadInputTokens": 714451,
+    "cacheCreationInputTokens": 106537,
+    "webSearchRequests": 0,
+    "costUSD": 1.47512002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8489,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 106537,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01UKqw8Qc3HV2furAR3NrPNs",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_52_050 2>&1 | head -5; true",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its seven witnesses for LVMC_11_52_050 now pass the gate: it returned **OK** on the second of my 6 allowed runs.\n\n- **Run 1:** `DECLARATION_MISMATCH`. The harness-written rule file left out the node's purpose, so I added `purposes := [.standingOrParking]`.\n- **Run 2:** `OK`, with 7 witnesses checked and no other rules composed.\n- Before run 1, I also tried one shell call with extra piping. The hook refused it, so it didn't count as a gate run.\n\n**The rule:**\n- **Who it covers:** the subject is a vehicle under `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** the vehicle is standing (at rest with no door open, using `p.halt_speed_tolerance`) and its body overlaps a street (`highway`) or an `alley` region.\n- **What it requires:** at least ten feet clear on one side, either left or right of its heading. A side is:\n  - **free** when there is a road edge on that side at least 10 ft from the body, no road edge on that side closer than 10 ft, and no other road user at rest beside it on that side within 10 ft across the heading;\n  - **blocked** when some road edge, or some such road user, on that side is under 10 ft away.\n- **Result:** compliant when either side is free, violated when both sides are blocked, unknown otherwise, as the node states.\n\nI added no narrowings. Every reading I used is the node's own. The one detail the node left open: a road edge directly level with the car's reference point (lateral offset exactly zero) counts as on neither side, which follows the node's \"sign of\" wording.\n\n**Witnesses** (car about 4.5 m × 2 m, doors closed; ten feet is 3.048 m):\n- **forbid / purpose halt:** violated. The car is at rest in the middle of a 5 m alley, 1.5 m from each edge.\n- **purpose move:** not applicable. Same alley scene, with the car moving.\n- **permit:** compliant. The car is at the right curb of a 12 m street, 0.2 m from the right edge and 9.8 m from the left.\n- **idle:** not applicable. The car drives along the street at 10 m/s.\n- **blind:** unknown. The forbid scene with `st.region_geometry` hidden.\n- **branch_1:** violated. The permit scene plus a truck at rest beside the car on its left, 2 m away across its heading.\n\nI found nothing wrong with the node and no doubt worth sending for review, so I wrote no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 51690,
+  "type": "result",
+  "duration_ms": 173901,
+  "uuid": "11228b89-bab0-4f19-8098-fe913c314e5b",
+  "ttft_stream_ms": 1961,
+  "time_to_request_ms": 410,
+  "first_content_frame_ms": 1961,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 17288,
+    "cacheReadInputTokens": 714451,
+    "cacheCreationInputTokens": 106537,
+    "webSearchRequests": 0,
+    "costUSD": 1.47512002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8489,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 106537,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:35:52.696Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

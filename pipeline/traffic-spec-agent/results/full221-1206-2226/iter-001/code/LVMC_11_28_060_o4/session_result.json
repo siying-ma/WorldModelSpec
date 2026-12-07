@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 102484,
+  "stop_reason": "end_turn",
+  "session_id": "97448205-b47e-4f9d-8b9e-064338b88482",
+  "total_cost_usd": 0.8143850000000001,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 59439,
+   "cache_read_input_tokens": 243490,
+   "output_tokens": 10805,
+   "output_tokens_details": {
+    "thinking_tokens": 3312
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 59439,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 514,
+     "cache_read_input_tokens": 63149,
+     "cache_creation_input_tokens": 1001,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1001
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 10805,
+    "cacheReadInputTokens": 243490,
+    "cacheCreationInputTokens": 59439,
+    "webSearchRequests": 0,
+    "costUSD": 0.8143850000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3312,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 59439,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run (8 witnesses, 4 names, no other rule composed), so I used 1 of the 6 runs.\n\n**The rule** (`LVMC_11_28_060_o4.lean`):\n- **Who it covers:** `s` must be an authorized emergency vehicle (spans s8 and s14).\n- **When it applies:** the vehicle is answering an emergency call or is in immediate pursuit of a violator (s11 and s12).\n- **What it requires:** if some other road user, a pedestrian or a vehicle, is approaching `s`, the siren must sound. \"Approaching\" means the two close within the warning horizon (8 s) and their closest centre distance is under the clearance (5 m). This covers s15–s18 and the node's standard for s16.\n- If no such road user is present, the rule is complied with. That includes the vehicle being alone on the road, as the node states.\n\n**Witnesses:** I built the six the node plans (forbid, permit, idle, blind, branch_1, branch_2). I added two more to test the two bounds separately:\n- **branch_3:** the car is 10 m to the side, outside the clearance, with no siren. Expected verdict: compliant.\n- **branch_4:** the car ahead pulls away faster, so the two never close, with no siren. Expected verdict: compliant.\n\nThe node left nothing open for me to choose, so I declared no narrowings. I had no doubts about how the node maps the law, so I wrote no `node_report.json`. The session summary is in `task_result.md` in the working directory.",
+  "ttft_ms": 31331,
+  "type": "result",
+  "duration_ms": 124788,
+  "uuid": "6d02d1a6-50c4-4e6c-88f4-87f12e9fdb97",
+  "ttft_stream_ms": 1708,
+  "time_to_request_ms": 793,
+  "first_content_frame_ms": 1708,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 10805,
+    "cacheReadInputTokens": 243490,
+    "cacheCreationInputTokens": 59439,
+    "webSearchRequests": 0,
+    "costUSD": 0.8143850000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3312,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 59439,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:26:30.218Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

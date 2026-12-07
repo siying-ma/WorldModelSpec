@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-320::vehicle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a human-powered device, which the first exception expressly removes.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Both alternatives in NRS 484A.030 describe a vehicle, and the supplied meaning of that word is the definition under review.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not a device reached by the admitting words.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed commercial motor vehicle or tracked motor-vehicle-and-trailer combination satisfies the transport-or-drawing clause, with no exception describing either form.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is confirmed under the electric-bicycle definition governing the express electric-bicycle exception.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly establishes equivalence among the three state definitions, including NRS 484A.082, which supplies the meaning of the electric-scooter exception.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"NRS 484A.020 expressly makes the confirmed authorized emergency kind a vehicle using the definition under review, independently of whether departure from traffic laws is presently permitted.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a motor vehicle capable of transporting persons or property, and no exception describes the class.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed limousine is expressly a motor vehicle, whose supplied definition requires it to be a vehicle under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes equivalent moped classifications under definitions that describe a motor-driven vehicle and use the definition under review for vehicle.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes self-propelled nonrail transport vehicles, excludes the separately classified cycles and scooters, and is not described by another exception.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed motorcycle is expressly a motor vehicle, whose supplied definition makes it a vehicle under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly requires a motor vehicle in road service, which the transport-device clause admits without an exception describing the class.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is expressly the person rather than the wheelchair or device, so the device-only admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes a pedestrian person rather than a vehicle or device.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Devices used only on fixed rails match the express exception for devices used exclusively upon stationary rails.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed school bus is expressly a motor vehicle, whose supplied definition requires membership in the vehicle definition under review.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed taxicab is expressly a motor vehicle, whose supplied definition makes it a vehicle under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed tour or shuttle bus is expressly a motor vehicle, whose supplied definition requires it to be a vehicle under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed tow car is expressly a motor vehicle, whose supplied definition makes it a vehicle under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A separately tracked transport vehicle built to be drawn by a motor vehicle satisfies the drawing clause, and no exception describes the class.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed RTC bus is expressly a vehicle, and the supplied meaning of that word is the definition under review.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed trimobile is expressly a motor vehicle, whose supplied definition requires it to be a vehicle under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The confirmed truck is expressly a motor vehicle, whose supplied definition makes it a vehicle under the definition under review.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motor vehicle and its drawn vehicles tracked as one body satisfy the broad transport-or-drawing clause, with no exception describing the combination.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 90144,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15566,
+   "input_tokens_details": {
+    "cache_write_tokens": 15563,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15563
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 4336,
+   "output_tokens_details": {
+    "reasoning_tokens": 3033,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 19902,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_xV4tcxeqyNilifQWvM9-sIditym5rrIwuE7T9PCX2TCTBiHbdPf3EqZODVSnG86xbai4ofyfWWGAyjPwPdx04BNuiI21VaavBGAFO4m5XP_TKm7k9WhibWotDo6EEW8_HokOlty_fkordVG3TNleuB3hRGHTfI9xGh9JtcMYW2lXEkoR6LykQu5_9EUOgZ3kUBSyvE1fDpnWBnHUvk2sG8om-Gy2SYls4_EKMNO4YZd3NHUDCKvQM2h6mv5TuORsW5LwXJ82eI0idKYGfQ73hXx2XLOSrWWYFr_UlokmY0VBHJ69mhqMj01rvPe9bblgaqXQQRK2M-EidxhVgn_PcZ2NbwS1ty81Ee2K9WbUJ4K9p7D34HivIC8Wyxz9EuoRhwwJkqqD0rmDOh90MH0tw_znpAhPoBttyjEolT9T__2BStY=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

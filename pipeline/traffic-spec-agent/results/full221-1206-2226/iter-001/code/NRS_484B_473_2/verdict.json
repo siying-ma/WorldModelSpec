@@ -1,0 +1,205 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 8 names, composes nothing",
+  "reported, not judged: 3 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "low_beam"
+         }
+        ],
+        "atom": "sig_headlamp",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "high_beam"
+         }
+        ],
+        "atom": "sig_headlamp",
+        "params": []
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           }
+          ],
+          "derived": "drv_motion_standing",
+          "params": [
+           {
+            "param": "p.halt_speed_tolerance"
+           }
+          ]
+         },
+         {
+          "body": {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "derived": "drv_motion_at_rest",
+           "params": [
+            {
+             "param": "p.halt_speed_tolerance"
+            }
+           ]
+          },
+          "holds_for": "time",
+          "length": {
+           "param": "p.commercial_loading_dwell_time"
+          },
+          "subject": "s"
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "lawful": {
+           "purpose": "standing_or_parking"
+          },
+          "who": "s"
+         },
+         {
+          "and": [
+           {
+            "args": [],
+            "atom": "env_darkness",
+            "params": []
+           },
+           {
+            "body": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "h"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            "exists_region": {
+             "lit": "highway"
+            },
+            "var": "h"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_473_2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-473-2"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "args": [
+     {
+      "var": "s"
+     },
+     {
+      "lit": "low_beam"
+     }
+    ],
+    "atom": "sig_headlamp",
+    "params": []
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#lawful:purpose:standing_or_parking"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:purpose:standing_or_parking: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library cb42aa9646ec"
+   },
+   {
+    "witness": "permit",
+    "expected": "compliant",
+    "sets": [
+     "#lawful:purpose:standing_or_parking"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:purpose:standing_or_parking: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library cb42aa9646ec"
+   },
+   {
+    "witness": "branch_3",
+    "expected": "violated",
+    "sets": [
+     "#lawful:purpose:standing_or_parking"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:purpose:standing_or_parking: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library cb42aa9646ec"
+   }
+  ],
+  "context": "0da4b157edf195f19620b152",
+  "candidate_digest": "c0fa0e0c3ea9f14aae8f70a0544e6f8dfd9f73a69ed8159665213c5c4fd8adf2"
+ }
+}

@@ -1,0 +1,238 @@
+{
+ "verdict": "OK",
+ "details": [
+  "9 witnesses, 9 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "v"
+        },
+        {
+         "lit": "DEF-NRS-484A-320::vehicle"
+        }
+       ],
+       "atom": "ru_aggregate",
+       "params": []
+      },
+      {
+       "and": [
+        {
+         "not": {
+          "args": [
+           {
+            "var": "v"
+           }
+          ],
+          "derived": "drv_motion_at_rest",
+          "params": [
+           {
+            "param": "p.halt_speed_tolerance"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "v"
+            }
+           ],
+           "derived": "drv_interaction_passes_alongside",
+           "params": [
+            {
+             "param": "p.following_heading_tolerance"
+            },
+            {
+             "param": "p.halt_speed_tolerance"
+            }
+           ]
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "v"
+            },
+            {
+             "lit": "left"
+            }
+           ],
+           "atom": "rel_bearing",
+           "params": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_user": "v"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_210_3",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-210-3"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "or": [
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "not": {
+           "args": [
+            {
+             "var": "r"
+            }
+           ],
+           "atom": "st_shoulder_paved",
+           "params": []
+          }
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "shoulder"
+       },
+       "var": "r"
+      },
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "not": {
+             "body": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "w"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             "exists_region": {
+              "lit": "roadway"
+             },
+             "var": "w"
+            }
+           },
+           {
+            "not": {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "p"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "args": [
+                 {
+                  "var": "p"
+                 }
+                ],
+                "atom": "st_shoulder_paved",
+                "params": []
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "shoulder"
+             },
+             "var": "p"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "highway"
+       },
+       "var": "h"
+      }
+     ]
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "0c0b4c3f1e882d620501ad49",
+  "candidate_digest": "4eb062abcc24009f835f7bc78e3ff17cb881362c3caae4cd1697bd00df99d32a"
+ }
+}

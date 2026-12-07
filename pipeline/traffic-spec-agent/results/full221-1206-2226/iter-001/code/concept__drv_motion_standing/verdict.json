@@ -1,0 +1,47 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 2 names, reads 2 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.speed",
+   "sig.door_open"
+  ],
+  "refs": [
+   "drv.motion.at_rest"
+  ],
+  "canonical_body": "{\"and\":[{\"cmp\":\"le\",\"lhs\":{\"args\":[{\"var\":\"$a0\"}],\"measure\":\"kin_speed\"},\"rhs\":{\"param\":\"$p0\"}},{\"not\":{\"args\":[{\"var\":\"$a0\"}],\"atom\":\"sig_door_open\",\"params\":[]}}]}",
+  "body_json": {
+   "and": [
+    {
+     "cmp": "le",
+     "lhs": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "measure": "kin_speed"
+     },
+     "rhs": {
+      "param": "speed_tolerance"
+     }
+    },
+    {
+     "not": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "sig_door_open",
+      "params": []
+     }
+    }
+   ]
+  },
+  "context": "fa8790a360450ff8eee80524",
+  "candidate_digest": "d0d38beac77a056e90937c29c80d6458b348420f674a7cc6fc439fdd695d0f86"
+ }
+}

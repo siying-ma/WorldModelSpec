@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 352041,
+  "stop_reason": "end_turn",
+  "session_id": "17cc8cb6-030d-46d0-acf7-299e4b48b194",
+  "total_cost_usd": 2.6712906,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 157752,
+   "cache_read_input_tokens": 1659450,
+   "output_tokens": 41721,
+   "output_tokens_details": {
+    "thinking_tokens": 24106
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 157752,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 806,
+     "cache_read_input_tokens": 159149,
+     "cache_creation_input_tokens": 3314,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3314
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 41721,
+    "cacheReadInputTokens": 1659450,
+    "cacheCreationInputTokens": 157752,
+    "webSearchRequests": 0,
+    "costUSD": 2.6712906,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24106,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 157752,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6): all 18 witnesses got their expected verdicts.\n\n**The rule** (`NRS_484B_777_1_o1.lean`):\n- **Who and when it applies:** a bicycle, electric bicycle or electric scooter that is moving and has its footprint on a roadway.\n- **The duty:** a road edge on the rider's right must be within `p.bicycle_right_edge_offset` of the rider.\n- **The three exceptions** are each set beside the duty in the obligation, so meeting one counts as complying:\n  - **(a) Speed:** the rider is within every maximum speed sign in effect where it rides, and keeps up with nearby same-direction traffic.\n  - **(b) Left turn:** the rider has a declared plan to turn left at the roadway it is on.\n  - **(c) Not safe:** a vehicle, bicycle, pedestrian or obstruction lies to the right, nearer than the right edge and within reach; or the rider's lane is narrower than `p.shared_lane_width`.\n\n**Witnesses:** besides the 8 planned ones I added `branch_5`–`branch_14`, so that every condition in the formula changes some witness's verdict. They cover a flashing versus a dark speed-limit beacon, much faster traffic, debris to the right, an electric bicycle and an electric scooter as the rider, a pedestrian and a standing cyclist to the right, a scene of things that each just miss being an obstacle, and riding near the left edge.\n\n**One narrowing declared (u9):** \"abreast of or ahead of\" a road user is read as the other user's reference point not being behind the rider's.\n\n**Three doubts**, recorded in `node_report.json`:\n- **u6:** a parked car facing the rider's direction counts as \"nearby traffic\" under the record's mapping. With zero speed it makes exception (a) hold trivially. To keep (a) from deciding `branch_4`, its parked car faces the other way.\n- **u4:** nothing links a beacon device to its own speed sign, so a sign is treated as out of effect on a region where a beacon governing that same region is observed not flashing.\n- **u9:** as the record's convention says, an obstruction counts on ground distance alone, so one just behind the rider still counts.\n\nFiles are in `iter-001/code/NRS_484B_777_1_o1`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 57798,
+  "type": "result",
+  "duration_ms": 377130,
+  "uuid": "e2db2d4a-1346-46a9-8c2f-3cc45ee232a6",
+  "ttft_stream_ms": 1164,
+  "time_to_request_ms": 558,
+  "first_content_frame_ms": 1164,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 41721,
+    "cacheReadInputTokens": 1659450,
+    "cacheCreationInputTokens": 157752,
+    "webSearchRequests": 0,
+    "costUSD": 2.6712906,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24106,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 157752,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:06:45.834Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

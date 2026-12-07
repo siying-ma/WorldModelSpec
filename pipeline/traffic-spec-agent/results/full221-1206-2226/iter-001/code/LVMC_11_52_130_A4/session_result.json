@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 323418,
+  "stop_reason": "end_turn",
+  "session_id": "c35e35a8-a445-48ca-8591-246056cdbc50",
+  "total_cost_usd": 2.6845962000000005,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 155102,
+   "cache_read_input_tokens": 2085610,
+   "output_tokens": 39123,
+   "output_tokens_details": {
+    "thinking_tokens": 18617
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 155102,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 933,
+     "cache_read_input_tokens": 156701,
+     "cache_creation_input_tokens": 3112,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3112
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 39123,
+    "cacheReadInputTokens": 2085610,
+    "cacheCreationInputTokens": 155102,
+    "webSearchRequests": 0,
+    "costUSD": 2.6845962000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18617,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 155102,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01UTNtdVNdYVRavXoEqWcR1Q",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_52_130_A4 --help 2>/dev/null | head -0",
+     "description": "(not run) placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 23,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of six runs: 23 witnesses, all with the verdicts they expect.\n\n**What the rule says.** A vehicle must not be at rest or standing near a fire hydrant:\n- **Distance:** a hydrant within 15 ft of the vehicle's body applies the rule. It becomes 20 ft where angle parking is permitted or parking is prohibited there. The 15/20 ft choice is made so that a missing sign or space record only leaves the 15–20 ft band unknown, never the inner 15 ft.\n- **Exceptions** (where the rule does not apply):\n  - **Other traffic:** another road user on the highway blocks the vehicle's path ahead within the standstill gap.\n  - **Another rule:** some other rule requires the vehicle to halt there.\n  - **Directions:** a police officer signals stop; a stop sign or red signal applies at the stop line, crosswalk or intersection edge; or a railway signal or gate is active and the vehicle is not on the crossing.\n- I added no readings of my own; everything follows the blueprint.\n\n**Gate runs.**\n1. Every witness failed because I had built the hydrant as a point with no outline, and the gate needs an outline for every structure. I gave it a 0.3 m square. I also moved the vehicle in the 15–20 ft scenes so it sits 5.38 m from the hydrant, well clear of both limits.\n2. OK.\n\nI also wasted one shell call by adding an extra argument to the gate command; the hook refused it before it ran, so it didn't use a gate run.\n\n**Witnesses.** Besides the 11 planned scenarios, I added `branch_6` to `branch_17` so every part of the rule changes some verdict. They cover:\n- an angle-marked space, a no-parking curb zone and a red curb;\n- a stop sign at a stop line, a red signal at a crosswalk, and a stop sign near the intersection with no markings;\n- a stop line and a crosswalk too far away to count, which leaves the rule violated;\n- railway lights flashing, a gate down, and the vehicle sitting on the crossing;\n- another rule requiring the halt.\n\n**Open doubt (in `node_report.json`).** The gate noted that 13 witnesses are \"not decided with the run's library as the rule-set members\". The \"another rule requires the halt\" exception reads the whole rule library, and my witnesses supply their own small test rules for it. Against the real library, that exception can stay unknown. If it does, the rule would report unknown rather than violated even for a plain hydrant violation. A reviewer needs to decide whether that is intended, or whether the library must give a definite answer on halts.\n\nFiles are in `results/full221-1206-2226/iter-001/code/LVMC_11_52_130_A4`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 44299,
+  "type": "result",
+  "duration_ms": 375012,
+  "uuid": "bd82165f-f706-4833-8aae-e75a635a8a64",
+  "ttft_stream_ms": 1451,
+  "time_to_request_ms": 434,
+  "first_content_frame_ms": 1452,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 39123,
+    "cacheReadInputTokens": 2085610,
+    "cacheCreationInputTokens": 155102,
+    "webSearchRequests": 0,
+    "costUSD": 2.6845962000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18617,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 155102,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:41:42.176Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

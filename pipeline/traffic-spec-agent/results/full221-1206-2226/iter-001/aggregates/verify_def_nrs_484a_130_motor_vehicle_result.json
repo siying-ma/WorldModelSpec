@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-130::motor_vehicle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a human-powered bicycle, which the vehicle definition excludes and therefore the motor-vehicle definition cannot admit.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The bus definition does not require self-propulsion, and the motorcycle basis omits the required unobserved-on-indecision statement needed to establish the proposed exhaustive coverage.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The admitting words concern vehicles, whereas this contract describes a pedestrian person.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The definition includes combinations whose admission remains undecided, while the motorcycle basis omits the required unobserved-on-indecision statement needed to establish complete coverage.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is an electric bicycle under the definition supplying the meaning of the expressly excluded term.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes classification under NRS 484A.082 or an expressly equivalent definition, matching the controlling definition's electric-scooter exclusion.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Authorization does not establish self-propulsion, and the motorcycle basis omits the required unobserved-on-indecision statement needed for the proposed exhaustive coverage.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The contract does not independently establish every statutory admission condition and permits qualifying firefighting mopeds, which neither proposed covering class includes.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal classification requires a lengthened motor vehicle, with that term expressly assigned the controlling definition's meaning.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried moped definition describes an engine-propelled vehicle traveling on wheels and expressly excludes electric bicycles and electric scooters.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract supplies self-propulsion and nonrail identity while excluding the bicycles, electric bicycles and electric scooters distinguished by the posted definitions.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal classification carries NRS 484A.135, whose motor-vehicle requirement expressly takes its meaning from the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly requires source classification as a motor vehicle, so the quoted motor-vehicle contract establishes coverage of the admitted maintenance-truck example and every qualifying member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is expressly a person rather than a vehicle or device, including when using a wheelchair or mobility device.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whom the vehicle-limited admitting words do not reach.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is used only on fixed rails and therefore falls outside the express nonrail admission requirement.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted school-bus classification requires a motor vehicle whose assigned meaning is the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted taxicab classification requires a motor vehicle whose assigned meaning is the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted tour-or-shuttle-bus classification expressly requires a motor vehicle as defined by the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted tow-car classification expressly requires a motor vehicle as defined by the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a separately tracked vehicle without motor power and therefore fails the self-propulsion requirement.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The RTC definition neither requires self-propulsion nor rules out an admitted motorcycle or moped, which the sole proposed covering class excludes.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted trimobile classification expressly requires a motor vehicle whose assigned meaning is the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted truck classification expressly requires a motor vehicle whose assigned meaning is the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The posted words do not determine whether the drawing vehicle and drawn units tracked together constitute one self-propelled vehicle, and no complete coverage is established.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 212649,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16362,
+   "input_tokens_details": {
+    "cache_write_tokens": 16359,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16359
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 9516,
+   "output_tokens_details": {
+    "reasoning_tokens": 8202,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 25878,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_eKCkQ6jF5p--BprjXzf2YsvEgqiEzikkKyMpSWXGH-hsthp_1xdNq25sZPuyr_SGTgUwCp_SD6lML5tigvP96ShbNqJ9ftcC9QsDT7BaA5SFI5V1M5hCuCICdiSZ-Vl41_mHznApyR_F_ZX9Z43Nq3Wotf6FpPd7U090Nr6z0OYyphiAuii6Il-ZjbErGWLBDZAcLe2z6NfEYm-5qX8TGOC4NuaBJEcunPQv-SnQzLelMoxf9_YQEFybvtQTu8ujRW1FK-jk0OrLJbZsmYs7wrVjdbYBfe5Q6zAVrS79SJTzF4D1w-EyQfoC21B_3Y7MtqeJqIvYhPonQAxAWa9HXg4VkEwQUR6w084Dqc1SCf3vC8ahyj6GW7DXEIx4JEt-tsvKpucPOwECQLwb-Xc9En0dESfVAjMAMd_ITawnjjYqIqM=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

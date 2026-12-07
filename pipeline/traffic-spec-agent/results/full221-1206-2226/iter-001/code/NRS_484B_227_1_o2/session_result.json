@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 185121,
+  "stop_reason": "end_turn",
+  "session_id": "1047c7d8-7dfd-4fb2-b778-2d418ef24010",
+  "total_cost_usd": 1.4591198600000002,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 96144,
+   "cache_read_input_tokens": 616683,
+   "output_tokens": 21696,
+   "output_tokens_details": {
+    "thinking_tokens": 11050
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 96144,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 922,
+     "cache_read_input_tokens": 100290,
+     "cache_creation_input_tokens": 565,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 565
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 21696,
+    "cacheReadInputTokens": 616683,
+    "cacheCreationInputTokens": 96144,
+    "webSearchRequests": 0,
+    "costUSD": 1.4591198600000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11050,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 96144,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed on the first run (1 of 6): `OK — 11 witnesses, 12 names, composes nothing`.\n\n**Rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_227_1_o2.lean`):\n- **Who it applies to:** a vehicle (`ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`) whose footprint is on a highway `h` with a median or divider and two separate roadways on it.\n- **Obligation:** it picks out the same divided highways as the applicability, then requires two things on each:\n  - **(a)** the vehicle is on no median or divider that lies on `h`;\n  - **(b)** if the vehicle is moving (not `drv_motion_at_rest`), then on every lane and every roadway of `h` it occupies, its heading is neither a left turn nor reversed:\n    - **left turn:** the dot product of heading and the lane's direction is below `p.following_heading_tolerance`, and direction × heading is positive;\n    - **reversed (U-turn or semicircular turn):** the dot product is below minus that tolerance.\n- **Exception (meets_duty):** added beside the duty with `.or`. It holds when the vehicle is on an intersection, or on a median whose opening attribute is true.\n- I added no narrowings of my own. One choice the node left open: the record doesn't require the intersection or the opened median to lie on `h`, so the rule doesn't either.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_227_1_o2.lean`): the five planned scenes (`forbid`, `permit`, `idle`, `blind`, `branch_1`), plus six more so every leaf of the formula is exercised:\n\n| Witness | Expected | Scene |\n|---|---|---|\n| `branch_2` | violated | heading reversed on a roadway with no lanes mapped |\n| `branch_3` | violated | left turn in a lane whose roadway has no recorded direction |\n| `branch_4` | compliant | slight left drift within the lane (dot 0.96) |\n| `branch_5` | compliant | right turn |\n| `branch_6` | compliant | stopped, facing the wrong way |\n| `branch_7` | compliant | left turn inside an intersection |\n\n**One doubt, recorded in `node_report.json`:** where the map gives lane directions but not the roadway's, a moving vehicle that is driving correctly in its lane gets \"unknown\" rather than \"compliant\". That's because the rule checks the roadway's direction too, and it's missing. The reviewer needs to decide whether the roadway check should apply only when no lane direction is available.\n\nBoth reports are in the working directory: `task_result.md` and `node_report.json`.",
+  "ttft_ms": 35648,
+  "type": "result",
+  "duration_ms": 201414,
+  "uuid": "b6945934-f40b-4ec4-9616-b87a69e94b59",
+  "ttft_stream_ms": 1104,
+  "time_to_request_ms": 512,
+  "first_content_frame_ms": 1104,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 21696,
+    "cacheReadInputTokens": 616683,
+    "cacheCreationInputTokens": 96144,
+    "webSearchRequests": 0,
+    "costUSD": 1.4591198600000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11050,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 96144,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:52:07.231Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

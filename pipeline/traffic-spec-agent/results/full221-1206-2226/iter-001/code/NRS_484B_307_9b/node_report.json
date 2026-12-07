@@ -1,0 +1,14 @@
+{
+  "doubts": [
+    {
+      "span": "b4",
+      "why": "The words are 'turn in the direction opposite that indicated by the green turn arrow'. The record reads this as turning beyond p.turn_heading_min to the side opposite the arrow's direction d. It does not say which side is opposite when d is u_turn, and the trigger b1 ('a green turn arrow') admits a u-turn arrow. The case's act (shown) takes the side opposite green_arrow(u_turn) to be the right: heading change since entry at most minus p.turn_heading_min. The gate rejected this as a narrowing on b4 ('a span this node does not carry'), so it is not declared on the rule's record.",
+      "check": "Decide whether the opposite of a u-turn arrow is a right turn, whether a u-turn arrow should be excluded from b1's 'green turn arrow', or whether the record should state this reading itself."
+    },
+    {
+      "span": "b10",
+      "why": "The record reads b10 at the observation s leaves x, using the heading change since entry. The rule therefore applies, and the case proceed_on_unchanging_red_arrow holds, at observations before s leaves x, even on a passage that ends in a turn a regulatory sign prohibits. Only the leaving observation is excluded. A rule that reads the case (NRS_484B_307_9a_o1, NRS_484B_300_1) at the entry observation sees the case hold there.",
+      "check": "Decide whether the case should hold at entry into x for a passage that later turns against a prohibiting sign. If not, the record needs a reading of the intended turn at entry, which no claimed atom currently gives."
+    }
+  ]
+}

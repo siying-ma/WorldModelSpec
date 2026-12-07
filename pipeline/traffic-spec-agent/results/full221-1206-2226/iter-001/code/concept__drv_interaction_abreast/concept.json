@@ -1,0 +1,80 @@
+{
+ "concept_id": "drv.interaction.abreast",
+ "kind": "formula",
+ "contract": "Road user a rides abreast of road user b at the observation: the two are side by side in one rank, travelling the same way. Observed as: the projections of the two bodies on a's heading share a length (rel.longitudinal_overlap of a and b above zero); their headings are aligned (rel.same_direction, with heading_tolerance the cosine of the largest angle between the headings still counted as aligned); and the gap between their bodies across a's heading (rel.surface_gap, lateral component, m) is at most lateral_gap, the largest spacing at which two bodies side by side still form one rank. It is a state at the observation: false where the projections share no length, where the headings are not aligned or where the lateral gap exceeds lateral_gap; unknown where the overlap, the alignment or the gap is unobserved. Not denoted: whether either road user moves or how fast, the lane or region either occupies, the class of either, or how many road users ride in the same rank.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "heading_tolerance",
+   "unit": "ratio",
+   "meaning": "cosine of the largest angle between the two headings still counted as aligned"
+  },
+  {
+   "name": "lateral_gap",
+   "unit": "m",
+   "meaning": "the largest gap between the two bodies across a's heading at which they still form one rank"
+  }
+ ],
+ "elements": [
+  {
+   "span": "the projections of the two bodies on a's heading share a length",
+   "atoms": [
+    "rel.longitudinal_overlap"
+   ],
+   "concepts": [],
+   "justification": "rel.longitudinal_overlap: 'the bodies overlap along the subject's heading (side by side): the length the two footprints' projections on that axis share, negative for the gap between the projections'; above zero is side by side. Not a contact or a distance, which the concept does not need."
+  },
+  {
+   "span": "their headings are aligned",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "concepts": [],
+   "justification": "rel.same_direction: 'headings aligned: the cosine of the angle between the headings is above its tolerance'; the tolerance is the formal heading_tolerance."
+  },
+  {
+   "span": "the gap between their bodies across a's heading",
+   "atoms": [
+    "rel.surface_gap"
+   ],
+   "concepts": [],
+   "justification": "rel.surface_gap: 'distance between the nearest points of two bodies ... its longitudinal and lateral components are the lengths of the vector between those nearest points along and across the subject's heading'; the lateral component with a as subject is the spacing across a's heading."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "Two bicycles ride side by side in one lane, headings aligned, their bodies overlapping along the heading with a small lateral gap."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "One bicycle rides wholly behind the other in the same lane: their projections share no length."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Two bicycles ride side by side but neither the longitudinal overlap of their bodies, nor their extents, nor the surface gap between them is observed.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent",
+    "rel.surface_gap"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_40_110"
+ ]
+}

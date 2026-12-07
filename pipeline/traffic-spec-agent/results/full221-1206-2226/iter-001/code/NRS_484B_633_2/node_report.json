@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "t5",
+   "why": "The record says the structure_maximum limit is 'in effect by the beacon reading (dev.speed_limit_beacon)' but no claimed atom ties a beacon to a particular sign. The written rule takes the limit as in effect at a travel region where every speed_limit_beacon governing that region is flashing (vacuously in effect with no beacon). A beacon of another sign governing the same lane (e.g. a school-zone beacon) would therefore switch the structure limit off when dark.",
+   "check": "Whether 'in effect by the beacon reading' should be read through beacons governing the same travel region, and whether the absence of a beacon should leave the posted structure limit in effect."},
+  {"span": "t2",
+   "why": "'to drive' maps to kin.speed; the rule reads it only in the obligation (speed at most the posted value), the applicability stating no motion condition, as the record's applicability statement does. A stationary vehicle on the bridge is therefore engaged and compliant rather than not applicable.",
+   "check": "Whether the trigger should restrict applicability to a moving vehicle."}
+]}

@@ -1,0 +1,438 @@
+{
+ "node_id": "NRS_484B_457_1",
+ "law_refs": [
+  "NRS-484B-457-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1. Except as otherwise provided in this section [(2) and (3) appended below],",
+   "role": "exception"
+  },
+  {
+   "id": "s2",
+   "text": "every vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "stopped or parked",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "upon a highway",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "where there are adjacent curbs",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "must be stopped or parked with the right-hand wheels of the vehicle parallel to and within 18 inches of the right-hand curb.",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "2. Local authorities may by ordinance permit",
+   "role": "exception"
+  },
+  {
+   "id": "s8",
+   "text": "parking of vehicles with the left-hand wheels adjacent to and within 18 inches of the left-hand curb of a one-way highway.",
+   "role": "exception"
+  },
+  {
+   "id": "s9",
+   "text": "3. Local authorities may by ordinance permit angle parking on any highway,",
+   "role": "exception"
+  },
+  {
+   "id": "s10",
+   "text": "except that angle parking must not be permitted on any highway constructed and maintained by the Department of Transportation under the authority granted by chapter 408 of NRS unless the Department has determined that the highway is of sufficient width to permit angle parking without interfering with the free movement of traffic.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"); one ru.aggregate atom, never expanded."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "dev.governs",
+    "dev.human_direction",
+    "dev.railway_signal_or_gate",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "prim.closest_approach_distance",
+    "prim.closest_approach_within",
+    "rel.occupies",
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "st.intersection",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead",
+    "drv.motion.at_rest",
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "A vehicle 'stopped or parked' is at rest (drv.motion.at_rest 'The road user is at rest at the observation'). The corpus defines stopping as \"any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device\" (DEF-NRS-484A-260), and the exceptions a defined act carries go with the word: a halt held by traffic or a device is no stop the manner of parking governs. They are read as in the NRS 484B.450(1) nodes: conflict with a road user of DEF-NRS-484A-285::traffic (prim.closest_approach_within / prim.closest_approach_distance with p.conflict_horizon, p.conflict_clearance; drv.interaction.in_path_ahead with rel.surface_gap at most p.queue_standstill_gap); a police officer's stop direction (dev.human_direction role police_officer, indication stop) governing a travel region s overlaps; a stop sign or a red, flashing red or yellow signal head governing the carrier at whose stopping place s halts (drv.position.halted_short_of_entrance_mark, st.intersection), or a flashing railway signal or lowered gate governing a region s overlaps."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway 'the entire public way between its boundary lines, including sidewalks and shoulders' (DEF-NRS-484A-095 \"the entire width between the boundary lines of every way\"); 'upon' it is s's footprint overlapping it (rel.occupies), which anchors s to its own highway."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "st.lane",
+    "st.lane_marking",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "st.lane_marking: 'per side of a lane: type ∈ {none, broken, solid, double_solid, solid_broken, dotted, curb}': a curb adjacent to the roadway is a lane side of type curb; the lane (st.lane) lies on s's highway (st.on_way). st.road_edge is not used for the curb's presence, since its contract 'curb or edge of the roadway' does not tell a curb from an uncurbed edge."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "kin.heading",
+    "prim.region_lateral_offset",
+    "rel.occupies",
+    "st.highway",
+    "st.lane",
+    "st.lane_direction",
+    "st.lane_marking",
+    "st.on_way",
+    "st.region_geometry",
+    "st.road_edge"
+   ],
+   "derived": [],
+   "justification": "The right-hand curb is the curb on the right of the lane s stands in, looking along the lane's designated direction (st.lane_direction 'direction of travel designated'): s's footprint overlaps (rel.occupies) a lane whose right side st.lane_marking is of type curb. 'parallel to' it, with the right-hand wheels toward it: s's heading (kin.heading, read normalised) has a dot product with the lane's direction of at least p.curb_parallel_heading_tolerance (the same sense, so its right side faces that curb). 'within 18 inches': a road edge (st.road_edge 'curb or edge of the roadway') lying on the highway lies to s's right (prim.region_lateral_offset 'signed lateral offset (m, left positive)', negative) at a ground distance from s's body (st.region_geometry) of at most the literal 18 in. The wheels are read through the body outline beside them (a narrowing)."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "kin.heading",
+    "prim.region_lateral_offset",
+    "rel.occupies",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.lane",
+    "st.lane_direction",
+    "st.lane_marking",
+    "st.one_way_roadway",
+    "st.region_geometry",
+    "st.road_edge"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is DEF-NRS-484A-320::vehicle. 'a one-way highway': s's footprint overlaps a st.one_way_roadway ('roadway on which traffic is restricted to one direction'). The left-hand curb: s overlaps a lane whose left side st.lane_marking is of type curb, s's heading aligned with the lane direction (dot product at least p.curb_parallel_heading_tolerance), and a road edge lies to s's left (prim.region_lateral_offset positive) within the literal 18 in of s's body (st.region_geometry)."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "dev.governs_parking_space",
+    "dev.regulatory_sign",
+    "rel.occupies",
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "Angle parking permitted on the highway shows on the road as an angle-parking space: s's footprint overlaps (rel.occupies) a st.parking_space ('marked bay for standing or parking') whose angle_marking is true ('the space's markings are an official marking indicating the angle of parking'), or that an angle_parking regulatory sign governs (dev.governs_parking_space 'the parking spaces an angle_parking regulatory sign governs'). The ordinance behind the device is presumed from its presence (observable_reading status)."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "dev.governs_parking_space",
+    "dev.regulatory_sign",
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "The Department's determination that a state highway is wide enough for angle parking without interfering with the free movement of traffic (DEF-NRS-484A-285::traffic) is a legal status of the angle-parking device on that highway: the official angle-parking marking or sign present on the road (st.parking_space angle_marking, dev.regulatory_sign angle_parking governing it through dev.governs_parking_space) is read as lawfully placed, the determination included (observable_reading status). The traffic whose free movement the determination concerns is not judged at the observation."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "s7",
+   "id": "asm.left_curb_parking_ordinance",
+   "meaning": "the one-way highways of the trace's scene are designated by local ordinance for parking with the left-hand wheels adjacent to the left-hand curb"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s6",
+   "why": "The node constrains where a stopped or parked vehicle may stand: at the right-hand curb, parallel and within 18 inches of it."
+  }
+ ],
+ "residues": [
+  {
+   "span": "s1",
+   "why": "The words only point to subsections 2 and 3 of this same line, whose permissions are carried here in full by s7 to s10; the pointer adds no condition of its own.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s1",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s8",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s9",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is of the aggregate DEF-NRS-484A-320::vehicle and at rest (drv.motion.at_rest, p.halt_speed_tolerance), and none of the stop definition's exceptions holds for that halt: no road user o other than s, of the aggregate DEF-NRS-484A-285::traffic, approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance or lies in s's path ahead (drv.interaction.in_path_ahead) with a surface gap of at most p.queue_standstill_gap; no dev.human_direction of role police_officer with indication stop governs a travel region s overlaps; s is not at rest at the stopping place of an approach through a carrier c into an intersection x (drv.position.halted_short_of_entrance_mark, p.stop_point_tolerance) where c is governed by a stop sign or a traffic signal head displaying circular_red, a red_arrow, flashing_red or circular_yellow; and no railway signal or gate governing a travel region s overlaps shows flashing lights or a gate lowering or down. s's footprint overlaps a highway h (rel.occupies), and some lane lying on h (st.on_way) has a side whose st.lane_marking is of type curb.",
+ "obligation": "s's footprint overlaps a lane l lying on h whose right side's st.lane_marking is of type curb, the dot product of s's heading with l's designated direction is at least p.curb_parallel_heading_tolerance, and some road edge e lying on h has a negative lateral offset from s (prim.region_lateral_offset) and lies within the literal 18 in of s's body (st.region_geometry ground distance); or (subsection 2) the assumption asm.left_curb_parking_ordinance holds, s's footprint overlaps a one-way roadway and a lane l lying on h whose left side's marking is of type curb, s's heading is so aligned with l's direction, and some road edge lying on h has a positive lateral offset from s and lies within the literal 18 in of s's body; or (subsection 3) s's footprint overlaps a parking space q whose angle_marking is true or that an angle_parking regulatory sign governs (dev.governs_parking_space).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance",
+  "p.curb_parallel_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s6",
+   "why": "'the right-hand wheels ... within 18 inches of the right-hand curb': the wheels are read through the side of the body outline beside them (st.region_geometry from the body), the body's side lying at or beyond the wheels' outer face.",
+   "kind": "reading"
+  },
+  {
+   "span": "s9",
+   "why": "'Local authorities may by ordinance permit angle parking': the ordinance is presumed from the official angle-parking marking or sign present on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s10",
+   "why": "The Department's width determination for a state highway is presumed from the presence of the official angle-parking device on it.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Car s stands at rest in the curb lane of a highway, the lane's right side marked curb, heading along the lane, its body 1.5 m from the right road edge; no other road user, officer or device; no angle-parking space."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same lane, s at rest with heading along the lane and its body 0.2 m from the right road edge."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Car s drives along the curb lane at 10 m/s."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the lane markings of the highway are not observed, so whether there are curbs and which side is curbed is unknown.",
+   "masked": [
+    "st.lane_marking"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "On a one-way roadway, asm.left_curb_parking_ordinance declared, s at rest with heading along the lane and its body 0.3 m from the left road edge, the lane's left side marked curb."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "Car s at rest in a parking space whose angle_marking is true on a curbed highway."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "Car s at rest in the curb lane 2 m behind a stopped car in its path ahead (queue)."
+  },
+  {
+   "name": "branch_4",
+   "expected": "violated",
+   "narrative": "Car s at rest at the right curb (0.2 m) but heading against the lane's direction."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "Car s comes to rest in the curb lane, heading along the lane, its body 1.5 m from the right road edge; no other road user, officer or device, no angle space."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "Same situation, but s creeps along the curb lane at 1 m/s without coming to rest."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s6",
+   "text": "18 inches",
+   "value": 18,
+   "unit": "in"
+  },
+  {
+   "span": "s8",
+   "text": "18 inches",
+   "value": 18,
+   "unit": "in"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor and GNSS speed noise floors in naturalistic driving data"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger car dimensions (AASHTO Green Book)"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "car-following model standstill distance (e.g. Wiedemann, IDM jam distance)"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger car length (AASHTO Green Book)"
+  },
+  {
+   "name": "p.curb_parallel_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.98,
+   "convention": "cosine of the largest angle between a halted vehicle's heading and the axis of the lane along the curb still counted as approximately parallel to the curb: the residual yaw a curbside stop leaves (about eleven degrees)",
+   "source": "parallel-parking manoeuvre residual yaw observed in naturalistic data"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

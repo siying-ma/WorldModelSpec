@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 126663,
+  "stop_reason": "end_turn",
+  "session_id": "d2533312-6389-4190-8c0c-3f0ab9d284d1",
+  "total_cost_usd": 1.1341695200000002,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 75734,
+   "cache_read_input_tokens": 551296,
+   "output_tokens": 15743,
+   "output_tokens_details": {
+    "thinking_tokens": 5692
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 75734,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 740,
+     "cache_read_input_tokens": 78284,
+     "cache_creation_input_tokens": 2161,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2161
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 15743,
+    "cacheReadInputTokens": 551296,
+    "cacheCreationInputTokens": 75734,
+    "webSearchRequests": 0,
+    "costUSD": 1.1341695200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5692,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75734,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_633_2 passed the gate with **OK** on the second of six runs, with all 10 witnesses checked.\n\n**The rule:**\n- **Who it covers:** the road user must be a vehicle under the aggregate `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** the vehicle is the subject and is on an elevated structure that lies on a highway. It is also on a travel lane governed by a \"structure maximum\" speed sign whose limit is in effect.\n- **What it requires:** the vehicle's speed is at most the posted value of every such sign governing a lane it is on.\n\n**Gate runs:**\n1. **VACUOUS:** the beacon conditions in the obligation never changed any witness's verdict. I added `branch_5` and `branch_6`. In both, the car straddles two lanes over the bridge: one posted at 50 mph with no beacon, one at 25 mph with a beacon. At 35 mph it is compliant when the beacon is dark and violated when it flashes.\n2. **OK.**\n\n**Witnesses:** the four planned ones (`forbid`, `permit`, `idle`, `blind`) and six branches. Four branches return \"not applicable\": the beacon is dark, the bridge is on no highway, the car is short of the bridge, and the road user is a bicycle. The other two are the straddling pair above.\n\n**One reading I chose,** declared as a narrowing on span t5: a sign's limit counts as in effect on a lane if every speed-limit beacon governing that lane is flashing. With no beacon on the lane, the posted limit applies. Nothing in the vocabulary links a beacon to one particular sign, so I used the beacon governing the same lane.\n\n**Doubts written to `node_report.json` for review:**\n- **t5:** because of that reading, a dark beacon that belongs to a different sign on the same lane would also switch off the structure limit.\n- **t2:** \"to drive\" is checked only through speed in the obligation, matching the record's applicability. A vehicle stopped on the bridge therefore comes out compliant, not \"not applicable\".\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_633_2/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 23909,
+  "type": "result",
+  "duration_ms": 149495,
+  "uuid": "09192278-122a-4145-b50a-d80e43ebd5c8",
+  "ttft_stream_ms": 1385,
+  "time_to_request_ms": 525,
+  "first_content_frame_ms": 1385,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 15743,
+    "cacheReadInputTokens": 551296,
+    "cacheCreationInputTokens": 75734,
+    "webSearchRequests": 0,
+    "costUSD": 1.1341695200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5692,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 75734,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:02:30.866Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

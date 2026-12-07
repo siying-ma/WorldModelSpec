@@ -1,0 +1,21 @@
+'TrafficSpec.Rules.NRS_484B_473_2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_473_2.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	not_applicable
+EXPECT	branch_2	not_applicable
+EXPECT	branch_3	violated
+TIME	library	134
+DONE_LIBRARY
+'TrafficSpec.Rules.NRS_484B_473_2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_473_2.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	unknown	forbid: expected violated, got unknown [undefined:defined_when, aggregate_unresolved:DEF-LVMC-11-02-110::recreational_vehicle, absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.street_adjacent_to_residence_school_or_park]
+REALSET	permit	compliant	unknown	permit: expected compliant, got unknown [undefined:defined_when, aggregate_unresolved:DEF-LVMC-11-02-110::recreational_vehicle, absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.street_adjacent_to_residence_school_or_park]
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	not_applicable	not_applicable	
+REALSET	branch_2	not_applicable	not_applicable	
+REALSET	branch_3	violated	unknown	branch_3: expected violated, got unknown [aggregate_unresolved:DEF-LVMC-11-02-110::recreational_vehicle, absent_atom:ru_unladen_mass, assumption_missing:asm.within_city_limits, assumption_missing:asm.street_adjacent_to_residence_school_or_park]
+TIME	realset	30353
+DONE_REALSET

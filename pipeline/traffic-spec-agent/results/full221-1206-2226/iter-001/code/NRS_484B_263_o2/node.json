@@ -1,0 +1,265 @@
+{
+ "node_id": "NRS_484B_263_o2",
+ "law_refs": [
+  "NRS-484B-263"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t2",
+   "text": "about to enter or exit a controlled-access highway",
+   "role": "trigger"
+  },
+  {
+   "id": "t3",
+   "text": "shall yield the right-of-way",
+   "role": "sibling"
+  },
+  {
+   "id": "t4",
+   "text": "to all vehicles approaching on the highway",
+   "role": "condition"
+  },
+  {
+   "id": "t5",
+   "text": "whose proximity constitutes an immediate hazard",
+   "role": "standard"
+  },
+  {
+   "id": "t6",
+   "text": "and shall continue to yield the right-of-way to that traffic",
+   "role": "obligation"
+  },
+  {
+   "id": "t7",
+   "text": "until the driver may proceed with reasonable safety",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"); 'driver' is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "st.controlled_access",
+    "st.lane",
+    "st.ramp_lane",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "As in NRS_484B_263_o1: st.controlled_access, \"a highway with access only at designated points, and its entrance and exit lanes\" (DEF-NRS-484A-060 \"no legal right of access except at such points only\"); the entry or exit is the movement between an st.ramp_lane (\"an entrance or exit lane\") and a through lane (st.lane, no ramp lane), anchored by rel.occupies of the controlled-access region; the movement is under way from s's entry into the target lane (drv.position.enters_region) while its footprint still overlaps the lane it leaves."
+  },
+  {
+   "span": "t4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.controlled_access",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'approaching on the highway': a vehicle other than s whose footprint overlaps (rel.occupies) the same controlled-access region and a lane of it (st.lane)."
+  },
+  {
+   "span": "t6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'that traffic' is the traffic just named, the vehicles approaching on the highway whose proximity constitutes an immediate hazard, read with the admitted aggregate DEF-NRS-484A-285::traffic (\"pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel\") beside the vehicle aggregate of t4. 'continue to yield the right-of-way' (DEF-NRS-484A-210, \"unless one grants precedence to the other\"): throughout the movement into the lane, s does not proceed (drv.motion.at_rest false) while such a vehicle approaches."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "t5",
+   "standard": "whose proximity constitutes an immediate hazard",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.yield_critical_gap",
+    "p.conflict_clearance"
+   ],
+   "convention": "gap acceptance: a vehicle's proximity constitutes an immediate hazard where, under constant velocities, it approaches the subject within the critical gap p.yield_critical_gap to a closest centre distance at most p.conflict_clearance",
+   "surrogate": false
+  },
+  {
+   "span": "t7",
+   "standard": "until the driver may proceed with reasonable safety",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: the subject may proceed with reasonable safety at an observation where no vehicle of that traffic approaches it within the time-to-collision threshold p.conflict_horizon to a closest centre distance at most p.conflict_clearance; while one does, proceeding (moving, beyond p.halt_speed_tolerance) is not yielding",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s (a vehicle), whose footprint overlaps a controlled-access region ca, is in the movement between a ramp lane and a through lane of it: its footprint overlaps a lane L into which it last entered (drv.position.enters_region) while overlapping a lane L0, and still overlaps L0, one of L and L0 being a ramp lane (st.ramp_lane) and the other a lane that is not one; judged at every such observation.",
+ "obligation": "Violated where s is not at rest (drv.motion.at_rest false, p.halt_speed_tolerance) and some vehicle v other than s, of the vehicle and traffic aggregates, whose footprint overlaps ca and a lane, approaches s under constant velocities within p.yield_critical_gap to a closest centre distance at most p.conflict_clearance (that traffic) and within p.conflict_horizon to a closest centre distance at most p.conflict_clearance (no reasonable safety yet). Compliant otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.yield_critical_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "t1",
+   "why": "'The driver of a vehicle' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t2",
+   "why": "'about to enter or exit' is read through the movement between an entrance or exit lane and a through lane of the controlled-access highway.",
+   "kind": "observable_reading",
+   "category": "intention"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s straddles the ramp lane and the through lane moving at 20 m/s while a vehicle in the through lane, 12 m behind at 30 m/s, closes with closest approach 1 m in 1.2 s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s straddles the two lanes while the nearest through-lane vehicle is 150 m behind."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels wholly within a through lane, overlapping no ramp lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the occupancy of the controlled-access region by the approaching vehicle is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "No other road user is present while s straddles the lanes: the duty binds the subject alone and is met."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution in naturalistic driving datasets"
+  },
+  {
+   "name": "p.yield_critical_gap",
+   "unit": "s",
+   "value": 5.0,
+   "convention": "critical headway of gap acceptance at a two-way stop-controlled intersection: the shortest time gap to an approaching major-street vehicle a minor-street driver accepts for entering; a smaller time to arrival is an immediate hazard",
+   "source": "Highway Capacity Manual, two-way stop-controlled intersections"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique literature (Hayward; Swedish TCT)"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger car dimensions (AASHTO Green Book)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

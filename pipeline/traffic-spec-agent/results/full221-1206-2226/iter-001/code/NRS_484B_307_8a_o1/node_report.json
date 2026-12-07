@@ -1,0 +1,14 @@
+{"doubts": [
+  {"span": "g4",
+   "why": "The record lists drv.motion.at_rest among g4's derived names but says it is read 'inside drv.position.halted_short_of_entrance_mark'. The gate returned UNUSED_CLAIM until at_rest was read directly, so the halt the search looks for is written `halted_short_of_entrance_mark(s,c,x) ∧ at_rest(s)` (same speed tolerance). The concept already requires at_rest, so the conjunct changes no value; it is there only to satisfy the claim.",
+   "check": "Decide whether at_rest should stay claimed on g4 (and the redundant conjunct stay), or be dropped from the record because the halted concept carries it."},
+  {"span": "g1",
+   "why": "'A steady red signal alone' is written as shows(circular_red) ∧ ¬shows(any of circular_green, circular_yellow, flashing_red, flashing_yellow, and every green/yellow/red/flashing-yellow arrow). `dark` and `unknown` are not in the 'other state' list: a head recorded as [circular_red, unknown] therefore reads as red alone, not as unknown.",
+   "check": "Confirm that dark/unknown should not count as another displayed state, or say how an 'unknown' indication beside circular_red should be read."},
+  {"span": "g4",
+   "why": "History bound. The approach start ('outside the stopping zone upstream of every mark of c's kind of place') is written as: on c, clear upstream of x, and clear upstream of every stop line and every crosswalk recorded as marking c (off it, prim.region_offset_along > 0, body distance > p.stop_point_tolerance). Clearance from x is required even when a mark exists; since the mark lies before x, this is equivalent in ordinary geometry. The end at 'the previous occurrence of the same event' is exact: S = since(¬outside ∧ ¬entryFromC(r), halt), and the duty is halt-here ∨ rises(¬S), i.e. S at the observation before. 'Occupies c at that observation or the one before' could not be written as rises(¬occ c), because the gate refuses that as the body of the unclaimed concept drv.position.leaves_region. It is written as enters(r) ∧ since(enters(r), occ c), which is exact at an entry.",
+   "check": "Confirm that clearance from x may be required unconditionally in the approach-start condition, and that the since-based 'on c here or at the observation before' matches the record."},
+  {"span": "g3",
+   "why": "The planned narrative of purpose_device_instruction_off puts the red head on the neighbouring lane only. The gate's purpose control requires the paired witness to hold no device at all, so that witness has no device.",
+   "check": "Align the planned narrative of purpose_device_instruction_off with the purpose control (no device)."}
+]}

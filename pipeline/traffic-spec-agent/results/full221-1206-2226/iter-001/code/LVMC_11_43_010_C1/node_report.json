@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "c7",
+   "why": "'Shall use the left lane': the record reads every lane s overlaps on r as having st.lane_adjacency ordinal 1. The comparison with the figure 1 was refused as BARE_LITERAL (the node declares no literals), so the rule writes 'not ordinal 1' as 'has a same-direction lane on its left' (st_lane_adjacency l \"left\" n). By the st.lane_adjacency contract this pair is false on the left of an ordinal-1 lane and a recorded left neighbour decides it. The two readings agree wherever either the neighbour or the ordinal is recorded, but they can differ on a map that records an ordinal greater than 1 with no left neighbour and no successor information (the rule then reads unknown).",
+   "check": "Is the neighbour form an acceptable writing of 'ordinal 1', or should the node declare the ordinal 1 as a literal so the ordinal can be compared directly?"},
+  {"span": "c5",
+   "why": "The record bounds the intention and the lane history 'from the latest entry of s into r up to the exit'. The node does not claim drv.position.enters_region, so the rule bounds the history as the run of observations at which s occupies r or leaves it (rel_occupies or drv_position_leaves_region), ending at the exit. This matches the latest entry except when s leaves r and re-enters it exactly one observation later: there the run also reaches back into the previous visit.",
+   "check": "Is this edge case acceptable, or should the node claim drv.position.enters_region so the history can be bounded exactly at the entry?"}
+]}

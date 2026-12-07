@@ -1,0 +1,61 @@
+{
+ "concept_id": "drv.motion.reversing",
+ "kind": "formula",
+ "contract": "Road user u moves backwards at the observation: its motion points against the direction its body points. It holds where the component of u's velocity (kin.velocity, m/s) along its heading (kin.heading, read normalised) is negative and its magnitude exceeds speed_tolerance, a magnitude that stands only for the source's speed resolution. It fails where that component is zero, positive or within speed_tolerance of zero (a halt, forward motion, or motion across the heading); it is unknown where u's velocity or heading is unobserved. Not denoted: the gear selected (kin.gear), how far or how long u has moved backwards, where u is, or u's motion relative to a lane's direction.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "speed_tolerance",
+   "unit": "m/s",
+   "meaning": "the source's speed resolution: a backward velocity component at or below it reads as no backward motion"
+  }
+ ],
+ "elements": [
+  {
+   "span": "the component of u's velocity (kin.velocity, m/s)",
+   "atoms": [
+    "kin.velocity"
+   ],
+   "concepts": [],
+   "justification": "kin.velocity is the \"velocity vector\" in m/s, world frame."
+  },
+  {
+   "span": "along its heading (kin.heading, read normalised)",
+   "atoms": [
+    "kin.heading"
+   ],
+   "concepts": [],
+   "justification": "kin.heading is the \"direction the body points\", read normalised; the dot product of velocity and heading is the velocity component along the heading, negative for backward motion. Not a stand-in for kin.gear: the gear is not the direction of motion."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A car's heading points east and its velocity is 1.5 m/s west."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "A car's heading points east and its velocity is 3 m/s east."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car's heading is east and its velocity is not observed.",
+   "masked": [
+    "kin.velocity"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_113_2"
+ ]
+}

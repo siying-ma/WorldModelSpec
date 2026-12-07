@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 266718,
+  "stop_reason": "end_turn",
+  "session_id": "f3540c31-e3f9-4246-a15b-5af398f1b82f",
+  "total_cost_usd": 2.287320860000001,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 141548,
+   "cache_read_input_tokens": 1560833,
+   "output_tokens": 31736,
+   "output_tokens_details": {
+    "thinking_tokens": 16627
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 141548,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1057,
+     "cache_read_input_tokens": 143947,
+     "cache_creation_input_tokens": 2312,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2312
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 31736,
+    "cacheReadInputTokens": 1560833,
+    "cacheCreationInputTokens": 141548,
+    "webSearchRequests": 0,
+    "costUSD": 2.287320860000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16627,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 141548,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01J8fuoUXa5HRj4Eob9fvXDN",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_440_1_o1 2>&1 | head -0; echo skip",
+     "description": "(placeholder — not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed (`OK`) on the second of six runs: the rule for NRS_484B_440_1_o1 and its 18 witnesses are written.\n\n**Gate runs**\n1. `DECLARATION_MISMATCH`: the rule was missing the node's purpose. I added `purposes := [.standingOrParking]`.\n2. `OK`.\n\nOne early shell call was refused by the hook because it wasn't exactly the gate command. The gate didn't run then, so it didn't use up a run.\n\n**The rule** (`NRS_484B_440_1_o1.lean`)\n- **Who it covers:** any vehicle (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** all of the following hold:\n  - `s` is the subject.\n  - The business/residence-district assumption is declared false.\n  - `s` overlaps a highway and a roadway on that highway.\n  - A shoulder of the same highway is within `p.offroad_refuge_reach` of `s`'s body.\n  - The disabled-vehicle exception does not hold. That exception means `s` is recorded disabled, is on a roadway of a highway, and has not been at rest for the whole of `p.disabled_vehicle_removal_time`.\n- **What it requires:** `s` is not at rest or standing, unless the stop definition excepts the halt:\n  - **Traffic:** another road user is in `s`'s path ahead with a gap of at most `p.queue_standstill_gap`, or is closing on `s` (closer than `p.conflict_clearance` within `p.conflict_horizon`).\n  - **Police:** an officer's stop direction governs a region `s` is on.\n  - **Stop sign or red signal:** `s` is halted at the stop line of a lane governed by a stop sign, or by a signal showing circular red, flashing red or a red arrow.\n  - **Railway:** a railway signal with lights flashing, or a gate lowering or down, governs a region `s` is on.\n\n**Choices the node left open**\n- I read \"red_arrow\" as a red arrow in any direction.\n- The disabled exception only needs `s` on a roadway of *a* highway, not necessarily the same one, because that is all the record states.\n\n**Witnesses**\n- The nine planned scenarios are built.\n- I added `branch_4`–`branch_12` so that each exception, the over-an-hour disabled case and two near-miss cases (passing 4 m to the side, a 10 m gap ahead) each decide some witness's verdict.\n\n**Doubt, filed in `node_report.json` for the operator**\nThe node claims both `drv.motion.at_rest` and `drv.motion.standing`. Standing already implies at rest, so the standing condition never changes a verdict. The rule effectively reads \"park or leave standing\" as \"at rest\". The gate accepted this; whether the node should claim standing at all is for review to decide.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_440_1_o1`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 86211,
+  "type": "result",
+  "duration_ms": 300980,
+  "uuid": "2efa2572-c26d-4de5-bc41-c2cbc3aec603",
+  "ttft_stream_ms": 1368,
+  "time_to_request_ms": 450,
+  "first_content_frame_ms": 1368,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 31736,
+    "cacheReadInputTokens": 1560833,
+    "cacheCreationInputTokens": 141548,
+    "webSearchRequests": 0,
+    "costUSD": 2.287320860000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16627,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 141548,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:50:05.519Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-230::school_bus\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a human-powered bicycle, which the vehicle definition excludes and which therefore cannot satisfy the motor-vehicle requirement.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Bus classification does not settle school-bus membership, but the quoted exhaustive same-definition ru.school_bus contract covers every admitted member, with uncertainty marked unobserved.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person rather than a device, so the motor-vehicle admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Commercial classification under LVMC 11.02.070 does not settle admission here, but the quoted exhaustive ru.school_bus classification under the definition being reviewed supplies complete coverage.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The controlling meaning of motor vehicle expressly excludes electric bicycles, and the class contract confirms that legal kind.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The controlling meaning of motor vehicle expressly excludes electric scooters, and the class contract confirms the applicable scooter kind.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Authorized-emergency-vehicle classification does not settle school-bus admission, while the quoted exhaustive same-definition ru.school_bus contract covers any admitted member.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The fire-apparatus contract does not settle the school-bus conditions, but the quoted exhaustive ru.school_bus classification supplies coverage for any qualifying member.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"contradicted\",\n      \"reason\": \"The limousine definition limits both design and use to transporting up to ten persons including the driver, which cannot meet either capacity alternative requiring more than ten passengers besides the driver.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The moped contract does not settle the school-bus conditions or impose a conflicting passenger limit, and the quoted exhaustive same-definition ru.school_bus contract supplies coverage.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Motor-vehicle identity alone does not settle admission, but every qualifying member is covered by the quoted exhaustive school-bus classification under NRS 484A.230.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motorcycle contract does not settle the school-bus conditions or impose a conflicting passenger limit, while the quoted exhaustive ru.school_bus contract covers any admitted member.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Official-service identity does not settle school-bus membership, but the quoted exhaustive same-definition ru.school_bus classification covers every qualifying member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is expressly the pedestrian person rather than any mobility device, so the motor-vehicle definition does not admit that road user.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person rather than a vehicle or device, so no member satisfies the motor-vehicle requirement.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class is confined to devices used only on fixed rails, which the quoted vehicle and motor-vehicle definitions leave out.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract expressly cites NRS 484A.230 and therefore carries that definition in full, including its qualifications and exclusions.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab definition limits design or construction rather than every use, so admission remains unsettled and the quoted exhaustive same-definition ru.school_bus contract supplies coverage.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Tour-or-shuttle-bus classification does not settle the additional school-bus conditions, but the quoted exhaustive ru.school_bus classification covers any admitted member.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Exclusive use in the towing business does not itself settle the school-bus conditions, while the quoted exhaustive same-definition ru.school_bus contract covers any qualifying member.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The separately tracked trailer has no motor power and therefore cannot satisfy the requirement that a motor vehicle be self-propelled.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"RTC-bus classification does not settle the school-bus capacity and service conditions, but the quoted exhaustive ru.school_bus classification covers every admitted member.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile contract does not settle the school-bus conditions or impose a conflicting passenger limit, and the quoted exhaustive same-definition ru.school_bus contract supplies coverage.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The truck contract does not make goods carriage exclusive or settle school-bus membership, while the quoted exhaustive ru.school_bus classification covers any admitted member.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The combination contract does not settle admission under the school-bus definition, but the quoted exhaustive classification under that exact definition covers any qualifying road user.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 130052,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16468,
+   "input_tokens_details": {
+    "cache_write_tokens": 16465,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16465
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 6086,
+   "output_tokens_details": {
+    "reasoning_tokens": 4660,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 22554,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_XTuJFpCsc6tc0JjX0E9zNQQ5-b9xz4dIg7svpl0-MXUuGVIBl8aMnL3GpvyEVsLyj8iI20-_E2iwvu-R4QIcpr4LXYliprNdtdRLH3vfmOiUT3hRHmTqS5WRGoMLugtQgXxZfNynsaf7ASfunuj4GMc-D7aAJD-1EgRz7iPr0kSGDAm_BaI8xoBlQzfUMonIeE2-wRyHfX4Kjm8f7cgtAUGSQeymllMHgFqqkDlfK5l5OiIHzuIn6xRH3v4-u64Aj_AcX1c_s2JtH9_8jMjkCL6EsBexlZQI0OehLHnbA6WTS-JdzQ872hMhdYPqU8VZ2oS1KMeMYQEXcK0f-To1VlSXrCU05FX-aC3MagU8zMXoTVwc3L7UvwdQvxYRhdqk3JluBy_4qwqYT3VdHcj0PWxk_izWW72KMqUz3OO9RRRjF98=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

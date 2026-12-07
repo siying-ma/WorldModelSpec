@@ -1,0 +1,197 @@
+{
+ "node_id": "NRS_484B_307_12a",
+ "law_refs": [
+  "NRS-484B-307-12a"
+ ],
+ "permission": true,
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "12. Whenever signals are placed over the individual lanes of a highway",
+   "role": "trigger"
+  },
+  {
+   "id": "b1",
+   "text": "the signals indicate",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "and apply to drivers of vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "as follows:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c1",
+   "text": "(a) A downward-pointing green arrow",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "means that",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "a driver",
+   "role": "subject"
+  },
+  {
+   "id": "c2",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "p1",
+   "text": "may drive in",
+   "role": "permission"
+  },
+  {
+   "id": "c3",
+   "text": "any lane over which the green signal is shown.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "dev.lane_control_signal",
+    "dev.governs",
+    "st.lane",
+    "st.on_way",
+    "st.highway",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'signals are placed over the individual lanes of a highway': lane control signal heads (dev.lane_control_signal: 'an overhead per-lane signal') govern lanes (dev.governs: 'the travel regions whose traffic the device controls'; st.lane: 'a longitudinal strip of roadway for one line of vehicles') lying on the highway (st.on_way; st.highway: 'the entire public way between its boundary lines', as DEF-NRS-484A-095) whose region the vehicle's footprint overlaps (rel.occupies: 'a road user's footprint overlaps a lane / region'). The presence of the heads is the evidence that they are placed (status). Not a stand-in for: dev.governs is not where a halt is required; st.on_way is not nearness. Reuses the mapping of 'When lane-directional-control signals are placed on the individual lanes of a street or highway' (LVMC_11_32_040)."
+  },
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'drivers of vehicles': 'vehicle' is admitted as the aggregate DEF-NRS-484A-320::vehicle and claimed whole; 'driver' (DEF-NRS-484A-080, 'every person who drives or is in actual physical control of a vehicle') is no aggregate and is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.lane_control_signal"
+   ],
+   "derived": [],
+   "justification": "'A downward-pointing green arrow': the lane control signal head displays state green_down_arrow (dev.lane_control_signal: 'state in {green_down_arrow, red_x, yellow_x, yellow_arrow(dir), dark}')."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a driver': the driver of a vehicle of the aggregate DEF-NRS-484A-320::vehicle, read through the vehicle's controlled motion (agency); the vehicle is the subject."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "dev.governs",
+    "dev.position",
+    "kin.position",
+    "kin.heading"
+   ],
+   "derived": [],
+   "justification": "'facing the signal': the head governs the lane the vehicle is in (dev.governs) and lies ahead of the vehicle along the direction its body points: the component along kin.heading ('direction the body points') of the vector from the vehicle's reference point (kin.position: 'position of the body's reference point') to the head (dev.position: 'location of the device head / sign face') is positive. A head over a reversible lane that faces the other direction lies behind a vehicle that has passed under it or travels the other way. Not a stand-in for: dev.position is read only for the side of the vehicle the head lies on, never as a stop line or crossing."
+  },
+  {
+   "span": "p1",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "'may drive in': the vehicle's footprint overlaps the lane (rel.occupies: 'a road user's footprint overlaps a lane / region'; st.lane) while it travels: the act the permission grants. A permission: nothing outside it is forbidden by these words."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "dev.governs",
+    "dev.lane_control_signal",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "'any lane over which the green signal is shown': each lane (st.lane) that a lane control signal head displaying green_down_arrow governs (dev.governs: 'the travel regions whose traffic the device controls'; dev.lane_control_signal). Reuses the mapping of 'may travel in any lane over which a green signal is shown' (LVMC_11_32_040)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "p1",
+   "name": "drive_in_green_arrow_lane",
+   "kind": "permits",
+   "situation": "The vehicle's footprint overlaps a lane lying on a highway, and a lane control signal head displaying green_down_arrow that governs that lane lies ahead of the vehicle along its heading: the vehicle may drive in that lane."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle) whose footprint overlaps a lane L lying on a highway h (rel.occupies, st.on_way), and a lane control signal head g displaying green_down_arrow governs L (dev.governs) and lies ahead of s along its heading (dev.position, kin.position, kin.heading).",
+ "obligation": "None: a permission (the formula tt). The node declares the case drive_in_green_arrow_lane and is never violated.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'a driver' is read through the vehicle's controlled motion, whoever or whatever is at the controls",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s (ru.aggregate vehicle) travels along lane L lying on highway h; lane control signal head g governing L shows green_down_arrow and lies ahead of s along its heading."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels along lane L of highway h; the lane control signal head governing L shows red_x, and no head showing green_down_arrow governs a lane s overlaps."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as in permit, but which lanes head g governs is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

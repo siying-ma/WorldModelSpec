@@ -1,0 +1,350 @@
+{
+ "node_id": "NRS_484B_363_4",
+ "law_refs": [
+  "NRS-484B-363-4"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b0",
+   "text": "4.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "shall not overtake and pass another vehicle traveling in the same direction",
+   "role": "obligation"
+  },
+  {
+   "id": "c1",
+   "text": "in an area designated as a school zone or school crossing zone",
+   "role": "condition"
+  },
+  {
+   "id": "xa",
+   "text": "except: (a) On a day on which the school is not in session",
+   "role": "exception"
+  },
+  {
+   "id": "xb",
+   "text": "(b) During the period from a half hour after school is no longer in operation to a half hour before school is next in operation",
+   "role": "exception"
+  },
+  {
+   "id": "xc1",
+   "text": "(c) If the zone is designated by an operational speed limit beacon",
+   "role": "exception"
+  },
+  {
+   "id": "xc2",
+   "text": "during the hours when the pupils of the school are in class",
+   "role": "exception"
+  },
+  {
+   "id": "xc3",
+   "text": "and the yellow lights of the speed limit beacon are not flashing in the manner which indicates that the speed limit is in effect",
+   "role": "exception"
+  },
+  {
+   "id": "xd1",
+   "text": "or (d) If the zone is not designated by an operational speed limit beacon",
+   "role": "exception"
+  },
+  {
+   "id": "xd2",
+   "text": "during the times when the sign designating the school zone or school crossing zone indicates that the speed limit is not in effect",
+   "role": "exception"
+  },
+  {
+   "id": "d9",
+   "text": "9. As used in this section, “speed limit beacon” means a device which is used in conjunction with a sign and equipped with two or more yellow lights that flash alternately to indicate when the speed limit in a school zone or school crossing zone is in effect",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; ru.aggregate: 'membership of a legal aggregate'. 'The driver' is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.same_direction"
+   ],
+   "derived": [
+    "drv.interaction.passes_from_behind",
+    "drv.motion.at_rest"
+   ],
+   "justification": "'overtake and pass' maps to drv.interaction.passes_from_behind(s, b) ('a draws wholly ahead of b, measured along b's heading, having come up from wholly behind b'), as the mapping index maps 'approaching from the rear shall not overtake and pass' (LVMC_11_30_030); its heading_tolerance is p.following_heading_tolerance. 'another vehicle' is a road user b other than s of the admitted aggregate DEF-NRS-484A-320::vehicle, quantified in the obligation. 'traveling in the same direction' is rel.same_direction ('headings aligned'), read through the concept's alignment condition, and b not at rest: drv.motion.at_rest(b) false with p.halt_speed_tolerance ('The road user is at rest at the observation'), a halted vehicle not traveling."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The area 'designated as a school zone or school crossing zone' is read through its designation: dev.zone_sign, 'a sign that begins or ends a signed zone along the road; kind ∈ {school, school_crossing, …}', of kind school or school_crossing, not an end sign, governing (dev.governs) a travel region (st.travel_region) the subject's footprint overlaps (rel.occupies) at the observation of the pass. 'Not a stand-in for: whether the condition holds now' does not apply: that is exception (d)."
+  },
+  {
+   "span": "xc1",
+   "atoms": [
+    "dev.speed_limit_beacon",
+    "dev.governs",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.speed_limit_beacon: 'a pair or more of yellow lamps mounted with a speed sign, flashing alternately when the sign's limit is in effect', governing (dev.governs) the zone's region r; 'operational' read through its presence (status reading)."
+  },
+  {
+   "span": "xc3",
+   "atoms": [
+    "dev.speed_limit_beacon"
+   ],
+   "derived": [],
+   "justification": "dev.speed_limit_beacon's 'flashing attribute', false for every beacon governing r."
+  },
+  {
+   "span": "xd1",
+   "atoms": [
+    "dev.speed_limit_beacon",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "No dev.speed_limit_beacon governs (dev.governs) the zone's region r."
+  },
+  {
+   "span": "xd2",
+   "atoms": [
+    "dev.zone_sign",
+    "prim.conditions_hold",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'the sign designating the school zone or school crossing zone' is the zone sign z bound in c1; it 'indicates that the speed limit is not in effect' where prim.conditions_hold ('the structured conditions of a device (dev.zone_sign, dev.regulatory_sign) hold at the observation for a road user') is false for z."
+  },
+  {
+   "span": "d9",
+   "atoms": [
+    "dev.speed_limit_beacon"
+   ],
+   "derived": [],
+   "justification": "The section's definition ('a device which is used in conjunction with a sign and equipped with two or more yellow lights that flash alternately to indicate when the speed limit in a school zone or school crossing zone is in effect') is what dev.speed_limit_beacon denotes: 'a pair or more of yellow lamps mounted with a speed sign, flashing alternately when the sign's limit is in effect'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "xa",
+   "id": "asm.school_session_day",
+   "meaning": "the trace's observations fall on a day on which the school served by the school zones and school crossing zones the trace's map contains is in session"
+  },
+  {
+   "span": "xb",
+   "id": "asm.school_operation_half_hour_period",
+   "meaning": "the trace's observations fall within the period that begins a half hour before the school served by the school zones and school crossing zones the trace's map contains is in operation and ends a half hour after it is no longer in operation, on the same day"
+  },
+  {
+   "span": "xc2",
+   "id": "asm.pupils_in_class_hours",
+   "meaning": "the trace's observations fall within the hours when the pupils of the school served by the school zones and school crossing zones the trace's map contains are in class"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "xa",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xb",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xc1",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xc2",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xc3",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xd1",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xd2",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle). Read for each travel region r and dev.zone_sign z of kind school or school_crossing, not an end sign, with z governing r (dev.governs) and s's footprint overlapping r at the observation (rel.occupies). The rule applies to s at the observation where for some such r and z none of the exceptions holds: (a) the trace declares asm.school_session_day false; (b) the trace declares asm.school_operation_half_hour_period false; (c) some dev.speed_limit_beacon governs r, the trace declares asm.pupils_in_class_hours, and no beacon governing r is flashing at the observation; (d) no dev.speed_limit_beacon governs r and prim.conditions_hold of z for s is false at the observation.",
+ "obligation": "At the observation, there is no road user b other than s, of the aggregate DEF-NRS-484A-320::vehicle and not at rest (drv.motion.at_rest(b) with p.halt_speed_tolerance false), that s passes from behind (drv.interaction.passes_from_behind(s, b) with heading_tolerance p.following_heading_tolerance, which includes their headings being aligned). Violated where such a b exists; compliant where none does, a scene with no other road user included; unknown where the pass, b's class or its motion is unobserved for a road user that could decide it.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The driver of a vehicle' is read through the vehicle's controlled motion: the vehicle moving on the road is taken to be driven.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "c1",
+   "why": "The designation of the area as a school zone or school crossing zone, and the definitions of those zones, are read through the zone sign of that kind governing the region: the sign's presence is the evidence of the designation.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "xc1",
+   "why": "'operational' is read through the beacon installed and governing the zone's region, its state read from its flashing attribute.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Session day and operating period declared; no beacon; the zone sign's conditions hold; s, in a zone lane, comes up from wholly behind a moving car b travelling the same way in the adjacent lane and draws wholly ahead of it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s stays behind b throughout."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s passes b on a lane no school zone or school crossing zone sign governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the bearing between s and b, their longitudinal overlap and their positions are unobserved, so whether s passes b is unknown.",
+   "masked": [
+    "rel.bearing",
+    "kin.position",
+    "rel.longitudinal_overlap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s drives through the zone with no other road user in the scene."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "As forbid, but b is parked at rest at the curb: b is not traveling."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "A beacon governs the zone's lane, pupils in class declared, beacon not flashing: exception (c)."
+  },
+  {
+   "name": "branch_4",
+   "expected": "not_applicable",
+   "narrative": "The trace declares a day on which the school is not in session: exception (a)."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviations in naturalistic driving data"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise of vehicle odometry and tracking sources"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 494291,
+  "stop_reason": "end_turn",
+  "session_id": "6297f92d-9e59-4e33-9fae-158ce3a9a33b",
+  "total_cost_usd": 3.365611260000001,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 174640,
+   "cache_read_input_tokens": 2414213,
+   "output_tokens": 58977,
+   "output_tokens_details": {
+    "thinking_tokens": 37818
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 174640,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 959,
+     "cache_read_input_tokens": 176309,
+     "cache_creation_input_tokens": 3042,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3042
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 58977,
+    "cacheReadInputTokens": 2414213,
+    "cacheCreationInputTokens": 174640,
+    "webSearchRequests": 0,
+    "costUSD": 3.365611260000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 37818,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 174640,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01FYmtT5MC7KNzFaULoYQFVn",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_210_1 --help 2>/dev/null | head -0; true",
+     "description": "(noop placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_210_1 now passes the gate with `OK`, using 3 of the 6 runs. It has 21 witnesses: the 8 planned ones plus `branch_5` to `branch_17`, which I added so every limb of the rule is exercised.\n\n**Gate runs:**\n1. `BUILD_FAIL`: one extra closing parenthesis in `condB`.\n2. `WITNESS_FAIL`: in `branch_5`, the overtaken vehicle had a 10 deg/s yaw rate but its heading never changed between observations, so the trace was one the adapter could not produce. I cut that witness to a single observation, catching the left turn while it is under way.\n3. `OK`.\n\n**How the rule reads:** it applies when the subject passes, on the right, a moving vehicle that lies to its left. It is then compliant only if one of these holds:\n- **(a)** The other vehicle signals left, gives a left arm signal, or is turning left inside an intersection.\n- **(b), (c) or (d)**, with no obstruction near the subject:\n  - **(b)** A highway with at least two lanes each way and no standing vehicle in the subject's lane.\n  - **(c)** A paved shoulder, or roadway outside every lane, with no standing vehicle there. Either the subject has been on it for at most 200 ft (or is one of the subsection 4 vehicles on a signed shoulder), or it has not crossed an intersection or a private driveway while on it.\n  - **(d)** A one-way roadway with at least two lanes.\n\n**Choices I made where the node left the form open** (no narrowings declared):\n- The \"no obstruction\" condition is written once around (b), (c) and (d) instead of three times. The result is the same.\n- I left out the \"other than s and v\" wording in the standing-vehicle checks. Under the applicability neither vehicle can be standing, so it changes nothing.\n- \"Upon a highway\" in (c) is the subject overlapping a highway region, as the t6 element maps it.\n- \"Two\" is written as `.lit (Q.ofInt 2) .count`, because there is no `Units` constructor for counts. The gate accepted it.\n\n**Open doubts**, recorded in `node_report.json` for the reviewer:\n- **t4:** whether leaving out the standing-vehicle exclusions is acceptable.\n- **t6:** whether (c) should tie the shoulder or roadway to the highway with `st_on_way`, as (b) does for its lane.\n- **t13:** whether the lane in (d) must be part of the one-way roadway. The record doesn't say so, and the rule follows the record.\n\nI also mistakenly ran one shell command that wasn't the gate command. The hook refused it, so it didn't run and didn't use a gate attempt.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_210_1/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 103653,
+  "type": "result",
+  "duration_ms": 567404,
+  "uuid": "5f096806-9601-4160-92e6-b274cc0d84b7",
+  "ttft_stream_ms": 1114,
+  "time_to_request_ms": 358,
+  "first_content_frame_ms": 1115,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 58977,
+    "cacheReadInputTokens": 2414213,
+    "cacheCreationInputTokens": 174640,
+    "webSearchRequests": 0,
+    "costUSD": 3.365611260000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 37818,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 174640,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:52:42.332Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

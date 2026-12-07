@@ -1,0 +1,210 @@
+{
+ "node_id": "NRS_484B_213_2b",
+ "law_refs": [
+  "NRS-484B-213-2b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "2. A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "must not be driven to the left side of the highway at any time:",
+   "role": "obligation"
+  },
+  {
+   "id": "b3",
+   "text": "(b) When approaching within 100 feet or traversing any intersection or railroad grade crossing.",
+   "role": "condition"
+  },
+  {
+   "id": "b4",
+   "text": "3. Subsection 2 does not apply upon a one-way highway.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"A vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle, read of the subject through ru.aggregate."
+  },
+  {
+   "span": "b2",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "\"must not be driven to the left side of the highway\": the subject's footprint overlaps (rel.occupies) a lane L' (st.lane) against whose designated direction it moves (drv.motion.moves_against_carrier: \"moves along the carrier c against c's designated direction\"), the portion of the highway allocated to the opposite direction; the concept also reads that it is driven. \"at any time\" adds no condition."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "st.intersection",
+    "st.railway_crossing",
+    "rel.occupies",
+    "st.region_geometry",
+    "kin.velocity",
+    "kin.position"
+   ],
+   "derived": [],
+   "justification": "\"approaching within 100 feet or traversing any intersection or railroad grade crossing\": X is an intersection (st.intersection; DEF-NRS-484A-105 \"the area embraced within the prolongation or connection of the lateral curb lines\") or a level crossing of kind railroad (st.railway_crossing: \"level crossing of a railway with the roadway … kind ∈ {railroad, streetcar}\"; DEF-NRS-484A-200 excludes streetcars, so kind streetcar is not read). Traversing: the subject's footprint overlaps X (rel.occupies). Approaching within the stated distance: the ground distance from the subject's body to X (st.region_geometry) is at most one hundred feet (literal) and its velocity (kin.velocity) has a positive product with the vector from its position (kin.position) to X's reference point. Not a stand-in: an intersection is not read as a crosswalk or stop line."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "rel.occupies",
+    "st.one_way_roadway"
+   ],
+   "derived": [],
+   "justification": "\"does not apply upon a one-way highway\": the subject's footprint overlaps (rel.occupies) a one-way roadway (st.one_way_roadway: \"roadway on which traffic is restricted to one direction\")."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "b4",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle); s's footprint overlaps no one-way roadway (st.one_way_roadway); and some region X that is an intersection (st.intersection) or a level crossing of kind railroad (st.railway_crossing) is traversed or approached: s's footprint overlaps X (rel.occupies), or the ground distance from s's body to X (st.region_geometry) is at most 100 feet and s's velocity (kin.velocity) has a positive product with the vector from s's position (kin.position) to X's reference point.",
+ "obligation": "s is not driven to the left side of the highway: there is no lane L' (st.lane) that s's footprint overlaps (rel.occupies) and against whose designated direction s moves (drv.motion.moves_against_carrier(s, L'), speed_tolerance p.halt_speed_tolerance, alignment_tolerance p.following_heading_tolerance). Violated where there is one.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "b2",
+   "why": "the left side of the highway is read as a lane designated for the opposite direction that the subject occupies while moving against its direction; inside an intersection that the map leaves unlaned the left side is not read",
+   "kind": "reading"
+  },
+  {
+   "span": "b2",
+   "why": "\"driven\" is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a two-way road the subject, in the opposing lane and moving against its direction, heads toward an intersection a short way ahead, well within one hundred feet."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but the subject keeps to a lane of its own direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject drives in the opposing lane far from any intersection or railroad crossing."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the subject's velocity is not observed, so whether it approaches the intersection and moves against the lane is unknown.",
+   "masked": [
+    "kin.velocity"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the subject is on a one-way roadway."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "The subject drives in the opposing lane across a railroad level crossing it occupies."
+  }
+ ],
+ "literals": [
+  {
+   "span": "b3",
+   "text": "100 feet",
+   "value": 100,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "heading alignment convention of the run's following rules"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

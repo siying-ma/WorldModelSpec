@@ -1,0 +1,70 @@
+'TrafficSpec.Rules.LVMC_11_40_100_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_40_100_o1.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_40_100_o1","intentions":[],"laws":["LVMC-11-40-100"],"narrowings":[],"operationalizations":[{"concepts":["drv.interaction.passes_alongside","prim.region_lateral_offset","st.road_edge"],"params":["p.bicycle_right_edge_offset","p.following_heading_tolerance","p.halt_speed_tolerance"],"standard":"as practicable","surrogate":false}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"not":{"args":[{"var":"s"}],"derived":"drv_motion_at_rest","params":[{"param":"p.halt_speed_tolerance"}]}}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-082::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-083::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_40_100_o1","intentions":[],"laws":["LVMC-11-40-100"],"narrowings":[],"obligation":{"or":[{"body":{"args":[{"var":"s"},{"var":"o"}],"derived":"drv_interaction_passes_alongside","params":[{"param":"p.following_heading_tolerance"},{"param":"p.halt_speed_tolerance"}]},"exists_user":"o"},{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"neg":{"param":"p.bicycle_right_edge_offset"}}}]},"exists_region":{"lit":"road_edge"},"var":"e"}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"body":{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"roadway"},"var":"r"},{"not":{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}}}]},"assumptions":[],"binders":[{"cls":{"or":[{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},{"or":[{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-082::electric_bicycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"s"},{"lit":"DEF-LVMC-11-02-083::electric_scooter"}],"atom":"ru_aggregate","params":[]}]}]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_40_100_o1","intentions":[],"laws":["LVMC-11-40-100"],"narrowings":[],"obligation":{"or":[{"body":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"o"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"and":[{"args":[{"var":"s"},{"var":"o"}],"atom":"rel_same_direction","params":[{"param":"p.following_heading_tolerance"}]},{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"add":[{"args":[{"var":"o"}],"measure":"kin_speed"},{"param":"p.halt_speed_tolerance"}]}}]}]},"exists_user":"o"},{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"ge","lhs":{"args":[{"var":"s"},{"var":"e"}],"params":[],"quantity":"prim_region_lateral_offset"},"rhs":{"neg":{"param":"p.bicycle_right_edge_offset"}}}]},"exists_region":{"lit":"road_edge"},"var":"e"}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_roadway,rel_occupies,drv_motion_at_rest,drv_interaction_passes_alongside,st_road_edge,prim_region_lateral_offset
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-025::bicycle	DEF-LVMC-11-02-082::electric_bicycle	DEF-LVMC-11-02-083::electric_scooter
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.road_edge
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+OCC	s	class s
+OCC	s	class s
+OCC	s	class s
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	s	applicability
+OCC	?o	obligation
+OCC	s,o	obligation
+OCC	?e	obligation
+OCC	s	obligation
+OCC	e	obligation
+OCC	s,e	obligation
+TIME	occurrences	1
+TIME	checks	4
+TIME	lint	55
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	14
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	13
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	12
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	16
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	13
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	12
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	12
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	13
+SCEN	branch_5	violated	violated	ok
+TIME	scenario:branch_5	12
+TIME	witnesses	117
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_40_100_o1.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_40_100_o1.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_40_100_o1	5	8
+TIME	adequacy_start	47
+TIME	adequacy	270
+DONE

@@ -1,0 +1,193 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "args": [
+     {
+      "var": "s"
+     }
+    ],
+    "atom": "ru_subject",
+    "params": []
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_486_341",
+   "intentions": [],
+   "laws": [
+    "NRS-486-341"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "m"
+           },
+           {
+            "var": "s"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "m"
+              },
+              {
+               "lit": "DEF-NRS-486-041::motorcycle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "m"
+              },
+              {
+               "lit": "DEF-NRS-486-038::moped"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            }
+           ]
+          },
+          {
+           "body": {
+            "args": [
+             {
+              "var": "m"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           "exists_region": {
+            "lit": "highway"
+           },
+           "var": "h"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "body": {
+        "implies": [
+         {
+          "args": [
+           {
+            "var": "m"
+           },
+           {
+            "var": "L"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "not": {
+           "and": [
+            {
+             "cmp": "gt",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "m"
+               }
+              ],
+              "measure": "rel_longitudinal_overlap"
+             },
+             "rhs": {
+              "lit": {
+               "den": 1,
+               "num": 0
+              },
+              "unit": "metre"
+             }
+            },
+            {
+             "cmp": "gt",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "L"
+               }
+              ],
+              "params": [],
+              "quantity": "drv_position_lateral_intrusion"
+             },
+             "rhs": {
+              "param": "p.lane_intrusion_tolerance"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "forall_region": {
+        "lit": "lane"
+       },
+       "var": "L"
+      }
+     ]
+    },
+    "forall_user": "m"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "3fbce980d8cff9413360e1a4",
+  "candidate_digest": "47261c1bc4373aed864c91d33e8da0d6266af7ef2c1dacb49325cfb94f6f06c9"
+ }
+}

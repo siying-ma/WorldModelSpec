@@ -1,0 +1,245 @@
+{
+ "node_id": "NRS_484B_113_3",
+ "law_refs": [
+  "NRS-484B-113-3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "3.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s3",
+   "text": "Shall in every case yield",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "the right-of-way",
+   "role": "standard"
+  },
+  {
+   "id": "s5",
+   "text": "to moving traffic and pedestrians",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exceptions carried by the reading's classification); ru.aggregate: 'membership of a legal aggregate: the atom's literal argument is an aggregate id'. 'The driver' is no aggregate: it is read through the vehicle's controlled motion (agency reading below), so the duty binds the vehicle."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.reversing"
+   ],
+   "justification": "Subsection 3 is a limitation on backing (NRS 484B.113, 'Limitations on backing'): 'in every case' is every case of backing the section governs. Backing is drv.motion.reversing: 'Road user u moves backwards at the observation: its motion points against the direction its body points', with speed_tolerance standing only for speed resolution; it is not the gear selected, so a vehicle rolling back in a forward gear backs too. To yield is to grant precedence (DEF-NRS-484A-210, 'unless one grants precedence to the other'): the vehicle does not go on backing into a danger of a crash with the road users named, so the duty is judged at each observation at which it backs."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'traffic' is the admitted aggregate DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'); 'using any highway' is a condition of the scene, carried beside the aggregate as the road user's footprint overlapping a highway region (rel.occupies: 'a road user's footprint overlaps a lane / region'; st.highway: 'the entire public way between its boundary lines, including sidewalks and shoulders', not a stand-in for the roadway, which is not what the words name). 'moving' is the negation of drv.motion.at_rest ('The road user is at rest at the observation'), which also reads 'for purposes of travel' through the motion. 'pedestrians' is the admitted aggregate DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'), owed whether moving or not: 'moving' qualifies traffic, and pedestrians are named apart."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s4",
+   "standard": "right-of-way (DEF-NRS-484A-210): another vehicle or pedestrian 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.pedestrian_yield_horizon",
+    "p.pedestrian_yield_clearance"
+   ],
+   "convention": "traffic-conflict technique: a danger of a crash exists where, under constant velocities, the two centres approach within the conflict horizon (time-to-collision threshold) to a centre distance below the conflict clearance; vehicle-vehicle and vehicle-pedestrian conflicts take their own horizon and clearance. Direction, speed and proximity, the definition's three factors, all enter the constant-velocity closest approach by degree.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and is backing at the observation: drv.motion.reversing(s) with speed_tolerance p.halt_speed_tolerance.",
+ "obligation": "At the observation, s backs into no danger of a crash with moving traffic or a pedestrian: for every road user t of the scene other than s, (a) where t is traffic (ru.aggregate DEF-NRS-484A-285::traffic), its footprint overlaps a region of kind highway (rel.occupies t h), it is not at rest (drv.motion.at_rest(t) with p.halt_speed_tolerance is false) and it is not a pedestrian (ru.aggregate DEF-NRS-484A-165::pedestrian false), it is not the case that prim.closest_approach_within(s, t; p.conflict_horizon) holds with prim.closest_approach_distance(s, t; p.conflict_horizon) below p.conflict_clearance; (b) where t is a pedestrian (ru.aggregate DEF-NRS-484A-165::pedestrian), moving or not, it is not the case that prim.closest_approach_within(s, t; p.pedestrian_yield_horizon) holds with prim.closest_approach_distance(s, t; p.pedestrian_yield_horizon) below p.pedestrian_yield_clearance. Violated where the backing vehicle has such a conflict with some moving traffic member or some pedestrian; compliant where it has none, including where s is the only road user of the scene; unknown where a class, an occupancy, a motion or a closest approach that could decide a conflict is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.pedestrian_yield_horizon",
+  "p.pedestrian_yield_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The driver' is read through the vehicle's controlled motion: a vehicle moving on the road is taken to be driven, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "'in every case' is read as every case of backing, the conduct NRS 484B.113 limits; 'yield' is read as not continuing to back while a danger of a crash with the road users named exists. A vehicle that stops backing is no longer judged by this subsection.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car backs out of a driveway across the roadway while a car travelling along the roadway approaches it; under constant velocities their centres come within the conflict clearance inside the conflict horizon.",
+   "masked": []
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car backs along an empty roadway; no other road user is in the scene.",
+   "masked": []
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives forward toward an approaching car with a closing conflict; it is not backing.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car moves while a car travelling along the roadway approaches in conflict, but the heading of the subject is not observed, so whether it is backing cannot be decided.",
+   "masked": [
+    "kin.heading"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A car backs out of a parking space while a pedestrian walks behind it; their centres come within the pedestrian clearance inside the pedestrian horizon.",
+   "masked": []
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "A car backs slowly toward a parked car at rest at the curb, with no pedestrian present; the parked car is not moving traffic, so no conflict this subsection reads exists.",
+   "masked": []
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floor of tracked-object speed estimates in the acquisition profile"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger-car design dimensions (AASHTO design vehicle)"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "Swedish Traffic Conflicts Technique (Hyden 1987)"
+  },
+  {
+   "name": "p.pedestrian_yield_clearance",
+   "unit": "m",
+   "value": 1.5,
+   "convention": "distance between a vehicle and a pedestrian below which they are in conflict: about half a car width plus a pedestrian's personal space",
+   "source": "pedestrian space studies (Fruin) and passenger-car width"
+  },
+  {
+   "name": "p.pedestrian_yield_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for vehicle-pedestrian conflicts: an approach to the clearance within it is a conflict requiring the vehicle to give way",
+   "source": "traffic-conflict technique applied to vehicle-pedestrian conflicts"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.reversing": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,255 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 10 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "asm": "asm.in_business_or_residence_district"
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "w"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        "exists_region": {
+         "lit": "sidewalk"
+        },
+        "var": "w"
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "e"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "or": [
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "e"
+                },
+                {
+                 "lit": "alley"
+                }
+               ],
+               "atom": "st_driveway_or_alley_entrance_kind",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "e"
+                },
+                {
+                 "lit": "property"
+                }
+               ],
+               "atom": "st_driveway_or_alley_entrance_kind",
+               "params": []
+              }
+             ]
+            },
+            {
+             "args": [
+              {
+               "var": "e"
+              }
+             ],
+             "atom": "st_driveway_or_alley_entrance_private",
+             "params": []
+            }
+           ]
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "driveway_or_alley_entrance"
+        },
+        "var": "e"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.in_business_or_residence_district"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_20_060_o2",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-20-060"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     {
+      "not": {
+       "body": {
+        "and": [
+         {
+          "not": {
+           "same": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "p"
+            }
+           ]
+          }
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "p"
+             },
+             {
+              "lit": "DEF-NRS-484A-165::pedestrian"
+             }
+            ],
+            "atom": "ru_aggregate",
+            "params": []
+           },
+           {
+            "or": [
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "p"
+                }
+               ],
+               "measure": "rel_surface_gap"
+              },
+              "rhs": {
+               "param": "p.pedestrian_yield_clearance"
+              }
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "p"
+                 }
+                ],
+                "derived": "prim_closest_approach_within",
+                "params": [
+                 {
+                  "param": "p.pedestrian_yield_horizon"
+                 }
+                ]
+               },
+               {
+                "cmp": "lt",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "p"
+                  }
+                 ],
+                 "params": [
+                  {
+                   "param": "p.pedestrian_yield_horizon"
+                  }
+                 ],
+                 "quantity": "prim_closest_approach_distance"
+                },
+                "rhs": {
+                 "param": "p.pedestrian_yield_clearance"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "exists_user": "p"
+      }
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "a0d737efe9c51fede79254e0",
+  "candidate_digest": "abaa090c1f40ee208950274432c76418d01a590ce8eba9a62ccaac4894b88e9c"
+ }
+}

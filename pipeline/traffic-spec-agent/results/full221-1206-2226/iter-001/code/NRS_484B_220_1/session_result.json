@@ -1,0 +1,140 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 69027,
+  "stop_reason": "end_turn",
+  "session_id": "fa42b9ef-bda5-44da-85ef-aaef9a61df46",
+  "total_cost_usd": 0.78931732,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 59686,
+   "cache_read_input_tokens": 291026,
+   "output_tokens": 9091,
+   "output_tokens_details": {
+    "thinking_tokens": 1535
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 59686,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 686,
+     "cache_read_input_tokens": 63352,
+     "cache_creation_input_tokens": 1045,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1045
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 9091,
+    "cacheReadInputTokens": 291026,
+    "cacheCreationInputTokens": 59686,
+    "webSearchRequests": 0,
+    "costUSD": 0.78931732,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1535,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 59686,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0196tPDhKw6EoVPP34MjLUqJ",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_220_1 2>&1 | head -5; echo",
+     "description": "Placeholder - not run",
+     "dangerouslyDisableSandbox": false
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its witnesses for NRS_484B_220_1 pass the gate: the first gate run returned **OK** (4 witnesses, 7 names, composes nothing), so 5 of the 6 runs are left. Before that, I made one call that added extra shell syntax around the gate command. The hook refused it, so the gate didn't run and the call cost no budget.\n\n**Rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_220_1.lean`):\n- **Who it covers (h2):** the subject `s` must be a vehicle, written as `ru_aggregate` with `DEF-NRS-484A-320::vehicle`.\n- **When it applies (h1):** `s` is on a one-way roadway that a regulatory sign with code `one_way` governs.\n- **What it requires (h3):** on every such roadway, `s` is not moving against the roadway's designated direction. This uses `drv_motion_moves_against_carrier` with `p.halt_speed_tolerance` and `p.following_heading_tolerance`. The obligation repeats the full roadway condition from the applicability, so both refer to the same roadway.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_220_1.lean`): a car at 10 m/s on a 200 m roadway whose designated direction is east, sampled every second.\n\n| Witness | Scene | Result |\n|---|---|---|\n| `forbid` | car heads west, against the direction | violated |\n| `permit` | car heads east, with the direction | compliant |\n| `idle` | same place, but an ordinary two-way roadway with no sign | not applicable |\n| `blind` | car heads west, but its velocity (`kin.velocity`) is hidden | unknown |\n\nI added no narrowings of my own, and I didn't write `node_report.json` because I have no doubts left open. `task_result.md` is in the working directory.",
+  "ttft_ms": 13380,
+  "type": "result",
+  "duration_ms": 80565,
+  "uuid": "6bbb85ec-14a4-4ecc-90b1-df8281df9676",
+  "ttft_stream_ms": 1261,
+  "time_to_request_ms": 520,
+  "first_content_frame_ms": 1262,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 9091,
+    "cacheReadInputTokens": 291026,
+    "cacheCreationInputTokens": 59686,
+    "webSearchRequests": 0,
+    "costUSD": 0.78931732,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1535,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 59686,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:45:38.744Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

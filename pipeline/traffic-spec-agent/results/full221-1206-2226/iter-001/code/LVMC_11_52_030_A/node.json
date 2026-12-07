@@ -1,0 +1,599 @@
+{
+ "node_id": "LVMC_11_52_030_A",
+ "law_refs": [
+  "LVMC-11-52-030-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "The parking of",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g2",
+   "text": "vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "g3",
+   "text": "is prohibited or restricted in certain zones as set forth in this Section",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "The location of such zones shall be established by posting appropriate signage or other durable markings, by painting curbs or the edges of road surfaces in accordance with the colors listed below, or by a combination thereof",
+   "role": "condition"
+  },
+  {
+   "id": "g5",
+   "text": "(A) Red",
+   "role": "condition"
+  },
+  {
+   "id": "g6",
+   "text": "indicates no stopping, standing or parking",
+   "role": "obligation"
+  },
+  {
+   "id": "g7",
+   "text": "whether or not the vehicle is attended and whether or not the engine or motor is running",
+   "role": "condition"
+  },
+  {
+   "id": "g8",
+   "text": "subject to the following",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g9",
+   "text": "(1) Except as provided in this Subsection, a curb or road surface edge which is painted red indicates no parking, whether or not accompanied by signage to that effect",
+   "role": "condition"
+  },
+  {
+   "id": "g10",
+   "text": "(2) When the location is accompanied by signage which indicates that parking is limited to tour buses, shuttle buses and limos",
+   "role": "exception"
+  },
+  {
+   "id": "g11",
+   "text": "those vehicles",
+   "role": "exception"
+  },
+  {
+   "id": "g12",
+   "text": "may park for a period up to thirty minutes",
+   "role": "exception"
+  },
+  {
+   "id": "g13",
+   "text": "for the loading or unloading of passengers",
+   "role": "exception"
+  },
+  {
+   "id": "g14",
+   "text": "(3) When the location is accompanied by signage which indicates that parking is limited to RTC buses",
+   "role": "exception"
+  },
+  {
+   "id": "g15",
+   "text": "those vehicles",
+   "role": "exception"
+  },
+  {
+   "id": "g16",
+   "text": "may park for a period up to thirty minutes",
+   "role": "exception"
+  },
+  {
+   "id": "g17",
+   "text": "for the loading or unloading of passengers",
+   "role": "exception"
+  },
+  {
+   "id": "g18",
+   "text": "(4) Armored cars and emergency vehicles",
+   "role": "exception"
+  },
+  {
+   "id": "g19",
+   "text": "may park at such locations",
+   "role": "exception"
+  },
+  {
+   "id": "g20",
+   "text": "for the period necessary to conduct their business",
+   "role": "exception"
+  },
+  {
+   "id": "g21",
+   "text": "whether or not there is accompanying signage so indicating",
+   "role": "condition"
+  },
+  {
+   "id": "g22",
+   "text": "(5) At locations where a drop box for U.S. mail is adjacent to a curb or road surface painted red",
+   "role": "exception"
+  },
+  {
+   "id": "g23",
+   "text": "a person may stop",
+   "role": "exception"
+  },
+  {
+   "id": "g24",
+   "text": "for the period of time necessary to expeditiously deposit mail in such a drop box",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the defined term of DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is claimed whole."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "The zones the section establishes by signage, markings or painted curbs and road surface edges are st.curb_zone, 'a signed or marked length of curb', with its colour 'where the curb itself is painted' and its kind as the signage states; the zone's presence as the source records it is the evidence that it was established (status reading)."
+  },
+  {
+   "span": "g5",
+   "atoms": [
+    "st.curb_zone",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'Red' is a curb zone z of colour red (st.curb_zone colour attribute); the vehicle is at the zone where its footprint overlaps it, rel.occupies, whose contract lists the curb zone among the regions a footprint overlaps. Distance never stands for being at the zone."
+  },
+  {
+   "span": "g6",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "dev.human_direction",
+    "dev.traffic_signal",
+    "dev.stop_sign",
+    "dev.governs",
+    "st.travel_region",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "Stopping, standing and parking are each a halting of the vehicle: stopping (DEF-NRS-484A-260) \"any halting, even momentarily, of a vehicle\" save one \"necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device\"; standing (DEF-NRS-484A-250) \"the halting of a vehicle\" save one \"for the purpose of and while actually engaged in receiving or discharging passengers\"; parking (DEF-NRS-484A-155) a standing. Together they forbid every halt (drv.motion.at_rest) but one that is at once a stopping excepted and no standing: at rest with a door open (drv.motion.standing false, the open door being the conduct of receiving or discharging passengers), and either necessary to avoid conflict, read through the conflict between the subject and another road user of the scene whatever its class (prim.closest_approach_within within p.conflict_horizon at a centre distance below p.conflict_clearance, prim.closest_approach_distance), or in compliance with directions of the sources the words name: a police officer directing stop (dev.human_direction role police_officer, indication stop) or an official traffic-control device instructing a halt (dev.traffic_signal showing circular_red or flashing_red, or dev.stop_sign) that governs (dev.governs) a travel region (st.travel_region) the subject's footprint overlaps (rel.occupies). A device's presence is never read as a direction to halt: only its governing association and its stop indication are."
+  },
+  {
+   "span": "g10",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "'signage which indicates that parking is limited to tour buses, shuttle buses and limos' is the same curb zone z recorded with kind tour_bus_loading (st.curb_zone 'a signed or marked length of curb; kind ... tour_bus_loading'); the posted signage is the evidence of the limit."
+  },
+  {
+   "span": "g11",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-150::tour_bus",
+    "ru.aggregate=DEF-LVMC-11-02-150::shuttle_bus",
+    "ru.aggregate=DEF-LVMC-11-02-090::limo"
+   ],
+   "derived": [],
+   "justification": "'those vehicles' are the tour buses, shuttle buses and limos the signage names: the admitted aggregates DEF-LVMC-11-02-150::tour_bus and ::shuttle_bus (\"a motor vehicle, other than a limousine, which is designed, maintained and used to transport more than six persons\") and DEF-LVMC-11-02-090::limo (\"a lengthened motor vehicle which is designed, maintained and used on a commercial basis\"), each claimed whole; the subject is of one of them."
+  },
+  {
+   "span": "g12",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'may park for a period up to thirty minutes': the time since the subject came to rest (the time since drv.motion.at_rest(s) last became true) is at most the law's thirty minutes."
+  },
+  {
+   "span": "g13",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The purpose of loading or unloading passengers is read through the conduct it explains: a door of the subject open (sig.door_open, either side) at some observation since it came to rest (drv.motion.at_rest)."
+  },
+  {
+   "span": "g14",
+   "atoms": [
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "'signage which indicates that parking is limited to RTC buses' is the same curb zone z recorded with kind bus_stop (st.curb_zone 'kind ... bus_stop'), the signed curb at which transit buses alone may stand; the posted signage is the evidence of the limit."
+  },
+  {
+   "span": "g15",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-120::rtc_bus"
+   ],
+   "derived": [],
+   "justification": "'those vehicles' are the RTC buses the signage names: the admitted aggregate DEF-LVMC-11-02-120::rtc_bus (\"a vehicle which is owned or operated by the Regional Transportation Commission of Southern Nevada or another governmental entity\"), claimed whole."
+  },
+  {
+   "span": "g16",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'may park for a period up to thirty minutes': the time since the subject came to rest (since drv.motion.at_rest(s) last became true) is at most the law's thirty minutes."
+  },
+  {
+   "span": "g17",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The purpose of loading or unloading passengers is read through the conduct it explains: a door of the subject open (sig.door_open) at some observation since it came to rest (drv.motion.at_rest)."
+  },
+  {
+   "span": "g18",
+   "atoms": [
+    "ru.official_vehicle",
+    "ru.emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'Armored cars' is ru.official_vehicle of kind armored_car ('a motor vehicle in official or contracted road service, identifiable by livery or equipment'); 'emergency vehicles' is ru.emergency_vehicle ('an authorized emergency vehicle'), no defined term of this law being admitted for either. The class records identity only: the business under way is the declared fact on its own span, never a lamp or siren."
+  },
+  {
+   "span": "g19",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'may park at such locations': the subject at rest (drv.motion.at_rest) with its footprint on the red curb zone z (rel.occupies, st.curb_zone) is permitted while the business holds."
+  },
+  {
+   "span": "g22",
+   "atoms": [
+    "st.obstruction",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "A drop box for U.S. mail is st.obstruction of kind mail_drop_box ('a physical object on or beside the roadway that is not a road user'). It is at the location where the vehicle halts at the red curb where the ground distance from the vehicle's body to the box (st.region_geometry 'the ground distance from a road user's body outline to it') is at most p.mail_drop_box_reach; the reach relates the box to the road user, the red curb being the zone the vehicle occupies."
+  },
+  {
+   "span": "g23",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'may stop': the subject halted, drv.motion.at_rest(s) ('stop' in the sense of a halting, DEF-NRS-484A-260 \"any halting, even momentarily, of a vehicle\"); 'a person' is read through the vehicle's controlled motion."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "g24",
+   "standard": "the period of time necessary to expeditiously deposit mail in the drop box",
+   "concepts": [
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.mail_deposit_stop_time"
+   ],
+   "convention": "Kerbside service dwell: the time since the vehicle came to rest is at most the time a driver needs to deposit mail in a curbside drop box from the window or by stepping out and returning (p.mail_deposit_stop_time); a longer halt is no expeditious deposit.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "g20",
+   "id": "fact.business_call_at_region",
+   "meaning": "the road user's crew is conducting, at the region, the business the road user is used for (a cash collection or delivery, an emergency response or service call)",
+   "kind": "duty",
+   "subjects": "user_region",
+   "true_when": "the source holds a service, dispatch or incident record placing the road user's crew at work on a call at the region at the scene",
+   "false_when": "the source holds a record that the road user has no call under way at the region at the scene (it is idle, on patrol, or its call is elsewhere)"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "g6",
+   "why": "The words forbid stopping, standing or parking at a red curb: they constrain where a road user may stand or be parked."
+  }
+ ],
+ "residues": [
+  {
+   "span": "g3",
+   "why": "The opening sentence announces that the section sets forth zones; the duty is that of item (A) and is the same whether or not these words are read.",
+   "scope": "none"
+  },
+  {
+   "span": "g7",
+   "why": "The words say the prohibition holds whatever the vehicle's attendance or engine state: the duty is the same whether or not the vehicle is attended or its engine runs.",
+   "scope": "none"
+  },
+  {
+   "span": "g9",
+   "why": "Item (1) restates for a red curb or road surface edge alone, with or without signage, the parking prohibition the obligation already carries for the red zone; the zone is read from its red colour whether or not signage accompanies it, so the duty is the same whether or not these words are read.",
+   "scope": "none"
+  },
+  {
+   "span": "g21",
+   "why": "The words say the armored-car and emergency-vehicle permission holds with or without signage: the permission is the same whether or not signage is present.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "g10",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g11",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g12",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g13",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g14",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g15",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g16",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g17",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g18",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g19",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g20",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g22",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g23",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) whose footprint overlaps a curb zone z (st.curb_zone) of colour red at the observation (rel.occupies).",
+ "obligation": "For every red curb zone z the subject's footprint overlaps: the subject is not at rest (drv.motion.at_rest(s), p.halt_speed_tolerance), unless one of these holds at the observation: (i) the subject is at rest with a door open (drv.motion.standing(s) false) and either some other road user t of the scene, of whatever class, comes closest to it within p.conflict_horizon (prim.closest_approach_within(s, t)) at a centre distance below p.conflict_clearance (prim.closest_approach_distance(s, t)), or a police officer directing stop (dev.human_direction role police_officer, indication stop), a traffic signal head showing circular_red or flashing_red (dev.traffic_signal) or a stop sign (dev.stop_sign) governs (dev.governs) a travel region the subject's footprint overlaps (rel.occupies); (ii) the subject is of the aggregate DEF-LVMC-11-02-150::tour_bus, DEF-LVMC-11-02-150::shuttle_bus or DEF-LVMC-11-02-090::limo, z is of kind tour_bus_loading, the time since drv.motion.at_rest(s) last became true is at most thirty minutes, and a door of the subject (sig.door_open) has been open at some observation since then; (iii) the same with the subject of the aggregate DEF-LVMC-11-02-120::rtc_bus and z of kind bus_stop; (iv) the subject is ru.official_vehicle of kind armored_car or ru.emergency_vehicle and the source declares fact.business_call_at_region of the subject and z; (v) some st.obstruction of kind mail_drop_box lies within p.mail_drop_box_reach of the subject's body (st.region_geometry ground distance) and the time since drv.motion.at_rest(s) last became true is at most p.mail_deposit_stop_time. Violated where the subject is at rest and none of (i)-(v) holds; compliant where it moves or one of them holds; unknown where that is unknown and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.mail_drop_box_reach",
+  "p.mail_deposit_stop_time"
+ ],
+ "narrowings": [
+  {
+   "span": "g4",
+   "why": "A zone's establishment by signage, markings or paint is read through the curb zone the source records, with its colour and kind; its presence is the evidence of the establishment.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "g6",
+   "why": "The halt necessary to avoid conflict with other traffic is read through another road user of the scene, whatever its class, whose centre comes closest to the halted vehicle's within the conflict horizon below the conflict clearance; the halt in compliance with directions through a police officer directing stop, or a red or flashing red signal head or a stop sign, governing a travel region the vehicle occupies.",
+   "kind": "reading"
+  },
+  {
+   "span": "g13",
+   "why": "The purpose of loading or unloading passengers is read through a door of the vehicle opened during the halt.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "g17",
+   "why": "The purpose of loading or unloading passengers is read through a door of the vehicle opened during the halt.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "g24",
+   "why": "The purpose of depositing mail is read through the halt's brevity near the drop box; the deposit itself is not observed.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "g23",
+   "why": "'a person may stop' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a passenger car of the vehicle aggregate, is at rest with every door closed on a red curb zone of kind no_stopping; no other road user, no mail drop box, no device directing it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives through the red curb zone well above the halt speed tolerance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is at rest on a curb zone of colour none: no red zone."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s is on the red curb zone; its speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s, of the tour_bus aggregate, is at rest on a red curb zone of kind tour_bus_loading for a few minutes with its curb-side door opened since it came to rest."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As in branch_1, but s has been at rest for longer than thirty minutes."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "s, an official vehicle of kind armored_car, is at rest on the red curb zone; the source declares fact.business_call_at_region of s and the zone."
+  },
+  {
+   "name": "branch_4",
+   "expected": "compliant",
+   "narrative": "s is at rest briefly on the red curb zone with a mail drop box within reach of its body."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s, a passenger car, on the red curb zone with every door closed, no other road user, no mail drop box and no device: s is at rest."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same situation; s moves along the curb zone well above the halt speed tolerance."
+  }
+ ],
+ "literals": [
+  {
+   "span": "g12",
+   "text": "thirty minutes",
+   "value": 30,
+   "unit": "min"
+  },
+  {
+   "span": "g16",
+   "text": "thirty minutes",
+   "value": 30,
+   "unit": "min"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement resolution of vehicle tracking sources; proposed this iteration by LVMC_11_12_070_A_o1"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique literature; proposed this iteration by LVMC_11_22_010"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger car design dimensions; proposed this iteration by LVMC_11_22_010"
+  },
+  {
+   "name": "p.mail_drop_box_reach",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "ground distance between a halted vehicle's body and a curbside mail drop box within which the box is at the vehicle's location: about a sidewalk width from the curb, within a driver's reach from the window or a step from the door",
+   "source": "urban sidewalk and curbside mailbox placement guidance"
+  },
+  {
+   "name": "p.mail_deposit_stop_time",
+   "unit": "s",
+   "value": 60.0,
+   "convention": "time a driver needs to deposit mail in a curbside drop box, from the window or by stepping out and returning: about a minute",
+   "source": "kerbside dwell-time observations for brief stops"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

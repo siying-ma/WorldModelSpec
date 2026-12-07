@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 111493,
+  "stop_reason": "end_turn",
+  "session_id": "ba323c38-1496-4e04-a2b4-48b955a43432",
+  "total_cost_usd": 0.95599856,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 67389,
+   "cache_read_input_tokens": 369108,
+   "output_tokens": 12805,
+   "output_tokens_details": {
+    "thinking_tokens": 5895
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 67389,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 743,
+     "cache_read_input_tokens": 70566,
+     "cache_creation_input_tokens": 1534,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1534
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 12805,
+    "cacheReadInputTokens": 369108,
+    "cacheCreationInputTokens": 67389,
+    "webSearchRequests": 0,
+    "costUSD": 0.95599856,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5895,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 67389,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01KeLQ4NykreUSbh4WUgshCp",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>&1 | head -0; echo",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**NRS_484B_270_7b** passed the gate with **OK** on the first run, using 1 of 6 runs. All 6 witnesses (scenarios) give their planned verdicts. Before that run I sent one other shell command by mistake; the hook refused it, so it didn't count against the budget.\n\n**The rule:**\n- **Who it covers:** someone riding a bicycle, an electric bicycle or an electric scooter.\n- **When it applies:** some other road user is a motor vehicle, and the rider passes it from behind at that moment.\n- **What it requires:** from the last moment the rider was wholly behind that vehicle until now, the two never touch. And whenever they are side by side, the lateral gap is at least `p.bicycle_passing_clearance` (1.0 m in this run's reading).\n- **The one open choice:** I measured the side-by-side overlap and the lateral gap along the rider's heading, as the node's convention for the standard says. I added no readings of my own.\n\n**The witnesses:** a car and a cyclist both heading east, with the cyclist's position given at each second. The lateral gap while side by side is 0.3 m in `forbid`, 1.5 m in `permit` and `blind`, and 1.5 m then 0.4 m in `branch_1`. In `idle` the cyclist stays behind the car the whole time. In `branch_2` the cyclist starts 0.5 m behind the car, moves out while still behind, then passes with a 1.5 m gap.\n\n**One weakness, not a defect:** written as its narrative says, `branch_2` breaks no clearance before the last moment the cyclist is behind the car. So on its own it can't tell \"judge only since the cyclist was last behind\" apart from \"judge the whole history\". The other witnesses do test that part of the formula, and the gate found nothing unused. I put this in `task_result.md` only. I wrote no `node_report.json`, so the operator won't see it as a doubt.\n\nFiles:\n- `library/TrafficSpec/Rules/NRS_484B/NRS_484B_270_7b.lean`\n- `library/TrafficSpecWitness/NRS_484B/NRS_484B_270_7b.lean`\n- `task_result.md` in the working directory",
+  "ttft_ms": 10471,
+  "type": "result",
+  "duration_ms": 1219621,
+  "uuid": "f7cb592a-4a5b-464c-bd05-29b42d222df0",
+  "ttft_stream_ms": 1299,
+  "time_to_request_ms": 442,
+  "first_content_frame_ms": 1299,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 12805,
+    "cacheReadInputTokens": 369108,
+    "cacheCreationInputTokens": 67389,
+    "webSearchRequests": 0,
+    "costUSD": 0.95599856,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5895,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 67389,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:20:28.084Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

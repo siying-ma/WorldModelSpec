@@ -1,0 +1,217 @@
+{
+ "node_id": "LVMC_11_18_020",
+ "law_refs": [
+  "LVMC-11-18-020"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "The City Traffic Engineer is authorized to mark and maintain with yellow paint or road buttons crosswalks approximately twelve feet in width at intersections in the vicinity of schools where in the opinion of the City Traffic Engineer crossing the roadway by schoolchildren is unsafe",
+   "role": "definitional"
+  },
+  {
+   "id": "d2",
+   "text": "The City Traffic Engineer, if necessary, is further authorized to mark and maintain with a distinguishing color or road buttons upon the pavement or by signs erected along the curb in a conspicuous manner, the words \"School-Xing,\" not less than one hundred feet in advance of each crosswalk established",
+   "role": "definitional"
+  },
+  {
+   "id": "b1",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "o1",
+   "text": "it shall be unlawful for the operator of any vehicle to drive into a crosswalk",
+   "role": "obligation"
+  },
+  {
+   "id": "t1",
+   "text": "where there is displayed a sign with the words \"School-Xing,\"",
+   "role": "trigger"
+  },
+  {
+   "id": "c1",
+   "text": "when there is in the crosswalk upon the side of the roadway on which said vehicle is coming",
+   "role": "condition"
+  },
+  {
+   "id": "c2",
+   "text": "any person",
+   "role": "condition"
+  },
+  {
+   "id": "c3",
+   "text": "attempting to cross the street",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "o1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "st.crosswalk",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'any vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', its exceptions carried by the aggregate's reading); 'the operator' is read through that vehicle's controlled motion (agency). 'a crosswalk' is st.crosswalk ('marked crossing, or the unmarked prolongation of sidewalks at an intersection') = DEF-NRS-484A-065 'That part of a highway at an intersection included within the connections of the lateral lines of the sidewalks' or 'Any portion of a highway at an intersection or elsewhere distinctly indicated for pedestrian crossing'. 'drive into' is drv.position.enters_region on that crosswalk region (its footprint overlaps the region here and did not before, read with rel.occupies); not a stand-in for a stop line - the crossing is the region named."
+  },
+  {
+   "span": "t1",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "st.entrance_of",
+    "st.travel_region",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "The School-Xing sign is dev.zone_sign of kind school_crossing ('a sign that begins or ends a signed zone along the road; kind in {..., school_crossing, ...}'), not an end sign. It is tied to the crosswalk the words single out through relation atoms, never distance: the sign governs (dev.governs, 'the travel regions whose traffic the device controls') the carrier c the subject occupies (rel.occupies; c a st.travel_region), and that crosswalk is recorded as marking c's entrance (st.entrance_of, 'the carrier whose entrance into an intersection a stop line or a crosswalk marks'). Not a stand-in for whether the zone's conditions hold now: the words ask only that the sign be displayed. Its being displayed by the City Traffic Engineer is read through its presence (status)."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk",
+    "st.travel_region",
+    "st.lane_direction"
+   ],
+   "derived": [],
+   "justification": "The same crosswalk w ('the crosswalk') is occupied (rel.occupies) by the other road user. 'upon the side of the roadway on which said vehicle is coming' is read through the travel regions under the crosswalk: the other road user's footprint also overlaps a travel region whose designated direction (st.lane_direction, 'direction of travel designated for a structure a vehicle travels in') has a positive dot product with the direction of the subject's carrier c, i.e. the half of the roadway carrying the subject's direction of travel. Not a stand-in for a lateral position: membership of the region is read, not an offset."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'any person' is any road user other than the subject that is not a vehicle under DEF-NRS-484A-320 (a person afoot, in a wheelchair, or on a human-powered device excluded from 'Vehicle' as 'Devices moved by human power'): ru.aggregate=DEF-NRS-484A-320::vehicle decidedly false; a road user whose membership is unknown leaves the verdict unknown."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "Another road user's attempt to cross is not observable; it is read through the conduct it refers to, that road user's presence in the crosswalk (rel.occupies of w), which c1 already places on the subject's side."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "d1",
+   "why": "Authorization to the City Traffic Engineer to mark school crosswalks: it imposes no duty on a road user and decides nothing the rule reads; the crosswalk's presence on the road is read in o1 and t1."
+  },
+  {
+   "span": "d2",
+   "why": "Authorization to the City Traffic Engineer to mark or sign the words School-Xing in advance of each such crosswalk: no duty on a road user; the sign the duty turns on is read in t1, and the placement distance governs the engineer, not the driver."
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps a carrier c (a travel region) that a zone sign of kind school_crossing, not an end sign, governs (dev.governs), and a crosswalk w is recorded as marking c's entrance (st.entrance_of w c).",
+ "obligation": "For every crosswalk w marking the entrance of a carrier c that s occupies and that such a School-Xing sign governs: s does not enter w (drv.position.enters_region s w) at an observation at which some road user p other than s, not a member of DEF-NRS-484A-320::vehicle, occupies w and occupies a travel region l whose designated direction (st.lane_direction) has a positive dot product with c's designated direction. Violated where s enters w while such a p is there; compliant where s enters w with no such p, or does not enter w; unknown where p's class, its occupancy of w or of l, or a direction is unobserved and could change the verdict.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "'the operator' is read through the controlled motion of the vehicle; who or what controls it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t1",
+   "why": "The sign's having been erected by the City Traffic Engineer is presumed from its presence on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "c3",
+   "why": "Another road user's attempt to cross is read through its presence in the crosswalk on the subject's side.",
+   "kind": "observable_reading",
+   "category": "intention"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car approaches on a lane governed by a School-Xing zone sign; the crosswalk marking that lane's entrance has a pedestrian walking in it over that lane; the car drives into the crosswalk while the pedestrian is there."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same approach and sign; the only pedestrian in the crosswalk is over the opposite-direction lanes; the car drives into the crosswalk."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car approaches a crosswalk with a pedestrian on its side, but no School-Xing zone sign governs its lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "School-Xing approach; a pedestrian stands in the crosswalk and the car drives into it, but the source records no lane directions, so the pedestrian's side is undecided.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "School-Xing approach with no other road user in the scene; the car drives into the crosswalk: decided for the subject alone."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "School-Xing approach; another car (a vehicle) occupies the crosswalk over the subject's lanes; the subject drives into the crosswalk: no person attempting to cross is there."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

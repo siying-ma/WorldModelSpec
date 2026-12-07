@@ -1,0 +1,420 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 10 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "body": {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "d"
+          },
+          {
+           "var": "l"
+          }
+         ],
+         "atom": "dev_governs",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "l"
+            },
+            {
+             "var": "h"
+            }
+           ],
+           "atom": "st_on_way",
+           "params": []
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "h"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "highway"
+      },
+      "var": "h"
+     },
+     "exists_region": {
+      "lit": "lane"
+     },
+     "var": "l"
+    },
+    "exists_device": {
+     "lit": "lane_control_signal"
+    },
+    "var": "d"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-285::traffic"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-320::vehicle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": "permits",
+     "name": "travel_green_lane",
+     "shown": {
+      "body": {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "d"
+           },
+           {
+            "lit": "green_down_arrow"
+           }
+          ],
+          "atom": "dev_lane_control_signal_state",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "var": "l"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "l"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           }
+          ]
+         }
+        ]
+       },
+       "exists_device": {
+        "lit": "lane_control_signal"
+       },
+       "var": "d"
+      },
+      "exists_region": {
+       "lit": "lane"
+      },
+      "var": "l"
+     },
+     "when": {
+      "and": [
+       {
+        "body": {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "lit": "green_down_arrow"
+             }
+            ],
+            "atom": "dev_lane_control_signal_state",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "var": "l"
+               }
+              ],
+              "atom": "dev_governs",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "l"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           }
+          ]
+         },
+         "exists_device": {
+          "lit": "lane_control_signal"
+         },
+         "var": "d"
+        },
+        "exists_region": {
+         "lit": "lane"
+        },
+        "var": "l"
+       },
+       {
+        "body": {
+         "body": {
+          "implies": [
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "lit": "red_x"
+               }
+              ],
+              "atom": "dev_lane_control_signal_state",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "var": "l"
+               }
+              ],
+              "atom": "dev_governs",
+              "params": []
+             }
+            ]
+           },
+           {
+            "not": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "l"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            }
+           }
+          ]
+         },
+         "forall_device": {
+          "lit": "lane_control_signal"
+         },
+         "var": "d"
+        },
+        "forall_region": {
+         "lit": "lane"
+        },
+        "var": "l"
+       }
+      ]
+     }
+    }
+   ],
+   "facts": [],
+   "id": "LVMC_11_32_040",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-32-040"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "body": {
+      "implies": [
+       {
+        "and": [
+         {
+          "body": {
+           "args": [
+            {
+             "var": "l"
+            },
+            {
+             "var": "h"
+            }
+           ],
+           "atom": "st_on_way",
+           "params": []
+          },
+          "exists_region": {
+           "lit": "highway"
+          },
+          "var": "h"
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "lit": "red_x"
+             }
+            ],
+            "atom": "dev_lane_control_signal_state",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "var": "l"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         {
+          "not": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "l"
+            }
+           ],
+           "derived": "drv_position_enters_region",
+           "params": []
+          }
+         },
+         {
+          "not": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "l"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "not": {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "derived": "drv_motion_at_rest",
+              "params": [
+               {
+                "param": "p.halt_speed_tolerance"
+               }
+              ]
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "forall_device": {
+      "lit": "lane_control_signal"
+     },
+     "var": "d"
+    },
+    "forall_region": {
+     "lit": "lane"
+    },
+    "var": "l"
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "06ff52c72037caeef5aad2da",
+  "candidate_digest": "ab45128e37ac75903cdcf097c6ec09df373b26888e544cad4c3da13974e70050"
+ }
+}

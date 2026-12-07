@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 69869,
+  "stop_reason": "end_turn",
+  "session_id": "26b358ef-94fb-4f63-b564-5744455afdd0",
+  "total_cost_usd": 0.8515993200000002,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 65169,
+   "cache_read_input_tokens": 406326,
+   "output_tokens": 8575,
+   "output_tokens_details": {
+    "thinking_tokens": 1352
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 65169,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 696,
+     "cache_read_input_tokens": 68182,
+     "cache_creation_input_tokens": 1698,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1698
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 8575,
+    "cacheReadInputTokens": 406326,
+    "cacheCreationInputTokens": 65169,
+    "webSearchRequests": 0,
+    "costUSD": 0.8515993200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1352,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65169,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_017nnKTCK4VPcC9ctiBdz8RX",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484D_165_4 --help 2>/dev/null | head -0; echo",
+     "description": "(placeholder — not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484D_165_4 passed the gate (`OK`) on the second of 6 runs. There are 5 witnesses and the rule calls no other rule.\n\n**The rule:**\n- **Who it covers:** `s` is a member of `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** `drv_motion_at_rest s ∧ drv_motion_standing s`, both using `p.halt_speed_tolerance`, and the headlamps are not `off`.\n- **What it requires:** the headlamps are at `low_beam`.\n\n**Gate runs:**\n1. `UNUSED_CLAIM drv_motion_at_rest`. I had called only `drv_motion_standing`, which uses at-rest internally, but the gate wants every claimed concept called directly. I added the at-rest condition explicitly.\n2. `OK`.\n\nEarly on I also tried a modified gate command; the hook refused it and the gate didn't run, so it cost nothing from the budget.\n\n**The doubt left open:** \"Standing\" already includes \"at rest\", so the at-rest condition is redundant. It doesn't change the meaning or narrow anything. I recorded it in `node_report.json` so a reviewer can decide whether d3 should claim only `drv.motion.standing`.\n\n**Witnesses:** a car on a roadway, observed three times one second apart.\n\n| Witness | Car | Headlamps | Expected |\n|---|---|---|---|\n| forbid | standing, 0 m/s, doors closed | high beam | violated |\n| permit | standing, 0 m/s, doors closed | low beam | compliant |\n| idle | moving at 10 m/s | high beam | not applicable |\n| blind | standing, 0 m/s, doors closed | not observed (masked) | unknown |\n| branch_1 | standing, 0 m/s, doors closed | off | not applicable |\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484D_165_4/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 5132,
+  "type": "result",
+  "duration_ms": 87234,
+  "uuid": "f63aa669-454c-4deb-8d23-a43d0a0ae3b4",
+  "ttft_stream_ms": 1430,
+  "time_to_request_ms": 592,
+  "first_content_frame_ms": 1431,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 8575,
+    "cacheReadInputTokens": 406326,
+    "cacheCreationInputTokens": 65169,
+    "webSearchRequests": 0,
+    "costUSD": 0.8515993200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1352,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65169,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:03:11.435Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

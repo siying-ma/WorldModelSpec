@@ -1,0 +1,467 @@
+{
+ "digest": "3a728bbba82b521f7ab9995abb4336a4d62b22104bbf55b94e92923fd41742f7",
+ "answer": {
+  "selection": [
+   {
+    "definition": "DEF-NRS-484A-025",
+    "term": "bicycle",
+    "representation": "aggregate",
+    "target": "DEF-NRS-484A-025::bicycle",
+    "quote": "“Bicycle” means a device propelled by human power upon which a person may ride, having two tandem wheels either of which is over 14 inches in diameter",
+    "reason": "The definition denotes a set of ridden devices, tracked road users, whose eligibility the ontology's classes can classify."
+   }
+  ],
+  "aggregates": [
+   {
+    "aggregate_id": "DEF-NRS-484A-025::bicycle",
+    "term": "bicycle",
+    "definition": "DEF-NRS-484A-025",
+    "classifications": [
+     {
+      "class": "ru.bicycle",
+      "status": "included",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power upon which a person may ride"
+       }
+      ],
+      "reason": "The class's legal classification is under this very definition, so its members carry it in full.",
+      "basis": [
+       {
+        "class": "ru.bicycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bicycle under NRS 484A.025"
+       }
+      ]
+     },
+     {
+      "class": "ru.bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-030",
+        "words": "“Bus” means a vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A bus is a vehicle under NRS 484A.320, which leaves out devices moved by human power, while a bicycle must be propelled by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.child",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power upon which a person may ride"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device on which a person rides, so no member is admitted."
+     },
+     {
+      "class": "ru.commercial_motor_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-LVMC-11-02-070",
+        "words": "a motor vehicle or combination of motor vehicle and trailer"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A commercial vehicle is a self-propelled motor vehicle, or a combination built around one, and a vehicle excludes devices moved by human power, so no member is propelled by human power."
+     },
+     {
+      "class": "ru.electric_bicycle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power upon which a person may ride, having two tandem wheels either of which is over 14 inches in diameter, or every such device generally recognized as a bicycle"
+       },
+       {
+        "definition": "DEF-NRS-484B-017",
+        "words": "every such device generally recognized as a bicycle that has fully operable pedals, a seat or saddle for the rider, an electric motor"
+       }
+      ],
+      "reason": "The words do not decide whether a pedal-equipped, motor-assisted device is propelled by human power, so they do not decide whether a member is admitted; any member admitted would carry ru.bicycle, which is included under this very definition, is listed for every road user confirmed under it and is marked unobserved where undecided.",
+      "covered_by": [
+       "ru.bicycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.bicycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bicycle under NRS 484A.025, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.electric_scooter",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-082",
+        "words": "“Electric scooter” means a vehicle with handlebars and an electric motor"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "The class contract equates the state scooter definitions, including NRS 484A.082, whose meaning of vehicle under NRS 484A.320 leaves out devices moved by human power. No member is therefore a device propelled by human power."
+     },
+     {
+      "class": "ru.emergency_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-020",
+        "words": "a vehicle permitted to depart from certain traffic laws"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "An authorized emergency vehicle is a vehicle under NRS 484A.320, which leaves out devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.fire_apparatus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       }
+      ],
+      "reason": "The class contract describes a motor vehicle, not a device propelled by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.limousine",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-LVMC-11-02-090",
+        "words": "a lengthened motor vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A limousine is a self-propelled motor vehicle, and a vehicle excludes devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.moped",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "except a moped"
+       }
+      ],
+      "reason": "The definition expressly excepts a moped."
+     },
+     {
+      "class": "ru.motor_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       }
+      ],
+      "reason": "The class is self-propelled and its contract excludes bicycles, so no member is a device propelled by human power."
+     },
+     {
+      "class": "ru.motorcycle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-135",
+        "words": "every motor vehicle equipped with a seat or saddle"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A motorcycle is a self-propelled motor vehicle, and a vehicle excludes devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.official_vehicle",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       }
+      ],
+      "reason": "The class contract describes a motor vehicle, not a device propelled by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.pedestrian",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power upon which a person may ride"
+       }
+      ],
+      "reason": "The class is the person, not a device ridden; its contract states that a definition limited to devices does not admit the person, and that the class is not a stand-in for a person on a bicycle."
+     },
+     {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power upon which a person may ride"
+       }
+      ],
+      "reason": "The class is a pedestrian person, not a device on which a person rides, so no member is admitted."
+     },
+     {
+      "class": "ru.rail_vehicle",
+      "status": "covered",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power upon which a person may ride, having two tandem wheels either of which is over 14 inches in diameter"
+       }
+      ],
+      "reason": "The definition does not reach the vehicle definition's rail exception, so its words do not decide whether a human-powered, two-tandem-wheeled device used only on rails is admitted; any member admitted would carry ru.bicycle, which is included under this very definition, is listed for every road user confirmed under it and is marked unobserved where undecided.",
+      "covered_by": [
+       "ru.bicycle"
+      ],
+      "basis": [
+       {
+        "class": "ru.bicycle",
+        "words": "the source lists this class for a road user only where it confirms that the road user is a bicycle under NRS 484A.025, and lists it for every road user it so confirms, marking the class unobserved where it cannot decide"
+       }
+      ]
+     },
+     {
+      "class": "ru.school_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-230",
+        "words": "every motor vehicle which is designed or used to carry more than 10 passengers"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A school bus is a self-propelled motor vehicle, and a vehicle excludes devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.taxicab",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-270",
+        "words": "a motor vehicle designed or constructed to accommodate and transport not more than six passengers"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A taxicab is a self-propelled motor vehicle, and a vehicle excludes devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.tour_or_shuttle_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-LVMC-11-02-150",
+        "words": "a motor vehicle, other than a limousine"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A tour or shuttle bus is a self-propelled motor vehicle, and a vehicle excludes devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.tow_car",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-280",
+        "words": "a motor vehicle which has been altered or designed and equipped for and exclusively used in the business of towing vehicles"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A tow car is a self-propelled motor vehicle, and a vehicle excludes devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.trailer",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power upon which a person may ride"
+       }
+      ],
+      "reason": "The class contract describes a vehicle without motor power built to be drawn by a motor vehicle, not a device propelled by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.transit_bus",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-LVMC-11-02-120",
+        "words": "\"RTC bus\" means a vehicle"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "An RTC bus is a vehicle under NRS 484A.320, which leaves out devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.trimobile",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-486-057",
+        "words": "every motor vehicle equipped with handlebars and a saddle seat"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A trimobile is a self-propelled motor vehicle, and a vehicle excludes devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.truck",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       },
+       {
+        "definition": "DEF-NRS-484A-305",
+        "words": "every motor vehicle which is used for the transportation or delivery of goods"
+       },
+       {
+        "definition": "DEF-NRS-484A-130",
+        "words": "every vehicle which is self-propelled"
+       },
+       {
+        "definition": "DEF-NRS-484A-320",
+        "words": "Devices moved by human power"
+       }
+      ],
+      "reason": "A truck is a self-propelled motor vehicle, and a vehicle excludes devices moved by human power, so no member is admitted."
+     },
+     {
+      "class": "ru.vehicle_combination",
+      "status": "excluded",
+      "quotes": [
+       {
+        "definition": "DEF-NRS-484A-025",
+        "words": "a device propelled by human power"
+       }
+      ],
+      "reason": "The class contract describes a motor vehicle together with what it draws, moved by the motor vehicle rather than by human power, so no member is admitted."
+     }
+    ]
+   }
+  ]
+ }
+}

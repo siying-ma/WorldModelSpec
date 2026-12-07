@@ -1,0 +1,27 @@
+{
+ "reviewer_verdict": "accept",
+ "rulings": [],
+ "unconfirmed": [],
+ "unusable": [],
+ "schema_defects": [],
+ "undecided": {
+  "facts": 0,
+  "contract": 0,
+  "unstated": 0
+ },
+ "inputs": "9e1f912e46356ebf3b5ca7184e621abfeff9c5a2283127f9818fd9aaa3c7be8b",
+ "rulings_at": 1,
+ "final": true,
+ "outcome": {
+  "status": "accepted",
+  "reasons": [],
+  "advisories": [
+   "The body agreed with the contract on the evaluated traces: zero at an initially occupied observation, continued accumulation across adjoining regions of the same kind, and continued accumulation after leaving.",
+   "Unknown occupancy immediately following known occupancy cannot itself hide a new entry. This case could not be evaluated: the harness classified its unknown result as incomplete occupancy observations.",
+   "When u first appears after the recording begins, already occupying the region, the contract specifies zero. The harness classified this test as incomplete occupancy observations, so no divergence was confirmed.",
+   "An overlong observation interval preceding a newly observed entry should not affect the zero value at entry. The harness rejected this test's unknown result as an insufficiently sampled look-back, so no divergence was confirmed."
+  ],
+  "defer_stage": null
+ },
+ "rows": []
+}

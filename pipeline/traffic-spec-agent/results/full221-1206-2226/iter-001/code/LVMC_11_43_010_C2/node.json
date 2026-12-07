@@ -1,0 +1,240 @@
+{
+ "node_id": "LVMC_11_43_010_C2",
+ "law_refs": [
+  "LVMC-11-43-010-C2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "The following regulations pertain to the operation of",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c2",
+   "text": "vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "c3",
+   "text": "within a roundabout",
+   "role": "condition"
+  },
+  {
+   "id": "c4",
+   "text": "(C) The operator of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "c5",
+   "text": "who intends to exit",
+   "role": "condition"
+  },
+  {
+   "id": "c6",
+   "text": "a roundabout",
+   "role": "condition"
+  },
+  {
+   "id": "c7",
+   "text": "(2) Shall use the right lane",
+   "role": "obligation"
+  },
+  {
+   "id": "c8",
+   "text": "to turn right",
+   "role": "trigger"
+  },
+  {
+   "id": "c9",
+   "text": "and",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the defined term of DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is claimed whole."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [],
+   "justification": "st.roundabout, 'a rotary intersection: its central island, its circulatory roadway and its entry and exit approaches', is the roundabout of DEF-LVMC-11-02-130; 'within' is rel.occupies, 'a road user's footprint overlaps a lane / region': the lane use is judged at the observations at which the subject's footprint is on that roundabout."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'The operator of a vehicle' names the vehicle whose conduct is judged: the admitted aggregate DEF-NRS-484A-320::vehicle; the operator is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [],
+   "justification": "The place the intention is declared at: a region r of kind st.roundabout ('a rotary intersection: its central island, its circulatory roadway and its entry and exit approaches') on which the subject's footprint lies (rel.occupies) between its entry and its exit; the same r the lead-in and the turn read."
+  },
+  {
+   "span": "c7",
+   "atoms": [
+    "st.lane",
+    "st.lane_adjacency",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'the right lane' is the rightmost lane: st.lane_adjacency gives the 'lane ordinal within the carriageway and the count of lanes in that direction; ordinal 1 is the leftmost lane', so the rightmost lane is the one whose ordinal equals its count; st.lane is 'a longitudinal strip of roadway for one line of vehicles'; 'use' is the subject's footprint on it, rel.occupies. Lane ordinal is not a lateral offset, so the ordinal, not a position, is read."
+  },
+  {
+   "span": "c8",
+   "atoms": [
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry",
+    "drv.position.leaves_region"
+   ],
+   "justification": "A right turn through the roundabout is recognized at the exit, drv.position.leaves_region(s, r) ('its footprint does not overlap the region (rel.occupies) here and overlapped it at the previous observation'), by the net heading change since the latest entry into r, drv.motion.heading_change_since_entry(s, r) ('signed heading change (deg, left positive)'), at most minus the turn threshold: a net turn to the right."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "c5",
+   "id": "int.exit",
+   "meaning": "the road user plans to leave the target region by one of its exits"
+  }
+ ],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), leaves a roundabout region r at the observation (drv.position.leaves_region(s, r), r of kind st.roundabout); its heading change since its latest entry into r (drv.motion.heading_change_since_entry(s, r), step p.heading_since_step_carla_scene_graph) is at most the negative of p.turn_heading_min (a right turn); and at some observation from that latest entry up to the exit the source declared that s intends to exit r (intent int.exit of s at r, read only in the past of the judged observation).",
+ "obligation": "Event: the exit from r after a net right heading change; recognition: the observation of exit; history: from the latest entry of s into r (the onset at which heading_change_since_entry starts) up to the exit, never before it. At every observation of that history at which s's footprint overlaps r, every lane (st.lane, kinds refining it included) s's footprint overlaps has a lane ordinal equal to its lane count (st.lane_adjacency ordinal and count: the rightmost lane looking along its direction). Violated where at some such observation s overlaps a lane that is not the rightmost; compliant where every lane it overlaps at every such observation is the rightmost; unknown where s's occupancy or a lane's ordinal or count at such an observation is unobserved and could change the verdict. Where the entry lies before the recording, the heading change is undefined and the rule is not engaged.",
+ "params": [
+  "p.heading_since_step_carla_scene_graph",
+  "p.turn_heading_min"
+ ],
+ "narrowings": [
+  {
+   "span": "c4",
+   "why": "'The operator' is read through the vehicle's controlled motion, whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "c7",
+   "why": "'use the right lane' is read as every lane the vehicle's footprint overlaps while it is on the roundabout, from its entry to its exit, being the rightmost lane (ordinal equal to count): straddling into another lane is not using the right lane; where no lane is mapped under the vehicle nothing is read against it.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s enters two-lane roundabout r, the source declaring int.exit for s at r; while on r it occupies lane l1 of ordinal 1 of 2; it leaves r with a net right heading change beyond the turn threshold."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same, but s occupies only lane l2 of ordinal 2 of 2 while on r before leaving it with a net right heading change beyond the turn threshold."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s enters r and leaves it with a net heading change near zero (straight through): no right turn."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s enters r in lane l1 and leaves it; its yaw rate is missing since the entry, so the heading change and hence the turn cannot be decided.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "geometric convention; proposed this iteration by LVMC_11_40_080_o1"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

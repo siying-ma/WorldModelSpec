@@ -1,0 +1,82 @@
+{
+ "concept_id": "drv.motion.moves_along_carrier",
+ "kind": "formula",
+ "contract": "Road user u moves along the carrier c at the observation, in either sense: it is moving, its speed (kin.speed) exceeding speed_tolerance, a magnitude that stands only for the source's speed resolution, and its direction of motion lies close to the axis of c's designated direction (st.lane_direction), read normalised: the absolute value of the component of its velocity (kin.velocity) along that direction is at least alignment_tolerance times its speed, alignment_tolerance being the cosine of the largest angle between the motion and the axis still counted as along it. False where u is at rest within speed_tolerance or moves farther off the axis; unknown where its velocity or speed, or c's direction, is unobserved, and where c carries no direction. Not denoted: whether u is on c (its occupancy is the caller's), whether it moves with or against c's direction, its heading (the direction its body points), or how far it has moved.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  },
+  {
+   "name": "c",
+   "sort": "region"
+  }
+ ],
+ "params": [
+  {
+   "name": "speed_tolerance",
+   "unit": "m/s",
+   "meaning": "speed at or below which the road user counts as not moving: the source's speed resolution"
+  },
+  {
+   "name": "alignment_tolerance",
+   "unit": "ratio",
+   "meaning": "cosine of the largest angle between the motion and the carrier's axis still counted as along it"
+  }
+ ],
+ "elements": [
+  {
+   "span": "its speed (kin.speed)",
+   "atoms": [
+    "kin.speed"
+   ],
+   "concepts": [],
+   "justification": "kin.speed: “magnitude of velocity”."
+  },
+  {
+   "span": "c's designated direction (st.lane_direction)",
+   "atoms": [
+    "st.lane_direction"
+   ],
+   "concepts": [],
+   "justification": "st.lane_direction: “direction of travel designated for a structure a vehicle travels in — a lane, reserved lane, turn lane, bicycle lane or path, or a roadway, one-way roadway or shoulder”, read normalised; a place no carrier covers has none (unknown)."
+  },
+  {
+   "span": "the component of its velocity (kin.velocity)",
+   "atoms": [
+    "kin.velocity"
+   ],
+   "concepts": [],
+   "justification": "kin.velocity: “velocity vector”, m/s in the world frame, whose dot product with the normalised direction is the component along the axis."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A pedestrian walks parallel to the lane's designated direction, against it, at a walking speed well above the speed tolerance."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "The pedestrian walks across the lane at right angles to its direction."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The pedestrian walks, but the lane's designated direction is not observed.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_30_050",
+  "LVMC_11_30_070_A",
+  "LVMC_11_30_070_B",
+  "LVMC_11_30_090",
+  "LVMC_11_30_100"
+ ]
+}

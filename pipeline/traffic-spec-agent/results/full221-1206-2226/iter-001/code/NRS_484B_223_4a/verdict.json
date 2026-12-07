@@ -1,0 +1,253 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 5 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "l"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "l"
+          },
+          {
+           "lit": "right"
+          }
+         ],
+         "atom": "st_turn_lane_side",
+         "params": []
+        },
+        {
+         "body": {
+          "not": {
+           "and": [
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "l"
+                },
+                {
+                 "lit": "left"
+                },
+                {
+                 "var": "n"
+                }
+               ],
+               "atom": "st_lane_adjacency",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "l"
+                },
+                {
+                 "lit": "right"
+                },
+                {
+                 "var": "n"
+                }
+               ],
+               "atom": "st_lane_adjacency",
+               "params": []
+              }
+             ]
+            },
+            {
+             "args": [
+              {
+               "var": "n"
+              },
+              {
+               "lit": "right"
+              }
+             ],
+             "atom": "st_turn_lane_side",
+             "params": []
+            }
+           ]
+          }
+         },
+         "forall_region": {
+          "lit": "turn_lane"
+         },
+         "var": "n"
+        }
+       ]
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "turn_lane"
+    },
+    "var": "l"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_223_4a",
+   "intentions": [
+    "int.right_turn"
+   ],
+   "laws": [
+    "NRS-484B-223-4a"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "l"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "l"
+            },
+            {
+             "lit": "right"
+            }
+           ],
+           "atom": "st_turn_lane_side",
+           "params": []
+          },
+          {
+           "body": {
+            "not": {
+             "and": [
+              {
+               "or": [
+                {
+                 "args": [
+                  {
+                   "var": "l"
+                  },
+                  {
+                   "lit": "left"
+                  },
+                  {
+                   "var": "n"
+                  }
+                 ],
+                 "atom": "st_lane_adjacency",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "l"
+                  },
+                  {
+                   "lit": "right"
+                  },
+                  {
+                   "var": "n"
+                  }
+                 ],
+                 "atom": "st_lane_adjacency",
+                 "params": []
+                }
+               ]
+              },
+              {
+               "args": [
+                {
+                 "var": "n"
+                },
+                {
+                 "lit": "right"
+                }
+               ],
+               "atom": "st_turn_lane_side",
+               "params": []
+              }
+             ]
+            }
+           },
+           "forall_region": {
+            "lit": "turn_lane"
+           },
+           "var": "n"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "l"
+        }
+       ],
+       "int": "int.right_turn"
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "turn_lane"
+    },
+    "var": "l"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "24a86c461db5462635c6739f",
+  "candidate_digest": "7a192466b36f11f3af8aa1c14625474bc0e7a35e1e8a4cb0e943bf4e74e8b765"
+ }
+}

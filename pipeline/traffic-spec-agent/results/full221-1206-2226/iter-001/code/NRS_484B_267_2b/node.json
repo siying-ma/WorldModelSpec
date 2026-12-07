@@ -1,0 +1,343 @@
+{
+ "node_id": "NRS_484B_267_2b",
+ "law_refs": [
+  "NRS-484B-267-2b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "2. Upon approaching",
+   "role": "trigger"
+  },
+  {
+   "id": "t2",
+   "text": "an authorized emergency vehicle or an official vehicle of a regulatory agency",
+   "role": "trigger"
+  },
+  {
+   "id": "t3",
+   "text": "which is moving or preparing to move in any direction",
+   "role": "trigger"
+  },
+  {
+   "id": "t4",
+   "text": "including, without limitation, arriving at or leaving the scene of a crash or other incident",
+   "role": "trigger"
+  },
+  {
+   "id": "t5",
+   "text": "and making use of flashing lights meeting the requirements of",
+   "role": "trigger"
+  },
+  {
+   "id": "t6",
+   "text": "subsection 3 of NRS 484A.480 [DEF-NRS-484A-480-3]",
+   "role": "reference"
+  },
+  {
+   "id": "t7",
+   "text": "the driver of any other vehicle shall",
+   "role": "subject"
+  },
+  {
+   "id": "t8",
+   "text": "except when otherwise directed by a law enforcement officer",
+   "role": "exception"
+  },
+  {
+   "id": "b0",
+   "text": "(b) Proceed",
+   "role": "obligation"
+  },
+  {
+   "id": "b1",
+   "text": "with caution",
+   "role": "standard"
+  },
+  {
+   "id": "d1",
+   "text": "4. As used in this section, “preparing to move” means any indication that is visible to an approaching driver that an authorized emergency vehicle or an official vehicle of a regulatory agency is about to move, including, without limitation:",
+   "role": "condition"
+  },
+  {
+   "id": "d2",
+   "text": "(a) A movement of the vehicle;",
+   "role": "condition"
+  },
+  {
+   "id": "d3",
+   "text": "or (b) The use of hand signals by the driver of the vehicle.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "derived": [],
+   "justification": "prim.closest_approach_within: 'under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon', with prim.closest_approach_distance, 'the centre distance at that closest approach', below p.siren_warning_clearance within p.siren_warning_horizon: s and the emergency vehicle close on each other. Their 'Not a stand-in for: contact between bodies, the clearance between bodies, or the danger of a crash' does not apply: they are read only as the approach the words name. Same mapping as NRS_484B_267_2a."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle is the admitted aggregate for 'authorized emergency vehicle' (\"a vehicle permitted to depart from certain traffic laws\"); ru.official_vehicle, 'a motor vehicle in official or contracted road service ... kind ∈ {..., regulatory_agency, ...}', with kind regulatory_agency for 'an official vehicle of a regulatory agency' ('regulatory agency' is no aggregate: the kind carries it). Its 'Not a stand-in for: an emergency vehicle' is kept: the two classes are read as alternatives. Same mapping as NRS_484B_267_1a."
+  },
+  {
+   "span": "t3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.motion.at_rest: 'The road user is at rest at the observation'; the emergency vehicle is moving where it is not at rest (p.halt_speed_tolerance). 'Preparing to move' is carried by the definition of subsection 4 (spans d1 to d3). Same mapping as NRS_484B_267_2a."
+  },
+  {
+   "span": "t5",
+   "atoms": [
+    "sig.warning_lamp"
+   ],
+   "derived": [],
+   "source_spans": [
+    "t6"
+   ],
+   "justification": "sig.warning_lamp: 'a warning lamp lit; colour ∈ {red, blue, amber, white}, mode ∈ {flashing, rotating, steady}, facing ∈ {front, rear, side}', read with colour red, mode flashing and facing front, as the borrowed words of NRS 484A.480(3) state the lights: \"at least one flashing red warning lamp visible from the front\". 'Not a stand-in for: an audible warning' holds: no siren is read. Whether the lamp meets the standards approved by the Department of Public Safety is omitted under equipment_specification_of_observed_use."
+  },
+  {
+   "span": "t7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate=DEF-NRS-484A-320::vehicle, the admitted aggregate for 'vehicle' (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"); 'driver' is no aggregate and is read through the vehicle's controlled motion; 'other' is carried by s not being the emergency vehicle (same)."
+  },
+  {
+   "span": "t8",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction: 'a person directing traffic and the direction given; role ∈ {police_officer, ...}; indication ∈ {stop, proceed, slow, turn(dir)}', role police_officer for 'a law enforcement officer', any indication being a direction given otherwise; dev.governs, 'the travel regions whose traffic the device controls', ties it to a travel region (st.travel_region) s's footprint overlaps (rel.occupies: 'a road user's footprint overlaps a lane / region'). 'Not a stand-in for: a permission or a consent the role may give' holds: the indication itself is read. Same mapping as NRS_484B_267_1a."
+  },
+  {
+   "span": "d1",
+   "atoms": [
+    "rel.visible",
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle",
+    "sig.turn_indicator"
+   ],
+   "derived": [],
+   "justification": "rel.visible: 'b is visible from a: an unobstructed line of sight from a's reference point to b's body', for 'visible to an approaching driver' (from s); the aggregate and ru.official_vehicle (kind regulatory_agency) for the vehicle named, as in t2; sig.turn_indicator, 'the turn indicator state ∈ {off, left, right, both}', left or right, read for the catch-all 'any indication'. Its 'Not a stand-in for: the turn or lane change itself' holds: the indicator is read as an indication only. 'is about to move' is read through these indications and the movement (observable_reading, intention). Same mapping as NRS_484B_267_2a."
+  },
+  {
+   "span": "d2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.motion.at_rest: a movement of the vehicle is the emergency vehicle not at rest at the observation ('The road user is at rest at the observation'). Same mapping as NRS_484B_267_2a."
+  },
+  {
+   "span": "d3",
+   "atoms": [
+    "sig.hand_signal"
+   ],
+   "derived": [],
+   "justification": "sig.hand_signal: 'a driver's or rider's arm signal; meaning ∈ {no_signal, left, right, stop_or_slow, re_enter}': hand signals used are a meaning other than no_signal, given on the emergency vehicle. Same mapping as NRS_484B_267_2a."
+  },
+  {
+   "span": "b0",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.motion.at_rest: s proceeds where it is not at rest at the observation ('The road user is at rest at the observation'); a subject at rest makes no approach and is not judged on how it proceeds."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "b1",
+   "standard": "with caution",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_clearance",
+    "p.conflict_horizon"
+   ],
+   "convention": "traffic-conflict technique: an approach of two road users to the conflict clearance within the conflict horizon (time to collision) is a serious conflict; proceeding with caution is read as proceeding without such a conflict with the emergency vehicle",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "t6",
+   "as": "definition",
+   "source": "DEF-NRS-484A-480-3",
+   "quote": "at least one flashing red warning lamp visible from the front"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "t4",
+   "why": "examples of a vehicle moving in any direction: a vehicle arriving at or leaving a scene is moving, so the duty is the same whether or not these words hold",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "t8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user e of the scene other than s (not same s e) carries ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle or ru.official_vehicle of kind regulatory_agency, and shows a lit warning lamp of colour red, mode flashing, facing front (sig.warning_lamp); e is moving (not drv.motion.at_rest e, p.halt_speed_tolerance) or preparing to move: e is visible from s (rel.visible s e) and a hand signal is given on e (sig.hand_signal meaning other than no_signal) or its turn indicator shows left or right (sig.turn_indicator); and s is approaching e: prim.closest_approach_within s e with horizon p.siren_warning_horizon and prim.closest_approach_distance s e below p.siren_warning_clearance. Not applicable at an observation at which a dev.human_direction device of role police_officer, giving any indication, governs (dev.governs) a travel region (st.travel_region) that s occupies (rel.occupies): the officer then directs otherwise.",
+ "obligation": "Surrogate of 'proceed with caution': where s proceeds (not drv.motion.at_rest s, p.halt_speed_tolerance), for every such e, it is not the case that prim.closest_approach_within s e with horizon p.conflict_horizon holds and prim.closest_approach_distance s e with horizon p.conflict_horizon is below p.conflict_clearance. Violated where s's approach to the emergency vehicle reaches a serious conflict.",
+ "params": [
+  "p.siren_warning_clearance",
+  "p.siren_warning_horizon",
+  "p.halt_speed_tolerance",
+  "p.conflict_clearance",
+  "p.conflict_horizon"
+ ],
+ "narrowings": [
+  {
+   "span": "t7",
+   "why": "'the driver' is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d1",
+   "why": "'is about to move' is another road user's imminent movement, read through the movement itself and the visible indications the definition lists",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "t5",
+   "why": "the lamps' compliance with standards approved by the Department of Public Safety is omitted; the lit flashing red front lamp is checked",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "An ambulance carrying the authorized emergency vehicle aggregate moves ahead of s in s's lane with a lit flashing red front lamp; s, a passenger car, closes on it fast, so that within the conflict horizon its closest approach falls below the conflict clearance; no officer directs s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s slows as it approaches, so its closest approach to the ambulance within the siren-warning horizon is below the siren-warning clearance but within the conflict horizon stays above the conflict clearance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The ambulance moves ahead of s with every warning lamp off; s closes on it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the ambulance's warning lamps are not observed by the source.",
+   "masked": [
+    "sig.warning_lamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As in forbid, but a police officer governing s's lane directs s to proceed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.siren_warning_clearance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "centre distance at closest approach within which another road user's path conflicts with the emergency vehicle's: about one lane width plus the two half-widths",
+   "source": "lane width and passenger-car width of highway design practice"
+  },
+  {
+   "name": "p.siren_warning_horizon",
+   "unit": "s",
+   "value": 8.0,
+   "convention": "time other road users need to perceive an emergency vehicle's siren and clear its path: a perception-reaction time plus a lane-clearing manoeuvre",
+   "source": "driver perception-reaction time and lane-change duration studies"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise of vehicle tracking sources"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger-car dimensions"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

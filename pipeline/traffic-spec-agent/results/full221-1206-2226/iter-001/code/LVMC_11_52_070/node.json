@@ -1,0 +1,245 @@
+{
+ "node_id": "LVMC_11_52_070",
+ "law_refs": [
+  "LVMC-11-52-070"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The City Traffic Engineer shall determine upon what streets angle parking shall be permitted",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "and shall provide signage or other markings to indicate where such parking is permitted",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "Where angle parking is permitted",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "no person",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "shall stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s6",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s7",
+   "text": "unless the front of the vehicle is pointed toward the direction of lawful traffic movement",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "dev.regulatory_sign",
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "The engineer's determination of where angle parking is permitted is shown on the road by what s2 provides: an angle_parking regulatory sign (dev.regulatory_sign code angle_parking) and a parking space whose markings officially indicate the angle (st.parking_space angle_marking); the determination is presumed from them (status reading)."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs_parking_space",
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "\"signage\" is an angle_parking dev.regulatory_sign, tied to the spaces it governs by dev.governs_parking_space (\"the parking spaces ... an angle_parking regulatory sign ... governs, as the source records it\"); \"other markings\" are st.parking_space with angle_marking true (\"true where the source confirms that the space's markings are an official marking indicating the angle of parking\"). Neither the space's outline nor its axis stands for that marking, as the contract excludes."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.parking_space",
+    "dev.regulatory_sign",
+    "dev.governs_parking_space"
+   ],
+   "derived": [],
+   "justification": "The place where angle parking is permitted is a parking space (st.parking_space) with angle_marking true or governed by an angle_parking regulatory sign (dev.governs_parking_space); rel.occupies anchors it to the vehicle whose footprint overlaps it, so the rule reads the vehicle's own space."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: \"the road user whose conduct a rule judges (the ego)\"; the person is read through the vehicle, as the index maps \"No person\"."
+  },
+  {
+   "span": "s5",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "\"stand\" (DEF-NRS-484A-250: \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\") is drv.motion.standing; \"park\" (DEF-NRS-484A-155: \"the standing of a vehicle ... otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\") is a kind of standing, so \"stand or park\" is standing."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed whole."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "kin.heading",
+    "st.lane_direction",
+    "st.lane",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "\"the front of the vehicle\" points where kin.heading (\"direction the body points\") points; \"the direction of lawful traffic movement\" is st.lane_direction, the \"direction of travel designated\" for the lane (st.lane) the parking space opens onto, taken as each lane within p.angle_parking_lane_reach of the vehicle's body (st.region_geometry ground distance). Pointed toward that direction is the heading's component along it being positive. The heading is the body's direction, not its motion."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s5",
+   "why": "The words constrain how a vehicle may stand or be parked where angle parking is permitted (front toward the lawful direction)."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps (rel.occupies) a parking space (st.parking_space) where angle parking is permitted: its angle_marking is true, or an angle_parking regulatory sign (dev.regulatory_sign) governs it (dev.governs_parking_space).",
+ "obligation": "s is not standing (drv.motion.standing with speed_tolerance p.halt_speed_tolerance), unless its front points toward the direction of lawful traffic movement: at least one lane (st.lane) lies within p.angle_parking_lane_reach of the body of s (st.region_geometry ground distance) and, for every such lane, the normalised heading of s (kin.heading) has a positive component along the lane's designated direction (st.lane_direction). Violated where s stands and some such lane's direction has a component of the heading that is not positive; compliant where s is not standing or the exception holds; unknown where the standing, the heading, a lane's direction or the distances are unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.angle_parking_lane_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "The engineer's determination is presumed from the angle-parking sign or marking on the road.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s2",
+   "why": "The signage or markings provided are presumed official from their presence: the source's angle_marking or the sign's governed spaces.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car is at rest, doors closed, backed into a parking space whose angle_marking is true; the lane its rear faces runs in a direction against its heading."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car is at rest front-in in the same space, its heading with a positive component along the adjacent lane's direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car is at rest in a parallel parking space with angle_marking false and governed by no angle_parking sign."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car is at rest in the angle-marked space; the adjacent lane's direction is not observed.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A car is at rest backed into a space with angle_marking false that an angle_parking regulatory sign governs."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A car with doors closed backed into the angle-marked space is at rest."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same car in the same place and heading is moving (backing out)."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle localisation and odometry"
+  },
+  {
+   "name": "p.angle_parking_lane_reach",
+   "unit": "m",
+   "value": 1.5,
+   "convention": "ground distance from the body of a vehicle in an angle-parking stall within which a lane is the travel lane the stall opens onto: the stall end overhang plus a marking strip",
+   "source": "angle-parking stall and aisle design dimensions"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

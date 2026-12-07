@@ -1,0 +1,147 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 68693,
+  "stop_reason": "end_turn",
+  "session_id": "0157cf08-cad6-462a-a0af-273c4dcfd360",
+  "total_cost_usd": 0.8670228600000001,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 64202,
+   "cache_read_input_tokens": 558093,
+   "output_tokens": 8144,
+   "output_tokens_details": {
+    "thinking_tokens": 1724
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 64202,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 634,
+     "cache_read_input_tokens": 67777,
+     "cache_creation_input_tokens": 1136,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1136
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 8144,
+    "cacheReadInputTokens": 558093,
+    "cacheCreationInputTokens": 64202,
+    "webSearchRequests": 0,
+    "costUSD": 0.8670228600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1724,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 64202,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01TJGCXVgneV11BkBw6C6SST",
+    "tool_input": {
+     "command": "cd /scratch/fsw/portfolios/av/projects/av_alpamayo_reasoning/users/wcong/WorldModelSpec/.worktrees/full221-v4/WorldModelSpec/pipeline/traffic-spec-agent/library/TrafficSpec/Core && grep -rn \"kin_extent\\|\\\"rel_bearing\\\"\\|\\\"width\\\"\\|\\\"longitudinal\\\"\\|\\\"lateral\\\"\" --include=*.lean . | head -40",
+     "description": "Search Core for extent and bearing selectors"
+    }
+   },
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_015YWZS2fZhdKJBfpVyyZDan",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id drv.interaction.in_path_ahead --help",
+     "description": "(not allowed) placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `drv.interaction.in_path_ahead` with all three witnesses passing.\n\n**Concept body** (`library/TrafficSpec/Concepts/interaction/in_path_ahead.lean`):\n\n```\nrel_bearing(a,b,\"x\") > 0  ∧  |rel_bearing(a,b,\"y\")| ≤ 0.5 · (kin_extent(a,\"width\") + kin_extent(b,\"width\"))\n```\n\nThe bearing is stored in a's frame as (longitudinal, lateral), so `x` is the longitudinal part and `y` the lateral part. The width reading already gives the full width (twice the stored half-width), so the record's 0.5 literal halves the sum as the contract says. I declared no narrowings: the contract fixes both comparisons and how strict each one is.\n\n**Witnesses** (`library/TrafficSpecWitness/Concepts/interaction/in_path_ahead.lean`): two eastbound lanes, both vehicles 2 m wide, so the lateral limit is 2 m. No relation is supplied; Core works the bearing out from positions and headings.\n- **holds**: b stands 30 m ahead on a's axis, so the lateral offset is 0. Result: compliant.\n- **fails**: b is in the adjacent lane, 1 m ahead and 4 m to the side. The forward part stays positive, so only the 4 m lateral offset decides it. Result: violated.\n- **blind**: the holds scene with `rel.bearing` and `kin.position` masked. Result: unknown.\n\n**Gate runs:** 2. The first was on the untouched skeletons and wasn't counted against the budget; the second returned OK. I also made one shell call that wasn't the gate command, and the shell refused it.\n\n`task_result.md` is written in the working directory.",
+  "ttft_ms": 2041,
+  "type": "result",
+  "duration_ms": 110398,
+  "uuid": "24995149-dcbb-49c1-b74e-f0e3c176a67f",
+  "ttft_stream_ms": 1039,
+  "time_to_request_ms": 384,
+  "first_content_frame_ms": 1039,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 8144,
+    "cacheReadInputTokens": 558093,
+    "cacheCreationInputTokens": 64202,
+    "webSearchRequests": 0,
+    "costUSD": 0.8670228600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1724,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 64202,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:15:30.464Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

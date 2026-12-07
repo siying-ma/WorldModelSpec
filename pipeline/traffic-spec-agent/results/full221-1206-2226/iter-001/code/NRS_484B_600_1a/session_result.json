@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 346786,
+  "stop_reason": "end_turn",
+  "session_id": "1749429b-0501-4e9f-aa1c-474e14b62bd6",
+  "total_cost_usd": 2.44181674,
+  "usage": {
+   "input_tokens": 42,
+   "cache_creation_input_tokens": 127026,
+   "cache_read_input_tokens": 2019787,
+   "output_tokens": 39975,
+   "output_tokens_details": {
+    "thinking_tokens": 18993
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 127026,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 883,
+     "cache_read_input_tokens": 128739,
+     "cache_creation_input_tokens": 2998,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2998
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 42,
+    "outputTokens": 39975,
+    "cacheReadInputTokens": 2019787,
+    "cacheCreationInputTokens": 127026,
+    "webSearchRequests": 0,
+    "costUSD": 2.44181674,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18993,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 127026,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01K4FwpNr2TnxFi7g6f6GnuF",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_600_1a --help 2>/dev/null | head -0",
+     "description": "(not run — placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 33,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_600_1a: 17 witnesses, one declared narrowing, and four of the six counted gate runs used.\n\n**The rule**\n- **Who it covers:** a vehicle under DEF-NRS-484A-320, and it applies where the vehicle's footprint is on a highway.\n- **What it requires:** all four bounds from the blueprint hold:\n  1. **Sight:** the stopping distance is within the sight distance and the visibility, and in darkness within the headlamp distance.\n  2. **Traffic:** the stopping distance is within the gap to each road user in the path ahead, plus that road user's own stopping distance.\n  3. **Curve:** speed² × curvature is at most the accepted lateral acceleration.\n  4. **Width:** twice the lane-keeping deviation fits in the lane width minus the vehicle's width.\n- **No literal 2 and no division:** each stopping bound is multiplied through by 2d, and 2d is written `d + d`.\n\n**One reading I chose:** the blueprint names no region for `st.sight_distance`, so I read it at every highway region the vehicle occupies. It is declared as a `reading` narrowing on r3.\n\n**What went wrong on the way**\n- **Stack overflow:** I first selected the braking deceleration (ice, else wet road or rain, else dry) with a nested `Term.cond`. The gate overflowed its stack on that every time (GATE_TIMEOUT). Shrinking the witness geometry from 3000 m to 400 m regions didn't help.\n- **The fix:** I rewrote the selection as three exclusive cases, which ended the overflow. It gives the same result wherever the surface conditions are observed.\n- **Gate fault:** `Term.cond` is the form the instructions recommend for choosing among bounds, so the gate failing on it looks like a harness problem.\n- **VACUOUS:** the case split then made the visibility, headlamp and traffic bounds in the ice and wet cases unexercised. I added branch_8 to branch_13, each violating exactly one of them.\n\n**Witnesses:** the 7 planned scenarios plus 10 branches I added. Between them they cover every bound under each surface condition, with permit compliant, idle not applicable and blind (speed masked) unknown.\n\n`node_report.json` records the forced case split and the possible gate fault for review.\n\nFiles are in `…/results/full221-1206-2226/iter-001/code/NRS_484B_600_1a/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 27418,
+  "type": "result",
+  "duration_ms": 2901025,
+  "uuid": "3fea596c-bfa3-4ff3-a313-eb8016f5b522",
+  "ttft_stream_ms": 1407,
+  "time_to_request_ms": 461,
+  "first_content_frame_ms": 1407,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 42,
+    "outputTokens": 39975,
+    "cacheReadInputTokens": 2019787,
+    "cacheCreationInputTokens": 127026,
+    "webSearchRequests": 0,
+    "costUSD": 2.44181674,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18993,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 127026,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:40:17.377Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

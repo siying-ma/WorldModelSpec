@@ -1,0 +1,424 @@
+{
+ "verdict": "OK",
+ "details": [
+  "11 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "r"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        "exists_region": {
+         "lit": "roadway"
+        },
+        "var": "r"
+       },
+       {
+        "not": {
+         "body": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "b"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         "exists_region": {
+          "lit": "bicycle_lane_or_path"
+         },
+         "var": "b"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-025::bicycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484B-017::electric_bicycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484B-018::electric_scooter"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_777_3",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-777-3"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "cmp": "gt",
+     "lhs": {
+      "aggregate": "count",
+      "of": {
+       "lit": {
+        "den": 1,
+        "num": 0
+       },
+       "unit": "metre"
+      },
+      "var": "u",
+      "where": {
+       "or": [
+        {
+         "same": [
+          {
+           "var": "u"
+          },
+          {
+           "var": "s"
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "and": [
+            {
+             "not": {
+              "same": [
+               {
+                "var": "u"
+               },
+               {
+                "var": "s"
+               }
+              ]
+             }
+            },
+            {
+             "and": [
+              {
+               "or": [
+                {
+                 "args": [
+                  {
+                   "var": "u"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-025::bicycle"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "or": [
+                  {
+                   "args": [
+                    {
+                     "var": "u"
+                    },
+                    {
+                     "lit": "DEF-NRS-484B-017::electric_bicycle"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "u"
+                    },
+                    {
+                     "lit": "DEF-NRS-484B-018::electric_scooter"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "not": {
+                "args": [
+                 {
+                  "var": "u"
+                 }
+                ],
+                "derived": "drv_motion_at_rest",
+                "params": [
+                 {
+                  "param": "p.halt_speed_tolerance"
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "u"
+              }
+             ],
+             "derived": "drv_interaction_abreast",
+             "params": [
+              {
+               "param": "p.following_heading_tolerance"
+              },
+              {
+               "param": "p.abreast_lateral_gap"
+              }
+             ]
+            },
+            {
+             "body": {
+              "and": [
+               {
+                "and": [
+                 {
+                  "not": {
+                   "same": [
+                    {
+                     "var": "v"
+                    },
+                    {
+                     "var": "s"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "and": [
+                   {
+                    "or": [
+                     {
+                      "args": [
+                       {
+                        "var": "v"
+                       },
+                       {
+                        "lit": "DEF-NRS-484A-025::bicycle"
+                       }
+                      ],
+                      "atom": "ru_aggregate",
+                      "params": []
+                     },
+                     {
+                      "or": [
+                       {
+                        "args": [
+                         {
+                          "var": "v"
+                         },
+                         {
+                          "lit": "DEF-NRS-484B-017::electric_bicycle"
+                         }
+                        ],
+                        "atom": "ru_aggregate",
+                        "params": []
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "v"
+                         },
+                         {
+                          "lit": "DEF-NRS-484B-018::electric_scooter"
+                         }
+                        ],
+                        "atom": "ru_aggregate",
+                        "params": []
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   {
+                    "not": {
+                     "args": [
+                      {
+                       "var": "v"
+                      }
+                     ],
+                     "derived": "drv_motion_at_rest",
+                     "params": [
+                      {
+                       "param": "p.halt_speed_tolerance"
+                      }
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "and": [
+                 {
+                  "not": {
+                   "same": [
+                    {
+                     "var": "v"
+                    },
+                    {
+                     "var": "u"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "v"
+                     }
+                    ],
+                    "derived": "drv_interaction_abreast",
+                    "params": [
+                     {
+                      "param": "p.following_heading_tolerance"
+                     },
+                     {
+                      "param": "p.abreast_lateral_gap"
+                     }
+                    ]
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "v"
+                     },
+                     {
+                      "var": "u"
+                     }
+                    ],
+                    "derived": "drv_interaction_abreast",
+                    "params": [
+                     {
+                      "param": "p.following_heading_tolerance"
+                     },
+                     {
+                      "param": "p.abreast_lateral_gap"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             "exists_user": "v"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "rhs": {
+      "lit": {
+       "den": 1,
+       "num": 2
+      },
+      "unit": "count"
+     }
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "843598ccf99f02b2c6d10548",
+  "candidate_digest": "50473908a7840ec19d827faca3fe65eaa3b8b1ee04bc8796ef8aae62a8db564b"
+ }
+}

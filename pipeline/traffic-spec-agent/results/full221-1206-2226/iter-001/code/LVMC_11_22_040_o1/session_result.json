@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 82575,
+  "stop_reason": "end_turn",
+  "session_id": "6175cad4-4f44-42f7-aaa3-2c4fc422a9de",
+  "total_cost_usd": 0.8116706400000001,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 60439,
+   "cache_read_input_tokens": 236152,
+   "output_tokens": 10355,
+   "output_tokens_details": {
+    "thinking_tokens": 3326
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 60439,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 683,
+     "cache_read_input_tokens": 63785,
+     "cache_creation_input_tokens": 1365,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1365
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 10355,
+    "cacheReadInputTokens": 236152,
+    "cacheCreationInputTokens": 60439,
+    "webSearchRequests": 0,
+    "costUSD": 0.8116706400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3326,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 60439,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used), with all 10 witnesses passing.\n\n**The rule** (`LVMC_11_22_040_o1.lean`):\n- **Who it applies to:** a vehicle, written as the `DEF-NRS-484A-320::vehicle` aggregate.\n- **When it applies:** the vehicle's footprint overlaps a sidewalk region and does not overlap a driveway entrance recorded as private. The driveway exception is negated here, as the record says. If the vehicle is on an entrance whose private status isn't recorded, the result is unknown.\n- **What it requires:** the vehicle is at rest, using the `drv.motion.at_rest` concept with `p.halt_speed_tolerance`.\n- **Case:** I added `within_sidewalk_area` (requires halt). The record declares it, but the harness skeleton had no `cases` field.\n\nI declared no narrowings. The driveway exception only appears in the applicability, because it's about where the vehicle is rather than about the sidewalk region the rule selects.\n\n**The witnesses** all use one street: a roadway, a sidewalk, and a driveway entrance crossing the sidewalk.\n- **Planned seven:** the vehicle drives on the sidewalk at 5 m/s (`forbid`, `drive`), creeps at 1 m/s (`creep`), or stands still (`permit`, `halt`). `idle` has it crossing at a private entrance, and `blind` is the driving scene with its speed masked.\n- **Three I added:** the car only on the roadway (not applicable), the car moving across an entrance recorded as not private (violated), and a pedestrian on the sidewalk (not applicable, since the class doesn't hold).\n\nThis rule only judges driving on the sidewalk. The \"permit such vehicle to stand thereon\" clause (span `o2`) belongs to the sibling node, so a car standing on the sidewalk counts as compliant here.\n\nI didn't write `node_report.json` because no doubt is left open. `task_result.md` is in the working directory.",
+  "ttft_ms": 18168,
+  "type": "result",
+  "duration_ms": 94756,
+  "uuid": "0d27bd8a-efa7-4979-9038-a99cdbd7797f",
+  "ttft_stream_ms": 1092,
+  "time_to_request_ms": 425,
+  "first_content_frame_ms": 1092,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 10355,
+    "cacheReadInputTokens": 236152,
+    "cacheCreationInputTokens": 60439,
+    "webSearchRequests": 0,
+    "costUSD": 0.8116706400000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3326,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 60439,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:24:10.463Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

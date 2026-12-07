@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 81966,
+  "stop_reason": "end_turn",
+  "session_id": "0723e52e-cf61-480c-a2ac-b6810474d12e",
+  "total_cost_usd": 0.7732681,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 58804,
+   "cache_read_input_tokens": 180135,
+   "output_tokens": 9824,
+   "output_tokens_details": {
+    "thinking_tokens": 3835
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 58804,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 719,
+     "cache_read_input_tokens": 62248,
+     "cache_creation_input_tokens": 1267,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1267
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 9824,
+    "cacheReadInputTokens": 180135,
+    "cacheCreationInputTokens": 58804,
+    "webSearchRequests": 0,
+    "costUSD": 0.7732681,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3835,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 58804,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6), reporting 5 witnesses and 8 names, with no other rules composed. Nothing was changed after that run.\n\n**The rule** (`NRS_484B_290_o1.lean`) follows the node's mapping exactly, with no narrowings:\n- **Who it covers:** `s` is a member of the aggregate `DEF-NRS-484A-320::vehicle`, and `p` is of the blind-pedestrian class (`ru_pedestrian_with_white_cane_or_guide_animal`).\n- **When it applies:** `p` is on some `highway` region (`rel_occupies`). In addition, either the vehicle's and pedestrian's centres approach each other within the conflict horizon (`prim_closest_approach_within`), or the gap between their bodies (`rel_surface_gap`) is below the encounter reach.\n- **What it requires:** `s` is at rest (`drv_motion_at_rest`). Otherwise the approach must not bring the centres closer than the conflict clearance within the horizon (`prim_closest_approach_distance`).\n- **Unwritten span:** the words \"of this State\" (s3) stay as the node's residue.\n\nThe node left one small choice open. I read `rel_surface_gap` without a component, which gives the straight-line distance between the bodies, as its contract says.\n\n**The witnesses** use one highway rectangle and three observations 0.5 s apart:\n\n| Scenario | Scene | Verdict |\n|---|---|---|\n| `forbid` | A moving vehicle and a crossing blind pedestrian; their centres meet within 1–2 s | violated |\n| `permit` | Same pedestrian; the vehicle waits at rest 6 m back | compliant |\n| `idle` | The pedestrian stands 40 m behind a vehicle driving away | not applicable |\n| `blind` | Same as `forbid`, with `rel.occupies` not observed | unknown |\n| `branch_1` | The two approach each other, but their closest approach is 13 m | compliant |\n\nNo doubts were left open, so I did not write a `node_report.json`. The write-up is in `task_result.md` in the working directory.",
+  "ttft_ms": 36561,
+  "type": "result",
+  "duration_ms": 1202479,
+  "uuid": "7ebd854d-83ba-46de-a3d1-8fc005de1e12",
+  "ttft_stream_ms": 1257,
+  "time_to_request_ms": 477,
+  "first_content_frame_ms": 1258,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 9824,
+    "cacheReadInputTokens": 180135,
+    "cacheCreationInputTokens": 58804,
+    "webSearchRequests": 0,
+    "costUSD": 0.7732681,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3835,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 58804,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:20:23.695Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

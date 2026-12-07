@@ -1,0 +1,273 @@
+{
+ "node_id": "NRS_484B_557_o2",
+ "law_refs": [
+  "NRS-484B-557"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "x1",
+   "text": "The Department of Transportation, and local authorities with the approval of the Department of Transportation, may designate dangerous highway grade crossings of railroads",
+   "role": "condition"
+  },
+  {
+   "id": "x2",
+   "text": "and erect official traffic-control devices at such crossings directing a stop.",
+   "role": "condition"
+  },
+  {
+   "id": "x3",
+   "text": "When such stop signs are erected",
+   "role": "trigger"
+  },
+  {
+   "id": "x4",
+   "text": "the driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "x5",
+   "text": "shall stop within 50 feet but not less than 15 feet from the nearest track of such a grade crossing",
+   "role": "condition"
+  },
+  {
+   "id": "x6",
+   "text": "and afterward may proceed only upon exercising",
+   "role": "obligation"
+  },
+  {
+   "id": "x7",
+   "text": "due care",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "x1",
+   "atoms": [
+    "st.railway_crossing"
+   ],
+   "derived": [],
+   "justification": "st.railway_crossing: 'level crossing of a railway with the roadway, and its nearest rail; kind ∈ {railroad, streetcar}': a highway grade crossing of a railroad is a crossing of kind railroad. The designation is a legal status read through the stop sign erected for the crossing (observable reading, status)."
+  },
+  {
+   "span": "x2",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.governs",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The official devices directing a stop are stop signs (dev.stop_sign 'regulatory sign requiring a full halt') governing (dev.governs) the approach carrier (st.travel_region); their official status is read through their presence."
+  },
+  {
+   "span": "x3",
+   "atoms": [
+    "dev.stop_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.railway_crossing",
+    "st.highway",
+    "st.on_way",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "'such stop signs' are read, as in the sibling node, through a stop sign governing the carrier c s occupies with the railroad crossing r on c's highway (st.on_way, st.highway) ahead of s along c (prim.region_offset_along positive)."
+  },
+  {
+   "span": "x4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'any vehicle' is DEF-NRS-484A-320::vehicle; 'the driver of' is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "x5",
+   "atoms": [
+    "st.region_geometry",
+    "st.railway_crossing",
+    "prim.region_offset_along",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The required stop is the referent of 'afterward': an earlier observation at which s was at rest (drv.motion.at_rest, DEF-NRS-484A-255 'complete cessation from movement') with the ground distance between its body and the crossing r (st.region_geometry) within the stated band, on a governed carrier with r ahead (prim.region_offset_along)."
+  },
+  {
+   "span": "x6",
+   "atoms": [
+    "st.region_geometry",
+    "rel.occupies",
+    "st.railway_crossing"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'proceed' after the stop: s no longer at rest (drv.motion.at_rest false) while it has not yet passed the crossing, read as its body within 50 ft of r on the approach or its footprint overlapping r (st.region_geometry, rel.occupies). 'may proceed only upon' makes the care the condition of proceeding: proceeding without it is the breach."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "x7",
+   "standard": "due care",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "s proceeds with due care where no other road user (a train included) approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance: proceeding into a serious traffic conflict is the want of care the outcome shows",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (DEF-NRS-484A-320::vehicle), a railway crossing r of kind railroad lies on a highway on which a carrier c governed by a stop sign lies (dev.governs, dev.stop_sign, st.on_way, st.highway), s is not at rest (drv.motion.at_rest false, p.halt_speed_tolerance), and since an earlier observation at which s was at rest on such a carrier with r ahead of it (prim.region_offset_along > 0) at a ground distance between its body and r (st.region_geometry) of at least the literal 15 ft and at most the literal 50 ft, s has stayed within 50 ft of r on such a carrier with r ahead of it or with its footprint overlapping r (rel.occupies), and still does at the observation.",
+ "obligation": "Violated where some road user u other than s approaches s within p.conflict_horizon (prim.closest_approach_within s u) to a closest-approach centre distance (prim.closest_approach_distance s u) below p.conflict_clearance; compliant otherwise. Surrogate: due care is read through the absence of a serious traffic conflict while s proceeds after its stop and before it has passed the crossing.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "x1",
+   "why": "The designation of a dangerous crossing is read through the stop sign present for the crossing.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "x2",
+   "why": "The official status of the devices is read through their presence.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "x4",
+   "why": "'the driver of any vehicle' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "x7",
+   "why": "'due care' is a standard of conduct whose exercise is not observed; it is read through its outcome, the absence of a serious traffic conflict while proceeding (surrogate).",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car halts 30 ft from the nearest rail on a lane governed by a stop sign, then moves onto the crossing while a train 40 m away approaches at 15 m/s, closing to within 1 m centre distance in 2 s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car halts 30 ft from the nearest rail, waits until no train or vehicle approaches, then crosses."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car is at rest 30 ft from the nearest rail on the governed lane and has not moved since."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the car's speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The car crosses without ever having been at rest within 15 to 50 ft of the rail (the stop duty of the sibling node is breached; this duty never arises)."
+  }
+ ],
+ "literals": [
+  {
+   "span": "x5",
+   "text": "50 feet",
+   "value": 50,
+   "unit": "ft"
+  },
+  {
+   "span": "x5",
+   "text": "15 feet",
+   "value": 15,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floors of automotive tracking and odometry"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique time-to-collision thresholds"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger car dimensions, AASHTO"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

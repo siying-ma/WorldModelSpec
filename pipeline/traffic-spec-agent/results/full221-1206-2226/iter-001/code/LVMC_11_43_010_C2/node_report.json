@@ -1,0 +1,5 @@
+{"doubts": [
+  {"span": "c7",
+   "why": "The record bounds the history of the lane duty (and of the c5 intention) 'from the latest entry of s into r ... up to the exit, never before it'. The only claimed reading of that entry is inside drv.motion.heading_change_since_entry; drv.position.enters_region is not claimed, and writing `rises (rel_occupies s r)` would copy its body. The rule therefore bounds both searches with `since (rel_occupies s r ∨ drv_position_leaves_region s r) (…)`: the stretch of continuous occupancy of r back from the exit. This equals the latest visit except when s leaves r and re-enters at the very next observation: the observation of leaving satisfies the `leaves` disjunct, so the search runs on into the earlier visit, while the heading change restarts at the re-entry.",
+   "check": "Decide whether that one-observation flicker case matters, or whether the node should claim drv.position.enters_region so the history can be bounded by the concept's entry event exactly."}
+]}

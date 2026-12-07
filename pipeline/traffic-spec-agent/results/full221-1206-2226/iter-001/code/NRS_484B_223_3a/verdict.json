@@ -1,0 +1,95 @@
+{
+ "verdict": "OK",
+ "details": [
+  "5 witnesses, 5 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "rises": {
+     "not": {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "r"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "centre_turn_lane"
+      },
+      "var": "r"
+     }
+    }
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_223_3a",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-223-3a"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "cmp": "ge",
+     "lhs": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "centre_turn_lane"
+       }
+      ],
+      "params": [
+       {
+        "param": "p.heading_since_step_carla_scene_graph"
+       }
+      ],
+      "quantity": "drv_motion_heading_change_since_entry_into_kind"
+     },
+     "rhs": {
+      "param": "p.turn_heading_min"
+     }
+    },
+    "length": {
+     "param": "p.left_turn_completion_time"
+    },
+    "subject": "s",
+    "within": "time"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "799171596327b3b58f6c6c5c",
+  "candidate_digest": "0a11ae17349f185372192714413cdf02fedf4eddef9e98f2a6a799315b483dc8"
+ }
+}

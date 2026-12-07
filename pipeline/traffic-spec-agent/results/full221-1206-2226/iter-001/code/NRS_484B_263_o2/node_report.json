@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "t5",
+   "why": "t5 ('whose proximity constitutes an immediate hazard') is mapped to approach within p.yield_critical_gap (5 s) to a closest centre distance at most p.conflict_clearance; t7 to approach within p.conflict_horizon (3 s) to the same clearance. The obligation conjoins both, as the record states. With the reading's values (3 s < 5 s, same clearance), the t7 conjunct implies the t5 one, so the immediate-hazard standard never decides a verdict on its own: the duty is in effect the 3 s conflict test.",
+   "check": "Whether the immediate-hazard standard and the no-reasonable-safety standard should be the same test, or whether the record means something else by joining them (e.g. a hazard by the 5 s gap that persists until the 3 s conflict test clears, which would need a temporal operator rather than a conjunction)."},
+  {"span": "t2",
+   "why": "The record has the subject 'last entered' L while overlapping L0 and still overlap L0. Written as `since (occ s L ∧ occ s L0) (enters_region s L ∧ occ s L0)` in either direction between a ramp lane R and a lane T that is no ramp lane (`not (exists ramp_lane q, same q T)`). The entry must be inside the recording: a trace starting with the subject already straddling is not applicable until a recorded entry.",
+   "check": "Whether a straddle whose entry precedes the recording should engage the rule (it does not here)."}
+]}

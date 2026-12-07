@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 383377,
+  "stop_reason": "end_turn",
+  "session_id": "29e60c87-0a1a-45f6-9ba0-26e749cacc1d",
+  "total_cost_usd": 2.6595676800000008,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 152124,
+   "cache_read_input_tokens": 1598824,
+   "output_tokens": 44046,
+   "output_tokens_details": {
+    "thinking_tokens": 28412
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 152124,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 913,
+     "cache_read_input_tokens": 154151,
+     "cache_creation_input_tokens": 2684,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2684
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 44046,
+    "cacheReadInputTokens": 1598824,
+    "cacheCreationInputTokens": 152124,
+    "webSearchRequests": 0,
+    "costUSD": 2.6595676800000008,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28412,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 152124,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_016tTnxy6c1rznVNNx76YkxM",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_777_1_o2 2>&1 | head -0; echo",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first of six runs: all 17 witnesses passed, and the rule declares no narrowings.\n\n**The rule** (`NRS_484B_777_1_o2.lean`):\n- **Who and when it applies:** a moving bicycle, e‑bike or e‑scooter on a roadway that is passing a vehicle. The vehicle is either standing, or moving in the same direction.\n- **The duty:** the gap between the rider and every such vehicle must be at least `p.bicycle_passing_clearance`.\n- **The three exceptions,** each of which counts as meeting the duty:\n  - (a) The rider's speed is lawful and keeps up with nearby traffic. \"Lawful\" means at or under every speed‑limit sign that governs a region the rider is in, except minimum‑speed signs. A sign counts only while every beacon governing that region is flashing.\n  - (b) The rider has declared a left turn at the roadway it is on.\n  - (c) Riding further right is not safe, which covers three cases:\n    - an obstruction on the rider's right, closer than the road edge and within reach;\n    - a vehicle, bicycle or pedestrian on the right, closer than the road edge and abreast or ahead within reach;\n    - a lane the rider is in that is narrower than `p.shared_lane_width`.\n\n**The witnesses:** besides the six the node planned, I added `branch_3` to `branch_13` so that every condition in the rule decides at least one witness. They cover each kind of road user or object on the right, a lawful‑speed case, a sign over the rider's speed (beacon flashing, then dark), a declared left turn, and an e‑scooter and an e‑bike rider. In `forbid` the parked car stands beyond the right road edge, so the car itself doesn't trigger exception (c).\n\n**One doubt, in `node_report.json`:** the claimed atoms can't say whether an obstruction is \"abreast of or ahead of\" the rider. So an obstruction counts if it is on the right, closer than the road edge and within reach of the rider's body. That also lets an obstruction *behind* the rider trigger the exception, which is broader than the wording. A reviewer should decide whether that's acceptable or whether the node should claim a primitive for distance along the rider's heading, such as `prim.region_offset_along`.\n\nSeparately, I once tried a wrapped version of the gate command by mistake. The hook refused it, so it was not a gate run and didn't count against the budget.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_777_1_o2`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 56669,
+  "type": "result",
+  "duration_ms": 415203,
+  "uuid": "9074b88f-3361-4686-b19a-4eaca8edbb15",
+  "ttft_stream_ms": 1450,
+  "time_to_request_ms": 522,
+  "first_content_frame_ms": 1450,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 44046,
+    "cacheReadInputTokens": 1598824,
+    "cacheCreationInputTokens": 152124,
+    "webSearchRequests": 0,
+    "costUSD": 2.6595676800000008,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28412,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 152124,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:07:26.282Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

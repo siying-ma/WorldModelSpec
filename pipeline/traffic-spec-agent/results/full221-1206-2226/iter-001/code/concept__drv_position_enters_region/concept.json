@@ -1,0 +1,52 @@
+{
+ "concept_id": "drv.position.enters_region",
+ "kind": "formula",
+ "contract": "The road user enters the region at the observation: its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation, read as a rise of that occupancy. It is an event: true at the observation of entry only, false at the later observations at which the road user stays in the region and at every observation at which it is outside the region, and unknown where the occupancy at the observation or at the one before it is unobserved. Not denoted: being in the region after the entry, crossing a line or a mark, the carrier or way the road user came from, or the direction of its motion.",
+ "args": [
+  {
+   "name": "s",
+   "sort": "track"
+  },
+  {
+   "name": "r",
+   "sort": "region"
+  }
+ ],
+ "params": [],
+ "elements": [
+  {
+   "span": "its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "concepts": [],
+   "justification": "rel.occupies is \"a road user's footprint overlaps a lane / region\"; an entry is the observation at which that overlap becomes true. The region is the caller's own, passed as a formal, so the concept never finds a region for itself."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A car's footprint is outside the intersection at one observation and overlaps it at the next: at that next observation it enters."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "A car has been inside the intersection for several observations: at the judged observation it does not enter."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The source does not report whether the car overlaps the intersection at the observation before the judged one.",
+   "masked": [
+    "rel.occupies"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_12_070_A_o2",
+  "LVMC_11_12_070_B"
+ ]
+}

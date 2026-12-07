@@ -1,0 +1,246 @@
+{
+ "node_id": "LVMC_11_52_300",
+ "law_refs": [
+  "LVMC-11-52-300"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Except for a motor vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s2",
+   "text": "no person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall park",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "on any",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "for a period of time longer than thirty minutes",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "between the hours of one a.m. and six a.m. of any day",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is the term DEF-NRS-484A-130 defines (\"every vehicle which is self-propelled but not operated upon rails\"), admitted as DEF-NRS-484A-130::motor_vehicle; ru.aggregate carries \"membership of a legal aggregate\" by that id. The exception removes the members of that aggregate from the duty; ru.motor_vehicle is not used, its contract saying it is \"Not a stand-in for: 'vehicle' as a legal aggregate\" and the word here being the admitted aggregate."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is \"the road user whose conduct a rule judges (the ego)\"; the person who parks is read through the parked vehicle's conduct (observable_reading of agency), the vehicle being the road user judged; it is no class and no aggregate."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'park' is the word DEF-NRS-484A-155 defines: \"the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\"; drv.motion.standing denotes the vehicle \"at rest ... and none of its doors is open\", an open door being the observable conduct of loading or unloading, so the definition's exception is carried with the word."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the term DEF-NRS-484A-320 defines (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate carries it by its id, never expanded into classes."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'on any' places the vehicle on the way the next word names, the street, which DEF-NRS-484A-265 defines as \"the entire width between the boundary lines of every highway inside the territorial limits of a city\"; st.highway is \"the entire public way between its boundary lines, including sidewalks and shoulders\", the whole width the definition names (it is \"Not a stand-in for: the roadway\", and the street is not read as the roadway); rel.occupies (\"a road user's footprint overlaps a lane / region\") anchors the vehicle on its own highway. The city-limits part of the definition is carried by the assumption on s6."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "kin.time"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'for a period of time longer than thirty minutes' measures the vehicle's current period of parking on the street: the time since standing on a highway (drv.motion.standing with rel.occupies over st.highway) last became true, read from kin.time, \"instant of observation of a scene\", and compared strictly with the stated thirty minutes."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "s6",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  },
+  {
+   "span": "s8",
+   "id": "asm.between_one_am_and_six_am",
+   "meaning": "the trace's observations fall between one a.m. and six a.m. local time"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "the words limit how long a vehicle may remain parked on a street at night"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s1",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) that is not a motor vehicle (ru.aggregate DEF-NRS-484A-130::motor_vehicle false); at the judged observation it is standing (drv.motion.standing, p.halt_speed_tolerance) with its footprint on some highway (rel.occupies over st.highway); the trace declares asm.within_city_limits and asm.between_one_am_and_six_am.",
+ "obligation": "Violated where the time since s last began standing on a highway (Term.sinceRise of: drv.motion.standing of s and rel.occupies of s over some st.highway) is greater than thirty minutes (literal); compliant where it is not greater; unknown where the standing or the occupancy at an observation it depends on is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s3",
+   "why": "park is read through drv.motion.standing: the purpose of loading or unloading merchandise or passengers that the definition excepts is read through the conduct it explains, a door open while the vehicle is at rest",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s2",
+   "why": "the person who parks is read through the controlled conduct of the vehicle parked, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "'for a period of time longer than thirty minutes' is read as one continuous period of parking on a street, counted from the observation at which the current period began (or from the first observation where it holds from the start of the recording); the hours condition is carried as a trace assumption covering every observation, so every counted moment lies between one a.m. and six a.m.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A trailer tracked on its own (vehicle, not a motor vehicle) comes to rest on a city street at 02:00 with its doors closed and stays; the trace declares the city-limits and one-to-six a.m. assumptions; at 02:40 it has stood there forty minutes."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same trailer has stood on the street for ten minutes at the judged observation, assumptions declared."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A passenger car, a motor vehicle, stands on the street for forty minutes at 03:00 with both assumptions declared."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The trailer is at rest for forty minutes at 02:00 with assumptions declared, but the source does not report which regions its footprint overlaps.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A trailer tracked on its own has stood on a city street since 02:00 with assumptions declared; at 02:40 it is still at rest there."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "The same trailer, after standing from 02:00, is moving along the street at 02:40 (being towed off at 3 m/s): it is not parked at the judged observation."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s7",
+   "text": "thirty minutes",
+   "value": 30,
+   "unit": "min"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of object-tracking sources used for standstill detection"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

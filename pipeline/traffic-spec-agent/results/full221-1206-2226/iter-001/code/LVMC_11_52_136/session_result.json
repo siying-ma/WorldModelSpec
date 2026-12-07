@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 61194,
+  "stop_reason": "end_turn",
+  "session_id": "a6495f59-9981-43c2-9d4c-1bf7cceedc6b",
+  "total_cost_usd": 0.7279958400000002,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 55929,
+   "cache_read_input_tokens": 287172,
+   "output_tokens": 7845,
+   "output_tokens_details": {
+    "thinking_tokens": 1418
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 55929,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 626,
+     "cache_read_input_tokens": 59559,
+     "cache_creation_input_tokens": 1081,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1081
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 7845,
+    "cacheReadInputTokens": 287172,
+    "cacheCreationInputTokens": 55929,
+    "webSearchRequests": 0,
+    "costUSD": 0.7279958400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1418,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 55929,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I finished the node `LVMC_11_52_136` and the gate returned **OK** on the second of six runs (7 witnesses, nothing composed).\n\n**The rule:**\n- **Who it applies to:** the road user being judged (`ru_subject s`) who is a vehicle under `DEF-NRS-484A-320::vehicle`.\n- **When it applies (q4):** the subject's footprint overlaps a parking space whose designation is `access_aisle`.\n- **The duty (q2):** the subject is not standing (`drv_motion_standing` with `p.halt_speed_tolerance`), checked at every observation where the rule applies.\n- **Purpose:** standing or parking, as the node declares.\n\n**Gate runs:**\n1. `UNUSED_CLAIM ru_subject`: the node claims `ru.subject` but I hadn't used it in any formula. I added it to the subject's class, next to the vehicle check.\n2. `OK`.\n\n**Witnesses:** an access aisle with a disabled space beside it and a general space further away. In every scene the subject is a motor vehicle. Each scenario has three instants 100 ms apart:\n\n| Scenario | What happens | Verdict |\n|---|---|---|\n| `forbid`, `purpose_standing_or_parking_halt` | At rest in the aisle, doors closed | violated |\n| `permit` | At rest in the aisle, curb-side door open | compliant |\n| `idle` | At rest in the general space | not applicable |\n| `blind` | At rest in the aisle, door state not observed (`sig.door_open` masked) | unknown |\n| `branch_1`, `purpose_standing_or_parking_move` | Drives across the aisle at 5 m/s, doors closed | compliant |\n\nI added no narrowings and have no open doubts, so there is no `node_report.json`. The run log and choices are in `task_result.md` in the working directory.",
+  "ttft_ms": 12136,
+  "type": "result",
+  "duration_ms": 79477,
+  "uuid": "6716cb4d-11a1-45e8-bcce-530adc215d2d",
+  "ttft_stream_ms": 1267,
+  "time_to_request_ms": 404,
+  "first_content_frame_ms": 1267,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 7845,
+    "cacheReadInputTokens": 287172,
+    "cacheCreationInputTokens": 55929,
+    "webSearchRequests": 0,
+    "costUSD": 0.7279958400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1418,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 55929,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:38:20.049Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

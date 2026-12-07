@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "y5",
+   "why": "The record says the approach start, where several marks of the same kind mark c, is the last observation outside and short of each of them. The rule quantifies over each mark separately: each crosswalk (or pavement stop line) marking c is its own place, with its own event and its own approach start. Where two marks of one kind mark the same carrier, the start the rule uses for one mark may differ from the record's combined start.",
+   "check": "Is reading each mark separately acceptable, or must the approach start be the conjunction over all marks of the kind that mark c?"},
+  {"span": "y4",
+   "why": "The record bounds the safety search by 'the approach (from the approach start to the event)'. The rule searches for a conflict since the approach start only. Unlike the halt search, it is not also cut at a previous occurrence of the same event. Where s entered the mark, backed out without leaving the stopping zone and entered again, a conflict before the first entry still raises the duty at the second.",
+   "check": "Should the conflict search also end at the previous occurrence of the event, as the halt search does?"},
+  {"span": "y3",
+   "why": "The carrier c through which s approaches is read at the observation before the event (s on c and not yet in the entered region), using rises(occupies s O or not occupies s c). It is not read at the event observation itself. This follows the record's 'the observation before shows s's place relative to the mark through its carrier', but the selection's 'a carrier c that s occupies' could also be read at the event.",
+   "check": "Confirm that the approach carrier is read at the observation before the entry."}
+]}

@@ -1,0 +1,133 @@
+{
+ "digest": "e89614f138f26ea0b8cf656b5c589236b1b52d7d039b27a3d9ad2cdb57ada798",
+ "answer": {
+  "aggregate_id": "DEF-LVMC-11-02-090::limo",
+  "classifications": [
+   {
+    "class": "ru.bicycle",
+    "verdict": "supported",
+    "reason": "The bicycle contract describes a human-powered device, which the nested vehicle definition excludes and therefore cannot be a motor vehicle."
+   },
+   {
+    "class": "ru.bus",
+    "verdict": "supported",
+    "reason": "The bus contract does not settle limousine qualification, and the quoted contract of the included ru.limousine class ensures coverage of every member that qualifies."
+   },
+   {
+    "class": "ru.child",
+    "verdict": "supported",
+    "reason": "The class describes a pedestrian person rather than the motor vehicle required by the admitting words."
+   },
+   {
+    "class": "ru.commercial_motor_vehicle",
+    "verdict": "supported",
+    "reason": "Commercial-vehicle classification does not settle the additional limousine conditions, and the quoted exact-definition ru.limousine contract completely covers any admitted member."
+   },
+   {
+    "class": "ru.electric_bicycle",
+    "verdict": "supported",
+    "reason": "The nested motor-vehicle definition expressly excludes electric bicycles of the legal kind carried by this class."
+   },
+   {
+    "class": "ru.electric_scooter",
+    "verdict": "supported",
+    "reason": "The nested motor-vehicle definition expressly excludes electric scooters of the legal kind carried by this class."
+   },
+   {
+    "class": "ru.emergency_vehicle",
+    "verdict": "supported",
+    "reason": "Emergency-vehicle authorization neither establishes nor precludes the limousine conditions, and the quoted ru.limousine contract completely covers any admitted member."
+   },
+   {
+    "class": "ru.fire_apparatus",
+    "verdict": "supported",
+    "reason": "The fire-apparatus contract does not settle the limousine conditions, while every qualifying member falls within the included ru.limousine class under its quoted completeness contract."
+   },
+   {
+    "class": "ru.limousine",
+    "verdict": "supported",
+    "reason": "The quoted legal-classification contract expressly carries the definition under review in full."
+   },
+   {
+    "class": "ru.moped",
+    "verdict": "supported",
+    "reason": "The moped conditions do not establish or contradict the additional limousine conditions, and the quoted ru.limousine contract completely covers any admitted member."
+   },
+   {
+    "class": "ru.motor_vehicle",
+    "verdict": "supported",
+    "reason": "The general motor-vehicle contract does not settle the limousine qualifications, and the included ru.limousine class has the quoted exact-definition completeness contract required for coverage."
+   },
+   {
+    "class": "ru.motorcycle",
+    "verdict": "supported",
+    "reason": "The motorcycle contract does not decide the additional limousine qualifications, and every qualifying member is covered by the included ru.limousine class under its quoted contract."
+   },
+   {
+    "class": "ru.official_vehicle",
+    "verdict": "supported",
+    "reason": "Official or contracted road service does not settle limousine qualification, and the quoted ru.limousine contract completely covers any member that qualifies."
+   },
+   {
+    "class": "ru.pedestrian",
+    "verdict": "supported",
+    "reason": "The contract identifies the road user as a person rather than a motor vehicle, including when the person uses a wheelchair or mobility device."
+   },
+   {
+    "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+    "verdict": "supported",
+    "reason": "The contract expressly describes a pedestrian person, not the motor vehicle required by the definition."
+   },
+   {
+    "class": "ru.rail_vehicle",
+    "verdict": "supported",
+    "reason": "The class consists of devices used only on rails, whereas the nested motor-vehicle definition requires a vehicle not operated upon rails."
+   },
+   {
+    "class": "ru.school_bus",
+    "verdict": "supported",
+    "reason": "The school-bus contract requires design or use for more than ten passengers besides the driver, conflicting with the limousine definition's design-and-use limit of ten persons including the driver."
+   },
+   {
+    "class": "ru.taxicab",
+    "verdict": "supported",
+    "reason": "The taxicab conditions do not settle lengthening and limousine licensing, and the quoted ru.limousine contract completely covers any member satisfying the full definition."
+   },
+   {
+    "class": "ru.tour_or_shuttle_bus",
+    "verdict": "supported",
+    "reason": "The class carries a legal definition that expressly excludes a limousine under the definition being reviewed."
+   },
+   {
+    "class": "ru.tow_car",
+    "verdict": "supported",
+    "reason": "Exclusive towing-business use does not itself rule out commercial transport of persons in connection with that business, and the quoted ru.limousine contract completely covers any member satisfying all limousine conditions."
+   },
+   {
+    "class": "ru.trailer",
+    "verdict": "supported",
+    "reason": "The independently tracked trailer has no motor power and therefore cannot meet the nested requirement that a motor vehicle be self-propelled."
+   },
+   {
+    "class": "ru.transit_bus",
+    "verdict": "supported",
+    "reason": "The RTC-bus requirement of transportation for at least eleven persons including the driver conflicts with the limousine limit of ten persons including the driver."
+   },
+   {
+    "class": "ru.trimobile",
+    "verdict": "supported",
+    "reason": "The trimobile contract does not decide the additional limousine qualifications, and the quoted ru.limousine contract completely covers every member that qualifies."
+   },
+   {
+    "class": "ru.truck",
+    "verdict": "supported",
+    "reason": "The goods-carrying contract does not expressly make that use exclusive or otherwise settle limousine qualification, and the quoted ru.limousine contract completely covers any admitted member."
+   },
+   {
+    "class": "ru.vehicle_combination",
+    "verdict": "supported",
+    "reason": "The words and contract do not settle whether the whole tracked combination qualifies as a lengthened motor vehicle, and the included ru.limousine class supplies the quoted exact-definition completeness contract for any admitted combination."
+   }
+  ]
+ }
+}

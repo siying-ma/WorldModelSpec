@@ -1,0 +1,67 @@
+{
+ "concept_id": "drv.position.lateral_intrusion",
+ "kind": "quantity",
+ "contract": "The distance (m) by which road user u's body reaches across the boundary of region r lying beside it, measured across u's heading: half of u's full width (kin.extent, width) less the magnitude of the lateral offset of r from u's reference point (prim.region_lateral_offset). Positive where the side of u's body, taken as the line parallel to u's heading at half its width from its reference point, lies past r's boundary point nearest the reference point; zero or negative where it stops short, the magnitude of a negative value being the lateral clearance between that side and r. Where u's reference point lies inside r the offset is zero and the value is half u's width. Undefined where the lateral offset is undefined; unknown where u's position, heading or width, or r's boundary, is unobserved. Not denoted: the reach of the body's corners or of its front or rear (the side is read abeam the reference point only), on which side r lies, whether u occupies a lane or which one, or how long u has reached so.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  },
+  {
+   "name": "r",
+   "sort": "region"
+  }
+ ],
+ "params": [],
+ "elements": [
+  {
+   "span": "half of u's full width (kin.extent, width)",
+   "atoms": [
+    "kin.extent"
+   ],
+   "concepts": [],
+   "justification": "kin.extent: 'the body's size along its axes about the reference point: a trace writes the half-length, half-width and half-height; a formula reads the full length, width and height, twice each'. Half the full width read is the distance from the reference point to the body's side."
+  },
+  {
+   "span": "the magnitude of the lateral offset of r from u's reference point (prim.region_lateral_offset)",
+   "atoms": [
+    "prim.region_lateral_offset"
+   ],
+   "concepts": [],
+   "justification": "prim.region_lateral_offset: 'the signed lateral offset (m, left positive) of a structure region from a road user: the component, perpendicular to the road user's heading, of the vector from its reference point to the point of the region's boundary nearest that reference point; zero where the reference point lies inside the region'. Its magnitude is the lateral distance from the reference point to the region on whichever side it lies; its undefined and unknown cases pass to the concept."
+  }
+ ],
+ "residues": [],
+ "literals": [
+  {
+   "value": 2,
+   "unit": "ratio",
+   "why": "geometric constant: the full width that kin.extent reads is divided by it to give the distance from the reference point to the body's side"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A car's reference point lies nearer the boundary of the lane beside it than half the car's width: the car's side lies past the boundary and the value is positive.",
+   "masked": []
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "A car runs centred in its own lane, the lane beside it farther from its reference point than half its width: the value is negative.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car's width is not observed, so the reach of its side cannot be computed.",
+   "masked": [
+    "kin.extent"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_203_1_o2"
+ ]
+}

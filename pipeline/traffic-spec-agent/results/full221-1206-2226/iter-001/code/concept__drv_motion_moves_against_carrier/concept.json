@@ -1,0 +1,82 @@
+{
+ "concept_id": "drv.motion.moves_against_carrier",
+ "kind": "formula",
+ "contract": "Road user u moves along the carrier c against c's designated direction at the observation: it is moving, its speed (kin.speed) exceeding speed_tolerance, a magnitude that stands only for the source's speed resolution, and the component of its velocity (kin.velocity) along c's designated direction (st.lane_direction, read normalised) is negative with an absolute value of at least alignment_tolerance times its speed, alignment_tolerance being the cosine of the largest angle between the motion and the reversed direction still counted as against it. False where u is at rest within speed_tolerance, moves with the direction, or moves farther off the reversed direction; unknown where its velocity or speed, or c's direction, is unobserved, and where c carries no direction. Not denoted: whether u is on c (its occupancy is the caller's), whether any road user travels on c, its heading (the direction its body points), or which side of a roadway c lies on.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  },
+  {
+   "name": "c",
+   "sort": "region"
+  }
+ ],
+ "params": [
+  {
+   "name": "speed_tolerance",
+   "unit": "m/s",
+   "meaning": "speed at or below which the road user counts as not moving: the source's speed resolution"
+  },
+  {
+   "name": "alignment_tolerance",
+   "unit": "ratio",
+   "meaning": "cosine of the largest angle between the motion and the reversed direction still counted as against it"
+  }
+ ],
+ "elements": [
+  {
+   "span": "its speed (kin.speed)",
+   "atoms": [
+    "kin.speed"
+   ],
+   "concepts": [],
+   "justification": "kin.speed: “magnitude of velocity”."
+  },
+  {
+   "span": "the component of its velocity (kin.velocity)",
+   "atoms": [
+    "kin.velocity"
+   ],
+   "concepts": [],
+   "justification": "kin.velocity: “velocity vector”, m/s in the world frame, whose signed dot product with the normalised direction gives the sense."
+  },
+  {
+   "span": "c's designated direction (st.lane_direction, read normalised)",
+   "atoms": [
+    "st.lane_direction"
+   ],
+   "concepts": [],
+   "justification": "st.lane_direction: “direction of travel designated for a structure a vehicle travels in”: the direction traffic on c travels, so moving against it is facing that traffic."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A pedestrian walks on a shoulder opposite to the shoulder's designated direction, at a walking speed."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "The pedestrian walks on the shoulder in the shoulder's designated direction."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The pedestrian walks, but the shoulder's designated direction is not observed.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_30_100"
+ ],
+ "differs_from": {
+  "concept": "drv.motion.moves_along_carrier",
+  "why": "Same sorts and atoms, but this one fixes the sense: motion against the designated direction only, where moves_along_carrier holds in either sense."
+ }
+}

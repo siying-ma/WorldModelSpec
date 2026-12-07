@@ -1,0 +1,268 @@
+{
+ "node_id": "NRS_484B_307_8a_o1",
+ "law_refs": [
+  "NRS-484B-307-8a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "8. Where the signal is a steady red signal alone:",
+   "role": "trigger"
+  },
+  {
+   "id": "g2",
+   "text": "(a) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "g3",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "must stop before entering the crosswalk on the nearest side of the intersection where the sign or pavement marking indicates where the stop must be made, or in the absence of any such crosswalk, sign or marking, then before entering the intersection,",
+   "role": "obligation"
+  },
+  {
+   "id": "g5",
+   "text": "and, except as otherwise provided in paragraphs (c) and (d) [(c) is appended below, NRS-484B-307-8d], must remain stopped or standing until the green signal is shown.",
+   "role": "sibling"
+  },
+  {
+   "id": "g6",
+   "text": "(c) After complying with the requirement to stop, vehicular traffic facing such a signal and situated on the extreme right of the highway may proceed into the intersection for a right turn only when the intersecting highway is two-directional or one-way to the right, or vehicular traffic facing such a signal and situated on the extreme left of a one-way highway may proceed into the intersection for a left turn only when the intersecting highway is one-way to the left, but must yield the right-of-way to pedestrians and other traffic proceeding as directed by the signal at the intersection.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {..., circular_red, ...}; several states may be displayed at once'. 'A steady red signal alone' is circular_red (steady, as against flashing_red) and no other state, displayed by the head governing the subject's approach carrier (g3) at the event observation."
+  },
+  {
+   "span": "g2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicular traffic': DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel') whose members 'vehicular' restricts to vehicles, DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway, except ...'); both claimed as ru.aggregate, as for '(a) Vehicular traffic' of NRS_484B_307_2a."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'facing the signal': the subject's footprint overlaps (rel.occupies) a travel region c (st.travel_region) whose entrance end is the intersection x (st.lane_enters, 'the intersection region a directed approach carrier runs into at its entrance end'), and the head governs c (dev.governs, 'the travel regions whose traffic the device controls'); dev.governs is 'not a stand-in for a position' (the place of the halt is read from the marks of c, g4), st.lane_enters 'not a stand-in for ... the subject's presence in the intersection'."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "st.crosswalk",
+    "st.stop_line",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.region_geometry",
+    "prim.region_offset_along",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.halted_short_of_entrance_mark",
+    "drv.position.enters_region",
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop' is required here, so DEF-NRS-484A-255 applies: '“Stop,” when required, means complete cessation from movement' (drv.motion.at_rest, inside drv.position.halted_short_of_entrance_mark). The places: 'the crosswalk on the nearest side of the intersection' is a crosswalk the source records as marking the entrance of c (st.crosswalk; st.entrance_of 'the line or crossing a vehicle approaching through that carrier halts at or before'); 'where the sign or pavement marking indicates where the stop must be made' is a stop line (st.stop_line, marked_by pavement or sign: 'a line marked on the pavement, or, where no line is marked, the stopping place a sign indicates') marking c's entrance; 'in the absence of any such crosswalk, sign or marking, then before entering the intersection' is the edge of x (st.intersection) where the source records no such mark of c. The halt at one of them is drv.position.halted_short_of_entrance_mark (at rest short of and within the stop-point tolerance of the place). The events are entries (drv.position.enters_region) into the crosswalk or x; the approach start reads the side of a mark along c's direction (prim.region_offset_along) and the body distance to it (st.region_geometry, 'not a stand-in for occupancy')."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "g4",
+   "why": "The rule states the instruction a steady red signal alone gives the traffic on the carrier the head governs: stop before the crosswalk, the stop line or the intersection."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Event: at an observation at which the subject's footprint enters (drv.position.enters_region) a crosswalk the source records as marking the entrance of a carrier c (st.entrance_of), or enters an intersection x, where the subject occupies c (rel.occupies) at that observation or the one before, c is a travel region whose entrance end is x (st.lane_enters), and a traffic signal head h governing c (dev.governs) displays circular_red and no other state at that observation. Each such entry is its own event: an entry into the crosswalk and the later entry into x are both judged.",
+ "obligation": "Trigger: the event above. Place of the act: on the approach through c that leads to the event, the subject has halted at the stopping place of that approach: drv.position.halted_short_of_entrance_mark of the subject, c and x holds (speed_tolerance p.halt_speed_tolerance, stop_point_tolerance p.stop_point_tolerance) at some observation of the search — at rest short of and within the tolerance of a stop line (marked_by pavement or sign) or of a crosswalk the source records as marking c's entrance, its footprint off the crosswalk and off x, or, where the source records that neither a stop line nor a crosswalk marks c's entrance, short of and within the tolerance of x itself. History bound: the search runs back from the event observation and ends at the approach start — the last observation before the event at which the subject, on c, was outside the stopping zone upstream of every mark of c's kind of place (off the mark, short of it along c's designated direction by prim.region_offset_along, and farther from it than p.stop_point_tolerance by the body distance of st.region_geometry) — or at the previous occurrence of the same event (the subject's previous entry into the same region from c); nothing else ends it: not another intersection or mark, not a change of carrier within the same entry. Only an observed exit from the stopping zone upstream begins a new approach. Verdict: met where the search finds the halt; violated where it reaches the approach start or the previous event without it; where the approach start lies before the recording, history before the recording is not counted and the search decides from what the recording holds, a halt not recorded being not found. Missing evidence: the event's occurrence is unknown where the observation before does not show the subject's place relative to the mark through c; where a mark's association with c (st.entrance_of), c's direction or a distance the verdict turns on is unobserved, the verdict is unknown, never decided from a distance alone; a mark whose observed entrance list excludes c does not govern, and the next place in the words' order is read. Several carriers: where the subject occupies several carriers entering x, the duty is owed through each: met where met through every one, violated where violated through any, unknown otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "g4",
+   "why": "The places are read as alternatives in the words' order: a halt short of and within the stop-point tolerance of the near-side crosswalk, or of the stop line a sign or pavement marking indicates, marking the subject's carrier counts; only where the source records neither for the carrier is the halt read before the intersection itself.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A car on c, governed by a head displaying circular_red alone, with a stop line recorded as marking c, passes from beyond the tolerance upstream over the stop line and into x without halting."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same car makes the same passage without halting, but no head governs c: the red head governs only the neighbouring lane."
+  },
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car approaches x on lane c, governed by a head displaying circular_red alone, with a crosswalk recorded as marking c's entrance; it passes from beyond the stop-point tolerance upstream into the crosswalk without its speed ever falling within p.halt_speed_tolerance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car halts within p.stop_point_tolerance short of the stop line recorded as marking c, then, the head still displaying circular_red alone, moves on and enters the crosswalk and x for a right turn."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head governing c displays circular_green when the car enters the crosswalk and x without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car enters x under circular_red alone after slowing near a line ahead of it, but which carriers the line and the crosswalk mark is not observed and no halt is recorded at a place known to govern.",
+   "masked": [
+    "st.entrance_of"
+   ]
+  },
+  {
+   "name": "history_boundary",
+   "expected": "violated",
+   "narrative": "The recording begins with the car already on c inside the stopping zone of the crosswalk, rolling; it enters the crosswalk under circular_red alone, no halt being recorded.",
+   "boundary": "the approach start, the car's last observation on c outside the stopping zone upstream of the crosswalk, lies before the first observation of the recording"
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "No stop line and no crosswalk is recorded as marking c (their entrance lists observed and excluding c); the car halts short of x within the tolerance and then enters x under circular_red alone."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle tracking data"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "AASHTO design passenger car dimensions"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

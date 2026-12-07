@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "ob1",
+   "why": "The record says 'violated where it reaches the approach start or the previous entry without it; unknown only where it reaches neither'. Its planned history_boundary witness expects violated when the recording starts inside the stopping zone and has no halt. The written rule follows the witness and rule 6c: a search that reaches the start of the recording without the act is false (violated), never unknown.",
+   "check": "Confirm that 'reaches neither' means only unobserved inputs, not the start of the recording, so that a search reaching the recording's start without the act counts as violated."},
+  {"span": "ob1",
+   "why": "'a clearly marked stop line': where several pavement stop lines are recorded as marking c's entrance, the rule is met by a halt at any one of them (existential over such lines). The record does not say which line governs when there are several.",
+   "check": "Decide whether a halt at any recorded pavement stop line for c meets the duty, or whether it must be the nearest one or every one."},
+  {"span": "ob1",
+   "why": "The search for the halt starts at the observation before the entry ('the observation before' is written through since over the entry event, because the language has no previous-observation operator). A halt observed at the entry observation itself is therefore not counted.",
+   "check": "Confirm that excluding the entry observation from the search matches 'searched back from the entry'."}
+]}

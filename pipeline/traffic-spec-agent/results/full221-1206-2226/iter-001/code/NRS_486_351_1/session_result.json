@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 211417,
+  "stop_reason": "end_turn",
+  "session_id": "9f8b5506-a131-426b-9164-dc8f30738af9",
+  "total_cost_usd": 1.8212728600000003,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 118389,
+   "cache_read_input_tokens": 1053873,
+   "output_tokens": 24886,
+   "output_tokens_details": {
+    "thinking_tokens": 12820
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 118389,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 824,
+     "cache_read_input_tokens": 121403,
+     "cache_creation_input_tokens": 1697,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1697
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 24886,
+    "cacheReadInputTokens": 1053873,
+    "cacheCreationInputTokens": 118389,
+    "webSearchRequests": 0,
+    "costUSD": 1.8212728600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12820,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 118389,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the rule and its witnesses for NRS_486_351_1, and the gate passed on the second of six runs. It returned **OK** on 10 witnesses.\n\n**The rule:**\n- **Who it covers:** `s` is the road user being judged (`ru_subject`) and is either a motorcycle or a moped.\n- **When it applies:** the source does not declare that `s` is driven by a police officer on duty, and `s`'s footprint is on some lane.\n- **What it forbids:** being abreast of two vehicles at once, one on `s`'s left and one on its right. The two vehicles must be distinct from `s` and from each other, and must occupy two distinct lanes. Those lanes must be either neighbours on either side, or both under `s`'s footprint. There is no condition on whether the vehicles are moving.\n\n**Gate runs:**\n1. `UNUSED_CLAIM ru_subject`: I hadn't used the claimed subject atom. I added it to `s`'s class.\n2. `OK`.\n\n**Choices the node left open:**\n- **Where `ru_subject` goes:** in the binder's class, since h1 is a subject span. Putting it in the applicability instead would give the same result in every witness.\n- **Which side the neighbour lane is on:** the record doesn't say, so both sides are allowed. This is not a narrowing, and I declared no narrowings.\n\n**Witnesses:** I added four to the six planned ones so that every branch of the adjacent-lanes test is tested:\n- **branch_3 (violated):** the lanes are neighbours only on the left side. `s` rides against the lanes' direction, inside one lane.\n- **branch_4 (violated):** `s` straddles two opposing lanes that aren't recorded as neighbours, so only the \"straddles both lanes\" branch holds.\n- **branch_5 (compliant):** `s` is in the middle of three lanes, with cars in the two outer lanes, which aren't neighbours.\n- **branch_6 (compliant):** one of the two road users beside `s` is a bicycle, which isn't a vehicle under the definition.\n\nIn the `blind` witness I stated lane occupancy explicitly, so masking the heading leaves the applicability decided and only the bearing and overlap are unknown.\n\nI wrote no `node_report.json` because I have no remaining doubt about the node's mapping.\n\nFiles are in the run's code directory for this node (`results/full221-1206-2226/iter-001/code/NRS_486_351_1/`):\n- task_result.md",
+  "ttft_ms": 20838,
+  "type": "result",
+  "duration_ms": 235981,
+  "uuid": "9f3eb6ba-2e71-4136-9bb8-b3e2fa43c408",
+  "ttft_stream_ms": 1567,
+  "time_to_request_ms": 577,
+  "first_content_frame_ms": 1568,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 24886,
+    "cacheReadInputTokens": 1053873,
+    "cacheCreationInputTokens": 118389,
+    "webSearchRequests": 0,
+    "costUSD": 1.8212728600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12820,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 118389,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:06:39.666Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

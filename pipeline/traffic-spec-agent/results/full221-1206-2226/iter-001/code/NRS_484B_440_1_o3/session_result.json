@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 197666,
+  "stop_reason": "end_turn",
+  "session_id": "af3e87ad-25f5-49dc-a11e-ec62b1a37ca8",
+  "total_cost_usd": 1.6855278,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 111945,
+   "cache_read_input_tokens": 769230,
+   "output_tokens": 24141,
+   "output_tokens_details": {
+    "thinking_tokens": 10872
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 111945,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1054,
+     "cache_read_input_tokens": 114519,
+     "cache_creation_input_tokens": 2137,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2137
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 24141,
+    "cacheReadInputTokens": 769230,
+    "cacheCreationInputTokens": 111945,
+    "webSearchRequests": 0,
+    "costUSD": 1.6855278,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10872,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 111945,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01KrCoM1KxtJUyvFdCPmsacS",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_440_1_o3 --help 2>/dev/null | head -0; true",
+     "description": "(not run) placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run, with all 16 witnesses passing. That used 1 of the 6 runs. Earlier I also tried the gate command with extra arguments by mistake; the shell refused it before it ran, so it didn't count as a run.\n\n**The rule** (`NRS_484B_440_1_o3.lean`):\n- **Who it covers:** the judged road user `s`, which must be a vehicle under `DEF-NRS-484A-320::vehicle`.\n- **When it applies:**\n  - the business-or-residence-district assumption is false;\n  - `s` overlaps a highway and a roadway lying on that highway;\n  - the disabled-vehicle exception does not hold. The exception is: `s` is recorded disabled on that roadway and has not been at rest for the whole `p.disabled_vehicle_removal_time` window behind.\n- **What it requires:** if `s` is at rest and its halt is not an excused one, every roadway `s` occupies on that highway must have a sight distance of at least 200 ft. A halt is excused when:\n  - another road user is in `s`'s path ahead within the queue gap, or is closing on `s` below the conflict clearance within the conflict horizon;\n  - a police officer is directing `s` to stop on a region `s` occupies;\n  - `s` is halted at the stop line of its lane, and that lane has a stop sign or a red or flashing-red signal;\n  - an active railway signal or gate governs a region `s` occupies.\n- I also added `purposes := [.standingOrParking]`, which the node declares but the skeleton left out. I declared no narrowings.\n\n**Choices the node left open:**\n- **Where sight distance is read:** sight distance is stored per region, so I read it as the value of the roadway `s` occupies, not at `s`'s exact position.\n- **\"Active\" railway device:** lights flashing, or gate lowering or down. The bell is not read.\n- **Red arrow:** a red arrow in any direction counts.\n- **Which region a device governs:** I read the device's control of the lane `s` is in, not of the intersection itself.\n\n**Witnesses** (`NRS_484B_440_1_o3.lean` in `TrafficSpecWitness`): the seven planned scenes, plus nine branch witnesses I added so every condition is tested:\n- **branch_2 to branch_8 (compliant):** one for each excused halt — a queued vehicle ahead, a vehicle approaching from behind, a police stop, a stop sign, a red signal, railway lights flashing, and a railway gate down.\n- **branch_9 (not applicable):** a disabled vehicle left only briefly.\n- **branch_10 (violated):** a disabled vehicle at rest for 3660 s, past the removal time.\n\n**Files in the working directory:**\n- `task_result.md` — the session record.\n- `node_report.json` — one doubt on span s12 for the reviewer: whether the roadway's single sight-distance value fairly stands for \"a clear view … from 200 feet\" at the vehicle's position, and whether the open choices above are acceptable.",
+  "ttft_ms": 38564,
+  "type": "result",
+  "duration_ms": 225884,
+  "uuid": "371613b9-87d2-4d0b-9c0a-91a62c015cff",
+  "ttft_stream_ms": 1375,
+  "time_to_request_ms": 452,
+  "first_content_frame_ms": 1376,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 24141,
+    "cacheReadInputTokens": 769230,
+    "cacheCreationInputTokens": 111945,
+    "webSearchRequests": 0,
+    "costUSD": 1.6855278,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10872,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 111945,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:49:27.281Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

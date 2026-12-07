@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 166064,
+  "stop_reason": "end_turn",
+  "session_id": "82e0dc55-c47c-47ad-a89b-724649b21a24",
+  "total_cost_usd": 1.4113618200000002,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 89080,
+   "cache_read_input_tokens": 873661,
+   "output_tokens": 19779,
+   "output_tokens_details": {
+    "thinking_tokens": 10212
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 89080,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 657,
+     "cache_read_input_tokens": 92345,
+     "cache_creation_input_tokens": 1446,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1446
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 19779,
+    "cacheReadInputTokens": 873661,
+    "cacheCreationInputTokens": 89080,
+    "webSearchRequests": 0,
+    "costUSD": 1.4113618200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10212,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 89080,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01R9QKbkCaY4nMg8NunZUQ3J",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_20_060_o2 2>&1 | head -5; true",
+     "description": "Placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the rule and its witnesses for LVMC_11_20_060_o2, and the gate returned **OK** on the first of the 6 runs (6 witnesses, 10 names, composes nothing).\n\n**The rule:**\n- **Applies when** the district assumption holds and the vehicle's footprint covers both a sidewalk and a driveway/alley entrance. The entrance must be an alley, an entrance to a property, or recorded as private.\n- **Obligation:** the vehicle is at rest (speed at or below the halt tolerance), or no pedestrian other than it is in conflict with it.\n- **\"In conflict\" means either:**\n  - the gap between their bodies is below the 1.5 m clearance, or\n  - at constant velocities, their centres reach their closest point within the 3 s horizon, and that closest distance is below the clearance.\n- I made no choices beyond what the blueprint states, so the rule declares no narrowings.\n\n**Witnesses:** the five planned ones, plus `branch_2`, which I added:\n- **forbid:** decided only by the closest-approach test. The body gap stays at 1.85 m or more, but the centres reach 1.06 m within 2.75 s.\n- **branch_2:** at a public alley entrance, a pedestrian stands 0.85 m from the car body while the centres' closest approach is 2 m. This covers the body-gap test and the alley/property entrance condition, which the planned scenes don't decide on their own.\n- **permit, idle, blind, branch_1:** built as the narratives describe. In blind the car's speed is masked and the pedestrian is 0.85 m from its body, so the verdict is unknown.\n\nEarly on I tried a modified gate command (piped to `head`). The hook refused it, so it never ran and didn't use a run. `task_result.md` is written. There's no `node_report.json` because no doubt about the node's mapping is left open.",
+  "ttft_ms": 11218,
+  "type": "result",
+  "duration_ms": 239151,
+  "uuid": "5dd8799b-c8be-4934-b1c9-d7a437d523fc",
+  "ttft_stream_ms": 997,
+  "time_to_request_ms": 406,
+  "first_content_frame_ms": 998,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 19779,
+    "cacheReadInputTokens": 873661,
+    "cacheCreationInputTokens": 89080,
+    "webSearchRequests": 0,
+    "costUSD": 1.4113618200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10212,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 89080,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:26:17.865Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

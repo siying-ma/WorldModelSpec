@@ -1,0 +1,699 @@
+{
+ "verdict": "OK",
+ "details": [
+  "9 witnesses, 14 names, composes nothing",
+  "reported, not judged: 3 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "body": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "c"
+         },
+         {
+          "var": "x"
+         }
+        ],
+        "atom": "st_lane_enters",
+        "params": []
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "d"
+            },
+            {
+             "var": "c"
+            }
+           ],
+           "atom": "dev_governs",
+           "params": []
+          },
+          {
+           "since": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "x"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "c"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "d"
+                  },
+                  {
+                   "lit": "circular_red"
+                  }
+                 ],
+                 "atom": "dev_traffic_signal_shows",
+                 "params": []
+                },
+                {
+                 "or": [
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      },
+                      {
+                       "lit": "green_arrow(left)"
+                      }
+                     ],
+                     "atom": "dev_traffic_signal_shows",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      },
+                      {
+                       "lit": "green_arrow(right)"
+                      }
+                     ],
+                     "atom": "dev_traffic_signal_shows",
+                     "params": []
+                    }
+                   ]
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "d"
+                    },
+                    {
+                     "lit": "green_arrow(u_turn)"
+                    }
+                   ],
+                   "atom": "dev_traffic_signal_shows",
+                   "params": []
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_device": {
+         "lit": "traffic_signal"
+        },
+        "var": "d"
+       }
+      ]
+     },
+     "exists_region": {
+      "lit": "travel_region"
+     },
+     "var": "c"
+    },
+    "exists_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-285::traffic"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-320::vehicle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_307_9a_o2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-307-9a"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "c"
+           },
+           {
+            "var": "x"
+           }
+          ],
+          "atom": "st_lane_enters",
+          "params": []
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "d"
+              },
+              {
+               "var": "c"
+              }
+             ],
+             "atom": "dev_governs",
+             "params": []
+            },
+            {
+             "since": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "x"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "c"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "d"
+                    },
+                    {
+                     "lit": "circular_red"
+                    }
+                   ],
+                   "atom": "dev_traffic_signal_shows",
+                   "params": []
+                  },
+                  {
+                   "or": [
+                    {
+                     "or": [
+                      {
+                       "args": [
+                        {
+                         "var": "d"
+                        },
+                        {
+                         "lit": "green_arrow(left)"
+                        }
+                       ],
+                       "atom": "dev_traffic_signal_shows",
+                       "params": []
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "d"
+                        },
+                        {
+                         "lit": "green_arrow(right)"
+                        }
+                       ],
+                       "atom": "dev_traffic_signal_shows",
+                       "params": []
+                      }
+                     ]
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      },
+                      {
+                       "lit": "green_arrow(u_turn)"
+                      }
+                     ],
+                     "atom": "dev_traffic_signal_shows",
+                     "params": []
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "exists_device": {
+           "lit": "traffic_signal"
+          },
+          "var": "d"
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "travel_region"
+       },
+       "var": "c"
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "implies": [
+           {
+            "and": [
+             {
+              "and": [
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "p"
+                   },
+                   {
+                    "lit": "DEF-NRS-484A-165::pedestrian"
+                   }
+                  ],
+                  "atom": "ru_aggregate",
+                  "params": []
+                 },
+                 {
+                  "body": {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "p"
+                      },
+                      {
+                       "var": "w"
+                      }
+                     ],
+                     "atom": "rel_occupies",
+                     "params": []
+                    },
+                    {
+                     "body": {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "w"
+                         },
+                         {
+                          "var": "a"
+                         }
+                        ],
+                        "atom": "st_entrance_of",
+                        "params": []
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "a"
+                         },
+                         {
+                          "var": "x"
+                         }
+                        ],
+                        "atom": "st_lane_enters",
+                        "params": []
+                       }
+                      ]
+                     },
+                     "exists_region": {
+                      "lit": "travel_region"
+                     },
+                     "var": "a"
+                    }
+                   ]
+                  },
+                  "exists_region": {
+                   "lit": "crosswalk"
+                  },
+                  "var": "w"
+                 }
+                ]
+               },
+               {
+                "lawful": "every",
+                "who": "p"
+               }
+              ]
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "p"
+                 }
+                ],
+                "derived": "prim_closest_approach_within",
+                "params": [
+                 {
+                  "param": "p.pedestrian_crossing_conflict_horizon"
+                 }
+                ]
+               },
+               {
+                "cmp": "lt",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "p"
+                  }
+                 ],
+                 "params": [
+                  {
+                   "param": "p.pedestrian_crossing_conflict_horizon"
+                  }
+                 ],
+                 "quantity": "prim_closest_approach_distance"
+                },
+                "rhs": {
+                 "param": "p.pedestrian_crossing_conflict_clearance"
+                }
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "derived": "drv_motion_at_rest",
+              "params": [
+               {
+                "param": "p.halt_speed_tolerance"
+               }
+              ]
+             },
+             {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                }
+               ],
+               "measure": "kin_accel_longitudinal"
+              },
+              "rhs": {
+               "neg": {
+                "param": "p.conflict_response_deceleration"
+               }
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "forall_user": "p"
+        },
+        {
+         "body": {
+          "implies": [
+           {
+            "and": [
+             {
+              "and": [
+               {
+                "and": [
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "o"
+                     },
+                     {
+                      "lit": "DEF-NRS-484A-285::traffic"
+                     }
+                    ],
+                    "atom": "ru_aggregate",
+                    "params": []
+                   },
+                   {
+                    "not": {
+                     "same": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "o"
+                      }
+                     ]
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "o"
+                   },
+                   {
+                    "var": "x"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 }
+                ]
+               },
+               {
+                "lawful": "every",
+                "who": "o"
+               }
+              ]
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "o"
+                 }
+                ],
+                "derived": "prim_closest_approach_within",
+                "params": [
+                 {
+                  "param": "p.conflict_horizon"
+                 }
+                ]
+               },
+               {
+                "cmp": "lt",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "o"
+                  }
+                 ],
+                 "params": [
+                  {
+                   "param": "p.conflict_horizon"
+                  }
+                 ],
+                 "quantity": "prim_closest_approach_distance"
+                },
+                "rhs": {
+                 "param": "p.conflict_clearance"
+                }
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "derived": "drv_motion_at_rest",
+              "params": [
+               {
+                "param": "p.halt_speed_tolerance"
+               }
+              ]
+             },
+             {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                }
+               ],
+               "measure": "kin_accel_longitudinal"
+              },
+              "rhs": {
+               "neg": {
+                "param": "p.conflict_response_deceleration"
+               }
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "forall_user": "o"
+        }
+       ]
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [
+    "An advisory statement to drivers about what opposing traffic faces; it imposes no duty and no condition, so the rule is the same with or without it."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#lawful:every"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:every: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 1458fdb0d283"
+   },
+   {
+    "witness": "branch_2",
+    "expected": "violated",
+    "sets": [
+     "#lawful:every"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:every: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 1458fdb0d283"
+   },
+   {
+    "witness": "purpose_device_instruction_on",
+    "expected": "violated",
+    "sets": [
+     "#lawful:every"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:every: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 1458fdb0d283"
+   }
+  ],
+  "context": "e277e4f60a89ab57a2a9b3ef",
+  "candidate_digest": "2137bbe114207a4c7768626dde29fd2a8f96553b21c52d174fbf042fbc16f88f"
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-050::combination_of_vehicles\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The human-power exception removes the bicycle and devices it draws by human power from the vehicles required by the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bus contract neither requires nor rules out coupled vehicles and does not ensure the motor-vehicle-and-drawn-vehicles structure required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person rather than two or more coupled vehicles.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract distinguishes a motor vehicle tracked on its own from a commercial motor-vehicle-and-trailer combination and expressly assigns the latter road user to ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The vehicle definition expressly excepts electric bicycles, and this class describes the electric bicycle rather than a collection of coupled vehicles.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The vehicle definition expressly excepts an electric scooter, and this class describes the scooter rather than a collection of coupled vehicles.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The authorized-emergency-vehicle definition neither settles coupling nor requires a motor vehicle drawing other vehicles, so it does not establish inclusion, exclusion or complete coverage.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The towing example establishes a qualifying configuration, but coupling alone does not establish that every admitted fire-apparatus road user has the drawing relationship required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The limousine towing example does not establish complete coverage because the controlling words require coupling without requiring that one vehicle draw another.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"A moped drawing a trailer supplies a qualifying example, but the quoted contracts do not establish that every admitted coupled moped road user has the drawing relationship required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Self-propulsion and coupling do not establish that every admitted road user consists of a motor vehicle together with vehicles it draws, as the covering contract requires.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The motorcycle towing example does not establish complete coverage because neither the coupling words nor the motorcycle contract requires every admitted configuration to involve drawing another vehicle.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The official-vehicle contract establishes motor-vehicle identity but does not establish that every admitted coupled configuration has the drawing relationship required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies the road user as a person rather than the device they use or a collection of coupled vehicles.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, which the words requiring two or more coupled vehicles do not admit.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The vehicle definition excepts devices used exclusively upon stationary rails, so coupling such devices does not supply the required vehicles.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The school-bus towing example establishes a qualifying configuration but does not show that every admitted coupled school-bus road user draws another vehicle as ru.vehicle_combination requires.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The taxicab contract and coupling words do not require the drawing relationship on which the claimed coverage by ru.vehicle_combination depends.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The shuttle towing example does not establish complete coverage because coupling does not itself require the motor-vehicle-and-drawn-vehicles structure of ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"A tow car's identity and a qualifying towing example do not establish that every coupled tow-car road user is drawing another vehicle, particularly because the definition also admits vehicles exclusively used to render assistance.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes a trailer tracked on its own rather than the drawing vehicle and drawn vehicles tracked together.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC-bus definition neither settles coupling nor requires a motor vehicle drawing other vehicles, leaving both admission and complete coverage unsettled.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The trimobile contract does not establish that every configuration admitted by the coupling words has the drawing relationship required by ru.vehicle_combination.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"The truck towing example establishes a qualifying configuration, but neither truck identity nor coupling ensures that every admitted road user consists of a motor vehicle and vehicles it draws.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a motor vehicle together with at least one vehicle it draws, tracked as one body, satisfying the requirement for two or more vehicles coupled together.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 180596,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16845,
+   "input_tokens_details": {
+    "cache_write_tokens": 16842,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16842
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 7471,
+   "output_tokens_details": {
+    "reasoning_tokens": 6036,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 24316,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_GZtyRJICVhL5Puvl7KEBMD4a8_WZn8vQtCJkN-Kkv3iO2MSKKpSee7BYy4WjGEHDfoID3dhTms6VUjCiOsWbmRza_bdhVcqr7hvtGhEPhi9bmzdftn5PqUW0pP9mfFCNSLp-HDdPVdl8kkR2dA_QPP7c8sL75mjXJRbvAqUyzJLipp2LHacRaDip_9DRwoSxWj2BgFb8BxfKk-7yuNxd3B1magiGrI8Lln27qJ-GRKzFoxTZrJeBh_QmoU9JpzH5UxP-ZxpkNb_bDBNIcMZIIgVEEyUE4h28g2EB1vEEw5nPuQhQkvCm5gl2hBhmk0ZEo7fqmD2JG2Htiwo452f1noEFBAGMZS8zyRcoy62Oc7WZBEZPd3CXTrUjgn1oM9BNjONdUWZTZZTmsNmPv0mATzG5gdh2Yp20NJNIGdj1sXQ2F7A=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

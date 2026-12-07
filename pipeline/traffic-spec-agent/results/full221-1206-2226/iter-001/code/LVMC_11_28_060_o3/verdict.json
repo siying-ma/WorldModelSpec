@@ -1,0 +1,84 @@
+{
+ "verdict": "OK",
+ "details": [
+  "5 witnesses, 2 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [
+    "equipment_specification_of_observed_use"
+   ],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "fact": "fact.emergency_call_response"
+      }
+     },
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "fact": "fact.pursuit_of_violator"
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.emergency_call_response",
+    "fact.pursuit_of_violator"
+   ],
+   "id": "LVMC_11_28_060_o3",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-28-060"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "args": [
+      {
+       "var": "s"
+      }
+     ],
+     "atom": "sig_siren",
+     "params": []
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "e85b512c2ed2ccf00e562945",
+  "candidate_digest": "a220d039e7367f413f2d93c41cdd828e32cecad6a575bdfa1988245d6436a530"
+ }
+}

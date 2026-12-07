@@ -1,0 +1,190 @@
+{
+ "node_id": "NRS_484B_210_3",
+ "law_refs": [
+  "NRS-484B-210-3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "v1",
+   "text": "3. The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "v2",
+   "text": "shall not overtake and pass another vehicle upon the right",
+   "role": "obligation"
+  },
+  {
+   "id": "v3",
+   "text": "when such movement requires driving off the paved portion of the highway.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "v1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"a vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle, read of the subject; \"The driver\" is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "v2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.bearing"
+   ],
+   "derived": [
+    "drv.interaction.passes_alongside",
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"shall not overtake and pass another vehicle upon the right\": the subject moves past a travelling vehicle v (ru.aggregate DEF-NRS-484A-320::vehicle; drv.motion.at_rest(v) false) side by side and faster, the same way (drv.interaction.passes_alongside: \"side by side with it and faster than it, travelling the same way\"), with v to its left (rel.bearing: \"for 'on the right of'\", lateral component of v from s positive)."
+  },
+  {
+   "span": "v3",
+   "atoms": [
+    "rel.occupies",
+    "st.shoulder",
+    "st.roadway",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "\"when such movement requires driving off the paved portion of the highway\": read through the movement made: while passing, the subject's footprint overlaps (rel.occupies) a shoulder recorded unpaved (st.shoulder: \"the part of the highway beside the roadway …; paved attribute\"), or it overlaps a highway (st.highway: \"the entire public way between its boundary lines, including sidewalks and shoulders\") and neither a roadway (st.roadway: \"the part of a highway improved for vehicular traffic\") nor a shoulder recorded paved. Not a stand-in: st.highway is not read as the roadway; the roadway excludes the shoulder, so a paved shoulder is checked by its attribute."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and passes some vehicle on the right at the judged observation: there is a road user v, a member of DEF-NRS-484A-320::vehicle, not at rest (drv.motion.at_rest(v) false, speed_tolerance p.halt_speed_tolerance), with drv.interaction.passes_alongside(s, v) (heading_tolerance p.following_heading_tolerance, speed_tolerance p.halt_speed_tolerance) and v to s's left (rel.bearing of v from s, lateral component positive).",
+ "obligation": "s does not drive off the paved portion of the highway while so passing: its footprint overlaps no shoulder whose paved attribute is false, and it does not overlap a highway region (st.highway) while overlapping neither a roadway (st.roadway) nor a shoulder whose paved attribute is true. Violated where it does either.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "v1",
+   "why": "\"The driver\" is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "v2",
+   "why": "overtaking and passing upon the right is read in the phase in which the subject is abreast of a travelling vehicle on its right and faster than it; the approach before the bodies are abreast is not read, and \"requires\" is read through the movement actually made off the pavement during that phase",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "The subject passes a slower travelling vehicle on its right by driving along a shoulder recorded unpaved."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "On a highway with two marked lanes in each direction, the subject in the right lane passes a slower vehicle in the left lane without leaving the roadway."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject travels alone on the roadway; no other road user is in the scene, so it passes no vehicle."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The subject passes a slower vehicle on its right with its footprint on a shoulder whose paved attribute is not recorded.",
+   "masked": [
+    "st.shoulder"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "heading alignment convention of the run's following rules"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

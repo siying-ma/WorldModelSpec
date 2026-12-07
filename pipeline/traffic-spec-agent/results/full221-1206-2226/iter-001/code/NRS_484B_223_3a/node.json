@@ -1,0 +1,204 @@
+{
+ "node_id": "NRS_484B_223_3a",
+ "law_refs": [
+  "NRS-484B-223-3a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "3. If a highway has been designed to provide a single center lane to be used only for turning by traffic moving in both directions",
+   "role": "condition"
+  },
+  {
+   "id": "e2",
+   "text": "the following rules apply:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "e3",
+   "text": "(a) A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e4",
+   "text": "may be driven in the center turn lane",
+   "role": "trigger"
+  },
+  {
+   "id": "e5",
+   "text": "only for the purpose of making a left-hand turn onto or from the highway.",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e1",
+   "atoms": [
+    "st.centre_turn_lane",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.centre_turn_lane: 'a single centre lane used only for turning by traffic in both directions', the words' own description; 'center' (DEF-NRS-484A-040: the line 'to indicate each portion of a highway allocated to traffic proceeding in the two opposite directions') places it between the two directions, as the atom does; 'traffic' names the lane's users, not road users the duty turns on. rel.occupies anchors the subject on it. Its design is presumed from its presence."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway'."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "rel.occupies",
+    "st.centre_turn_lane"
+   ],
+   "derived": [],
+   "justification": "Being driven in the centre turn lane is the subject's stay on it (rel.occupies of a st.centre_turn_lane region), judged when the stay ends: the observation at which its footprint overlaps no centre turn lane and overlapped one at the observation before (a rise of non-occupancy over all centre-turn-lane regions, so passing between two segments of the lane ends no stay)."
+  },
+  {
+   "span": "e5",
+   "atoms": [],
+   "derived": [
+    "drv.motion.heading_change_since_entry_into_kind"
+   ],
+   "justification": "A stay made for a left-hand turn onto or from the highway is one that includes a left turn: the heading change since the subject came onto the centre turn lanes (drv.motion.heading_change_since_entry_into_kind with kind centre_turn_lane: 'The signed heading change (deg, left positive) of road user u since its footprint last came onto the regions of the kind given') reaches the turn threshold to the left, during the stay (a turn onto the highway, made in the lane) or within the left-turn completion time after it ends (a turn from the highway, completed beyond the lane). The concept leaves 'whether the change makes a turn' to the caller's bound."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, leaves the centre turn lanes at the observation: its footprint overlaps no centre turn lane (rel.occupies, st.centre_turn_lane) here and overlapped one at the previous observation.",
+ "obligation": "The subject's heading change since it last came onto the centre turn lanes (drv.motion.heading_change_since_entry_into_kind(s, centre_turn_lane), step p.heading_since_step_carla_scene_graph) is at least p.turn_heading_min (a left turn) at the observation or at some observation within p.left_turn_completion_time ahead (within .time): its stay in the centre turn lane was part of a left turn onto or from the highway. Violated where the heading change reaches that bound at no observation of the window.",
+ "params": [
+  "p.turn_heading_min",
+  "p.left_turn_completion_time",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "e1",
+   "why": "'has been designed to provide' is read through the centre turn lane the map records; its design is presumed from its presence.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "e4",
+   "why": "'may be driven' is read through the vehicle's controlled motion on the lane, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "e5",
+   "why": "'only for the purpose of making a left-hand turn' is read through the conduct the purpose explains: a left turn of at least the turn threshold made during the stay or completed within the left-turn completion time after leaving the lane.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "e5",
+   "why": "A left turn made elsewhere within the completion time after an improper stay (a left turn at the next junction within that time) is read as the purpose of the stay, and a vehicle that only crosses the lane straight across the highway is judged as driven in it; the turn is not tied to the highway's edge.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car in its through lane moves into the centre turn lane, travels along it past a slower car and moves back into its through lane; its heading change since coming onto the centre turn lane stays near zero for the whole completion time after it leaves."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car moves into the centre turn lane, halts there, then turns left across the opposing lanes into a driveway; its heading change since coming onto the lane passes the turn threshold within the completion time after it leaves the lane."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car keeps to its through lane and never overlaps the centre turn lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the yaw rate is missing at observations after the car came onto the centre turn lane.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The car comes out of a side driveway, turns left into the centre turn lane, completing more than the turn threshold of heading change there, and then merges into the through lane of its new direction."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "geometric convention: half of a right-angle turn"
+  },
+  {
+   "name": "p.left_turn_completion_time",
+   "unit": "s",
+   "value": 6.0,
+   "convention": "time within which a vehicle that has moved across the centre of a highway, or out of a centre turn lane, to make a left turn completes the turn to the turn heading: the rest of a left turn across the opposing lanes at turning speed",
+   "source": "AASHTO, A Policy on Geometric Design of Highways and Streets: time gaps for a left turn across opposing lanes in intersection sight distance"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry_into_kind": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "kind",
+     "literal",
+     [
+      "centre_turn_lane",
+      "turn_lane",
+      "intersection"
+     ]
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+  "aggregate_id": "DEF-NRS-484A-460-2::high_occupancy_vehicle",
+  "classifications": [
+    {
+      "class": "ru.bicycle",
+      "verdict": "supported",
+      "reason": "The human-power exception removes the bicycles described by the contract from vehicle, and none of the other admitting clauses reaches them."
+    },
+    {
+      "class": "ru.bus",
+      "verdict": "supported",
+      "reason": "Clause (c) expressly admits buses regardless of passenger count, and the quoted classification establishes the cited bus kind."
+    },
+    {
+      "class": "ru.child",
+      "verdict": "supported",
+      "reason": "The contract describes a pedestrian person, whereas every admitting clause requires a vehicle kind."
+    },
+    {
+      "class": "ru.commercial_motor_vehicle",
+      "verdict": "supported",
+      "reason": "Both the motor vehicle and the tracked motor-vehicle-and-trailer combination fall within vehicle, while transporting more than one person remains a dynamic condition carried by the rule."
+    },
+    {
+      "class": "ru.electric_bicycle",
+      "verdict": "supported",
+      "reason": "The contract establishes the electric-bicycle kind expressly excepted from vehicle, which also prevents admission as a motorcycle, bus or other designated vehicle."
+    },
+    {
+      "class": "ru.electric_scooter",
+      "verdict": "supported",
+      "reason": "The contract establishes equivalence with the electric-scooter kind expressly excepted from vehicle, so none of the vehicle-based admitting clauses reaches it."
+    },
+    {
+      "class": "ru.emergency_vehicle",
+      "verdict": "supported",
+      "reason": "The cited emergency-vehicle definition establishes a vehicle within clause (a), with present transport of more than one person carried as a dynamic condition."
+    },
+    {
+      "class": "ru.fire_apparatus",
+      "verdict": "supported",
+      "reason": "The contract describes a motor vehicle within clause (a), while its present transport of more than one person remains a dynamic condition rather than an inferred class fact."
+    },
+    {
+      "class": "ru.limousine",
+      "verdict": "supported",
+      "reason": "The cited limousine definition establishes a motor vehicle within clause (a), whose current carriage of more than one person is a dynamic condition carried by the rule."
+    },
+    {
+      "class": "ru.moped",
+      "verdict": "supported",
+      "reason": "The cited moped definitions establish a vehicle within clause (a), and the rule retains the dynamic requirement that it transport more than one person."
+    },
+    {
+      "class": "ru.motor_vehicle",
+      "verdict": "supported",
+      "reason": "The contract describes vehicles reached by clause (a) rather than an excepted class, with current transport of more than one person carried by the rule."
+    },
+    {
+      "class": "ru.motorcycle",
+      "verdict": "supported",
+      "reason": "Clause (b) expressly admits motorcycles regardless of passenger count, and the quoted classification establishes membership under NRS 484A.135."
+    },
+    {
+      "class": "ru.official_vehicle",
+      "verdict": "supported",
+      "reason": "The contract expressly limits the class to motor vehicles reached by clause (a), with current occupancy retained as the rule's dynamic condition."
+    },
+    {
+      "class": "ru.pedestrian",
+      "verdict": "supported",
+      "reason": "The tracked road user is the pedestrian person rather than the mobility device, and none of the vehicle-only admitting clauses reaches that person."
+    },
+    {
+      "class": "ru.pedestrian_with_white_cane_or_guide_animal",
+      "verdict": "supported",
+      "reason": "The contract describes a pedestrian person, not any vehicle kind admitted by the definition."
+    },
+    {
+      "class": "ru.rail_vehicle",
+      "verdict": "supported",
+      "reason": "The stationary-rails exception removes the devices described by the contract from vehicle and therefore from every admitting alternative."
+    },
+    {
+      "class": "ru.school_bus",
+      "verdict": "supported",
+      "reason": "The cited school-bus definition establishes a motor vehicle reached by clause (a), without requiring an inference of ru.bus, while present transport of more than one person remains dynamic."
+    },
+    {
+      "class": "ru.taxicab",
+      "verdict": "supported",
+      "reason": "The cited taxicab definition establishes a motor vehicle within clause (a), and transporting more than one person is retained as a dynamic condition."
+    },
+    {
+      "class": "ru.tour_or_shuttle_bus",
+      "verdict": "supported",
+      "reason": "The cited definition establishes a motor vehicle within clause (a) independently of the separate bus classification, while current carriage of more than one person remains dynamic."
+    },
+    {
+      "class": "ru.tow_car",
+      "verdict": "supported",
+      "reason": "The cited tow-car definition establishes a motor vehicle reached by clause (a), with its present carriage of more than one person left to the rule."
+    },
+    {
+      "class": "ru.trailer",
+      "verdict": "supported",
+      "reason": "The separately tracked drawn vehicle falls within the broad vehicle definition, while whether it currently transports more than one person is a dynamic condition carried by clause (a)."
+    },
+    {
+      "class": "ru.transit_bus",
+      "verdict": "supported",
+      "reason": "The cited RTC-bus definition establishes a vehicle within clause (a) independently of ru.bus, with present transport of more than one person retained as a dynamic condition."
+    },
+    {
+      "class": "ru.trimobile",
+      "verdict": "supported",
+      "reason": "The cited trimobile definition establishes a motor vehicle within clause (a) without requiring motorcycle classification, while current transport of more than one person remains dynamic."
+    },
+    {
+      "class": "ru.truck",
+      "verdict": "supported",
+      "reason": "The cited truck definition establishes a motor vehicle reached by clause (a), and current carriage of more than one person remains a condition evaluated by the rule."
+    },
+    {
+      "class": "ru.vehicle_combination",
+      "verdict": "supported",
+      "reason": "The motor vehicle and drawn vehicles tracked as one body form a transporting device within vehicle, while present transport of more than one person remains a dynamic condition."
+    }
+  ]
+}

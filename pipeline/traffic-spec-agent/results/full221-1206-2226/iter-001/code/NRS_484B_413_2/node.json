@@ -1,0 +1,309 @@
+{
+ "node_id": "NRS_484B_413_2",
+ "law_refs": [
+  "NRS-484B-413-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "2. A signal of intention to turn right or left, or otherwise turn a vehicle from a direct course, shall be given continuously",
+   "role": "obligation"
+  },
+  {
+   "id": "t2",
+   "text": "during not less than the last 100 feet traveled",
+   "role": "condition"
+  },
+  {
+   "id": "t3",
+   "text": "in a business or residential district",
+   "role": "condition"
+  },
+  {
+   "id": "t4",
+   "text": "and not less than the last 300 feet traveled",
+   "role": "condition"
+  },
+  {
+   "id": "t5",
+   "text": "in any other area",
+   "role": "condition"
+  },
+  {
+   "id": "t6",
+   "text": "prior to changing the course",
+   "role": "trigger"
+  },
+  {
+   "id": "t7",
+   "text": "of a vehicle.",
+   "role": "subject"
+  },
+  {
+   "id": "t8",
+   "text": "This rule shall be observed, regardless of the weather.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "sig.turn_indicator",
+    "sig.hand_signal"
+   ],
+   "derived": [],
+   "justification": "The signal is the vehicle's own: sig.turn_indicator 'the turn indicator state in {off, left, right, both}' and sig.hand_signal 'a driver's or rider's arm signal; meaning in {no_signal, left, right, stop_or_slow, re_enter}'. The ontology reads a signal 'of intention' as the signal itself, not a declared intention. 'right or left' selects the state or meaning of the side of the change; 'both' (hazard lamps) is no signal of a side. Exclusions: the indicator is 'not a stand-in for the turn or lane change itself' and it is judged apart from the change, which t6 reads; the hand signal is read by its meaning, as the posture reading of the ontology states. 'continuously' is read as the signal shown at every observation of the window t2/t4 set. The words 'turn a vehicle' name the subject that t7 carries."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "kin.path_length"
+   ],
+   "derived": [],
+   "justification": "The window 'the last 100 feet traveled' is measured in distance travelled, a .path window: kin.path_length 'distance travelled along the body's path since the start of the trace, monotone' is the atom such a window reads. 100 feet is the law's figure (literal)."
+  },
+  {
+   "span": "t4",
+   "atoms": [
+    "kin.path_length"
+   ],
+   "derived": [],
+   "justification": "As t2: 'the last 300 feet traveled' is a .path window over kin.path_length; 300 feet is the law's figure (literal)."
+  },
+  {
+   "span": "t6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry",
+    "drv.position.enters_region",
+    "drv.lane.enters_neighbour_lane"
+   ],
+   "justification": "The change of course is recognized as (a) a turn at an intersection: the subject occupies (rel.occupies) an intersection (st.intersection, 'the region where two roadways meet') and drv.motion.heading_change_since_entry ('the signed heading change ... of road user u since its footprint last entered region r') reaches the turn threshold to the left or right; the change is read as beginning at that entry, drv.position.enters_region ('its footprint overlaps the region ... here and did not overlap it at the previous observation'); or (b) a move into the neighbouring lane (st.lane) through drv.lane.enters_neighbour_lane, 'a lane change, read as the event at which u's body first reaches the neighbouring lane'. The heading change is not a path (kin.steer_angle is not read) and the concept leaves to the caller 'whether the change makes a turn', decided here by the threshold."
+  },
+  {
+   "span": "t7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exceptions (human-powered and rail devices, electric bicycles, electric personal assistive mobility devices, electric scooters) carried by the reading's classification of the aggregate; claimed whole, never expanded."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "t3",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  },
+  {
+   "span": "t5",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "t8",
+   "why": "The words affirm that the duty holds whatever the weather; no element of the rule reads the weather, so the duty is the same whether it is fair or foul.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, changes its course at the observation, recognized as either (a) a turn at an intersection: s occupies an intersection x and its heading change since its latest entry into x (drv.motion.heading_change_since_entry(s, x), step p.heading_since_step_carla_scene_graph) rises at this observation to at least p.turn_heading_min (a turn to the left) or to at most minus p.turn_heading_min (a turn to the right); or (b) a lane change: drv.lane.enters_neighbour_lane(s, origin, target, side) holds at this observation for lanes origin and target and side left or right (alignment_tolerance p.following_heading_tolerance).",
+ "obligation": "The signal of the side of the change (left for a left turn or a move into the left neighbour, right for a right turn or a move into the right neighbour) is given continuously over the last stretch of path before the change of course begins: at every observation of the window, sig.turn_indicator shows that side's state or sig.hand_signal shows that side's meaning. The change of course is read as beginning (a) for a turn at an intersection x, at the subject's latest entry into x, written since(rel.occupies(s, x), drv.position.enters_region(s, x) and W), the subject having occupied x at every observation since that entry; (b) for a lane change, at the judged observation itself, where W is read directly. W is holdsFor(.path, 300 ft, s, signal) or (asm.in_business_or_residence_district and holdsFor(.path, 100 ft, s, signal)): the last 300 feet the subject travelled (kin.path_length), or the last 100 feet where the scene lies in a business or residence district. A signal held over the last 300 feet decides compliance and one not held over the last 100 feet decides violation whatever the assumption; between the two the verdict follows the declared assumption and is unknown where it is undeclared. History before the recording is not counted: a .path window reaching before the recording's start is not held. Violated where W fails for the side of the change.",
+ "params": [
+  "p.turn_heading_min",
+  "p.following_heading_tolerance",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "t1",
+   "why": "The change of course ('to turn right or left, or otherwise turn a vehicle from a direct course') is read through two observable changes: a turn at an intersection (a heading change since entry through the junction of at least the turn threshold) and a move into the neighbouring lane of the same direction. A turn into a driveway, alley or property entrance away from an intersection, a departure from the curb or shoulder into a lane, and a move onto a shoulder are not read: no catalogued or proposed concept recognizes a change of course there, and the rule is not applicable there rather than compliant.",
+   "kind": "reading"
+  },
+  {
+   "span": "t1",
+   "why": "The beginning of the change of course is read at the entry into the intersection of the turn, and for a lane change at the observation at which the body first reaches the neighbouring lane; steering begun shortly before those observations is not taken as the beginning, so the window may end a short distance after the true onset of the lateral motion of a lane change.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car approaches an intersection along its lane with sig.turn_indicator off and no hand signal over the whole approach, enters the intersection and turns left; at the observation its heading change since entry rises past the turn threshold, the signal held over none of the path before the entry.",
+   "masked": []
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same approach and left turn, with sig.turn_indicator left at every observation over more than the last 300 feet travelled before the entry into the intersection, and the trace beginning well before that."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car passes straight through the intersection and stays in its lane: its heading change since entry never reaches the turn threshold and it moves into no neighbouring lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The same left turn as forbid, but this source observes neither the turn indicator nor hand signals: whether the signal was given is unknown.",
+   "masked": [
+    "sig.turn_indicator",
+    "sig.hand_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The trace declares the scene in a business district. The car travels along lane 2 of a two-lane one-direction roadway with the left indicator on over more than the last 100 feet but less than the last 300 feet, and its body reaches lane 1, the recorded left neighbour: the 100-foot window is met."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As branch_1, but the trace declares the scene outside any business or residence district: the 300-foot window is not met."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "The car turns right at the intersection with the indicator showing left over the whole approach: no right signal was given."
+  }
+ ],
+ "literals": [
+  {
+   "span": "t2",
+   "text": "100 feet",
+   "value": 100,
+   "unit": "ft"
+  },
+  {
+   "span": "t4",
+   "text": "300 feet",
+   "value": 300,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "geometric convention: half of a right-angle turn"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "geometric convention for car-following heading alignment"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.lane.enters_neighbour_lane": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "origin",
+     "region",
+     []
+    ],
+    [
+     "target",
+     "region",
+     []
+    ],
+    [
+     "side",
+     "literal",
+     [
+      "left",
+      "right"
+     ]
+    ]
+   ],
+   "params": [
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

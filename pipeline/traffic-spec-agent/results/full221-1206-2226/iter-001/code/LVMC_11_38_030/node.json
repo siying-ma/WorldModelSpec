@@ -1,0 +1,194 @@
+{
+ "node_id": "LVMC_11_38_030",
+ "law_refs": [
+  "LVMC-11-38-030"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+   "ru.moped"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "No motorcycle",
+   "role": "subject"
+  },
+  {
+   "id": "f2",
+   "text": "or motor scooter",
+   "role": "subject"
+  },
+  {
+   "id": "f3",
+   "text": "shall be ridden",
+   "role": "obligation"
+  },
+  {
+   "id": "f4",
+   "text": "upon any sidewalk",
+   "role": "condition"
+  },
+  {
+   "id": "f5",
+   "text": "of the City",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle"
+   ],
+   "derived": [],
+   "justification": "'motorcycle' is admitted as DEF-NRS-484A-135::motorcycle ('every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground, excluding an electric bicycle, a tractor or a moped'); ru.aggregate is 'membership of a legal aggregate'."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "ru.moped"
+   ],
+   "derived": [],
+   "justification": "'motor scooter' has no applicable definition. A motor-driven scooter is a moped under NRS 484A.125 ('a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine'), which ru.moped carries ('a low-power two- or three-wheeler with a small engine or motor. Legal classification: ... a moped under one of NRS 484A.125 and NRS 486.038'); a scooter with a larger engine is a motorcycle, carried by f1. The stand-up electric scooter is a term the code defines apart (LVMC 11.02.083) and is not read as a motor scooter (PLAN.md)."
+  },
+  {
+   "span": "f3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Being ridden is the machine's controlled motion: it is ridden at an observation at which it is not at rest (drv.motion.at_rest, 'The road user is at rest at the observation ... it fails where the speed exceeds that tolerance'). Same mapping as the index gives 'shall at any time be driven'."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "rel.occupies",
+    "st.sidewalk"
+   ],
+   "derived": [],
+   "justification": "st.sidewalk: 'area for pedestrians between roadway and property line' is DEF-NRS-484A-240 ('that portion of a highway between the curb lines ... and the adjacent property lines intended for the use of pedestrians'); its exclusion 'a crosswalk' does not apply. rel.occupies ('a road user's footprint overlaps a lane / region') anchors the subject on it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "f5",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "f3",
+   "name": "ridden_on_sidewalk",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The motorcycle or moped's footprint overlaps a sidewalk within the city: any motion there is riding upon the sidewalk, so the duty requires it to be at rest at the observation."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+    "ru.moped"
+   ]
+  }
+ ],
+ "applicability": "The subject is a motorcycle (DEF-NRS-484A-135::motorcycle) or a moped (ru.moped); the trace declares asm.within_city_limits.",
+ "obligation": "At every observation at which the subject's footprint overlaps a sidewalk (rel.occupies, st.sidewalk), the subject is at rest (drv.motion.at_rest with p.halt_speed_tolerance).",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "f3",
+   "why": "'ridden' is read through the machine's controlled motion: a moving motorcycle or moped is taken to be ridden, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Motorcycle s, within city limits, moves along a sidewalk (rel.occupies s sidewalk, speed above the tolerance)."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Motorcycle s, within city limits, rides on the roadway and never overlaps a sidewalk."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject is a passenger car (ru.motor_vehicle, no motorcycle, no moped) crossing a sidewalk."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Motorcycle s moves near the sidewalk edge; whether its footprint overlaps the sidewalk is unobserved.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "stop_ridden_on_sidewalk_halt",
+   "expected": "compliant",
+   "narrative": "Moped s stands at rest on a sidewalk within city limits."
+  },
+  {
+   "name": "stop_ridden_on_sidewalk_drive",
+   "expected": "violated",
+   "narrative": "The same moped on the same sidewalk moves at riding speed."
+  },
+  {
+   "name": "stop_ridden_on_sidewalk_creep",
+   "expected": "violated",
+   "narrative": "The same moped on the same sidewalk rolls slowly, its speed above the standstill tolerance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "naturalistic driving data processing practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "reviewer_verdict": "accept",
+ "rulings": [],
+ "unconfirmed": [],
+ "unusable": [],
+ "schema_defects": [],
+ "undecided": {
+  "facts": 0,
+  "contract": 0,
+  "unstated": 0
+ },
+ "inputs": "2e7cdb366e1653fa3dd4e969a80a42598f2a35eb3367aab2508bd6b8af9b0e21",
+ "rulings_at": 1,
+ "final": true,
+ "outcome": {
+  "status": "accepted",
+  "reasons": [],
+  "advisories": [
+   "The body correctly returned 30 deg for an entry 1.5 seconds earlier with step = 1000 ms and observations every 500 ms; step did not act as a look-back window.",
+   "The body correctly returned -10 deg for a half-second of rightward yaw after entry, excluding the entry sample's earlier yaw.",
+   "The long pre-entry observation-gap case could not be evaluated because the harness required denser sampling across that gap. No divergence is claimed for it."
+  ],
+  "defer_stage": null
+ },
+ "rows": []
+}

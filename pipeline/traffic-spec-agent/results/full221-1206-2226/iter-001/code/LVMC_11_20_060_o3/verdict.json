@@ -1,0 +1,410 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 11 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "asm": "asm.in_business_or_residence_district"
+     },
+     {
+      "body": {
+       "body": {
+        "and": [
+         {
+          "or": [
+           {
+            "args": [
+             {
+              "var": "e"
+             },
+             {
+              "lit": "alley"
+             }
+            ],
+            "atom": "st_driveway_or_alley_entrance_kind",
+            "params": []
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "e"
+               },
+               {
+                "lit": "property"
+               }
+              ],
+              "atom": "st_driveway_or_alley_entrance_kind",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "e"
+               }
+              ],
+              "atom": "st_driveway_or_alley_entrance_private",
+              "params": []
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "since": [
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "e"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "derived": "drv_position_enters_region",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "e"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "driveway_or_alley_entrance"
+       },
+       "var": "e"
+      },
+      "exists_region": {
+       "lit": "roadway"
+      },
+      "var": "r"
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.in_business_or_residence_district"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_20_060_o3",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-20-060"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "body": {
+      "implies": [
+       {
+        "and": [
+         {
+          "or": [
+           {
+            "args": [
+             {
+              "var": "e"
+             },
+             {
+              "lit": "alley"
+             }
+            ],
+            "atom": "st_driveway_or_alley_entrance_kind",
+            "params": []
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "e"
+               },
+               {
+                "lit": "property"
+               }
+              ],
+              "atom": "st_driveway_or_alley_entrance_kind",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "e"
+               }
+              ],
+              "atom": "st_driveway_or_alley_entrance_private",
+              "params": []
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "since": [
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "e"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "derived": "drv_position_enters_region",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "e"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           }
+          ],
+          "derived": "drv_motion_at_rest",
+          "params": [
+           {
+            "param": "p.halt_speed_tolerance"
+           }
+          ]
+         },
+         {
+          "not": {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "v"
+               },
+               {
+                "lit": "DEF-NRS-484A-320::vehicle"
+               }
+              ],
+              "atom": "ru_aggregate",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "not": {
+                 "same": [
+                  {
+                   "var": "v"
+                  },
+                  {
+                   "var": "s"
+                  }
+                 ]
+                }
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "v"
+                   },
+                   {
+                    "var": "r"
+                   }
+                  ],
+                  "atom": "rel_occupies",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "v"
+                     }
+                    ],
+                    "derived": "prim_closest_approach_within",
+                    "params": [
+                     {
+                      "param": "p.yield_critical_gap"
+                     }
+                    ]
+                   },
+                   {
+                    "cmp": "lt",
+                    "lhs": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "v"
+                      }
+                     ],
+                     "measure": "rel_surface_gap"
+                    },
+                    "rhs": {
+                     "mul": [
+                      {
+                       "args": [
+                        {
+                         "var": "v"
+                        }
+                       ],
+                       "measure": "kin_speed"
+                      },
+                      {
+                       "param": "p.yield_critical_gap"
+                      }
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           "exists_user": "v"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "forall_region": {
+      "lit": "driveway_or_alley_entrance"
+     },
+     "var": "e"
+    },
+    "forall_region": {
+     "lit": "roadway"
+    },
+    "var": "r"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "39f9ff15598486b0c9778bcd",
+  "candidate_digest": "7a2d6187553e2aeaa9dd39cb34c20ce95381ba70980149978d039f90c34cabda"
+ }
+}

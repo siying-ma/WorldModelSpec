@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 85669,
+  "stop_reason": "end_turn",
+  "session_id": "a8d08cf2-a4e4-4afe-9bb1-e434a53fc48a",
+  "total_cost_usd": 0.8453588000000001,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 60989,
+   "cache_read_input_tokens": 356100,
+   "output_tokens": 10466,
+   "output_tokens_details": {
+    "thinking_tokens": 3257
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 60989,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 915,
+     "cache_read_input_tokens": 63675,
+     "cache_creation_input_tokens": 2025,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2025
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 10466,
+    "cacheReadInputTokens": 356100,
+    "cacheCreationInputTokens": 60989,
+    "webSearchRequests": 0,
+    "costUSD": 0.8453588000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3257,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 60989,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_012RykX57jJLPH3gPUFVi1xP",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>/dev/null | head -0; echo skip",
+     "description": "No-op placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_486_341 passed the gate (`OK`, all 6 witnesses) on its first counted run. The baseline run on the unchanged skeletons wasn't charged, so 5 of the 6 runs are left.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_486/NRS_486_341.lean`):\n- **Who it applies to:** `s` must be a motor vehicle (the `DEF-NRS-484A-130::motor_vehicle` aggregate) and the judged road user (`ru_subject s`).\n- **What it forbids:** take any other road user `m` that is a motorcycle or moped on a highway, and any lane `L` that `m` occupies. `s` must not be abreast of `m` (longitudinal overlap above zero) while its body reaches into `L` by more than `p.lane_intrusion_tolerance`.\n- **Where the motorcycle conditions sit:** the conditions about the motorcycle (k1–k4) are inside the obligation, not the applicability. That follows the record's obligation, and it is what makes `branch_1` (no motorcycle in the scene) come out compliant rather than not applicable.\n- **Narrowings:** I added none beyond the record's own.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_486/NRS_486_341.lean`) use two eastbound lanes on a highway, with the motorcycle in lane L. All margins are clear of the 0.3 m tolerance:\n\n| Scenario | Set-up | Lateral intrusion into L | Expected |\n|---|---|---|---|\n| `forbid` | car abreast of the motorcycle in L | 0.9 m | violated |\n| `permit` | car abreast in the next lane | −1.0 m (1.0 m clear) | compliant |\n| `idle` | subject is a bicycle | — | not applicable |\n| `blind` | as `forbid`, size and overlap masked | unknown | unknown |\n| `branch_1` | car alone | — | compliant |\n| `branch_2` | car about 11.6 m behind the motorcycle in L | 0.9 m | compliant |\n\nIn `blind` I stated lane occupancy explicitly, because it would otherwise be derived from the masked vehicle sizes.\n\n**One open doubt**, recorded in `node_report.json` for review: the record maps \"shall not drive\" (k7) to lane occupancy for `s`. However, its obligation never requires `s` to be in a lane, so I added no such condition. As written, a vehicle that is in no recorded lane but still reaches into the motorcycle's lane while abreast of it violates the rule. A reviewer should confirm that's the intended reading.\n\n`task_result.md` and `node_report.json` are in the working directory.",
+  "ttft_ms": 23995,
+  "type": "result",
+  "duration_ms": 102165,
+  "uuid": "95380120-4fdb-4018-9ed1-cc916684b772",
+  "ttft_stream_ms": 1376,
+  "time_to_request_ms": 663,
+  "first_content_frame_ms": 1376,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 10466,
+    "cacheReadInputTokens": 356100,
+    "cacheCreationInputTokens": 60989,
+    "webSearchRequests": 0,
+    "costUSD": 0.8453588000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3257,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 60989,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:04:23.853Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

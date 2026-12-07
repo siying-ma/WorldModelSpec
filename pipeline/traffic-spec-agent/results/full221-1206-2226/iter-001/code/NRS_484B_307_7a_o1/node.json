@@ -1,0 +1,302 @@
+{
+ "node_id": "NRS_484B_307_7a_o1",
+ "law_refs": [
+  "NRS-484B-307-7a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "7. Where the signal is a flashing yellow turn arrow, displayed alone or in combination with another signal:",
+   "role": "trigger"
+  },
+  {
+   "id": "d2",
+   "text": "(a) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "d3",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "d4",
+   "text": "is permitted to cautiously",
+   "role": "standard"
+  },
+  {
+   "id": "d5",
+   "text": "enter the intersection only to make the movement indicated by the arrow signal,",
+   "role": "obligation"
+  },
+  {
+   "id": "d6",
+   "text": "or other such movement as is permitted by other signal indications displayed at the same time.",
+   "role": "exception"
+  },
+  {
+   "id": "d7",
+   "text": "Such vehicular traffic must yield the right-of-way to pedestrians lawfully within the intersection or an adjacent crosswalk and yield the right-of-way to other traffic lawfully within the intersection.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {..., flashing_yellow_arrow(dir), ...} with dir ∈ {left, right, straight, u_turn}; several states may be displayed at once'. 'A flashing yellow turn arrow, displayed alone or in combination with another signal' is the head displaying flashing_yellow_arrow with dir left, right or u_turn, whatever other states it displays with it, read at the observation at which the subject enters the intersection."
+  },
+  {
+   "span": "d2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicular traffic': DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel') whose members 'vehicular' restricts to vehicles, DEF-NRS-484A-320::vehicle; both claimed as ru.aggregate, as for '(a) Vehicular traffic' of NRS_484B_307_2a."
+  },
+  {
+   "span": "d3",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'facing the signal': the subject's footprint overlaps (rel.occupies) a travel region c (st.travel_region) whose entrance end is the intersection x (st.lane_enters), and the head governs c (dev.governs, 'the travel regions whose traffic the device controls'), read at the entry; dev.governs is 'not a stand-in for a position', st.lane_enters 'not a stand-in for ... the subject's presence in the intersection'."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.position.leaves_region",
+    "drv.motion.heading_change_since_entry"
+   ],
+   "justification": "'enter the intersection only to make the movement indicated by the arrow signal' confines the entry to the arrow's movement, read on its completion: the entry is drv.position.enters_region of x ('its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'); the movement made is the signed heading change since that entry (drv.motion.heading_change_since_entry, 'left positive') at the observation the subject leaves x (drv.position.leaves_region), compared with the node's turn bounds as the concept leaves to the caller."
+  },
+  {
+   "span": "d6",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'other signal indications displayed at the same time': the other states displayed, at the entry observation, by heads governing c (dev.governs; dev.traffic_signal 'several states may be displayed at once'): circular_green permits every movement; a green_arrow(dir2) or flashing_yellow_arrow(dir2) permits the movement of dir2. A circular_red or a red_arrow permits none."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "d4",
+   "standard": "cautiously",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: an entry into the intersection at an observation at which another road user is on a closest approach to the subject within the time-to-collision horizon to below the near-contact clearance is no cautious entry",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "d5",
+   "why": "The rule states the instruction a flashing yellow turn arrow gives the traffic on the carrier the head governs: enter only cautiously and only for the indicated movement."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "d6",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "At an observation at which the subject's footprint leaves an intersection x (drv.position.leaves_region) that it last entered (drv.position.enters_region) from a carrier c it occupied (rel.occupies, st.travel_region) whose entrance end is x (st.lane_enters), where at that entry observation a traffic signal head h governing c (dev.governs) displayed flashing_yellow_arrow(dir) for a dir among left, right and u_turn, alone or with other states.",
+ "obligation": "(i) Movement: the subject's signed heading change since that entry into x (drv.motion.heading_change_since_entry of the subject and x, step p.heading_since_step_carla_scene_graph) is the movement the arrow indicates — for dir left at least p.turn_heading_min (a reversal to the left counted as a left movement), for dir right at most minus p.turn_heading_min, for dir u_turn at least p.u_turn_heading_min — or a movement permitted by another indication displayed at that entry observation by a head governing c: with circular_green any movement; with green_arrow(dir2) or flashing_yellow_arrow(dir2) the movement of dir2 as above, straight being a change greater than minus p.turn_heading_min and less than p.turn_heading_min. (ii) Caution: at that entry observation, no other road user of the scene approached the subject within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance below p.conflict_clearance (prim.closest_approach_distance). Violated where (i) or (ii) fails; compliant where both hold; unknown otherwise.",
+ "params": [
+  "p.turn_heading_min",
+  "p.u_turn_heading_min",
+  "p.heading_since_step_carla_scene_graph",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "d4",
+   "why": "'cautiously' is read through the conflict the entry runs into: an entry is cautious where no other road user is on a conflicting closest approach to the subject at the entry observation; the speed of the entry is not otherwise bounded.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A car enters x from c while the head governing c displays flashing_yellow_arrow(left) alone, with no other road user near, and turns right through a right angle before leaving x."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same car makes the same right turn from c, but the head with the flashing yellow arrow governs only the neighbouring left-turn lane and no head governs c."
+  },
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car enters x from c while the head governing c displays flashing_yellow_arrow(left) alone, goes straight through and leaves x with almost no heading change."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car enters x under flashing_yellow_arrow(left) alone with no other road user near, turns left through a right angle and leaves x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car enters x from c while the head displays circular_green alone and turns left."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car enters x and goes straight, but which travel regions the signal head governs is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The head governing c displays flashing_yellow_arrow(left) together with circular_green; the car enters x with no other road user near and goes straight through."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "The car enters x under flashing_yellow_arrow(left) alone and turns left, but at the entry an oncoming car was on a closest approach to it within p.conflict_horizon below p.conflict_clearance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "intersection turning-movement geometry"
+  },
+  {
+   "name": "p.u_turn_heading_min",
+   "unit": "deg",
+   "value": 135.0,
+   "convention": "heading change at or beyond which a turn counts as reversing the direction of travel: midway between a right-angle turn and a full reversal",
+   "source": "intersection turning-movement geometry"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "AASHTO design vehicle dimensions"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

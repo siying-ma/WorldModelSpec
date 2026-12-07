@@ -1,0 +1,279 @@
+{
+ "node_id": "LVMC_11_40_180_B",
+ "law_refs": [
+  "LVMC-11-40-180-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(B) The Director of Public Works is authorized to erect signs",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "on any other sidewalk or any roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "in the City",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "prohibiting the riding of",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "bicycles, electric bicycles, or electric scooters thereon by any person",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "when the Director after consultation with the City Traffic Engineer and the Las Vegas Metropolitan Police Department determines that the use of bicycles, electric bicycles, or electric scooters on the sidewalk or roadway in question will impede or interfere with the flow of pedestrian or vehicular traffic",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "and when such signs are in place",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "it shall be unlawful for any person to disobey the same",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "dev.regulatory_sign"
+   ],
+   "derived": [],
+   "justification": "dev.regulatory_sign: 'a point regulation by catalogue code'; a sign the Director is authorized to erect is read through the sign's presence on the road (observable_reading, status). Not a stand-in for a manoeuvre or a road feature: the sign is the condition."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.governs_sidewalk",
+    "dev.governs",
+    "st.sidewalk",
+    "st.roadway",
+    "st.lane",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "dev.governs_sidewalk: 'the sidewalk regions (st.sidewalk) a regulatory sign whose code is a riding prohibition (bicycles_prohibited, bicycle_ebike_escooter_prohibited) governs'; dev.governs: 'the travel regions whose traffic the device controls', read for a roadway (st.roadway) or a lane of it (st.lane: 'a longitudinal strip of roadway'). rel.occupies anchors the subject's footprint on the governed region. Neither is read from nearness, as both contracts exclude."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "dev.regulatory_sign"
+   ],
+   "derived": [],
+   "justification": "dev.regulatory_sign codes: 'a bicycle_ebike_escooter_prohibited sign prohibits riding a bicycle, an electric bicycle or an electric scooter ... exactly these three classes and no other, and a bicycles_prohibited sign concerns bicycles alone'; a sign prohibiting the riding of these devices is a sign of one of the two codes, the second binding only a bicycle subject."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate'; the three ids are admitted for this law; the person riding is read through the device's controlled motion (observable_reading, agency)."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.regulatory_sign"
+   ],
+   "derived": [],
+   "justification": "The Director's determination is the legal status of the posted sign, which no feature displays apart from the sign itself: it is read through the sign's presence (observable_reading, status), as the ontology reads that a sign is official or designated. The pedestrians and traffic named are the grounds of the determination, not road users the rider's duty reads."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "justification": "prim.conditions_hold: 'the structured conditions of a device (dev.zone_sign, dev.regulatory_sign) hold at the observation for a road user'; a sign is in place for the rider where it is on the road and the restriction its legend states (hours, days) is in effect."
+  },
+  {
+   "span": "s8",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "disobeying a riding prohibition is riding on the region the sign governs: the device not at rest there, drv.motion.at_rest negated ('The road user is at rest at the observation')."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "s3",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "s8",
+   "name": "on_signed_region",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The subject's footprint overlaps a sidewalk governed by a riding-prohibition sign of a code that binds its class (dev.governs_sidewalk), or a roadway or lane so governed (dev.governs), whose conditions hold, within the city: any motion there disobeys the sign, so the duty requires the subject to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "s8",
+   "why": "the duty is to obey the instruction of a riding-prohibition sign governing the region the rider is on"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The trace declares asm.within_city_limits; the subject is a bicycle, an electric bicycle or an electric scooter (ru.aggregate of one of the three admitted ids); some regulatory sign g (dev.regulatory_sign) of code bicycle_ebike_escooter_prohibited, or of code bicycles_prohibited where the subject is of the bicycle aggregate, has its conditions holding for the subject (prim.conditions_hold) and governs a region the subject's footprint overlaps (rel.occupies): a sidewalk (dev.governs_sidewalk, st.sidewalk) or a roadway or lane (dev.governs, st.roadway, st.lane).",
+ "obligation": "The subject is at rest (drv.motion.at_rest, p.halt_speed_tolerance). Violated where it moves on such a governed region; unknown where its speed, the sign's governance or its conditions are unobserved and could decide it.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "that the sign was erected under the Director's authority is read through the sign's presence on the road",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s6",
+   "why": "the Director's determination after consultation is read through the posted sign's presence",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s5",
+   "why": "riding by any person is read through the device's controlled motion, whoever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Within the city, an electric scooter moves along a sidewalk governed by a bicycle_ebike_escooter_prohibited sign whose conditions hold."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The scooter stands at rest on that sidewalk."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "An electric scooter moves along a sidewalk no riding-prohibition sign governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "An electric scooter moves along a sidewalk beside a bicycle_ebike_escooter_prohibited sign, but which sidewalks the sign governs is not recorded.",
+   "masked": [
+    "dev.governs_sidewalk"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "An electric scooter moves along a sidewalk governed only by a bicycles_prohibited sign, which concerns bicycles alone."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A bicycle moves along a roadway lane governed by a bicycles_prohibited sign whose conditions hold."
+  },
+  {
+   "name": "stop_on_signed_region_halt",
+   "expected": "compliant",
+   "narrative": "Within the city, an electric scooter stands at rest on a sidewalk governed by a bicycle_ebike_escooter_prohibited sign whose conditions hold."
+  },
+  {
+   "name": "stop_on_signed_region_drive",
+   "expected": "violated",
+   "narrative": "In the same situation, the scooter rides along that sidewalk at an ordinary riding speed."
+  },
+  {
+   "name": "stop_on_signed_region_creep",
+   "expected": "violated",
+   "narrative": "In the same situation, the scooter rolls along that sidewalk at a walking pace, above the standstill tolerance."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "Within the city, an electric scooter rides along a sidewalk governed by a bicycle_ebike_escooter_prohibited sign whose conditions hold."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes with the sign removed: the scooter rides along the same sidewalk, which no sign governs."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of the acquisition standard"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

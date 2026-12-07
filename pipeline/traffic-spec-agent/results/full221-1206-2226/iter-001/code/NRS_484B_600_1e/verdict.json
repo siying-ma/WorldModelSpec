@@ -1,0 +1,71 @@
+{
+ "verdict": "OK",
+ "details": [
+  "4 witnesses, 3 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "args": [
+     {
+      "var": "s"
+     }
+    ],
+    "atom": "ru_subject",
+    "params": []
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_600_1e",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-600-1e"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "cmp": "le",
+    "lhs": {
+     "args": [
+      {
+       "var": "s"
+      }
+     ],
+     "measure": "kin_speed"
+    },
+    "rhs": {
+     "lit": {
+      "den": 625,
+      "num": 22352
+     },
+     "unit": "metre_per_second"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "e0484893928758ff76b59454",
+  "candidate_digest": "3f95bb77d0bd4554a220d7bccec1fce72eb44591d709fbf3609ffecc5a8dbd07"
+ }
+}

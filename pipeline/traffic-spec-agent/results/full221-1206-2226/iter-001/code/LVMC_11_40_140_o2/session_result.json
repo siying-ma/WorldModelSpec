@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 184199,
+  "stop_reason": "end_turn",
+  "session_id": "a191bc2d-bc13-4497-9950-346374a887fe",
+  "total_cost_usd": 1.33810556,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 79952,
+   "cache_read_input_tokens": 686978,
+   "output_tokens": 21968,
+   "output_tokens_details": {
+    "thinking_tokens": 10956
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 79952,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 922,
+     "cache_read_input_tokens": 82729,
+     "cache_creation_input_tokens": 1934,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1934
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 21968,
+    "cacheReadInputTokens": 686978,
+    "cacheCreationInputTokens": 79952,
+    "webSearchRequests": 0,
+    "costUSD": 1.33810556,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10956,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 79952,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01QieGa4n3CmyrKxMCDvpJjE",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node passes: the gate returned **OK** on the fourth of six allowed runs (\"6 witnesses, 8 names, composes nothing\").\n\n**The rule** (`LVMC_11_40_140_o2.lean`):\n- **Who it covers:** the subject is in the bicycle, electric bicycle or electric scooter aggregate.\n- **When it applies:** the business-or-residence-district assumption holds, and the subject's footprint overlaps a driveway or alley entrance. Its footprint must also either overlap a sidewalk or lie within `p.stop_point_tolerance` of one.\n- **What it requires:** for every road user `p` in the pedestrian aggregate that is in conflict with the subject, the subject is at rest (`drv_motion_at_rest` with `p.halt_speed_tolerance`). Conflict means the two approach within `p.pedestrian_yield_horizon` to a closest distance below `p.pedestrian_yield_clearance`. A scene with no pedestrian is compliant.\n- **Choices I made:** \"below the clearance\" is a strict `<`, and the conflict and the rest are judged at the same instant. I declared no narrowings of my own.\n\n**The witnesses** (`LVMC_11_40_140_o2.lean` in `TrafficSpecWitness`): the five planned scenes (forbid, permit, idle, blind, branch_1) plus a `branch_2` I added.\n\n**What went wrong before OK:**\n1. **Run 1, WITNESS_FAIL:** my first `branch_2` gave the regions no outline and stated occupancy by hand. The adapter can't produce that trace.\n2. **Run 2, WITNESS_FAIL:** removing the bicycle's size instead fails the same way.\n3. **Run 3, VACUOUS:** after dropping `branch_2`, the \"footprint overlaps the sidewalk\" condition did no work. Wherever the bicycle overlaps the sidewalk, its distance to it is zero, so the \"within tolerance\" condition already decides.\n4. **Run 4, OK:** I re-added `branch_2` (expects violated) as the forbid trace with `st.region_geometry` unobserved. The overlap condition then decides on its own, which the `st.region_geometry` contract allows: a source may observe occupancy without geometry.\n\nI made one comment-only edit to the witness header after the OK run and didn't re-run the gate; the harness re-runs it anyway. I wrote `task_result.md` but no `node_report.json`, because I have no open doubt about the node.",
+  "ttft_ms": 7531,
+  "type": "result",
+  "duration_ms": 237320,
+  "uuid": "374bd8f2-3920-467e-80b8-da40b58f2e4b",
+  "ttft_stream_ms": 1211,
+  "time_to_request_ms": 424,
+  "first_content_frame_ms": 1211,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 21968,
+    "cacheReadInputTokens": 686978,
+    "cacheCreationInputTokens": 79952,
+    "webSearchRequests": 0,
+    "costUSD": 1.33810556,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10956,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 79952,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:33:17.258Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

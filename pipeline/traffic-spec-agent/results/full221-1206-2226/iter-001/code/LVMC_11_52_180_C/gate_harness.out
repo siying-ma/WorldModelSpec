@@ -1,0 +1,66 @@
+'TrafficSpec.Rules.LVMC_11_52_180_C.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_180_C.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_52_180_C","intentions":[],"laws":["LVMC-11-52-180-C"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":["standing_or_parking"],"residues":["'otherwise lawfully' concedes that the vehicle's parking may comply with every other rule and says that this compliance does not excuse the time limit; it exempts no unlawfully parked vehicle from the limit, so the duty is the same whether or not the vehicle is otherwise lawfully parked, and the other parking rules judge the other grounds on their own"],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_standing","params":[{"param":"p.halt_speed_tolerance"}]},{"body":{"args":[{"var":"s"},{"var":"a"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"alley"},"var":"a"}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_52_180_C","intentions":[],"laws":["LVMC-11-52-180-C"],"narrowings":[],"obligation":{"not":{"bound":{"lit":{"den":1,"num":1800},"unit":"second"},"duration_within":{"and":[{"args":[{"var":"s"}],"derived":"drv_motion_standing","params":[{"param":"p.halt_speed_tolerance"}]},{"body":{"args":[{"var":"s"},{"var":"a"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"alley"},"var":"a"}]},"length":{"lit":{"den":1,"num":3600},"unit":"second"},"op":"gt","step":{"param":"p.heading_since_step_carla_scene_graph"}}},"permission":false,"purposes":["standing_or_parking"],"residues":["'otherwise lawfully' concedes that the vehicle's parking may comply with every other rule and says that this compliance does not excuse the time limit; it exempts no unlawfully parked vehicle from the limit, so the duty is the same whether or not the vehicle is otherwise lawfully parked, and the other parking rules judge the other grounds on their own"],"sampled_duration":true,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]},{"body":{"args":[{"var":"s"},{"var":"a"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"alley"},"var":"a"}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_52_180_C","intentions":[],"laws":["LVMC-11-52-180-C"],"narrowings":[],"obligation":{"not":{"bound":{"lit":{"den":1,"num":1800},"unit":"second"},"duration_within":{"and":[{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"}],"measure":"kin_speed"},"rhs":{"param":"p.halt_speed_tolerance"}},{"not":{"args":[{"var":"s"}],"atom":"sig_door_open","params":[]}}]},{"body":{"args":[{"var":"s"},{"var":"a"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"alley"},"var":"a"}]},"length":{"lit":{"den":1,"num":3600},"unit":"second"},"op":"gt","step":{"param":"p.heading_since_step_carla_scene_graph"}}},"permission":false,"purposes":["standing_or_parking"],"residues":["'otherwise lawfully' concedes that the vehicle's parking may comply with every other rule and says that this compliance does not excuse the time limit; it exempts no unlawfully parked vehicle from the limit, so the duty is the same whether or not the vehicle is otherwise lawfully parked, and the other parking rules judge the other grounds on their own"],"sampled_duration":true,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,drv_motion_standing,st_alley,rel_occupies,kin_time
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	forbid	
+MANIFEST	purpose_standing_or_parking_halt	
+MANIFEST	purpose_standing_or_parking_move	
+MANIFEST	blind	rel.occupies
+OCC	s	class s
+OCC	s	applicability
+OCC	?a	applicability
+OCC	s,a	applicability
+OCC	s	obligation
+OCC	?a	obligation
+OCC	s,a	obligation
+LITERAL	3600/1	TrafficSpec.PUnit'.second
+LITERAL	1800/1	TrafficSpec.PUnit'.second
+TIME	occurrences	0
+TIME	checks	3
+TIME	lint	72883
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	35
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	10
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	119
+SCEN	branch_2	not_applicable	not_applicable	ok
+TIME	scenario:branch_2	121
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	32
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	107445
+SCEN	purpose_standing_or_parking_halt	violated	violated	ok
+TIME	scenario:purpose_standing_or_parking_halt	107547
+SCEN	purpose_standing_or_parking_move	not_applicable	not_applicable	ok
+TIME	scenario:purpose_standing_or_parking_move	107341
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	125
+TIME	witnesses	549174
+DONE_WITNESSES
+TIMEOUT: lake env lean --run /scratch/fsw/portfolios/av/projects/av_alpamayo_reasoning/users/wcong/WorldModelSpec/.worktrees/full221-v4/WorldModelSpec/pipeline/traffic-spec-agent/results/full221-1206-2226/iter-001/code/LVMC_11_52_180_C/gate_harness.lean adequacy exceeded 1175s
+'TrafficSpec.Rules.LVMC_11_52_180_C.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_180_C.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_52_180_C	4	8
+TIME	adequacy_start	256

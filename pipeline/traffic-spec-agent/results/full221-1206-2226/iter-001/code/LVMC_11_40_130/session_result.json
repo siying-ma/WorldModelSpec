@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 157396,
+  "stop_reason": "end_turn",
+  "session_id": "9cd2946f-5bf4-45a1-a25b-f8fdaab48530",
+  "total_cost_usd": 1.21904618,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 78522,
+   "cache_read_input_tokens": 537579,
+   "output_tokens": 18623,
+   "output_tokens_details": {
+    "thinking_tokens": 8198
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 78522,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 775,
+     "cache_read_input_tokens": 81299,
+     "cache_creation_input_tokens": 1934,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1934
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 18623,
+    "cacheReadInputTokens": 537579,
+    "cacheCreationInputTokens": 78522,
+    "webSearchRequests": 0,
+    "costUSD": 1.21904618,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8198,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 78522,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of the 6 allowed runs (8 witnesses, 1 narrowing I declared).\n\n**What happened on the first run:** the gate returned `GATE_TIMEOUT` with a stack overflow during evaluation. In that version I had avoided division by multiplying both sides of the stopping bound by 2a. That put the surface-dependent deceleration (a nested `Term.cond`) into each comparison four times. Core evaluates `cond` simply, so I never found what actually overflowed. I rewrote the stopping distance in an equivalent, smaller form and the second run passed. The braking distance is v²/(2a), chosen by the surface: ice, else wet, else dry. Its divisor uses only reading parameters, which the rules allow.\n\n**The rule** (`LVMC_11_40_130.lean`):\n- **Class:** the subject is a bicycle (`ru_aggregate s \"DEF-NRS-484A-025::bicycle\"`). There is no separate trigger, so applicability is `tt`.\n- **Obligation:** all three bounds must hold:\n  - **Sight distance:** at every roadway the bicycle occupies, reaction distance plus braking distance ≤ that roadway's sight distance.\n  - **Visibility:** the same stopping distance ≤ the atmospheric visibility.\n  - **Bend:** speed² × road curvature ≤ the lateral acceleration limit.\n\n**My one reading choice**, declared as a narrowing on span s3: the node doesn't say what to do if the bicycle is on several roadways or none. I check the sight distance of every roadway it occupies. If it occupies none, sight distance isn't checked, but visibility and the bend still are.\n\n**Witnesses:** the five planned ones (forbid, permit, idle, blind, branch_1 for ice) plus three I added:\n- **branch_2:** fog makes visibility shorter than the stopping distance.\n- **branch_3:** a wet road, where the dry stopping distance would fit but the wet one doesn't.\n- **branch_4:** a bend too tight for the lateral limit.\n\nThese make sure each of those conditions decides at least one test on its own.\n\nI wrote no `node_report.json`, since no doubt about the node's mapping remains. `task_result.md` in the working directory has the run log and the stopping distances for each witness.",
+  "ttft_ms": 36164,
+  "type": "result",
+  "duration_ms": 242711,
+  "uuid": "b7704bac-97f3-4566-a1dc-b49f19965fb8",
+  "ttft_stream_ms": 1100,
+  "time_to_request_ms": 399,
+  "first_content_frame_ms": 1100,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 18623,
+    "cacheReadInputTokens": 537579,
+    "cacheCreationInputTokens": 78522,
+    "webSearchRequests": 0,
+    "costUSD": 1.21904618,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8198,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 78522,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:32:54.442Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

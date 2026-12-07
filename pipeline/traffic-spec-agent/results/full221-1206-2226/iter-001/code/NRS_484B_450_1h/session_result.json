@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 398492,
+  "stop_reason": "end_turn",
+  "session_id": "26dbd404-000b-4300-82ce-2322196526db",
+  "total_cost_usd": 2.5747915599999995,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 141652,
+   "cache_read_input_tokens": 1372698,
+   "output_tokens": 46643,
+   "output_tokens_details": {
+    "thinking_tokens": 28384
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 141652,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 835,
+     "cache_read_input_tokens": 143812,
+     "cache_creation_input_tokens": 2551,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2551
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 46643,
+    "cacheReadInputTokens": 1372698,
+    "cacheCreationInputTokens": 141652,
+    "webSearchRequests": 0,
+    "costUSD": 2.5747915599999995,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28384,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 141652,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_015RuAEcSCUWXX4P9sUSUef4",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_450_1h --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 25,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The NRS_484B_450_1h rule and its witness file now pass the gate with **OK**, on the third of six runs. The gate also noted that 13 of the 27 witnesses can't be decided when the run's full library is used for \"in compliance with law\". It reports that but doesn't judge it.\n\n**How the rule reads:**\n- **When it applies:** the vehicle is on a lane with a safety zone on one side and the adjacent curb on the other. It is either level with the zone, or within 30 feet of the curb opposite one of the zone's ends.\n- **What it requires:** the vehicle is not at rest or standing.\n- **Exceptions:** stopping is allowed in any of these cases:\n  - traffic is in its path within the queue gap, or another road user is closing on it;\n  - some rule in the library requires it to halt;\n  - a police officer is directing it to stop;\n  - it is stopped at the stop line under a stop sign or red signal, or a railway signal or gate is active.\n\nAll of this follows the blueprint; I declared no narrowings of my own.\n\n**Gate runs:**\n1. **CHECK_FAIL**, for a units mismatch: I compared the product of two lateral offsets with zero in metres instead of square metres. Fixed.\n2. **VACUOUS**: the clause \"the curb is the road edge nearest the vehicle on its side\" changed no witness's verdict. Next to the adjacent-curb test it only matters in odd layouts, so I added two witnesses with a short stretch of road edge placed to make it decide (`branch_20` and `branch_21`).\n3. **OK.**\n\n**Witnesses:** I added `branch_5` to `branch_21` so that every part of the formula decides at least one witness, which the gate requires. \"In compliance with law\" needs a set of rules to check against, so each witness carries one small stand-in rule: a flagger's stop direction requires a halt. Without it that exception would be unknown in every scene.\n\n**One doubt, sent to review in `node_report.json`:** the blueprint picks \"the adjacent curb\" as whichever road edge is nearest sideways to the vehicle. A short stretch of road edge far ahead can therefore displace the real curb. In `branch_20` the vehicle is 1.5 m past the zone's end and 1 m from the curb, so plainly within 30 feet, yet the rule doesn't apply. A reviewer should decide whether the blueprint should keep that clause, drop it, or measure it another way.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 77169,
+  "type": "result",
+  "duration_ms": 476854,
+  "uuid": "28341b1c-6678-4110-9dd3-c02e954b1fbb",
+  "ttft_stream_ms": 1336,
+  "time_to_request_ms": 473,
+  "first_content_frame_ms": 1337,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 46643,
+    "cacheReadInputTokens": 1372698,
+    "cacheCreationInputTokens": 141652,
+    "webSearchRequests": 0,
+    "costUSD": 2.5747915599999995,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 28384,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 141652,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:54:35.760Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

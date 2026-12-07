@@ -1,0 +1,362 @@
+{
+ "verdict": "OK",
+ "details": [
+  "11 witnesses, 11 names, composes nothing",
+  "reported, not judged: 7 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "not": {
+     "body": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "r"
+         }
+        ],
+        "atom": "rel_occupies",
+        "params": []
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "h"
+            },
+            {
+             "var": "r"
+            }
+           ],
+           "atom": "dev_governs",
+           "params": []
+          },
+          {
+           "args": [
+            {
+             "var": "h"
+            },
+            {
+             "lit": "police_officer"
+            }
+           ],
+           "atom": "dev_human_direction_role",
+           "params": []
+          }
+         ]
+        },
+        "exists_device": {
+         "lit": "human_direction"
+        },
+        "var": "h"
+       }
+      ]
+     },
+     "exists_region": {
+      "lit": "travel_region"
+     },
+     "var": "r"
+    }
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-025::bicycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-082::electric_bicycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-083::electric_scooter"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_40_070",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-40-070"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "implies": [
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "r"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "or": [
+          {
+           "body": {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           },
+           "exists_device": {
+            "lit": "traffic_signal"
+           },
+           "var": "d"
+          },
+          {
+           "or": [
+            {
+             "body": {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "dev_governs",
+              "params": []
+             },
+             "exists_device": {
+              "lit": "lane_control_signal"
+             },
+             "var": "d"
+            },
+            {
+             "or": [
+              {
+               "body": {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "var": "r"
+                 }
+                ],
+                "atom": "dev_governs",
+                "params": []
+               },
+               "exists_device": {
+                "lit": "stop_sign"
+               },
+               "var": "d"
+              },
+              {
+               "or": [
+                {
+                 "body": {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "var": "r"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 },
+                 "exists_device": {
+                  "lit": "yield_sign"
+                 },
+                 "var": "d"
+                },
+                {
+                 "body": {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "var": "r"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 },
+                 "exists_device": {
+                  "lit": "regulatory_sign"
+                 },
+                 "var": "d"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "travel_region"
+      },
+      "var": "r"
+     },
+     {
+      "lawful": {
+       "as_class": "DEF-NRS-484A-320::vehicle",
+       "purpose": "device_instruction"
+      },
+      "who": "s"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 7b690743cf91"
+   },
+   {
+    "witness": "permit",
+    "expected": "compliant",
+    "sets": [
+     "#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 7b690743cf91"
+   },
+   {
+    "witness": "branch_2",
+    "expected": "violated",
+    "sets": [
+     "#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 7b690743cf91"
+   },
+   {
+    "witness": "branch_3",
+    "expected": "violated",
+    "sets": [
+     "#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 7b690743cf91"
+   },
+   {
+    "witness": "branch_4",
+    "expected": "violated",
+    "sets": [
+     "#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 7b690743cf91"
+   },
+   {
+    "witness": "branch_5",
+    "expected": "violated",
+    "sets": [
+     "#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 7b690743cf91"
+   },
+   {
+    "witness": "purpose_device_instruction_on",
+    "expected": "violated",
+    "sets": [
+     "#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:aspurpose:device_instruction:DEF-NRS-484A-320::vehicle: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library 7b690743cf91"
+   }
+  ],
+  "context": "b2117eaa007230c45ae71594",
+  "candidate_digest": "a77636f0f4c347b1ccf119aebad0f6aa4179437324a17edf9a869279220e99b7"
+ }
+}

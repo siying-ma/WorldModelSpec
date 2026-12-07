@@ -1,0 +1,204 @@
+{
+ "node_id": "NRS_484B_117_1",
+ "law_refs": [
+  "NRS-484B-117-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "the driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall not drive upon or within any sidewalk area",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "except at a permanent or temporary driveway or alley entrance",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "A person who violates this subsection is guilty of a misdemeanor",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); ru.aggregate: 'membership of a legal aggregate'. 'the driver' is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.sidewalk"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Same words and mapping as the index's 'shall not drive within any sidewalk area'. 'sidewalk' (DEF-NRS-484A-240: 'that portion of a highway between the curb lines or the lateral lines of a highway and the adjacent property lines intended for the use of pedestrians') is st.sidewalk: 'area for pedestrians between roadway and property line', not a crosswalk, which the words do not name. 'upon or within' is the footprint overlapping it, rel.occupies: 'a road user's footprint overlaps a lane / region'. 'drive' is motion there: the duty is met only where the vehicle is at rest (drv.motion.at_rest: 'The road user is at rest at the observation'), any motion of a vehicle on the sidewalk area being driving upon it."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.driveway_or_alley_entrance"
+   ],
+   "derived": [],
+   "justification": "st.driveway_or_alley_entrance: 'the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway', with kind and private attributes. 'driveway' is read with DEF-NRS-484A-190 ('every way or place in private ownership and used for vehicular travel by the owner and those having express or implied permission from the owner'): an entrance whose private attribute is true, of whatever kind (the contract: 'whether it is private is unknown, never read from the kind'). 'alley' (DEF-NRS-484A-015, 'a highway: 1. Within a city block set apart for public use') is an entrance of kind alley ('an alley (st.alley)'); a private alley is a private way and is admitted as a driveway, so kind alley admits it either way. 'at' the entrance is the footprint overlapping it (rel.occupies). 'permanent or temporary' leaves out no entrance: both are admitted, so the words add no condition. The exclusion 'not a stand-in for an intersection' does not apply: the words name an entrance, not a junction."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "s3",
+   "name": "within_sidewalk_area",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint overlaps a sidewalk region and overlaps no driveway or alley entrance that is of kind alley or recorded private: any motion there is driving upon or within the sidewalk area, so the vehicle is required to be at rest at the observation."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) whose footprint overlaps some region of kind sidewalk (rel.occupies s p); and (exception s4, lifting the duty) the footprint of s overlaps no region e of kind driveway_or_alley_entrance (rel.occupies s e) that is of kind alley or whose private attribute is true.",
+ "obligation": "s is at rest at the observation: drv.motion.at_rest(s) with speed_tolerance p.halt_speed_tolerance. Violated where s moves upon or within the sidewalk area away from a driveway or alley entrance; unknown where its speed is unobserved, or where whether it overlaps a sidewalk or a qualifying entrance is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'the driver' is read through the vehicle's controlled motion: a vehicle moving on the road is taken to be driven, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car drives along a sidewalk between the curb and the property line, away from any driveway or alley entrance.",
+   "masked": []
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car stands at rest with its footprint on a sidewalk away from any entrance.",
+   "masked": []
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives along the roadway; its footprint overlaps no sidewalk.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car's footprint overlaps a sidewalk away from any entrance, but its speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A car crosses the sidewalk at a driveway entrance the source records as private, turning into the driveway.",
+   "masked": []
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A car crosses the sidewalk at an alley entrance recorded as public.",
+   "masked": []
+  },
+  {
+   "name": "stop_within_sidewalk_area_halt",
+   "expected": "compliant",
+   "narrative": "A car's footprint overlaps a sidewalk away from any driveway or alley entrance; it stands at rest there.",
+   "masked": []
+  },
+  {
+   "name": "stop_within_sidewalk_area_drive",
+   "expected": "violated",
+   "narrative": "The same place: the car's footprint overlaps the sidewalk away from any entrance, and it drives along it at an ordinary driving speed.",
+   "masked": []
+  },
+  {
+   "name": "stop_within_sidewalk_area_creep",
+   "expected": "violated",
+   "narrative": "The same place: the car's footprint overlaps the sidewalk away from any entrance, and it creeps along it at walking pace, faster than the standstill tolerance.",
+   "masked": []
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floor of tracked-object speed estimates in the acquisition profile"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

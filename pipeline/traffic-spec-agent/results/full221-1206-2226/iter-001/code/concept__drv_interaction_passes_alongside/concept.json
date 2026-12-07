@@ -1,0 +1,80 @@
+{
+ "concept_id": "drv.interaction.passes_alongside",
+ "kind": "formula",
+ "contract": "Road user a moves past road user b at the observation, side by side with it and faster than it, travelling the same way: the projections of the two bodies on a's heading share a length (rel.longitudinal_overlap of a and b above zero, so that the bodies are abreast), their headings are aligned (rel.same_direction, with heading_tolerance the cosine of the largest angle between the headings still counted as aligned), and a's speed (kin.speed, m/s) exceeds b's speed by more than speed_tolerance, a magnitude that stands only for the source's speed resolution. It is a state at the observation: false where the bodies are not abreast, where the headings are not aligned, or where a's speed does not exceed b's by more than speed_tolerance; unknown where the overlap, the alignment or either speed is unobserved. Not denoted: on which side of b or in which lane a moves, how close a passes, whether a came up from behind b or will draw wholly ahead of it, whether b is moving or at rest, or a road user moving the other way.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "heading_tolerance",
+   "unit": "ratio",
+   "meaning": "cosine of the largest angle between the two headings still counted as aligned"
+  },
+  {
+   "name": "speed_tolerance",
+   "unit": "m/s",
+   "meaning": "the source's speed resolution: a speed difference at or below it counts as none"
+  }
+ ],
+ "elements": [
+  {
+   "span": "the projections of the two bodies on a's heading share a length",
+   "atoms": [
+    "rel.longitudinal_overlap"
+   ],
+   "concepts": [],
+   "justification": "rel.longitudinal_overlap: 'the bodies overlap along the subject's heading (side by side): the length the two footprints' projections on that axis share, negative for the gap between the projections'; positive is abreast. Not a contact or a distance between the bodies, which the concept does not claim."
+  },
+  {
+   "span": "their headings are aligned",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "concepts": [],
+   "justification": "rel.same_direction: 'headings aligned: the cosine of the angle between the headings is above its tolerance'."
+  },
+  {
+   "span": "a's speed (kin.speed, m/s) exceeds b's speed",
+   "atoms": [
+    "kin.speed"
+   ],
+   "concepts": [],
+   "justification": "kin.speed: 'magnitude of velocity', read for both road users."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "Motorcycle a, abreast of car b (positive longitudinal overlap), both headings aligned, moves faster than b, which stands in queue."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "Motorcycle a, abreast of car b with aligned headings, moves at the same speed as b."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Motorcycle a moves faster than car b near it; neither heading is observed, so neither the alignment nor the overlap along a's heading can be decided.",
+   "masked": [
+    "kin.heading",
+    "rel.same_direction",
+    "rel.longitudinal_overlap"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_38_050"
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 358951,
+  "stop_reason": "end_turn",
+  "session_id": "6e9a0e6b-c586-47d7-86a1-fab5c5beeadf",
+  "total_cost_usd": 2.57975278,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 154728,
+   "cache_read_input_tokens": 1350149,
+   "output_tokens": 41864,
+   "output_tokens_details": {
+    "thinking_tokens": 24607
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 154728,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 996,
+     "cache_read_input_tokens": 156628,
+     "cache_creation_input_tokens": 2811,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2811
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 41864,
+    "cacheReadInputTokens": 1350149,
+    "cacheCreationInputTokens": 154728,
+    "webSearchRequests": 0,
+    "costUSD": 2.57975278,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24607,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 154728,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01FS8nQYRG6eVaiYbDfCbWyf",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_603_1 2>&1 | head -0; echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_603_1: 22 witnesses all match their expected verdicts, and it uses 3 of the 6 counted gate runs.\n\n**The rule** (`NRS_484B_603_1.lean`)\n- **Who it covers:** any member of the vehicle aggregate (`DEF-NRS-484A-320::vehicle`). The applicability is `.tt`, because the blueprint treats the intersection, curve, crest and weather occasions as factors in one bound checked at every observation.\n- **Stopping distance:** d = v·reaction time + v²/(2a). The deceleration a is the ice value, else the wet value for a wet road or precipitation, else the dry value.\n- **What the speed must satisfy:**\n  - d is at most the body gap to every road user on a highway in the vehicle's path ahead.\n  - d is at most the body gap to every road user in a closest-approach conflict.\n  - d is at most the visibility distance, and in darkness at most the headlamp reach.\n  - At or approaching an intersection, near a crest, or on a curve, d is at most the sight distance of every travel region the vehicle occupies.\n  - At an intersection, d is also at most the sight along each other highway that meets there.\n  - Speed squared times curvature stays within the lateral-acceleration limit.\n  - In a lane, the lane width minus the vehicle's width is at least twice speed times the lane-keeping deviation.\n- **Two declared narrowings, both on a12:**\n  - \"Sight distance at its position\" means the sight distance of every travel region the vehicle overlaps.\n  - An \"other highway\" is one the intersection lies on that the vehicle's footprint does not overlap.\n\n**Witnesses:** the 5 planned scenarios plus 17 extra ones (`branch_2` to `branch_18`), each built so a single part of the formula decides it. Before reaching OK, two problems came up:\n- Straight-road witnesses left the curvature unset, and the crest had no boundary. I gave the car zero curvature and made the crest a small rectangle.\n- One check (the car's own highway, while it is inside the intersection) was never decisive in any witness. `branch_18` fixes that with a T junction whose stem highway does not cover the junction square.\n\n**Open doubts** (in `node_report.json`, also explained in `task_result.md`):\n1. **a10:** the blueprint restricts special hazards to pedestrians and traffic, but the node doesn't claim either aggregate. The rule therefore checks every road user in the scene.\n2. **a12, other highway:** with my reading, a car inside an intersection that every meeting highway covers has no sight-along-way bound there. Only the intersection's own sight distance applies.\n3. **a12, sight distance:** if a source records sight distance on only some of the occupied regions, the bound comes out unknown.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_603_1/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 10389,
+  "type": "result",
+  "duration_ms": 573418,
+  "uuid": "e7bbb0b8-298b-4d80-99f3-c8c6a054ff7f",
+  "ttft_stream_ms": 1302,
+  "time_to_request_ms": 522,
+  "first_content_frame_ms": 1302,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 41864,
+    "cacheReadInputTokens": 1350149,
+    "cacheCreationInputTokens": 154728,
+    "webSearchRequests": 0,
+    "costUSD": 2.57975278,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24607,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 154728,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:08:23.683Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

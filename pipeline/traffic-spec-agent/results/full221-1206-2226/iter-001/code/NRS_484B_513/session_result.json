@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 237124,
+  "stop_reason": "end_turn",
+  "session_id": "bbccd8c0-0a9b-469f-8d46-16672ffd33e7",
+  "total_cost_usd": 2.05834156,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 139753,
+   "cache_read_input_tokens": 873818,
+   "output_tokens": 28918,
+   "output_tokens_details": {
+    "thinking_tokens": 15437
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 139753,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 781,
+     "cache_read_input_tokens": 142079,
+     "cache_creation_input_tokens": 2385,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2385
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 28918,
+    "cacheReadInputTokens": 873818,
+    "cacheCreationInputTokens": 139753,
+    "webSearchRequests": 0,
+    "costUSD": 2.05834156,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15437,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 139753,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_012LEUs8GtnzzeZnDZcr3ay6",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used). It checked 13 witnesses and composes no other rules.\n\n**The rule** (`NRS_484B_513.lean`):\n- **Who it covers:** a bus or a taxicab.\n- **When it applies:** the vehicle is on a highway, the scene is declared to be in a business district, and it is not a bus on a bus stop or a taxicab on a taxicab stand.\n- **The duty:** being at rest is a violation unless one of these exceptions holds:\n  - **Conflict with traffic:** another road user is in its path ahead within the queue gap, or is closing on it within the conflict horizon and clearance.\n  - **Directions:**\n    - a police officer's stop direction governs a lane it occupies;\n    - it is halted at the stopping place of an approach governed by a stop sign or a red signal (circular red, a red arrow in any direction, or flashing red);\n    - a railway signal or gate over its lane has lights flashing or the gate lowering or down.\n  - **Passenger stop:** it is at rest with a door open, at rest no longer than 180 s, door open no longer than 60 s, and it breaks no other stopping, standing or parking rule.\n\n**The witnesses:** the six planned ones, plus seven more so that each exception is shown on its own:\n- a car closing from behind;\n- a police officer's stop direction;\n- a stop sign;\n- a red signal;\n- railway lights flashing with the gate up;\n- lights dark with the gate down;\n- a taxicab on a taxicab stand (rule does not apply).\n\n**One doubt is left open:** the core checks don't allow a case to read the \"complies with other stopping, standing or parking rules\" condition. So I wrote the passenger-stop case without that limb, which makes it broader than the blueprint's situation. The rule's own duty still includes the condition. I recorded this for review in `node_report.json`.\n\nThe gate also noted that one witness is not decided when the run's library supplies the other parking rules. That is reported, not judged; it is most likely `permit`, whose verdict depends on that condition.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 16461,
+  "type": "result",
+  "duration_ms": 263642,
+  "uuid": "b07f83f7-e978-4d4b-bc52-acb43478b874",
+  "ttft_stream_ms": 1336,
+  "time_to_request_ms": 535,
+  "first_content_frame_ms": 1336,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 28918,
+    "cacheReadInputTokens": 873818,
+    "cacheCreationInputTokens": 139753,
+    "webSearchRequests": 0,
+    "costUSD": 2.05834156,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15437,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 139753,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:00:01.502Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

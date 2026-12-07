@@ -1,0 +1,249 @@
+{
+ "node_id": "LVMC_11_40_140_o2",
+ "law_refs": [
+  "LVMC-11-40-140"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The operator of a bicycle, electric bicycle, or electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "within a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "entering into or emerging from an alley, driveway or building",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "shall stop such vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "immediately prior to driving onto a sidewalk or onto the sidewalk area extending across any alleyway, driveway or building",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "yielding the right-of-way to",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "any pedestrian",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "as may be necessary to avoid collision",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate'; the three ids are admitted for this law. 'operator' is read through controlled motion (observable_reading, agency)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "rel.occupies",
+    "st.driveway_or_alley_entrance"
+   ],
+   "derived": [],
+   "justification": "st.driveway_or_alley_entrance: 'the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway' covers alley, driveway and building (kind property); rel.occupies anchors it to the subject's footprint. Not an intersection, and not the alley itself."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.sidewalk",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.sidewalk: 'area for pedestrians between roadway and property line' (DEF-NRS-484A-240), including the sidewalk area across the alleyway or driveway; the yielding accompanies the crossing, so the subject's footprint overlaps the sidewalk (rel.occupies) or its body lies within the stop-point tolerance of it (st.region_geometry: 'the ground distance from a road user's body outline to it'), the place immediately prior to driving onto it."
+  },
+  {
+   "span": "s6",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "yielding the right-of-way (DEF-NRS-484A-210: one road user 'grants precedence to the other') is read as the subject at rest while the conflict holds: drv.motion.at_rest 'The road user is at rest at the observation'."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "pedestrian: admitted aggregate DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'); 'any' quantifies over every such road user of the scene."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s8",
+   "standard": "as may be necessary to avoid collision",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.pedestrian_yield_horizon",
+    "p.pedestrian_yield_clearance"
+   ],
+   "convention": "traffic-conflict technique: yielding is necessary where, under constant velocities, the centres of the rider and the pedestrian approach within the time-to-collision horizon (p.pedestrian_yield_horizon) to a closest distance below the conflict clearance (p.pedestrian_yield_clearance)",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "s2",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The trace declares asm.in_business_or_residence_district; the subject is a bicycle, an electric bicycle or an electric scooter (ru.aggregate of one of the three admitted ids) whose footprint overlaps a driveway or alley entrance region (rel.occupies, st.driveway_or_alley_entrance) and either overlaps a sidewalk region (st.sidewalk) or lies within p.stop_point_tolerance of one (st.region_geometry).",
+ "obligation": "For every road user p of the pedestrian aggregate (ru.aggregate=DEF-NRS-484A-165::pedestrian) such that the subject and p approach within p.pedestrian_yield_horizon (prim.closest_approach_within) to a closest distance below p.pedestrian_yield_clearance (prim.closest_approach_distance), the subject is at rest (drv.motion.at_rest, p.halt_speed_tolerance). Violated where it moves while such a conflict holds; unknown where the conflict or the subject's speed is unobserved and could decide it. A scene with no pedestrian is compliant.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance",
+  "p.pedestrian_yield_horizon",
+  "p.pedestrian_yield_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'operator' is read through the device's controlled motion, whoever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "yielding is read as being at rest while the conflict holds; giving way by slowing or steering aside without halting is not read as yielding",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bicycle emerging from a driveway rolls across the sidewalk while a pedestrian walks along it into the bicycle's path within the conflict horizon."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The bicycle waits at rest at the sidewalk edge while the pedestrian passes in front of it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A bicycle rides along a sidewalk mid-block, away from any driveway or alley entrance."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A pedestrian approaches the bicycle at the driveway within the conflict horizon, but the bicycle's speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A bicycle emerges from an alley across the sidewalk with no pedestrian in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of the acquisition standard"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "AASHTO design vehicle dimensions (passenger car)"
+  },
+  {
+   "name": "p.pedestrian_yield_clearance",
+   "unit": "m",
+   "value": 1.5,
+   "convention": "distance between a vehicle and a pedestrian below which they are in conflict: about half a car width plus a pedestrian's personal space",
+   "source": "traffic-conflict technique; HCM pedestrian space"
+  },
+  {
+   "name": "p.pedestrian_yield_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for vehicle-pedestrian conflicts: an approach to the clearance within it is a conflict requiring the vehicle to give way",
+   "source": "traffic-conflict technique (time-to-collision thresholds)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

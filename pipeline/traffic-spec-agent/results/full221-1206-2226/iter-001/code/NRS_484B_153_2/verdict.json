@@ -1,0 +1,205 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 8 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "traffic"
+       }
+      ],
+      "atom": "sig_door_open",
+      "params": []
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_153_2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-153-2"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "body": {
+      "and": [
+       {
+        "not": {
+         "same": [
+          {
+           "var": "t"
+          },
+          {
+           "var": "s"
+          }
+         ]
+        }
+       },
+       {
+        "and": [
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "t"
+             },
+             {
+              "lit": "DEF-NRS-484A-285::traffic"
+             }
+            ],
+            "atom": "ru_aggregate",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "t"
+               },
+               {
+                "lit": "DEF-NRS-484A-320::vehicle"
+               }
+              ],
+              "atom": "ru_aggregate",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "body": {
+                 "args": [
+                  {
+                   "var": "t"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                "exists_region": {
+                 "lit": "highway"
+                },
+                "var": "h"
+               },
+               {
+                "not": {
+                 "args": [
+                  {
+                   "var": "t"
+                  }
+                 ],
+                 "derived": "drv_motion_at_rest",
+                 "params": [
+                  {
+                   "param": "p.halt_speed_tolerance"
+                  }
+                 ]
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "t"
+             }
+            ],
+            "derived": "prim_closest_approach_within",
+            "params": [
+             {
+              "param": "p.door_opening_horizon"
+             }
+            ]
+           },
+           {
+            "cmp": "lt",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "t"
+              }
+             ],
+             "params": [
+              {
+               "param": "p.door_opening_horizon"
+              }
+             ],
+             "quantity": "prim_closest_approach_distance"
+            },
+            "rhs": {
+             "param": "p.door_opening_clearance"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "exists_user": "t"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "473bde272f8667c68ab786e0",
+  "candidate_digest": "7b82dcfce97123acba9d1f1be2354d6a37f2a2c5557e791332c3c2c189e109b3"
+ }
+}

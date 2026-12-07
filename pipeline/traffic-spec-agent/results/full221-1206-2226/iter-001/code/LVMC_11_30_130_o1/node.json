@@ -1,0 +1,269 @@
+{
+ "node_id": "LVMC_11_30_130_o1",
+ "law_refs": [
+  "LVMC-11-30-130"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Notwithstanding the foregoing provisions of this Chapter",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "every driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall exercise due care",
+   "role": "standard"
+  },
+  {
+   "id": "s4",
+   "text": "to avoid colliding with",
+   "role": "obligation"
+  },
+  {
+   "id": "s5",
+   "text": "any pedestrian",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "upon any roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "and shall give warning by sounding the horn",
+   "role": "sibling"
+  },
+  {
+   "id": "s8",
+   "text": "when necessary",
+   "role": "sibling"
+  },
+  {
+   "id": "s9",
+   "text": "and shall exercise",
+   "role": "sibling"
+  },
+  {
+   "id": "s10",
+   "text": "proper precaution",
+   "role": "sibling"
+  },
+  {
+   "id": "s11",
+   "text": "upon observing",
+   "role": "sibling"
+  },
+  {
+   "id": "s12",
+   "text": "any child",
+   "role": "sibling"
+  },
+  {
+   "id": "s13",
+   "text": "or any confused or incapacitated person",
+   "role": "sibling"
+  },
+  {
+   "id": "s14",
+   "text": "upon a roadway",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is admitted as DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with the exceptions the reading's classification of the aggregate carries); ru.aggregate is 'membership of a legal aggregate'. 'driver' (DEF-NRS-484A-080, not an aggregate) is a relational role, read through the vehicle's controlled motion, so it is not claimed as membership: the exclusion 'a relational role such as who drives or controls a vehicle' is respected. Same mapping as the index gives 'every driver of a vehicle' (LVMC_11_20_040)."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.contact"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Colliding is rel.contact: 'the bodies of two road users ... touch or overlap (a collision)'; its exclusion 'a near miss' does not apply, since this element reads the collision itself and the near approach is the standard's bound (s3). drv.motion.at_rest ('The road user is at rest at the observation') tells a collision the vehicle makes while moving from a pedestrian walking into a vehicle standing still, which the vehicle does not collide with."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is admitted as DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'); claimed whole as ru.aggregate. 'any pedestrian' is a road user quantified inside the obligation, never a binder."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder', which is DEF-NRS-484A-220 ('that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder'); its exclusion 'the sidewalk' does not apply, the words name the roadway. rel.occupies ('a road user's footprint overlaps a lane / region') anchors the pedestrian on a roadway region."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s3",
+   "standard": "due care to avoid colliding with a pedestrian",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: care toward a pedestrian on the roadway is shown where, whenever the vehicle and the pedestrian approach within the conflict time-to-collision horizon to a closest centre distance below the conflict clearance, the vehicle is at rest or braking at least at the response deceleration",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s1",
+   "why": "The words state only that no other provision of the chapter relieves this duty; the rule judges its own duty on its own words, so its verdict is the same whether or not another provision of the chapter also applies.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject is a vehicle (DEF-NRS-484A-320::vehicle).",
+ "obligation": "For every pedestrian p (DEF-NRS-484A-165::pedestrian) whose footprint overlaps a roadway: the subject's body does not touch p (rel.contact) at an observation at which the subject is not at rest (drv.motion.at_rest with p.halt_speed_tolerance); and at every observation at which the subject and p approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest centre distance (prim.closest_approach_distance) below p.pedestrian_crossing_conflict_clearance, the subject is at rest or its longitudinal acceleration (kin.accel_longitudinal) is at most the negative of p.conflict_response_deceleration.",
+ "params": [
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'driver' is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "Due care, a state of mind, is read only through observable conduct: no contact while moving, and standstill or braking whenever a time-to-collision conflict with a pedestrian on the roadway holds; care shown in other ways is not read. The node is a surrogate.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Vehicle s moves along a roadway; pedestrian p occupies the roadway in its path; prim.closest_approach_within holds with prim.closest_approach_distance below the clearance; s neither halts nor brakes (kin.accel_longitudinal near zero) and rel.contact s p becomes true while s moves."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; as the conflict arises s brakes harder than the response deceleration and comes to rest short of p; rel.contact never holds."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject is a bicycle (ru.bicycle, a device moved by human power, outside DEF-NRS-484A-320::vehicle) riding toward a pedestrian on the roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Vehicle s moves in conflict with pedestrian p on the roadway and does not come to rest; its longitudinal acceleration is unobserved; no contact occurs.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "No pedestrian is in the scene; vehicle s drives along the roadway: the duty binds s alone and is met."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "traffic conflict technique literature; design vehicle dimensions"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "naturalistic driving studies of braking responses"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "naturalistic driving data processing practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

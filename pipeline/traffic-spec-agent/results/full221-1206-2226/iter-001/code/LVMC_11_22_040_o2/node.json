@@ -1,0 +1,165 @@
+{
+ "node_id": "LVMC_11_22_040_o2",
+ "law_refs": [
+  "LVMC-11-22-040"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "shall not drive within any sidewalk area",
+   "role": "sibling"
+  },
+  {
+   "id": "e1",
+   "text": "except at a permanent or temporary driveway",
+   "role": "sibling"
+  },
+  {
+   "id": "o2",
+   "text": "or permit such vehicle to stand thereon",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'The driver of a vehicle': ru.aggregate=DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); 'The driver' is read through the vehicle's conduct (agency)."
+  },
+  {
+   "span": "o2",
+   "atoms": [
+    "st.sidewalk",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'stand' = DEF-NRS-484A-250 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers' = drv.motion.standing, which carries the definition's exception whole. 'thereon' refers to the sidewalk area of o1: st.sidewalk = DEF-NRS-484A-240 'intended for the use of pedestrians', the subject's footprint overlapping it (rel.occupies). The prohibition 'shall not' of o1 governs this alternative ('shall not ... or permit'); 'permit such vehicle to stand' is the vehicle standing, whoever lets it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "o2",
+   "why": "The words forbid a vehicle to stand in a place: they constrain where a road user may stand."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle whose footprint overlaps a sidewalk region w (st.sidewalk, rel.occupies) at the observation.",
+ "obligation": "s is not standing (drv.motion.standing with p.halt_speed_tolerance). Violated where s is at rest on the sidewalk area with no door open; compliant where it moves, or is at rest with a door open (receiving or discharging passengers); unknown where its speed is unobserved, or where it is at rest and its doors are unobserved.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "o2",
+   "why": "'permit such vehicle to stand' is read through the vehicle standing; whether its driver permits it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car is halted with its footprint on the sidewalk and all doors closed."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car halted on the sidewalk has its curb-side door open while a passenger alights."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car halts at the curb on the roadway, its footprint on no sidewalk region."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car is at rest on the sidewalk, but the source records no door state.",
+   "masked": [
+    "sig.door_open"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A car moves across the sidewalk: it is not standing, so this duty is complied with (the driving is LVMC_11_22_040_o1's)."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A car's footprint overlaps a sidewalk region; the car is at rest with every door closed."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same car on the same sidewalk region is moving at the observation."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle odometry and tracking sources"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

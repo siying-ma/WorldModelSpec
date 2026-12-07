@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "a10",
+   "why": "The words are 'special hazards ... with respect to pedestrians or other traffic'. The record's convention restricts the hazard to a pedestrian (DEF-NRS-484A-165::pedestrian) or a road user of the traffic aggregate (DEF-NRS-484A-285::traffic), but the node claims neither aggregate. The rule therefore quantifies over every road user of the scene, whatever its class. If either aggregate excludes some ontology class, the written rule reads more road users than the record states.",
+   "check": "Decide whether the a10 operationalization should claim ru.aggregate=DEF-NRS-484A-165::pedestrian and ru.aggregate=DEF-NRS-484A-285::traffic, or whether 'every road user' is the intended reading."},
+  {"span": "a12",
+   "why": "The record says 'at an intersection also st.sight_along_way of each other highway the intersection lies on' but does not say how 'other' is told. The rule reads 'other' as a highway that the intersection lies on (st.on_way) and that the vehicle's footprint does not overlap (rel.occupies). Inside an intersection whose square every meeting highway's polygon covers, no sight along a way is then read. Only the sight distance of the intersection region bounds the stopping distance there.",
+   "check": "Decide whether 'other highway' should instead be told by the approach carrier's own way (st.on_way of the carrier), so that a sight-along-way bound is still read while crossing."},
+  {"span": "a12",
+   "why": "'st.sight_distance at its position' is carried by a region atom. The rule reads it as the sight distance of every travel region the vehicle occupies: lane, roadway or intersection. A source that records sight distance on only some of those regions leaves the bound unknown on those occasions.",
+   "check": "Confirm that the travel regions occupied are the intended carriers of the sight distance at the vehicle's position."}
+]}

@@ -1,0 +1,174 @@
+{
+ "node_id": "NRS_484B_110",
+ "law_refs": [
+  "NRS-484B-110"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "x1",
+   "text": "No vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "x2",
+   "text": "shall at any time be driven",
+   "role": "obligation"
+  },
+  {
+   "id": "x3",
+   "text": "through or within a safety zone",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "x1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle. Same mapping as the index for 'No vehicle'."
+  },
+  {
+   "span": "x2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Being driven is read through the vehicle's controlled motion: any motion of a vehicle whose footprint is in the safety zone is driving through or within it, so the duty is met only where the vehicle is at rest (drv.motion.at_rest: \"The road user is at rest at the observation\"). 'at any time' adds no condition. Same mapping as the index for 'shall at any time be driven'."
+  },
+  {
+   "span": "x3",
+   "atoms": [
+    "rel.occupies",
+    "st.safety_zone"
+   ],
+   "derived": [],
+   "justification": "'safety zone' is DEF-NRS-484B-057: \"the area officially set aside within a highway for the exclusive use of pedestrians and which is so plainly marked or indicated by proper signs\"; st.safety_zone is \"an area within the highway marked off for pedestrians only\"; the vehicle is through or within it where rel.occupies holds (\"a road user's footprint overlaps a lane / region (... safety zone ...)\"). Same mapping as the index for 'through or within a safety zone'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "x2",
+   "name": "within_safety_zone",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint overlaps a safety zone at the observation: any motion there is driving within the zone, so the duty requires the vehicle to be at rest at that observation."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (DEF-NRS-484A-320::vehicle) whose footprint overlaps a safety zone region (st.safety_zone) at the observation.",
+ "obligation": "s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) at that observation: any motion with its footprint in the safety zone is driving through or within it. Violated where it moves; unknown where its speed is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "x2",
+   "why": "'be driven' is read through the vehicle's controlled motion, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "x3",
+   "why": "The zone's being officially set aside and plainly marked is read through the presence of the marked safety zone region.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car moves at 5 m/s with its footprint overlapping a safety zone region."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car whose footprint overlaps the edge of a safety zone is at rest there."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives along a lane beside a safety zone, its footprint never overlapping it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car moves next to a safety zone; whether its footprint overlaps the zone is unobserved.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "stop_within_safety_zone_halt",
+   "expected": "compliant",
+   "narrative": "A car's footprint overlaps a safety zone and the car is at rest (speed 0)."
+  },
+  {
+   "name": "stop_within_safety_zone_drive",
+   "expected": "violated",
+   "narrative": "The same car, its footprint on the same safety zone, moving at 5 m/s."
+  },
+  {
+   "name": "stop_within_safety_zone_creep",
+   "expected": "violated",
+   "narrative": "The same car, its footprint on the same safety zone, creeping at 0.5 m/s."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle data recorders and tracked-object velocity noise"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

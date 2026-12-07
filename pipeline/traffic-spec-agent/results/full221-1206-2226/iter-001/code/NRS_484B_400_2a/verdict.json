@@ -1,0 +1,331 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 11 names, composes nothing",
+  "narrowings declared by the coder: 1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "x"
+        }
+       ],
+       "derived": "drv_position_enters_region",
+       "params": []
+      },
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "int": "int.left_turn"
+        },
+        {
+         "body": {
+          "implies": [
+           {
+            "args": [
+             {
+              "var": "x"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "not": {
+               "body": {
+                "args": [
+                 {
+                  "var": "m"
+                 },
+                 {
+                  "var": "h"
+                 }
+                ],
+                "atom": "st_on_way",
+                "params": []
+               },
+               "exists_region": {
+                "lit": "median_or_divider"
+               },
+               "var": "m"
+              }
+             },
+             {
+              "not": {
+               "body": {
+                "args": [
+                 {
+                  "var": "w"
+                 },
+                 {
+                  "var": "h"
+                 }
+                ],
+                "atom": "st_on_way",
+                "params": []
+               },
+               "exists_region": {
+                "lit": "one_way_roadway"
+               },
+               "var": "w"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "forall_region": {
+          "lit": "highway"
+         },
+         "var": "h"
+        }
+       ]
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_400_2a",
+   "intentions": [
+    "int.left_turn"
+   ],
+   "laws": [
+    "NRS-484B-400-2a"
+   ],
+   "narrowings": [
+    {
+     "kind": "reading",
+     "span": "o1",
+     "why": "The lane of ordinal 1 is written as the lane with no lane of its direction on its left (st_lane_adjacency c \"left\" c' false for every lane c'), which st.lane_adjacency's contract makes the leftmost lane (ordinal 1 is the leftmost lane; the left pair is false on the left of a lane of ordinal 1); the node declares no literal 1 to compare the ordinal measure with."
+    }
+   ],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "x"
+          }
+         ],
+         "derived": "drv_position_enters_region",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "x"
+            }
+           ],
+           "int": "int.left_turn"
+          },
+          {
+           "body": {
+            "implies": [
+             {
+              "args": [
+               {
+                "var": "x"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "not": {
+                 "body": {
+                  "args": [
+                   {
+                    "var": "m"
+                   },
+                   {
+                    "var": "h"
+                   }
+                  ],
+                  "atom": "st_on_way",
+                  "params": []
+                 },
+                 "exists_region": {
+                  "lit": "median_or_divider"
+                 },
+                 "var": "m"
+                }
+               },
+               {
+                "not": {
+                 "body": {
+                  "args": [
+                   {
+                    "var": "w"
+                   },
+                   {
+                    "var": "h"
+                   }
+                  ],
+                  "atom": "st_on_way",
+                  "params": []
+                 },
+                 "exists_region": {
+                  "lit": "one_way_roadway"
+                 },
+                 "var": "w"
+                }
+               }
+              ]
+             }
+            ]
+           },
+           "forall_region": {
+            "lit": "highway"
+           },
+           "var": "h"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "c"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "c"
+             },
+             {
+              "var": "x"
+             }
+            ],
+            "atom": "st_lane_enters",
+            "params": []
+           },
+           {
+            "not": {
+             "body": {
+              "args": [
+               {
+                "var": "c"
+               },
+               {
+                "lit": "left"
+               },
+               {
+                "var": "cl"
+               }
+              ],
+              "atom": "st_lane_adjacency",
+              "params": []
+             },
+             "exists_region": {
+              "lit": "lane"
+             },
+             "var": "cl"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "lane"
+       },
+       "var": "c"
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "intersection"
+    },
+    "var": "x"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "narrowings_added": [
+   {
+    "kind": "reading",
+    "span": "o1",
+    "why": "The lane of ordinal 1 is written as the lane with no lane of its direction on its left (st_lane_adjacency c \"left\" c' false for every lane c'), which st.lane_adjacency's contract makes the leftmost lane (ordinal 1 is the leftmost lane; the left pair is false on the left of a lane of ordinal 1); the node declares no literal 1 to compare the ordinal measure with."
+   }
+  ],
+  "context": "44a25b5d9d1f314550c00288",
+  "candidate_digest": "0f38eae7b8c84bb1a8a70c74dbaeae5b17f38cbc22a01ec99450063aea5df9d6"
+ }
+}

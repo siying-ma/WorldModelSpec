@@ -1,0 +1,177 @@
+{
+ "node_id": "NRS_484B_153_3",
+ "law_refs": [
+  "NRS-484B-153-3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "3.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall not leave open a door on the side",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "which is closest to passing traffic",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "longer than is necessary for immediate loading or unloading of passengers or cargo",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. The person who leaves the door open is not tracked; the conduct is read on the vehicle whose door is open (agency reading)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "sig.door_open: 'a door open; side in {traffic, curb}'. Leaving a door open is the door remaining open over time, as the index maps 'leave a door open'."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); ru.aggregate: 'membership of a legal aggregate'."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "'the side ... which is closest to passing traffic' is the door's side attribute traffic of sig.door_open ('side in {traffic, curb}')."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s6",
+   "standard": "longer than is necessary for immediate loading or unloading of passengers or cargo",
+   "concepts": [
+    "sig.door_open",
+    "kin.time"
+   ],
+   "params": [
+    "p.door_open_loading_time"
+   ],
+   "convention": "loading dwell: the time the traffic-side door has stayed open since it was last opened (Term.sinceRise of the traffic-side door open, counted on kin.time) is at most the time a person needs for the immediate loading or unloading of passengers or of hand-carried cargo through one door; the length of the opening enters by degree.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) with a door open on the side closest to passing traffic at the observation (sig.door_open of s, side traffic).",
+ "obligation": "The time elapsed since the traffic-side door of s last became open (Term.sinceRise of sig.door_open of s, side traffic) is at most p.door_open_loading_time. Violated where it has stayed open longer; unknown where the door state at an observation the elapsed time depends on is unobserved. Time before the recording is not counted.",
+ "params": [
+  "p.door_open_loading_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'A person' who leaves the door open is read through the vehicle whose door is open: the person is not tracked, and the duty binds the vehicle's door conduct whoever leaves it open.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "Whether passengers or cargo are being loaded is not observed: the necessary time is bounded by one parameter for any loading or unloading through the door, and an opening shorter than it is not checked for an actual loading.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car parked at the curb keeps its traffic-side door open continuously for several minutes.",
+   "masked": []
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A parked car opens its traffic-side door, a passenger steps out, and the door closes well within the loading time.",
+   "masked": []
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A parked car with all doors closed.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A parked car whose door state is not observed.",
+   "masked": [
+    "sig.door_open"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A parked car keeps only its curb-side door open for several minutes.",
+   "masked": []
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.door_open_loading_time",
+   "unit": "s",
+   "value": 120.0,
+   "convention": "time a person needs for the immediate loading or unloading of passengers or of hand-carried cargo through one open vehicle door, about two minutes: a traffic-side door left open longer is open beyond immediate loading or unloading",
+   "source": "curbside passenger and goods loading dwell observations in urban loading-zone studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

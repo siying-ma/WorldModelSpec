@@ -1,0 +1,175 @@
+{
+ "node_id": "LVMC_11_30_090",
+ "law_refs": [
+  "LVMC-11-30-090"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "Where sidewalks are provided",
+   "role": "condition"
+  },
+  {
+   "id": "f2",
+   "text": "it shall be unlawful for any pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "f3",
+   "text": "to walk along and upon an adjacent roadway",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "st.sidewalk",
+    "st.highway",
+    "st.on_way",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "“sidewalks”: st.sidewalk, “area for pedestrians between roadway and property line”, DEF-NRS-484A-240's “that portion of a highway between the curb lines or the lateral lines of a highway and the adjacent property lines intended for the use of pedestrians” (its exclusion, not a crosswalk, holds). “are provided” where the pedestrian walks: a sidewalk lies on the same way h as the roadway the pedestrian is on (st.on_way, st.highway the way's kind) within p.sidewalk_reach of the pedestrian's body (st.region_geometry: “the ground distance from a road user's body outline to it”), the reach relating the region to the road user, which anchors it."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "“any pedestrian”: admitted aggregate DEF-NRS-484A-165::pedestrian (“a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device”); “it shall be unlawful” forbids the conduct of f3. The span shape follows the run's “nor shall any person” subject span."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "“upon an adjacent roadway”: the pedestrian's footprint overlaps a roadway r (rel.occupies; st.roadway, DEF-NRS-484A-220) lying on the way h whose sidewalk is provided, a roadway and its sidewalk on one highway being adjacent by the sidewalk definition (“between the curb lines ... and the adjacent property lines”). “walk along”: it moves along a lane it occupies (st.lane; drv.motion.moves_along_carrier, in either sense of the lane's direction), as opposed to crossing it."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "The pedestrian s occupies a roadway r (rel.occupies, st.roadway) lying on a way h (st.on_way, st.highway), and some sidewalk (st.sidewalk) lying on h is within p.sidewalk_reach of s's body (st.region_geometry ground distance).",
+ "obligation": "s does not move along any lane it occupies: for every lane l (st.lane) that s occupies, drv.motion.moves_along_carrier(s, l) with p.halt_speed_tolerance and p.pedestrian_along_way_tolerance is false.",
+ "params": [
+  "p.sidewalk_reach",
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "f3",
+   "why": "“walk along” is read as moving along a lane's axis in either sense, whatever the pedestrian's gait, wheelchair or device; an adjacent roadway as a roadway on the same way as the provided sidewalk.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Way h has roadway r and a sidewalk beside it, well within the sidewalk reach of pedestrian s. s walks in a lane of r along the lane's axis."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s walks across the lane at right angles to it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Pedestrian s walks along a lane of r; no sidewalk lies on h."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the sidewalk's outline is not recorded: whether it lies within the reach of s cannot be decided.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.sidewalk_reach",
+   "unit": "m",
+   "value": 12.0,
+   "convention": "ground distance from a pedestrian on the roadway within which a sidewalk of the same way counts as provided at its place: the width of a two-lane roadway with a parking lane on each side",
+   "source": "AASHTO lane and parking-lane widths"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of the acquisition profile; standstill thresholds of naturalistic-driving data reduction"
+  },
+  {
+   "name": "p.pedestrian_along_way_tolerance",
+   "unit": "ratio",
+   "value": 0.87,
+   "convention": "cosine of the largest angle between a pedestrian's motion and a lane's axis still counted as moving along the way: a pedestrian moving within it walks along the roadway, one moving farther off it crosses",
+   "source": "pedestrian path deviation in walking studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

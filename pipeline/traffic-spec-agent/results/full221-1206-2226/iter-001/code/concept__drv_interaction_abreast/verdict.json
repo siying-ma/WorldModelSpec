@@ -1,0 +1,82 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 3 names, reads 3 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "rel.longitudinal_overlap",
+   "rel.same_direction",
+   "rel.surface_gap"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"cmp\":\"gt\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}},{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"atom\":\"rel_same_direction\",\"params\":[{\"param\":\"$p0\"}]},{\"cmp\":\"le\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"},{\"lit\":\"lateral\"}],\"measure\":\"rel_surface_gap\"},\"rhs\":{\"param\":\"$p1\"}}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "cmp": "gt",
+     "lhs": {
+      "args": [
+       {
+        "var": "a"
+       },
+       {
+        "var": "b"
+       }
+      ],
+      "measure": "rel_longitudinal_overlap"
+     },
+     "rhs": {
+      "lit": {
+       "den": 1,
+       "num": 0
+      },
+      "unit": "metre"
+     }
+    },
+    {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "a"
+        },
+        {
+         "var": "b"
+        }
+       ],
+       "atom": "rel_same_direction",
+       "params": [
+        {
+         "param": "heading_tolerance"
+        }
+       ]
+      },
+      {
+       "cmp": "le",
+       "lhs": {
+        "args": [
+         {
+          "var": "a"
+         },
+         {
+          "var": "b"
+         },
+         {
+          "lit": "lateral"
+         }
+        ],
+        "measure": "rel_surface_gap"
+       },
+       "rhs": {
+        "param": "lateral_gap"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "context": "83cea651509d776c62b92c9e",
+  "candidate_digest": "972e8802c4e58b333bdb276de9ddd32f99f4310398f5142539e6bfec19134bc3"
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 261841,
+  "stop_reason": "end_turn",
+  "session_id": "eaa100a8-36b5-45e3-a52f-4a45f36db13f",
+  "total_cost_usd": 2.1571897600000005,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 138828,
+   "cache_read_input_tokens": 1117748,
+   "output_tokens": 31341,
+   "output_tokens_details": {
+    "thinking_tokens": 16034
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 138828,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 821,
+     "cache_read_input_tokens": 141676,
+     "cache_creation_input_tokens": 1863,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1863
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 31341,
+    "cacheReadInputTokens": 1117748,
+    "cacheCreationInputTokens": 138828,
+    "webSearchRequests": 0,
+    "costUSD": 2.1571897600000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16034,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 138828,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01NCCnre8axtdupgVeQVWxMV",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_507_1 --help 2>/dev/null | head -0",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed: it returned **OK** on the first of the 6 allowed runs (18 witnesses, 29 names, no rules composed).\n\n**The rule (`NRS_484B_507_1.lean`)**\n- **Who it covers:** the vehicle being judged.\n- **When it applies:** the vehicle's footprint overlaps a curb zone marked `freight_loading`, and the zone's hours are in effect. Hours are in effect when every `parking_restricted` zone sign (end not set) governing a lane the vehicle overlaps has its posted conditions holding. Where no such sign governs, the zone counts as in effect at all hours.\n- **The duty:** the vehicle is not at rest, unless one of three exceptions holds:\n  - **Materials:** the trace declares the vehicle is on a trip carrying materials, a door is open at some point during the current halt, and the halt has lasted no longer than `p.commercial_loading_dwell_time` (1200 s in this run).\n  - **Passengers:** a door is open during the current halt, the halt has lasted no longer than `p.door_open_passenger_time` (60 s), and no materials-carrying motor vehicle outside the zone has the stopped vehicle in its path ahead within `p.loading_zone_approach_reach` (12 m).\n  - **Excepted halts under the definition of \"stop\":** the vehicle is queued behind another road user, is in a near-collision conflict with one, is obeying a police officer's stop direction, is stopped at the stop line or intersection edge for a stop sign or a red signal, or is held at an active railway crossing.\n- **Door during the halt:** the door may be open before or after the moment being judged, as long as the vehicle stays at rest in between.\n\nI also added the node's `standingOrParking` purpose, which the generated starter file left out.\n\n**Witnesses:** beyond the 11 scenarios the node planned, I added `branch_6` to `branch_12` so every exception is tested at least once: the queue, the approaching vehicle, the police officer, the stop sign, the red signal, and the railway lights and gate separately.\n\n**Choices I made where the node was silent:**\n- The approach lane for the stop-sign and signal case can be any lane-type region; the shared stop-position check decides which one actually leads into the intersection.\n- \"Red arrow\" covers all four arrow directions.\n\nThe node seemed right throughout, so I left no open doubts and wrote no `node_report.json`. The run log and these choices are in `task_result.md`.",
+  "ttft_ms": 7143,
+  "type": "result",
+  "duration_ms": 295792,
+  "uuid": "00c41d0a-caf8-42f1-a676-cfc80537f4ae",
+  "ttft_stream_ms": 1504,
+  "time_to_request_ms": 731,
+  "first_content_frame_ms": 1504,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 31341,
+    "cacheReadInputTokens": 1117748,
+    "cacheCreationInputTokens": 138828,
+    "webSearchRequests": 0,
+    "costUSD": 2.1571897600000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16034,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 138828,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:00:09.615Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

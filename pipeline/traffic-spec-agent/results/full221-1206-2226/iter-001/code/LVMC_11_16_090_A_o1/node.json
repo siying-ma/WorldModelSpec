@@ -1,0 +1,230 @@
+{
+ "node_id": "LVMC_11_16_090_A_o1",
+ "law_refs": [
+  "LVMC-11-16-090-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a0",
+   "text": "(A)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "No person",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "shall engage in any",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "d1",
+   "text": "speed contest",
+   "role": "standard"
+  },
+  {
+   "id": "d2",
+   "text": "or exhibition of power or speed",
+   "role": "standard"
+  },
+  {
+   "id": "c1",
+   "text": "on a highway",
+   "role": "condition"
+  },
+  {
+   "id": "b1",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "x1",
+   "text": "no person shall aid or abet in any such motor vehicle speed contest or exhibition upon any highway",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. The person who engages in the contest is read through the motion of the vehicle that person drives (agency): the duty binds that vehicle's conduct whoever or whatever controls it."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "ru.subject",
+    "kin.accel_longitudinal"
+   ],
+   "derived": [],
+   "justification": "To engage in the contest or exhibition is the subject's own driving conduct; it is read through the subject's motion, its kin.accel_longitudinal ('acceleration along heading, signed'), which the two operationalizations bound. Not a stand-in for speed: the acceleration is read as acceleration."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'Motor vehicle' is the admitted aggregate DEF-NRS-484A-130::motor_vehicle: 'every vehicle which is self-propelled but not operated upon rails. The term does not include an electric bicycle or an electric scooter.' The exclusions are carried by the aggregate's reading. It qualifies both the contest and the exhibition, so it is the subject's class and the class of the other contestant."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "st.highway",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.highway: 'the entire public way between its boundary lines, including sidewalks and shoulders' = DEF-NRS-484A-095 'the entire width between the boundary lines of every way dedicated to a public authority'. Anchored by rel.occupies ('a road user's footprint overlaps a lane / region'): the subject's footprint overlaps a highway region. Not a stand-in for the roadway: the words say highway."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "d1",
+   "standard": "speed contest",
+   "concepts": [
+    "kin.accel_longitudinal",
+    "rel.longitudinal_overlap",
+    "rel.same_direction"
+   ],
+   "params": [
+    "p.hard_acceleration",
+    "p.following_heading_tolerance"
+   ],
+   "convention": "a race read as two motor vehicles travelling the same way side by side (non-negative rel.longitudinal_overlap, headings aligned within the heading tolerance) each accelerating at or above the harsh-acceleration threshold of naturalistic-driving and telematics studies",
+   "surrogate": true
+  },
+  {
+   "span": "d2",
+   "standard": "exhibition of power or speed",
+   "concepts": [
+    "kin.accel_longitudinal"
+   ],
+   "params": [
+    "p.exhibition_acceleration"
+   ],
+   "convention": "an exhibition read as a full-throttle launch: a longitudinal acceleration at or above the traction-limited launch acceleration of a passenger car",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a motor vehicle (ru.aggregate=DEF-NRS-484A-130::motor_vehicle) whose footprint overlaps a highway region (st.highway, rel.occupies) at the observation.",
+ "obligation": "Surrogate. At the observation s neither (a) takes part in a speed contest: there is no road user u other than s, a motor vehicle (ru.aggregate=DEF-NRS-484A-130::motor_vehicle), whose heading is aligned with s's (rel.same_direction with p.following_heading_tolerance), whose body is side by side with s's (rel.longitudinal_overlap of s and u non-negative), and such that both s's and u's kin.accel_longitudinal are at or above p.hard_acceleration; nor (b) makes an exhibition of power or speed: s's kin.accel_longitudinal is at or above p.exhibition_acceleration. Violated where (a) or (b) holds; compliant where both decidedly fail; unknown where an unobserved acceleration, heading, overlap or class could make one hold.",
+ "params": [
+  "p.hard_acceleration",
+  "p.exhibition_acceleration",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'No person shall engage' is read through the controlled motion of the vehicle the person drives; who or what controls it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d1",
+   "why": "A contest's agreement between drivers is not observable; the race is read only through two side-by-side motor vehicles both launching hard. Surrogate: verdicts are evidence, not a legal conclusion.",
+   "kind": "reading"
+  },
+  {
+   "span": "d2",
+   "why": "Both named factors, power and speed, are read through the rapid gain of speed (kin.accel_longitudinal); a high steady speed without such a gain is not read as an exhibition, since no absolute speed separates an exhibition from ordinary fast travel. Surrogate.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a highway the subject car and another car stand side by side at a light, headings aligned, and when the light changes both accelerate at or above the hard-acceleration threshold while still overlapping longitudinally."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "On a highway the subject car pulls away from a light beside another car, both accelerating gently, below the hard-acceleration threshold."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject car launches hard in a private parking lot whose region is no highway; its footprint overlaps no highway region."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "On a highway the subject car travels side by side with another car, but the source reports no longitudinal acceleration for either.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "Alone on a highway, the subject car launches from rest with a longitudinal acceleration at or above the exhibition threshold."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "Alone on a highway, with no other road user in the scene, the subject car accelerates gently: the duty is decided for the subject alone."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.hard_acceleration",
+   "unit": "m/s^2",
+   "value": 3.0,
+   "convention": "harsh-acceleration threshold of naturalistic driving and telematics studies (about 0.3 g): a longitudinal acceleration at or above it is a hard launch",
+   "source": "naturalistic driving studies (SHRP2, 100-Car) and insurer telematics harsh-event thresholds"
+  },
+  {
+   "name": "p.exhibition_acceleration",
+   "unit": "m/s^2",
+   "value": 4.5,
+   "convention": "full-throttle launch of a passenger car near its traction limit (about 0.45 g): an acceleration at or above it is a display of power",
+   "source": "vehicle performance test data for passenger-car 0-100 km/h launches"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "geometric convention: about 25 degrees of heading difference"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

@@ -1,0 +1,427 @@
+{
+ "verdict": "OK",
+ "details": [
+  "12 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "args": [
+     {
+      "var": "s"
+     }
+    ],
+    "atom": "ru_subject",
+    "params": []
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-486-041::motorcycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-486-038::moped"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-486-057::trimobile"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.consent_to_travel_abreast"
+   ],
+   "id": "NRS_486_351_2",
+   "intentions": [],
+   "laws": [
+    "NRS-486-351-2"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "body": {
+      "and": [
+       {
+        "not": {
+         "same": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "b"
+          }
+         ]
+        }
+       },
+       {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "b"
+           },
+           {
+            "lit": "DEF-NRS-484A-320::vehicle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "or": [
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "l"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "b"
+                  },
+                  {
+                   "var": "l"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "b"
+                    }
+                   ],
+                   "derived": "drv_interaction_abreast",
+                   "params": [
+                    {
+                     "param": "p.following_heading_tolerance"
+                    },
+                    {
+                     "param": "p.in_lane_abreast_lateral_gap"
+                    }
+                   ]
+                  },
+                  {
+                   "not": {
+                    "and": [
+                     {
+                      "or": [
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "lit": "DEF-NRS-486-041::motorcycle"
+                         }
+                        ],
+                        "atom": "ru_aggregate",
+                        "params": []
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "lit": "DEF-NRS-486-038::moped"
+                         }
+                        ],
+                        "atom": "ru_aggregate",
+                        "params": []
+                       }
+                      ]
+                     },
+                     {
+                      "and": [
+                       {
+                        "or": [
+                         {
+                          "args": [
+                           {
+                            "var": "b"
+                           },
+                           {
+                            "lit": "DEF-NRS-486-041::motorcycle"
+                           }
+                          ],
+                          "atom": "ru_aggregate",
+                          "params": []
+                         },
+                         {
+                          "args": [
+                           {
+                            "var": "b"
+                           },
+                           {
+                            "lit": "DEF-NRS-486-038::moped"
+                           }
+                          ],
+                          "atom": "ru_aggregate",
+                          "params": []
+                         }
+                        ]
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "b"
+                           }
+                          ],
+                          "fact": "fact.consent_to_travel_abreast"
+                         },
+                         {
+                          "and": [
+                           {
+                            "args": [
+                             {
+                              "var": "b"
+                             },
+                             {
+                              "var": "s"
+                             }
+                            ],
+                            "fact": "fact.consent_to_travel_abreast"
+                           },
+                           {
+                            "cmp": "lt",
+                            "lhs": {
+                             "aggregate": "count",
+                             "of": {
+                              "lit": {
+                               "den": 1,
+                               "num": 0
+                              },
+                              "unit": "count"
+                             },
+                             "var": "v",
+                             "where": {
+                              "and": [
+                               {
+                                "not": {
+                                 "same": [
+                                  {
+                                   "var": "s"
+                                  },
+                                  {
+                                   "var": "v"
+                                  }
+                                 ]
+                                }
+                               },
+                               {
+                                "and": [
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "v"
+                                   },
+                                   {
+                                    "var": "l"
+                                   }
+                                  ],
+                                  "atom": "rel_occupies",
+                                  "params": []
+                                 },
+                                 {
+                                  "args": [
+                                   {
+                                    "var": "s"
+                                   },
+                                   {
+                                    "var": "v"
+                                   }
+                                  ],
+                                  "derived": "drv_interaction_abreast",
+                                  "params": [
+                                   {
+                                    "param": "p.following_heading_tolerance"
+                                   },
+                                   {
+                                    "param": "p.in_lane_abreast_lateral_gap"
+                                   }
+                                  ]
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            },
+                            "rhs": {
+                             "lit": {
+                              "den": 1,
+                              "num": 2
+                             },
+                             "unit": "count"
+                            }
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "lane"
+            },
+            "var": "l"
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "b"
+               }
+              ],
+              "derived": "drv_interaction_passes_from_behind",
+              "params": [
+               {
+                "param": "p.following_heading_tolerance"
+               }
+              ]
+             },
+             {
+              "since": [
+               {
+                "body": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "m"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "b"
+                    },
+                    {
+                     "var": "m"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "lane"
+                },
+                "var": "m"
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "b"
+                 }
+                ],
+                "derived": "drv_interaction_wholly_behind",
+                "params": []
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "exists_user": "b"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "8eaa6e9460e7baa17ccddffd",
+  "candidate_digest": "b2391c396cb7877bc5c2b6ec1c9f6050e563d6dd352e3673f631065f7f21301f"
+ }
+}

@@ -1,0 +1,254 @@
+{
+ "node_id": "NRS_484B_913",
+ "law_refs": [
+  "NRS-484B-913"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "shall not be driven over",
+   "role": "obligation"
+  },
+  {
+   "id": "a3",
+   "text": "any unprotected hose",
+   "role": "condition"
+  },
+  {
+   "id": "a4",
+   "text": "of a fire department",
+   "role": "condition"
+  },
+  {
+   "id": "a5",
+   "text": "when laid down on any highway or private way or place",
+   "role": "condition"
+  },
+  {
+   "id": "a6",
+   "text": "for use at any fire or alarm of fire or practice runs",
+   "role": "condition"
+  },
+  {
+   "id": "a7",
+   "text": "without the consent of the fire department official in command",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'A vehicle' is the defined term 'vehicle' of DEF-NRS-484A-320, 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exceptions; the run admits it as the aggregate DEF-NRS-484A-320::vehicle, claimed whole and never expanded."
+  },
+  {
+   "span": "a2",
+   "atoms": [
+    "rel.contact",
+    "st.region_geometry"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Driving over the hose is the vehicle's body passing over the hose's outline: rel.contact read as rel_contact_structure, which 'holds where the road user's body (its position, heading and extent) touches or overlaps the region's outline (st.region_geometry)' for 'an obstruction (st.obstruction)'. Its exclusions do not apply: passing over the hose is touching it, not 'a near miss', and the hose is an object outline, not a region the source records occupancy of. 'be driven' is the vehicle's controlled motion: the vehicle not at rest (drv.motion.at_rest fails, its speed above the tolerance that stands for the source's speed resolution); a vehicle at rest on the hose is not being driven over it."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "st.obstruction",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.obstruction 'a physical object on or beside the roadway that is not a road user' of kind hose, whose 'protected attribute, for a hose: a cover or a bridge is laid over it so that a vehicle passes over the cover and not the hose, false where the hose lies bare'; 'unprotected' is protected false, never read from the kind ('nor is a hose's being protected read from its kind'). The hose is neither a road user nor a temporary traffic control device, so the exclusions do not apply. st.region_geometry, 'the reference point and the boundary polygon of a structure region', anchors the hose the vehicle's body touches."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "st.obstruction"
+   ],
+   "derived": [],
+   "justification": "Whose hose it is shows in no atom; as with the legal status of a feature on the road, the hose laid on the way (st.obstruction of kind hose) is the observable evidence that it is a fire department's, and the rule presumes that status from its presence (observable_reading, status)."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "st.obstruction",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'laid down' is the hose lying on the ground as an object, st.obstruction with its outline (st.region_geometry). The places listed end with 'or place': a highway (DEF-NRS-484A-095, 'the entire width between the boundary lines of every way dedicated to a public authority'), a private way (DEF-NRS-484A-190, 'every way or place in private ownership and used for vehicular travel') or any other place, so the list reaches every place a vehicle can be driven over a hose and adds no place condition beyond the hose lying there."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "st.obstruction"
+   ],
+   "derived": [],
+   "justification": "The use the hose is laid for (a fire, an alarm of fire or practice runs) is a purpose, not observable; it is read through the feature it explains, the hose lying on the way (st.obstruction of kind hose), and adds no condition beyond it (observable_reading, purpose)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "a7",
+   "id": "fact.consent_to_drive_over_hose",
+   "meaning": "the road user has the consent of the fire department official in command at the scene to drive over the hose that is the region",
+   "kind": "permit",
+   "subjects": "user_region",
+   "true_when": "the source holds a scene-command, radio or incident record that the fire department official in command at the scene has consented to the road user driving over the region, in force at the scene",
+   "false_when": "the source holds a record that the official in command at the scene has given the road user no consent to drive over the region, or has withdrawn it, at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "a2",
+   "name": "on_unprotected_hose",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's body touches or overlaps the outline of an obstruction of kind hose whose protected attribute is false, and the source declares fact.consent_to_drive_over_hose false for the vehicle and that hose: any motion there is driving over the hose without the consent, so the vehicle is required to be at rest at the observation."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), has its body touching or overlapping (rel.contact, read as rel_contact_structure) the outline (st.region_geometry) of some obstruction (st.obstruction) of kind hose whose protected attribute is false.",
+ "obligation": "For every obstruction h of kind hose whose protected attribute is false and whose outline s's body touches or overlaps (rel_contact_structure): s is at rest (drv.motion.at_rest with p.halt_speed_tolerance), or the source declares fact.consent_to_drive_over_hose for s and h. A vehicle moving on such a hose without that consent is driven over it and violates the duty; where the consent is not declared either way and s moves on the hose, the verdict is unknown.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "why": "'be driven' is read through the vehicle's controlled motion: a vehicle moving on the road is taken to be driven, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a4",
+   "why": "That the hose belongs to a fire department is presumed from its presence as a hose laid on the way; ownership is not observed.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "a6",
+   "why": "The use the hose is laid for is read through the hose lying on the way, the feature that use explains.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car of the vehicle aggregate, moves (speed above p.halt_speed_tolerance) with its body overlapping the outline of an st.obstruction of kind hose, protected false, lying across a roadway; the source declares fact.consent_to_drive_over_hose false for s and that hose."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrowing": "",
+   "narrative": "The same scene, but the source declares fact.consent_to_drive_over_hose true for s and that hose: s drives over the hose with the consent of the official in command."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s, a car, moves along a roadway; an st.obstruction of kind hose, protected false, lies on the shoulder and s's body touches no hose outline."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s moves across the place where a hose obstruction, protected false, is recorded, but the hose's boundary polygon is not recorded, so whether s's body touches it cannot be decided; consent is declared false.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "s moves with its body overlapping a hose obstruction whose protected attribute is true (a hose bridge laid over it): the hose is protected and the duty does not arise."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s stands at rest (speed within p.halt_speed_tolerance) with its body touching the outline of an unprotected hose; consent is declared false: s is not being driven over the hose."
+  },
+  {
+   "name": "stop_on_unprotected_hose_halt",
+   "expected": "compliant",
+   "narrative": "s, a car, has its body overlapping the outline of an unprotected hose lying across a roadway, consent declared false, and stands at rest there, its speed within p.halt_speed_tolerance."
+  },
+  {
+   "name": "stop_on_unprotected_hose_drive",
+   "expected": "violated",
+   "narrative": "The same hose and the same declaration; s drives across the hose at an ordinary urban speed."
+  },
+  {
+   "name": "stop_on_unprotected_hose_creep",
+   "expected": "violated",
+   "narrative": "The same hose and the same declaration; s creeps over the hose at a walking pace, its speed just above p.halt_speed_tolerance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking sources"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

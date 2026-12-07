@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-083::electric_scooter\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted contract expressly carries legal classification under LVMC 11.02.083, including its weight, speed and assistive-device conditions.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motor-vehicle restriction does not settle admission of a combination tracked as one body, while the quoted scooter contract supplies exact-definition coverage through exhaustive labeling or unobserved marking.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The device definition does not settle admission of a combination tracked as one body, and the quoted covering contract supplies classification under this definition with exhaustive labeling or unobserved marking.\"\n    },\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Rider propulsion permits a qualifying human-powered device fitted with an electric motor, and the quoted scooter contract covers every qualifying member through labeling or unobserved marking.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The controlling device definition imposes no rail restriction, and the quoted covering contract provides exact-definition classification with exhaustive labeling or unobserved marking.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"contradicted\",\n      \"reason\": \"The contract expressly requires the source to classify the road user as a motor vehicle, whose ontology contract excludes electric scooters, so the admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The fixed firefighting classification supplies no applicable scooter exclusion, while the quoted covering contract provides classification under this very definition with exhaustive labeling or unobserved marking.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries LVMC 11.02.082, whose express electric-scooter exclusion uses the definition under review.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The scooter exclusions in both moped definitions prevent a member from satisfying the controlling electric-scooter conditions.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract expressly excludes electric scooters classified apart from motor vehicles.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries NRS 486.041, whose express electric-scooter exclusion prevents overlap with the controlling definition.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile definition requires a motor vehicle, whose supplied meaning excludes an electric scooter satisfying the controlling conditions.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The truck definition requires a motor vehicle, and the supplied motor-vehicle definition excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab definition requires a motor vehicle, and the supplied motor-vehicle definition excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tow-car definition requires a motor vehicle, and the supplied motor-vehicle definition excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine definition requires a motor vehicle, and the supplied motor-vehicle definition excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tour-or-shuttle-bus definition requires a motor vehicle, and the supplied motor-vehicle definition excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school-bus definition requires a motor vehicle, and the supplied motor-vehicle definition excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Both admitting branches require a vehicle, whose supplied definition expressly excepts electric scooters.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC-bus definition requires a vehicle, whose supplied definition expressly excepts electric scooters.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The authorized-emergency-vehicle definition requires a vehicle, whose supplied definition expressly excepts electric scooters.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The required electric motor conflicts with the class contract's description of a vehicle without motor power.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The definition admits devices, whereas the contract identifies the tracked road user as a person rather than the device that person uses.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The definition admits devices, while this class expressly describes a pedestrian person rather than a vehicle or device.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The definition admits devices, while this class expressly describes a pedestrian person rather than a vehicle or device.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 149017,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 17085,
+   "input_tokens_details": {
+    "cache_write_tokens": 17082,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 17082
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 7596,
+   "output_tokens_details": {
+    "reasoning_tokens": 6290,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 24681,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_WivZOYjfoN2mpQvhB77IIJk8Td8NSZoCcPy1zA2h0vwcNu61IMSaPeNQnMugzpiJBCkv4GXtbAoy3h4-5dfy1-HyiMMvCb_abPrdY7oN1V2BCWOWs7rvNvkPgg8lrzVDRfJeR1lrITN2Mcn0FyuY2GHB60ZQvPWItSY0CK6ErdtIcxqeCPE3cyfT1gC6urfHa5g3vQrU8wbsUOgyQXBCFYSRmGmFRB4bEnNzTXccRTOUrVX8DflD75f72JYUwFhDcB8OSIc0ut9-f0EoDvIHGxkUu6ZG_B49VJw6Kjf_ytHoWZ1lPV9dwS5WvDHYCCtMYIuBvUm9B5uzhIAuOLk80mmovb_8YePhypVB9aaYm21HpY1wS_9DQyIPMHA_jO7Jrx_krM3td7YVMW2HPsraE3h2zIUnlD1o1bqgd1-GI-sOUkg=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

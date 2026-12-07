@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s12",
+   "why": "'at the edge of or curb of a highway' is read as v's body within p.curb_adjacency_reach of a road edge (st_region_geometry_distance). The st.region_geometry contract says the distance is unknown where the body outline is not recorded, but Core's st_region_geometry_distance falls back to the reference point when kin.extent is unobserved. With the extent masked (the planned blind witness), a car whose body is 0.3 m from the edge reads 1.3 m away, decidedly beyond the 0.6 m reach, so the applicability is false instead of unknown. The blind witness therefore uses a narrow motorcycle (centre 0.4 m from the edge) as the curbside vehicle instead of the narrative's car.",
+   "check": "Decide whether the reference-point fallback for an unobserved extent agrees with the st.region_geometry contract. If it does not, Core is the defect; if it does, the contract wording needs changing. Either way, check whether the blind narrative ('As forbid') can stand with a car."},
+  {"span": "s2",
+   "why": "'shall not stop, stand or park' is mapped to drv.motion.at_rest and drv.motion.standing. The rule prohibits at_rest ∨ standing. Because standing implies at rest, this is equivalent to at_rest alone, so the standing leaf adds nothing to any verdict.",
+   "check": "Confirm that claiming drv.motion.standing beside drv.motion.at_rest is intended, or drop the claim from the node."}
+]}

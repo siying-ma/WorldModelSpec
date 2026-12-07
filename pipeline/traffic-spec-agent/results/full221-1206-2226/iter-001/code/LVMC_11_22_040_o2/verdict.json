@@ -1,0 +1,79 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 4 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "args": [
+      {
+       "var": "s"
+      },
+      {
+       "var": "w"
+      }
+     ],
+     "atom": "rel_occupies",
+     "params": []
+    },
+    "exists_region": {
+     "lit": "sidewalk"
+    },
+    "var": "w"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_22_040_o2",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-22-040"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "args": [
+      {
+       "var": "s"
+      }
+     ],
+     "derived": "drv_motion_standing",
+     "params": [
+      {
+       "param": "p.halt_speed_tolerance"
+      }
+     ]
+    }
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "4611791b95aa5e6ae4941568",
+  "candidate_digest": "6df6bdd4e8e4856e27ef3e9590b40392886ba96bcd1873b7b0a8f91fc46f2f82"
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 235217,
+  "stop_reason": "end_turn",
+  "session_id": "ea88d7ec-a357-4b85-9d28-2aa9cd7bb681",
+  "total_cost_usd": 1.8766475200000003,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 123273,
+   "cache_read_input_tokens": 745776,
+   "output_tokens": 28532,
+   "output_tokens_details": {
+    "thinking_tokens": 13956
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 123273,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 827,
+     "cache_read_input_tokens": 125653,
+     "cache_creation_input_tokens": 2331,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2331
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 28532,
+    "cacheReadInputTokens": 745776,
+    "cacheCreationInputTokens": 123273,
+    "webSearchRequests": 0,
+    "costUSD": 1.8766475200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13956,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 123273,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01HimyCMRzDauAPSvwLLxEtP",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_457_1 --help 2>/dev/null; true",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed **OK** on the first run (1 of 6), with all 17 witnesses giving their expected verdicts.\n\n**The rule** (`NRS_484B_457_1.lean`):\n- **Who it covers:** any vehicle that is at rest on a highway where some lane has a curb on one side.\n- **When it doesn't apply:** the stop is not covered when the vehicle is held by any of these:\n  - another road user it is in conflict with or queued behind;\n  - a police officer's stop direction;\n  - a stop sign or a red, flashing red or yellow signal at its stop line;\n  - a flashing railway signal, or a railway gate lowering or down.\n- **What it requires:** the vehicle meets the duty in any one of three ways:\n  - parallel to the right-hand curb and within 18 inches of it;\n  - under the local-ordinance assumption, on a one-way road, parallel to the left-hand curb and within 18 inches of it;\n  - parked in an angle-parking space, shown either by the space's marking or by an angle-parking sign governing it.\n- **Choices the node left open:**\n  - A curb of any colour counts; the node names none.\n  - The angle-parking option is not tied to the highway, as the node words it.\n  - I added `purposes := [.standingOrParking]`, which the node declares but the skeleton left out.\n  - I declared no narrowings of my own.\n\n**Witnesses** (`NRS_484B_457_1.lean` in `TrafficSpecWitness`): the 10 planned scenes, plus 7 I added so that every part of the formula changes some verdict:\n- angle-parking sign;\n- closing-in conflict;\n- police officer's stop;\n- stop sign;\n- red signal;\n- railway lights flashing;\n- railway gate down.\n\n**One open doubt, in `node_report.json`:** the node reads \"within 18 inches of the right-hand curb\" as *any* road edge on the highway lying to the vehicle's right, not specifically the curb of the lane it stands in. On a multi-lane or divided highway, some other edge could satisfy the distance. I wrote it as mapped; the plan reviewer should decide whether the edge needs tying to the curbed lane side.\n\nEarly on I tried one shell command other than the gate. The harness refused it, so nothing ran.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 77999,
+  "type": "result",
+  "duration_ms": 266271,
+  "uuid": "ff915a61-e0dd-4c58-bbca-5d291b89639a",
+  "ttft_stream_ms": 1400,
+  "time_to_request_ms": 508,
+  "first_content_frame_ms": 1401,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 28532,
+    "cacheReadInputTokens": 745776,
+    "cacheCreationInputTokens": 123273,
+    "webSearchRequests": 0,
+    "costUSD": 1.8766475200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13956,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 123273,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:56:00.403Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

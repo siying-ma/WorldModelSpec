@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 113489,
+  "stop_reason": "end_turn",
+  "session_id": "abff1dab-a3c0-4845-87cf-e062ce779162",
+  "total_cost_usd": 1.1641315400000003,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 85712,
+   "cache_read_input_tokens": 476047,
+   "output_tokens": 13867,
+   "output_tokens_details": {
+    "thinking_tokens": 5314
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 85712,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 640,
+     "cache_read_input_tokens": 89273,
+     "cache_creation_input_tokens": 1150,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1150
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 13867,
+    "cacheReadInputTokens": 476047,
+    "cacheCreationInputTokens": 85712,
+    "webSearchRequests": 0,
+    "costUSD": 1.1641315400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5314,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 85712,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its witnesses for NRS 484B.213(2)(b) now pass the gate with `OK`, after 2 of the 6 allowed runs. All 7 witnesses give their expected verdicts.\n\n**What the rule says** (`NRS_484B_213_2b.lean`):\n- **Who it covers:** the subject must be a vehicle under the definition in DEF-NRS-484A-320.\n- **When it applies:** the vehicle is not on a one-way roadway, and it is near an intersection or a railroad grade crossing (streetcar crossings don't count). \"Near\" means either:\n  - it is on that intersection or crossing, or\n  - its body is within 100 feet of it and it is moving towards its reference point.\n- **What it requires:** the vehicle is not on any lane while moving against that lane's set direction. This check uses the existing `drv.motion.moves_against_carrier` concept with the two tolerance settings the node names.\n\n**Gate runs:**\n1. `CHECK_FAIL`: the \"moving towards\" test compared a velocity-times-distance value (m²/s) with a zero in metres. I rewrote \"vx·dx + vy·dy > 0\" as \"vx·dx > −(vy·dy)\", so both sides have the same unit and no new number was added.\n2. `OK`.\n\n**Witnesses:** the six planned scenes are built as the node describes them. I added a seventh, `branch_3`: the vehicle is in the opposing lane inside an intersection, already past its centre. Only being on the intersection triggers the rule there, so the \"on the intersection\" part of the rule gets its own test. `branch_2` is set up the same way for the railroad crossing.\n\n**Open choices:** I applied the 100-feet test to railroad crossings as well as intersections, because the node states it once for both. I declared no readings of my own beyond the node's.\n\nI didn't write `node_report.json` because no doubts remain. The details are in `task_result.md`.",
+  "ttft_ms": 6448,
+  "type": "result",
+  "duration_ms": 137658,
+  "uuid": "492d45f9-57cd-4c4e-9ace-480f43329a84",
+  "ttft_stream_ms": 1285,
+  "time_to_request_ms": 418,
+  "first_content_frame_ms": 1285,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 13867,
+    "cacheReadInputTokens": 476047,
+    "cacheCreationInputTokens": 85712,
+    "webSearchRequests": 0,
+    "costUSD": 1.1641315400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5314,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 85712,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:46:24.087Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

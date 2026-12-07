@@ -1,0 +1,186 @@
+{
+ "node_id": "NRS_484B_600_1c",
+ "law_refs": [
+  "NRS-484B-600-1c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c0",
+   "text": "1. It is unlawful for",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c9",
+   "text": "any person",
+   "role": "subject"
+  },
+  {
+   "id": "c1",
+   "text": "to drive or operate",
+   "role": "trigger"
+  },
+  {
+   "id": "c2",
+   "text": "a vehicle of any kind or character",
+   "role": "subject"
+  },
+  {
+   "id": "c3",
+   "text": "at:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c4",
+   "text": "(c) A rate of speed greater than that posted",
+   "role": "obligation"
+  },
+  {
+   "id": "c5",
+   "text": "by a public authority",
+   "role": "condition"
+  },
+  {
+   "id": "c6",
+   "text": "for the particular portion of highway being traversed.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c9",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'; the person is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "Driving or operating at a rate of speed is the vehicle's speed: kin.speed 'magnitude of velocity', m/s, as the mapping index maps these words for NRS_484B_600_1a. The person is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'of any kind or character' adds no class beyond it."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "kin.speed",
+    "dev.speed_limit_sign",
+    "dev.speed_limit_beacon",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "The posted rate is the value a speed limit sign states: dev.speed_limit_sign 'sign stating a maximum or minimum speed, with value and unit; kind ∈ {maximum, minimum, structure_maximum, zone}', of a maximum kind (maximum, structure_maximum or zone), compared with kin.speed. Whether its limit is in effect follows the ontology's reading of the speed limit beacon (dev.speed_limit_beacon, flashing attribute) that governs (dev.governs) the same region: where a beacon governs it, the limit is in effect only while the beacon flashes. A minimum sign is not a limit the vehicle may exceed."
+  },
+  {
+   "span": "c5",
+   "atoms": [
+    "dev.speed_limit_sign"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-195: 'Public authority' means 'the Department of Transportation or the local authority having jurisdiction'; that the sign is posted by one is read from the sign's presence (status reading), dev.speed_limit_sign."
+  },
+  {
+   "span": "c6",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The portion of highway being traversed is the travel region the vehicle's footprint overlaps (rel.occupies) that the sign governs (dev.governs: 'the travel regions whose traffic the device controls'); st.travel_region is the kind those regions range over. Governance is no position: the region is the one the vehicle occupies."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a travel region r (rel.occupies) that a speed limit sign of kind maximum, structure_maximum or zone governs (dev.governs) whose limit is in effect there: no speed limit beacon governs r, or every beacon governing r flashes, r being governed by that sign alone among speed limit signs (the ontology's beacon reading; where two or more such signs govern r and a beacon governs it, whether each limit is in effect is unknown).",
+ "obligation": "For every such sign and region, s's speed (kin.speed) is at most the value the sign states (dev_speed_limit_sign_value, m/s).",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "c1",
+   "why": "Driving or operating is read through the vehicle's speed, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "c5",
+   "why": "That the limit is posted by a public authority is read from the presence of the speed limit sign.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "c4",
+   "why": "The posted rate is read from the speed limit signs of a maximum kind governing the region occupied, with the beacon reading of the ontology deciding whether a beaconed limit is in effect.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car travels at 30 m/s in a lane governed by a maximum speed limit sign of value 29 m/s; no beacon governs the lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car travels at 25 m/s in the same lane."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car travels in a lane no speed limit sign governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car travels in a lane governed by a maximum sign of value 29 m/s; its speed is unobserved.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A car travels at 20 m/s in a lane governed by a zone speed limit sign of value 11 m/s and by a speed limit beacon that is not flashing: the limit is not in effect."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

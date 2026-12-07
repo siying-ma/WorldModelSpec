@@ -1,0 +1,82 @@
+{
+ "concept_id": "drv.motion.moves_across_carrier",
+ "kind": "formula",
+ "contract": "Road user u moves across the carrier c at the observation, at right angles to its axis: it is moving, its speed (kin.speed) exceeding speed_tolerance, a magnitude that stands only for the source's speed resolution, and the absolute value of the component of its velocity (kin.velocity) along c's designated direction (st.lane_direction, read normalised) is at most perpendicular_tolerance times its speed, perpendicular_tolerance being the cosine of the angle between the motion and the axis at or below which the motion counts as at right angles to it. False where u is at rest within speed_tolerance or its motion lies farther from the perpendicular; unknown where its velocity or speed, or c's direction, is unobserved, and where c carries no direction. Not denoted: whether u is on c (its occupancy is the caller's), toward which side it moves, its heading (the direction its body points), or whether it reaches the far side.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  },
+  {
+   "name": "c",
+   "sort": "region"
+  }
+ ],
+ "params": [
+  {
+   "name": "speed_tolerance",
+   "unit": "m/s",
+   "meaning": "speed at or below which the road user counts as not moving: the source's speed resolution"
+  },
+  {
+   "name": "perpendicular_tolerance",
+   "unit": "ratio",
+   "meaning": "cosine of the angle between the motion and the carrier's axis at or below which the motion counts as at right angles to it"
+  }
+ ],
+ "elements": [
+  {
+   "span": "its speed (kin.speed)",
+   "atoms": [
+    "kin.speed"
+   ],
+   "concepts": [],
+   "justification": "kin.speed: “magnitude of velocity”."
+  },
+  {
+   "span": "the component of its velocity (kin.velocity)",
+   "atoms": [
+    "kin.velocity"
+   ],
+   "concepts": [],
+   "justification": "kin.velocity: “velocity vector”, m/s in the world frame."
+  },
+  {
+   "span": "c's designated direction (st.lane_direction, read normalised)",
+   "atoms": [
+    "st.lane_direction"
+   ],
+   "concepts": [],
+   "justification": "st.lane_direction: “direction of travel designated for a structure a vehicle travels in”, the axis the crossing is measured against."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A pedestrian walks across the lane at right angles to its designated direction."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "The pedestrian walks diagonally across the lane, its motion well off the perpendicular."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The pedestrian walks, but its velocity is not observed.",
+   "masked": [
+    "kin.velocity"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_30_050"
+ ],
+ "differs_from": {
+  "concept": "drv.motion.moves_along_carrier",
+  "why": "Same sorts and atoms, opposite band: this one holds for motion near the perpendicular to the carrier's axis, that one for motion near the axis; a diagonal motion satisfies neither."
+ }
+}

@@ -1,0 +1,200 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 8 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": "tt",
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_30_130_o1",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-30-130"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "p"
+          },
+          {
+           "lit": "DEF-NRS-484A-165::pedestrian"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        },
+        {
+         "body": {
+          "args": [
+           {
+            "var": "p"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         "exists_region": {
+          "lit": "roadway"
+         },
+         "var": "r"
+        }
+       ]
+      },
+      {
+       "and": [
+        {
+         "implies": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "p"
+            }
+           ],
+           "atom": "rel_contact",
+           "params": []
+          },
+          {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "derived": "drv_motion_at_rest",
+           "params": [
+            {
+             "param": "p.halt_speed_tolerance"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "implies": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "p"
+              }
+             ],
+             "derived": "prim_closest_approach_within",
+             "params": [
+              {
+               "param": "p.pedestrian_crossing_conflict_horizon"
+              }
+             ]
+            },
+            {
+             "cmp": "lt",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "p"
+               }
+              ],
+              "params": [
+               {
+                "param": "p.pedestrian_crossing_conflict_horizon"
+               }
+              ],
+              "quantity": "prim_closest_approach_distance"
+             },
+             "rhs": {
+              "param": "p.pedestrian_crossing_conflict_clearance"
+             }
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "derived": "drv_motion_at_rest",
+             "params": [
+              {
+               "param": "p.halt_speed_tolerance"
+              }
+             ]
+            },
+            {
+             "cmp": "le",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "measure": "kin_accel_longitudinal"
+             },
+             "rhs": {
+              "neg": {
+               "param": "p.conflict_response_deceleration"
+              }
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_user": "p"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The words state only that no other provision of the chapter relieves this duty; the rule judges its own duty on its own words, so its verdict is the same whether or not another provision of the chapter also applies."
+   ],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "context": "bae22386b70c09d49780228c",
+  "candidate_digest": "d227ec6c5b3ddd704ea307faa99e67e4f9bc06fc8cc9f02b2f1e198de17ff435"
+ }
+}

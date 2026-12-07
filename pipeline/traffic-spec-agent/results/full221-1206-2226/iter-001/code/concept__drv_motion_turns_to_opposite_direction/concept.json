@@ -1,0 +1,91 @@
+{
+ "concept_id": "drv.motion.turns_to_opposite_direction",
+ "kind": "formula",
+ "contract": "Road user u has turned so as to proceed in the opposite direction: \"the turning of a vehicle upon a highway so as to proceed in the opposite direction, whether accomplished by one continuous movement or not\", observed on its heading. It holds at the observation where the signed heading change of u over the window of length window behind the observation (prim.heading_change, degrees, left positive, integrated from its yaw rate, the window cut at the first observation) has a magnitude of at least reversal_heading_min and at most a full turn of 360 degrees less reversal_heading_min, reversal_heading_min being the heading change at or beyond which a turn counts as reversing the direction of travel; a change beyond that band is a loop that leaves u heading as before, and does not denote the concept. A turn made in several movements, with halts or backing between them, is counted alike, since the change integrates every movement within the window. The turn is recognized at the observation at which the heading change over the window first enters the band; it began within the window behind that observation, at the observation from which the heading change accumulates; it holds at the later observations while the change over the window stays in the band, and ends when the window no longer holds the turn; conduct before the window is not read. False where the magnitude lies below reversal_heading_min or beyond the band; unknown where the heading change over the window is unknown (the window sampled too sparsely, or a yaw rate missing). Not denoted: where the turn is made (on a highway, in a lane, at an intersection), whether u moves on after it, its speed, the lanes or regions it uses, the class of u, or a reversal of motion without a change of heading (backing).",
+ "definition": "DEF-NRS-484B-077",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "window",
+   "unit": "s",
+   "meaning": "length of the window behind the observation within which the whole turn, in one continuous movement or in several, is made and read"
+  },
+  {
+   "name": "reversal_heading_min",
+   "unit": "deg",
+   "meaning": "heading change at or beyond which a turn counts as reversing the direction of travel; the band's upper end is a full turn less this value"
+  }
+ ],
+ "act": {
+  "boundary": "window",
+  "window": "window",
+  "onset": "it began within the window behind that observation, at the observation from which the heading change accumulates",
+  "recognition": "The turn is recognized at the observation at which the heading change over the window first enters the band",
+  "extent": "it holds at the later observations while the change over the window stays in the band, and ends when the window no longer holds the turn",
+  "history": "conduct before the window is not read"
+ },
+ "elements": [
+  {
+   "span": "the signed heading change of u over the window of length window behind the observation",
+   "atoms": [
+    "prim.heading_change"
+   ],
+   "concepts": [],
+   "justification": "prim.heading_change: 'the signed heading change (degrees, left positive) of a road user over the window behind the observation, integrated from kin.yaw_rate, the window cut at the first observation (no rotation before the trace is assumed); unknown where the window is sampled too sparsely or a yaw rate is missing', parameter 'the window length (time)'. It is the change over a fixed window, which is what the contract reads; the contract does not use it as a stand-in for Term.headingSince, since the turn is bounded by the window and not by an onset formula. The primitive's input (kin.yaw_rate) is the primitive's and is not claimed again."
+  },
+  {
+   "span": "has a magnitude of at least reversal_heading_min and at most a full turn of 360 degrees less reversal_heading_min",
+   "atoms": [
+    "prim.heading_change"
+   ],
+   "concepts": [],
+   "justification": "The band is compared on the same primitive: 'so as to proceed in the opposite direction' is a heading reversed within reversal_heading_min, and a change of a full turn (the geometric constant) less that value or more leaves the road user heading as before, so the overshoot is excluded by the band's upper end."
+  }
+ ],
+ "residues": [
+  {
+   "span": "upon a highway",
+   "why": "the place of the turn is the caller's: the calling rule binds the region in or under which the turn is made"
+  },
+  {
+   "span": "of a vehicle",
+   "why": "the class of the road user is the caller's: a calling rule states the class of its track with its own aggregate"
+  }
+ ],
+ "literals": [
+  {
+   "value": 360,
+   "unit": "deg",
+   "why": "a full turn: a heading change of a full turn leaves the road user heading as before, so the band ends a full turn less reversal_heading_min"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "u drives along a lane, slows, and turns left until it heads the opposite way, the whole turn lying within the window; its heading change over the window enters the band at the end of the turn: the concept holds there."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "u turns left through a right angle at an intersection and drives on; its heading change over the window stays below reversal_heading_min: the concept is false."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as holds, but the yaw rate of u is missing at an observation within the window, so the heading change over the window is unknown.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_363_3",
+  "NRS_484B_403_2"
+ ]
+}

@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s4",
+   "why": "The words require a right-of-way designated as a trail; the record reads this as 'a dev.zone_sign of kind trail' governing the region, and the rule writes dev_governs(z, r) ∧ dev_zone_sign_kind(z, trail). The zone sign contract has an 'end' attribute (a sign that begins or ends a zone); neither the record nor the rule excludes an end-of-trail sign, so a region governed only by a trail END sign would count as designated.",
+   "check": "Decide whether the record should claim dev_zone_sign_end and require ¬end, or whether governance by any trail zone sign is the intended reading."},
+  {"span": "s10",
+   "why": "The exception for a motorized wheelchair or mobility device is written as ¬ ru_pedestrian(s) in the applicability. Because the subject class is the DEF-NRS-484A-320 vehicle aggregate, which does not include the pedestrian class, a road user classified only as a pedestrian already fails the class, so this exception changes the verdict only for a road user carrying both a vehicle class and the pedestrian class.",
+   "check": "Confirm that the exception is meant to be carried this way (largely redundant with the class) rather than through another atom."}
+]}

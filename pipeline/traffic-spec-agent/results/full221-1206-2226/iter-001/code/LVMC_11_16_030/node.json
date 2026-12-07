@@ -1,0 +1,310 @@
+{
+ "node_id": "LVMC_11_16_030",
+ "law_refs": [
+  "LVMC-11-16-030"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The prima facie speed limit shall be fifteen miles per hour",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "when traversing a grade crossing",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "of a steam, electric or any other motor railway",
+   "role": "trigger"
+  },
+  {
+   "id": "s4",
+   "text": "if during the last one hundred feet of the approach to such crossing",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "the driver",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "does not have a clear and unobstructed view of such crossing",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "and of any traffic on such railway for a distance of four hundred feet in both directions along such railway",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "This Section shall not apply in the case of any railway grade crossing where a human flagman is on duty",
+   "role": "exception"
+  },
+  {
+   "id": "s9",
+   "text": "or clearly visible",
+   "role": "standard"
+  },
+  {
+   "id": "s10",
+   "text": "electrical or mechanical railway crossing signal device is installed",
+   "role": "exception"
+  },
+  {
+   "id": "s11",
+   "text": "but does not then indicate the immediate approach of a railway train or car",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "A speed limit bounds the road user's speed: kin.speed, the \"magnitude of velocity\"; the figure is the law's literal."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.railway_crossing"
+   ],
+   "derived": [],
+   "justification": "\"traversing a grade crossing\": s's footprint overlaps (rel.occupies, \"a road user's footprint overlaps a lane / region\") a level crossing x (st.railway_crossing, \"level crossing of a railway with the roadway\")."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "st.region_geometry",
+    "st.railway_crossing",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "\"the last one hundred feet of the approach to such crossing\": the observations before s reaches x at which the ground distance from s's body to x (st.region_geometry, \"the ground distance from a road user's body outline to it\") is at most the literal distance, s continuing within it or on x (rel.occupies) up to the traversal. The distance is the words' own, read as the ground distance to the crossing on the approach."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"the driver\" (DEF-NRS-484A-080, \"every person who drives or is in actual physical control of a vehicle\") names the one whose vehicle is judged: the subject is a road user of the aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), read through its controlled motion."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "st.sight_distance",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "\"does not have a clear and unobstructed view of such crossing\": the sight distance at s's place (st.sight_distance, \"the distance along the road within which a vehicle at a point and another vehicle on the road could see each other\") is shorter than s's ground distance to x (st.region_geometry), so x lies beyond what can be seen from there. It is what can be seen from the place, not whether an actual road user saw (rel.visible, its exclusion), nor the clarity of the air."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "st.sight_along_way",
+    "st.railway_track",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "\"of any traffic on such railway for a distance of four hundred feet in both directions along such railway\": st.sight_along_way is \"the distance along a way — a highway, or a railway track — in each direction from the point of that way nearest a road user (on a railway track, from the level crossing of that track nearest the road user), within which another vehicle on that way, a rail vehicle on a track, could be seen ...; the smaller of the two directions\": below the literal distance, the view is not clear in both directions. \"such railway\" is the track t (st.railway_track, \"the track of a railway or a street railway as a region\") whose region s's footprint overlaps on x (rel.occupies). The atom is not the view of the crossing itself (s6 reads that) nor an actual train seen."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"a human flagman is on duty\": dev.human_direction is \"a person directing traffic and the direction given; role ∈ {..., railroad_flagger, ...}\": a person in the role railroad_flagger directing traffic is the flagman performing the duty; tied to the crossing as governing (dev.governs) a travel region s occupies on x. \"This Section shall not apply\" lifts the duty."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "dev.railway_signal_or_gate",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"electrical or mechanical railway crossing signal device is installed\": dev.railway_signal_or_gate is \"the devices at a level crossing; lights ∈ {flashing, dark}; gate ∈ {up, lowering, down, raising, none}; bell attribute\", installed at x as governing (dev.governs) a travel region s occupies on x; its presence is the evidence of its installation."
+  },
+  {
+   "span": "s11",
+   "atoms": [
+    "dev.railway_signal_or_gate"
+   ],
+   "derived": [],
+   "justification": "\"does not then indicate the immediate approach of a railway train or car\": at the judged observation the device's lights are dark, its gate is up or none, and its bell does not sound; flashing lights, a gate lowering, down or raising, or a bell sounding indicate a train."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s9",
+   "standard": "clearly visible",
+   "concepts": [
+    "env.visibility",
+    "st.sight_distance"
+   ],
+   "params": [
+    "p.crossing_signal_visibility_distance"
+   ],
+   "convention": "visibility convention for active crossing devices: the device is clearly visible where the visibility distance of the air (env.visibility) and the sight distance at s's place (st.sight_distance) are each at least the distance from which the device's indication must be seen",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s3",
+   "why": "Every kind of railway crossing the atom records (railroad, streetcar) is a steam, electric or other motor railway: the words add no restriction to any crossing.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s8",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s10",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s11",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, of the vehicle aggregate, occupies a railway crossing x and a railway track t (st.railway_track), and since some observation at which s did not occupy x, its body lay within the literal one hundred feet of x (st.region_geometry distance) and its view was not clear — st.sight_distance at its place shorter than its ground distance to x, or st.sight_along_way s t shorter than the literal four hundred feet — s has at every observation been within one hundred feet of x or on x (Formula.since). Not applicable, at the judged observation, where (a) a railroad_flagger person (dev.human_direction) governs a travel region s occupies, or (b) a railway crossing device (dev.railway_signal_or_gate) governs a travel region s occupies, env.visibility and st.sight_distance at s's place are each at least p.crossing_signal_visibility_distance, and the device's lights are dark, its gate up or none and its bell silent.",
+ "obligation": "s's speed (kin.speed) is at most fifteen miles per hour.",
+ "params": [
+  "p.crossing_signal_visibility_distance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "A prima facie limit makes speed above it presumptively unlawful; the rule reads any speed above it as violated and does not model the rebuttal.",
+   "kind": "reading"
+  },
+  {
+   "span": "s5",
+   "why": "\"the driver\" is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "What the driver can see is read from the sight distance at the vehicle's place, never from what it perceived.",
+   "kind": "observable_reading",
+   "category": "perception"
+  },
+  {
+   "span": "s7",
+   "why": "What the driver can see along the railway is read from the sight along the track from its place.",
+   "kind": "observable_reading",
+   "category": "perception"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Within the last hundred feet before an unprotected crossing, buildings limit the sight along the track well below four hundred feet; s crosses well above the literal limit."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same approach, s crossing below the limit."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The sight along the track and the sight to the crossing are clear throughout the approach."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The forbid scene, the source not reporting the sight along the track, the sight to the crossing clear, s above the limit.",
+   "masked": [
+    "st.sight_along_way"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The obstructed approach, but a railroad flagger directs traffic in s's lane at the crossing."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "The obstructed approach, a crossing signal with gates governs s's lane in clear air and good sight distance, lights dark, gate up, bell silent."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "The obstructed approach, the crossing signal flashing and ringing, s crossing above the limit."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s1",
+   "text": "fifteen miles per hour",
+   "value": 15,
+   "unit": "mph"
+  },
+  {
+   "span": "s4",
+   "text": "one hundred feet",
+   "value": 100,
+   "unit": "ft"
+  },
+  {
+   "span": "s7",
+   "text": "four hundred feet",
+   "value": 400,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.crossing_signal_visibility_distance",
+   "unit": "m",
+   "value": 150.0,
+   "convention": "distance from which an active grade-crossing device's indication must be visible to an approaching driver",
+   "source": "MUTCD Part 8 flashing-light signal visibility and AASHTO stopping sight distance on the crossing approach"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

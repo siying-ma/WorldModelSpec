@@ -1,0 +1,117 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 6 names, reads 5 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "dev.governs",
+   "dev.stop_sign",
+   "dev.traffic_signal",
+   "dev.yield_sign",
+   "st.travel_region"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"body\":{\"same\":[{\"var\":\"$b0\"},{\"var\":\"$a0\"}]},\"exists_region\":{\"lit\":\"travel_region\"},\"var\":\"$b0\"},{\"or\":[{\"body\":{\"args\":[{\"var\":\"$b1\"},{\"var\":\"$a0\"}],\"atom\":\"dev_governs\",\"params\":[]},\"exists_device\":{\"lit\":\"stop_sign\"},\"var\":\"$b1\"},{\"or\":[{\"body\":{\"args\":[{\"var\":\"$b2\"},{\"var\":\"$a0\"}],\"atom\":\"dev_governs\",\"params\":[]},\"exists_device\":{\"lit\":\"yield_sign\"},\"var\":\"$b2\"},{\"body\":{\"and\":[{\"args\":[{\"var\":\"$b3\"},{\"var\":\"$a0\"}],\"atom\":\"dev_governs\",\"params\":[]},{\"args\":[{\"var\":\"$b3\"},{\"lit\":\"flashing_red\"}],\"atom\":\"dev_traffic_signal_shows\",\"params\":[]}]},\"exists_device\":{\"lit\":\"traffic_signal\"},\"var\":\"$b3\"}]}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "body": {
+      "same": [
+       {
+        "var": "r"
+       },
+       {
+        "var": "c"
+       }
+      ]
+     },
+     "exists_region": {
+      "lit": "travel_region"
+     },
+     "var": "r"
+    },
+    {
+     "or": [
+      {
+       "body": {
+        "args": [
+         {
+          "var": "d"
+         },
+         {
+          "var": "c"
+         }
+        ],
+        "atom": "dev_governs",
+        "params": []
+       },
+       "exists_device": {
+        "lit": "stop_sign"
+       },
+       "var": "d"
+      },
+      {
+       "or": [
+        {
+         "body": {
+          "args": [
+           {
+            "var": "e"
+           },
+           {
+            "var": "c"
+           }
+          ],
+          "atom": "dev_governs",
+          "params": []
+         },
+         "exists_device": {
+          "lit": "yield_sign"
+         },
+         "var": "e"
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "h"
+             },
+             {
+              "var": "c"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "h"
+             },
+             {
+              "lit": "flashing_red"
+             }
+            ],
+            "atom": "dev_traffic_signal_shows",
+            "params": []
+           }
+          ]
+         },
+         "exists_device": {
+          "lit": "traffic_signal"
+         },
+         "var": "h"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "context": "81b4288319c02c71c418b4e4",
+  "candidate_digest": "51f6c51c5cbd27e227ea4e3792db91871f594c7d4579f1781f7fc391858b15eb"
+ }
+}

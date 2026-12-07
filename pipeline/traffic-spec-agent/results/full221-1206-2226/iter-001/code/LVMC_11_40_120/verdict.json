@@ -1,0 +1,639 @@
+{
+ "verdict": "OK",
+ "details": [
+  "12 witnesses, 15 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "and": [
+       {
+        "not": {
+         "body": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "i"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         "exists_region": {
+          "lit": "intersection"
+         },
+         "var": "i"
+        }
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "r"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "b"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "atom": "st_on_way",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "b"
+                     }
+                    ],
+                    "measure": "st_region_geometry_distance"
+                   },
+                   "rhs": {
+                    "param": "p.bicycle_path_reach"
+                   }
+                  },
+                  {
+                   "and": [
+                    {
+                     "not": {
+                      "body": {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "dTtc"
+                          },
+                          {
+                           "var": "b"
+                          }
+                         ],
+                         "atom": "dev_governs",
+                         "params": []
+                        },
+                        {
+                         "args": [
+                          {
+                           "var": "dTtc"
+                          },
+                          {
+                           "var": "s"
+                          }
+                         ],
+                         "derived": "prim_conditions_hold",
+                         "params": []
+                        }
+                       ]
+                      },
+                      "exists_device": {
+                       "lit": "temporary_traffic_control"
+                      },
+                      "var": "dTtc"
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "not": {
+                        "body": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "dSign"
+                            },
+                            {
+                             "var": "b"
+                            }
+                           ],
+                           "atom": "dev_governs",
+                           "params": []
+                          },
+                          {
+                           "and": [
+                            {
+                             "or": [
+                              {
+                               "args": [
+                                {
+                                 "var": "dSign"
+                                },
+                                {
+                                 "lit": "closed_to_traffic"
+                                }
+                               ],
+                               "atom": "dev_regulatory_sign_code",
+                               "params": []
+                              },
+                              {
+                               "or": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "dSign"
+                                  },
+                                  {
+                                   "lit": "bicycle_ebike_escooter_prohibited"
+                                  }
+                                 ],
+                                 "atom": "dev_regulatory_sign_code",
+                                 "params": []
+                                },
+                                {
+                                 "and": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "s"
+                                    },
+                                    {
+                                     "lit": "DEF-NRS-484A-025::bicycle"
+                                    }
+                                   ],
+                                   "atom": "ru_aggregate",
+                                   "params": []
+                                  },
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "dSign"
+                                    },
+                                    {
+                                     "lit": "bicycles_prohibited"
+                                    }
+                                   ],
+                                   "atom": "dev_regulatory_sign_code",
+                                   "params": []
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            {
+                             "args": [
+                              {
+                               "var": "dSign"
+                              },
+                              {
+                               "var": "s"
+                              }
+                             ],
+                             "derived": "prim_conditions_hold",
+                             "params": []
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        "exists_device": {
+                         "lit": "regulatory_sign"
+                        },
+                        "var": "dSign"
+                       }
+                      },
+                      {
+                       "not": {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "b"
+                         }
+                        ],
+                        "derived": "drv_motion_moves_against_carrier",
+                        "params": [
+                         {
+                          "param": "p.halt_speed_tolerance"
+                         },
+                         {
+                          "param": "p.following_heading_tolerance"
+                         }
+                        ]
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "bicycle_lane_or_path"
+              },
+              "var": "b"
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "highway"
+           },
+           "var": "h"
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "roadway"
+        },
+        "var": "r"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-025::bicycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-082::electric_bicycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-LVMC-11-02-083::electric_scooter"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_40_120",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-40-120"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "r"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "r"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "st_on_way",
+          "params": []
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "b"
+              },
+              {
+               "var": "h"
+              }
+             ],
+             "atom": "st_on_way",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "and": [
+                {
+                 "cmp": "le",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "b"
+                   }
+                  ],
+                  "measure": "st_region_geometry_distance"
+                 },
+                 "rhs": {
+                  "param": "p.bicycle_path_reach"
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "not": {
+                    "body": {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "dTtc"
+                        },
+                        {
+                         "var": "b"
+                        }
+                       ],
+                       "atom": "dev_governs",
+                       "params": []
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "dTtc"
+                        },
+                        {
+                         "var": "s"
+                        }
+                       ],
+                       "derived": "prim_conditions_hold",
+                       "params": []
+                      }
+                     ]
+                    },
+                    "exists_device": {
+                     "lit": "temporary_traffic_control"
+                    },
+                    "var": "dTtc"
+                   }
+                  },
+                  {
+                   "and": [
+                    {
+                     "not": {
+                      "body": {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "dSign"
+                          },
+                          {
+                           "var": "b"
+                          }
+                         ],
+                         "atom": "dev_governs",
+                         "params": []
+                        },
+                        {
+                         "and": [
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "dSign"
+                              },
+                              {
+                               "lit": "closed_to_traffic"
+                              }
+                             ],
+                             "atom": "dev_regulatory_sign_code",
+                             "params": []
+                            },
+                            {
+                             "or": [
+                              {
+                               "args": [
+                                {
+                                 "var": "dSign"
+                                },
+                                {
+                                 "lit": "bicycle_ebike_escooter_prohibited"
+                                }
+                               ],
+                               "atom": "dev_regulatory_sign_code",
+                               "params": []
+                              },
+                              {
+                               "and": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "s"
+                                  },
+                                  {
+                                   "lit": "DEF-NRS-484A-025::bicycle"
+                                  }
+                                 ],
+                                 "atom": "ru_aggregate",
+                                 "params": []
+                                },
+                                {
+                                 "args": [
+                                  {
+                                   "var": "dSign"
+                                  },
+                                  {
+                                   "lit": "bicycles_prohibited"
+                                  }
+                                 ],
+                                 "atom": "dev_regulatory_sign_code",
+                                 "params": []
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "dSign"
+                            },
+                            {
+                             "var": "s"
+                            }
+                           ],
+                           "derived": "prim_conditions_hold",
+                           "params": []
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      "exists_device": {
+                       "lit": "regulatory_sign"
+                      },
+                      "var": "dSign"
+                     }
+                    },
+                    {
+                     "not": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "b"
+                       }
+                      ],
+                      "derived": "drv_motion_moves_against_carrier",
+                      "params": [
+                       {
+                        "param": "p.halt_speed_tolerance"
+                       },
+                       {
+                        "param": "p.following_heading_tolerance"
+                       }
+                      ]
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "b"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "bicycle_lane_or_path"
+          },
+          "var": "b"
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "highway"
+       },
+       "var": "h"
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "roadway"
+    },
+    "var": "r"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "a729336baca1804f958bb707",
+  "candidate_digest": "23046b0e99b84e4b4d21fa923beb5bbf70996e1eed94b5673c45cccd265932fd"
+ }
+}

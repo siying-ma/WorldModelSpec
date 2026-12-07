@@ -1,0 +1,100 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 2 names, reads 2 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.extent",
+   "rel.bearing"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"cmp\":\"gt\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"rel_bearing\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}},{\"cmp\":\"le\",\"lhs\":{\"abs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"rel_bearing\"}},\"rhs\":{\"mul\":[{\"lit\":{\"den\":2,\"num\":1},\"unit\":\"ratio\"},{\"add\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"width\"}],\"measure\":\"kin_extent\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"width\"}],\"measure\":\"kin_extent\"}]}]}}]}",
+  "body_json": {
+   "and": [
+    {
+     "cmp": "gt",
+     "lhs": {
+      "args": [
+       {
+        "var": "a"
+       },
+       {
+        "var": "b"
+       },
+       {
+        "lit": "x"
+       }
+      ],
+      "measure": "rel_bearing"
+     },
+     "rhs": {
+      "lit": {
+       "den": 1,
+       "num": 0
+      },
+      "unit": "metre"
+     }
+    },
+    {
+     "cmp": "le",
+     "lhs": {
+      "abs": {
+       "args": [
+        {
+         "var": "a"
+        },
+        {
+         "var": "b"
+        },
+        {
+         "lit": "y"
+        }
+       ],
+       "measure": "rel_bearing"
+      }
+     },
+     "rhs": {
+      "mul": [
+       {
+        "lit": {
+         "den": 2,
+         "num": 1
+        },
+        "unit": "ratio"
+       },
+       {
+        "add": [
+         {
+          "args": [
+           {
+            "var": "a"
+           },
+           {
+            "lit": "width"
+           }
+          ],
+          "measure": "kin_extent"
+         },
+         {
+          "args": [
+           {
+            "var": "b"
+           },
+           {
+            "lit": "width"
+           }
+          ],
+          "measure": "kin_extent"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "context": "e43a6a1e71091e57076981bf",
+  "candidate_digest": "291b37f594817c024681f3a127437838989317e05b644ac974d585f546770eff"
+ }
+}

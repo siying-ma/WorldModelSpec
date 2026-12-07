@@ -1,0 +1,480 @@
+{
+ "node_id": "NRS_484B_587_2a",
+ "law_refs": [
+  "NRS-484B-587-2a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "2. Except if required by an emergency",
+   "role": "exception"
+  },
+  {
+   "id": "s2",
+   "text": "or as otherwise authorized by subsection 3 [(3) appended below],",
+   "role": "exception"
+  },
+  {
+   "id": "s3",
+   "text": "a person",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "shall not drive",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "on a controlled-access highway:",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "(a) Upon any portion of the highway that lies outside of a marked traffic lane or marked entrance or exit lane;",
+   "role": "obligation"
+  },
+  {
+   "id": "s8",
+   "text": "or",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s9",
+   "text": "3. A person driving a vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s10",
+   "text": "described in paragraphs (a) to (f), inclusive, of subsection 4 of NRS 484B.210 [list appended below]",
+   "role": "reference"
+  },
+  {
+   "id": "s11",
+   "text": "may drive that vehicle on a paved shoulder of a controlled-access highway where lawfully placed signage allows that vehicle to use the shoulder in that manner.",
+   "role": "exception"
+  },
+  {
+   "id": "s12",
+   "text": "4. The provisions of subparagraph (1) of paragraph (c) of subsection 1 do not apply to:",
+   "role": "reference"
+  },
+  {
+   "id": "s13",
+   "text": "(a) An authorized emergency vehicle described in NRS 484A.480;",
+   "role": "exception"
+  },
+  {
+   "id": "s14",
+   "text": "(b) A vehicle which has been issued a permit to operate as an authorized emergency vehicle pursuant to NRS 484A.490;",
+   "role": "exception"
+  },
+  {
+   "id": "s15",
+   "text": "(c) A traffic incident management vehicle;",
+   "role": "exception"
+  },
+  {
+   "id": "s16",
+   "text": "(d) A tow car;",
+   "role": "exception"
+  },
+  {
+   "id": "s17",
+   "text": "(e) A coroner vehicle;",
+   "role": "exception"
+  },
+  {
+   "id": "s18",
+   "text": "or (f) A public transit motor bus,",
+   "role": "exception"
+  },
+  {
+   "id": "s19",
+   "text": "that is being driven on the paved shoulder of a highway where lawfully placed signage allows that vehicle to use the shoulder in that manner.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.shoulder"
+   ],
+   "derived": [],
+   "justification": "The authorization of subsection 3 is the shoulder use a sign allows: dev.regulatory_sign code shoulder_use_permitted, governing (dev.governs) the shoulder (st.shoulder, 'the part of the highway beside the roadway not intended for vehicular traffic; paved attribute') the vehicle's footprint overlaps (rel.occupies), its conditions holding for the vehicle (prim.conditions_hold: 'any occupancy or class condition is met'). A sign is a condition, not the manoeuvre."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'; the person is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "s4",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Driving is the vehicle's motion: it drives where it is not at rest (drv.motion.at_rest: 'it fails where the speed exceeds that tolerance'). A vehicle at rest is not driving upon the portion, so on a portion outside the marked lanes the duty is met by being at rest (the halt case of s7)."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway, except ...'), claimed whole."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.controlled_access"
+   ],
+   "derived": [],
+   "justification": "st.controlled_access: 'a highway with access only at designated points, and its entrance and exit lanes', DEF-NRS-484A-060's 'no legal right of access except at such points only'. rel.occupies anchors the vehicle's footprint on it. No lane is read here (unlike the mapping of the same words in NRS_484B_208_1, whose duty concerns a lane): the lanes are the obligation's."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "rel.occupies",
+    "st.shoulder",
+    "st.median_or_divider",
+    "st.lane",
+    "st.ramp_lane",
+    "st.lane_marking"
+   ],
+   "derived": [],
+   "justification": "A portion outside the marked lanes is read through the regions beside the lanes the footprint overlaps (rel.occupies): a shoulder (st.shoulder, 'the part of the highway beside the roadway not intended for vehicular traffic') or a median or divider (st.median_or_divider, 'physical barrier or dividing section between roadways'), and through the absence of a marked lane under the footprint. A marked traffic lane is a lane (st.lane, 'a longitudinal strip of roadway for one line of vehicles') and a marked entrance or exit lane a ramp lane (st.ramp_lane, which refines st.lane), each marked where st.lane_marking records on one of its sides a painted type (broken, solid, double_solid, solid_broken, dotted). The lane is not read as a lateral offset ('lane membership is not an offset from the edge')."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle",
+    "ru.official_vehicle",
+    "ru.aggregate=DEF-NRS-484A-280::tow_car",
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "ru.transit_bus"
+   ],
+   "derived": [],
+   "justification": "The vehicle described in the list borrowed from NRS 484B.210(4): '(a) An authorized emergency vehicle described in NRS 484A.480; (b) A vehicle which has been issued a permit to operate as an authorized emergency vehicle pursuant to NRS 484A.490; (c) A traffic incident management vehicle; (d) A tow car; (e) A coroner vehicle; or (f) A public transit motor bus,'. It is read through the admitted aggregates authorized_emergency_vehicle, tow_car and bus, ru.official_vehicle of kind incident_management or coroner, and ru.transit_bus; the permit of (b) is the declared fact of s14.",
+   "source_spans": [
+    "s10"
+   ]
+  },
+  {
+   "span": "s11",
+   "atoms": [
+    "rel.occupies",
+    "st.shoulder",
+    "st.controlled_access",
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold"
+   ],
+   "derived": [],
+   "justification": "The vehicle's footprint overlaps (rel.occupies) a shoulder (st.shoulder) whose paved attribute is true on the controlled-access region (st.controlled_access), and a regulatory sign of code shoulder_use_permitted governs that shoulder (dev.governs) with its conditions holding for the vehicle (prim.conditions_hold), so that the signage allows that vehicle to use it. 'lawfully placed' is read from the sign's presence (status)."
+  },
+  {
+   "span": "s13",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'authorized emergency vehicle' is the admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle ('a vehicle permitted to depart from certain traffic laws ...'), as the mapping index maps these words."
+  },
+  {
+   "span": "s15",
+   "atoms": [
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.official_vehicle: 'a motor vehicle in official or contracted road service ... kind ∈ {tow, utility, highway_maintenance, incident_management, ...}', kind incident_management."
+  },
+  {
+   "span": "s16",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-280::tow_car"
+   ],
+   "derived": [],
+   "justification": "'tow car' is the admitted aggregate DEF-NRS-484A-280::tow_car."
+  },
+  {
+   "span": "s17",
+   "atoms": [
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "ru.official_vehicle kind coroner: 'a motor vehicle in official or contracted road service, identifiable by livery or equipment'."
+  },
+  {
+   "span": "s18",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "ru.transit_bus"
+   ],
+   "derived": [],
+   "justification": "A bus (admitted aggregate DEF-NRS-484A-030::bus) that is a public transit bus (ru.transit_bus, 'an RTC bus'), as the mapping index maps these words for NRS_484B_210_1."
+  },
+  {
+   "span": "s19",
+   "atoms": [
+    "dev.governs",
+    "dev.regulatory_sign",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.shoulder"
+   ],
+   "derived": [],
+   "justification": "The listed vehicle's footprint overlaps (rel.occupies) a paved shoulder (st.shoulder, paved attribute) governed (dev.governs) by a regulatory sign of code shoulder_use_permitted whose conditions hold for it (prim.conditions_hold), as the mapping index maps these words."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s1",
+   "id": "fact.emergency_at_hand",
+   "meaning": "an emergency involving the road user, its occupants or its immediate surroundings is under way and its conduct answers to it",
+   "kind": "emergency",
+   "subjects": "user",
+   "true_when": "the source holds an incident record of an emergency (a medical emergency of an occupant, a fire, a crash, a mechanical failure endangering occupants) involving the road user, its occupants or its immediate surroundings at the scene",
+   "false_when": "the source holds a record that no emergency involves the road user, its occupants or its immediate surroundings at the scene"
+  },
+  {
+   "span": "s14",
+   "id": "fact.emergency_vehicle_permit",
+   "meaning": "the road user holds a permit, issued by the competent state authority, to operate as an authorized emergency vehicle",
+   "kind": "permit",
+   "subjects": "user",
+   "true_when": "the source holds a permit record issued for the road user authorizing it to operate as an authorized emergency vehicle, in force at the scene",
+   "false_when": "the source holds a record that the road user holds no such permit, or that its permit is not in force at the scene"
+  }
+ ],
+ "compositions": [
+  {
+   "span": "s10",
+   "as": "definition",
+   "source": "NRS-484B-210-1",
+   "why": "It borrows only the class qualifiers (a) to (f) naming the vehicles that subsection 3 lets use a signed shoulder. NRS 484B.210(1)'s rule on passing upon the right need not apply, hold or be complied with for this node: the list is used as a description of vehicles, not as that law's duty or its relief.",
+   "quote": "(a) An authorized emergency vehicle described in NRS 484A.480; (b) A vehicle which has been issued a permit to operate as an authorized emergency vehicle pursuant to NRS 484A.490; (c) A traffic incident management vehicle; (d) A tow car; (e) A coroner vehicle; or (f) A public transit motor bus,"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "s7",
+   "name": "outside_marked_lane",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint lies on a controlled-access region and overlaps a shoulder or a median or divider, or overlaps no marked lane; no emergency is declared for it; and it is not a listed vehicle on a paved shoulder governed by a shoulder_use_permitted sign whose conditions hold: any motion there is driving outside a marked lane, so it is required to be at rest."
+  }
+ ],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s12",
+   "why": "The words introduce the list appended from NRS 484B.210(4) and lift a limit of another section (passing upon the right, NRS 484B.210(1)(c)(1)); they are appended here only as the list subsection 3 borrows and say nothing on driving outside a marked lane of a controlled-access highway.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s1",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s2",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s9",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s11",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s13",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s14",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s15",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s16",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s17",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s18",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "s19",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on a controlled-access region (rel.occupies, st.controlled_access), and the source does not declare an emergency at hand for s (fact.emergency_at_hand).",
+ "obligation": "Where s's footprint overlaps a shoulder or a median or divider, or overlaps no lane (ramp lanes included) that st.lane_marking records as marked with a painted type on one of its sides, s is at rest (drv.motion.at_rest within p.halt_speed_tolerance): it does not drive there (case outside_marked_lane, requires halt). Exception (subsection 3, meets the duty): s is a listed vehicle (authorized emergency vehicle; holder of the declared emergency-vehicle permit; official vehicle of kind incident_management or coroner; tow car; bus that is a transit bus), every shoulder its footprint overlaps is paved and governed by a regulatory sign of code shoulder_use_permitted whose conditions hold for s, and it overlaps no median or divider: compliant.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s3",
+   "why": "The person is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s4",
+   "why": "Driving is read as the vehicle's motion above the standstill tolerance, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s7",
+   "why": "That a lane is marked is read from the painted marking the scene records on its sides; its clarity or wear is not modelled.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s7",
+   "why": "A portion outside the marked lanes is read through the shoulders and medians the footprint overlaps and the absence of a marked lane under it; a painted gore area between lanes, which no atom records as a region, is read only where no marked lane lies under the footprint.",
+   "kind": "reading"
+  },
+  {
+   "span": "s11",
+   "why": "'lawfully placed signage' is read from the presence of the shoulder_use_permitted sign governing the shoulder.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s19",
+   "why": "'lawfully placed signage' is read from the presence of the shoulder_use_permitted sign governing the shoulder.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car moving at 20 m/s on a controlled-access region drifts so that its footprint overlaps the paved shoulder; no shoulder_use_permitted sign governs the shoulder; the source records no emergency for it (fact.emergency_at_hand false)."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car moving at 25 m/s on a controlled-access region stays inside a through lane whose sides are marked broken white and solid white; it overlaps no shoulder or median."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives on the shoulder of an ordinary arterial road that is not a controlled-access region."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car moves on a road whose occupancy relations are unobserved: whether it is on a controlled-access region and whether it overlaps a shoulder are unknown.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A transit bus (ru.transit_bus, bus aggregate) moves on the paved shoulder of a controlled-access region governed by a shoulder_use_permitted sign whose conditions hold for it."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A car moves on the shoulder of a controlled-access region while the source declares an emergency at hand for it (fact.emergency_at_hand true)."
+  },
+  {
+   "name": "stop_outside_marked_lane_halt",
+   "expected": "compliant",
+   "narrative": "On a controlled-access region a car's footprint overlaps the unsigned paved shoulder; no emergency is declared; the car stands at rest there (speed 0 m/s) throughout."
+  },
+  {
+   "name": "stop_outside_marked_lane_drive",
+   "expected": "violated",
+   "narrative": "Same situation: the car's footprint overlaps the unsigned paved shoulder of the controlled-access region, and it drives along it at 15 m/s."
+  },
+  {
+   "name": "stop_outside_marked_lane_creep",
+   "expected": "violated",
+   "narrative": "Same situation: the car's footprint overlaps the unsigned paved shoulder of the controlled-access region, and it creeps along it at 1 m/s, above the standstill tolerance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of vehicle tracking sources"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

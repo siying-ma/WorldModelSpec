@@ -1,0 +1,283 @@
+{
+ "node_id": "NRS_484B_310_1",
+ "law_refs": [
+  "NRS-484B-310-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "Whenever an illuminated flashing red or yellow signal is used in conjunction with an official traffic-control device,",
+   "role": "trigger"
+  },
+  {
+   "id": "f2",
+   "text": "it shall require obedience by vehicular traffic as follows:",
+   "role": "subject"
+  },
+  {
+   "id": "f3",
+   "text": "1. When a red lens is illuminated with rapid intermittent flashes,",
+   "role": "trigger"
+  },
+  {
+   "id": "f4",
+   "text": "drivers of vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "f5",
+   "text": "shall stop before entering the nearest crosswalk in an intersection or at a limit line when marked, or, if none, then before entering the intersection,",
+   "role": "obligation"
+  },
+  {
+   "id": "f6",
+   "text": "and the right to proceed shall be subject to the rules applicable after making a required stop.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal state ∈ {..., flashing_red, flashing_yellow, ...}: an illuminated flashing signal is a head displaying flashing_red or flashing_yellow; item 1 (f3) selects flashing_red. The device's official status is read from its presence."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "Admitted aggregates: vehicular traffic is traffic (DEF-NRS-484A-285) that is a vehicle (DEF-NRS-484A-320)."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A red lens with rapid intermittent flashes is dev.traffic_signal state flashing_red, governing (dev.governs) the approach carrier c the subject occupies (rel.occupies), c entering x (st.lane_enters)."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'drivers of vehicles': the driver role (DEF-NRS-484A-080) is read through the vehicle's controlled motion; the vehicle is DEF-NRS-484A-320."
+  },
+  {
+   "span": "f5",
+   "atoms": [
+    "prim.region_offset_along",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.intersection",
+    "st.lane_enters",
+    "st.region_geometry",
+    "st.stop_line",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.enters_region",
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "Same mapping as the stop span of NRS_484B_307_8a_o1: the event is the entry into x (drv.position.enters_region); the act is a halt at the stopping place of the approach through c (drv.position.halted_short_of_entrance_mark: a stop line, st.stop_line 'the transverse place where vehicles halt' = the limit line, or a crosswalk, st.crosswalk, recorded as marking c's entrance by st.entrance_of, or the edge of x where none is recorded), the 'stop' being DEF-NRS-484A-255 'complete cessation from movement'; the approach start is read along c's designated direction (prim.region_offset_along) and by ground distance (st.region_geometry)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "f5",
+   "why": "The section states what a flashing red lens instructs the vehicular traffic it governs: to stop before entering."
+  }
+ ],
+ "residues": [
+  {
+   "span": "f6",
+   "why": "The words subject the right to proceed after the stop to the rules applicable after a required stop, which apply by their own force (the library's yield rules for a carrier controlled by a flashing red); they place no condition on the stop this node judges.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle of the traffic aggregate, enters intersection x at the observation (drv.position.enters_region s x) from an approach carrier c it occupied at the observation before (st.lane_enters c x), and a traffic signal head governing c (dev.governs) displays flashing_red at that entry.",
+ "obligation": "For each carrier c through which s enters x under that flashing red (the duty owed through each such carrier s occupied, met where met through every one, violated where violated through any): s was at rest at the stopping place of its approach through c (drv.position.halted_short_of_entrance_mark s c x, p.halt_speed_tolerance, p.stop_point_tolerance) at some observation of the search. The search runs back from the entry and ends at the approach start, the last observation before the entry at which s, on c, lay outside the stopping zone of every mark recorded as marking c's entrance (off the mark, short of it along c's designated direction by the sign of prim.region_offset_along, and farther from it than p.stop_point_tolerance by st.region_geometry; where the entrance lists of the scene's stop lines and crosswalks are observed and none marks c, outside the zone at x's edge), or at the previous entry of s into x through c, whichever is later. Halt found: met. Search reaches either end without it: violated. Search reaches neither end within the recording and no halt is recorded: decided from what the recording holds (violated). Where the association of a mark with c, c's direction or the occupancy at the observation before the entry is unobserved and could change the verdict, unknown.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "f5",
+   "why": "The limit line when marked is read as any stop line the source records as marking c's entrance, and a halt at the crosswalk or at the line, whichever comes first along c, counts, as drv.position.halted_short_of_entrance_mark states.",
+   "kind": "reading"
+  },
+  {
+   "span": "f4",
+   "why": "'drivers' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "c's head shows flashing_red; s approaches at 10 m/s and enters x without halting at c's stop line."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "c's head shows flashing_red; s halts 1 m short of c's stop line, then enters x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "c's head shows circular_green; s enters x without halting."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s halts 1 m short of a stop line and enters x under flashing_red; whether that line marks c's entrance is not observed.",
+   "masked": [
+    "st.entrance_of"
+   ]
+  },
+  {
+   "name": "history_boundary",
+   "expected": "violated",
+   "narrative": "The recording begins with s already on c inside the stop zone of c's stop line, moving at 4 m/s; it enters x under flashing_red without a recorded halt.",
+   "boundary": "the approach start on c, where s lay outside the stop zone upstream, precedes the recording's first observation"
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "Scenes of forbid with the traffic signal head present."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes with no signal head in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor (proposed this iteration by LVMC_11_12_070_A_o1)"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger-car length (proposed this iteration by LVMC_11_20_040)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

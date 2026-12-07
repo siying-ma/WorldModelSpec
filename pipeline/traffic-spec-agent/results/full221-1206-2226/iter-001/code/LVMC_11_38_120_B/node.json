@@ -1,0 +1,232 @@
+{
+ "node_id": "LVMC_11_38_120_B",
+ "law_refs": [
+  "LVMC-11-38-120-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "r1",
+   "text": "(B)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "r2",
+   "text": "The lights required by this Section [DEF-LVMC-11-38-120-A]",
+   "role": "reference"
+  },
+  {
+   "id": "r3",
+   "text": "shall be burning",
+   "role": "obligation"
+  },
+  {
+   "id": "r4",
+   "text": "whenever",
+   "role": "boilerplate"
+  },
+  {
+   "id": "r5",
+   "text": "such vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "r6",
+   "text": "are in motion",
+   "role": "trigger"
+  },
+  {
+   "id": "r7",
+   "text": "during the period from one-half hour after sunset to one-half hour before sunrise",
+   "role": "condition"
+  },
+  {
+   "id": "r8",
+   "text": "and at any other time when",
+   "role": "boilerplate"
+  },
+  {
+   "id": "r9",
+   "text": "due to insufficient light or unfavorable atmospheric conditions",
+   "role": "condition"
+  },
+  {
+   "id": "r10",
+   "text": "persons and vehicles on the streets are not clearly discernible at a distance of at least five hundred feet ahead",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "r3",
+   "atoms": [
+    "sig.headlamp",
+    "sig.position_lamp"
+   ],
+   "derived": [],
+   "justification": "The lights are borrowed from DEF-LVMC-11-38-120-A: 'at least one lighted headlamp capable of showing a white light visible at least three hundred feet in the direction in which the same are proceeding, and one tail lamp mounted on the rear which, when lighted, shall emit a red light plainly visible from at least five hundred feet to the rear'. Burning headlamp: sig.headlamp, 'headlamp state in {off, low_beam, high_beam}', burning where low_beam or high_beam. Burning tail lamp: sig.position_lamp, 'position, parking, cowl or tail lamps lit'. Neither atom is read as the vehicle's visibility (rel.visible excludes 'a lamp being lit'). The lamps' colour, range and mounting are omitted under the approved abstraction equipment_specification_of_observed_use.",
+   "source_spans": [
+    "r2"
+   ]
+  },
+  {
+   "span": "r5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is admitted as DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exceptions). 'such' refers to 'All vehicles covered under this Section' in DEF-LVMC-11-38-120-A, whose coverage that text delegates to a section (11.38.080) absent from the corpus; PLAN.md records the reading."
+  },
+  {
+   "span": "r6",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "In motion is not at rest: drv.motion.at_rest 'fails where the speed exceeds that tolerance'."
+  },
+  {
+   "span": "r7",
+   "atoms": [
+    "env.darkness"
+   ],
+   "derived": [],
+   "justification": "env.darkness: 'insufficient natural light; the boundary relative to sunset and sunrise is a reading parameter' is the atom for a period fixed relative to sunset and sunrise; the reading sets its boundary at the offset the words state (one-half hour after sunset, before sunrise). Not civil time, which carries no sunset."
+  },
+  {
+   "span": "r9",
+   "atoms": [
+    "env.darkness",
+    "env.visibility"
+   ],
+   "derived": [],
+   "justification": "Insufficient light is env.darkness ('insufficient natural light'); unfavorable atmospheric conditions are what env.visibility measures ('visibility distance (fog, dust, smoke)'). The causes are read through these two atoms."
+  },
+  {
+   "span": "r10",
+   "atoms": [
+    "env.visibility"
+   ],
+   "derived": [],
+   "justification": "Persons and vehicles not clearly discernible at the stated distance is the visibility distance (env.visibility, 'visibility distance (fog, dust, smoke)') below that distance, the literal five hundred feet; the persons and vehicles are the objects whose discernibility the visibility distance measures, not road users the rule binds."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "r2",
+   "as": "definition",
+   "source": "DEF-LVMC-11-38-120-A",
+   "quote": "at least one lighted headlamp capable of showing a white light visible at least three hundred feet in the direction in which the same are proceeding, and one tail lamp mounted on the rear which, when lighted, shall emit a red light plainly visible from at least five hundred feet to the rear"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject is a vehicle (DEF-NRS-484A-320::vehicle), it is not at rest (drv.motion.at_rest with p.halt_speed_tolerance), and either env.darkness holds or the visibility distance (env.visibility) is below the literal five hundred feet.",
+ "obligation": "At every such observation the subject's headlamp burns (sig.headlamp state low_beam or high_beam) and its tail lamp burns (sig.position_lamp).",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "r2",
+   "why": "The lamps' specification (white light visible three hundred feet ahead, a rear-mounted tail lamp emitting red light visible five hundred feet) qualifies the observed use of the lamps; the rule checks that a headlamp and a tail lamp are lit and omits whether they meet the specification. Partial coverage.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Vehicle s moves under env.darkness with sig.headlamp off."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Vehicle s moves under env.darkness with sig.headlamp low_beam and sig.position_lamp lit."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Vehicle s moves in daylight (env.darkness false) with visibility well beyond five hundred feet, lamps off."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Vehicle s moves under env.darkness; its headlamp state is unobserved.",
+   "masked": [
+    "sig.headlamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "In daylight, fog brings env.visibility below five hundred feet; vehicle s moves with sig.headlamp on and sig.position_lamp unlit."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "Vehicle s stands at rest under env.darkness with lamps off."
+  }
+ ],
+ "literals": [
+  {
+   "span": "r10",
+   "text": "five hundred feet",
+   "value": 500,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "naturalistic driving data processing practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,250 @@
+{
+ "node_id": "NRS_484B_400_1_o1",
+ "law_refs": [
+  "NRS-484B-400-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b0",
+   "text": "If",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "the driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t1",
+   "text": "intends to turn",
+   "role": "trigger"
+  },
+  {
+   "id": "t2",
+   "text": "at an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "b1",
+   "text": "and:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b2",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t3",
+   "text": "The turn is a right turn",
+   "role": "trigger"
+  },
+  {
+   "id": "o1",
+   "text": "both the approach for the right turn and the right turn must be made from the right turn lane",
+   "role": "obligation"
+  },
+  {
+   "id": "c1",
+   "text": "if the highway has a right turn lane",
+   "role": "condition"
+  },
+  {
+   "id": "ref",
+   "text": "as set forth in subsection 4 of NRS 484B.223 [NRS-484B-223-4a, NRS-484B-223-4b]",
+   "role": "reference"
+  },
+  {
+   "id": "o2",
+   "text": "or must be made from the extreme right lane",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'driver' (DEF-NRS-484A-080: 'every person who drives or is in actual physical control of a vehicle') names who controls a vehicle, read through the vehicle's controlled motion; the vehicle is the admitted aggregate DEF-NRS-484A-320::vehicle (ru.aggregate: 'membership of a legal aggregate')."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "st.intersection",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "st.intersection: 'the region where two roadways meet, bounded by the prolongation of their edges; a junction where an alley meets another way … is no intersection', which carries DEF-NRS-484A-105's exclusion 'The junction of an alley with a street, road or highway shall not constitute an intersection'. The intersection x is the target of the declared intention and the region the subject enters (drv.position.enters_region: 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'), anchoring the place. Not a stand-in for 'a crosswalk or a stop line': neither is read."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "rel.occupies",
+    "st.turn_lane",
+    "st.lane_enters",
+    "st.lane_direction",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "source_spans": [
+    "ref"
+   ],
+   "justification": "'the right turn lane' borrows NRS 484B.223(4): 'a single right lane to be used only for turning' (NRS-484B-223-4a and NRS-484B-223-4b). st.turn_lane: 'a lane designated only for turning; side ∈ {left, right}', side right, refining st.lane. The approach and the turn are made from it where, at the observation at which s enters x (drv.position.enters_region), s's footprint (rel.occupies) still overlaps such a lane that enters x (st.lane_enters: 'the intersection region a directed approach carrier runs into at its entrance end — the carrier is an approach to that intersection') with a designated direction (st.lane_direction) aligned with that of a lane s overlaps that enters x. st.lane_enters' 'not a stand-in for … the region a device governs' does not apply; st.lane_direction is read only to tell s's approach from the others of x."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "st.turn_lane",
+    "st.lane_enters",
+    "st.lane_direction"
+   ],
+   "derived": [],
+   "source_spans": [
+    "ref"
+   ],
+   "justification": "'a right turn lane' borrows NRS 484B.223(4): 'a single right lane to be used only for turning'. The highway has one on s's approach where some st.turn_lane of side right ('a lane designated only for turning') enters x (st.lane_enters) with a designated direction (st.lane_direction) aligned within p.following_heading_tolerance with that of a lane s overlaps that enters x. This node carries the case the words name with it, the obligation o1; the alternative o2 ('or must be made from the extreme right lane'), the case where the highway has none, is carried by node NRS_484B_400_1_o2."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "t1",
+   "id": "int.right_turn",
+   "meaning": "the road user plans, or is preparing, to make a right turn at the target region, at its end where the target region is a lane it travels in"
+  },
+  {
+   "span": "t3",
+   "id": "int.right_turn",
+   "meaning": "the road user plans, or is preparing, to make a right turn at the target region, at its end where the target region is a lane it travels in"
+  }
+ ],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "ref",
+   "as": "definition",
+   "source": "NRS-484B-223-4a",
+   "quote": "a single right lane to be used only for turning",
+   "why": "It borrows only what a right turn lane is: a single right lane designated to be used only for turning (st.turn_lane, side right). NRS 484B.223(4)'s own duty, to use such a lane only for turning, says nothing of which lane the turn at an intersection is made from, so it need not apply, hold or be complied with for this rule to be judged."
+  },
+  {
+   "span": "ref",
+   "as": "definition",
+   "source": "NRS-484B-223-4b",
+   "quote": "a single right lane to be used only for turning",
+   "why": "It borrows only what a right turn lane is: a single right lane designated to be used only for turning (st.turn_lane, side right). NRS 484B.223(4)'s own duty, to use such a lane only for turning, says nothing of which lane the turn at an intersection is made from, so it need not apply, hold or be complied with for this rule to be judged."
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle). Read for each intersection x: at the observation s enters x (drv.position.enters_region(s, x): its footprint overlaps x here and did not at the observation before) and the declaration current at the observation states that s intends a right turn at x (intent int.right_turn, s, x). Approach lanes of s: the lanes c that s's footprint overlaps at the observation and that enter x (st.lane_enters). A right turn lane of the approach: a st.turn_lane of side right that enters x with a designated direction (st.lane_direction) whose dot product with that of an approach lane c is at least p.following_heading_tolerance. The rule applies where the approach has a right turn lane [c1].",
+ "obligation": "At that observation (the approach's last moment, s's body still on its approach carrier), s's footprint overlaps a right turn lane of the approach. Violated where it overlaps none; compliant where it overlaps one; unknown where an occupancy, or a lane's entry, kind or direction that the verdict turns on, is unobserved.",
+ "params": [
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'the driver of a vehicle' is read through the vehicle's controlled motion, whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "o1",
+   "why": "'both the approach for the right turn and the right turn must be made from' the lane is judged at the observation at which the subject enters the intersection, where its body still lies on its approach carrier and the turn begins: the lane it occupies then is the lane the approach ends in and the turn is made from. Earlier observations of the approach, before a turn lane begins beside the subject, are not judged.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s intends a right turn at x (declared); its approach has a right turn lane entering x; s enters x from the through lane beside it, its footprint at entry overlapping only the through lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s enters x from the right turn lane."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s enters x declared to go straight through: no right-turn intention at x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's lane occupancy is unobserved, so neither its entry nor its lane is known.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "No right turn lane enters x on s's approach; s, intending a right turn, enters x from the second lane from the right: the case of the alternative node."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A right turn lane enters x on another approach of x only, opposite to s's; s, intending a right turn, enters x from its through lane."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviations in naturalistic driving data"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

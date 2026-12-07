@@ -1,0 +1,332 @@
+{
+ "verdict": "OK",
+ "details": [
+  "5 witnesses, 5 names, composes nothing",
+  "reported, not judged: 3 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "r"
+           },
+           {
+            "var": "s"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "r"
+              },
+              {
+               "lit": "DEF-NRS-484A-025::bicycle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "r"
+                },
+                {
+                 "lit": "DEF-NRS-484B-017::electric_bicycle"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "r"
+                },
+                {
+                 "lit": "DEF-NRS-484B-018::electric_scooter"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "lawful": "every",
+           "who": "r"
+          }
+         ]
+        }
+       ]
+      },
+      "exists_user": "r"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_270_1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-270-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "r"
+           },
+           {
+            "var": "s"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "r"
+              },
+              {
+               "lit": "DEF-NRS-484A-025::bicycle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "r"
+                },
+                {
+                 "lit": "DEF-NRS-484B-017::electric_bicycle"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "r"
+                },
+                {
+                 "lit": "DEF-NRS-484B-018::electric_scooter"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "lawful": "every",
+           "who": "r"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "not": {
+        "and": [
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "derived": "prim_closest_approach_within",
+            "params": [
+             {
+              "param": "p.conflict_horizon"
+             }
+            ]
+           },
+           {
+            "and": [
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "params": [
+                {
+                 "param": "p.conflict_horizon"
+                }
+               ],
+               "quantity": "prim_closest_approach_distance"
+              },
+              "rhs": {
+               "param": "p.conflict_clearance"
+              }
+             },
+             {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "r"
+                }
+               ],
+               "measure": "kin_accel_longitudinal"
+              },
+              "rhs": {
+               "neg": {
+                "param": "p.conflict_response_deceleration"
+               }
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "cmp": "gt",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "measure": "kin_accel_longitudinal"
+          },
+          "rhs": {
+           "neg": {
+            "param": "p.conflict_response_deceleration"
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "forall_user": "r"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": true
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#lawful:every"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:every: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library f527e7d6880b"
+   },
+   {
+    "witness": "permit",
+    "expected": "compliant",
+    "sets": [
+     "#lawful:every"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:every: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library f527e7d6880b"
+   },
+   {
+    "witness": "branch_1",
+    "expected": "compliant",
+    "sets": [
+     "#lawful:every"
+    ],
+    "reasons": [
+     "composition_unknown:#lawful:every: the scope holds no rule of the library"
+    ],
+    "cause": "no_member",
+    "library": "library f527e7d6880b"
+   }
+  ],
+  "context": "dcb8dead6b25199793050242",
+  "candidate_digest": "34254723ba317a8c96caefa29cd1a76c3d6566d44ae05c162dd7f673688a6986"
+ }
+}

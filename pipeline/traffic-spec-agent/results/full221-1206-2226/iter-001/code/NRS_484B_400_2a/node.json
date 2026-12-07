@@ -1,0 +1,205 @@
+{
+ "node_id": "NRS_484B_400_2a",
+ "law_refs": [
+  "NRS-484B-400-2a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b0",
+   "text": "If",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "the driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t1",
+   "text": "intends to turn",
+   "role": "trigger"
+  },
+  {
+   "id": "t2",
+   "text": "at an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "b1",
+   "text": "and:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b2",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c1",
+   "text": "Both intersecting highways are two-directional:",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "(a)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "o1",
+   "text": "The approach for a left turn must be made in that portion of the right half of the highway nearest the centerline thereof",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'driver' (DEF-NRS-484A-080: 'every person who drives or is in actual physical control of a vehicle') is read through the vehicle's controlled motion; the vehicle is the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "st.intersection",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "st.intersection: 'the region where two roadways meet, bounded by the prolongation of their edges; a junction where an alley meets another way … is no intersection', carrying DEF-NRS-484A-105's alley exclusion. The intersection x is the intention's target and the region s enters (drv.position.enters_region over rel.occupies), anchoring the place."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "st.highway",
+    "st.on_way",
+    "st.intersection",
+    "st.median_or_divider",
+    "st.one_way_roadway"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484B-073: 'an undivided highway upon which vehicles are allowed to proceed in opposite directions'. The intersecting highways are every st.highway ('the entire public way between its boundary lines') on which x lies (st.on_way: 'an intersection lies on every way that meets there'). Undivided: no st.median_or_divider ('physical barrier or dividing section between roadways', the dividing section of DEF-NRS-484A-070) lies on it; vehicles allowed in opposite directions: no st.one_way_roadway ('roadway on which traffic is restricted to one direction') lies on it. As the mapping index reads 'only when the intersecting highway is two-directional' (NRS_484B_307_8c). 'Not a stand-in for: the roadway' (st.highway) does not apply: the way as a whole is meant."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters",
+    "st.lane_adjacency"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'The approach' is a carrier s occupies whose entrance end is x (st.lane_enters: 'a road user's approach to an intersection is a carrier it occupies (rel.occupies) whose entrance end is that intersection'). 'that portion of the right half of the highway nearest the centerline thereof' is, on a two-directional undivided highway, the lane of its direction next to the centreline (DEF-NRS-484A-040 'centerline': 'to indicate each portion of a highway allocated to traffic proceeding in the two opposite directions'): st.lane_adjacency, 'ordinal 1 is the leftmost lane, looking along the lane's direction'. A lane entering x carries the subject's direction toward x, so it lies in the right half. Judged at the entry into x (drv.position.enters_region). 'Not a stand-in for: a half of the roadway' (st.lane) does not apply: the portion is one lane, the ordinal-1 lane."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "t1",
+   "id": "int.left_turn",
+   "meaning": "the road user plans, or is preparing, to make a left turn at the target region"
+  }
+ ],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle). Read for each intersection x: at the observation s enters x (drv.position.enters_region(s, x)); the declaration current at the observation states that s intends a left turn at x (intent int.left_turn, s, x; the turn the words name in (a) is a left turn); and every highway h on which x lies (st.on_way(x, h)) is two-directional: no st.median_or_divider and no st.one_way_roadway lies on h.",
+ "obligation": "At that observation (the approach's last moment, s's body still on its approach carrier), s's footprint overlaps a lane c that enters x (st.lane_enters(c, x)) whose ordinal (st.lane_adjacency ordinal) is 1, the leftmost lane of its direction and so the portion of the right half nearest the centreline. Violated where s overlaps no such lane; compliant where it does; unknown where an occupancy, a lane's entry or an ordinal that the verdict turns on is unobserved.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'the driver of a vehicle' is read through the vehicle's controlled motion, whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "o1",
+   "why": "'The approach … must be made in' that portion is judged at the observation at which the subject enters the intersection, where its body still lies on its approach carrier: the lane it occupies then is the lane its approach ends in. The portion nearest the centerline is read as the lane of ordinal 1 of the approach direction entering the intersection.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Both highways at x are two-way and undivided with two lanes per direction; s, declared to intend a left turn at x, enters x from the right lane (ordinal 2)."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s enters x from the lane of ordinal 1 beside the centreline."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s enters x declared to turn right: no left-turn intention at x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the ordinal of s's approach lane is unobserved.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The intersecting highway is a one-way roadway: not both highways are two-directional."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "s's highway is divided by a median at x."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

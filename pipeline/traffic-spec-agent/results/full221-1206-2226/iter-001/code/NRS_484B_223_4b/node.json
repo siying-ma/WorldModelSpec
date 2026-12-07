@@ -1,0 +1,203 @@
+{
+ "node_id": "NRS_484B_223_4b",
+ "law_refs": [
+  "NRS-484B-223-4b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t",
+   "text": "4. If a highway has been designed to provide a single right lane to be used only for turning",
+   "role": "trigger"
+  },
+  {
+   "id": "subj",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "ob",
+   "text": "must: (b) While being driven in the right turn lane, not travel through an intersection",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t",
+   "atoms": [
+    "st.turn_lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "st.turn_lane, 'a lane designated only for turning; side ∈ {left, right}', with side right denotes 'a right lane to be used only for turning'; it refines st.lane, a strip of the roadway of a highway ('Highway', DEF-NRS-484A-095: 'the entire width between the boundary lines of every way dedicated to a public authority'). 'single': st.lane_adjacency, 'left / right neighbouring lane of the same direction, lying side by side with it', read so that neither side neighbour is itself a right turn lane; it is 'not a stand-in for the marking between two lanes', and no marking is read. 'has been designed' is read through the recorded designation (observable_reading, status)."
+  },
+  {
+   "span": "subj",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicle' (DEF-NRS-484A-320: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway') is admitted as DEF-NRS-484A-320::vehicle; ru.aggregate, 'membership of a legal aggregate', one atom."
+  },
+  {
+   "span": "ob",
+   "atoms": [
+    "rel.occupies",
+    "st.turn_lane",
+    "st.lane_enters",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.position.leaves_region",
+    "drv.motion.heading_change_since_entry"
+   ],
+   "justification": "'While being driven in the right turn lane': rel.occupies ('a road user's footprint overlaps a lane / region') of the single right turn lane l (st.turn_lane), read at the observation at which the subject entered the intersection (drv.position.enters_region: 'its footprint overlaps the region here and did not overlap it at the previous observation'), l entering that intersection (st.lane_enters: 'the intersection region a directed approach carrier runs into at its entrance end'; not a stand-in for the lane a lane leads into, which is not read). 'an intersection': st.intersection, 'the region where two roadways meet, bounded by the prolongation of their edges', the meaning of DEF-NRS-484A-105 ('The area embraced within the prolongation or connection of the lateral curb lines'); the contract already excludes the junction of an alley as the definition's subsection 3 does; it is not a stand-in for a crosswalk or stop line, neither read here. 'not travel through': the passage through the intersection is judged when the subject leaves it (drv.position.leaves_region: 'its footprint does not overlap the region here and overlapped it at the previous observation') by its heading change since it entered it (drv.motion.heading_change_since_entry: 'The signed heading change (deg, left positive) of road user u since its footprint last entered region r'): a change whose magnitude stays below the turn bound is travel through rather than a turn."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, leaves an intersection x at the observation (drv.position.leaves_region s x), and at the observation at which s last entered x (drv.position.enters_region s x, read through a past operator) its footprint overlapped a lane l (rel.occupies) that is a right turn lane (st.turn_lane, side right), has no side neighbour of the same direction that is a right turn lane (st.lane_adjacency), and enters x (st.lane_enters l x): s came into x while being driven in the single right turn lane.",
+ "obligation": "At that observation s has not travelled through x: the magnitude of its heading change since its latest entry into x (drv.motion.heading_change_since_entry s x, step p.heading_since_step_carla_scene_graph) is at least p.turn_heading_min. Violated where the magnitude is below p.turn_heading_min (s passed through x without turning off); unknown where the heading change, an occupancy at the entry or l's entry topology is unobserved and could decide.",
+ "params": [
+  "p.turn_heading_min",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "t",
+   "why": "'has been designed to provide' is read through the lane's designation recorded on the map.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "ob",
+   "why": "'travel through an intersection' is read as passing through the intersection the turn lane enters without a heading change of at least the turn bound in either sense; the place the subject is in while being driven is read at its entry into that intersection.",
+   "kind": "reading"
+  },
+  {
+   "span": "ob",
+   "why": "'being driven' is read through the vehicle's footprint on the lane, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s enters intersection x from the single right turn lane l and crosses it straight, leaving x with a heading change near zero."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s enters x from l and turns right, leaving x with a heading change of about minus ninety degrees."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s enters x from the through lane beside l and crosses straight; it never occupied a right turn lane at its entry."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s enters x from l and leaves it; its yaw rate is missing while it is in x, so the heading change is unknown.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "intersection turning-movement classification practice (turn versus through movement by heading change)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

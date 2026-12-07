@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 77528,
+  "stop_reason": "end_turn",
+  "session_id": "ad94ac1d-8c4c-4380-b493-3de9cb2143e4",
+  "total_cost_usd": 0.85661928,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 63975,
+   "cache_read_input_tokens": 407604,
+   "output_tokens": 9268,
+   "output_tokens_details": {
+    "thinking_tokens": 2931
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 63975,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 590,
+     "cache_read_input_tokens": 67705,
+     "cache_creation_input_tokens": 981,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 981
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 9268,
+    "cacheReadInputTokens": 407604,
+    "cacheCreationInputTokens": 63975,
+    "webSearchRequests": 0,
+    "costUSD": 0.85661928,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2931,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 63975,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01MggLVnJTjGJBbojbNajqhE",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>/dev/null | head -0; echo",
+     "description": "No-op placeholder (skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_22_020: 6 witnesses, 7 names, no compositions. It was the first counted run of the 6 allowed.\n\n**The rule** (written as the node maps it, with no narrowings of my own):\n- **Applies when:** the scene is within city limits, the vehicle is not at rest (so it is taken to be driven), and its footprint overlaps a highway region.\n- **Violated when:** some road user other than the subject either touches it, or is on a course where, at constant velocities, the centres come closer than `p.conflict_clearance` within `p.conflict_horizon`.\n\n**The witnesses:**\n- **forbid:** a car crossing the subject's path, on course to meet it inside the horizon, without touching.\n- **permit:** a faster car ahead, pulling away.\n- **idle:** the subject standing still.\n- **blind:** the forbid scene with the subject's speed (`kin.speed`) hidden, so it is undecided whether the car is being driven.\n- **branch_1:** the subject alone on the highway.\n- **branch_2** (added by me): a car alongside at the same velocity with the two bodies overlapping. This checks the collision test by itself, since the two centres are not getting closer.\n\n**Process slips:** I tried one command other than the gate; the hook refused it, so nothing ran. I also ran the gate twice on the unchanged skeletons. Both returned `UNUSED_CLAIM`, and the harness did not count them against the budget.\n\nI found no defect in the node and left no doubts open, so I wrote no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 15935,
+  "type": "result",
+  "duration_ms": 107671,
+  "uuid": "2b4bdbba-6b71-4f0c-af40-86d176cfb33d",
+  "ttft_stream_ms": 1121,
+  "time_to_request_ms": 403,
+  "first_content_frame_ms": 1122,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 9268,
+    "cacheReadInputTokens": 407604,
+    "cacheCreationInputTokens": 63975,
+    "webSearchRequests": 0,
+    "costUSD": 0.85661928,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2931,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 63975,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:24:19.699Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

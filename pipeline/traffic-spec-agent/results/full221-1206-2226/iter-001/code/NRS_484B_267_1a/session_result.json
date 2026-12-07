@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 127920,
+  "stop_reason": "end_turn",
+  "session_id": "a5fcfe03-bb7d-4c7c-999a-aa9d48ecdaac",
+  "total_cost_usd": 1.1384654600000002,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 80916,
+   "cache_read_input_tokens": 420723,
+   "output_tokens": 15172,
+   "output_tokens_details": {
+    "thinking_tokens": 7127
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 80916,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 747,
+     "cache_read_input_tokens": 84134,
+     "cache_creation_input_tokens": 1493,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1493
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 15172,
+    "cacheReadInputTokens": 420723,
+    "cacheCreationInputTokens": 80916,
+    "webSearchRequests": 0,
+    "costUSD": 1.1384654600000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7127,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 80916,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Xy8tnzct1eurtxDjDKTz2B",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_267_1a --help 2>/dev/null | head -0; true",
+     "description": "No-op placeholder (skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for NRS 484B.267(1)(a) and its six witnesses passed the gate (`OK`) on the first run, using 1 of the 6 runs. Nothing changed after that run.\n\n**How the rule reads:**\n- **Applies when:** some road user `e` other than the subject `s` is either an authorized emergency vehicle or an official vehicle of a regulatory agency. It also shows a lit red flashing warning lamp facing front, and its approach to `s` is immediate:\n  - under constant velocities they approach each other within `p.siren_warning_horizon`;\n  - their closest centre distance is at most `p.siren_warning_clearance`.\n- **Does not apply when** a police officer directs traffic in a travel region `s` occupies and indicates proceed or a turn. The officer is linked to `s` through that region.\n- **Duty:** for each such `e`, either `s` is at rest, or `s` and `e` do not approach within `p.conflict_horizon` to within `p.conflict_clearance`.\n\n**One open choice:** the language can't say \"turn in any direction\", so I wrote \"turn\" as one alternative per direction (left, right, straight, U-turn). I made no reading beyond the record's own words, so no narrowings are declared.\n\n**Witnesses:** the ambulance (or, in `branch_2`, the regulatory-agency vehicle) heads west at 15 m/s. In the violating scenes, `s` crosses its path northbound at 6 m/s and the two centres would meet about 2 s after the first observation. In `permit`, `s` stands 2 m from the ambulance's path. In `branch_1`, an officer governing `s`'s lane signals proceed. `blind` is the `forbid` trace with the warning lamp hidden.\n\nI wasted one shell call: it wasn't the exact gate command, so the hook refused it and it didn't count as a gate run. I had no doubts about the node's mapping, so I didn't write `node_report.json`.\n\nFiles are in `iter-001/code/NRS_484B_267_1a/` (the rule and witness files are in the library tree):\n- task_result.md\n- NRS_484B_267_1a.lean (rule)\n- NRS_484B_267_1a.lean (witnesses)",
+  "ttft_ms": 9639,
+  "type": "result",
+  "duration_ms": 141501,
+  "uuid": "f3ba4022-bc08-49cb-9427-71f44ab74e47",
+  "ttft_stream_ms": 1065,
+  "time_to_request_ms": 406,
+  "first_content_frame_ms": 1066,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 15172,
+    "cacheReadInputTokens": 420723,
+    "cacheCreationInputTokens": 80916,
+    "webSearchRequests": 0,
+    "costUSD": 1.1384654600000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7127,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 80916,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:52:02.657Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

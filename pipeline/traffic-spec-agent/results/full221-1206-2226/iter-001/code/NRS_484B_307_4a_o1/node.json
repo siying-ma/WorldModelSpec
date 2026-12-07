@@ -1,0 +1,300 @@
+{
+ "node_id": "NRS_484B_307_4a_o1",
+ "law_refs": [
+  "NRS-484B-307-4a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c0",
+   "text": "4. Where the signal is a green turn arrow alone:",
+   "role": "condition"
+  },
+  {
+   "id": "s1",
+   "text": "(a) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "c1",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "o1",
+   "text": "may proceed only in the direction indicated by the arrow signal",
+   "role": "obligation"
+  },
+  {
+   "id": "c2",
+   "text": "so long as the arrow is illuminated,",
+   "role": "condition"
+  },
+  {
+   "id": "x1",
+   "text": "but the traffic",
+   "role": "sibling"
+  },
+  {
+   "id": "x2",
+   "text": "must yield",
+   "role": "sibling"
+  },
+  {
+   "id": "x3",
+   "text": "the right-of-way",
+   "role": "sibling"
+  },
+  {
+   "id": "x4",
+   "text": "to pedestrians",
+   "role": "sibling"
+  },
+  {
+   "id": "x5",
+   "text": "lawfully",
+   "role": "sibling"
+  },
+  {
+   "id": "x6",
+   "text": "within the adjacent crosswalk",
+   "role": "sibling"
+  },
+  {
+   "id": "x7",
+   "text": "and to other traffic",
+   "role": "sibling"
+  },
+  {
+   "id": "x8",
+   "text": "lawfully using",
+   "role": "sibling"
+  },
+  {
+   "id": "x9",
+   "text": "the intersection.",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c0",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "'the signal is a green turn arrow alone': the traffic signal head (dev.traffic_signal: 'a signal head; state in {..., green_arrow(dir), ...} with dir in {left, right, straight, u_turn}; several states may be displayed at once') displays a green_arrow of a turn direction (left, right or u_turn) and no circular indication (circular_green, circular_yellow, circular_red): 'alone' tells it from the circular green with an arrow of subsection 3."
+  },
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicular traffic': traffic (DEF-NRS-484A-285, admitted as DEF-NRS-484A-285::traffic) that is vehicles (DEF-NRS-484A-320::vehicle): the subject carries both aggregates. Reuses the mapping of 'vehicular traffic' (LVMC_11_32_040)."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.intersection",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'facing the signal': the head governs (dev.governs: 'the travel regions whose traffic the device controls') the carrier (st.travel_region) through which the vehicle entered the intersection, a carrier whose entrance end is that intersection (st.lane_enters: 'the intersection region a directed approach carrier runs into at its entrance end'; st.intersection: 'the region where two roadways meet', as DEF-NRS-484A-105 'the area embraced within the prolongation or connection of the lateral curb lines'); the vehicle's footprint overlapped that carrier at the observation of its entry into the intersection (rel.occupies). Not a stand-in for: dev.governs is not where a halt is required; st.lane_enters is not presence in the intersection."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry",
+    "drv.position.enters_region",
+    "drv.position.leaves_region"
+   ],
+   "justification": "'may proceed only in the direction indicated by the arrow signal': 'only' confines the movement to the arrow's direction, so the words state a duty. The movement through the intersection is judged where the vehicle leaves it (drv.position.leaves_region: 'its footprint does not overlap the region here and overlapped it at the previous observation'), by the heading change since its latest entry (drv.position.enters_region; drv.motion.heading_change_since_entry: 'The signed heading change (deg, left positive) of road user u since its footprint last entered region r'), which lies in the band of the direction of a green arrow the head displayed at that entry: left, at least p.turn_heading_min; right, at most minus p.turn_heading_min; u_turn, at least p.u_turn_heading_min; straight, of magnitude below p.turn_heading_min. Not a stand-in for: the heading change does not itself decide a turn, which these bounds decide; rel.occupies over st.intersection is presence only."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "'so long as the arrow is illuminated': the restriction binds a movement begun while the head displays the green turn arrow alone, read at the observation of the vehicle's latest entry into the intersection, through a past operator (dev.traffic_signal state at that observation)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "c0",
+   "why": "the duty is what the green turn arrow displayed alone by the traffic signal head facing the vehicle instructs it"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is vehicular traffic (ru.aggregate=DEF-NRS-484A-285::traffic and ru.aggregate=DEF-NRS-484A-320::vehicle); at the observation s leaves an intersection x (drv.position.leaves_region); and at the observation of its latest entry into x (drv.position.enters_region, read through the past operator since: not entering x at every observation after it) s's footprint overlapped a carrier c entering x (st.lane_enters, rel.occupies) governed by a traffic signal head g (dev.governs) that displayed a green_arrow of direction left, right or u_turn and no circular_green, circular_yellow or circular_red.",
+ "obligation": "For every x, c and g selected as in the applicability (re-bound with the whole selection, the display of g read at the entry observation): the heading change of s since its latest entry into x (drv.motion.heading_change_since_entry, step p.heading_since_step_carla_scene_graph) lies in the band of a direction of some green_arrow g displayed at that entry: left, at least p.turn_heading_min; right, at most minus p.turn_heading_min; u_turn, at least p.u_turn_heading_min; straight, magnitude below p.turn_heading_min.",
+ "params": [
+  "p.turn_heading_min",
+  "p.u_turn_heading_min",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "the direction of the movement is read by the heading change between entering and leaving the intersection; a left arrow admits a U-turn to the left as a movement in its direction; a movement not completed within the recording (no exit observed) is not judged",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "head g governing left-turn lane c of intersection x shows green_arrow(left) alone; s (vehicle) enters x from c, proceeds straight through and leaves x with a heading change of nearly zero."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "as in forbid, but s turns left through x and leaves it with a heading change of about a right angle to the left; no other road user is in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "head g governing c shows circular_green at s's entry into x; s proceeds straight through x and leaves it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as in forbid, but s's yaw rate is not observed during its passage through x.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "head g governing right-turn lane c shows green_arrow(right) alone at s's entry; s turns right and leaves x with a heading change of about a right angle to the right."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "head g governing lane c shows green_arrow(right) alone at s's entry; s turns left through x and leaves it."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "as in forbid: head g showing green_arrow(left) alone governs s's approach lane and s proceeds straight through x."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "the same scenes as purpose_device_instruction_on with no traffic signal head in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "intersection turning-movement geometry"
+  },
+  {
+   "name": "p.u_turn_heading_min",
+   "unit": "deg",
+   "value": 135.0,
+   "convention": "heading change at or beyond which a turn counts as reversing the direction of travel: midway between a right-angle turn and a full reversal",
+   "source": "intersection turning-movement geometry"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

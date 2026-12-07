@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 111899,
+  "stop_reason": "end_turn",
+  "session_id": "3b746bca-b289-40b8-a29b-14288e95a432",
+  "total_cost_usd": 1.1473741400000002,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 78354,
+   "cache_read_input_tokens": 772097,
+   "output_tokens": 13086,
+   "output_tokens_details": {
+    "thinking_tokens": 4844
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 78354,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 632,
+     "cache_read_input_tokens": 81602,
+     "cache_creation_input_tokens": 1463,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1463
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 13086,
+    "cacheReadInputTokens": 772097,
+    "cacheCreationInputTokens": 78354,
+    "webSearchRequests": 0,
+    "costUSD": 1.1473741400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4844,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 78354,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_40_100_o1 on the first counted run (1 of 6 used), with all 9 witnesses matching their expected verdicts. The earlier run on the untouched skeletons returned `UNUSED_CLAIM` and wasn't counted.\n\n**The rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_40_100_o1.lean`):\n- **Who it covers:** a road user that is a bicycle, an electric bicycle or an electric scooter, checked against the three admitted definitions.\n- **When it applies:** the rider's footprint overlaps a roadway and the rider is not at rest.\n- **What it requires:** either the rider is passing alongside another road user, or some road edge lies on the rider's right within the offset bound (offset between minus `p.bicycle_right_edge_offset` and zero).\n- I added no narrowings of my own. The node's own narrowings are left as they were.\n\n**The witnesses** (`library/TrafficSpecWitness/LVMC_11/LVMC_11_40_100_o1.lean`): the five planned scenarios, plus four extra so that every part of the rule changes at least one verdict:\n- `branch_2`: a bicycle at rest in the roadway → not applicable.\n- `branch_3`: an electric bicycle far from the edge → violated.\n- `branch_4`: an electric scooter far from the edge → violated.\n- `branch_5`: a bicycle riding the wrong way close to the edge, so the edge is on its left → violated.\n\n**One choice the node left open:** the passing-alongside relief doesn't explicitly rule out the rider being \"passed\" by itself. That case can't arise, because a rider's speed can never exceed its own. So I didn't write a `node_report.json`.\n\n`task_result.md` in the working directory records the run history and the witness geometry.",
+  "ttft_ms": 18146,
+  "type": "result",
+  "duration_ms": 132607,
+  "uuid": "7554afd8-3921-4659-ba7e-f24fb22434b2",
+  "ttft_stream_ms": 1181,
+  "time_to_request_ms": 370,
+  "first_content_frame_ms": 1181,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 13086,
+    "cacheReadInputTokens": 772097,
+    "cacheCreationInputTokens": 78354,
+    "webSearchRequests": 0,
+    "costUSD": 1.1473741400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4844,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 78354,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:30:27.695Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

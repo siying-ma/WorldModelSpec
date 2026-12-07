@@ -1,0 +1,51 @@
+{
+ "concept_id": "drv.position.leaves_region",
+ "kind": "formula",
+ "contract": "The road user leaves the region at the observation: its footprint does not overlap the region (rel.occupies) here and overlapped it at the previous observation, read as a rise of the absence of that occupancy. It is an event: true at the observation of leaving only, false at the later observations at which the road user stays outside the region and at every observation at which its footprint overlaps the region, and unknown where the occupancy at the observation or at the one before it is unobserved. Not denoted: entering the region, crossing a line or a mark, the region or way the road user goes to, or the direction of its motion.",
+ "args": [
+  {
+   "name": "s",
+   "sort": "track"
+  },
+  {
+   "name": "r",
+   "sort": "region"
+  }
+ ],
+ "params": [],
+ "elements": [
+  {
+   "span": "its footprint does not overlap the region (rel.occupies) here and overlapped it at the previous observation",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "concepts": [],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region'; leaving is the observation at which that overlap has just ceased, the rise of its negation."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A car's footprint overlaps the region at one observation and lies wholly outside it at the next; the concept holds at the second."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "A car's footprint overlaps the region at two consecutive observations."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car's occupancy of the region is unrecorded at the observation before.",
+   "masked": [
+    "rel.occupies"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_22_050"
+ ]
+}

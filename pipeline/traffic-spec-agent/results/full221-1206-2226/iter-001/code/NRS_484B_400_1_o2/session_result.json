@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 150685,
+  "stop_reason": "end_turn",
+  "session_id": "083f41ff-8384-4a00-86dc-f9392a2df5dd",
+  "total_cost_usd": 1.4726896800000002,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 97483,
+   "cache_read_input_tokens": 1068164,
+   "output_tokens": 17260,
+   "output_tokens_details": {
+    "thinking_tokens": 7408
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 97483,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 646,
+     "cache_read_input_tokens": 100698,
+     "cache_creation_input_tokens": 1496,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1496
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 17260,
+    "cacheReadInputTokens": 1068164,
+    "cacheCreationInputTokens": 97483,
+    "webSearchRequests": 0,
+    "costUSD": 1.4726896800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7408,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 97483,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Rv1fprYSREP8iLUPiYJuDi",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_400_1_o2 --help 2>/dev/null | head -0",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second counted run (6 witnesses, the rule composes nothing). One counted run was used before that, so 4 of the 6 are left.\n\n**The rule** (`NRS_484B_400_1_o2.lean`):\n- **Who:** `s` must be a vehicle under the definition the node cites.\n- **When it applies:** `s` enters an intersection x at this observation, and its current declaration says it intends a right turn at x. It also needs no right turn lane on the approach. That means no right-side turn lane enters x pointing within `p.following_heading_tolerance` of a lane `s` occupies that also enters x.\n- **What it requires:** for every intersection picked out that way (the obligation repeats the whole selection), `s` occupies a lane entering x whose position number from the left equals the lane count. That is the extreme right lane.\n\nI declared no narrowings, because the node states every reading the formulas use.\n\n**Witnesses:** the five planned ones (forbid, permit, idle, blind, branch_1) are built on a northbound approach with 2 lanes, or 3 when a right turn lane is added. I added one more, `branch_2`, after the first counted run returned `VACUOUS`. The no-turn-lane condition repeated inside the obligation was never tested by any witness: with only one intersection, a right turn lane makes the rule not apply at all, so the obligation's copy never gets checked. In `branch_2`, `s` enters two adjacent intersections at once and intends a right turn at both. At the first there is no right turn lane and it uses the extreme right lane; at the second a right turn lane is on its approach, so the duty doesn't arise there even though it isn't in the extreme right lane. The expected verdict is compliant. Two intersections touching like this is an artificial layout, but it's only a test of the rule.\n\nI wrote no `node_report.json`, since nothing about the node's mapping is in doubt. Everything is in `task_result.md` in the working directory.",
+  "ttft_ms": 28847,
+  "type": "result",
+  "duration_ms": 177251,
+  "uuid": "7271f89f-5d39-4706-8559-d894d6874ebb",
+  "ttft_stream_ms": 1327,
+  "time_to_request_ms": 428,
+  "first_content_frame_ms": 1327,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 17260,
+    "cacheReadInputTokens": 1068164,
+    "cacheCreationInputTokens": 97483,
+    "webSearchRequests": 0,
+    "costUSD": 1.4726896800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7408,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 97483,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:43:24.120Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,35 @@
+'TrafficSpec.Rules.LVMC_11_52_130_A6.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_130_A6.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	not_applicable
+EXPECT	branch_2	not_applicable
+EXPECT	branch_3	not_applicable
+EXPECT	branch_4	not_applicable
+EXPECT	branch_5	not_applicable
+EXPECT	branch_6	not_applicable
+EXPECT	branch_7	not_applicable
+EXPECT	branch_8	not_applicable
+EXPECT	purpose_standing_or_parking_halt	violated
+EXPECT	purpose_standing_or_parking_move	compliant
+TIME	library	141
+DONE_LIBRARY
+'TrafficSpec.Rules.LVMC_11_52_130_A6.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_52_130_A6.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	not_applicable	
+REALSET	permit	compliant	not_applicable	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	not_applicable	not_applicable	
+REALSET	branch_2	not_applicable	not_applicable	
+REALSET	branch_3	not_applicable	unknown	branch_3: expected not_applicable, got unknown [absent_atom:st_driveway_or_alley_entrance_private, aggregate_unresolved:DEF-NRS-484A-135::motorcycle, assumption_missing:asm.within_city_limits, absent_atom:st_driveway_or_alley_entrance_kind]
+REALSET	branch_4	not_applicable	not_applicable	
+REALSET	branch_5	not_applicable	not_applicable	
+REALSET	branch_6	not_applicable	not_applicable	
+REALSET	branch_7	not_applicable	not_applicable	
+REALSET	branch_8	not_applicable	not_applicable	
+REALSET	purpose_standing_or_parking_halt	violated	not_applicable	
+REALSET	purpose_standing_or_parking_move	compliant	not_applicable	
+TIME	realset	8057
+DONE_REALSET

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 240670,
+  "stop_reason": "end_turn",
+  "session_id": "9a8c14d4-530d-4790-8147-18ab7c6f8ec8",
+  "total_cost_usd": 1.96222554,
+  "usage": {
+   "input_tokens": 32,
+   "cache_creation_input_tokens": 117992,
+   "cache_read_input_tokens": 1383187,
+   "output_tokens": 28157,
+   "output_tokens_details": {
+    "thinking_tokens": 13157
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 117992,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 627,
+     "cache_read_input_tokens": 120267,
+     "cache_creation_input_tokens": 2436,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2436
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 28157,
+    "cacheReadInputTokens": 1383187,
+    "cacheCreationInputTokens": 117992,
+    "webSearchRequests": 0,
+    "costUSD": 1.96222554,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13157,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 117992,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01QCCb9fwPXtntfMcY3PtYwf",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_517 --help 2>/dev/null | head -0; echo skip",
+     "description": "No-op placeholder (will not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I stopped at `WITNESS_FAIL` because the node itself is wrong: the planned `permit` witness can never come out compliant. I used one of the six counted gate runs.\n\n**The failure:** the run's reading lists no included class for the passenger vehicle aggregate (`DEF-NRS-484A-160::passenger_vehicle`, span v8). That atom is only true when a road user carries an included class, so here it can never be true. It is unknown for any motor vehicle and false for everything else. As a result:\n- The passenger-loading exception (spans v8–v17) can never hold, and neither can the `passenger_loading_stop` permits case.\n- `permit` comes out `unknown`, and no witness can exercise the case's positive control.\n\nEverything else passed in that run: the build, the static checks, declarations, claims, anchoring, and the other 14 witnesses. Those include `forbid`, `idle`, `blind`, both planned branches, my added `branch_3`…`branch_9`, and both purpose controls. The extra branches cover the police officer, stop sign, red signal, railway gate, railway lights, closing-vehicle and taxicab-on-taxicab-stand cases.\n\n**What planning must change, one of:**\n- have the reading count at least one class as an included passenger vehicle;\n- map v8 to something that can be decided from observable classes;\n- or accept it can't be decided, plan `permit` as an `unknown` witness and file the gap.\n\n**Writing choices:**\n- **Bus and taxicab exceptions:** \"other than a bus\" and \"or a taxicab\" are written into the zone selection itself, because each excepts its class in one kind of zone only. The passenger exception binds that same selection again for \"stop there\".\n- **Door:** any open door counts, since the record names no side.\n- **Narrowings:** none added.\n\nThe full report, with each run's verdict and every choice, is in `task_result.md` in the working directory.",
+  "ttft_ms": 26045,
+  "type": "result",
+  "duration_ms": 262791,
+  "uuid": "847fd123-4590-415c-8b60-ad059132a002",
+  "ttft_stream_ms": 1344,
+  "time_to_request_ms": 492,
+  "first_content_frame_ms": 1345,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 28157,
+    "cacheReadInputTokens": 1383187,
+    "cacheCreationInputTokens": 117992,
+    "webSearchRequests": 0,
+    "costUSD": 1.96222554,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13157,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 117992,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:00:27.141Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

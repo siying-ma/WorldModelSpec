@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 168023,
+  "stop_reason": "end_turn",
+  "session_id": "5a953ea7-f353-4639-9701-7880a3f99b5a",
+  "total_cost_usd": 1.3293236000000002,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 82440,
+   "cache_read_input_tokens": 718440,
+   "output_tokens": 20259,
+   "output_tokens_details": {
+    "thinking_tokens": 8693
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 82440,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 939,
+     "cache_read_input_tokens": 84574,
+     "cache_creation_input_tokens": 2577,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2577
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 20259,
+    "cacheReadInputTokens": 718440,
+    "cacheCreationInputTokens": 82440,
+    "webSearchRequests": 0,
+    "costUSD": 1.3293236000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8693,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82440,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0173rLHJQv3AX8bECQqnkfGi",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_60_020 --help 2>/dev/null | head -0; true",
+     "description": "(no-op placeholder avoided)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I stopped on `WITNESS_FAIL`: the node's planned scenario `branch_1` can't pass under this run's reading, so the node needs changing, not the Lean. All other witnesses gave their expected verdicts.\n\n**The failing witness.** `branch_1` plans a bus standing in a taxicab stand and expects `violated`. To reach that, the rule has to know the bus is not a taxicab. The reading for `DEF-LVMC-11-02-140::taxicab` puts no class in the taxicab group and leaves every motor-vehicle class, including bus, undecided. Under that reading the taxicab check comes out unknown for a bus, never false. The gate's message was `got unknown for [aggregate_unresolved:DEF-LVMC-11-02-140::taxicab]`. Changing the vehicle in the scene, or adding an inference the record doesn't state, would hide the problem rather than fix it.\n\n**What the plan should change (one of these):**\n- Re-plan `branch_1` with a vehicle the reading decides is not a taxicab. Today only a trailer qualifies; my added `branch_9` (a trailer standing in a taxicab stand) is violated as expected. Or keep the bus and expect `unknown`.\n- Reclassify the taxicab group so that classes its definition leaves out, such as bus, count as excluded rather than undecided. Even then, an actual taxicab stays undecided, because \"properly licensed\" can't be observed.\n\n**Gate runs:**\n1. On the untouched skeleton: a declaration mismatch (the purpose was missing). This run was not counted; I added the purpose when writing the rule.\n2. On the finished rule and 15 witnesses: only `branch_1` failed. There were no build, check, anchoring, claim or vacuity errors.\n\n**What I wrote.**\n- **Rule:** applies to a vehicle occupying a bus stop when it isn't a bus, or a taxicab stand when it isn't a taxicab. It is violated when the vehicle is standing, or at rest without an excuse. An excuse is either a road user within the queue gap directly ahead, or a halt instruction governing a lane it occupies: a police officer showing stop, a red or flashing-red signal, a stop sign, or an active railway signal or gate. The rule declares no narrowings.\n- **Extra witnesses:** `branch_4` to `branch_8` each test one of those halt instructions, and `branch_9` is the trailer case above.\n\nI made one bad shell call, which the hook refused; it changed nothing.\n\nBoth Lean files are left as written, so the harness's own re-run will report the same `branch_1` failure. I didn't write `node_report.json` because the session doesn't end on `OK`.\n\nFiles are in `results/full221-1206-2226/iter-001/code/LVMC_11_60_020`:\n- task_result.md",
+  "ttft_ms": 27306,
+  "type": "result",
+  "duration_ms": 184998,
+  "uuid": "5b38ff92-6080-4ced-bcbc-b31658636f7b",
+  "ttft_stream_ms": 1038,
+  "time_to_request_ms": 435,
+  "first_content_frame_ms": 1038,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 20259,
+    "cacheReadInputTokens": 718440,
+    "cacheCreationInputTokens": 82440,
+    "webSearchRequests": 0,
+    "costUSD": 1.3293236000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8693,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 82440,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:42:17.308Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

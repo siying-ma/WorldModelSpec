@@ -1,0 +1,1336 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 13 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "derived": "drv_motion_standing",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "body": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "r"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          "exists_region": {
+           "lit": "highway"
+          },
+          "var": "r"
+         },
+         {
+          "body": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "r"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          "exists_region": {
+           "lit": "alley"
+          },
+          "var": "r"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_52_050",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-52-050"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "or": [
+      {
+       "and": [
+        {
+         "body": {
+          "and": [
+           {
+            "cmp": "gt",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "e"
+              }
+             ],
+             "params": [],
+             "quantity": "prim_region_lateral_offset"
+            },
+            "rhs": {
+             "lit": {
+              "den": 1,
+              "num": 0
+             },
+             "unit": "metre"
+            }
+           },
+           {
+            "cmp": "ge",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "e"
+              }
+             ],
+             "measure": "st_region_geometry_distance"
+            },
+            "rhs": {
+             "lit": {
+              "den": 125,
+              "num": 381
+             },
+             "unit": "metre"
+            }
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "road_edge"
+         },
+         "var": "e"
+        },
+        {
+         "not": {
+          "or": [
+           {
+            "body": {
+             "and": [
+              {
+               "cmp": "gt",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "e"
+                 }
+                ],
+                "params": [],
+                "quantity": "prim_region_lateral_offset"
+               },
+               "rhs": {
+                "lit": {
+                 "den": 1,
+                 "num": 0
+                },
+                "unit": "metre"
+               }
+              },
+              {
+               "cmp": "lt",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "e"
+                 }
+                ],
+                "measure": "st_region_geometry_distance"
+               },
+               "rhs": {
+                "lit": {
+                 "den": 125,
+                 "num": 381
+                },
+                "unit": "metre"
+               }
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "road_edge"
+            },
+            "var": "e"
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "not": {
+                "same": [
+                 {
+                  "var": "o"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ]
+               }
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "o"
+                  }
+                 ],
+                 "derived": "drv_motion_at_rest",
+                 "params": [
+                  {
+                   "param": "p.halt_speed_tolerance"
+                  }
+                 ]
+                },
+                {
+                 "and": [
+                  {
+                   "cmp": "gt",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "o"
+                     }
+                    ],
+                    "measure": "rel_longitudinal_overlap"
+                   },
+                   "rhs": {
+                    "lit": {
+                     "den": 1,
+                     "num": 0
+                    },
+                    "unit": "metre"
+                   }
+                  },
+                  {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "o"
+                      },
+                      {
+                       "lit": "left"
+                      }
+                     ],
+                     "atom": "rel_bearing",
+                     "params": []
+                    },
+                    {
+                     "cmp": "lt",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "o"
+                       },
+                       {
+                        "lit": "lateral"
+                       }
+                      ],
+                      "measure": "rel_surface_gap"
+                     },
+                     "rhs": {
+                      "lit": {
+                       "den": 125,
+                       "num": 381
+                      },
+                      "unit": "metre"
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            "exists_user": "o"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "and": [
+           {
+            "cmp": "lt",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "e"
+              }
+             ],
+             "params": [],
+             "quantity": "prim_region_lateral_offset"
+            },
+            "rhs": {
+             "lit": {
+              "den": 1,
+              "num": 0
+             },
+             "unit": "metre"
+            }
+           },
+           {
+            "cmp": "ge",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "e"
+              }
+             ],
+             "measure": "st_region_geometry_distance"
+            },
+            "rhs": {
+             "lit": {
+              "den": 125,
+              "num": 381
+             },
+             "unit": "metre"
+            }
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "road_edge"
+         },
+         "var": "e"
+        },
+        {
+         "not": {
+          "or": [
+           {
+            "body": {
+             "and": [
+              {
+               "cmp": "lt",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "e"
+                 }
+                ],
+                "params": [],
+                "quantity": "prim_region_lateral_offset"
+               },
+               "rhs": {
+                "lit": {
+                 "den": 1,
+                 "num": 0
+                },
+                "unit": "metre"
+               }
+              },
+              {
+               "cmp": "lt",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "e"
+                 }
+                ],
+                "measure": "st_region_geometry_distance"
+               },
+               "rhs": {
+                "lit": {
+                 "den": 125,
+                 "num": 381
+                },
+                "unit": "metre"
+               }
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "road_edge"
+            },
+            "var": "e"
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "not": {
+                "same": [
+                 {
+                  "var": "o"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ]
+               }
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "o"
+                  }
+                 ],
+                 "derived": "drv_motion_at_rest",
+                 "params": [
+                  {
+                   "param": "p.halt_speed_tolerance"
+                  }
+                 ]
+                },
+                {
+                 "and": [
+                  {
+                   "cmp": "gt",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "o"
+                     }
+                    ],
+                    "measure": "rel_longitudinal_overlap"
+                   },
+                   "rhs": {
+                    "lit": {
+                     "den": 1,
+                     "num": 0
+                    },
+                    "unit": "metre"
+                   }
+                  },
+                  {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "o"
+                      },
+                      {
+                       "lit": "right"
+                      }
+                     ],
+                     "atom": "rel_bearing",
+                     "params": []
+                    },
+                    {
+                     "cmp": "lt",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "o"
+                       },
+                       {
+                        "lit": "lateral"
+                       }
+                      ],
+                      "measure": "rel_surface_gap"
+                     },
+                     "rhs": {
+                      "lit": {
+                       "den": 125,
+                       "num": 381
+                      },
+                      "unit": "metre"
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            "exists_user": "o"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "defined_when": {
+     "or": [
+      {
+       "or": [
+        {
+         "and": [
+          {
+           "body": {
+            "and": [
+             {
+              "cmp": "gt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "e"
+                }
+               ],
+               "params": [],
+               "quantity": "prim_region_lateral_offset"
+              },
+              "rhs": {
+               "lit": {
+                "den": 1,
+                "num": 0
+               },
+               "unit": "metre"
+              }
+             },
+             {
+              "cmp": "ge",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "e"
+                }
+               ],
+               "measure": "st_region_geometry_distance"
+              },
+              "rhs": {
+               "lit": {
+                "den": 125,
+                "num": 381
+               },
+               "unit": "metre"
+              }
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "road_edge"
+           },
+           "var": "e"
+          },
+          {
+           "not": {
+            "or": [
+             {
+              "body": {
+               "and": [
+                {
+                 "cmp": "gt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "e"
+                   }
+                  ],
+                  "params": [],
+                  "quantity": "prim_region_lateral_offset"
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 1,
+                   "num": 0
+                  },
+                  "unit": "metre"
+                 }
+                },
+                {
+                 "cmp": "lt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "e"
+                   }
+                  ],
+                  "measure": "st_region_geometry_distance"
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 125,
+                   "num": 381
+                  },
+                  "unit": "metre"
+                 }
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "road_edge"
+              },
+              "var": "e"
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "not": {
+                  "same": [
+                   {
+                    "var": "o"
+                   },
+                   {
+                    "var": "s"
+                   }
+                  ]
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "o"
+                    }
+                   ],
+                   "derived": "drv_motion_at_rest",
+                   "params": [
+                    {
+                     "param": "p.halt_speed_tolerance"
+                    }
+                   ]
+                  },
+                  {
+                   "and": [
+                    {
+                     "cmp": "gt",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "o"
+                       }
+                      ],
+                      "measure": "rel_longitudinal_overlap"
+                     },
+                     "rhs": {
+                      "lit": {
+                       "den": 1,
+                       "num": 0
+                      },
+                      "unit": "metre"
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "o"
+                        },
+                        {
+                         "lit": "left"
+                        }
+                       ],
+                       "atom": "rel_bearing",
+                       "params": []
+                      },
+                      {
+                       "cmp": "lt",
+                       "lhs": {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "o"
+                         },
+                         {
+                          "lit": "lateral"
+                         }
+                        ],
+                        "measure": "rel_surface_gap"
+                       },
+                       "rhs": {
+                        "lit": {
+                         "den": 125,
+                         "num": 381
+                        },
+                        "unit": "metre"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_user": "o"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "body": {
+            "and": [
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "e"
+                }
+               ],
+               "params": [],
+               "quantity": "prim_region_lateral_offset"
+              },
+              "rhs": {
+               "lit": {
+                "den": 1,
+                "num": 0
+               },
+               "unit": "metre"
+              }
+             },
+             {
+              "cmp": "ge",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "e"
+                }
+               ],
+               "measure": "st_region_geometry_distance"
+              },
+              "rhs": {
+               "lit": {
+                "den": 125,
+                "num": 381
+               },
+               "unit": "metre"
+              }
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "road_edge"
+           },
+           "var": "e"
+          },
+          {
+           "not": {
+            "or": [
+             {
+              "body": {
+               "and": [
+                {
+                 "cmp": "lt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "e"
+                   }
+                  ],
+                  "params": [],
+                  "quantity": "prim_region_lateral_offset"
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 1,
+                   "num": 0
+                  },
+                  "unit": "metre"
+                 }
+                },
+                {
+                 "cmp": "lt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "e"
+                   }
+                  ],
+                  "measure": "st_region_geometry_distance"
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 125,
+                   "num": 381
+                  },
+                  "unit": "metre"
+                 }
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "road_edge"
+              },
+              "var": "e"
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "not": {
+                  "same": [
+                   {
+                    "var": "o"
+                   },
+                   {
+                    "var": "s"
+                   }
+                  ]
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "o"
+                    }
+                   ],
+                   "derived": "drv_motion_at_rest",
+                   "params": [
+                    {
+                     "param": "p.halt_speed_tolerance"
+                    }
+                   ]
+                  },
+                  {
+                   "and": [
+                    {
+                     "cmp": "gt",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "o"
+                       }
+                      ],
+                      "measure": "rel_longitudinal_overlap"
+                     },
+                     "rhs": {
+                      "lit": {
+                       "den": 1,
+                       "num": 0
+                      },
+                      "unit": "metre"
+                     }
+                    },
+                    {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "o"
+                        },
+                        {
+                         "lit": "right"
+                        }
+                       ],
+                       "atom": "rel_bearing",
+                       "params": []
+                      },
+                      {
+                       "cmp": "lt",
+                       "lhs": {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "o"
+                         },
+                         {
+                          "lit": "lateral"
+                         }
+                        ],
+                        "measure": "rel_surface_gap"
+                       },
+                       "rhs": {
+                        "lit": {
+                         "den": 125,
+                         "num": 381
+                        },
+                        "unit": "metre"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_user": "o"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "and": [
+        {
+         "or": [
+          {
+           "body": {
+            "and": [
+             {
+              "cmp": "gt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "e"
+                }
+               ],
+               "params": [],
+               "quantity": "prim_region_lateral_offset"
+              },
+              "rhs": {
+               "lit": {
+                "den": 1,
+                "num": 0
+               },
+               "unit": "metre"
+              }
+             },
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "e"
+                }
+               ],
+               "measure": "st_region_geometry_distance"
+              },
+              "rhs": {
+               "lit": {
+                "den": 125,
+                "num": 381
+               },
+               "unit": "metre"
+              }
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "road_edge"
+           },
+           "var": "e"
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "not": {
+               "same": [
+                {
+                 "var": "o"
+                },
+                {
+                 "var": "s"
+                }
+               ]
+              }
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "o"
+                 }
+                ],
+                "derived": "drv_motion_at_rest",
+                "params": [
+                 {
+                  "param": "p.halt_speed_tolerance"
+                 }
+                ]
+               },
+               {
+                "and": [
+                 {
+                  "cmp": "gt",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "o"
+                    }
+                   ],
+                   "measure": "rel_longitudinal_overlap"
+                  },
+                  "rhs": {
+                   "lit": {
+                    "den": 1,
+                    "num": 0
+                   },
+                   "unit": "metre"
+                  }
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "o"
+                     },
+                     {
+                      "lit": "left"
+                     }
+                    ],
+                    "atom": "rel_bearing",
+                    "params": []
+                   },
+                   {
+                    "cmp": "lt",
+                    "lhs": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "o"
+                      },
+                      {
+                       "lit": "lateral"
+                      }
+                     ],
+                     "measure": "rel_surface_gap"
+                    },
+                    "rhs": {
+                     "lit": {
+                      "den": 125,
+                      "num": 381
+                     },
+                     "unit": "metre"
+                    }
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           "exists_user": "o"
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "body": {
+            "and": [
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "e"
+                }
+               ],
+               "params": [],
+               "quantity": "prim_region_lateral_offset"
+              },
+              "rhs": {
+               "lit": {
+                "den": 1,
+                "num": 0
+               },
+               "unit": "metre"
+              }
+             },
+             {
+              "cmp": "lt",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "e"
+                }
+               ],
+               "measure": "st_region_geometry_distance"
+              },
+              "rhs": {
+               "lit": {
+                "den": 125,
+                "num": 381
+               },
+               "unit": "metre"
+              }
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "road_edge"
+           },
+           "var": "e"
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "not": {
+               "same": [
+                {
+                 "var": "o"
+                },
+                {
+                 "var": "s"
+                }
+               ]
+              }
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "o"
+                 }
+                ],
+                "derived": "drv_motion_at_rest",
+                "params": [
+                 {
+                  "param": "p.halt_speed_tolerance"
+                 }
+                ]
+               },
+               {
+                "and": [
+                 {
+                  "cmp": "gt",
+                  "lhs": {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "o"
+                    }
+                   ],
+                   "measure": "rel_longitudinal_overlap"
+                  },
+                  "rhs": {
+                   "lit": {
+                    "den": 1,
+                    "num": 0
+                   },
+                   "unit": "metre"
+                  }
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "o"
+                     },
+                     {
+                      "lit": "right"
+                     }
+                    ],
+                    "atom": "rel_bearing",
+                    "params": []
+                   },
+                   {
+                    "cmp": "lt",
+                    "lhs": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "o"
+                      },
+                      {
+                       "lit": "lateral"
+                      }
+                     ],
+                     "measure": "rel_surface_gap"
+                    },
+                    "rhs": {
+                     "lit": {
+                      "den": 125,
+                      "num": 381
+                     },
+                     "unit": "metre"
+                    }
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           "exists_user": "o"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "d4eb07b24d2a64b1067108c6",
+  "candidate_digest": "5f4b61b045eab261888dbaf2072717ff85bf16d7406cbdc9d7f1ecb72f3936fd"
+ }
+}

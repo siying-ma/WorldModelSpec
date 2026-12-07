@@ -1,0 +1,176 @@
+{
+ "node_id": "NRS_484B_293",
+ "law_refs": [
+  "NRS-484B-293"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Pedestrians shall move",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "whenever practicable",
+   "role": "standard"
+  },
+  {
+   "id": "s3",
+   "text": "upon the right half of crosswalks.",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Same words as the index's 'Pedestrians shall move', same atoms. 'Pedestrians' is admitted DEF-NRS-484A-165::pedestrian; 'move' selects a pedestrian in motion: not drv.motion.at_rest 'The road user is at rest at the observation' (a pedestrian standing on the crosswalk is not moving upon either half)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "kin.heading",
+    "kin.position",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "Same words as the index's 'upon the right one-half of crosswalks', same atoms. The pedestrian's footprint is on a crosswalk c (rel.occupies 'a road user's footprint overlaps a lane / region'; st.crosswalk 'marked crossing, or the unmarked prolongation of sidewalks at an intersection'). The right half relative to the pedestrian's direction of travel is read about the line through c's reference point (st.region_geometry 'the reference point and the boundary polygon of a structure region in the world frame') along the pedestrian's heading (kin.heading 'direction the body points'): s is on the right half where that reference point lies to its left, the component of the vector from s's position (kin.position 'position of the body's reference point') to it across the heading, left positive, being at least zero."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s2",
+   "standard": "whenever practicable",
+   "concepts": [
+    "rel.bearing",
+    "rel.surface_gap",
+    "st.obstruction",
+    "st.region_geometry",
+    "prim.region_lateral_offset"
+   ],
+   "params": [
+    "p.pedestrian_passing_clearance"
+   ],
+   "convention": "pedestrian level-of-service space: keeping to the right is impracticable where another road user to the pedestrian's right (rel.bearing, lateral component negative) lies with its body within the pedestrian passing clearance (rel.surface_gap), or an obstruction (st.obstruction) lies on the right (prim.region_lateral_offset negative) within that clearance of the pedestrian's body (st.region_geometry distance)",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "s is a pedestrian whose footprint overlaps a crosswalk c (rel.occupies) and who is not at rest (drv.motion.at_rest(s, p.halt_speed_tolerance) false).",
+ "obligation": "s moves upon the right half of c: the lateral component, across s's heading (kin.heading) and left positive, of the vector from s's position (kin.position) to c's reference point (st.region_geometry) is at least zero; or keeping right is impracticable: some other road user lies to s's right (rel.bearing of it from s, lateral component negative) with the gap between their bodies (rel.surface_gap) below p.pedestrian_passing_clearance, or an obstruction (st.obstruction) lies to s's right (prim.region_lateral_offset negative) with the ground distance from s's body to it (st.region_geometry) below p.pedestrian_passing_clearance. Violated otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_passing_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s3",
+   "why": "The halves of a crosswalk are read about the line through its recorded reference point parallel to the pedestrian's heading, the reference point standing for the crosswalk's middle.",
+   "kind": "reading"
+  },
+  {
+   "span": "s2",
+   "why": "'whenever practicable' is read through what leaves no room on the right: another road user or an obstruction within the passing clearance there; crowding of the right half farther off is not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s walks at 1.4 m/s across crosswalk c with c's reference point 1.5 m to its right; no other road user or obstruction is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s walks across c with c's reference point 1.5 m to its left."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s stands at rest on c on its left half."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the crosswalk's reference point and boundary are not recorded.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s walks on the left half of c because another pedestrian walks abreast on its right with 0.4 m between their bodies."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floors of tracked road users"
+  },
+  {
+   "name": "p.pedestrian_passing_clearance",
+   "unit": "m",
+   "value": 1.0,
+   "convention": "lateral room a walking pedestrian needs beside it: the pedestrian body ellipse width plus shy distance; a road user or obstruction nearer than this on the right leaves no room to keep to the right",
+   "source": "pedestrian level-of-service body ellipse and shy distance"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

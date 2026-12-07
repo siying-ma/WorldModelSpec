@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 3623,
+  "stop_reason": "end_turn",
+  "session_id": "45c3ffd2-f505-4747-b14f-8f223d904c4d",
+  "total_cost_usd": 0.07053442000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7019,
+   "cache_read_input_tokens": 1711,
+   "output_tokens": 381,
+   "output_tokens_details": {
+    "thinking_tokens": 186
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7019,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 381,
+     "cache_read_input_tokens": 1711,
+     "cache_creation_input_tokens": 7019,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7019
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 381,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 7019,
+    "webSearchRequests": 0,
+    "costUSD": 0.07053442000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 186,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 7019,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"rulings\": [{\"item\": 1, \"ruling\": \"upheld\", \"reason\": \"In the executed scene track 3 at [10, 10] occupies only structures 2 and 3, not structure 1, the lane that tracks 1 and 2 share. The contract excludes only a road user ahead of a and behind b \\\"in that lane\\\", so it holds. The body's quantifier accepts ahead relations in any lane, and that changes what the contract denotes, so it fails wrongly.\", \"quote\": \"no third road user of the scene, of whatever class, is ahead of a and behind b in that lane\"}]}",
+  "ttft_ms": 2355,
+  "type": "result",
+  "duration_ms": 3989,
+  "uuid": "71e4ea23-3fa8-4b31-aca8-2ae58b6b1785",
+  "ttft_stream_ms": 881,
+  "time_to_request_ms": 358,
+  "first_content_frame_ms": 882,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 381,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 7019,
+    "webSearchRequests": 0,
+    "costUSD": 0.07053442000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 186,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 7019,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:16:07.967Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

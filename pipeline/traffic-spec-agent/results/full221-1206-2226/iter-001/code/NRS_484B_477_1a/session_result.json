@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 199012,
+  "stop_reason": "end_turn",
+  "session_id": "6bd68753-d8d2-4e70-9f85-fb850db76cde",
+  "total_cost_usd": 1.5753078,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 105777,
+   "cache_read_input_tokens": 549830,
+   "output_tokens": 23793,
+   "output_tokens_details": {
+    "thinking_tokens": 12266
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 105777,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 706,
+     "cache_read_input_tokens": 108741,
+     "cache_creation_input_tokens": 1747,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1747
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 23793,
+    "cacheReadInputTokens": 549830,
+    "cacheCreationInputTokens": 105777,
+    "webSearchRequests": 0,
+    "costUSD": 1.5753078,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12266,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 105777,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its witnesses for NRS_484B_477_1a passed the gate on the first run (`OK`, 16 witnesses, 1 of 6 runs used).\n\n**What the rule says**\n- **Applies when:** s is a vehicle (the `DEF-NRS-484A-320::vehicle` aggregate), it is the subject, its footprint overlaps an alley, the scene is in a business district, and no local ordinance on alley halting applies.\n- **Complies when:** s is not at rest or standing, or one of these holds:\n  - **Loading:** s is at rest with a door open and has not yet been at rest for the whole `p.commercial_loading_dwell_time` window.\n  - **Avoiding a conflict:** another road user closes on s, or stands in s's path ahead within the queue gap.\n  - **Police:** an officer's stop direction governs a travel region s overlaps.\n  - **Stop sign or red/yellow signal:** s is halted at the stopping place of a lane it occupies, and that lane is governed by the sign or signal.\n  - **Railway:** a signal with flashing lights, or a lowering or down gate, governs a region s overlaps.\n\n**Choices the node left open**\n- \"Stop, stand or park\" is written as at rest or standing. Standing implies at rest, so this matches the record's \"s is not at rest\" and still uses the claimed `drv.motion.standing`.\n- A door open on either side counts, since the record names no side.\n- The subject atom (`ru_subject`) is in the applicability, not the class, because the class lists only the aggregate.\n- No narrowings were needed.\n\n**Witnesses:** the 9 planned scenarios, plus branches 4–10 so that every limb of the duty above changes some witness's verdict. The loading witnesses are sampled every 60 s: 5 minutes for `permit`, 24 minutes for `branch_1`.\n\nI added `purposes := [.standingOrParking]`, which the skeleton left out but the node declares; the gate accepted it. I have no open doubts about the mapping, so I wrote no `node_report.json`. The full notes are in `task_result.md` in the working directory.",
+  "ttft_ms": 68274,
+  "type": "result",
+  "duration_ms": 224440,
+  "uuid": "5f972cc6-c433-463c-b2b3-0a415c3fcbec",
+  "ttft_stream_ms": 1113,
+  "time_to_request_ms": 468,
+  "first_content_frame_ms": 1113,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 23793,
+    "cacheReadInputTokens": 549830,
+    "cacheCreationInputTokens": 105777,
+    "webSearchRequests": 0,
+    "costUSD": 1.5753078,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12266,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 105777,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:55:55.280Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

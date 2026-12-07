@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 437535,
+  "stop_reason": "end_turn",
+  "session_id": "ee85c475-14a3-4671-a026-fee6a73384e7",
+  "total_cost_usd": 2.7971638199999997,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 156604,
+   "cache_read_input_tokens": 1478601,
+   "output_tokens": 49711,
+   "output_tokens_details": {
+    "thinking_tokens": 34417
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 156604,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 754,
+     "cache_read_input_tokens": 158625,
+     "cache_creation_input_tokens": 2690,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2690
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 49711,
+    "cacheReadInputTokens": 1478601,
+    "cacheCreationInputTokens": 156604,
+    "webSearchRequests": 0,
+    "costUSD": 2.7971638199999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 34417,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 156604,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second run (2 of the 6 allowed). All 11 witnesses got their expected verdicts.\n\n**What the rule says**\n- **When it applies:** the vehicle is leaving an intersection. When it last entered, it was in a lane that enters that intersection, and a signal head governing that lane showed a flashing yellow turn arrow (left, right or U-turn), possibly with other indications.\n- **Caution:** at that entry, no other road user was on course to pass within 2.5 m within the next 3 s.\n- **Movement:** the vehicle's heading change from entry to exit must be one the lane's signals permitted. A circular green allows any movement. A flashing yellow or green arrow allows its own direction: left is a change of at least 45°, right at most −45°, straight in between, and a U-turn at least 135°.\n- **Every lane, not just one:** if the vehicle straddled several such lanes, the duty must hold through each, as the lane-entry contract requires.\n\n**First gate run (WITNESS_FAIL), two fixes**\n1. **`blind` was unknown for the wrong reason.** The lane search also covers the intersection itself, and Core reads \"which intersection does this region enter\" on an intersection as unknown, not false. That unknown stood in for the masked \"which lanes the signal governs\". I added a guard that the lane is not the intersection itself. \"Enters x\" already implies this, so it excludes nothing new.\n2. **`purpose_device_instruction_off` broke the purpose check.** The planned narrative has the head governing only the neighbouring turn lane, but the gate requires the same scenes with no device at all. The witness now has none.\n\nI also added three extra witnesses (`branch_3`, `branch_4`, `branch_5`) so that the right-turn, straight and U-turn movement checks are each exercised.\n\n`node_report.json` records three open questions for review:\n- whether the \"lane is not the intersection\" guard is acceptable;\n- whether the every-lane reading, and joining the arrow's own movement with the other-signal exception per direction, match the record;\n- whether to update the `purpose_device_instruction_off` narrative or relax the gate's check.\n\nFiles are in `NRS_484B_307_7a_o1/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 59953,
+  "type": "result",
+  "duration_ms": 713011,
+  "uuid": "0202fca1-323b-45b6-8c47-91b4d1ef0d3b",
+  "ttft_stream_ms": 1406,
+  "time_to_request_ms": 444,
+  "first_content_frame_ms": 1407,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 49711,
+    "cacheReadInputTokens": 1478601,
+    "cacheCreationInputTokens": 156604,
+    "webSearchRequests": 0,
+    "costUSD": 2.7971638199999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 34417,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 156604,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:33:01.189Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

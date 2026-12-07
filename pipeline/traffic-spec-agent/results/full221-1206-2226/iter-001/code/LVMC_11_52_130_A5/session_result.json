@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 287006,
+  "stop_reason": "end_turn",
+  "session_id": "6276ca7e-08ca-4e7b-98be-4de2686e2f34",
+  "total_cost_usd": 2.24557102,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 140101,
+   "cache_read_input_tokens": 1143761,
+   "output_tokens": 34589,
+   "output_tokens_details": {
+    "thinking_tokens": 18535
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 140101,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 875,
+     "cache_read_input_tokens": 142493,
+     "cache_creation_input_tokens": 2319,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2319
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 34589,
+    "cacheReadInputTokens": 1143761,
+    "cacheCreationInputTokens": 140101,
+    "webSearchRequests": 0,
+    "costUSD": 2.24557102,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18535,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 140101,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Xuu7EDjiULaAKwYJ5r6VbC",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for LVMC_11_52_130_A5 is finished and the gate returned **OK** on its second run (17 witnesses). The first run failed to build because I had given `Term.measure` an extra argument it doesn't take; I removed it.\n\n**What the rule says:**\n- **Who:** the subject, a member of the vehicle aggregate (DEF-NRS-484A-320).\n- **Duty:** the subject must not be at rest or standing. It is violated at every observation where the vehicle is at rest.\n- **Where it applies:** there is a sidewalk elevator or chute, and the subject is within five feet of it along a lane it occupies (zero when level with it). The subject's body must also be within the curbside reach (3.5 m in this run's reading) of the chute. \"In front of\" (p1) is the zero-gap case of the five-foot bound (p2), so one condition covers both.\n- **When it doesn't apply:**\n  - Another road user is directly ahead in the subject's path, within the queue gap.\n  - Some rule in the library requires the subject to halt.\n  - The halt is directed by any of these:\n    - a police officer signalling stop;\n    - a stop sign or red signal, with the vehicle within 5 m of the stop line or crosswalk for its lane, or, if there is neither, of the intersection without being in it;\n    - an active railway signal or gate, with the vehicle not on the crossing.\n\n**Choices I made where the node was open:**\n- \"A red arrow\" covers all four arrow directions, since the record names none.\n- \"Not in it\" applies only to the intersection case, as the record words it.\n- I declared no narrowings.\n\n**Witnesses:** besides the nine the plan named, I added eight (`branch_4` to `branch_11`) so each exception and the distance limit actually decides a test. They cover:\n- the far lane, beyond the reach;\n- a library rule requiring the halt;\n- a police officer;\n- a stop sign at a stop line;\n- a red signal at a crosswalk;\n- a red arrow with no line or crosswalk for the subject's lane;\n- railway lights flashing;\n- a railway gate down.\n\nThe \"compliance with law\" exception needs a set of other rules to check against. Each witness supplies one small stand-in rule: halt when a nearby road user shows flashing red lamps, i.e. a school bus. It only fires in `branch_5`.\n\nThe gate also reported that 6 witnesses are \"not decided with the run's library as the rule-set members\". It marked this as reported but not judged, so it doesn't affect the OK.\n\nI didn't write `node_report.json`, as no doubt about the node is left open. Everything is in `task_result.md` in the working directory.",
+  "ttft_ms": 118574,
+  "type": "result",
+  "duration_ms": 324631,
+  "uuid": "caf8cbf1-f971-40c8-bb31-a0c99df7b75d",
+  "ttft_stream_ms": 1136,
+  "time_to_request_ms": 480,
+  "first_content_frame_ms": 1136,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 34589,
+    "cacheReadInputTokens": 1143761,
+    "cacheCreationInputTokens": 140101,
+    "webSearchRequests": 0,
+    "costUSD": 2.24557102,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 18535,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 140101,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:41:10.605Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

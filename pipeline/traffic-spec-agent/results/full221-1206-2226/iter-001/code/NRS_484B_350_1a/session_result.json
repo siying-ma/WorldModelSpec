@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 99652,
+  "stop_reason": "end_turn",
+  "session_id": "59737bf3-7d89-460f-ac00-ad350e1da879",
+  "total_cost_usd": 1.03928484,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 77317,
+   "cache_read_input_tokens": 401562,
+   "output_tokens": 12295,
+   "output_tokens_details": {
+    "thinking_tokens": 4366
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 77317,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 667,
+     "cache_read_input_tokens": 80785,
+     "cache_creation_input_tokens": 1243,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1243
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 12295,
+    "cacheReadInputTokens": 401562,
+    "cacheCreationInputTokens": 77317,
+    "webSearchRequests": 0,
+    "costUSD": 1.03928484,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4366,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 77317,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_350_1a is finished: the gate returned **`OK`** on the first run (\"11 witnesses, 9 names, composes nothing\"), using 1 of the 6 allowed runs.\n\n**What the rule says:**\n- **Who it applies to:** any vehicle (the \"vehicle\" group defined in DEF-NRS-484A-320).\n- **When it applies:** for the whole of the last 4.5 seconds (the immediate-stop window), the vehicle has been in a lane or other travel region where a person with the role school crossing guard is showing stop. A flagger or any other role doesn't count.\n- **What it requires:** the vehicle is at rest, meaning its speed is at most the 0.1 m/s tolerance.\n- **Case and purpose:** the rule declares its one case, `guard_directs_stop` (requires a halt), and the purpose `deviceInstruction`.\n\n**The test scenes:** one eastbound lane, sampled every 0.5 s.\n- **Main scenes:** 10 seconds long and judged only from 5 to 10 seconds, so every judged moment has the full 4.5-second window behind it.\n- **Speeds:** 12 m/s for driving, 1 m/s for creeping and 0 for the halt, all well clear of the 0.1 m/s tolerance.\n- **`branch_1`:** the guard switches to stop at 3 s and the trace ends at 6 s, so the vehicle is never judged.\n- **`branch_2`:** a flagger rather than a guard shows stop, so the rule doesn't apply.\n- **`blind`:** hides which lanes the guard controls, which makes the verdict unknown.\n\n**Choices:**\n- I needed no interpretation of my own beyond the blueprint's, so `narrowings` is empty.\n- I added a `window` option to the witness helper so each scene is judged only over the times listed above.\n\nI wrote no `node_report.json` because no doubts were left open. Everything is recorded in `task_result.md` in the working directory.",
+  "ttft_ms": 5329,
+  "type": "result",
+  "duration_ms": 1183551,
+  "uuid": "5d456e0a-46c2-458e-9bce-f6d51c99b9af",
+  "ttft_stream_ms": 1000,
+  "time_to_request_ms": 345,
+  "first_content_frame_ms": 1001,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 12295,
+    "cacheReadInputTokens": 401562,
+    "cacheCreationInputTokens": 77317,
+    "webSearchRequests": 0,
+    "costUSD": 1.03928484,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4366,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 77317,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:20:28.080Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

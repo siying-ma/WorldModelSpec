@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 162698,
+  "stop_reason": "end_turn",
+  "session_id": "a97146e0-23f7-4d29-80f5-e58f9921dbd4",
+  "total_cost_usd": 1.3522082199999998,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 88310,
+   "cache_read_input_tokens": 731661,
+   "output_tokens": 18819,
+   "output_tokens_details": {
+    "thinking_tokens": 9257
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 88310,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 580,
+     "cache_read_input_tokens": 91711,
+     "cache_creation_input_tokens": 1310,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1310
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 18819,
+    "cacheReadInputTokens": 731661,
+    "cacheCreationInputTokens": 88310,
+    "webSearchRequests": 0,
+    "costUSD": 1.3522082199999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9257,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88310,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01JTxaSWvmrfts6bDrdPoouF",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>&1 | head -0; echo",
+     "description": "(skip) placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `LVMC_11_30_140_B_o1` (8 witnesses) on its first counted run, so 5 of the 6 counted runs are left. Before writing anything I also ran it twice on the untouched skeleton files by mistake. Both returned `UNUSED_CLAIM`, which is expected for the placeholders, and the harness did not count them against the budget.\n\n**The rule** (`LVMC_11_30_140_B_o1.lean`):\n- **Who it binds:** a pedestrian or a vehicle. The rule only engages when the subject is a pedestrian who is not of the blind class, or a vehicle.\n- **When it applies:** some other road user `p` of the blind class is either in contact with the subject, or being approached by it. \"Approached\" means the subject is moving, and under constant speeds their centres would pass within the conflict clearance before the conflict time horizon runs out.\n- **The duty:** each time that approach or contact starts, the subject must be at rest at some point within the stop window ahead.\n- **Choices I made:** the \"not blind\" condition on a pedestrian subject sits in the applicability, not the subject's class, and `p` is checked for every road user in the obligation. Both follow the record's own wording, so I declared no narrowings.\n\n**The witnesses:** the seven planned scenarios are built as the node describes them. I added one more, `branch_4` (expected violated): a vehicle stands while a blind pedestrian walks past close by, then pulls away while the pedestrian is beside it and doesn't stop. It's the only scene where the \"subject is moving\" part of the approach test changes the verdict.\n\nI had no open doubts, so I wrote no `node_report.json`. `task_result.md` in the working directory has the run log and these choices.",
+  "ttft_ms": 23548,
+  "type": "result",
+  "duration_ms": 196852,
+  "uuid": "b05fc943-d087-4036-a670-31ea1f4144f0",
+  "ttft_stream_ms": 981,
+  "time_to_request_ms": 404,
+  "first_content_frame_ms": 982,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 18819,
+    "cacheReadInputTokens": 731661,
+    "cacheCreationInputTokens": 88310,
+    "webSearchRequests": 0,
+    "costUSD": 1.3522082199999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9257,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88310,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:30:11.299Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,427 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 13 names, composes nothing",
+  "narrowings declared by the coder: 1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "not": {
+         "asm": "asm.within_city_limits"
+        }
+       },
+       {
+        "body": {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "z"
+                  },
+                  {
+                   "var": "r"
+                  }
+                 ],
+                 "atom": "dev_governs",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "z"
+                  },
+                  {
+                   "lit": "speed_zone"
+                  }
+                 ],
+                 "atom": "dev_zone_sign_kind",
+                 "params": []
+                }
+               ]
+              },
+              "exists_device": {
+               "lit": "zone_sign"
+              },
+              "var": "z"
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "var": "r"
+                 }
+                ],
+                "atom": "dev_governs",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "or": [
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "lit": "maximum"
+                     }
+                    ],
+                    "atom": "dev_speed_limit_sign_kind",
+                    "params": []
+                   },
+                   {
+                    "or": [
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "lit": "structure_maximum"
+                       }
+                      ],
+                      "atom": "dev_speed_limit_sign_kind",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "lit": "zone"
+                       }
+                      ],
+                      "atom": "dev_speed_limit_sign_kind",
+                      "params": []
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "body": {
+                   "implies": [
+                    {
+                     "args": [
+                      {
+                       "var": "b"
+                      },
+                      {
+                       "var": "r"
+                      }
+                     ],
+                     "atom": "dev_governs",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "b"
+                      }
+                     ],
+                     "atom": "dev_speed_limit_beacon_flashing",
+                     "params": []
+                    }
+                   ]
+                  },
+                  "forall_device": {
+                   "lit": "speed_limit_beacon"
+                  },
+                  "var": "b"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_device": {
+          "lit": "speed_limit_sign"
+         },
+         "var": "d"
+        },
+        "exists_region": {
+         "lit": "travel_region"
+        },
+        "var": "r"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_limits"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-130::motor_vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_620_2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-620-2"
+   ],
+   "narrowings": [
+    {
+     "kind": "reading",
+     "span": "f8",
+     "why": "No atom relates a speed limit beacon to the sign it is mounted with; a beacon is taken to belong to the speed limit sign governing the same region, so the sign's limit is in effect unless a beacon governing that region is not flashing (no beacon: in effect)."
+    }
+   ],
+   "obligation": {
+    "body": {
+     "body": {
+      "implies": [
+       {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "z"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "dev_governs",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "z"
+                },
+                {
+                 "lit": "speed_zone"
+                }
+               ],
+               "atom": "dev_zone_sign_kind",
+               "params": []
+              }
+             ]
+            },
+            "exists_device": {
+             "lit": "zone_sign"
+            },
+            "var": "z"
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "dev_governs",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "or": [
+                 {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "lit": "maximum"
+                   }
+                  ],
+                  "atom": "dev_speed_limit_sign_kind",
+                  "params": []
+                 },
+                 {
+                  "or": [
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "lit": "structure_maximum"
+                     }
+                    ],
+                    "atom": "dev_speed_limit_sign_kind",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "lit": "zone"
+                     }
+                    ],
+                    "atom": "dev_speed_limit_sign_kind",
+                    "params": []
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "body": {
+                 "implies": [
+                  {
+                   "args": [
+                    {
+                     "var": "b"
+                    },
+                    {
+                     "var": "r"
+                    }
+                   ],
+                   "atom": "dev_governs",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "b"
+                    }
+                   ],
+                   "atom": "dev_speed_limit_beacon_flashing",
+                   "params": []
+                  }
+                 ]
+                },
+                "forall_device": {
+                 "lit": "speed_limit_beacon"
+                },
+                "var": "b"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "cmp": "le",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "measure": "kin_speed"
+        },
+        "rhs": {
+         "args": [
+          {
+           "var": "d"
+          }
+         ],
+         "measure": "dev_speed_limit_sign_value"
+        }
+       }
+      ]
+     },
+     "forall_device": {
+      "lit": "speed_limit_sign"
+     },
+     "var": "d"
+    },
+    "forall_region": {
+     "lit": "travel_region"
+    },
+    "var": "r"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "narrowings_added": [
+   {
+    "kind": "reading",
+    "span": "f8",
+    "why": "No atom relates a speed limit beacon to the sign it is mounted with; a beacon is taken to belong to the speed limit sign governing the same region, so the sign's limit is in effect unless a beacon governing that region is not flashing (no beacon: in effect)."
+   }
+  ],
+  "context": "41ca9eb2d85131d15565536f",
+  "candidate_digest": "f1338a9884d387c9da4cbfc25e4f872a3cc7ec1fe6215ba4d3dfd6f980a5ac41"
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 4 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "args": [
+      {
+       "var": "s"
+      },
+      {
+       "var": "z"
+      }
+     ],
+     "atom": "rel_occupies",
+     "params": []
+    },
+    "exists_region": {
+     "lit": "safety_zone"
+    },
+    "var": "z"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "within_safety_zone",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": "tt"
+    }
+   ],
+   "facts": [],
+   "id": "LVMC_11_22_070",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-22-070"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "args": [
+     {
+      "var": "s"
+     }
+    ],
+    "derived": "drv_motion_at_rest",
+    "params": [
+     {
+      "param": "p.halt_speed_tolerance"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "3da0f4456f5b11baeb5ea8ad",
+  "candidate_digest": "0bfabb7e2b3f9135f44c7d0fe6c86ccc2618ead0af650c565efe043cf3832f9b"
+ }
+}

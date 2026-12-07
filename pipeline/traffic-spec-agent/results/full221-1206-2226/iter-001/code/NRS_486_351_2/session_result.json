@@ -1,0 +1,147 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 205209,
+  "stop_reason": "end_turn",
+  "session_id": "4362a7ef-db57-4dbf-890c-1489d4ff1e4c",
+  "total_cost_usd": 1.6693723200000004,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 106290,
+   "cache_read_input_tokens": 903016,
+   "output_tokens": 24330,
+   "output_tokens_details": {
+    "thinking_tokens": 11603
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 106290,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 897,
+     "cache_read_input_tokens": 109262,
+     "cache_creation_input_tokens": 1739,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1739
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 24330,
+    "cacheReadInputTokens": 903016,
+    "cacheCreationInputTokens": 106290,
+    "webSearchRequests": 0,
+    "costUSD": 1.6693723200000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11603,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 106290,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01NFZc1yEtBoTQJWPHTpo4R7",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   },
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Vq4ggKYdBapUar2ZDedSx2",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_486_351_2 --help",
+     "description": "noop"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_486_351_2 passes the gate (`OK`, 12 witnesses) on the second of the 6 allowed runs.\n\n**What the rule says:**\n- **Who it covers:** the subject `s` is a motorcycle, moped or trimobile (one of the three admitted aggregates), and the rule applies to the subject road user.\n- **The duty:** there must be no other vehicle `b` (vehicle aggregate) for which either of these holds:\n  - **(A) Abreast in the same lane:** `s` and `b` both occupy some lane `l`, `s` is abreast of `b`, and the subsection 3 exception does not hold.\n  - **(B) Overtaking in the same lane:** `s` passes `b` from behind, and the two have shared a lane at every observation since `s` was last wholly behind `b`.\n- **The exception (S5–S7):** it applies only to (A). It holds when:\n  - `s` and `b` are each a motorcycle or a moped;\n  - consent is declared both ways (for `s`→`b` and for `b`→`s`);\n  - fewer than two road users other than `s` are abreast of `s` in lane `l`.\n\nThe record says \"that count plus one for `s` is at most two\". The \"fewer than two\" form is the same arithmetic, and it avoids putting a literal \"one\" in the rule that the text doesn't state.\n\n**Gate runs:**\n1. `WITNESS_FAIL`: my `blind` scene removed the vehicles' extents. The adapter rejects that, because a vehicle whose lane occupancy is observed must have a defined footprint. I changed `blind` to reuse the `forbid` scenes and let the manifest hide the three masked atoms instead.\n2. `OK`.\n\n**Witnesses added beyond the plan:**\n- `branch_7` (violated): a motorcycle abreast of a car with consent both ways. It tests the \"`b` must be a motorcycle or moped\" part of the exception.\n- `branch_8` (compliant): two motorcycles abreast with consent, a third abreast but in the next lane, and a fourth in the same lane well ahead. It tests that only users in the same lane and abreast of `s` are counted.\n- `branch_5` and `branch_6` cover their whole trace in `window`, because the overtaking check looks back in time.\n\nI declared no narrowings and found nothing wrong with the node, so I wrote no `node_report.json` or `dependency_defect.json`.\n\nFiles are in `library/TrafficSpec/`:\n- `Rules/NRS_486/NRS_486_351_2.lean`\n- `../TrafficSpecWitness/NRS_486/NRS_486_351_2.lean`\n- `task_result.md` (in the working directory)",
+  "ttft_ms": 50814,
+  "type": "result",
+  "duration_ms": 228947,
+  "uuid": "30990a1c-8c53-452f-a572-d52bc1b6c357",
+  "ttft_stream_ms": 1326,
+  "time_to_request_ms": 557,
+  "first_content_frame_ms": 1326,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 24330,
+    "cacheReadInputTokens": 903016,
+    "cacheCreationInputTokens": 106290,
+    "webSearchRequests": 0,
+    "costUSD": 1.6693723200000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11603,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 106290,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:06:39.400Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

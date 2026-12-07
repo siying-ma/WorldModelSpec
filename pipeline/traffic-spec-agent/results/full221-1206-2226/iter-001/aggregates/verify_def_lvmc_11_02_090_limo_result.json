@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-090::limo\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bicycle contract describes a human-powered device, which the nested vehicle definition excludes and therefore cannot be a motor vehicle.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bus contract does not settle limousine qualification, and the quoted contract of the included ru.limousine class ensures coverage of every member that qualifies.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a pedestrian person rather than the motor vehicle required by the admitting words.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Commercial-vehicle classification does not settle the additional limousine conditions, and the quoted exact-definition ru.limousine contract completely covers any admitted member.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The nested motor-vehicle definition expressly excludes electric bicycles of the legal kind carried by this class.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The nested motor-vehicle definition expressly excludes electric scooters of the legal kind carried by this class.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Emergency-vehicle authorization neither establishes nor precludes the limousine conditions, and the quoted ru.limousine contract completely covers any admitted member.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The fire-apparatus contract does not settle the limousine conditions, while every qualifying member falls within the included ru.limousine class under its quoted completeness contract.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract expressly carries the definition under review in full.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The moped conditions do not establish or contradict the additional limousine conditions, and the quoted ru.limousine contract completely covers any admitted member.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The general motor-vehicle contract does not settle the limousine qualifications, and the included ru.limousine class has the quoted exact-definition completeness contract required for coverage.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motorcycle contract does not decide the additional limousine qualifications, and every qualifying member is covered by the included ru.limousine class under its quoted contract.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Official or contracted road service does not settle limousine qualification, and the quoted ru.limousine contract completely covers any member that qualifies.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies the road user as a person rather than a motor vehicle, including when the person uses a wheelchair or mobility device.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly describes a pedestrian person, not the motor vehicle required by the definition.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class consists of devices used only on rails, whereas the nested motor-vehicle definition requires a vehicle not operated upon rails.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school-bus contract requires design or use for more than ten passengers besides the driver, conflicting with the limousine definition's design-and-use limit of ten persons including the driver.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab conditions do not settle lengthening and limousine licensing, and the quoted ru.limousine contract completely covers any member satisfying the full definition.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class carries a legal definition that expressly excludes a limousine under the definition being reviewed.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Exclusive towing-business use does not itself rule out commercial transport of persons in connection with that business, and the quoted ru.limousine contract completely covers any member satisfying all limousine conditions.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The independently tracked trailer has no motor power and therefore cannot meet the nested requirement that a motor vehicle be self-propelled.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC-bus requirement of transportation for at least eleven persons including the driver conflicts with the limousine limit of ten persons including the driver.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile contract does not decide the additional limousine qualifications, and the quoted ru.limousine contract completely covers every member that qualifies.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The goods-carrying contract does not expressly make that use exclusive or otherwise settle limousine qualification, and the quoted ru.limousine contract completely covers any admitted member.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The words and contract do not settle whether the whole tracked combination qualifies as a lengthened motor vehicle, and the included ru.limousine class supplies the quoted exact-definition completeness contract for any admitted combination.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 96787,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16403,
+   "input_tokens_details": {
+    "cache_write_tokens": 16400,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16400
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 5007,
+   "output_tokens_details": {
+    "reasoning_tokens": 3624,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 21410,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_4x_13arJwndwsSfx8kcTO_syWmf04GqFJitbrkw4CcjnTI6buqfcxfQ2mdGGdcpWPcMYSF1jlFhRNTIFCXgcinhpxWRjlyXP-oq4CdbbCNEHABsnRXdFzWyaPjIRpPq3bYZw0VF-rg28Zwg8eCjV9JCZzF5MiytUlbq8CnpZfBGHBKYCKdiAinxDRJ9rLO0N8NwnHasmmuiGDUPx_zK9_l2MtzYqPaehxgt5aOSKX6SREbw_1VoNyYbQhMuxmlE1gStI4EjahfPmd81BnSp2S0gpMEEFdPvKfn2LevFwDeTvJ-fcsETdRXFU6IEizrfKmuCpbHsDVlrtGtPPU-SGz3ZOAaLKJ4W7lolzF2ukxdGQDlGbd9vMooCp_1o4j4mnMsq_8jKfc5x_ijhyFBQONge51K-pYGRTq1oR1NNUOUFg6DU=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,178 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "not": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "lit": "DEF-NRS-484A-130::motor_vehicle"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        }
+       },
+       {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           }
+          ],
+          "derived": "drv_motion_standing",
+          "params": [
+           {
+            "param": "p.halt_speed_tolerance"
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "body": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "h"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            "exists_region": {
+             "lit": "highway"
+            },
+            "var": "h"
+           },
+           {
+            "and": [
+             {
+              "asm": "asm.within_city_limits"
+             },
+             {
+              "asm": "asm.between_one_am_and_six_am"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.within_city_limits",
+    "asm.between_one_am_and_six_am"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_52_300",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-52-300"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "cmp": "gt",
+     "lhs": {
+      "since_rise": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "derived": "drv_motion_standing",
+         "params": [
+          {
+           "param": "p.halt_speed_tolerance"
+          }
+         ]
+        },
+        {
+         "body": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         "exists_region": {
+          "lit": "highway"
+         },
+         "var": "h"
+        }
+       ]
+      }
+     },
+     "rhs": {
+      "lit": {
+       "den": 1,
+       "num": 1800
+      },
+      "unit": "second"
+     }
+    }
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "d81f351fe9ebc98a383fd2cb",
+  "candidate_digest": "ce5aec0d7963afb78fbe09010011dfdfa709083c7db33af68a72667a9f2c7d2e"
+ }
+}

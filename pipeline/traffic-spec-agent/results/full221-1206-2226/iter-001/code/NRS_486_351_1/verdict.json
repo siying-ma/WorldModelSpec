@@ -1,0 +1,409 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "fact": "fact.driven_by_police_officer_on_duty"
+      }
+     },
+     {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "L"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "lane"
+      },
+      "var": "L"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "atom": "ru_subject",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-486-041::motorcycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-486-038::moped"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.driven_by_police_officer_on_duty"
+   ],
+   "id": "NRS_486_351_1",
+   "intentions": [],
+   "laws": [
+    "NRS-486-351-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "body": {
+      "body": {
+       "body": {
+        "body": {
+         "and": [
+          {
+           "not": {
+            "same": [
+             {
+              "var": "v1"
+             },
+             {
+              "var": "s"
+             }
+            ]
+           }
+          },
+          {
+           "and": [
+            {
+             "not": {
+              "same": [
+               {
+                "var": "v2"
+               },
+               {
+                "var": "s"
+               }
+              ]
+             }
+            },
+            {
+             "and": [
+              {
+               "not": {
+                "same": [
+                 {
+                  "var": "v1"
+                 },
+                 {
+                  "var": "v2"
+                 }
+                ]
+               }
+              },
+              {
+               "and": [
+                {
+                 "not": {
+                  "same": [
+                   {
+                    "var": "L1"
+                   },
+                   {
+                    "var": "L2"
+                   }
+                  ]
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "v1"
+                    },
+                    {
+                     "lit": "DEF-NRS-484A-320::vehicle"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  },
+                  {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "v2"
+                      },
+                      {
+                       "lit": "DEF-NRS-484A-320::vehicle"
+                      }
+                     ],
+                     "atom": "ru_aggregate",
+                     "params": []
+                    },
+                    {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "v1"
+                        },
+                        {
+                         "var": "L1"
+                        }
+                       ],
+                       "atom": "rel_occupies",
+                       "params": []
+                      },
+                      {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "v2"
+                          },
+                          {
+                           "var": "L2"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        },
+                        {
+                         "and": [
+                          {
+                           "or": [
+                            {
+                             "or": [
+                              {
+                               "args": [
+                                {
+                                 "var": "L1"
+                                },
+                                {
+                                 "lit": "left"
+                                },
+                                {
+                                 "var": "L2"
+                                }
+                               ],
+                               "atom": "st_lane_adjacency",
+                               "params": []
+                              },
+                              {
+                               "args": [
+                                {
+                                 "var": "L1"
+                                },
+                                {
+                                 "lit": "right"
+                                },
+                                {
+                                 "var": "L2"
+                                }
+                               ],
+                               "atom": "st_lane_adjacency",
+                               "params": []
+                              }
+                             ]
+                            },
+                            {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "s"
+                                },
+                                {
+                                 "var": "L1"
+                                }
+                               ],
+                               "atom": "rel_occupies",
+                               "params": []
+                              },
+                              {
+                               "args": [
+                                {
+                                 "var": "s"
+                                },
+                                {
+                                 "var": "L2"
+                                }
+                               ],
+                               "atom": "rel_occupies",
+                               "params": []
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "and": [
+                            {
+                             "cmp": "gt",
+                             "lhs": {
+                              "args": [
+                               {
+                                "var": "s"
+                               },
+                               {
+                                "var": "v1"
+                               }
+                              ],
+                              "measure": "rel_longitudinal_overlap"
+                             },
+                             "rhs": {
+                              "lit": {
+                               "den": 1,
+                               "num": 0
+                              },
+                              "unit": "metre"
+                             }
+                            },
+                            {
+                             "and": [
+                              {
+                               "cmp": "gt",
+                               "lhs": {
+                                "args": [
+                                 {
+                                  "var": "s"
+                                 },
+                                 {
+                                  "var": "v2"
+                                 }
+                                ],
+                                "measure": "rel_longitudinal_overlap"
+                               },
+                               "rhs": {
+                                "lit": {
+                                 "den": 1,
+                                 "num": 0
+                                },
+                                "unit": "metre"
+                               }
+                              },
+                              {
+                               "and": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "s"
+                                  },
+                                  {
+                                   "var": "v1"
+                                  },
+                                  {
+                                   "lit": "left"
+                                  }
+                                 ],
+                                 "atom": "rel_bearing",
+                                 "params": []
+                                },
+                                {
+                                 "args": [
+                                  {
+                                   "var": "s"
+                                  },
+                                  {
+                                   "var": "v2"
+                                  },
+                                  {
+                                   "lit": "right"
+                                  }
+                                 ],
+                                 "atom": "rel_bearing",
+                                 "params": []
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "lane"
+        },
+        "var": "L2"
+       },
+       "exists_region": {
+        "lit": "lane"
+       },
+       "var": "L1"
+      },
+      "exists_user": "v2"
+     },
+     "exists_user": "v1"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "d657edcfe973e441eef10477",
+  "candidate_digest": "64deefe0f77b3c5be258894a8958ebe81d9f4392719eb2d0e14574d6fcc0f44b"
+ }
+}

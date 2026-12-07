@@ -1,0 +1,90 @@
+{
+ "verdict": "OK",
+ "details": [
+  "4 witnesses, 4 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "traffic"
+       }
+      ],
+      "atom": "sig_door_open",
+      "params": []
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_22_090_o2",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-22-090"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "body": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "traffic"
+       }
+      ],
+      "atom": "sig_door_open",
+      "params": []
+     },
+     "holds_for": "time",
+     "length": {
+      "param": "p.door_open_passenger_time"
+     },
+     "subject": "s"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "121adcae5f831d013671c887",
+  "candidate_digest": "97376865559c134fc0a13805284834cd47a4af8522c954a72686f2265aded3c6"
+ }
+}

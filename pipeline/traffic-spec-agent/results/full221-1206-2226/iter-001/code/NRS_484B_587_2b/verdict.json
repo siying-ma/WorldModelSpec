@@ -1,0 +1,577 @@
+{
+ "verdict": "OK",
+ "details": [
+  "12 witnesses, 18 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "ca"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        "exists_region": {
+         "lit": "controlled_access"
+        },
+        "var": "ca"
+       },
+       {
+        "not": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "fact": "fact.emergency_at_hand"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.emergency_at_hand",
+    "fact.emergency_vehicle_permit"
+   ],
+   "id": "NRS_484B_587_2b",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-587-2b"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "body": {
+       "body": {
+        "not": {
+         "and": [
+          {
+           "or": [
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "origin"
+                }
+               ],
+               "atom": "st_ramp_lane",
+               "params": []
+              },
+              {
+               "not": {
+                "args": [
+                 {
+                  "var": "target"
+                 }
+                ],
+                "atom": "st_ramp_lane",
+                "params": []
+               }
+              }
+             ]
+            },
+            {
+             "and": [
+              {
+               "not": {
+                "args": [
+                 {
+                  "var": "origin"
+                 }
+                ],
+                "atom": "st_ramp_lane",
+                "params": []
+               }
+              },
+              {
+               "args": [
+                {
+                 "var": "target"
+                }
+               ],
+               "atom": "st_ramp_lane",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "origin"
+                },
+                {
+                 "var": "target"
+                },
+                {
+                 "lit": "left"
+                }
+               ],
+               "derived": "drv_lane_enters_neighbour_lane",
+               "params": [
+                {
+                 "param": "p.following_heading_tolerance"
+                }
+               ]
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "origin"
+                  },
+                  {
+                   "lit": "left"
+                  },
+                  {
+                   "var": "target"
+                  }
+                 ],
+                 "atom": "st_lane_adjacency",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "origin"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "origin"
+                      },
+                      {
+                       "lit": "left"
+                      },
+                      {
+                       "lit": "solid"
+                      },
+                      {
+                       "lit": "white"
+                      }
+                     ],
+                     "atom": "st_lane_marking",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "origin"
+                      },
+                      {
+                       "lit": "left"
+                      },
+                      {
+                       "lit": "double_solid"
+                      },
+                      {
+                       "lit": "white"
+                      }
+                     ],
+                     "atom": "st_lane_marking",
+                     "params": []
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "origin"
+                },
+                {
+                 "var": "target"
+                },
+                {
+                 "lit": "right"
+                }
+               ],
+               "derived": "drv_lane_enters_neighbour_lane",
+               "params": [
+                {
+                 "param": "p.following_heading_tolerance"
+                }
+               ]
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "origin"
+                  },
+                  {
+                   "lit": "right"
+                  },
+                  {
+                   "var": "target"
+                  }
+                 ],
+                 "atom": "st_lane_adjacency",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "origin"
+                    }
+                   ],
+                   "atom": "rel_occupies",
+                   "params": []
+                  },
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "origin"
+                      },
+                      {
+                       "lit": "right"
+                      },
+                      {
+                       "lit": "solid"
+                      },
+                      {
+                       "lit": "white"
+                      }
+                     ],
+                     "atom": "st_lane_marking",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "origin"
+                      },
+                      {
+                       "lit": "right"
+                      },
+                      {
+                       "lit": "double_solid"
+                      },
+                      {
+                       "lit": "white"
+                      }
+                     ],
+                     "atom": "st_lane_marking",
+                     "params": []
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       },
+       "forall_region": {
+        "lit": "lane"
+       },
+       "var": "target"
+      },
+      "forall_region": {
+       "lit": "lane"
+      },
+      "var": "origin"
+     },
+     {
+      "and": [
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "or": [
+           {
+            "args": [
+             {
+              "var": "s"
+             }
+            ],
+            "fact": "fact.emergency_vehicle_permit"
+           },
+           {
+            "or": [
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 }
+                ],
+                "atom": "ru_official_vehicle",
+                "params": []
+               },
+               {
+                "or": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "incident_management"
+                   }
+                  ],
+                  "atom": "ru_official_vehicle_kind",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "coroner"
+                   }
+                  ],
+                  "atom": "ru_official_vehicle_kind",
+                  "params": []
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "or": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "lit": "DEF-NRS-484A-280::tow_car"
+                 }
+                ],
+                "atom": "ru_aggregate",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "DEF-NRS-484A-030::bus"
+                   }
+                  ],
+                  "atom": "ru_aggregate",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   }
+                  ],
+                  "atom": "ru_transit_bus",
+                  "params": []
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "sh"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "sh"
+              }
+             ],
+             "atom": "st_shoulder_paved",
+             "params": []
+            },
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "g"
+                 },
+                 {
+                  "lit": "shoulder_use_permitted"
+                 }
+                ],
+                "atom": "dev_regulatory_sign_code",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "g"
+                   },
+                   {
+                    "var": "sh"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "g"
+                   },
+                   {
+                    "var": "s"
+                   }
+                  ],
+                  "derived": "prim_conditions_hold",
+                  "params": []
+                 }
+                ]
+               }
+              ]
+             },
+             "exists_device": {
+              "lit": "regulatory_sign"
+             },
+             "var": "g"
+            }
+           ]
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "shoulder"
+        },
+        "var": "sh"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The words introduce the list appended from NRS 484B.210(4) and lift a limit of another section (passing upon the right, NRS 484B.210(1)(c)(1)); they are appended here only as the list subsection 3 borrows and say nothing on crossing a solid white line on a controlled-access highway."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "82fae03afc2879b3bf7e1eca",
+  "candidate_digest": "a559b5618e4e44821b91001b7bb625733f692b33a457fb7451d359672ecaf19a"
+ }
+}

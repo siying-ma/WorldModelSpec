@@ -1,0 +1,105 @@
+{
+ "concept_id": "drv.lane.enters_neighbour_lane",
+ "kind": "formula",
+ "contract": "Road user u moves from the lane origin into the lane target, the neighbouring lane of the same direction on the given side (left or right) of origin, at the observation: a lane change, read as the event at which u's body first reaches the neighbouring lane. It holds where u's footprint overlaps target here and did not overlap it at the previous observation (drv.position.enters_region), u's footprint overlaps origin here (rel.occupies), target is the side neighbour of origin (st.lane_adjacency), u's footprint overlaps no intersection of the scene (rel.occupies, st.intersection), and u travels along origin: its heading (kin.heading, read normalised) and origin's designated direction (st.lane_direction, read normalised) have a dot product of at least alignment_tolerance, the cosine of the largest angle between the heading and the lane's direction still counted as travelling along the lane. It is an event: true at the observation at which u's body reaches target only, false at the later observations at which u stays on target, and false where any of these conditions fails decidedly; unknown where one of them is unobserved and could change the answer. Not denoted: the onset of u's lateral motion before its body reaches target, whether u completes the move or returns to origin, a move into a lane of the opposite direction, onto a shoulder or a bicycle lane, or between lanes across a junction, the gaps to other road users, or the signal u shows.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  },
+  {
+   "name": "origin",
+   "sort": "region"
+  },
+  {
+   "name": "target",
+   "sort": "region"
+  },
+  {
+   "name": "side",
+   "sort": "literal",
+   "values": [
+    "left",
+    "right"
+   ]
+  }
+ ],
+ "params": [
+  {
+   "name": "alignment_tolerance",
+   "unit": "ratio",
+   "meaning": "the cosine of the largest angle between u's heading and origin's designated direction still counted as travelling along the lane"
+  }
+ ],
+ "elements": [
+  {
+   "span": "u's footprint overlaps target here and did not overlap it at the previous observation",
+   "atoms": [],
+   "concepts": [
+    "drv.position.enters_region"
+   ],
+   "justification": "drv.position.enters_region: 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation, read as a rise of that occupancy'; it is the event of reaching target, exactly the entry this contract states."
+  },
+  {
+   "span": "u's footprint overlaps origin here",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "concepts": [],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region'; st.lane: 'a longitudinal strip of roadway for one line of vehicles' is the kind of origin and target. Occupancy is not lateral position within a lane (the st.lane exclusion): only overlap is read."
+  },
+  {
+   "span": "target is the side neighbour of origin",
+   "atoms": [
+    "st.lane_adjacency"
+   ],
+   "concepts": [],
+   "justification": "st.lane_adjacency: 'left / right neighbouring lane of the same direction, lying side by side with it'; 'A move from a lane into another lane (a lane change) is a move into its left or right neighbour of the same direction, read through this relation'. The literal side fills the side argument. It is not the marking between the lanes (its exclusion), which this concept does not read."
+  },
+  {
+   "span": "u's footprint overlaps no intersection of the scene",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "concepts": [],
+   "justification": "st.lane_adjacency's contract: 'a road user ... whose footprint lies on an intersection, is turning, crossing or passing through, and its move between the lanes or paths there is no lane change'; st.intersection is 'the region where two roadways meet'. The quantifier ranges over every intersection of the scene, as the contract states."
+  },
+  {
+   "span": "its heading (kin.heading, read normalised) and origin's designated direction (st.lane_direction, read normalised) have a dot product of at least alignment_tolerance",
+   "atoms": [
+    "kin.heading",
+    "st.lane_direction"
+   ],
+   "concepts": [],
+   "justification": "st.lane_adjacency: 'A lane change is made by a road user travelling along the lane (its heading along the lane's designated direction, within the rule's tolerance)'; kin.heading 'direction the body points' and st.lane_direction 'direction of travel designated for a structure a vehicle travels in' give the dot product; alignment_tolerance is the stated tolerance."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A car travels along lane 2 of a two-lane one-direction roadway, heading along the lane's direction; lane 1 is recorded as lane 2's left neighbour. At observation k its body first overlaps lane 1 while still overlapping lane 2, outside any intersection: the concept holds at k with origin lane 2, target lane 1, side left."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "The same car keeps its body within lane 2 throughout: it never overlaps lane 1, so the concept is false at every observation."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car's body first overlaps lane 1 at observation k as in holds, but the source records no neighbour relation between lane 1 and lane 2 and neither lane's ordinal or count: whether lane 1 is the left neighbour is unknown.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_413_2",
+  "NRS_484B_223_1b"
+ ]
+}

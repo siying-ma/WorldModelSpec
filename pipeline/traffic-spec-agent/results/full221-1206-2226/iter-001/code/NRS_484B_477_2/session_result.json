@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 236572,
+  "stop_reason": "end_turn",
+  "session_id": "4b6e0f05-cf37-4f16-a97d-9d8ce8bee421",
+  "total_cost_usd": 1.8646474000000002,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 119341,
+   "cache_read_input_tokens": 870830,
+   "output_tokens": 28308,
+   "output_tokens_details": {
+    "thinking_tokens": 16123
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 119341,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 737,
+     "cache_read_input_tokens": 122404,
+     "cache_creation_input_tokens": 1648,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1648
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 28308,
+    "cacheReadInputTokens": 870830,
+    "cacheCreationInputTokens": 119341,
+    "webSearchRequests": 0,
+    "costUSD": 1.8646474000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16123,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 119341,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used): 16 witnesses pass, the rule composes no other rule, and I found nothing wrong with the node.\n\n**Rule** (`NRS_484B_477_2.lean`):\n- **Who it applies to:** `s` is the judged road user and a vehicle under the `DEF-NRS-484A-320::vehicle` definition.\n- **When it applies:** `s` is in an alley and blocks an entrance of kind driveway, private road or property. \"Blocks\" means its body overlaps the entrance. Otherwise it is on a directed lane, level with the entrance along it, and at most `p.curbside_frontage_reach` from it.\n- **What it requires:** `s` is not at rest, unless one of the stop definition's exceptions applies:\n  - **Avoiding a conflict:** another road user is close ahead within `p.queue_standstill_gap`, or is closing on `s` within `p.conflict_horizon` and `p.conflict_clearance`.\n  - **Police officer:** an officer is signalling stop on a lane `s` is in.\n  - **Intersection device:** `s` is halted at its stopping place before an intersection, on a lane controlled by a stop sign or a red signal.\n  - **Level crossing:** a railway signal on `s`'s lane has its lights flashing or its gate lowering, down or raising.\n- I also added `purposes := [.standingOrParking]`, which the node declares but the starting file left out.\n\n**Witnesses:** the 10 the node plans are there. I added `branch_5` to `branch_10` so each exception has a scene where it decides the verdict: a vehicle closing from behind, a police officer, a stop sign, a red signal, railway lights flashing, and a railway gate down.\n\n**Choices the node left open** (none needed a narrowing):\n- \"A lane with a designated direction\" has no test of its own. The gap-along measure already returns unknown when the lane has no direction, which matches the node.\n- \"red_arrow\" is written as all four arrow directions, because the value must name one.\n- \"Another road user\" is written as any road user who is not `s`.\n\n`task_result.md` is in the working directory. I wrote no `node_report.json` because I have no doubts to report.",
+  "ttft_ms": 36927,
+  "type": "result",
+  "duration_ms": 256790,
+  "uuid": "365a7f7a-d9c0-4b9e-8a15-92c1eb8b8a3a",
+  "ttft_stream_ms": 1183,
+  "time_to_request_ms": 534,
+  "first_content_frame_ms": 1184,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 28308,
+    "cacheReadInputTokens": 870830,
+    "cacheCreationInputTokens": 119341,
+    "webSearchRequests": 0,
+    "costUSD": 1.8646474000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16123,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 119341,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:57:16.490Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

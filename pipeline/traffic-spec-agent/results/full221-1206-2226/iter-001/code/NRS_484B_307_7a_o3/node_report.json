@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "f9",
+   "why": "'lawfully' is read, per the record, as `lawful (purpose deviceInstruction) o`: o complies with every device-instruction rule of the run. The witnesses decide it over one small member rule; the gate reports that 3 witnesses are not decided with the run's library as members, so on real traces the leaf may stay unknown (or depend on the library's completeness) wherever another road user is within the intersection.",
+   "check": "Whether the run's device-instruction rule set is complete enough for `lawful` to decide the other road user's status, or whether the span needs a narrower reading."},
+  {"span": "f3",
+   "why": "'facing the signal' quantifies the carrier c over `travel_region`, which includes the intersection x itself; an intersection has no `st.lane_enters` record, so where `dev.governs` is unobserved and the subject occupies x the applicability is also unknown for `st_lane_enters`. The `blind` witness therefore keeps the subject on c. Separately, the purpose control forced `purpose_device_instruction_off` to hold no device at all, not the narrative's 'arrow governs only the neighbouring lane'.",
+   "check": "Whether the carrier kind should be the approach carriers (lane/roadway/shoulder/bicycle lane) rather than the abstract `travel_region`, and whether the off narrative should be restated as 'no device'."}
+]}

@@ -1,0 +1,224 @@
+{
+ "node_id": "NRS_484B_203_1_o1",
+ "law_refs": [
+  "NRS-484B-203-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "Drivers of vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "proceeding in opposite directions",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "shall pass each other keeping to the right",
+   "role": "obligation"
+  },
+  {
+   "id": "s5",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s6",
+   "text": "upon highways having width for not more than one line of traffic in each direction",
+   "role": "sibling"
+  },
+  {
+   "id": "s7",
+   "text": "each driver",
+   "role": "sibling"
+  },
+  {
+   "id": "s8",
+   "text": "shall give to the other at least one-half of the paved portion of the highway",
+   "role": "sibling"
+  },
+  {
+   "id": "s9",
+   "text": "as nearly as possible",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); ru.aggregate: 'membership of a legal aggregate'. Each driver is read through its vehicle's controlled motion (agency reading); the other vehicle of the pair is quantified, not a binder."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_oncoming",
+    "drv.motion.at_rest"
+   ],
+   "justification": "'in opposite directions' is the opposed headings of drv.interaction.passes_oncoming ('their headings are opposed (rel.oncoming ...)'); 'proceeding' is each vehicle moving, drv.motion.at_rest false ('The road user is at rest at the observation'), so two vehicles halted facing opposite ways are not read."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.bearing"
+   ],
+   "derived": [
+    "drv.interaction.passes_oncoming"
+   ],
+   "justification": "'pass each other' is drv.interaction.passes_oncoming: 'Road users a and b pass each other travelling opposite ways at the observation: their bodies are abreast'. 'keeping to the right' is each vehicle passing the other on its own left, so that both keep to their right: the other vehicle lies on the subject's left, read through rel.bearing ('direction of b from a in a's frame (for \"on the right of\", \"immediately to the rear\")'), its lateral component on the left side of the subject."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) that is not at rest (drv.motion.at_rest(s) with p.halt_speed_tolerance false), and some road user o other than s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) not at rest, passes s travelling the opposite way: drv.interaction.passes_oncoming(s, o) with heading_tolerance p.oncoming_heading_tolerance.",
+ "obligation": "For every vehicle o selected as in the applicability, o lies on the left of s: the lateral component of the bearing of o from s (rel.bearing of s and o, lateral) lies on the left side of s. Violated where some vehicle passing s the opposite way lies on its right; unknown where the bearing is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.oncoming_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'Drivers' are read through their vehicles' controlled motion: a vehicle moving on the road is taken to be driven, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s4",
+   "why": "'keeping to the right' is read at the moment of passing as the side on which the other vehicle lies: each passes the other on its own left. Where each vehicle lies across the road is the subject of the half-road duty (o2) and is not read here.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Two cars meet on a two-way road and pass each other abreast with the oncoming car on the subject's right.",
+   "masked": []
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Two cars meet and pass each other abreast with the oncoming car on the subject's left.",
+   "masked": []
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car passes another car travelling the same way; no vehicle travels the opposite way abreast of it.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Two cars pass each other abreast travelling opposite ways, but the bearing between them, the subject's heading, their longitudinal overlap and the relation of their headings are not observed.",
+   "masked": [
+    "rel.bearing",
+    "kin.heading",
+    "rel.longitudinal_overlap",
+    "rel.oncoming"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A car travels alone on a two-way road; no other road user is present.",
+   "masked": []
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floor of tracked-object speed estimates in the acquisition profile"
+  },
+  {
+   "name": "p.oncoming_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest angle off exactly opposed between two vehicles' headings still counted as travelling in opposite directions along one road",
+   "source": "lane-following heading deviation in naturalistic driving data, mirrored for opposed travel"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_oncoming": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

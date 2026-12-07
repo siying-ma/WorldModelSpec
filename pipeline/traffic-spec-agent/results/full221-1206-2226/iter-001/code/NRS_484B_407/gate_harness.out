@@ -1,0 +1,179 @@
+'TrafficSpec.Rules.NRS_484B_407.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_407.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_407","intentions":[],"laws":["NRS-484B-407"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"cmp":"gt","lhs":{"abs":{"args":[{"var":"s"}],"measure":"kin_yaw_rate"}},"rhs":{"param":"p.yaw_rate_resolution"}},{"and":[{"or":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"st_curvature"},"rhs":{"param":"p.curvature_resolution"}},{"body":{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"c"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crest_vicinity_reach"}},"exists_region":{"lit":"crest"},"var":"c"}]},{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"r"}],"measure":"st_region_geometry_distance"},"rhs":{"neg":{"args":[{"var":"s"},{"var":"r"}],"measure":"st_region_geometry_distance"}}},{"cmp":"lt","lhs":{"args":[{"var":"r"}],"measure":"st_sight_distance"},"rhs":{"lit":{"den":5,"num":762},"unit":"metre"}}]},"exists_region":{"lit":"roadway"},"var":"r"}]}]},"length":{"param":"p.u_turn_window"},"once_within":"time","subject":"s"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_407","intentions":[],"laws":["NRS-484B-407"],"narrowings":[],"obligation":{"not":{"rises":{"args":[{"var":"s"}],"derived":"drv_motion_turns_to_opposite_direction","params":[{"param":"p.u_turn_window"},{"param":"p.u_turn_heading_min"}]}}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"cmp":"gt","lhs":{"abs":{"args":[{"var":"s"}],"measure":"kin_yaw_rate"}},"rhs":{"param":"p.yaw_rate_resolution"}},{"and":[{"or":[{"cmp":"gt","lhs":{"args":[{"var":"s"}],"measure":"st_curvature"},"rhs":{"param":"p.curvature_resolution"}},{"body":{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"c"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.crest_vicinity_reach"}},"exists_region":{"lit":"crest"},"var":"c"}]},{"body":{"and":[{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"r"}],"measure":"st_region_geometry_distance"},"rhs":{"neg":{"args":[{"var":"s"},{"var":"r"}],"measure":"st_region_geometry_distance"}}},{"cmp":"lt","lhs":{"args":[{"var":"r"}],"measure":"st_sight_distance"},"rhs":{"lit":{"den":5,"num":762},"unit":"metre"}}]},"exists_region":{"lit":"roadway"},"var":"r"}]}]},"length":{"param":"p.u_turn_window"},"once_within":"time","subject":"s"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_407","intentions":[],"laws":["NRS-484B-407"],"narrowings":[],"obligation":{"not":{"rises":{"and":[{"cmp":"ge","lhs":{"abs":{"args":[{"var":"s"}],"params":[{"param":"p.u_turn_window"}],"quantity":"prim_heading_change"}},"rhs":{"param":"p.u_turn_heading_min"}},{"cmp":"le","lhs":{"abs":{"args":[{"var":"s"}],"params":[{"param":"p.u_turn_window"}],"quantity":"prim_heading_change"}},"rhs":{"sub":[{"lit":{"den":1,"num":360},"unit":"degree"},{"param":"p.u_turn_heading_min"}]}}]}}},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,kin_time,kin_yaw_rate,st_curvature,st_crest,st_region_geometry_distance,st_roadway,st_sight_distance,drv_motion_turns_to_opposite_direction
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.sight_distance
+MANIFEST	occasion_s3	
+MANIFEST	occasion_s3_outside	
+MANIFEST	occasion_s4	
+MANIFEST	occasion_s4_outside	
+MANIFEST	occasion_s5	
+MANIFEST	occasion_s5_outside	
+OCC	s	class s
+OCC	s	applicability
+OCC	s	applicability
+OCC	s	applicability
+OCC	?c	applicability
+OCC	s,c	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	s,r	applicability
+OCC	r	applicability
+OCC	s	obligation
+LITERAL	762/5	TrafficSpec.PUnit'.metre
+TIME	occurrences	1
+TIME	checks	4
+REF	forbid	scene t=26000: track 1 keeps the heading it had at t=25000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	forbid	scene t=27000: track 1 keeps the heading it had at t=26000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	forbid	scene t=29000: track 1 keeps the heading it had at t=28000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	forbid	scene t=30000: track 1 keeps the heading it had at t=29000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	forbid	scene t=31000: track 1 keeps the heading it had at t=30000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	forbid	scene t=33000: track 1 keeps the heading it had at t=32000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	forbid	scene t=34000: track 1 keeps the heading it had at t=33000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=1000: track 1 keeps the heading it had at t=0, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=2000: track 1 keeps the heading it had at t=1000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=3000: track 1 keeps the heading it had at t=2000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=4000: track 1 keeps the heading it had at t=3000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=5000: track 1 keeps the heading it had at t=4000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=6000: track 1 keeps the heading it had at t=5000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=7000: track 1 keeps the heading it had at t=6000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=8000: track 1 keeps the heading it had at t=7000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=9000: track 1 keeps the heading it had at t=8000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=10000: track 1 keeps the heading it had at t=9000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=11000: track 1 keeps the heading it had at t=10000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=12000: track 1 keeps the heading it had at t=11000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=13000: track 1 keeps the heading it had at t=12000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=14000: track 1 keeps the heading it had at t=13000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=15000: track 1 keeps the heading it had at t=14000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=16000: track 1 keeps the heading it had at t=15000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=17000: track 1 keeps the heading it had at t=16000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=18000: track 1 keeps the heading it had at t=17000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=19000: track 1 keeps the heading it had at t=18000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=20000: track 1 keeps the heading it had at t=19000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=21000: track 1 keeps the heading it had at t=20000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=22000: track 1 keeps the heading it had at t=21000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=23000: track 1 keeps the heading it had at t=22000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=24000: track 1 keeps the heading it had at t=23000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=25000: track 1 keeps the heading it had at t=24000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=26000: track 1 keeps the heading it had at t=25000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=27000: track 1 keeps the heading it had at t=26000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=28000: track 1 keeps the heading it had at t=27000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	permit	scene t=29000: track 1 keeps the heading it had at t=28000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	idle	scene t=26000: track 1 keeps the heading it had at t=25000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	idle	scene t=27000: track 1 keeps the heading it had at t=26000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	idle	scene t=29000: track 1 keeps the heading it had at t=28000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	idle	scene t=30000: track 1 keeps the heading it had at t=29000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	idle	scene t=31000: track 1 keeps the heading it had at t=30000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	idle	scene t=33000: track 1 keeps the heading it had at t=32000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	idle	scene t=34000: track 1 keeps the heading it had at t=33000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	blind	scene t=26000: track 1 keeps the heading it had at t=25000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	blind	scene t=27000: track 1 keeps the heading it had at t=26000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	blind	scene t=29000: track 1 keeps the heading it had at t=28000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	blind	scene t=30000: track 1 keeps the heading it had at t=29000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	blind	scene t=31000: track 1 keeps the heading it had at t=30000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	blind	scene t=33000: track 1 keeps the heading it had at t=32000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	blind	scene t=34000: track 1 keeps the heading it had at t=33000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3	scene t=26000: track 1 keeps the heading it had at t=25000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3	scene t=27000: track 1 keeps the heading it had at t=26000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3	scene t=29000: track 1 keeps the heading it had at t=28000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3	scene t=30000: track 1 keeps the heading it had at t=29000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3	scene t=31000: track 1 keeps the heading it had at t=30000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3	scene t=33000: track 1 keeps the heading it had at t=32000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3	scene t=34000: track 1 keeps the heading it had at t=33000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=1000: track 1 keeps the heading it had at t=0, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=2000: track 1 keeps the heading it had at t=1000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=3000: track 1 keeps the heading it had at t=2000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=4000: track 1 keeps the heading it had at t=3000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=5000: track 1 keeps the heading it had at t=4000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=6000: track 1 keeps the heading it had at t=5000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=7000: track 1 keeps the heading it had at t=6000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=8000: track 1 keeps the heading it had at t=7000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=9000: track 1 keeps the heading it had at t=8000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=10000: track 1 keeps the heading it had at t=9000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=41000: track 1 keeps the heading it had at t=40000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=42000: track 1 keeps the heading it had at t=41000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=44000: track 1 keeps the heading it had at t=43000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=45000: track 1 keeps the heading it had at t=44000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=46000: track 1 keeps the heading it had at t=45000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=48000: track 1 keeps the heading it had at t=47000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s3_outside	scene t=49000: track 1 keeps the heading it had at t=48000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4	scene t=26000: track 1 keeps the heading it had at t=25000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4	scene t=27000: track 1 keeps the heading it had at t=26000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4	scene t=29000: track 1 keeps the heading it had at t=28000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4	scene t=30000: track 1 keeps the heading it had at t=29000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4	scene t=31000: track 1 keeps the heading it had at t=30000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4	scene t=33000: track 1 keeps the heading it had at t=32000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4	scene t=34000: track 1 keeps the heading it had at t=33000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4_outside	scene t=61000: track 1 keeps the heading it had at t=60000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4_outside	scene t=62000: track 1 keeps the heading it had at t=61000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4_outside	scene t=64000: track 1 keeps the heading it had at t=63000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4_outside	scene t=65000: track 1 keeps the heading it had at t=64000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4_outside	scene t=66000: track 1 keeps the heading it had at t=65000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4_outside	scene t=68000: track 1 keeps the heading it had at t=67000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s4_outside	scene t=69000: track 1 keeps the heading it had at t=68000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5	scene t=26000: track 1 keeps the heading it had at t=25000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5	scene t=27000: track 1 keeps the heading it had at t=26000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5	scene t=29000: track 1 keeps the heading it had at t=28000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5	scene t=30000: track 1 keeps the heading it had at t=29000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5	scene t=31000: track 1 keeps the heading it had at t=30000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5	scene t=33000: track 1 keeps the heading it had at t=32000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5	scene t=34000: track 1 keeps the heading it had at t=33000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=1000: track 1 keeps the heading it had at t=0, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=2000: track 1 keeps the heading it had at t=1000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=3000: track 1 keeps the heading it had at t=2000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=4000: track 1 keeps the heading it had at t=3000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=5000: track 1 keeps the heading it had at t=4000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=6000: track 1 keeps the heading it had at t=5000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=7000: track 1 keeps the heading it had at t=6000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=8000: track 1 keeps the heading it had at t=7000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=9000: track 1 keeps the heading it had at t=8000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=10000: track 1 keeps the heading it had at t=9000, but its yaw rate turns it 3° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=41000: track 1 keeps the heading it had at t=40000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=42000: track 1 keeps the heading it had at t=41000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=44000: track 1 keeps the heading it had at t=43000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=45000: track 1 keeps the heading it had at t=44000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=46000: track 1 keeps the heading it had at t=45000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=48000: track 1 keeps the heading it had at t=47000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+REF	occasion_s5_outside	scene t=49000: track 1 keeps the heading it had at t=48000, but its yaw rate turns it 20° over the interval (the rate at a scene is held over the interval before it)
+TIME	lint	465
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	136
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	102
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	170
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	139
+SCEN	occasion_s3	violated	violated	ok
+TIME	scenario:occasion_s3	135
+SCEN	occasion_s3_outside	not_applicable	not_applicable	ok
+TIME	scenario:occasion_s3_outside	201
+SCEN	occasion_s4	violated	violated	ok
+TIME	scenario:occasion_s4	188
+SCEN	occasion_s4_outside	not_applicable	not_applicable	ok
+TIME	scenario:occasion_s4_outside	316
+SCEN	occasion_s5	violated	violated	ok
+TIME	scenario:occasion_s5	184
+SCEN	occasion_s5_outside	not_applicable	not_applicable	ok
+TIME	scenario:occasion_s5_outside	270
+TIME	witnesses	1841
+DONE_WITNESSES

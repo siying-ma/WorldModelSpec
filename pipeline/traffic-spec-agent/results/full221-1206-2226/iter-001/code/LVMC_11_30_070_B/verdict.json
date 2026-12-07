@@ -1,0 +1,136 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "asm": "asm.in_business_district"
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "r"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        "exists_region": {
+         "lit": "roadway"
+        },
+        "var": "r"
+       },
+       {
+        "body": {
+         "implies": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "l"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "not": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "l"
+             }
+            ],
+            "derived": "drv_motion_moves_along_carrier",
+            "params": [
+             {
+              "param": "p.halt_speed_tolerance"
+             },
+             {
+              "param": "p.pedestrian_along_way_tolerance"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "forall_region": {
+         "lit": "lane"
+        },
+        "var": "l"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.in_business_district"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-165::pedestrian"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_30_070_B",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-30-070-B"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "args": [
+      {
+       "var": "s"
+      },
+      {
+       "var": "c"
+      }
+     ],
+     "atom": "rel_occupies",
+     "params": []
+    },
+    "exists_region": {
+     "lit": "crosswalk"
+    },
+    "var": "c"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "c07e27a6317fffd2e1058539",
+  "candidate_digest": "28c4090907dc2bdb919cd8161f95dffc7da94ccfe0424038a78b285a1b9aab71"
+ }
+}

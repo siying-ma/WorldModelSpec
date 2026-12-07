@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s5",
+   "why": "'in compliance with law' is read, as the record's rule_sets entry says, as `requiredBy .halt \"s\"` negated in the applicability. The witnesses decide only with a set member supplied in the witness (a flagger-stop rule). The gate reports that 9 witnesses are not decided with the run's library as the rule-set members, so on real traces this exception may be unknown and turn every would-be violation into unknown.",
+   "check": "Decide whether the run's library declares cases requiring a halt that make `requiredBy halt` decidable (false where no such rule is engaged), or whether s5 should be read otherwise."},
+  {"span": "s9",
+   "why": "The harness skeleton labelled the standards s9/s11/s13 as part of the obligation, but the record's `applicability` text places conditions (i)-(iii) in the applicability, and the idle narrative (no other road user -> not_applicable) requires that. The rule puts them in the applicability; the obligation is only 'not at rest and not standing'.",
+   "check": "Confirm that the standards belong in the applicability (the rule does not apply where no obstruction, hazard or visual obstruction arises) rather than in the obligation."}
+]}

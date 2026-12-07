@@ -1,0 +1,192 @@
+{
+ "node_id": "LVMC_11_22_020",
+ "law_refs": [
+  "LVMC-11-22-020"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "o1",
+   "text": "It is unlawful for any person to drive or operate a vehicle of any kind or character",
+   "role": "obligation"
+  },
+  {
+   "id": "d1",
+   "text": "in a careless or imprudent manner",
+   "role": "standard"
+  },
+  {
+   "id": "c1",
+   "text": "on any highway",
+   "role": "condition"
+  },
+  {
+   "id": "c2",
+   "text": "in the City",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "o1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'a vehicle of any kind or character' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'). 'any person to drive or operate' is read through the vehicle's controlled motion (agency): a vehicle moving is taken to be driven, i.e. drv.motion.at_rest fails; the duty's content is the standard d1."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "st.highway",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.highway: 'the entire public way between its boundary lines, including sidewalks and shoulders' = DEF-NRS-484A-095 'the entire width between the boundary lines of every way dedicated to a public authority'; anchored by rel.occupies on the subject's footprint. Not a stand-in for the roadway: the words say highway."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "d1",
+   "standard": "careless or imprudent manner",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.contact"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: careless driving is shown by a collision (rel.contact) or by driving into a serious conflict - the subject and another road user approaching, under constant velocities, to a centre distance below the conflict clearance within the time-to-collision horizon",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "c2",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Under asm.within_city_limits, s is a vehicle that is not at rest (drv.motion.at_rest with p.halt_speed_tolerance fails) and whose footprint overlaps a highway region (st.highway, rel.occupies) at the observation.",
+ "obligation": "Surrogate. There is no road user u other than s, of whatever class, such that rel.contact(s,u) holds, or prim.closest_approach_within(s,u) with horizon p.conflict_horizon holds and prim.closest_approach_distance(s,u) at that horizon is below p.conflict_clearance. Violated where such a contact or conflict exists; compliant where none does; unknown where a position, velocity or extent is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "'any person to drive or operate' is read through the vehicle's controlled motion; who or what controls it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d1",
+   "why": "Carelessness and imprudence are standards of the whole duty and about the driver's state of mind; they are read only through a collision or a serious conflict with another road user. Surrogate: verdicts are evidence, not a legal conclusion.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "In the city, the subject car on a highway drives on a course that brings it within the conflict clearance of a crossing car inside the horizon."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "In the city, the subject car on a highway follows traffic with every other road user's closest approach above the clearance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject car is at rest at a light on the highway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The subject car's speed is unrecorded, so whether it is being driven is undecided, while another car closes on it.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The subject car drives on a highway in the city with no other road user in the scene: decided for the subject alone."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle odometry and tracking sources"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "Hayward (1972) TTC; traffic-conflict technique literature"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger-car design dimensions (AASHTO design vehicle)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

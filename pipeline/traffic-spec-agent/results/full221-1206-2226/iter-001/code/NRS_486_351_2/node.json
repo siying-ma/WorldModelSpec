@@ -1,0 +1,325 @@
+{
+ "node_id": "NRS_486_351_2",
+ "law_refs": [
+  "NRS-486-351-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-486-041::motorcycle",
+   "ru.aggregate=DEF-NRS-486-038::moped",
+   "ru.aggregate=DEF-NRS-486-057::trimobile"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "S1",
+   "text": "2. Except as provided in subsection 3",
+   "role": "boilerplate"
+  },
+  {
+   "id": "S2",
+   "text": "a person shall not drive",
+   "role": "subject"
+  },
+  {
+   "id": "S3",
+   "text": "a motorcycle, moped or trimobile",
+   "role": "subject"
+  },
+  {
+   "id": "S4",
+   "text": "abreast of or overtake or pass another vehicle within the same traffic lane",
+   "role": "obligation"
+  },
+  {
+   "id": "S5",
+   "text": "3. Motorcycles and mopeds may",
+   "role": "exception"
+  },
+  {
+   "id": "S6",
+   "text": "with the consent of the drivers",
+   "role": "exception"
+  },
+  {
+   "id": "S7",
+   "text": "be operated no more than two abreast in a single traffic lane",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "S2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is 'the road user whose conduct a rule judges (the ego)': the person who drives is read through the vehicle the duty judges, the motorcycle, moped or trimobile of S3 (the mapping index maps 'a person' to ru.subject). 'drive' names who controls the vehicle, which is not observable; it is read through the vehicle's presence and conduct on the road (observable_reading, agency): a vehicle on the road is taken to be driven whoever or whatever controls it."
+  },
+  {
+   "span": "S3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped",
+    "ru.aggregate=DEF-NRS-486-057::trimobile"
+   ],
+   "derived": [],
+   "justification": "The three terms are admitted legal aggregates of this law (definitions table): ru.aggregate is 'membership of a legal aggregate: the atom's literal argument is an aggregate id'. DEF-NRS-486-041: “Motorcycle” means \"every motor vehicle equipped with a seat or a saddle for the use of the driver and designed to travel on not more than three wheels\", excluding an electric bicycle, an electric scooter, a tractor, an autocycle and a moped; DEF-NRS-486-038: “Moped” means \"a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine\"; DEF-NRS-486-057: “Trimobile” means \"every motor vehicle equipped with handlebars and a saddle seat and designed to travel with three wheels\", not \"a motorcycle with a sidecar\". The inclusions and exclusions are those the run's reading classifies under each id; the aggregates are never expanded into classes, and the admitted trimobile aggregate is claimed rather than the class atom ru.trimobile. The mapping index maps 'a motorcycle or moped' to the same two aggregates (NRS_486_351_1)."
+  },
+  {
+   "span": "S4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.interaction.abreast",
+    "drv.interaction.passes_from_behind",
+    "drv.interaction.wholly_behind"
+   ],
+   "justification": "'another vehicle': ru.aggregate=DEF-NRS-484A-320::vehicle, the admitted aggregate of \"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\" (excluding devices moved by human power, electric bicycles, electric personal assistive mobility devices and electric scooters, as the reading classifies them); 'another' excludes s itself (same). 'within the same traffic lane': st.lane is \"a longitudinal strip of roadway for one line of vehicles\" and rel.occupies is \"a road user's footprint overlaps a lane / region\"; the same lane is one lane variable both footprints overlap (st.lane is not used for a half of the roadway or a lateral position within a lane: membership is read by occupancy, not offset). The mapping index maps 'traffic lane' to st.lane (NRS_486_341, NRS_486_351_1): 'traffic' here only names the lane and decides no membership. 'abreast of': drv.interaction.abreast, \"Road user a rides abreast of road user b at the observation: the two are side by side in one rank, travelling the same way\", called with s and the other vehicle, with heading tolerance p.following_heading_tolerance and the lateral gap p.in_lane_abreast_lateral_gap (a lane width, so that any two bodies overlapping along the heading on one lane count as side by side). 'pass': a vehicle passing another within one lane is side by side with it in that lane while it passes, so passing that does not complete an overtaking is read through the same abreast state (reading). 'overtake': drv.interaction.passes_from_behind, \"Road user a passes road user b from behind at the observation: a draws wholly ahead of b, measured along b's heading, having come up from wholly behind b\" (an event, with heading tolerance p.following_heading_tolerance), joined with the requirement that s and b have overlapped one and the same lane at every observation since s was last wholly behind b (drv.interaction.wholly_behind, \"a is to the rear of b and no part of a's body is abreast of b's\", read through 'since'), so that an overtaking made from an adjacent lane is not within the same traffic lane."
+  },
+  {
+   "span": "S5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped"
+   ],
+   "derived": [],
+   "justification": "'Motorcycles and mopeds': the admitted aggregates DEF-NRS-486-041::motorcycle (\"every motor vehicle equipped with a seat or a saddle for the use of the driver\") and DEF-NRS-486-038::moped (\"a motor-driven scooter, motor-driven cycle or similar vehicle\"); ru.aggregate is 'membership of a legal aggregate'. The permission names both road users of the rank, so both s and the other vehicle must be of one of the two aggregates; a trimobile is not named and stays under the prohibition. 'may' is the permission the exception grants: where it holds, riding abreast meets the duty."
+  },
+  {
+   "span": "S7",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.interaction.abreast"
+   ],
+   "justification": "'two abreast': drv.interaction.abreast, \"the two are side by side in one rank, travelling the same way\", of s and the other road user, with the same parameters as in S4. 'in a single traffic lane': st.lane, \"a longitudinal strip of roadway for one line of vehicles\", the lane both footprints overlap (rel.occupies, \"a road user's footprint overlaps a lane / region\"), the same lane variable the abreast branch of S4 binds. 'no more than two': the literal count two: the rank of s within that lane holds no road user other than s and the other road user, read as the count of road users v other than s whose footprint overlaps that lane and that s is abreast of, plus s itself, at most two. 'be operated' is read through the vehicles' presence on the lane (agency), as 'drive' in S2."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "S6",
+   "id": "fact.consent_to_travel_abreast",
+   "meaning": "the driver of the first road user consents to travelling abreast of the second road user within one traffic lane",
+   "kind": "consent",
+   "subjects": "user_pair",
+   "true_when": "the source holds a record (a group-ride arrangement, an intercom or radio exchange, an annotator's record of an agreed formation) that the driver of the first road user has agreed to travel abreast of the second road user in one lane, in force at the scene",
+   "false_when": "the source holds a record that the driver of the first road user has refused, or has withdrawn, agreement to travel abreast of the second road user at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "S5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "S6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "S7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped",
+    "ru.aggregate=DEF-NRS-486-057::trimobile"
+   ]
+  }
+ ],
+ "applicability": "s is a motorcycle (DEF-NRS-486-041), a moped (DEF-NRS-486-038) or a trimobile (DEF-NRS-486-057). The node applies at every observation of such a road user; the other vehicle is quantified inside the obligation, so a road user alone in the scene is judged and complies.",
+ "obligation": "At the observation there is no road user b, other than s, of the vehicle aggregate (DEF-NRS-484A-320::vehicle) such that either (A) or (B) holds. (A) Abreast within the same lane, not excepted: some lane l is overlapped by both s's and b's footprints (rel.occupies, st.lane) and s is abreast of b (drv.interaction.abreast s b, heading tolerance p.following_heading_tolerance, lateral gap p.in_lane_abreast_lateral_gap), and the exception of subsection 3 does not hold for s, b and l. The exception holds where s and b are each of the motorcycle or the moped aggregate (DEF-NRS-486-041::motorcycle, DEF-NRS-486-038::moped; a trimobile never), both drivers consent (fact.consent_to_travel_abreast declared true for (s, b) and for (b, s)), and the rank is no more than the literal two: the count of road users v other than s whose footprint overlaps l and of which s is abreast (same parameters), plus one for s, is at most two. (B) Overtaking within the same lane: s passes b from behind at the observation (drv.interaction.passes_from_behind s b, heading tolerance p.following_heading_tolerance), and since the last observation at which s lay wholly behind b (drv.interaction.wholly_behind s b) s and b have, at every observation, both overlapped some one lane (∃ lane l with rel.occupies s l and rel.occupies b l). The exception never excuses (B): subsection 3 permits riding two abreast, not overtaking within the lane. Violated where (A) or (B) holds for some such b; unknown where it could hold and an atom it reads is unobserved, or where the exception is decided by an absent consent declaration; compliant otherwise.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.in_lane_abreast_lateral_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "S2",
+   "why": "'a person shall not drive' names who controls the vehicle; the rule judges the vehicle's conduct on the road, a vehicle on the road being taken to be driven whoever or whatever controls it, and imposes no motion requirement on being abreast (a vehicle brought to rest beside another in the same lane is still driven abreast of it).",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "S4",
+   "why": "'pass' that does not complete an overtaking is read through the abreast state within the lane (a vehicle passing another inside one lane is side by side with it there); 'overtake' is read as passing from behind (drawing wholly ahead) while the two shared one lane at every observation since the overtaking vehicle was last wholly behind. Being abreast within one lane is read with a lateral gap bound of a lane width, so that the bound decides nothing the shared lane does not already decide.",
+   "kind": "reading"
+  },
+  {
+   "span": "S7",
+   "why": "'be operated' (and 'the drivers' of S6) name control of the vehicles, read through their presence on the lane and the declared consent of each.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a motorcycle, and b, a passenger car of the vehicle aggregate, travel the same way with both footprints overlapping one lane; their bodies overlap along s's heading (side by side). No consent is declared. (A) holds for b: violated."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s, a motorcycle, travels alone in its lane; no other road user is in the scene. No b exists: compliant, the duty binding the subject alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s is a passenger car (no motorcycle, moped or trimobile class) travelling side by side with a motorcycle in one lane: the node does not apply to s."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s, a motorcycle, and b, a car, both overlap one lane travelling the same way, but neither the longitudinal overlap nor the surface gap of their bodies, nor their extents, are observed on this source, so Core cannot compute them: whether s is abreast of b, or passes it, cannot be decided.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent",
+    "rel.surface_gap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s and b, two motorcycles, ride side by side in one lane; fact.consent_to_travel_abreast is declared true for (s, b) and for (b, s); no third road user overlaps the lane abreast of s. The exception holds: compliant."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As branch_1, but the consent is declared true for (s, b) only and false for (b, s): the drivers' consent is not shown, the exception does not hold: violated. Differs from branch_1 only in the second driver's consent."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "As branch_1 (two motorcycles abreast with mutual consent), but a third motorcycle also overlaps the same lane abreast of s: the rank is three, more than the literal two: violated."
+  },
+  {
+   "name": "branch_4",
+   "expected": "violated",
+   "narrative": "s, a trimobile, rides abreast of b, a motorcycle, in one lane with mutual consent declared: subsection 3 names only motorcycles and mopeds, so the exception does not hold: violated."
+  },
+  {
+   "name": "branch_5",
+   "expected": "violated",
+   "narrative": "s, a motorcycle, comes up from wholly behind b, a motorcycle, in the same lane, with mutual consent declared, stays in that lane alongside b and draws wholly ahead of it while both still overlap that lane: at the observation of drawing ahead (B) holds: violated, consent excusing only riding abreast."
+  },
+  {
+   "name": "branch_6",
+   "expected": "compliant",
+   "narrative": "s, a motorcycle, behind b, a car, in lane 1, moves wholly into the adjacent lane 2, passes b there (no lane shared while abreast), and returns to lane 1 wholly ahead of b: (A) never holds and (B) fails because s and b did not share a lane at every observation since s was last wholly behind b: compliant."
+  }
+ ],
+ "literals": [
+  {
+   "span": "S7",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviation in naturalistic driving data (about 25 degrees as an outer bound of travelling the same way along one lane)"
+  },
+  {
+   "name": "p.in_lane_abreast_lateral_gap",
+   "unit": "m",
+   "value": 3.7,
+   "convention": "largest lateral gap between the bodies of two road users side by side within one traffic lane: the width of a standard traffic lane (twelve feet), which no gap between two bodies on one lane exceeds, so that the bound decides nothing the shared lane does not",
+   "source": "AASHTO A Policy on Geometric Design of Highways and Streets, standard travel lane width of 12 ft"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.abreast": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "lateral_gap",
+     "m"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.passes_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.wholly_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

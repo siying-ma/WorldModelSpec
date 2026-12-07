@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 187519,
+  "stop_reason": "end_turn",
+  "session_id": "c8e3dd07-9696-4838-9481-36851d256a36",
+  "total_cost_usd": 1.6981159800000003,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 114067,
+   "cache_read_input_tokens": 971489,
+   "output_tokens": 21841,
+   "output_tokens_details": {
+    "thinking_tokens": 11471
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 114067,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 957,
+     "cache_read_input_tokens": 116780,
+     "cache_creation_input_tokens": 1998,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1998
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 21841,
+    "cacheReadInputTokens": 971489,
+    "cacheCreationInputTokens": 114067,
+    "webSearchRequests": 0,
+    "costUSD": 1.6981159800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11471,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 114067,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of six allowed runs: 7 witnesses pass, and the rule composes no other rule.\n\n**What the rule says** (`NRS_484B_270_2a_o2.lean`):\n- **Who it applies to:** s, a motor vehicle.\n- **When it applies:** s is passing a road user b that is a bicycle, an electric bicycle or an electric scooter. b must be moving, heading the same way as s, and in a lane L that has more than one lane in its direction. L must also have a left neighbour Ll that is:\n  - **available:** no road user other than s in Ll is side by side with s;\n  - **reasonably safe:** no road user other than s in Ll is closer to s than s's speed times the critical gap parameter.\n- **What s must do:** for every such b and L, s must not occupy L. The obligation repeats the whole selection of b, L and Ll so it refers to the same lane the applicability picked.\n\n**Gate runs:**\n1. **VACUOUS.** The \"available\" and \"reasonably safe\" comparisons only matter when someone is in the left lane, and no witness that expects a violation had anyone there. In `branch_1` the truck breaks both tests at once, so neither decided the verdict alone. I added `branch_3`, expected violated: the forbid scene plus a car about 56 m ahead in the left lane. That lane is still free and safe, and s stays in the cyclist's lane.\n2. **OK.**\n\n**Choices the node left open:**\n- I read \"surface gap\" as the straight-line distance between the two bodies, not just its along-road or across-road part.\n- The node's literal \"one\" (a count) is written as `.lit (Q.ofInt 1) .count`, because there is no unit constructor for counts. The gate accepted it.\n- I declared no narrowings, and I didn't write `node_report.json` because no doubt about the mapping is left.\n\n**Witnesses:** they all use one eastbound road with two lanes, and the car and cyclist are side by side at one moment only.\n- `forbid`: s stays in the cyclist's lane.\n- `permit`: s moves to the left lane before drawing level.\n- `idle`: s passes a slower car instead of a cyclist.\n- `blind`: forbid with the lane-neighbour records hidden.\n- `branch_1`: a truck is abreast of s in the left lane.\n- `branch_2`: a car is closing from 10 m behind in the left lane.\n- `branch_3`: described above.\n\nThe geometry is in the header comment of the witness file.\n\nFiles are in `library/` and in the run's `iter-001/code/` folder:\n- `TrafficSpec/Rules/NRS_484B/NRS_484B_270_2a_o2.lean`\n- `TrafficSpecWitness/NRS_484B/NRS_484B_270_2a_o2.lean`\n- `NRS_484B_270_2a_o2/task_result.md`",
+  "ttft_ms": 22962,
+  "type": "result",
+  "duration_ms": 447628,
+  "uuid": "e63e197e-9381-4595-8ac8-e4079d965585",
+  "ttft_stream_ms": 1193,
+  "time_to_request_ms": 445,
+  "first_content_frame_ms": 1193,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 21841,
+    "cacheReadInputTokens": 971489,
+    "cacheCreationInputTokens": 114067,
+    "webSearchRequests": 0,
+    "costUSD": 1.6981159800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11471,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 114067,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:59:54.525Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

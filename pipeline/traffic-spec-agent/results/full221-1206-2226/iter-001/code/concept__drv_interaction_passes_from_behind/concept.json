@@ -1,0 +1,75 @@
+{
+ "concept_id": "drv.interaction.passes_from_behind",
+ "kind": "formula",
+ "contract": "Road user a passes road user b from behind at the observation: a draws wholly ahead of b, measured along b's heading, having come up from wholly behind b. It is an event, true at the observation at which a lies wholly ahead of b along b's heading and did not at the observation before, where a lay wholly behind b at some earlier observation and was not wholly behind it at any observation since, and where the headings of a and b are aligned at the observation (rel.same_direction, with heading_tolerance the cosine of the largest angle between the headings still counted as aligned). Wholly ahead: a lies in front of b in b's frame (rel.bearing of a from b, longitudinal component positive) and the projections of the two bodies on b's heading share no length (rel.longitudinal_overlap of b and a, negative); wholly behind: the longitudinal component negative and no shared length. False at every other observation; unknown where the bearing, the overlap or the alignment, at the observation or at an observation the history depends on, is unobserved. Not denoted: on which side or in which lane a passes, how close it passes, whether b is moving or at rest, a road user moving the other way, or a road user never wholly behind b in the recording.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "heading_tolerance",
+   "unit": "ratio",
+   "meaning": "cosine of the largest angle between the two headings still counted as aligned"
+  }
+ ],
+ "elements": [
+  {
+   "span": "rel.bearing of a from b, longitudinal component positive",
+   "atoms": [
+    "rel.bearing"
+   ],
+   "concepts": [],
+   "justification": "rel.bearing: “direction of b from a in a's frame (for ‘on the right of’, ‘immediately to the rear’)”, read here with b as the frame, its longitudinal component giving ahead or behind."
+  },
+  {
+   "span": "rel.longitudinal_overlap of b and a, negative",
+   "atoms": [
+    "rel.longitudinal_overlap"
+   ],
+   "concepts": [],
+   "justification": "rel.longitudinal_overlap: “the length the two footprints' projections on that axis share, negative for the gap between the projections”, along b's heading: a negative value means the bodies are no longer side by side."
+  },
+  {
+   "span": "rel.same_direction, with heading_tolerance the cosine of the largest angle between the headings still counted as aligned",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "concepts": [],
+   "justification": "rel.same_direction: “headings aligned: the cosine of the angle between the headings is above its tolerance”."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "a, in the lane beside b with aligned heading, is wholly behind b at an earlier observation, is beside it at the following ones, and here lies wholly ahead of b for the first time."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "a, wholly behind b earlier, is still beside b here: their projections on b's heading share length."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As holds, but neither the bearing of a from b, nor the overlap of their bodies, nor the positions from which Core would compute them are observed at the observation.",
+   "masked": [
+    "rel.bearing",
+    "kin.position",
+    "rel.longitudinal_overlap"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_30_030"
+ ]
+}

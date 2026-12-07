@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 114959,
+  "stop_reason": "end_turn",
+  "session_id": "f6e7b736-e541-45f7-b7a3-35baaf9d3f91",
+  "total_cost_usd": 0.9607006200000001,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 67141,
+   "cache_read_input_tokens": 320241,
+   "output_tokens": 13607,
+   "output_tokens_details": {
+    "thinking_tokens": 6177
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 67141,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 637,
+     "cache_read_input_tokens": 70615,
+     "cache_creation_input_tokens": 1237,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1237
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 13607,
+    "cacheReadInputTokens": 320241,
+    "cacheCreationInputTokens": 67141,
+    "webSearchRequests": 0,
+    "costUSD": 0.9607006200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6177,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 67141,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed on the first run (1 of 6 used): `OK — 4 witnesses, 10 names, composes nothing`. I wrote the rule and witness files and finished.\n\n**Rule (`NRS_484B_297_6_o2`)**\n- **Who it covers:** anyone who counts as a pedestrian under the definition DEF-NRS-484A-165.\n- **When it applies:** the pedestrian is on no sidewalk and is on a travel region of some highway. It also has to have left a sidewalk of that highway while within `p.obstruction_reach` of an impassable section of the same highway, and stayed off every sidewalk since.\n- **What it requires:** the rule is violated if the following all held for the whole of the last `p.sidewalk_return_time`:\n  - the pedestrian was still off every sidewalk;\n  - a sidewalk of that highway was within `p.sidewalk_reach`;\n  - no impassable section of that highway was within `p.obstruction_reach`.\n\n  The obligation repeats the applicability's full description of which highway is meant, so both parts refer to the same highway.\n\nI made no readings of my own, so no narrowings are declared.\n\n**Witnesses:** one highway with a roadway and two sidewalks separated by an impassable section at x 18–28 m.\n- **forbid (violated):** the pedestrian steps off about 1.5 m before the section and walks past it. From about 5 m beyond the section it stays on the roadway for 15 s, with the sidewalk 1.25 m away.\n- **permit (compliant):** the pedestrian stays on the roadway beside the section.\n- **idle (not applicable):** the pedestrian stays on the sidewalk throughout.\n- **blind (unknown):** the forbid trace with `st.region_geometry` masked.\n\nI left no doubts open, so I didn't write `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 48296,
+  "type": "result",
+  "duration_ms": 295177,
+  "uuid": "3f998147-70ea-4f28-88df-fecd653d01ee",
+  "ttft_stream_ms": 1461,
+  "time_to_request_ms": 450,
+  "first_content_frame_ms": 1461,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 13607,
+    "cacheReadInputTokens": 320241,
+    "cacheCreationInputTokens": 67141,
+    "webSearchRequests": 0,
+    "costUSD": 0.9607006200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6177,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 67141,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:59:52.084Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

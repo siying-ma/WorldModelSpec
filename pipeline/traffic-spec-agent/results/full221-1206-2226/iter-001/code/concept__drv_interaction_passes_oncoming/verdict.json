@@ -1,0 +1,57 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 2 names, reads 2 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "rel.longitudinal_overlap",
+   "rel.oncoming"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"cmp\":\"gt\",\"lhs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}},{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"atom\":\"rel_oncoming\",\"params\":[{\"param\":\"$p0\"}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "cmp": "gt",
+     "lhs": {
+      "args": [
+       {
+        "var": "a"
+       },
+       {
+        "var": "b"
+       }
+      ],
+      "measure": "rel_longitudinal_overlap"
+     },
+     "rhs": {
+      "lit": {
+       "den": 1,
+       "num": 0
+      },
+      "unit": "metre"
+     }
+    },
+    {
+     "args": [
+      {
+       "var": "a"
+      },
+      {
+       "var": "b"
+      }
+     ],
+     "atom": "rel_oncoming",
+     "params": [
+      {
+       "param": "heading_tolerance"
+      }
+     ]
+    }
+   ]
+  },
+  "context": "92c3bb0a7b305bc0b52cf8cf",
+  "candidate_digest": "27cbcb4696cd78a135e2b7be6f746ec5f32cecf9b1080e9ee0108681383bcd6c"
+ }
+}

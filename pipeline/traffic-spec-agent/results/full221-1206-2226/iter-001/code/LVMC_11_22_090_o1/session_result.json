@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 102370,
+  "stop_reason": "end_turn",
+  "session_id": "ce0507c2-f8e9-4a9a-a563-59807ddb9b40",
+  "total_cost_usd": 0.9475903800000003,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 65076,
+   "cache_read_input_tokens": 485329,
+   "output_tokens": 12185,
+   "output_tokens_details": {
+    "thinking_tokens": 4345
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 65076,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 599,
+     "cache_read_input_tokens": 67935,
+     "cache_creation_input_tokens": 1852,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1852
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 12185,
+    "cacheReadInputTokens": 485329,
+    "cacheCreationInputTokens": 65076,
+    "webSearchRequests": 0,
+    "costUSD": 0.9475903800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4345,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65076,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_017rQ3iVFeyrhFgKLL78Zq2x",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_22_090_o1 --help 2>/dev/null | head -0; echo",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_22_090_o1 on the first counted run, with 6 witnesses. That used 1 of the 6 runs. An earlier run on the unchanged skeleton files wasn't counted.\n\n**The rule:**\n- **Who it applies to:** `s` must be a motor vehicle (`ru_aggregate s \"DEF-NRS-484A-130::motor_vehicle\"`).\n- **When it applies:** `s` is the ego vehicle and a door on its traffic side opens at this observation, i.e. it is open now and was not open at the previous one.\n- **What it requires:** no road user counted as traffic and not at rest gets close to `s` within the door-opening horizon. Close means a closest-approach centre distance below the door-opening clearance, using the two claimed closest-approach primitives. Those primitives also tie `u` to `s`, which satisfies the anchoring rule.\n\n**The witnesses:**\n- The four planned ones: violated, compliant, not applicable, and unknown (`sig.door_open` masked).\n- `branch_1` (compliant): a bicycle passes wide of the door, which tests the clearance bound.\n- `branch_2` (compliant): a bicycle has already passed and is riding away, which tests the horizon check.\n\n**Open doubt:** the record says \"no road user u *other than s*\", but I didn't write an explicit `same u s` exclusion. In Core, a road user never approaches itself because their relative velocity is zero, so `s` can never conflict with itself and the result is the same. An explicit exclusion would never change any witness's verdict, and the gate could have flagged it as `VACUOUS`. I recorded this in `node_report.json` for the reviewer to decide.\n\nI declared no narrowings. The run log and the choices I made are in `task_result.md`.",
+  "ttft_ms": 22183,
+  "type": "result",
+  "duration_ms": 193480,
+  "uuid": "8574044a-74e3-418c-90c8-dee7eb1411bf",
+  "ttft_stream_ms": 1270,
+  "time_to_request_ms": 423,
+  "first_content_frame_ms": 1271,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 12185,
+    "cacheReadInputTokens": 485329,
+    "cacheCreationInputTokens": 65076,
+    "webSearchRequests": 0,
+    "costUSD": 0.9475903800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4345,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65076,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:26:02.719Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

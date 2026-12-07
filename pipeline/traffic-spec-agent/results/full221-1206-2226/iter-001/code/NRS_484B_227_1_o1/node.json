@@ -1,0 +1,206 @@
+{
+ "node_id": "NRS_484B_227_1_o1",
+ "law_refs": [
+  "NRS-484B-227-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "subj",
+   "text": "1. Every vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t",
+   "text": "driven upon a divided highway",
+   "role": "trigger"
+  },
+  {
+   "id": "o1",
+   "text": "must be driven only upon the right-hand roadway",
+   "role": "obligation"
+  },
+  {
+   "id": "o2",
+   "text": "and must not be driven over, across or within any dividing space, barrier or section or make any left turn, semicircular turn or U-turn",
+   "role": "sibling"
+  },
+  {
+   "id": "ex",
+   "text": "except through an opening in the barrier or dividing section or space or at a crossover or intersection established by a public authority",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "subj",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicle' (DEF-NRS-484A-320: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway') is admitted as DEF-NRS-484A-320::vehicle; ru.aggregate, 'membership of a legal aggregate', one atom, never expanded."
+  },
+  {
+   "span": "t",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.on_way",
+    "st.median_or_divider",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "'Divided highway' (DEF-NRS-484A-070: 'a highway divided into two or more roadways by means of a physical barrier or dividing section'): a st.highway region ('the entire public way between its boundary lines'; not a stand-in for the roadway, which is read separately) on which (st.on_way, 'the public way ... a structure region lies on') a st.median_or_divider ('physical barrier or dividing section between roadways') and two distinct st.roadway regions ('separate roadways of a divided highway are separate') lie. 'driven upon': rel.occupies, 'a road user's footprint overlaps a lane / region', of that highway, the vehicle on the road taken to be driven (agency). The definition's 'constructed so as to impede the conflict of vehicular traffic traveling in opposite directions' is read through the divider's presence (status)."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.roadway",
+    "st.on_way"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "'the right-hand roadway' of a divided highway is the roadway whose designated direction is the vehicle's direction of travel; 'only upon' it is read as never travelling on a lane or roadway of the divided highway (st.lane, 'a longitudinal strip of roadway'; st.roadway, DEF-NRS-484A-220 'that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder') that the subject occupies (rel.occupies) against its designated direction: drv.motion.moves_against_carrier, 'Road user u moves along the carrier c against c's designated direction'. The concept reads velocity, not heading, so a vehicle merely angled is not counted."
+  },
+  {
+   "span": "ex",
+   "atoms": [
+    "rel.occupies",
+    "st.median_or_divider",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'through an opening in the barrier or dividing section or space or at a crossover': st.median_or_divider with its 'opening attribute where a crossover exists' true, occupied by the subject (rel.occupies); 'or intersection': st.intersection, 'the region where two roadways meet, bounded by the prolongation of their edges' (DEF-NRS-484A-105, 'The area embraced within the prolongation or connection of the lateral curb lines'; the alley exclusion is already in the contract), occupied by the subject. 'established by a public authority' (DEF-NRS-484A-195) is read through the opening's or intersection's presence on the map (status)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "ex",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, has its footprint on a highway h (rel.occupies s h) on which a median or divider lies (st.median_or_divider, st.on_way) and on which two distinct roadways lie (st.roadway, st.on_way): h is a divided highway.",
+ "obligation": "At each such observation, for every lane or roadway c lying on h (st.on_way) whose region s's footprint overlaps (rel.occupies), s does not move against c's designated direction (drv.motion.moves_against_carrier s c, speed tolerance p.halt_speed_tolerance, alignment tolerance p.following_heading_tolerance). Violated where it does on some such c; unknown where a direction, the motion or an occupancy is unobserved and could decide. Exception (meets_duty): an observation at which s's footprint overlaps an intersection, or a median or divider whose opening attribute is true, is compliant.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "'only upon the right-hand roadway' is read as travelling with the designated direction of every lane or roadway of the divided highway the vehicle is on; its presence on a median is judged by the second node.",
+   "kind": "reading"
+  },
+  {
+   "span": "t",
+   "why": "'driven' is read through the vehicle's presence and motion on the highway, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "ex",
+   "why": "'established by a public authority' is read through the presence of the opening, crossover or intersection on the map.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a divided highway, s drives on the left-hand roadway, moving against the designated direction of the lane it occupies, away from any intersection or opening."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives on the right-hand roadway of the divided highway, moving with its lanes' direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives on an undivided two-way highway: no median or divider lies on it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "On the divided highway, s moves along a lane whose designated direction is not recorded.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviation practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

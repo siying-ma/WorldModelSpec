@@ -1,0 +1,299 @@
+{
+ "node_id": "NRS_484B_363_1",
+ "law_refs": [
+  "NRS-484B-363-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b0",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "shall not drive a motor vehicle at a speed in excess of 15 miles per hour",
+   "role": "obligation"
+  },
+  {
+   "id": "c1",
+   "text": "in an area designated as a school zone",
+   "role": "condition"
+  },
+  {
+   "id": "xa",
+   "text": "except: (a) On a day on which school is not in session",
+   "role": "exception"
+  },
+  {
+   "id": "xb",
+   "text": "(b) During the period from a half hour after school is no longer in operation to a half hour before school is next in operation",
+   "role": "exception"
+  },
+  {
+   "id": "xc1",
+   "text": "(c) If the zone is designated by an operational speed limit beacon",
+   "role": "exception"
+  },
+  {
+   "id": "xc2",
+   "text": "during the hours when the pupils of the school are in class",
+   "role": "exception"
+  },
+  {
+   "id": "xc3",
+   "text": "and the yellow lights of the speed limit beacon are not flashing in the manner which indicates that the speed limit is in effect",
+   "role": "exception"
+  },
+  {
+   "id": "xd1",
+   "text": "or (d) If the zone is not designated by an operational speed limit beacon",
+   "role": "exception"
+  },
+  {
+   "id": "xd2",
+   "text": "during the times when the sign designating the school zone indicates that the speed limit is not in effect",
+   "role": "exception"
+  },
+  {
+   "id": "d9",
+   "text": "9. As used in this section, “speed limit beacon” means a device which is used in conjunction with a sign and equipped with two or more yellow lights that flash alternately to indicate when the speed limit in a school zone or school crossing zone is in effect",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. The person who drives is read through the motor vehicle it drives (agency reading on o1), as the mapping index maps 'A person' for NRS_484B_153_2."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle",
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "'drive' is read through the vehicle's controlled motion (ontology: 'a vehicle moving on the road is taken to be driven'). 'a motor vehicle' is the admitted aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails. The term does not include an electric bicycle or an electric scooter'); ru.aggregate: 'membership of a legal aggregate', the run's reading classifying the classes, never expanded into class atoms. 'at a speed in excess of' is kin.speed, 'magnitude of velocity' (m/s), compared strictly with the stated figure, carried as the literal 15 mph (converted to m/s). kin.speed has no 'not a stand-in' clause."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The area 'designated as a school zone' is read through its designation on the road: dev.zone_sign, 'a sign that begins or ends a signed zone along the road; kind ∈ {school, school_crossing, …}', of kind school and not an end sign, governing (dev.governs, 'the travel regions whose traffic the device controls') a travel region (st.travel_region, 'the union of the kinds a device can govern') that the subject's footprint overlaps (rel.occupies, 'a road user's footprint overlaps a lane / region'), as the mapping index maps 'when in a school zone' (LVMC_11_16_020). The ontology: 'Where the same category is also marked on the road by a sign (dev.zone_sign), the sign is the atom and the category is not.' The zone sign's 'not a stand-in for: whether the condition holds now — that is prim.conditions_hold' does not apply: the designation is read here and whether the sign's limit is in effect is exception (d). dev.governs' 'not a stand-in for: a position' does not apply: no halt place is read. DEF-NRS-484B-063 'those sections of streets which are adjacent to school property' is presumed from the designation (status reading)."
+  },
+  {
+   "span": "xc1",
+   "atoms": [
+    "dev.speed_limit_beacon",
+    "dev.governs",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.speed_limit_beacon: 'a pair or more of yellow lamps mounted with a speed sign, flashing alternately when the sign's limit is in effect', governing (dev.governs) the travel region r of the zone that the subject occupies (the region bound in c1). 'operational' is read through the beacon's presence with its flashing state recorded (status reading). The ontology's paragraph on the sign a beacon belongs to is not needed: the words read the beacon of the zone directly."
+  },
+  {
+   "span": "xc3",
+   "atoms": [
+    "dev.speed_limit_beacon"
+   ],
+   "derived": [],
+   "justification": "dev.speed_limit_beacon's 'flashing attribute': the yellow lights 'are not flashing in the manner which indicates that the speed limit is in effect' is the attribute false for every beacon governing r, the contract stating that the lamps flash 'alternately when the sign's limit is in effect'."
+  },
+  {
+   "span": "xd1",
+   "atoms": [
+    "dev.speed_limit_beacon",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'the zone is not designated by an operational speed limit beacon': no dev.speed_limit_beacon governs (dev.governs) the region r of the zone; decided only where what each beacon of the scene governs is observed."
+  },
+  {
+   "span": "xd2",
+   "atoms": [
+    "dev.zone_sign",
+    "prim.conditions_hold",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'the sign designating the school zone' is the zone sign z bound in c1 (dev.zone_sign governing r); it 'indicates that the speed limit is not in effect' where its structured conditions do not hold: prim.conditions_hold, 'the structured conditions of a device (dev.zone_sign, dev.regulatory_sign) hold at the observation for a road user', false. This is the zone sign's own exclusion ('whether the condition holds now — that is prim.conditions_hold') used as the contract directs."
+  },
+  {
+   "span": "d9",
+   "atoms": [
+    "dev.speed_limit_beacon"
+   ],
+   "derived": [],
+   "justification": "The section's definition of 'speed limit beacon' ('a device which is used in conjunction with a sign and equipped with two or more yellow lights that flash alternately to indicate when the speed limit in a school zone or school crossing zone is in effect') is what dev.speed_limit_beacon denotes: 'a pair or more of yellow lamps mounted with a speed sign, flashing alternately when the sign's limit is in effect'. It fixes the device xc1, xc3 and xd1 read."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "xa",
+   "id": "asm.school_session_day",
+   "meaning": "the trace's observations fall on a day on which the school served by the school zones and school crossing zones the trace's map contains is in session"
+  },
+  {
+   "span": "xb",
+   "id": "asm.school_operation_half_hour_period",
+   "meaning": "the trace's observations fall within the period that begins a half hour before the school served by the school zones and school crossing zones the trace's map contains is in operation and ends a half hour after it is no longer in operation, on the same day"
+  },
+  {
+   "span": "xc2",
+   "id": "asm.pupils_in_class_hours",
+   "meaning": "the trace's observations fall within the hours when the pupils of the school served by the school zones and school crossing zones the trace's map contains are in class"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "xa",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xb",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xc1",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xc2",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xc3",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xd1",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "xd2",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a motor vehicle (ru.aggregate DEF-NRS-484A-130::motor_vehicle). Read for each travel region r and zone sign z such that z is a dev.zone_sign of kind school that is not an end sign, z governs r (dev.governs), and s's footprint overlaps r at the observation (rel.occupies). The rule applies to s at the observation where for some such r and z none of the exceptions holds: (a) the trace declares asm.school_session_day false (a day on which school is not in session); (b) the trace declares asm.school_operation_half_hour_period false (the period from a half hour after school is no longer in operation to a half hour before it is next in operation); (c) some dev.speed_limit_beacon governs r, the trace declares asm.pupils_in_class_hours, and no beacon governing r is flashing at the observation; (d) no dev.speed_limit_beacon governs r and prim.conditions_hold of z for s is false at the observation. An undeclared assumption leaves its exception, and so the verdict wherever it matters, unknown.",
+ "obligation": "At the observation, s's speed (kin.speed) is at most 15 miles per hour (the literal, converted to m/s): violated where it exceeds it, compliant where it does not, unknown where the speed is unobserved.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "'A person shall not drive' is read through the motor vehicle's controlled motion: the vehicle moving on the road is taken to be driven, whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "c1",
+   "why": "The designation of the area as a school zone, and the definition's 'sections of streets which are adjacent to school property', are read through the school zone sign governing the region: the sign's presence is the evidence of the designation.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "xc1",
+   "why": "'operational' is read through the beacon installed and governing the zone's region, its state read from its flashing attribute; a beacon the source records is taken to be in operation.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "The trace declares a school session day, an observation within the half-hour operating period and pupils in class; s, a car, drives in a lane governed by a school zone sign whose conditions hold at the civil time, no beacon governs the lane, and s's speed exceeds 15 miles per hour."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s drives through the zone at a speed below 15 miles per hour."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives above 15 miles per hour in a lane that no school zone sign governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A speed limit beacon governs the zone's lane, the trace declares pupils in class, the beacon is not flashing, and s exceeds 15 miles per hour: exception (c)."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A speed limit beacon governs the zone's lane and is flashing, the trace declares session day and operating period, and s exceeds 15 miles per hour."
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "No beacon governs the zone's lane and the civil time falls outside the zone sign's time windows, so its conditions do not hold: exception (d)."
+  },
+  {
+   "name": "branch_4",
+   "expected": "not_applicable",
+   "narrative": "The trace declares that the observations fall on a day on which school is not in session: exception (a)."
+  },
+  {
+   "name": "branch_5",
+   "expected": "not_applicable",
+   "narrative": "The trace declares the observations outside the period from a half hour before school is in operation to a half hour after: exception (b)."
+  }
+ ],
+ "literals": [
+  {
+   "span": "o1",
+   "text": "15 miles per hour",
+   "value": 15,
+   "unit": "mph"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

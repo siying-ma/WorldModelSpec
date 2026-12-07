@@ -1,0 +1,229 @@
+{
+ "node_id": "LVMC_11_32_040",
+ "law_refs": [
+  "LVMC-11-32-040"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "When lane-directional-control signals are placed on the individual lanes of a street or highway",
+   "role": "trigger"
+  },
+  {
+   "id": "e2",
+   "text": "vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "e3",
+   "text": "may travel in any lane over which a green signal is shown",
+   "role": "permission"
+  },
+  {
+   "id": "e4",
+   "text": "but shall not enter or travel in",
+   "role": "obligation"
+  },
+  {
+   "id": "e5",
+   "text": "any lane over which a red signal is shown",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e1",
+   "atoms": [
+    "dev.lane_control_signal",
+    "dev.governs",
+    "st.lane",
+    "st.on_way",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "dev.lane_control_signal: 'an overhead per-lane signal; state in {green_down_arrow, red_x, yellow_x, yellow_arrow(dir), dark}' denotes a lane-directional-control signal; dev.governs ('the travel regions whose traffic the device controls — a lane ...') ties each head to its individual lane (st.lane, 'a longitudinal strip of roadway for one line of vehicles'); a position is not read, per the exclusion 'the region a device governs is not where a halt is required'. 'street or highway': a street is a highway inside a city (DEF-NRS-484A-265, 'the entire width between the boundary lines of every highway inside the territorial limits of a city'), so st.highway ('the entire public way between its boundary lines') covers both, and st.on_way ('the public way (a highway region) a structure region lies on') places the lane on it; the exclusion 'nearness to a way' does not apply. 'placed' is a legal status read through the feature's presence."
+  },
+  {
+   "span": "e2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'traffic' is admitted as DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel'); 'vehicular' selects its vehicle members, 'vehicle' as DEF-NRS-484A-320 defines it ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'). The table lists no term for 'vehicular'; PLAN.md states why DEF-NRS-484A-320::vehicle is claimed."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "dev.lane_control_signal",
+    "dev.governs",
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "A green signal over a lane is dev.lane_control_signal in state green_down_arrow governing that lane (dev.governs); travelling in it is the subject's footprint overlapping the lane (rel.occupies). The words grant a permission without 'only': they confine nothing and are carried as a permits case, never as a prohibition of travel elsewhere."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region",
+    "drv.motion.at_rest"
+   ],
+   "justification": "Entering the lane is drv.position.enters_region ('its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'); travelling in it is the footprint overlapping the lane (rel.occupies) while the subject is not at rest (drv.motion.at_rest, 'The road user is at rest at the observation'), since a vehicle standing still in the lane does not travel in it."
+  },
+  {
+   "span": "e5",
+   "atoms": [
+    "dev.lane_control_signal",
+    "dev.governs",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "A red signal over a lane is dev.lane_control_signal in state red_x governing that lane (dev.governs, st.lane). The lane is the one region the words single out: the obligation reads that lane."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "e3",
+   "name": "travel_green_lane",
+   "kind": "permits",
+   "situation": "The subject's footprint overlaps a lane governed by a lane control signal head showing green_down_arrow and overlaps no lane governed by a head showing red_x: the subject may travel there."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "e4",
+   "why": "The duty is the instruction a lane control signal governing the lane gives to the traffic in it."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject is vehicular traffic: a vehicle (DEF-NRS-484A-320::vehicle) that is traffic (DEF-NRS-484A-285::traffic); and some lane control signal head governs a lane that lies on a highway.",
+ "obligation": "At every observation, for every lane l lying on a highway (st.on_way) that a lane control signal head (dev.lane_control_signal) showing red_x governs (dev.governs): the subject does not enter l (drv.position.enters_region), and its footprint does not overlap l (rel.occupies) while it is not at rest (drv.motion.at_rest with p.halt_speed_tolerance).",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "e4",
+   "why": "'travel in' is read as overlapping the lane while not at rest; a vehicle standing still in the lane is not travelling in it.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Vehicle s moves from a lane under green_down_arrow into the neighbouring lane over which a lane control signal shows red_x; drv.position.enters_region s l rises."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Vehicle s travels in a lane governed by a head showing green_down_arrow and never overlaps the red_x lane beside it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No lane control signal head is in the scene; vehicle s travels along a lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Vehicle s travels in a lane under a lane control signal head whose governed lanes are unobserved; the head shows red_x.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "Vehicle s, disabled, stands at rest in a lane whose head turns to red_x and does not move."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The forbid scene with the red_x head governing the lane s enters."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes with every lane control signal head removed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "naturalistic driving data processing practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

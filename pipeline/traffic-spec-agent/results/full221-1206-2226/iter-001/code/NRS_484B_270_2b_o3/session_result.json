@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 187418,
+  "stop_reason": "end_turn",
+  "session_id": "a3c41985-22e1-4ec3-8ca4-5779a176a0a6",
+  "total_cost_usd": 1.5024053000000002,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 94901,
+   "cache_read_input_tokens": 812435,
+   "output_tokens": 22202,
+   "output_tokens_details": {
+    "thinking_tokens": 12100
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 94901,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 844,
+     "cache_read_input_tokens": 98103,
+     "cache_creation_input_tokens": 1509,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1509
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 22202,
+    "cacheReadInputTokens": 812435,
+    "cacheCreationInputTokens": 94901,
+    "webSearchRequests": 0,
+    "costUSD": 1.5024053000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12100,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 94901,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_014BXvmSeHhRdTg66JDi1DnC",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_270_2b_o3 2>&1 | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first counted run: all five witnesses give their planned verdicts and every claimed name is used. One budget run was spent; the earlier run on the untouched skeletons wasn't counted.\n\n**The rule** (`NRS_484B_270_2b_o3.lean`):\n- **Subject:** `s` is in the motor-vehicle aggregate.\n- **Applies when:** there is some other road user `b` that is a bicycle, electric bicycle or electric scooter, and:\n  - `b` is moving and heading the same way as `s`;\n  - `s` has passed `b` from behind, and `b` has stayed wholly behind `s` ever since;\n  - `b` is in a lane that is the only lane in its direction.\n- **Obligation:** for every such `b` and lane, while the gap between the bodies is less than `b`'s speed × `p.overtaking_reentry_headway`, `s` must not enter that lane or be in `b`'s path ahead. The obligation repeats the applicability's full selection of `b` and the lane.\n\n**Choices the node left open:**\n- Core's `Units` has no count constructor, so the literal \"one\" is written as `.lit (Units.ratio 1 1) .count`. The gate accepted it.\n- The gap is read without a component, so it is the distance between the nearest points of the two bodies.\n- \"Path ahead\" is called with the rider first, meaning `s` is in front of the rider within the rider's width, as the record's justification says.\n- I declared no narrowings of my own.\n\n**Witnesses** (0.5 s steps, car at 15 m/s, cyclist at 6 m/s, so the safe gap is 6 × 2 = 12 m):\n\n| Witness | Scene | Verdict |\n|---|---|---|\n| forbid | Car passes in the opposing lane, returns with a 5 m gap | violated |\n| permit | Same pass, returns with a 20 m gap | compliant |\n| idle | Car follows another car, no rider present | not applicable |\n| blind | The forbid scene with the gap, body sizes and overlap hidden | unknown |\n| branch_1 | One wide lane; car passes inside it and cuts in front of the cyclist with a 4 m gap | violated |\n\nI once tried to run an extra command alongside the gate by mistake. The shell refused it, so nothing else ran. I wrote no `node_report.json`, because no doubt about the record is left open.\n\nFiles are in the working directory:\n- task_result.md",
+  "ttft_ms": 77773,
+  "type": "result",
+  "duration_ms": 436946,
+  "uuid": "408137a3-38df-42ea-8746-8d402a4d3c36",
+  "ttft_stream_ms": 1254,
+  "time_to_request_ms": 513,
+  "first_content_frame_ms": 1255,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 22202,
+    "cacheReadInputTokens": 812435,
+    "cacheCreationInputTokens": 94901,
+    "webSearchRequests": 0,
+    "costUSD": 1.5024053000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12100,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 94901,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:59:50.548Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 258861,
+  "stop_reason": "end_turn",
+  "session_id": "1f4078eb-7aa0-4091-ad79-15383aa3d1f9",
+  "total_cost_usd": 1.9065365,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 120214,
+   "cache_read_input_tokens": 731395,
+   "output_tokens": 31258,
+   "output_tokens_details": {
+    "thinking_tokens": 16248
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 120214,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1082,
+     "cache_read_input_tokens": 122296,
+     "cache_creation_input_tokens": 2629,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2629
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 31258,
+    "cacheReadInputTokens": 731395,
+    "cacheCreationInputTokens": 120214,
+    "webSearchRequests": 0,
+    "costUSD": 1.9065365,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16248,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 120214,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second run (2 of 6 used), with all 21 witnesses passing. It also noted that 7 witnesses are \"not decided with the run's library as the rule-set members\". That is reported, not judged, and it is the first of the two doubts below.\n\n**Gate runs**\n1. **WITNESS_FAIL:** `blind` came out unknown because the door state was unobserved, not because of the masked speed. `drv.motion.standing` reads the doors.\n2. **OK:** after I set the subject's doors as observed closed in every scene.\n\n**The rule** (`NRS_484B_450_1b.lean`)\n- **Who it applies to:** a vehicle (the `DEF-NRS-484A-320::vehicle` aggregate) that is the judged road user (`ru_subject`).\n- **When it applies:** the vehicle is in front of an entrance of kind driveway, private road or property. Alley entrances are left out, as the node says. \"In front of\" means one of two things:\n  - the vehicle's footprint overlaps the entrance; or\n  - it is in a lane, abreast of the entrance along that lane, and its body is within `p.curbside_frontage_reach` of it.\n- **The duty:** not at rest, unless one of the four exceptions holds:\n  - **Other traffic:** another road user is queued in its path within `p.queue_standstill_gap`, or approaching to within `p.conflict_clearance` inside `p.conflict_horizon`.\n  - **Required by law:** some rule in the library requires the halt (`requiredBy`).\n  - **Police officer:** an officer's stop direction governs the lane the vehicle is in.\n  - **Traffic-control device:** the vehicle is halted at the stop line of a lane governed by a stop sign or a red signal, or a railway signal or gate is active over its lane.\n- I added `purposes := [.standingOrParking]` because the node declares that purpose, and the harness's version of the file didn't include it.\n- One choice the node left open: it says \"red_arrow\" without a direction, so I listed all four directions. I declared no narrowings.\n\n**Witnesses** (`NRS_484B_450_1b.lean` in `TrafficSpecWitness`): the 8 planned ones, plus `branch_3` to `branch_15`, each exercising one exception or condition. The \"required by law\" exception is tested through a small flagger rule supplied as the only library rule in every witness.\n\n**Open doubts** (written to `node_report.json` for the reviewer)\n- **\"Required by law\" (s5):** with the run's real library, this exception is unknown unless some rule there requires a halt. If none does, every at-rest verdict of this rule would be unknown instead of violated. That is what the \"7 witnesses not decided\" note points to.\n- **\"Stop, stand or park\" (s2):** \"standing\" is just \"at rest with no door open\", so it adds nothing to \"at rest\". Its only effect is an extra read of the door state, which is what caused the first failure.\n\n`task_result.md` in the working directory has the full record of runs and choices.",
+  "ttft_ms": 84955,
+  "type": "result",
+  "duration_ms": 294060,
+  "uuid": "717e3574-ed4c-4eb9-b6bf-b2d38dec2b0a",
+  "ttft_stream_ms": 1609,
+  "time_to_request_ms": 407,
+  "first_content_frame_ms": 1610,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 31258,
+    "cacheReadInputTokens": 731395,
+    "cacheCreationInputTokens": 120214,
+    "webSearchRequests": 0,
+    "costUSD": 1.9065365,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16248,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 120214,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:46:37.754Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

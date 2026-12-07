@@ -1,0 +1,74 @@
+{
+ "concept_id": "drv.road.yield_controlled_carrier",
+ "kind": "formula",
+ "contract": "The travel region c is a carrier whose traffic a device directs to halt or to give way before going on, at the observation: a stop sign (dev.stop_sign), a yield sign (dev.yield_sign), or a traffic signal head (dev.traffic_signal) displaying the state flashing_red governs c (dev.governs). False where no device of these kinds, in that state, is recorded as governing c and what each device present governs is observed; unknown where what a device present governs, or a governing head's state, is unobserved. Not denoted: where a halt is to be made, whether a road user on c halted or gave way, a steady red or any other signal indication, or which intersection c enters.",
+ "args": [
+  {
+   "name": "c",
+   "sort": "region"
+  }
+ ],
+ "params": [],
+ "elements": [
+  {
+   "span": "a stop sign (dev.stop_sign)",
+   "atoms": [
+    "dev.stop_sign"
+   ],
+   "concepts": [],
+   "justification": "dev.stop_sign is a \"regulatory sign requiring a full halt\"."
+  },
+  {
+   "span": "a yield sign (dev.yield_sign)",
+   "atoms": [
+    "dev.yield_sign"
+   ],
+   "concepts": [],
+   "justification": "dev.yield_sign is a \"regulatory sign requiring yielding without a mandatory halt\"."
+  },
+  {
+   "span": "a traffic signal head (dev.traffic_signal) displaying the state flashing_red",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "concepts": [],
+   "justification": "dev.traffic_signal is \"a signal head; state ∈ {... flashing_red ...}\"; a flashing red indication directs entering traffic to halt and give way as a stop sign does; a steady indication alternates priority and is excluded."
+  },
+  {
+   "span": "governs c (dev.governs)",
+   "atoms": [
+    "dev.governs",
+    "st.travel_region"
+   ],
+   "concepts": [],
+   "justification": "dev.governs is \"the travel regions whose traffic the device controls\"; it is read as control of c, never as a position where a halt is required (its exclusion). c is a region of the abstract kind st.travel_region."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A side-street lane is governed by a stop sign."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "A main-street lane is governed by no stop sign, no yield sign and no signal head, and the source observes what each device of the scene governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A stop sign stands near the lane, but the source does not report which regions it governs.",
+   "masked": [
+    "dev.governs"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_12_070_A_o1",
+  "LVMC_11_12_070_A_o2",
+  "LVMC_11_16_040"
+ ]
+}

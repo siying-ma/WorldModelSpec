@@ -1,0 +1,421 @@
+{
+ "node_id": "NRS_484B_603_1",
+ "law_refs": [
+  "NRS-484B-603-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "1. The fact that the speed of",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a2",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a3",
+   "text": "is lower than the prescribed limits does not relieve",
+   "role": "condition"
+  },
+  {
+   "id": "a4",
+   "text": "a driver",
+   "role": "subject"
+  },
+  {
+   "id": "a5",
+   "text": "from the duty to decrease speed",
+   "role": "obligation"
+  },
+  {
+   "id": "a6",
+   "text": "when approaching and crossing an intersection,",
+   "role": "condition"
+  },
+  {
+   "id": "a7",
+   "text": "when approaching and going around a curve,",
+   "role": "condition"
+  },
+  {
+   "id": "a8",
+   "text": "when approaching a hill crest,",
+   "role": "condition"
+  },
+  {
+   "id": "a9",
+   "text": "when traveling upon any narrow or winding highway,",
+   "role": "standard"
+  },
+  {
+   "id": "a10",
+   "text": "or when special hazards exist or may exist with respect to pedestrians or other traffic,",
+   "role": "standard"
+  },
+  {
+   "id": "a11",
+   "text": "or by reason of weather or other highway conditions,",
+   "role": "condition"
+  },
+  {
+   "id": "a12",
+   "text": "and speed must be decreased as may be necessary to avoid colliding with any person, vehicle or other conveyance on or entering a highway",
+   "role": "standard"
+  },
+  {
+   "id": "a13",
+   "text": "in compliance with legal requirements and the duty of all persons to use due care.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle, claimed whole."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484A-080: 'driver' means 'every person who drives or is in actual physical control of a vehicle'; driver is no aggregate, a relational role read through the vehicle's controlled motion, so the subject is the vehicle (admitted aggregate DEF-NRS-484A-320::vehicle) whose conduct is judged."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "The duty to decrease speed is read by the speed the vehicle travels at (kin.speed, 'magnitude of velocity', m/s), held to the bound the operationalization of a12 sets: the decrease is shown by its outcome. kin.speed is not acceleration, and no deceleration act is read."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.on_way",
+    "st.highway",
+    "st.sight_along_way"
+   ],
+   "derived": [],
+   "justification": "Approaching and crossing an intersection: the vehicle's footprint overlaps (rel.occupies) an intersection (st.intersection, DEF-NRS-484A-105 'the area embraced within the prolongation or connection of the lateral curb lines ... of the roadways of two highways') or a carrier whose entrance end is that intersection (st.lane_enters, 'a road user's approach to an intersection is a carrier it occupies whose entrance end is that intersection'), a travel region. The view of crossing traffic there is st.sight_along_way, 'the distance along a way ... within which another vehicle on that way ... could be seen from the road user's eye', of each other highway (st.highway) the intersection lies on (st.on_way, 'an intersection lies on every way that meets there')."
+  },
+  {
+   "span": "a7",
+   "atoms": [
+    "st.curvature",
+    "st.sight_distance"
+   ],
+   "derived": [],
+   "justification": "A curve is the horizontal curvature at the vehicle's position: st.curvature 'horizontal curvature of the roadway at a road user's position ... as a magnitude (1/m)', not the vehicle's own turning. Approaching a curve, the curve shortens the view ahead, read as st.sight_distance 'the distance along the road within which a vehicle at a point and another vehicle on the road could see each other'; neither is a stand-in for the other: the curve's degree enters the bound through both."
+  },
+  {
+   "span": "a8",
+   "atoms": [
+    "st.crest",
+    "st.region_geometry",
+    "st.sight_distance"
+   ],
+   "derived": [],
+   "justification": "A hill crest is st.crest, 'the place on a roadway's longitudinal profile where the slope changes from rising to falling ... carried as a region', approached where the ground distance to it (st.region_geometry) is within the vicinity reach; the view it restricts is st.sight_distance, read beside it (the crest is 'not a stand-in for ... the view a crest restricts', so both are read)."
+  },
+  {
+   "span": "a11",
+   "atoms": [
+    "env.precipitation",
+    "env.wet_road",
+    "env.ice_or_snow",
+    "env.visibility",
+    "env.darkness"
+   ],
+   "derived": [],
+   "justification": "Weather and highway conditions are the environment atoms the ontology keeps for speed standards: env.precipitation 'rain or snow falling', env.wet_road 'road surface wet, standing water', env.ice_or_snow 'road surface icy or snow-covered', env.visibility 'visibility distance (fog, dust, smoke)', env.darkness 'insufficient natural light'. Each enters the bound by degree: the surface selects the deceleration, the visibility and the darkness bound the distance seen."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a9",
+   "standard": "narrow or winding highway",
+   "concepts": [
+    "st.lane_width",
+    "kin.extent",
+    "rel.occupies",
+    "st.lane",
+    "st.curvature"
+   ],
+   "params": [
+    "p.lane_keeping_deviation_per_speed",
+    "p.curve_lateral_acceleration",
+    "p.curvature_resolution"
+   ],
+   "convention": "Narrow is read by degree through the lateral margin: where the vehicle occupies a lane, the lane's width (st.lane_width) less the vehicle's width (kin.extent) must be at least twice its speed times p.lane_keeping_deviation_per_speed (the lane-keeping deviation grows with speed). Winding is read through the curvature at its position (st.curvature): the speed squared times the curvature must not exceed p.curve_lateral_acceleration (horizontal curve side-friction design); a curvature above p.curvature_resolution marks a curve that limits the view (a12).",
+   "surrogate": false
+  },
+  {
+   "span": "a10",
+   "standard": "special hazards exist or may exist with respect to pedestrians or other traffic",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.perception_reaction_time"
+   ],
+   "convention": "A special hazard is a pedestrian (admitted aggregate DEF-NRS-484A-165::pedestrian) or other road user of the traffic aggregate (DEF-NRS-484A-285::traffic) whose centre approaches the vehicle's within p.conflict_horizon to a closest-approach distance below p.conflict_clearance (traffic-conflict technique time-to-collision threshold); for each such road user the vehicle's stopping distance at its speed (perception-reaction time plus braking at the surface deceleration of a12) must not exceed the gap between their bodies (rel.surface_gap).",
+   "surrogate": false
+  },
+  {
+   "span": "a12",
+   "standard": "speed must be decreased as may be necessary to avoid colliding",
+   "concepts": [
+    "kin.speed",
+    "drv.interaction.in_path_ahead",
+    "rel.surface_gap",
+    "rel.occupies",
+    "st.highway",
+    "st.sight_distance",
+    "env.visibility",
+    "env.darkness",
+    "env.wet_road",
+    "env.precipitation",
+    "env.ice_or_snow"
+   ],
+   "params": [
+    "p.perception_reaction_time",
+    "p.stopping_deceleration_dry",
+    "p.stopping_deceleration_wet",
+    "p.stopping_deceleration_ice",
+    "p.headlamp_sight_distance",
+    "p.crest_vicinity_reach"
+   ],
+   "convention": "Stopping-sight-distance model: the stopping distance d = v·p.perception_reaction_time + v²/(2a), a being p.stopping_deceleration_ice on an icy or snow-covered surface, p.stopping_deceleration_wet on a wet surface or under precipitation, p.stopping_deceleration_dry otherwise (Term.cond). At every observation d must not exceed the body gap (rel.surface_gap) to every road user of the scene, of any class, that lies in the vehicle's path ahead (drv.interaction.in_path_ahead) with its footprint on a highway; must not exceed env.visibility; and in darkness must not exceed p.headlamp_sight_distance. Where the vehicle overlaps an intersection or a carrier entering one, lies within p.crest_vicinity_reach of a crest, or is on a curve (curvature above p.curvature_resolution), d must not exceed st.sight_distance at its position, and at an intersection also st.sight_along_way of each other highway the intersection lies on.",
+   "surrogate": true
+  },
+  {
+   "span": "a13",
+   "standard": "the duty of all persons to use due care",
+   "concepts": [
+    "kin.speed",
+    "rel.surface_gap",
+    "drv.interaction.in_path_ahead"
+   ],
+   "params": [
+    "p.perception_reaction_time",
+    "p.stopping_deceleration_dry"
+   ],
+   "convention": "Due care, a standard of the driver's state of mind, has only a surrogate: it is read through the same stopping-distance bound of a12 (perception-reaction time plus braking), which the vehicle's speed must meet toward every road user in its path ahead.",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "a3",
+   "why": "The words deny that a speed below the prescribed limits relieves the duty: the duty is the same whatever the posted limit, so no condition is read.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (every observation of it): the duty to decrease speed as necessary to avoid colliding holds wherever it travels, its listed occasions entering the bound as factors.",
+ "obligation": "s's speed v (kin.speed) meets every bound of the operationalizations at the observation: (1) its stopping distance d (v times p.perception_reaction_time plus v squared over twice the surface deceleration: ice/snow, wet or precipitation, dry) is at most the body gap to every road user on a highway in its path ahead (drv.interaction.in_path_ahead) and to every pedestrian or traffic road user approaching it within p.conflict_horizon to a closest-approach distance below p.conflict_clearance; (2) d is at most env.visibility, and in darkness at most p.headlamp_sight_distance; (3) where s overlaps an intersection or a carrier entering one, lies within p.crest_vicinity_reach of a crest, or the curvature at s exceeds p.curvature_resolution, d is at most st.sight_distance at s, and at an intersection at most st.sight_along_way of each other highway it lies on; (4) v squared times st.curvature is at most p.curve_lateral_acceleration; (5) where s occupies a lane, the lane width less s's width is at least twice v times p.lane_keeping_deviation_per_speed. A surrogate: verdicts are evidence, not a legal conclusion.",
+ "params": [
+  "p.perception_reaction_time",
+  "p.stopping_deceleration_dry",
+  "p.stopping_deceleration_wet",
+  "p.stopping_deceleration_ice",
+  "p.headlamp_sight_distance",
+  "p.curve_lateral_acceleration",
+  "p.crest_vicinity_reach",
+  "p.curvature_resolution",
+  "p.lane_keeping_deviation_per_speed",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "a5",
+   "why": "The duty to decrease speed is read by its outcome, the speed being within the bound at each observation, not by a deceleration observed.",
+   "kind": "reading"
+  },
+  {
+   "span": "a12",
+   "why": "The listed occasions are read as factors of one bound that holds at every observation; approaching a curve is read through the sight distance the curve shortens and through the curvature once on it, the ontology carrying no curvature ahead of the road user.",
+   "kind": "reading"
+  },
+  {
+   "span": "a12",
+   "why": "'other highway conditions' is read only through the surface and visibility atoms the bound reads.",
+   "kind": "reading"
+  },
+  {
+   "span": "a13",
+   "why": "'in compliance with legal requirements' is read as qualifying the decrease the bound demands; no other rule's verdict is read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car travels at 20 m/s on a dry curve of curvature 0.02 1/m (v squared times curvature 8 m/s², above the curve bound); no other road users."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car travels at 10 m/s on a straight dry road in daylight, sight distance 200 m, visibility 1000 m, no road user ahead or approaching."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The judged road user is a pedestrian walking on a sidewalk: no vehicle is judged."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car approaches an intersection behind a pedestrian crossing 10 m ahead; its speed is unobserved.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A car travels at 15 m/s on a straight dry road with a pedestrian in its path 10 m ahead on the roadway: its stopping distance exceeds the gap."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.perception_reaction_time",
+   "unit": "s",
+   "value": 1.5,
+   "convention": "driver perception-reaction time to an unexpected hazard in the roadway, such as a pedestrian stepping out: the time before braking begins, during which the vehicle travels at its speed",
+   "source": "AASHTO stopping sight distance model"
+  },
+  {
+   "name": "p.stopping_deceleration_dry",
+   "unit": "m/s^2",
+   "value": 4.5,
+   "convention": "deceleration a driver applies when stopping for a hazard on a dry pavement: a firm but controlled braking level, above the stopping-sight-distance design value for wet pavement",
+   "source": "AASHTO stopping sight distance model"
+  },
+  {
+   "name": "p.stopping_deceleration_wet",
+   "unit": "m/s^2",
+   "value": 3.4,
+   "convention": "deceleration of the stopping-sight-distance design model, chosen so that most drivers can stop on a wet pavement",
+   "source": "AASHTO stopping sight distance model"
+  },
+  {
+   "name": "p.stopping_deceleration_ice",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration achievable on an icy or snow-covered surface, a tyre-road friction of about 0.15",
+   "source": "tyre-road friction measurements on ice and snow"
+  },
+  {
+   "name": "p.headlamp_sight_distance",
+   "unit": "m",
+   "value": 75.0,
+   "convention": "distance a low-beam headlamp illuminates the road ahead at night: in darkness a driver sees no farther",
+   "source": "headlamp sight distance design practice"
+  },
+  {
+   "name": "p.curve_lateral_acceleration",
+   "unit": "m/s^2",
+   "value": 2.0,
+   "convention": "largest lateral acceleration a driver accepts in a horizontal curve: the side-friction factor of horizontal curve design, about 0.2, times g",
+   "source": "AASHTO horizontal curve design"
+  },
+  {
+   "name": "p.crest_vicinity_reach",
+   "unit": "m",
+   "value": 150.0,
+   "convention": "ground distance from a crest within which a vehicle is on the approach to or near it, the crest limiting the view along the road there: about the stopping sight distance at rural highway speed over which a crest vertical curve is designed",
+   "source": "AASHTO crest vertical curve design"
+  },
+  {
+   "name": "p.curvature_resolution",
+   "unit": "1/m",
+   "value": 0.001,
+   "convention": "curvature resolution of map geometry: a horizontal curvature whose magnitude is at or below it reads as straight road",
+   "source": "map geometry resolution"
+  },
+  {
+   "name": "p.lane_keeping_deviation_per_speed",
+   "unit": "s",
+   "value": 0.02,
+   "convention": "lateral lane-keeping deviation per unit of speed: a vehicle's lateral position wanders by about this many metres for each metre per second of its speed, so the margin between its body and each lane edge must exceed speed times this value",
+   "source": "naturalistic lane-keeping studies"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger vehicle dimensions"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

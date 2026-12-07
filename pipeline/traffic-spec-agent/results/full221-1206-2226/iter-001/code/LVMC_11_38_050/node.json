@@ -1,0 +1,214 @@
+{
+ "node_id": "LVMC_11_38_050",
+ "law_refs": [
+  "LVMC-11-38-050"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+   "ru.moped"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "No driver of a motorcycle",
+   "role": "subject"
+  },
+  {
+   "id": "g2",
+   "text": "or motor scooter",
+   "role": "subject"
+  },
+  {
+   "id": "g3",
+   "text": "shall pass other vehicles",
+   "role": "obligation"
+  },
+  {
+   "id": "g4",
+   "text": "in between lanes of traffic traveling in the same direction",
+   "role": "condition"
+  },
+  {
+   "id": "g5",
+   "text": "authorized emergency vehicles excepted",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle"
+   ],
+   "derived": [],
+   "justification": "'motorcycle' is admitted as DEF-NRS-484A-135::motorcycle ('every motor vehicle equipped with a seat or saddle for the use of the driver and designed to travel on not more than three wheels ...'); ru.aggregate is 'membership of a legal aggregate'. 'driver' (DEF-NRS-484A-080) is read through the machine's controlled motion, never membership."
+  },
+  {
+   "span": "g2",
+   "atoms": [
+    "ru.moped"
+   ],
+   "derived": [],
+   "justification": "'motor scooter' has no applicable definition; a motor-driven scooter is a moped ('a motor-driven scooter, motor-driven cycle or similar vehicle ... propelled by a small engine', NRS 484A.125), which ru.moped carries ('Legal classification: ... a moped under one of NRS 484A.125 and NRS 486.038'); larger scooters are motorcycles (g1). Same reading as LVMC_11_38_030."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "'other vehicles' is admitted as DEF-NRS-484A-320::vehicle, a road user quantified inside the rule and distinct from the subject. Passing is drv.interaction.passes_alongside, proposed here: 'Road user a moves past road user b at the observation, side by side with it and faster than it, travelling the same way'; the other vehicle may be moving or at rest in its lane."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_adjacency",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "Lanes of traffic travelling in the same direction are two lanes that are neighbours under st.lane_adjacency ('left / right neighbouring lane of the same direction, lying side by side with it'); its exclusion 'the marking between two lanes' does not apply, since the rule reads the subject's footprint (rel.occupies, 'a road user's footprint overlaps a lane / region') overlapping both lanes (st.lane), which is riding in between them, not the marking. The vehicle passed is traffic in one of them ('traffic', admitted as DEF-NRS-484A-285::traffic: 'vehicles ... using any highway for purposes of travel'), its footprint overlapping one of the two lanes."
+  },
+  {
+   "span": "g5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'authorized emergency vehicle' is admitted as DEF-NRS-484A-020::authorized_emergency_vehicle ('a vehicle permitted to depart from certain traffic laws when equipped and operated in the manner provided by law'). The words except the class only, naming no lamp, siren or emergency, so the class alone carries the exception; it is read on the subject, the driver whose passing the sentence forbids."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "g5",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-135::motorcycle",
+    "ru.moped"
+   ]
+  }
+ ],
+ "applicability": "The subject is a motorcycle (DEF-NRS-484A-135::motorcycle) or a moped (ru.moped), and is not an authorized emergency vehicle (DEF-NRS-484A-020::authorized_emergency_vehicle).",
+ "obligation": "At no observation is there a road user b other than the subject, of DEF-NRS-484A-320::vehicle and DEF-NRS-484A-285::traffic, and two lanes l1 and l2 that are neighbours of the same direction (st.lane_adjacency), such that the subject's footprint overlaps both l1 and l2 (rel.occupies), b's footprint overlaps l1 or l2, and the subject passes alongside b (drv.interaction.passes_alongside with heading tolerance p.following_heading_tolerance and speed tolerance p.halt_speed_tolerance).",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "g1",
+   "why": "'driver' is read through the machine's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "g3",
+   "why": "Passing in between lanes is read where the subject's footprint straddles two same-direction neighbouring lanes while it moves abreast of and faster than a vehicle in one of them; a pass made wholly inside one lane beside a vehicle in that lane is not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Motorcycle s rides straddling the line between neighbouring same-direction lanes l1 and l2 (rel.occupies both) and moves abreast of car b, stopped in queue in l1, faster than b."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Motorcycle s overtakes car b travelling in l1 while riding wholly within l2."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject is a passenger car (ru.motor_vehicle) straddling two lanes while passing another car."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Motorcycle s overlaps two lanes while passing car b in one of them; whether the two lanes are neighbours of the same direction is unobserved.",
+   "masked": [
+    "st.lane_adjacency"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "Motorcycle s of DEF-NRS-484A-020::authorized_emergency_vehicle passes car b straddling two same-direction lanes."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "Motorcycle s rides alone on a multilane road straddling a lane line; no other vehicle is in the scene: the duty binds s alone and is met."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-level trajectory analysis practice"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "naturalistic driving data processing practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

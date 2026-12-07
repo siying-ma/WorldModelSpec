@@ -1,0 +1,169 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 3 names, reads 3 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "rel.bearing",
+   "rel.longitudinal_overlap",
+   "rel.same_direction"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"atom\":\"rel_same_direction\",\"params\":[{\"param\":\"$p0\"}]},{\"and\":[{\"rises\":{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"},{\"lit\":\"ahead\"}],\"atom\":\"rel_bearing\",\"params\":[]},{\"cmp\":\"lt\",\"lhs\":{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}}]}},{\"since\":[{\"not\":{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"},{\"lit\":\"behind\"}],\"atom\":\"rel_bearing\",\"params\":[]},{\"cmp\":\"lt\",\"lhs\":{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}}]}},{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"},{\"lit\":\"behind\"}],\"atom\":\"rel_bearing\",\"params\":[]},{\"cmp\":\"lt\",\"lhs\":{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}}]}]}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "args": [
+      {
+       "var": "a"
+      },
+      {
+       "var": "b"
+      }
+     ],
+     "atom": "rel_same_direction",
+     "params": [
+      {
+       "param": "heading_tolerance"
+      }
+     ]
+    },
+    {
+     "and": [
+      {
+       "rises": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "b"
+           },
+           {
+            "var": "a"
+           },
+           {
+            "lit": "ahead"
+           }
+          ],
+          "atom": "rel_bearing",
+          "params": []
+         },
+         {
+          "cmp": "lt",
+          "lhs": {
+           "args": [
+            {
+             "var": "b"
+            },
+            {
+             "var": "a"
+            }
+           ],
+           "measure": "rel_longitudinal_overlap"
+          },
+          "rhs": {
+           "lit": {
+            "den": 1,
+            "num": 0
+           },
+           "unit": "metre"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "since": [
+        {
+         "not": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "b"
+             },
+             {
+              "var": "a"
+             },
+             {
+              "lit": "behind"
+             }
+            ],
+            "atom": "rel_bearing",
+            "params": []
+           },
+           {
+            "cmp": "lt",
+            "lhs": {
+             "args": [
+              {
+               "var": "b"
+              },
+              {
+               "var": "a"
+              }
+             ],
+             "measure": "rel_longitudinal_overlap"
+            },
+            "rhs": {
+             "lit": {
+              "den": 1,
+              "num": 0
+             },
+             "unit": "metre"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "b"
+            },
+            {
+             "var": "a"
+            },
+            {
+             "lit": "behind"
+            }
+           ],
+           "atom": "rel_bearing",
+           "params": []
+          },
+          {
+           "cmp": "lt",
+           "lhs": {
+            "args": [
+             {
+              "var": "b"
+             },
+             {
+              "var": "a"
+             }
+            ],
+            "measure": "rel_longitudinal_overlap"
+           },
+           "rhs": {
+            "lit": {
+             "den": 1,
+             "num": 0
+            },
+            "unit": "metre"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "context": "76b06b91f5713a5a29b7822d",
+  "candidate_digest": "136381f7d3d945cc76704a37c4e2d0acb4af874aebb58d60ec18266efc02c6bd"
+ }
+}

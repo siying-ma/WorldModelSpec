@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "t1",
+   "why": "The words say 'a steady red with a green turn arrow'. The record's element says 'circular_red together with a green_arrow' and gives no direction. The rule reads the arrow as green_arrow(left), green_arrow(right) or green_arrow(u_turn), which leaves out green_arrow(straight) because a straight-through arrow is not a turn arrow. If the record meant every green_arrow direction, the rule's trigger is narrower than the record's.",
+   "check": "Decide whether a steady red with only a straight green arrow should engage this rule. If it should, the rule must add green_arrow(straight)."},
+  {"span": "t4",
+   "why": "The applicability limb 'occupies x having entered it from such a carrier while its head so displayed' is written as since(rel_occupies s x)(rel_occupies s c and the head shows red with the turn arrow). This also holds when s was in c while the head showed red with the arrow and the display changed at the observation where s entered x. That entry happened after the display ended.",
+   "check": "Confirm that 'entered it from such a carrier while its head so displayed' allows the display to have held at the last observation in the carrier rather than at the moment of entry."}
+]}

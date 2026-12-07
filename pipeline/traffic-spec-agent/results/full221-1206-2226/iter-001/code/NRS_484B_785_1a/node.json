@@ -1,0 +1,222 @@
+{
+ "node_id": "NRS_484B_785_1a",
+ "law_refs": [
+  "NRS-484B-785-1a"
+ ],
+ "permission": true,
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "p1",
+   "text": "1. Except as otherwise provided in an ordinance",
+   "role": "exception"
+  },
+  {
+   "id": "p2",
+   "text": "enacted pursuant to NRS 484A.469",
+   "role": "condition"
+  },
+  {
+   "id": "p3",
+   "text": "[DEF-LVMC-11-40-185-A],",
+   "role": "reference"
+  },
+  {
+   "id": "p4",
+   "text": "an electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "p5",
+   "text": "may be operated:",
+   "role": "permission"
+  },
+  {
+   "id": "p6",
+   "text": "(a) On a roadway, bicycle lane, path or route",
+   "role": "condition"
+  },
+  {
+   "id": "p7",
+   "text": "at a speed of not more than 15 miles per hour;",
+   "role": "condition"
+  },
+  {
+   "id": "p8",
+   "text": "and",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "p1",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "source_spans": [
+    "p3"
+   ],
+   "justification": "What the ordinance provides otherwise is borrowed from LVMC 11.40.185(A): \"Unless otherwise designated or posted, an electric bicycle or an electric scooter may be operated on a public roadway or sidewalk, or a lane, path, or route designated for bicycle, electric bicycle, or electric scooter use.\" Its permission is the same or wider for the places this line names; it provides otherwise where a place is posted against such use: a dev.regulatory_sign (\"a point regulation by catalogue code\") of code bicycle_ebike_escooter_prohibited (\"prohibits riding a bicycle, an electric bicycle or an electric scooter\") whose conditions hold (prim.conditions_hold) governs (dev.governs) a travel region the scooter's footprint overlaps (rel.occupies, st.travel_region). There the permission is lifted."
+  },
+  {
+   "span": "p4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "\"electric scooter\" is the admitted aggregate DEF-NRS-484B-018 (\"a vehicle with handlebars and an electric motor that is designed to be ridden on in an upright or seated position\"), claimed as ru.aggregate."
+  },
+  {
+   "span": "p5",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"may be operated\": the scooter's controlled motion, the negation of drv.motion.at_rest (\"complete cessation from movement, observed on the sampled speed\", kin.speed) with p.halt_speed_tolerance."
+  },
+  {
+   "span": "p6",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.bicycle_lane_or_path"
+   ],
+   "derived": [],
+   "justification": "\"On a roadway\": the footprint overlaps (rel.occupies) a st.roadway (\"the part of a highway improved for vehicular traffic, excluding shoulder\"); \"bicycle lane, path or route\": a st.bicycle_lane_or_path (\"lane or separate path reserved for bicycles and the devices a jurisdiction groups with them\"); a route along a roadway is on the roadway. \"bicycle\" here names the lane's reservation, not a road user, so it claims no aggregate."
+  },
+  {
+   "span": "p7",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "\"at a speed of not more than 15 miles per hour\": the scooter's kin.speed (\"magnitude of velocity\") at most the literal 15 mph."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "p2",
+   "id": "asm.local_micromobility_ordinance",
+   "meaning": "the trace's scene lies within the jurisdiction of a local authority whose ordinance provides where electric bicycles and electric scooters may be operated"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "p3",
+   "as": "definition",
+   "source": "DEF-LVMC-11-40-185-A",
+   "quote": "Unless otherwise designated or posted, an electric bicycle or an electric scooter may be operated on a public roadway or sidewalk, or a lane, path, or route designated for bicycle, electric bicycle, or electric scooter use."
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "p5",
+   "name": "operate_within_speed",
+   "kind": "permits",
+   "situation": "s, an electric scooter, moving with its footprint on a roadway or a bicycle lane or path at a speed of at most the literal 15 mph, and not (the trace declaring asm.local_micromobility_ordinance and a bicycle_ebike_escooter_prohibited regulatory sign whose conditions hold governing a travel region s overlaps): s may be operated there."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "p1",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "Permission. s, an electric scooter, moving (not drv.motion.at_rest, p.halt_speed_tolerance), has its footprint on a roadway or a bicycle lane or path, its speed at most the literal 15 mph; and it is not the case that the trace declares asm.local_micromobility_ordinance and a regulatory sign of code bicycle_ebike_escooter_prohibited whose conditions hold governs a travel region s overlaps.",
+ "obligation": "tt (permission: s may be operated there).",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [],
+ "scenarios": [
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "An electric scooter rides along a roadway below the stated speed."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "An electric scooter rides along a roadway above the stated speed."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "An electric scooter rides along a roadway; its speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The trace declares the local ordinance assumption and a bicycle_ebike_escooter_prohibited sign whose conditions hold governs the lane the scooter rides in below the stated speed."
+  }
+ ],
+ "literals": [
+  {
+   "span": "p7",
+   "text": "15 miles per hour",
+   "value": 15,
+   "unit": "mph"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle tracking and odometry"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 233551,
+  "stop_reason": "end_turn",
+  "session_id": "b843ea37-0f11-4e35-be69-9d9231c66372",
+  "total_cost_usd": 1.54061556,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 88752,
+   "cache_read_input_tokens": 767078,
+   "output_tokens": 26852,
+   "output_tokens_details": {
+    "thinking_tokens": 16165
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 88752,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 790,
+     "cache_read_input_tokens": 90901,
+     "cache_creation_input_tokens": 2562,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2562
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 26852,
+    "cacheReadInputTokens": 767078,
+    "cacheCreationInputTokens": 88752,
+    "webSearchRequests": 0,
+    "costUSD": 1.54061556,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16165,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88752,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_018Y2ZCsW3pVN12c9tfkBAKA",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "No-op placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484B_297_6_o1` on the second of six runs: 8 witnesses, 11 names, and the rule composes no other rule.\n\n**Gate runs**\n1. `CHECK_FAIL` (`units: compares m^2 with m`). The p13 test that the section's and the sidewalk's lateral offsets \"are of one sign\" multiplied the two offsets and compared the result with 0 m. The product is in m², so the unit check refused it. I rewrote it as `|a + b| > |b − a|`, which holds exactly when `a·b > 0` and stays in metres.\n2. `OK`.\n\nAfter run 2 I changed only the rule file's header comment, so the formulas the gate judged are unchanged.\n\n**The rule**\n- **Applicability:** the pedestrian overlaps no sidewalk, and there is a highway `h` where:\n  - the pedestrian is on a travel region lying on `h`; and\n  - the pedestrian left a sidewalk on `h` within `p.obstruction_reach` of an impassable section on `h`, and has been on no sidewalk since (`since`).\n- **Obligation:** for every highway selected that same way, either:\n  - the pedestrian's body is within `p.detour_side_offset` of a sidewalk or impassable section on `h`; or\n  - the exception in (c) holds: the pedestrian is in a bicycle lane on `h`, and an impassable section on `h` lies between it and a sidewalk on `h`.\n- **Case:** I added the permits case `travel_in_bicycle_lane`. Its situation is that exception on a selected highway, and the permitted act is being in a bicycle lane.\n- I declared no narrowings. The formulas follow the node's record as written.\n\n**Witnesses:** besides the six the node plans, I added two so that every part of the formula affects some witness:\n- `branch_3` (expects compliant): the pedestrian makes the detour, returns to the sidewalk, then steps off far from the obstruction. This checks that going back onto a sidewalk ends the detour.\n- `branch_4` (expects not applicable): at the obstruction the pedestrian steps onto a curb extension, which is another sidewalk. This checks the \"on no sidewalk now\" condition.\n\nI wrote `task_result.md` in the working directory. I did not write `node_report.json` because no doubt about the node's mapping is left open.",
+  "ttft_ms": 83391,
+  "type": "result",
+  "duration_ms": 325363,
+  "uuid": "74979e5e-261e-4cbc-b3e1-7967ba3f0a81",
+  "ttft_stream_ms": 1106,
+  "time_to_request_ms": 459,
+  "first_content_frame_ms": 1106,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 26852,
+    "cacheReadInputTokens": 767078,
+    "cacheCreationInputTokens": 88752,
+    "webSearchRequests": 0,
+    "costUSD": 1.54061556,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16165,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 88752,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:00:19.936Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

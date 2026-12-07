@@ -1,0 +1,295 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 12 names, composes nothing",
+  "narrowings declared by the coder: 1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "body": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "w"
+         }
+        ],
+        "atom": "rel_occupies",
+        "params": []
+       },
+       "exists_region": {
+        "lit": "one_way_roadway"
+       },
+       "var": "w"
+      }
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "l"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "cmp": "lt",
+           "lhs": {
+            "args": [
+             {
+              "var": "l"
+             }
+            ],
+            "measure": "st_sight_distance"
+           },
+           "rhs": {
+            "mul": [
+             {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "measure": "kin_speed"
+             },
+             {
+              "param": "p.passing_sight_time"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "lane"
+        },
+        "var": "l"
+       },
+       {
+        "body": {
+         "and": [
+          {
+           "cmp": "le",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "e"
+             }
+            ],
+            "measure": "st_region_geometry_distance"
+           },
+           "rhs": {
+            "lit": {
+             "den": 25,
+             "num": 762
+            },
+            "unit": "metre"
+           }
+          },
+          {
+           "cmp": "gt",
+           "lhs": {
+            "mul": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "kin_velocity"
+             },
+             {
+              "sub": [
+               {
+                "args": [
+                 {
+                  "var": "e"
+                 },
+                 {
+                  "lit": "x"
+                 }
+                ],
+                "measure": "st_region_geometry"
+               },
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "lit": "x"
+                 }
+                ],
+                "measure": "kin_position"
+               }
+              ]
+             }
+            ]
+           },
+           "rhs": {
+            "neg": {
+             "mul": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "lit": "y"
+                }
+               ],
+               "measure": "kin_velocity"
+              },
+              {
+               "sub": [
+                {
+                 "args": [
+                  {
+                   "var": "e"
+                  },
+                  {
+                   "lit": "y"
+                  }
+                 ],
+                 "measure": "st_region_geometry"
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "lit": "y"
+                  }
+                 ],
+                 "measure": "kin_position"
+                }
+               ]
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "elevated_structure"
+        },
+        "var": "e"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_213_2c",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-213-2c"
+   ],
+   "narrowings": [
+    {
+     "kind": "reading",
+     "span": "c3",
+     "why": "the sight distance at the subject's place is read as the sight distance recorded on a lane the subject's footprint overlaps (st.sight_distance is a region's; the record names no region kind), any such lane with a short sight distance sufficing"
+    }
+   ],
+   "obligation": {
+    "not": {
+     "body": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "l2"
+         }
+        ],
+        "atom": "rel_occupies",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "l2"
+         }
+        ],
+        "derived": "drv_motion_moves_against_carrier",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         },
+         {
+          "param": "p.following_heading_tolerance"
+         }
+        ]
+       }
+      ]
+     },
+     "exists_region": {
+      "lit": "lane"
+     },
+     "var": "l2"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "narrowings_added": [
+   {
+    "kind": "reading",
+    "span": "c3",
+    "why": "the sight distance at the subject's place is read as the sight distance recorded on a lane the subject's footprint overlaps (st.sight_distance is a region's; the record names no region kind), any such lane with a short sight distance sufficing"
+   }
+  ],
+  "context": "2b2d875c5e5b63980b2f678e",
+  "candidate_digest": "0695815fd507d5b4cfaae72df43a94949521d624c5687bcc3fec2ccc7986d97a"
+ }
+}

@@ -1,0 +1,263 @@
+{
+ "node_id": "NRS_484B_490",
+ "law_refs": [
+  "NRS-484B-490"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "v1",
+   "text": "When official traffic-control devices are erected prohibiting parking",
+   "role": "trigger"
+  },
+  {
+   "id": "v2",
+   "text": "upon a narrow highway",
+   "role": "condition"
+  },
+  {
+   "id": "v3",
+   "text": "a person",
+   "role": "subject"
+  },
+  {
+   "id": "v4",
+   "text": "shall not park",
+   "role": "obligation"
+  },
+  {
+   "id": "v5",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "v6",
+   "text": "upon any such highway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "v1",
+   "atoms": [
+    "dev.regulatory_sign",
+    "prim.conditions_hold",
+    "dev.governs",
+    "st.travel_region",
+    "st.curb_zone",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'official traffic-control device' (DEF-NRS-484A-145: 'every sign, signal, marking and device ... placed or erected by a public authority ... for the purpose of regulating, warning or guiding traffic') 'prohibiting parking' is a dev.regulatory_sign ('a point regulation by catalogue code') of code no_parking, or no_standing or no_stopping, which prohibit parking with the broader halts, whose structured conditions hold for s at the observation (prim.conditions_hold: 'the structured conditions of a device ... hold at the observation for a road user'), governing (dev.governs: 'the travel regions whose traffic the device controls') a st.travel_region s's footprint overlaps (rel.occupies); or a marking, a st.curb_zone ('a signed or marked length of curb') of kind no_parking or no_stopping s's footprint overlaps. A sign is 'not a stand-in for a manoeuvre or a road feature': it is read only as the prohibition. Being erected and official is read from the device's presence (status reading)."
+  },
+  {
+   "span": "v2",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "st.highway",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'a narrow highway' is a highway the authority treats as narrow; the category is marked on the road by a dev.zone_sign ('a sign that begins or ends a signed zone along the road') of kind narrow_highway, end not set, which governs (dev.governs) a travel region lying on that st.highway ('the entire public way between its boundary lines') through st.on_way ('the public way (a highway region) a structure region lies on'). Where a category is also marked by a zone sign, 'the sign is the atom and the category is not' (ATOMS section 9), so no assumption is declared. dev.zone_sign is 'not a stand-in for whether the condition holds now', which is why the parking prohibition's own conditions are read through prim.conditions_hold on v1."
+  },
+  {
+   "span": "v3",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'; the person who parks is read through the vehicle's own conduct (agency reading)."
+  },
+  {
+   "span": "v4",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'park' (DEF-NRS-484A-155: 'the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers') is a halt, drv.motion.at_rest ('The road user is at rest at the observation'), that is not a temporary loading or unloading: the purpose and the engagement are read through the conduct that shows them, a door of s open (sig.door_open: 'a door open; side in {traffic, curb}') at some observation of the current halt, and 'temporarily' through the halt having lasted no longer than p.commercial_loading_dwell_time. A halt with a door open beyond that time is parking."
+  },
+  {
+   "span": "v5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exceptions), claimed as the aggregate and never expanded into classes."
+  },
+  {
+   "span": "v6",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.on_way",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'upon any such highway' singles out the narrow highway on which the devices prohibit parking: s's footprint overlaps (rel.occupies) that st.highway h and a st.travel_region r lying on h (st.on_way), r being the region the narrow-highway zone sign and the parking prohibition govern. The prohibition is read where the devices govern, the extent over which they are erected; a region of h no such device governs is not a place where devices prohibit parking."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "v4",
+   "why": "The rule constrains where a vehicle may be parked: nowhere on a narrow highway where devices prohibit parking."
+  },
+  {
+   "purpose": "device_instruction",
+   "span": "v1",
+   "why": "The rule states the instruction that the devices erected to prohibit parking give the vehicles in the regions they govern."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle) whose footprint overlaps a highway h (rel.occupies, st.highway) and a travel region r lying on h (st.on_way, st.travel_region, rel.occupies); a dev.zone_sign of kind narrow_highway, end not set, governs r (dev.governs); and official traffic-control devices prohibit parking there: a dev.regulatory_sign of code no_parking, no_standing or no_stopping whose conditions hold for s (prim.conditions_hold) governs r, or s's footprint overlaps a st.curb_zone of kind no_parking or no_stopping lying on h (st.on_way). Unknown where an occupancy, a governance, a sign's kind or code, or its conditions are unobserved and could change the answer.",
+ "obligation": "s does not park: violated where s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) and it is not engaged in a temporary loading or unloading, which holds where a door of s is open (sig.door_open, either side) at some observation of the current halt (at the observation, at an observation since s came to rest, or at a later observation before s moves on) and s has been at rest for no longer than p.commercial_loading_dwell_time (the time since drv.motion.at_rest last rose); compliant where s moves, or where it is so engaged; unknown where s's speed, or a door's state that could change the verdict, is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.commercial_loading_dwell_time"
+ ],
+ "narrowings": [
+  {
+   "span": "v1",
+   "why": "That the devices are official and erected is read from their presence in the scene, as the sign or the curb marking the source records.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "v3",
+   "why": "'A person' who parks a vehicle is read through the vehicle's controlled conduct: the rule judges the vehicle s, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "v4",
+   "why": "The purpose and engagement of a temporary loading or unloading of merchandise or passengers, which the definition of 'park' excepts, is read through the conduct that shows it: a door of s open during the halt, the halt lasting no longer than p.commercial_loading_dwell_time.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s, a vehicle, is at rest for 120 s with its doors closed in a lane on highway h governed by a narrow_highway zone sign and a no_parking regulatory sign with empty conditions; no other road user is in the scene."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "As purpose_standing_or_parking_halt, but s drives along the lane at 8 m/s."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "As purpose_standing_or_parking_halt: the no_parking sign is erected and governs the lane s overlaps."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "As purpose_standing_or_parking_halt, but no sign or curb zone prohibiting parking is erected at the lane s overlaps."
+  },
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle, is at rest for 120 s with its doors closed, its footprint overlapping highway h and a lane lying on h governed by a narrow_highway zone sign and by a no_parking regulatory sign with empty conditions; no other road user is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s has been at rest 40 s with its curb door open."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but no narrow_highway zone sign governs any region s overlaps."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but what the signs govern is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "As permit, but s has been at rest 1500 s with its curb door open: no longer temporary."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the no_parking sign's conditions (a time window) do not hold at the observation and no curb zone prohibits parking."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "As forbid, but no regulatory sign governs the lane; s's footprint overlaps a curb zone of kind no_parking lying on h."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of vehicle localization and odometry"
+  },
+  {
+   "name": "p.commercial_loading_dwell_time",
+   "unit": "s",
+   "value": 1200,
+   "convention": "longest curbside dwell of a commercial vehicle delivering or collecting goods or passengers at one address, the upper end of observed urban delivery dwell times (about twenty minutes): a halt with a door open lasting longer is no longer expeditious loading or unloading",
+   "source": "urban freight curbside dwell-time studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

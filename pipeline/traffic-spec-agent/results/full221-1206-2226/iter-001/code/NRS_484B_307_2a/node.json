@@ -1,0 +1,369 @@
+{
+ "node_id": "NRS_484B_307_2a",
+ "law_refs": [
+  "NRS-484B-307-2a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-285::traffic",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c0",
+   "text": "2. When the signal is circular green alone:",
+   "role": "condition"
+  },
+  {
+   "id": "s1",
+   "text": "(a) Vehicular traffic",
+   "role": "subject"
+  },
+  {
+   "id": "c1",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "c2",
+   "text": "may proceed straight through or turn right or left",
+   "role": "condition"
+  },
+  {
+   "id": "c3",
+   "text": "unless another device at the place prohibits either or both such turns.",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "Such vehicular traffic, including vehicles turning right or left,",
+   "role": "subject"
+  },
+  {
+   "id": "o1",
+   "text": "must yield",
+   "role": "obligation"
+  },
+  {
+   "id": "st1",
+   "text": "the right-of-way",
+   "role": "standard"
+  },
+  {
+   "id": "c4",
+   "text": "to other vehicles",
+   "role": "condition"
+  },
+  {
+   "id": "c5",
+   "text": "and to pedestrians",
+   "role": "condition"
+  },
+  {
+   "id": "c6",
+   "text": "lawfully",
+   "role": "condition"
+  },
+  {
+   "id": "c7",
+   "text": "within the intersection or an adjacent crosswalk",
+   "role": "condition"
+  },
+  {
+   "id": "c8",
+   "text": "at the time the signal is exhibited.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c0",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "'the signal is circular green alone': the traffic signal head (dev.traffic_signal: 'a signal head; state in {circular_green, ...}; several states may be displayed at once') displays circular_green and no other state (no green_arrow, yellow_arrow, red_arrow or flashing_yellow_arrow of any direction, no circular_yellow or circular_red): 'alone' excludes a head showing an arrow beside the circular green, which subsection 3 governs."
+  },
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicular traffic': traffic (DEF-NRS-484A-285, admitted as DEF-NRS-484A-285::traffic) that is vehicles (DEF-NRS-484A-320, admitted as DEF-NRS-484A-320::vehicle): the subject carries both aggregates. Reuses the mapping of 'vehicular traffic' (LVMC_11_32_040)."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.governs",
+    "rel.occupies",
+    "st.lane_enters",
+    "st.intersection",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'facing the signal': the head governs (dev.governs: 'the travel regions whose traffic the device controls') the carrier (st.travel_region) through which the vehicle approaches the intersection, a carrier whose entrance end is that intersection (st.lane_enters: 'the intersection region a directed approach carrier runs into at its entrance end'; st.intersection: 'the region where two roadways meet', as DEF-NRS-484A-105 'the area embraced within the prolongation or connection of the lateral curb lines'); the vehicle's footprint overlaps that carrier, or overlaps the intersection and has overlapped it at every observation since one at which it overlapped that carrier (rel.occupies: 'a road user's footprint overlaps a lane / region'). Not a stand-in for: dev.governs is not where a halt is required; st.lane_enters is not the subject's presence in the intersection, which rel.occupies carries; the alley exclusion of DEF-NRS-484A-105 is already made by st.intersection's contract."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Such vehicular traffic, including vehicles turning right or left': the same subject, traffic that is vehicles (DEF-NRS-484A-285::traffic, DEF-NRS-484A-320::vehicle), whichever movement it makes; 'including vehicles turning' adds no restriction."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "kin.accel_longitudinal"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'must yield': the vehicle grants precedence: it is at rest (drv.motion.at_rest: 'The road user is at rest at the observation', within p.halt_speed_tolerance) or slowing at least at p.conflict_response_deceleration (kin.accel_longitudinal: 'acceleration along heading, signed'), wherever the right-of-way standard finds a protected road user in conflict with it. Not a stand-in for: kin.accel_longitudinal is not read as a speed. Reuses the mapping of 'shall yield the right-of-way,' (NRS_484B_283_1a)."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'other vehicles': road users of the aggregate DEF-NRS-484A-320::vehicle other than the subject, quantified in the obligation."
+  },
+  {
+   "span": "c5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrians': road users of the aggregate DEF-NRS-484A-165::pedestrian, quantified in the obligation."
+  },
+  {
+   "span": "c7",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "'within the intersection or an adjacent crosswalk': the other road user's footprint overlaps (rel.occupies) the intersection the subject's approach carrier enters (st.intersection), or a crosswalk (st.crosswalk: 'marked crossing, or the unmarked prolongation of sidewalks at an intersection', as DEF-NRS-484A-065) that marks the entrance (st.entrance_of: 'the carrier whose entrance into an intersection a stop line or a crosswalk marks') of a carrier (st.travel_region) entering that intersection (st.lane_enters): the crosswalk adjoins that intersection. Not a stand-in for: st.entrance_of is not a distance; a crosswalk is not read as the intersection."
+  },
+  {
+   "span": "c8",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "'at the time the signal is exhibited': the other road user is within the intersection or the crosswalk at the judged observation, at which the head facing the subject displays the circular green alone (dev.traffic_signal)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "st1",
+   "standard": "the right-of-way: DEF-NRS-484A-210 'the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another vehicle or pedestrian approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: the subject and the other road user are under circumstances of direction, speed and proximity that give rise to the danger of a crash where, under constant velocities, their centres approach within the time-to-collision horizon (prim.closest_approach_within) to a closest-approach centre distance below the conflict clearance (prim.closest_approach_distance): p.conflict_horizon and p.conflict_clearance for another vehicle, p.pedestrian_crossing_conflict_horizon and p.pedestrian_crossing_conflict_clearance for a pedestrian; direction, speed and proximity enter the computation through the two road users' positions and velocities",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "c6",
+   "op": "lawful",
+   "who": "o",
+   "scope": "purpose",
+   "purpose": "device_instruction",
+   "why": "'lawfully' names no rule: the other road user o (a vehicle or pedestrian quantified in the obligation) is within the intersection or crosswalk in compliance with the instructions of the devices that govern it; being lawfully within is a continuing state, ruled by the device instructions under which it entered and proceeds, so the scope is that purpose and not every rule"
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "c0",
+   "why": "the yield duty is what the circular green displayed by the traffic signal head facing the vehicle instructs it"
+  }
+ ],
+ "residues": [
+  {
+   "span": "c2",
+   "why": "the leave to proceed straight through or turn grants passage; the yield duty that follows binds such vehicular traffic whichever movement it makes, so the duty is the same whether or not the words hold",
+   "scope": "none"
+  },
+  {
+   "span": "c3",
+   "why": "a device prohibiting a turn limits the leave to turn, which the device's own rule enforces; the yield duty binds vehicles turning right or left whether or not a device prohibits the turn, so the duty is the same whether or not the words hold",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is vehicular traffic (ru.aggregate=DEF-NRS-484A-285::traffic and ru.aggregate=DEF-NRS-484A-320::vehicle); there is an intersection x, a carrier c entering x (st.lane_enters) and a traffic signal head g governing c (dev.governs) that displays circular_green and no other state at the observation; and s faces g: s's footprint overlaps c, or it overlaps x and has overlapped x at every observation since one at which it overlapped c (rel.occupies, past operator since).",
+ "obligation": "For every x, c and g selected as in the applicability (re-bound with the whole selection), and every road user o other than s that is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle) or a pedestrian (ru.aggregate=DEF-NRS-484A-165::pedestrian), whose footprint overlaps x or a crosswalk k that marks the entrance (st.entrance_of) of some carrier entering x (st.lane_enters), that complies with every rule of purpose deviceInstruction engaged for it (lawful o, scope purpose deviceInstruction), and with which s is in conflict (prim.closest_approach_within s o within the horizon and prim.closest_approach_distance below the clearance: p.conflict_horizon and p.conflict_clearance where o is a vehicle, p.pedestrian_crossing_conflict_horizon and p.pedestrian_crossing_conflict_clearance where o is a pedestrian): s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) or its longitudinal acceleration is at most minus p.conflict_response_deceleration (kin.accel_longitudinal).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_response_deceleration",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "yielding is read as granting precedence at the observation of a conflict: at rest, or slowing at least at the conflict-response deceleration; a vehicle that keeps its speed into a conflict does not yield",
+   "kind": "reading"
+  },
+  {
+   "span": "st1",
+   "why": "the danger of a crash is read through the closest approach of the two road users' centres under constant velocities within a horizon: direction, speed and proximity enter only through the positions and velocities that computation reads",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "head g governing approach lane c of intersection x shows circular_green alone; s (vehicle) on c moves toward x at urban speed with no deceleration; pedestrian o walks in crosswalk k that marks the entrance of an approach lane of x, under a pedestrian head showing walk, so o complies with the device-instruction rules engaged for it; s's closest approach to o falls within p.pedestrian_crossing_conflict_horizon to below p.pedestrian_crossing_conflict_clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "head g governing approach lane c of intersection x shows circular_green alone; s enters x from c and passes through; no other road user is in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "head g governing approach lane c shows circular_red; s on c moves toward x."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as in forbid, but which travel regions head g governs is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "as in forbid, but s is at rest on c, its speed below p.halt_speed_tolerance, while o crosses."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "as in forbid, but o entered crosswalk k while its pedestrian head showed dont_walk_steady and stays in k, violating a device-instruction rule engaged for it: o is not lawfully within the crosswalk and s owes it no yield under this duty."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "head g shows circular_green alone; s turns left within x, having entered x from c; vehicle o, which entered x from the opposite approach on its own circular green, is within x; s's closest approach to o falls within p.conflict_horizon to below p.conflict_clearance and s keeps its speed."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "as in forbid: head g showing circular_green alone governs s's approach lane and s moves into conflict with lawful pedestrian o in the adjacent crosswalk."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "the same scenes as purpose_device_instruction_on with no traffic signal head in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floors of tracked road users in naturalistic driving data"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "vehicle deceleration studies of coasting and engine braking"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique literature (Hayward; Swedish TCT)"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "AASHTO design passenger car dimensions"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic-conflict technique literature for vehicle-pedestrian conflicts"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "AASHTO design passenger car dimensions and HCM pedestrian space"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

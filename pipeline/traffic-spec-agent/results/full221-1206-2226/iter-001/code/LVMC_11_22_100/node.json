@@ -1,0 +1,288 @@
+{
+ "node_id": "LVMC_11_22_100",
+ "law_refs": [
+  "LVMC-11-22-100"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "No person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall ride or drive",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "over or across any pavement newly laid or repaired",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "across or around which there has been placed a barrier",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "or at or near which there is a person or a sign warning persons against riding or driving over such pavement",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "or a sign stating that the highway is closed",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "The provisions of this Section shall not apply to the employees actually engaged in the paving or repair of such pavement",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is 'the road user whose conduct a rule judges (the ego)'; the person who rides or drives is read through the vehicle ridden or driven."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'ride or drive' is read through the vehicle's controlled motion: drv.motion.at_rest states 'The road user is at rest at the observation', and a vehicle not at rest on the pavement is ridden or driven over it."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is a defined term whose admitted aggregate is DEF-NRS-484A-320::vehicle; ru.aggregate is 'membership of a legal aggregate'."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "st.travel_region",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "The pavement is a travel region the vehicle is on: st.travel_region is 'the union of the kinds a device can govern (dev.governs): a lane ..., a bicycle lane or path, a roadway ..., a shoulder, or an intersection'; 'over or across' is rel.occupies, 'a road user's footprint overlaps a lane / region'. 'newly laid or repaired' is read through the barrier or warning placed for it (spans s5 to s7), per the ontology's reading of a state of the road surface marked by a barrier or a warning."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "dev.temporary_traffic_control",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "dev.temporary_traffic_control is 'cones, barricades, temporary signs and flashers marking works, a closure or an obstruction'; a barrier placed 'across or around' the pavement is such a device that the source records as governing the pavement region: dev.governs, 'the travel regions whose traffic the device controls'. Distance to the device never stands for its belonging to the region."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.temporary_traffic_control",
+    "dev.regulatory_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "A person warning persons against riding or driving over the pavement is dev.human_direction, 'a person directing traffic and the direction given; ... indication ∈ {stop, proceed, slow, turn(dir)}', with indication stop; a sign so warning is a temporary sign of dev.temporary_traffic_control ('temporary signs ... marking works, a closure') or a dev.regulatory_sign of code closed_to_traffic. 'at or near which' is read as the device's governance of the pavement region (dev.governs), never as a distance."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "A sign stating that the highway is closed is dev.regulatory_sign of code closed_to_traffic ('a point regulation by catalogue code ... closed_to_traffic'), read where the source records it as governing the pavement region (dev.governs)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s8",
+   "id": "fact.paving_or_repair_work_on_region",
+   "meaning": "the road user is being used, at the scene, by persons engaged in paving or repairing the pavement of the region",
+   "kind": "duty",
+   "subjects": "user_region",
+   "true_when": "the source holds a work assignment or work log placing the road user in paving or repair work on the region in progress at the scene",
+   "false_when": "the source holds a record that the road user is not part of any paving or repair work on the region at the scene (a vehicle of the public, or one whose work assignment is elsewhere)"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "s2",
+   "name": "on_marked_pavement",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint overlaps a travel region governed by a barrier or temporary traffic control device, a flagger showing stop, or a closed-to-traffic sign, and the vehicle is not declared engaged in paving or repair work on that region: any motion there is riding or driving over the pavement, so the duty requires the vehicle to be at rest."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "s5",
+   "why": "The duty arises only where a barrier, a flagger or a sign governing the pavement warns against riding or driving over it or states that the highway is closed: it is the instruction those devices give the road users of the region."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and at the observation its footprint overlaps (rel.occupies) some travel region r (st.travel_region) that is governed (dev.governs) by a dev.temporary_traffic_control device, or by a dev.human_direction whose indication is stop, or by a dev.regulatory_sign of code closed_to_traffic, and for that same r the declared fact fact.paving_or_repair_work_on_region (s, r) does not hold.",
+ "obligation": "At such an observation s is at rest (drv.motion.at_rest with p.halt_speed_tolerance). Violated where s moves on such a region; compliant where it is at rest; unknown where the overlap, the governance, the device state, the declared fact or the speed is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s4",
+   "why": "That the pavement is newly laid or repaired is presumed from the barrier, the warning or the closure sign the scene records as governing the region; it is never assumed without one.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s2",
+   "why": "'ride or drive' is read through the vehicle's motion: a vehicle not at rest is taken to be ridden or driven, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "That the person or the sign warns persons against riding or driving over the pavement is presumed from the flagger showing stop, or the temporary or closed_to_traffic sign, that the scene records as governing the region.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car drives along a lane that barricades (dev.temporary_traffic_control) are recorded as governing; it is no work vehicle (fact declared false)."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car is at rest on the barricaded lane (speed below the halt tolerance), fact declared false."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives on a lane that no barrier, flagger or closure sign governs."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car drives on a lane beside barricades; which regions the barricades govern is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A paving crew's truck moves on the barricaded lane, with fact.paving_or_repair_work_on_region declared true for it and the lane."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A flagger (dev.human_direction, indication stop) governs the lane and a car drives over it."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "A closed_to_traffic regulatory sign governs the lane and a car drives over it."
+  },
+  {
+   "name": "stop_on_marked_pavement_halt",
+   "expected": "compliant",
+   "narrative": "A car on a lane barricades govern, fact declared false, is at rest."
+  },
+  {
+   "name": "stop_on_marked_pavement_drive",
+   "expected": "violated",
+   "narrative": "The same car on the same barricaded lane moves at ordinary driving speed."
+  },
+  {
+   "name": "stop_on_marked_pavement_creep",
+   "expected": "violated",
+   "narrative": "The same car on the same barricaded lane creeps at a walking pace above the halt tolerance."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A car drives along a lane that barricades govern, fact declared false."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes without the barricades: the car drives along the lane no device governs."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of instrumented-vehicle and simulator recordings"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,195 @@
+{
+ "node_id": "NRS_484B_620_2",
+ "law_refs": [
+  "NRS-484B-620-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "f1",
+   "text": "2. After the establishment of a speed zone and the installation of appropriate signs to control speed,",
+   "role": "trigger"
+  },
+  {
+   "id": "f2",
+   "text": "it is unlawful for any person",
+   "role": "subject"
+  },
+  {
+   "id": "f3",
+   "text": "to drive",
+   "role": "trigger"
+  },
+  {
+   "id": "f4",
+   "text": "a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "f5",
+   "text": "upon the road",
+   "role": "condition"
+  },
+  {
+   "id": "f6",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "f7",
+   "text": "in the speed zone",
+   "role": "condition"
+  },
+  {
+   "id": "f8",
+   "text": "in excess of the speed therein authorized.",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "f1",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.speed_limit_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "An established speed zone is read through the zone signs that begin it: dev.zone_sign 'a sign that begins or ends a signed zone along the road; kind ∈ {..., speed_zone, ...}', and the signs to control speed are speed limit signs, dev.speed_limit_sign 'sign stating a maximum or minimum speed, with value and unit', both governing (dev.governs) the travel regions of the zone. Their establishment by authority is read from their presence (status). The zone sign is not 'whether the condition holds now'; it is the posting."
+  },
+  {
+   "span": "f2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'; the person is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "f3",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "Driving at a speed is read through the vehicle's speed, kin.speed 'magnitude of velocity' (m/s)."
+  },
+  {
+   "span": "f4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is the admitted aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails'), claimed whole."
+  },
+  {
+   "span": "f7",
+   "atoms": [
+    "dev.governs",
+    "dev.zone_sign",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "In the speed zone: the vehicle's footprint overlaps (rel.occupies) a travel region (st.travel_region) that a zone sign of kind speed_zone governs (dev.governs), the zone being the regions the sign governs, as the mapping index maps 'in an area designated as a school zone'."
+  },
+  {
+   "span": "f8",
+   "atoms": [
+    "kin.speed",
+    "dev.speed_limit_sign",
+    "dev.speed_limit_beacon",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "The speed authorized in the zone is the value of a speed limit sign of a maximum kind (maximum, structure_maximum or zone) governing (dev.governs) the same region; whether it is in effect follows the ontology's beacon reading (dev.speed_limit_beacon). In excess: kin.speed above that value."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "f5",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a motor vehicle, has its footprint on a travel region r (rel.occupies) governed by a zone sign of kind speed_zone and by a speed limit sign of kind maximum, structure_maximum or zone whose limit is in effect there (the ontology's beacon reading), and the trace declares that its scene does not lie within the territorial limits of an incorporated city (not asm.within_city_limits: DEF-NRS-484A-215, a road is a highway 'outside the territorial limits of a city'; undeclared leaves the verdict unknown).",
+ "obligation": "For every such region and speed limit sign, s's speed (kin.speed) is at most the value the sign states (dev_speed_limit_sign_value, m/s).",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "f1",
+   "why": "The establishment of the zone and the installation of appropriate signs are read from the presence of the speed_zone zone sign and the speed limit sign governing the region.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "f3",
+   "why": "Driving is read through the vehicle's speed, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "f8",
+   "why": "The authorized speed is read from the speed limit signs of a maximum kind governing the zone region occupied, with the ontology's beacon reading deciding whether a beaconed limit is in effect.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car travels at 25 m/s in a lane governed by a speed_zone zone sign and a zone speed limit sign of value 20 m/s; the trace declares asm.within_city_limits false."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As in forbid, the car travels at 18 m/s."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car travels at 25 m/s in a lane no speed_zone zone sign governs; the trace declares asm.within_city_limits false."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, the car's speed is unobserved.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As in forbid, but the trace declares asm.within_city_limits true: the highway is a street, not a road."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 155322,
+  "stop_reason": "end_turn",
+  "session_id": "5c52131f-29fa-4b04-bc73-451d30433662",
+  "total_cost_usd": 1.5150278000000004,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 104801,
+   "cache_read_input_tokens": 857710,
+   "output_tokens": 18363,
+   "output_tokens_details": {
+    "thinking_tokens": 8045
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 104801,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 637,
+     "cache_read_input_tokens": 107882,
+     "cache_creation_input_tokens": 1630,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1630
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 18363,
+    "cacheReadInputTokens": 857710,
+    "cacheCreationInputTokens": 104801,
+    "webSearchRequests": 0,
+    "costUSD": 1.5150278000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8045,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 104801,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01N7vq8NNzkFjH3TuTmVqNaQ",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>/dev/null | head -0; echo skip",
+     "description": "No-op placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule for NRS_484B_210_3 and its witnesses now pass the gate: **OK**, with all 9 witnesses accepted. It took two counted gate runs out of the 6 allowed.\n\n**The rule** (`NRS_484B_210_3.lean`):\n- **Who it covers:** the subject must be a vehicle under the definition the node names (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** there is some other vehicle that is moving, that the subject is passing side by side, and that is on the subject's left. In other words, the subject is passing it on the right.\n- **What it requires:** while passing, the subject must not overlap a shoulder recorded as unpaved. It also must not be on the highway while touching neither the roadway nor a paved shoulder.\n\n**What happened at the gate:**\n1. The first run failed a static check. I had written \"the other vehicle is on the left\" as a number compared with zero, and the core doesn't accept that form. I switched to the built-in yes/no check for \"on the left\", which means the same thing.\n2. My next gate call accidentally re-ran the identical files, so the gate didn't count it.\n3. The run after the fix returned OK.\n\n**Witnesses:** besides the four planned scenes (forbid, permit, idle, blind), I added five `branch_*` scenes so each part of the rule changes at least one verdict:\n- **On the highway but off the roadway, with no shoulder recorded:** violated.\n- **Passing on a paved shoulder:** compliant.\n- **The other vehicle is at rest:** doesn't apply.\n- **Passing on the left:** doesn't apply.\n- **The vehicle passed is a bicycle:** doesn't apply.\n\nI didn't need to make any reading choices of my own, so `narrowings` is empty. I have no doubts about how the node maps the law, so I didn't write `node_report.json`. The full log is in `task_result.md` in the working directory.",
+  "ttft_ms": 13663,
+  "type": "result",
+  "duration_ms": 188898,
+  "uuid": "f2308a35-a79e-4b48-a3f5-dbb37a707c3f",
+  "ttft_stream_ms": 1144,
+  "time_to_request_ms": 435,
+  "first_content_frame_ms": 1145,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 18363,
+    "cacheReadInputTokens": 857710,
+    "cacheCreationInputTokens": 104801,
+    "webSearchRequests": 0,
+    "costUSD": 1.5150278000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8045,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 104801,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:46:58.142Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

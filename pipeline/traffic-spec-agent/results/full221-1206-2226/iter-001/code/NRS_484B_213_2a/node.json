@@ -1,0 +1,255 @@
+{
+ "node_id": "NRS_484B_213_2a",
+ "law_refs": [
+  "NRS-484B-213-2a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "2. A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "must not be driven to the left side of the highway at any time:",
+   "role": "obligation"
+  },
+  {
+   "id": "a3",
+   "text": "(a) When approaching the crest of a grade",
+   "role": "condition"
+  },
+  {
+   "id": "a4",
+   "text": "or upon a curve in the highway",
+   "role": "condition"
+  },
+  {
+   "id": "a5",
+   "text": "where the driver’s view is obstructed within such distance as to create a hazard in the event another vehicle might approach from the opposite direction.",
+   "role": "standard"
+  },
+  {
+   "id": "a6",
+   "text": "3. Subsection 2 does not apply upon a one-way highway.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"A vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle, read of the subject through ru.aggregate."
+  },
+  {
+   "span": "a2",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "\"must not be driven to the left side of the highway\": the left side is the portion of the highway allocated to traffic in the opposite direction, its lanes designated for that direction. The subject's footprint overlaps (rel.occupies) a lane L' (st.lane) against whose designated direction it moves (drv.motion.moves_against_carrier: \"moves along the carrier c against c's designated direction\"), which also reads that it is driven. \"at any time\" adds no condition."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "st.crest",
+    "st.region_geometry",
+    "kin.velocity",
+    "kin.position"
+   ],
+   "derived": [],
+   "justification": "\"approaching the crest of a grade\": some crest C (st.crest: \"the place on a roadway's longitudinal profile where the slope changes from rising to falling in the direction of travel\") lies within the hazard distance of the subject's body (st.region_geometry ground distance at most kin.speed(s) times p.passing_sight_time, the distance of the standard a5, within which the crest restricts the view) and the subject's velocity (kin.velocity) points toward C: its product with the vector from the subject's position (kin.position) to C's reference point (st.region_geometry) is positive. Not a stand-in: the crest is not read through the grade where the subject is, nor through the sight distance."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "st.curvature"
+   ],
+   "derived": [],
+   "justification": "\"upon a curve in the highway\": a curve named without a size is read by its presence: the horizontal curvature at the subject's position (st.curvature: \"horizontal curvature of the roadway at a road user's position … as a magnitude\") above p.curvature_resolution, the source's resolution. Not a stand-in for the subject's own turning (kin.yaw_rate), which is not read."
+  },
+  {
+   "span": "a6",
+   "atoms": [
+    "rel.occupies",
+    "st.one_way_roadway"
+   ],
+   "derived": [],
+   "justification": "\"does not apply upon a one-way highway\": the subject's footprint overlaps (rel.occupies) a one-way roadway (st.one_way_roadway: \"roadway on which traffic is restricted to one direction\")."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "a5",
+   "standard": "the driver's view is obstructed within such distance as to create a hazard in the event another vehicle might approach from the opposite direction",
+   "concepts": [
+    "st.sight_distance",
+    "kin.speed"
+   ],
+   "params": [
+    "p.passing_sight_time"
+   ],
+   "convention": "MUTCD no-passing-zone warrant: where the sight distance is shorter than the minimum passing sight distance for the speed, a vehicle in the opposing lane cannot see an opposing vehicle in time; the bound is the subject's speed times the minimum passing sight distance per unit of speed",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "a6",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle); s's footprint overlaps no one-way roadway (st.one_way_roadway); the sight distance at s's place (st.sight_distance) is below kin.speed(s) times p.passing_sight_time; and either some crest C (st.crest) lies at a ground distance from s's body (st.region_geometry) at most kin.speed(s) times p.passing_sight_time while s's velocity (kin.velocity) has a positive product with the vector from s's position (kin.position) to C's reference point, or the curvature at s's position (st.curvature) is above p.curvature_resolution.",
+ "obligation": "s is not driven to the left side of the highway: there is no lane L' (st.lane) that s's footprint overlaps (rel.occupies) and against whose designated direction s moves (drv.motion.moves_against_carrier(s, L'), speed_tolerance p.halt_speed_tolerance, alignment_tolerance p.following_heading_tolerance). Violated where there is one.",
+ "params": [
+  "p.passing_sight_time",
+  "p.curvature_resolution",
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a2",
+   "why": "the left side of the highway is read as a lane designated for the opposite direction that the subject occupies while moving against its direction; a body on an unlaned road or in a centre turn lane is not read",
+   "kind": "reading"
+  },
+  {
+   "span": "a2",
+   "why": "\"driven\" is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a5",
+   "why": "the driver's view is read through the sight distance of the place, not through what the subject's driver actually saw",
+   "kind": "observable_reading",
+   "category": "perception"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a two-way road the subject climbs toward a crest a short way ahead, the sight distance at its place below its speed times the passing sight time, while it drives in the opposing lane against that lane's direction."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but the subject keeps to a lane of its own direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject drives on a straight level road with no crest in the map and a long sight distance."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the sight distance at the subject's place is not recorded.",
+   "masked": [
+    "st.sight_distance"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the subject is on a one-way roadway."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "On a curve whose curvature is well above the resolution, the sight distance below the bound, the subject drives in the opposing lane; no crest is near."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.passing_sight_time",
+   "unit": "s",
+   "value": 11.0,
+   "convention": "minimum passing sight distance per unit of the vehicle's speed: the MUTCD minimum passing sight distance divided by its speed (about one thousand feet at sixty miles per hour); a sight distance shorter than this many seconds of travel is too short for passing and marks a no-passing zone",
+   "source": "MUTCD Section 3B.02 minimum passing sight distances"
+  },
+  {
+   "name": "p.curvature_resolution",
+   "unit": "1/m",
+   "value": 0.001,
+   "convention": "curvature resolution of map geometry: a horizontal curvature whose magnitude is at or below it reads as straight road",
+   "source": "HD map road geometry resolution"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "heading alignment convention of the run's following rules"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

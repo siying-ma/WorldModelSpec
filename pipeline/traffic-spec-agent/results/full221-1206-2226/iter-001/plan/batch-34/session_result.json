@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 211774,
+  "stop_reason": "end_turn",
+  "session_id": "6c1f69de-865a-44e2-865d-77a156e260bb",
+  "total_cost_usd": 3.6353735000000005,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 306876,
+   "cache_read_input_tokens": 1819505,
+   "output_tokens": 24296,
+   "output_tokens_details": {
+    "thinking_tokens": 14131
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 306876,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 890,
+     "cache_read_input_tokens": 309488,
+     "cache_creation_input_tokens": 2094,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2094
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 24296,
+    "cacheReadInputTokens": 1819505,
+    "cacheCreationInputTokens": 306876,
+    "webSearchRequests": 0,
+    "costUSD": 3.6353735000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14131,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 306876,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've planned NRS-486-351-2 as one node, `NRS_486_351_2`, and the validator accepts it. I wrote `blueprint.jsonl`, `PLAN.md` and an empty `aggregates.jsonl`. No gaps were filed.\n\n**Who it applies to:** motorcycles, mopeds and trimobiles, each through its admitted aggregate. The other vehicle is checked inside the duty rather than being a second party the rule requires, so a motorcycle alone in the scene is judged and complies.\n\n**What it forbids**, against any other vehicle:\n- **Riding abreast:** the two share one lane and are side by side (`drv.interaction.abreast`). \"Pass\" without completing an overtake is read as this case too.\n- **Overtaking:** the subject draws wholly ahead of the other vehicle (`drv.interaction.passes_from_behind`), and the two shared a lane at every moment since it was last wholly behind. An overtake made from an adjacent lane therefore does not count.\n\n**Subsection 3 exception:** it excuses riding abreast, never overtaking, and only when all three hold:\n- both road users are motorcycles or mopeds (never a trimobile);\n- both drivers consent, using a new declared fact `fact.consent_to_travel_abreast` read in both directions;\n- at most two ride side by side in that lane.\n\nBeyond the four standard scenarios there are six branch scenarios covering these cases, including one pair that differs only in whether the second driver consented.\n\n**Decisions you may want to revisit:**\n- **Consent records:** a recording with no consent record leaves two motorcycles riding abreast as unknown, not excused.\n- **Lateral gap:** I proposed a new parameter, `p.in_lane_abreast_lateral_gap` = 3.7 m (a 12 ft lane), so the side-by-side test adds nothing beyond sharing the lane. The existing 1.0 m rider value would miss a motorcycle at one edge of a wide lane beside a car at the other. A dedicated \"side by side in one lane\" concept would be cleaner if a reviewer prefers that.\n- **\"Traffic lane\":** I mapped it to a plain lane, as earlier batches did for the two neighbouring NRS 486 laws. I did not claim the `traffic` aggregate even though the definitions table lists it for this law, because here the word only names the lane.\n- **\"Drive\":** a motorcycle at rest beside another vehicle in the same lane still counts as driving abreast; no motion is required.\n\nThe blind scenario had to hide the overlap, the vehicle sizes and the gap between bodies together, because the validator showed the overlap is otherwise recomputed from those.",
+  "ttft_ms": 129210,
+  "type": "result",
+  "duration_ms": 245118,
+  "uuid": "9cf36b14-3d33-4e60-bb55-99d0743d2f03",
+  "ttft_stream_ms": 1944,
+  "time_to_request_ms": 704,
+  "first_content_frame_ms": 1944,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 24296,
+    "cacheReadInputTokens": 1819505,
+    "cacheCreationInputTokens": 306876,
+    "webSearchRequests": 0,
+    "costUSD": 3.6353735000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14131,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 306876,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:08:48.063Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

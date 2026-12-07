@@ -1,0 +1,141 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 148630,
+  "stop_reason": "end_turn",
+  "session_id": "b23213dd-19c7-4766-9e40-93fbed1d656f",
+  "total_cost_usd": 1.2152767,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 79801,
+   "cache_read_input_tokens": 492225,
+   "output_tokens": 18394,
+   "output_tokens_details": {
+    "thinking_tokens": 8942
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 79801,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 514,
+     "cache_read_input_tokens": 83133,
+     "cache_creation_input_tokens": 1379,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1379
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 18394,
+    "cacheReadInputTokens": 492225,
+    "cacheCreationInputTokens": 79801,
+    "webSearchRequests": 0,
+    "costUSD": 1.2152767,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8942,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 79801,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_019ZrSRWRykLo8s8yE8fEckA",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_490 2>&1 | head -5; echo",
+     "timeout": 1,
+     "description": "placeholder - not run",
+     "run_in_background": false
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run: 13 witnesses, none failing, no other rule composed. The rule and witness files are finished, and `task_result.md` is written.\n\n**What the rule says:**\n- **Applies when** the vehicle `s` is on a highway and on a lane of that highway, and both of these hold:\n  - a narrow-highway zone sign that is not an end sign governs that lane;\n  - either a no-parking, no-standing or no-stopping sign whose conditions currently hold governs the lane, or the vehicle overlaps a no-parking or no-stopping curb zone on the highway.\n- **Violated when** the vehicle is at rest and is not loading or unloading for a short time. Loading counts only if:\n  - a door is open at some point during the current stop (earlier, now, or later before it moves), and\n  - the stop has lasted no longer than the dwell-time parameter (1200 s).\n\n**Witnesses:** all 11 planned scenarios are built. I added two compliant ones: in `branch_4` the door is open only at the start of the stop, and in `branch_5` only at the end. Each one checks a separate part of the door test.\n\n**Things you might not expect:**\n- The rule skeleton had no `purposes` field, so I added the record's two purposes (standing or parking, and a device's instruction).\n- I declared no narrowings and wrote no `node_report.json`, since I have no open doubt about the node.\n- Before the first gate run I made one malformed shell call, which the harness refused. It didn't reach the gate, so only one of the 6 gate runs was used.",
+  "ttft_ms": 25613,
+  "type": "result",
+  "duration_ms": 162682,
+  "uuid": "30fec4b3-dc72-424c-9929-8e5a51c47dce",
+  "ttft_stream_ms": 1045,
+  "time_to_request_ms": 393,
+  "first_content_frame_ms": 1046,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 18394,
+    "cacheReadInputTokens": 492225,
+    "cacheCreationInputTokens": 79801,
+    "webSearchRequests": 0,
+    "costUSD": 1.2152767,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8942,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 79801,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:55:47.647Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

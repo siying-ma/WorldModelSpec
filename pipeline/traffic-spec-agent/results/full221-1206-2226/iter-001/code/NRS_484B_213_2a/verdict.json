@@ -1,0 +1,321 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 13 names, composes nothing",
+  "narrowings declared by the coder: 1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "body": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "W"
+         }
+        ],
+        "atom": "rel_occupies",
+        "params": []
+       },
+       "exists_region": {
+        "lit": "one_way_roadway"
+       },
+       "var": "W"
+      }
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "R"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "cmp": "lt",
+           "lhs": {
+            "args": [
+             {
+              "var": "R"
+             }
+            ],
+            "measure": "st_sight_distance"
+           },
+           "rhs": {
+            "mul": [
+             {
+              "args": [
+               {
+                "var": "s"
+               }
+              ],
+              "measure": "kin_speed"
+             },
+             {
+              "param": "p.passing_sight_time"
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "lane"
+        },
+        "var": "R"
+       },
+       {
+        "or": [
+         {
+          "body": {
+           "and": [
+            {
+             "cmp": "le",
+             "lhs": {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "C"
+               }
+              ],
+              "measure": "st_region_geometry_distance"
+             },
+             "rhs": {
+              "mul": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 }
+                ],
+                "measure": "kin_speed"
+               },
+               {
+                "param": "p.passing_sight_time"
+               }
+              ]
+             }
+            },
+            {
+             "cmp": "gt",
+             "lhs": {
+              "mul": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "lit": "x"
+                 }
+                ],
+                "measure": "kin_velocity"
+               },
+               {
+                "sub": [
+                 {
+                  "args": [
+                   {
+                    "var": "C"
+                   },
+                   {
+                    "lit": "x"
+                   }
+                  ],
+                  "measure": "st_region_geometry"
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "lit": "x"
+                   }
+                  ],
+                  "measure": "kin_position"
+                 }
+                ]
+               }
+              ]
+             },
+             "rhs": {
+              "neg": {
+               "mul": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "lit": "y"
+                  }
+                 ],
+                 "measure": "kin_velocity"
+                },
+                {
+                 "sub": [
+                  {
+                   "args": [
+                    {
+                     "var": "C"
+                    },
+                    {
+                     "lit": "y"
+                    }
+                   ],
+                   "measure": "st_region_geometry"
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "lit": "y"
+                    }
+                   ],
+                   "measure": "kin_position"
+                  }
+                 ]
+                }
+               ]
+              }
+             }
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "crest"
+          },
+          "var": "C"
+         },
+         {
+          "cmp": "gt",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            }
+           ],
+           "measure": "st_curvature"
+          },
+          "rhs": {
+           "param": "p.curvature_resolution"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_213_2a",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-213-2a"
+   ],
+   "narrowings": [
+    {
+     "kind": "reading",
+     "span": "a5",
+     "why": "the sight distance at the subject's place is read as the sight distance recorded for some lane the subject's footprint overlaps"
+    }
+   ],
+   "obligation": {
+    "not": {
+     "body": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "L"
+         }
+        ],
+        "atom": "rel_occupies",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "L"
+         }
+        ],
+        "derived": "drv_motion_moves_against_carrier",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         },
+         {
+          "param": "p.following_heading_tolerance"
+         }
+        ]
+       }
+      ]
+     },
+     "exists_region": {
+      "lit": "lane"
+     },
+     "var": "L"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "narrowings_added": [
+   {
+    "kind": "reading",
+    "span": "a5",
+    "why": "the sight distance at the subject's place is read as the sight distance recorded for some lane the subject's footprint overlaps"
+   }
+  ],
+  "context": "3d747a7c83e4c633c7599380",
+  "candidate_digest": "617f039f9be431ab436bba88256e391e152f7dd7a39ec737cdbd9d30ed3ceecb"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 2 names, reads 2 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "rel.bearing",
+   "rel.longitudinal_overlap"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"},{\"lit\":\"behind\"}],\"atom\":\"rel_bearing\",\"params\":[]},{\"cmp\":\"lt\",\"lhs\":{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"}],\"measure\":\"rel_longitudinal_overlap\"},\"rhs\":{\"lit\":{\"den\":1,\"num\":0},\"unit\":\"metre\"}}]}",
+  "body_json": {
+   "and": [
+    {
+     "args": [
+      {
+       "var": "b"
+      },
+      {
+       "var": "a"
+      },
+      {
+       "lit": "behind"
+      }
+     ],
+     "atom": "rel_bearing",
+     "params": []
+    },
+    {
+     "cmp": "lt",
+     "lhs": {
+      "args": [
+       {
+        "var": "b"
+       },
+       {
+        "var": "a"
+       }
+      ],
+      "measure": "rel_longitudinal_overlap"
+     },
+     "rhs": {
+      "lit": {
+       "den": 1,
+       "num": 0
+      },
+      "unit": "metre"
+     }
+    }
+   ]
+  },
+  "context": "5d0e36e139b3eaeb6c8c810b",
+  "candidate_digest": "e5457e98c10a62579d5f7c75faaa772fd550e1f74da6b52422131054efed4ffc"
+ }
+}

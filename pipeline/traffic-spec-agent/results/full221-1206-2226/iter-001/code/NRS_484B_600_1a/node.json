@@ -1,0 +1,237 @@
+{
+ "node_id": "NRS_484B_600_1a",
+ "law_refs": [
+  "NRS-484B-600-1a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "r1",
+   "text": "1. It is unlawful for any person to drive or operate",
+   "role": "obligation"
+  },
+  {
+   "id": "r2",
+   "text": "a vehicle of any kind or character",
+   "role": "subject"
+  },
+  {
+   "id": "r3",
+   "text": "at: (a) A rate of speed greater than is reasonable or proper, having due regard for the traffic, surface and width of the highway, the weather and other highway conditions",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "r1",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "Driving or operating at a rate of speed is the subject's speed, kin.speed, \"magnitude of velocity\" (m/s); 'any person' who drives or operates is read through the vehicle's controlled motion, whoever or whatever controls it."
+  },
+  {
+   "span": "r2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle of any kind or character' is the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), claimed whole; 'of any kind or character' adds no class beyond it."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "r3",
+   "standard": "a rate of speed greater than is reasonable or proper, having due regard for the traffic, surface and width of the highway, the weather and other highway conditions",
+   "concepts": [
+    "kin.speed",
+    "kin.extent",
+    "rel.occupies",
+    "st.highway",
+    "st.lane",
+    "st.lane_width",
+    "rel.surface_gap",
+    "drv.interaction.in_path_ahead",
+    "env.wet_road",
+    "env.ice_or_snow",
+    "env.precipitation",
+    "env.visibility",
+    "env.darkness",
+    "st.curvature",
+    "st.sight_distance"
+   ],
+   "params": [
+    "p.perception_reaction_time",
+    "p.stopping_deceleration_dry",
+    "p.stopping_deceleration_wet",
+    "p.stopping_deceleration_ice",
+    "p.curve_lateral_acceleration",
+    "p.lane_keeping_deviation_per_speed",
+    "p.headlamp_sight_distance"
+   ],
+   "convention": "stopping sight distance and side-friction design models (AASHTO): the speed v (kin.speed) of a vehicle on a highway (rel.occupies, st.highway) is no greater than reasonable or proper where (1) its stopping distance v·p.perception_reaction_time + v²/(2d) is within the distance it can see, the least of st.sight_distance, env.visibility and, in darkness (env.darkness), p.headlamp_sight_distance, the deceleration d selected by the surface and weather: p.stopping_deceleration_ice on ice or snow (env.ice_or_snow), else p.stopping_deceleration_wet on a wet road or in precipitation (env.wet_road, env.precipitation), else p.stopping_deceleration_dry; (2) for the traffic, its stopping distance is within the gap (rel.surface_gap) to each road user, of any class, in its path ahead (drv.interaction.in_path_ahead) plus that road user's own stopping distance at d; (3) in a bend, v²·st.curvature is at most p.curve_lateral_acceleration; (4) for the width, v·p.lane_keeping_deviation_per_speed is at most half the margin between the width of the lane it occupies (st.lane_width, st.lane) and its own width (kin.extent). Each factor enters the bound by its degree",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s (a vehicle) has its footprint on a highway (rel.occupies, st.highway).",
+ "obligation": "Surrogate. Violated where the speed v of s (kin.speed) exceeds any bound of the operationalization: (1) v·p.perception_reaction_time + v²/(2d) greater than the least of st.sight_distance, env.visibility and, where env.darkness holds, p.headlamp_sight_distance, with d = p.stopping_deceleration_ice where env.ice_or_snow holds, else p.stopping_deceleration_wet where env.wet_road or env.precipitation holds, else p.stopping_deceleration_dry; (2) for some road user b other than s, of any class, with drv.interaction.in_path_ahead(s, b), v·p.perception_reaction_time + v²/(2d) greater than rel.surface_gap(s, b) + kin.speed(b)²/(2d); (3) v²·st.curvature greater than p.curve_lateral_acceleration; (4) v·p.lane_keeping_deviation_per_speed greater than half of (st.lane_width of the lane s occupies minus the width of s, kin.extent). Compliant where every bound holds; a bound whose inputs are unobserved leaves the verdict unknown only where it could decide it.",
+ "params": [
+  "p.perception_reaction_time",
+  "p.stopping_deceleration_dry",
+  "p.stopping_deceleration_wet",
+  "p.stopping_deceleration_ice",
+  "p.curve_lateral_acceleration",
+  "p.lane_keeping_deviation_per_speed",
+  "p.headlamp_sight_distance"
+ ],
+ "narrowings": [
+  {
+   "span": "r1",
+   "why": "'any person to drive or operate' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "r3",
+   "why": "The catch-all 'other highway conditions' is read only through the curvature of the roadway, the sight distance of the place and darkness; the grade and any other condition are not read. 'the weather' is read through precipitation, visibility and the wet or icy surface it leaves; 'the traffic' through every road user in the subject's path ahead, whatever its class (DEF-NRS-484A-285 counts 'pedestrians, ridden or herded animals, vehicles and other conveyances' using the highway, which leaves out no road user a scene tracks on it); 'width of the highway' through the width of the lane the subject occupies.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s drives at 30 m/s on a highway lane in fog with env.visibility 60 m, dry surface, straight road: its stopping distance at the dry deceleration exceeds 60 m."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives at 12 m/s on a straight dry highway lane 3.6 m wide in daylight, sight distance 250 m, visibility 1000 m, no road user ahead."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s moves in a region that is no highway (its footprint overlaps no highway region)."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the speed of s is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s drives at 20 m/s on an icy, straight highway with good sight: the icy-surface deceleration makes its stopping distance exceed the sight distance of 150 m."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "s drives at 25 m/s into a bend of curvature 0.01 per metre on a dry road with good sight."
+  },
+  {
+   "name": "branch_3",
+   "expected": "violated",
+   "narrative": "s drives at 20 m/s on a dry, straight road 12 m behind a halted vehicle in its path ahead."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.perception_reaction_time",
+   "unit": "s",
+   "value": 1.5,
+   "convention": "driver perception-reaction time to an unexpected hazard in the roadway, such as a pedestrian stepping out: the time before braking begins, during which the vehicle travels at its speed",
+   "source": "AASHTO Green Book stopping sight distance"
+  },
+  {
+   "name": "p.stopping_deceleration_dry",
+   "unit": "m/s^2",
+   "value": 4.5,
+   "convention": "deceleration a driver applies when stopping for a hazard on a dry pavement: a firm but controlled braking level, above the stopping-sight-distance design value for wet pavement",
+   "source": "AASHTO Green Book stopping sight distance; driver braking studies"
+  },
+  {
+   "name": "p.stopping_deceleration_wet",
+   "unit": "m/s^2",
+   "value": 3.4,
+   "convention": "deceleration of the stopping-sight-distance design model, chosen so that most drivers can stop on a wet pavement",
+   "source": "AASHTO Green Book stopping sight distance"
+  },
+  {
+   "name": "p.stopping_deceleration_ice",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration achievable on an icy or snow-covered surface, a tyre-road friction of about 0.15",
+   "source": "pavement friction measurements on winter surfaces"
+  },
+  {
+   "name": "p.curve_lateral_acceleration",
+   "unit": "m/s^2",
+   "value": 2.0,
+   "convention": "largest lateral acceleration a driver accepts in a horizontal curve: the side-friction factor of horizontal curve design, about 0.2, times g",
+   "source": "AASHTO Green Book horizontal curve design"
+  },
+  {
+   "name": "p.lane_keeping_deviation_per_speed",
+   "unit": "s",
+   "value": 0.02,
+   "convention": "lateral lane-keeping deviation per unit of speed: a vehicle's lateral position wanders by about this many metres for each metre per second of its speed, so the margin between its body and each lane edge must exceed speed times this value",
+   "source": "naturalistic lane-keeping studies of lateral position variability"
+  },
+  {
+   "name": "p.headlamp_sight_distance",
+   "unit": "m",
+   "value": 75.0,
+   "convention": "distance a low-beam headlamp illuminates the road ahead at night: in darkness a driver sees no farther",
+   "source": "headlamp sight distance in sag curve design (AASHTO)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

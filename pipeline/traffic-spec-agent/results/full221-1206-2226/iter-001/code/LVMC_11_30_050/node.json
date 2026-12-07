@@ -1,0 +1,233 @@
+{
+ "node_id": "LVMC_11_30_050",
+ "law_refs": [
+  "LVMC-11-30-050"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "No pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "c2",
+   "text": "shall cross a roadway at any place other than by a route at right angles to the curb or by the shortest route to the opposite curb",
+   "role": "obligation"
+  },
+  {
+   "id": "c3",
+   "text": "except in a crosswalk",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "“No pedestrian”: admitted aggregate DEF-NRS-484A-165::pedestrian (“a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device”)."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.moves_along_carrier",
+    "drv.motion.moves_across_carrier"
+   ],
+   "justification": "“cross a roadway”: the pedestrian's footprint overlaps a roadway (rel.occupies; st.roadway, DEF-NRS-484A-220 “that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder”, as the run maps “crossing a roadway”) while it moves (not drv.motion.at_rest) and not along the lanes it occupies (not drv.motion.moves_along_carrier on an st.lane it occupies: st.lane “a longitudinal strip of roadway for one line of vehicles”): moving along the lanes is walking along the roadway, which LVMC 11.30.090 and 11.30.100 govern. “a route at right angles to the curb”: the curb runs along the roadway's lanes, whose designated direction (st.lane_direction, read by the concepts) gives its axis; the route is at right angles where the pedestrian moves across that axis (drv.motion.moves_across_carrier). “the shortest route to the opposite curb” is the normal to the curb, the same direction, so both alternatives are one reading of the lanes the pedestrian occupies."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "“except in a crosswalk”: the pedestrian's footprint overlaps a crosswalk (rel.occupies; st.crosswalk, “marked crossing, or the unmarked prolongation of sidewalks at an intersection”, both forms of DEF-NRS-484A-065): there the route rule does not apply."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "c3",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "The pedestrian s occupies a roadway (rel.occupies, st.roadway), occupies no crosswalk (exception c3), is not at rest (drv.motion.at_rest with p.halt_speed_tolerance), and occupies some lane l (st.lane) along which it does not move (drv.motion.moves_along_carrier(s, l) with p.halt_speed_tolerance and p.pedestrian_along_way_tolerance is false): s is crossing.",
+ "obligation": "For every lane l that s occupies, s moves across l: drv.motion.moves_across_carrier(s, l) with p.halt_speed_tolerance and p.crossing_route_angle_tolerance.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_along_way_tolerance",
+  "p.crossing_route_angle_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "c2",
+   "why": "The route is read as the pedestrian's direction of motion at each observation, the curb's direction as the designated direction of the lanes it occupies, and the shortest route to the opposite curb as the perpendicular to them; crossing is read as moving on the roadway other than along its lanes, so a pedestrian at rest on the roadway is not judged on its route.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Pedestrian s walks on a lane of roadway r, outside any crosswalk, at a diagonal: its motion is well off both the lane's axis and the perpendicular to it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s walks across the lane at right angles to its direction."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Pedestrian s walks on a sidewalk; it occupies no roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's velocity is not observed: whether it crosses and along which route cannot be decided.",
+   "masked": [
+    "kin.velocity"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the diagonal route lies inside a marked crosswalk that s occupies."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "Pedestrian s walks along the lane, its motion close to the lane's axis: it is walking along the roadway, not crossing it."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of the acquisition profile; standstill thresholds of naturalistic-driving data reduction"
+  },
+  {
+   "name": "p.pedestrian_along_way_tolerance",
+   "unit": "ratio",
+   "value": 0.87,
+   "convention": "cosine of the largest angle between a pedestrian's motion and a lane's axis still counted as moving along the way: a pedestrian moving within it walks along the roadway, one moving farther off it crosses",
+   "source": "pedestrian path deviation in walking studies"
+  },
+  {
+   "name": "p.crossing_route_angle_tolerance",
+   "unit": "ratio",
+   "value": 0.26,
+   "convention": "cosine of the angle between a crossing pedestrian's motion and the lane axis at or below which the motion counts as at right angles to the curb: the sway of a walking path about the perpendicular",
+   "source": "pedestrian gait sway and path deviation in walking studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_across_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "perpendicular_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

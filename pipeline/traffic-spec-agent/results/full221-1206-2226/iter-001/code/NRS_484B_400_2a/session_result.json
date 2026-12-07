@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 257130,
+  "stop_reason": "end_turn",
+  "session_id": "34fc2435-ec22-4197-8c65-f8d6897ec8bf",
+  "total_cost_usd": 2.1044947000000005,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 129566,
+   "cache_read_input_tokens": 1392045,
+   "output_tokens": 29906,
+   "output_tokens_details": {
+    "thinking_tokens": 16502
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 129566,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 878,
+     "cache_read_input_tokens": 131731,
+     "cache_creation_input_tokens": 2546,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2546
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 29906,
+    "cacheReadInputTokens": 1392045,
+    "cacheCreationInputTokens": 129566,
+    "webSearchRequests": 0,
+    "costUSD": 2.1044947000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16502,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 129566,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Cu3rf9YwYjLk9ZUigVKUPs",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_400_2a --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 23,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_400_2a: all 8 witnesses pass and the rule carries 1 narrowing of my own. It took 2 counted runs out of 6. I also ran the gate once on the untouched skeleton, which didn't count, and once by mistake with extra shell text, which the hook refused before it ran.\n\n**The rule**\n- **Who it applies to:** a vehicle (`ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`).\n- **When it applies:** s enters an intersection x at this observation, s is declared to intend a left turn at x, and every highway x lies on has no median or divider and no one-way roadway on it.\n- **What it requires:** for every intersection selected that way (the whole selection is repeated in the obligation), s overlaps a lane that enters x and has no lane of its own direction on its left.\n\n**Gate runs**\n1. `VACUOUS`: the copy of the \"both highways two-directional\" condition inside the obligation never changed any witness's verdict. Whenever the rule applied, that condition already held for the one intersection entered.\n2. `OK`, after I added two compliant witnesses, `branch_3` and `branch_4`. In each, s enters x from the leftmost lane and, at the same moment, enters a second, overlapping intersection through a non-leftmost lane. That second intersection's highway carries a median (`branch_3`) or a one-way roadway (`branch_4`), so it isn't selected and owes nothing.\n\n**Narrowing I declared (span o1):** the node says the lane's ordinal must be 1 but declares no literal 1, and the rules allow only zero and declared literals. So I wrote \"ordinal 1\" as \"no lane is its left neighbour\". The lane-adjacency contract makes these the same: ordinal 1 is the leftmost lane. It comes out unknown when the neighbours and ordinals are masked, which is what the `blind` witness checks.\n\n**Open doubt, recorded in `node_report.json`:** I followed the node: the rule is met if any one lane s occupies is the leftmost lane entering x. The `st.lane_enters` contract instead says a duty owed through several occupied lanes must be met through every one of them. So a vehicle straddling lanes 1 and 2 at entry is compliant under the rule as written, but would be violated under the contract's reading. A reviewer needs to decide which reading is meant, and whether the node should declare a literal 1 so the ordinal can be compared directly.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_400_2a`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 9086,
+  "type": "result",
+  "duration_ms": 284141,
+  "uuid": "9d463d3d-b510-48e2-934e-03404a56efa4",
+  "ttft_stream_ms": 1460,
+  "time_to_request_ms": 533,
+  "first_content_frame_ms": 1460,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 29906,
+    "cacheReadInputTokens": 1392045,
+    "cacheCreationInputTokens": 129566,
+    "webSearchRequests": 0,
+    "costUSD": 2.1044947000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16502,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 129566,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:45:23.231Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

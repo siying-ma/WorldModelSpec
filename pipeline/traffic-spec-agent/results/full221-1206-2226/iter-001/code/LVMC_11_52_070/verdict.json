@@ -1,0 +1,267 @@
+{
+ "verdict": "OK",
+ "details": [
+  "7 witnesses, 13 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "p"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "or": [
+          {
+           "args": [
+            {
+             "var": "p"
+            }
+           ],
+           "atom": "st_parking_space_angle_marking",
+           "params": []
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "lit": "angle_parking"
+               }
+              ],
+              "atom": "dev_regulatory_sign_code",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "var": "p"
+               }
+              ],
+              "atom": "dev_governs_parking_space",
+              "params": []
+             }
+            ]
+           },
+           "exists_device": {
+            "lit": "regulatory_sign"
+           },
+           "var": "d"
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "parking_space"
+      },
+      "var": "p"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_52_070",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-52-070"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_standing",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "cmp": "le",
+         "lhs": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "l"
+           }
+          ],
+          "measure": "st_region_geometry_distance"
+         },
+         "rhs": {
+          "param": "p.angle_parking_lane_reach"
+         }
+        },
+        "exists_region": {
+         "lit": "lane"
+        },
+        "var": "l"
+       },
+       {
+        "body": {
+         "implies": [
+          {
+           "cmp": "le",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "l"
+             }
+            ],
+            "measure": "st_region_geometry_distance"
+           },
+           "rhs": {
+            "param": "p.angle_parking_lane_reach"
+           }
+          },
+          {
+           "cmp": "gt",
+           "lhs": {
+            "add": [
+             {
+              "mul": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "lit": "x"
+                 }
+                ],
+                "measure": "kin_heading"
+               },
+               {
+                "args": [
+                 {
+                  "var": "l"
+                 },
+                 {
+                  "lit": "x"
+                 }
+                ],
+                "measure": "st_lane_direction"
+               }
+              ]
+             },
+             {
+              "mul": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "lit": "y"
+                 }
+                ],
+                "measure": "kin_heading"
+               },
+               {
+                "args": [
+                 {
+                  "var": "l"
+                 },
+                 {
+                  "lit": "y"
+                 }
+                ],
+                "measure": "st_lane_direction"
+               }
+              ]
+             }
+            ]
+           },
+           "rhs": {
+            "lit": {
+             "den": 1,
+             "num": 0
+            },
+            "unit": "ratio"
+           }
+          }
+         ]
+        },
+        "forall_region": {
+         "lit": "lane"
+        },
+        "var": "l"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "c1f146c6cda6c53bb4a072c2",
+  "candidate_digest": "b4625a90742cc77d0498f86653326f6b3b36c5a1a164d4edfd315e9109d85a73"
+ }
+}

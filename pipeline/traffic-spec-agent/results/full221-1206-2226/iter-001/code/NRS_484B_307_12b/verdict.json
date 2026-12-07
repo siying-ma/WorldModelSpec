@@ -1,0 +1,533 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 12 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "h"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "L"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "st_on_way",
+          "params": []
+         },
+         {
+          "body": {
+           "args": [
+            {
+             "var": "g"
+            },
+            {
+             "var": "L"
+            }
+           ],
+           "atom": "dev_governs",
+           "params": []
+          },
+          "exists_device": {
+           "lit": "lane_control_signal"
+          },
+          "var": "g"
+         }
+        ]
+       },
+       "exists_region": {
+        "lit": "lane"
+       },
+       "var": "L"
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "highway"
+    },
+    "var": "h"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "in_red_x_lane",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "h"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "L"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "L"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             }
+            ]
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "g"
+                },
+                {
+                 "var": "L"
+                }
+               ],
+               "atom": "dev_governs",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "g"
+                  },
+                  {
+                   "lit": "red_x"
+                  }
+                 ],
+                 "atom": "dev_lane_control_signal_state",
+                 "params": []
+                },
+                {
+                 "cmp": "gt",
+                 "lhs": {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "sub": [
+                       {
+                        "args": [
+                         {
+                          "var": "g"
+                         },
+                         {
+                          "lit": "x"
+                         }
+                        ],
+                        "measure": "dev_position"
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "lit": "x"
+                         }
+                        ],
+                        "measure": "kin_position"
+                       }
+                      ]
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "lit": "x"
+                       }
+                      ],
+                      "measure": "kin_heading"
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "sub": [
+                       {
+                        "args": [
+                         {
+                          "var": "g"
+                         },
+                         {
+                          "lit": "y"
+                         }
+                        ],
+                        "measure": "dev_position"
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "lit": "y"
+                         }
+                        ],
+                        "measure": "kin_position"
+                       }
+                      ]
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "lit": "y"
+                       }
+                      ],
+                      "measure": "kin_heading"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 1,
+                   "num": 0
+                  },
+                  "unit": "metre"
+                 }
+                }
+               ]
+              }
+             ]
+            },
+            "exists_device": {
+             "lit": "lane_control_signal"
+            },
+            "var": "g"
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "lane"
+         },
+         "var": "L"
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "highway"
+      },
+      "var": "h"
+     }
+    }
+   ],
+   "facts": [],
+   "id": "NRS_484B_307_12b",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-307-12b"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "h"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "body": {
+        "implies": [
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "L"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "L"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           }
+          ]
+         },
+         {
+          "body": {
+           "implies": [
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "g"
+                },
+                {
+                 "var": "L"
+                }
+               ],
+               "atom": "dev_governs",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "g"
+                  },
+                  {
+                   "lit": "red_x"
+                  }
+                 ],
+                 "atom": "dev_lane_control_signal_state",
+                 "params": []
+                },
+                {
+                 "cmp": "gt",
+                 "lhs": {
+                  "add": [
+                   {
+                    "mul": [
+                     {
+                      "sub": [
+                       {
+                        "args": [
+                         {
+                          "var": "g"
+                         },
+                         {
+                          "lit": "x"
+                         }
+                        ],
+                        "measure": "dev_position"
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "lit": "x"
+                         }
+                        ],
+                        "measure": "kin_position"
+                       }
+                      ]
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "lit": "x"
+                       }
+                      ],
+                      "measure": "kin_heading"
+                     }
+                    ]
+                   },
+                   {
+                    "mul": [
+                     {
+                      "sub": [
+                       {
+                        "args": [
+                         {
+                          "var": "g"
+                         },
+                         {
+                          "lit": "y"
+                         }
+                        ],
+                        "measure": "dev_position"
+                       },
+                       {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "lit": "y"
+                         }
+                        ],
+                        "measure": "kin_position"
+                       }
+                      ]
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "lit": "y"
+                       }
+                      ],
+                      "measure": "kin_heading"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 1,
+                   "num": 0
+                  },
+                  "unit": "metre"
+                 }
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              }
+             ],
+             "derived": "drv_motion_at_rest",
+             "params": [
+              {
+               "param": "p.halt_speed_tolerance"
+              }
+             ]
+            }
+           ]
+          },
+          "forall_device": {
+           "lit": "lane_control_signal"
+          },
+          "var": "g"
+         }
+        ]
+       },
+       "forall_region": {
+        "lit": "lane"
+       },
+       "var": "L"
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "highway"
+    },
+    "var": "h"
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "089e5c19992a64a389f07c9c",
+  "candidate_digest": "f5954768d3def81b2c485908608e47b33e4fe79eb238bdcc6f98c3bdd7204658"
+ }
+}

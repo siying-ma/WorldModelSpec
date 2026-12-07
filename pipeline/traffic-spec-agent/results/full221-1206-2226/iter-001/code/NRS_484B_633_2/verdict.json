@@ -1,0 +1,320 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 14 names, composes nothing",
+  "narrowings declared by the coder: 1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "and": [
+       {
+        "body": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "e"
+            }
+           ],
+           "atom": "rel_occupies",
+           "params": []
+          },
+          {
+           "body": {
+            "args": [
+             {
+              "var": "e"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           },
+           "exists_region": {
+            "lit": "highway"
+           },
+           "var": "h"
+          }
+         ]
+        },
+        "exists_region": {
+         "lit": "elevated_structure"
+        },
+        "var": "e"
+       },
+       {
+        "body": {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "dev_governs",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "lit": "structure_maximum"
+                 }
+                ],
+                "atom": "dev_speed_limit_sign_kind",
+                "params": []
+               },
+               {
+                "body": {
+                 "implies": [
+                  {
+                   "args": [
+                    {
+                     "var": "b"
+                    },
+                    {
+                     "var": "r"
+                    }
+                   ],
+                   "atom": "dev_governs",
+                   "params": []
+                  },
+                  {
+                   "args": [
+                    {
+                     "var": "b"
+                    }
+                   ],
+                   "atom": "dev_speed_limit_beacon_flashing",
+                   "params": []
+                  }
+                 ]
+                },
+                "forall_device": {
+                 "lit": "speed_limit_beacon"
+                },
+                "var": "b"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_device": {
+          "lit": "speed_limit_sign"
+         },
+         "var": "d"
+        },
+        "exists_region": {
+         "lit": "travel_region"
+        },
+        "var": "r"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_633_2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-633-2"
+   ],
+   "narrowings": [
+    {
+     "kind": "reading",
+     "span": "t5",
+     "why": "The structure_maximum sign's limit is read as in effect at a travel region where every speed limit beacon governing that region is flashing, and in effect where no beacon governs it: no atom ties a beacon to one sign, so the beacon is the one governing the same region."
+    }
+   ],
+   "obligation": {
+    "body": {
+     "body": {
+      "implies": [
+       {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "lit": "structure_maximum"
+               }
+              ],
+              "atom": "dev_speed_limit_sign_kind",
+              "params": []
+             },
+             {
+              "body": {
+               "implies": [
+                {
+                 "args": [
+                  {
+                   "var": "b"
+                  },
+                  {
+                   "var": "r"
+                  }
+                 ],
+                 "atom": "dev_governs",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "b"
+                  }
+                 ],
+                 "atom": "dev_speed_limit_beacon_flashing",
+                 "params": []
+                }
+               ]
+              },
+              "forall_device": {
+               "lit": "speed_limit_beacon"
+              },
+              "var": "b"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "cmp": "le",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "measure": "kin_speed"
+        },
+        "rhs": {
+         "args": [
+          {
+           "var": "d"
+          }
+         ],
+         "measure": "dev_speed_limit_sign_value"
+        }
+       }
+      ]
+     },
+     "forall_device": {
+      "lit": "speed_limit_sign"
+     },
+     "var": "d"
+    },
+    "forall_region": {
+     "lit": "travel_region"
+    },
+    "var": "r"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "narrowings_added": [
+   {
+    "kind": "reading",
+    "span": "t5",
+    "why": "The structure_maximum sign's limit is read as in effect at a travel region where every speed limit beacon governing that region is flashing, and in effect where no beacon governs it: no atom ties a beacon to one sign, so the beacon is the one governing the same region."
+   }
+  ],
+  "context": "5199bd5b62bbd279416e9bc5",
+  "candidate_digest": "c4f22cc8699078ac8f5fe3578b3c136ffc991569c271003e11b6162c8bde036b"
+ }
+}

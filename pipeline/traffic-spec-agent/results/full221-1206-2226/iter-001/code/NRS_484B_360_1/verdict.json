@@ -1,0 +1,72 @@
+{
+ "verdict": "OK",
+ "details": [
+  "4 witnesses, 2 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "args": [
+     {
+      "var": "s"
+     }
+    ],
+    "fact": "fact.transporting_pupils_to_or_from_school"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-230::school_bus"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [
+    "fact.transporting_pupils_to_or_from_school"
+   ],
+   "id": "NRS_484B_360_1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-360-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "cmp": "le",
+    "lhs": {
+     "args": [
+      {
+       "var": "s"
+      }
+     ],
+     "measure": "kin_speed"
+    },
+    "rhs": {
+     "lit": {
+      "den": 625,
+      "num": 15367
+     },
+     "unit": "metre_per_second"
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "7435671efb2b7b2ff673a03f",
+  "candidate_digest": "a360939b372c1e4a87bc8a5af0dbff39484589d72198b09f31e4a51eb5554ac6"
+ }
+}

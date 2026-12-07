@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 203151,
+  "stop_reason": "end_turn",
+  "session_id": "b5af3d68-18b7-45fe-a7db-6bf87248a7dc",
+  "total_cost_usd": 1.47566672,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 87176,
+   "cache_read_input_tokens": 996336,
+   "output_tokens": 22236,
+   "output_tokens_details": {
+    "thinking_tokens": 13500
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 87176,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 774,
+     "cache_read_input_tokens": 90494,
+     "cache_creation_input_tokens": 1393,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1393
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 22236,
+    "cacheReadInputTokens": 996336,
+    "cacheCreationInputTokens": 87176,
+    "webSearchRequests": 0,
+    "costUSD": 1.47566672,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13500,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 87176,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01TrSbxodiiZ9wWJ2m8RnfDB",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_223_3a --help 2>&1 | head -5; true",
+     "description": "Check gate help"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_223_3a on the first counted run: 5 witnesses, all reaching their planned verdicts, and no compositions. One budgeted run was used.\n\nI ran the gate on the untouched skeleton three times, twice by mistake. It returned `UNUSED_CLAIM` each time, as expected. Unchanged skeletons don't count against the budget, but those runs used up 3 of the harness's 5 uncounted re-runs.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_223_3a.lean`):\n- **Who it applies to:** the subject must be a member of `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** the moment the vehicle leaves the centre turn lane. It overlaps no centre turn lane now but overlapped one at the previous observation, so moving between two joined segments of the lane doesn't count as leaving.\n- **What it requires:** the heading change since the vehicle came onto the centre turn lane reaches `p.turn_heading_min` (45°) to the left. It must get there at the moment of leaving or within `p.left_turn_completion_time` (6 s) after. That covers a left turn made inside the lane and one finished after leaving it. The step bound is the reviewed `p.heading_since_step_carla_scene_graph`.\n\nI added no narrowings; the record's own readings covered every span.\n\n**The witnesses** use scenes 50 ms apart, the step the heading change is calculated over, with the yaw rate recorded in every scene:\n- **forbid (violated):** the car passes a slower car through the centre lane without turning. The trace runs past the 6 s window after it leaves.\n- **permit (compliant):** the car stops in the centre lane, then turns left at 30°/s into a driveway. It leaves the lane at about 22° and reaches 45° about 1 s later.\n- **idle (not applicable):** the car stays in its through lane.\n- **blind (unknown):** same as forbid, but the yaw rate is masked.\n- **branch_1 (compliant):** the car comes out of a driveway, makes a 90° left turn inside the centre lane, then merges into the opposite through lane.\n\nI wrote no `node_report.json` because no doubts are left open. `task_result.md` is in the working directory.",
+  "ttft_ms": 11074,
+  "type": "result",
+  "duration_ms": 336302,
+  "uuid": "7e410d24-b8cf-43a1-8783-016a525c31dc",
+  "ttft_stream_ms": 1108,
+  "time_to_request_ms": 398,
+  "first_content_frame_ms": 1109,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 22236,
+    "cacheReadInputTokens": 996336,
+    "cacheCreationInputTokens": 87176,
+    "webSearchRequests": 0,
+    "costUSD": 1.47566672,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13500,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 87176,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:51:27.073Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

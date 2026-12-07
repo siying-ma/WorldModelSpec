@@ -1,0 +1,255 @@
+{
+ "node_id": "LVMC_11_20_060_o2",
+ "law_refs": [
+  "LVMC-11-20-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "c1",
+   "text": "within a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "t1",
+   "text": "emerging or entering an alley, driveway or building",
+   "role": "trigger"
+  },
+  {
+   "id": "o1",
+   "text": "shall stop such vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "t2",
+   "text": "immediately prior to driving onto a sidewalk or onto the sidewalk area extending across any alleyway or driveway",
+   "role": "trigger"
+  },
+  {
+   "id": "o2",
+   "text": "yielding the right-of-way to",
+   "role": "obligation"
+  },
+  {
+   "id": "c2",
+   "text": "any pedestrian",
+   "role": "condition"
+  },
+  {
+   "id": "d1",
+   "text": "as may be necessary to avoid collision",
+   "role": "standard"
+  },
+  {
+   "id": "b1",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t3",
+   "text": "upon entering the roadway",
+   "role": "sibling"
+  },
+  {
+   "id": "o3",
+   "text": "shall yield the right-of-way to",
+   "role": "sibling"
+  },
+  {
+   "id": "c3",
+   "text": "all vehicles approaching on said roadway",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); 'The driver' is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "t1",
+   "atoms": [
+    "st.driveway_or_alley_entrance",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "As in LVMC_11_20_060_o1: st.driveway_or_alley_entrance, 'the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway'; alley = kind alley, driveway = DEF-NRS-484A-190 'every way or place in private ownership' read through the private attribute, building = kind property; emerging or entering is the subject's footprint overlapping that entrance e (rel.occupies)."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "st.sidewalk",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "The yielding accompanies the driving onto the sidewalk: the subject's footprint overlaps a sidewalk region w (st.sidewalk, 'area for pedestrians between roadway and property line' = DEF-NRS-484A-240) together with the entrance e. The halt timing of these words belongs to o1."
+  },
+  {
+   "span": "o2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "To yield the right-of-way (DEF-NRS-484A-210 'the right of one vehicle or pedestrian to proceed in a lawful manner in preference to another vehicle or pedestrian') is not to proceed: the subject is at rest (drv.motion.at_rest) whenever a pedestrian is in conflict as d1 bounds it."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is the admitted aggregate DEF-NRS-484A-165::pedestrian: 'a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'. Any such road user other than the subject is quantified in the obligation."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "d1",
+   "standard": "as may be necessary to avoid collision",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.pedestrian_yield_horizon",
+    "p.pedestrian_yield_clearance"
+   ],
+   "convention": "traffic-conflict technique for vehicle-pedestrian conflicts: yielding is necessary where the bodies are already closer than the clearance (rel.surface_gap) or where, under constant velocities, the two approach within the time-to-collision horizon to a centre distance below the clearance (the danger of a crash of DEF-NRS-484A-210: direction, speed and proximity)",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "c1",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Under asm.in_business_or_residence_district, s is a vehicle whose footprint overlaps, at the observation, a sidewalk region w and an entrance e (st.driveway_or_alley_entrance of kind alley, of kind property, or recorded private).",
+ "obligation": "At each such observation at which s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance fails), there is no pedestrian p other than s (ru.aggregate=DEF-NRS-484A-165::pedestrian) in conflict with s: neither rel.surface_gap(s,p) below p.pedestrian_yield_clearance, nor prim.closest_approach_within(s,p) with horizon p.pedestrian_yield_horizon and prim.closest_approach_distance(s,p) at that horizon below p.pedestrian_yield_clearance. Violated where s moves while such a pedestrian is in conflict; compliant where s is at rest or no pedestrian is in conflict; unknown where a speed, velocity, extent or class is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_yield_horizon",
+  "p.pedestrian_yield_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The driver' is read through the vehicle's controlled motion; who or what controls it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d1",
+   "why": "The necessity to avoid collision is read only through the present body gap and the constant-velocity closest approach of the centres; a pedestrian's sudden change of path is not anticipated.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "In a declared residence district a car emerging from a private driveway moves across the sidewalk while a pedestrian walking along the sidewalk is on a course to pass within the clearance of it inside the horizon."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; the car stays at rest on the edge of the sidewalk until the pedestrian has passed, then moves on."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car is on the roadway, its footprint on no sidewalk region at a driveway entrance."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car is across the sidewalk at the driveway with a pedestrian approaching closely, but the car's speed is unrecorded, so whether it moved is undecided.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The car moves across the sidewalk at the driveway with no other road user in the scene: decided for the subject alone."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle odometry and tracking sources"
+  },
+  {
+   "name": "p.pedestrian_yield_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for vehicle-pedestrian conflicts: an approach to the clearance within it is a conflict requiring the vehicle to give way",
+   "source": "traffic-conflict technique literature (Hayward; Swedish TCT) pedestrian TTC thresholds"
+  },
+  {
+   "name": "p.pedestrian_yield_clearance",
+   "unit": "m",
+   "value": 1.5,
+   "convention": "distance between a vehicle and a pedestrian below which they are in conflict: about half a car width plus a pedestrian's personal space",
+   "source": "pedestrian clearance conventions of vehicle-pedestrian conflict studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

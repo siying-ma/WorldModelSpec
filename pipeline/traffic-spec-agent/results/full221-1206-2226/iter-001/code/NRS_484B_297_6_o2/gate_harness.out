@@ -1,0 +1,79 @@
+'TrafficSpec.Rules.NRS_484B_297_6_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_297_6_o2.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_484B_297_6_o2","intentions":[],"laws":["NRS-484B-297-6"],"narrowings":[],"operationalizations":[{"concepts":["st.impassable_section","st.on_way","st.region_geometry","st.sidewalk"],"params":["p.sidewalk_return_time","p.sidewalk_reach","p.obstruction_reach"],"standard":"as soon as practicable","surrogate":false}],"permission":false,"purposes":[],"residues":["'with due care' qualifies only the permission to proceed on the highway; the duty of (d) binds a pedestrian that has proceeded on the highway around the obstruction whether or not it did so with due care.","(b) permits travel in either direction regardless of the direction of traffic; the duty to return to the sidewalk is the same whichever direction the pedestrian travels.","(c) permits travel in a bicycle lane where the area between it and the sidewalk is impassable; the duty to return to the sidewalk once that is practicable is the same whether the pedestrian is in a bicycle lane or elsewhere on the highway."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"and":[{"not":{"body":{"args":[{"var":"s"},{"var":"w_here"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"sidewalk"},"var":"w_here"}},{"body":{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"since":[{"not":{"body":{"args":[{"var":"s"},{"var":"w_off"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"sidewalk"},"var":"w_off"}},{"body":{"and":[{"args":[{"var":"w"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"args":[{"var":"s"},{"var":"w"}],"derived":"drv_position_leaves_region","params":[]},{"body":{"and":[{"args":[{"var":"i"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"i"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.obstruction_reach"}}]},"exists_region":{"lit":"impassable_section"},"var":"i"}]}]},"exists_region":{"lit":"sidewalk"},"var":"w"}]}]},"exists_region":{"lit":"highway"},"var":"h"}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_297_6_o2","intentions":[],"laws":["NRS-484B-297-6"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r2"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"r2"},{"var":"h2"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r2"},{"since":[{"not":{"body":{"args":[{"var":"s"},{"var":"w_off2"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"sidewalk"},"var":"w_off2"}},{"body":{"and":[{"args":[{"var":"w2"},{"var":"h2"}],"atom":"st_on_way","params":[]},{"and":[{"args":[{"var":"s"},{"var":"w2"}],"derived":"drv_position_leaves_region","params":[]},{"body":{"and":[{"args":[{"var":"i2"},{"var":"h2"}],"atom":"st_on_way","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"i2"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.obstruction_reach"}}]},"exists_region":{"lit":"impassable_section"},"var":"i2"}]}]},"exists_region":{"lit":"sidewalk"},"var":"w2"}]}]},{"not":{"body":{"and":[{"not":{"body":{"args":[{"var":"s"},{"var":"w_ob"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"sidewalk"},"var":"w_ob"}},{"and":[{"body":{"and":[{"args":[{"var":"w_near"},{"var":"h2"}],"atom":"st_on_way","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"w_near"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.sidewalk_reach"}}]},"exists_region":{"lit":"sidewalk"},"var":"w_near"},{"not":{"body":{"and":[{"args":[{"var":"i_ob"},{"var":"h2"}],"atom":"st_on_way","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"i_ob"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.obstruction_reach"}}]},"exists_region":{"lit":"impassable_section"},"var":"i_ob"}}]}]},"holds_for":"time","length":{"param":"p.sidewalk_return_time"},"subject":"s"}}]},"forall_region":{"lit":"highway"},"var":"h2"},"permission":false,"purposes":[],"residues":["'with due care' qualifies only the permission to proceed on the highway; the duty of (d) binds a pedestrian that has proceeded on the highway around the obstruction whether or not it did so with due care.","(b) permits travel in either direction regardless of the direction of traffic; the duty to return to the sidewalk is the same whichever direction the pedestrian travels.","(c) permits travel in a bicycle lane where the area between it and the sidewalk is impassable; the duty to return to the sidewalk once that is practicable is the same whether the pedestrian is in a bicycle lane or elsewhere on the highway."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"and":[{"not":{"body":{"args":[{"var":"s"},{"var":"w_here"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"sidewalk"},"var":"w_here"}},{"body":{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"r"},{"var":"h"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r"},{"since":[{"not":{"body":{"args":[{"var":"s"},{"var":"w_off"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"sidewalk"},"var":"w_off"}},{"body":{"and":[{"args":[{"var":"w"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"rises":{"not":{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}}},{"body":{"and":[{"args":[{"var":"i"},{"var":"h"}],"atom":"st_on_way","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"i"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.obstruction_reach"}}]},"exists_region":{"lit":"impassable_section"},"var":"i"}]}]},"exists_region":{"lit":"sidewalk"},"var":"w"}]}]},"exists_region":{"lit":"highway"},"var":"h"}]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_484B_297_6_o2","intentions":[],"laws":["NRS-484B-297-6"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"body":{"and":[{"args":[{"var":"s"},{"var":"r2"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"r2"},{"var":"h2"}],"atom":"st_on_way","params":[]}]},"exists_region":{"lit":"travel_region"},"var":"r2"},{"since":[{"not":{"body":{"args":[{"var":"s"},{"var":"w_off2"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"sidewalk"},"var":"w_off2"}},{"body":{"and":[{"args":[{"var":"w2"},{"var":"h2"}],"atom":"st_on_way","params":[]},{"and":[{"rises":{"not":{"args":[{"var":"s"},{"var":"w2"}],"atom":"rel_occupies","params":[]}}},{"body":{"and":[{"args":[{"var":"i2"},{"var":"h2"}],"atom":"st_on_way","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"i2"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.obstruction_reach"}}]},"exists_region":{"lit":"impassable_section"},"var":"i2"}]}]},"exists_region":{"lit":"sidewalk"},"var":"w2"}]}]},{"not":{"body":{"and":[{"not":{"body":{"args":[{"var":"s"},{"var":"w_ob"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"sidewalk"},"var":"w_ob"}},{"and":[{"body":{"and":[{"args":[{"var":"w_near"},{"var":"h2"}],"atom":"st_on_way","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"w_near"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.sidewalk_reach"}}]},"exists_region":{"lit":"sidewalk"},"var":"w_near"},{"not":{"body":{"and":[{"args":[{"var":"i_ob"},{"var":"h2"}],"atom":"st_on_way","params":[]},{"cmp":"le","lhs":{"args":[{"var":"s"},{"var":"i_ob"}],"measure":"st_region_geometry_distance"},"rhs":{"param":"p.obstruction_reach"}}]},"exists_region":{"lit":"impassable_section"},"var":"i_ob"}}]}]},"holds_for":"time","length":{"param":"p.sidewalk_return_time"},"subject":"s"}}]},"forall_region":{"lit":"highway"},"var":"h2"},"permission":false,"purposes":[],"residues":["'with due care' qualifies only the permission to proceed on the highway; the duty of (d) binds a pedestrian that has proceeded on the highway around the obstruction whether or not it did so with due care.","(b) permits travel in either direction regardless of the direction of traffic; the duty to return to the sidewalk is the same whichever direction the pedestrian travels.","(c) permits travel in a bicycle lane where the area between it and the sidewalk is impassable; the duty to return to the sidewalk once that is practicable is the same whether the pedestrian is in a bicycle lane or elsewhere on the highway."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_sidewalk,rel_occupies,st_highway,st_travel_region,st_on_way,drv_position_leaves_region,st_impassable_section,st_region_geometry_distance,kin_time
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-165::pedestrian
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.region_geometry
+OCC	s	class s
+OCC	?w_here	applicability
+OCC	s,w_here	applicability
+OCC	?h	applicability
+OCC	?r	applicability
+OCC	s,r	applicability
+OCC	r,h	applicability
+OCC	?w_off	applicability
+OCC	s,w_off	applicability
+OCC	?w	applicability
+OCC	w,h	applicability
+OCC	s,w	applicability
+OCC	?i	applicability
+OCC	i,h	applicability
+OCC	s,i	applicability
+OCC	?h2	obligation
+OCC	?r2	obligation
+OCC	s,r2	obligation
+OCC	r2,h2	obligation
+OCC	?w_off2	obligation
+OCC	s,w_off2	obligation
+OCC	?w2	obligation
+OCC	w2,h2	obligation
+OCC	s,w2	obligation
+OCC	?i2	obligation
+OCC	i2,h2	obligation
+OCC	s,i2	obligation
+OCC	s	obligation
+OCC	?w_ob	obligation
+OCC	s,w_ob	obligation
+OCC	?w_near	obligation
+OCC	w_near,h2	obligation
+OCC	s,w_near	obligation
+OCC	?i_ob	obligation
+OCC	i_ob,h2	obligation
+OCC	s,i_ob	obligation
+TIME	occurrences	1
+TIME	checks	4
+TIME	lint	211
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	249
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	99
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	32
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	105
+TIME	witnesses	485
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_297_6_o2.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_297_6_o2.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_297_6_o2	20	3
+TIME	adequacy_start	114
+TIME	adequacy	9621
+DONE

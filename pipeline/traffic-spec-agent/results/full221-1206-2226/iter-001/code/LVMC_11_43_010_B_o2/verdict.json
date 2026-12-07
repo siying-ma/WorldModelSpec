@@ -1,0 +1,141 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 5 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "args": [
+      {
+       "var": "s"
+      },
+      {
+       "var": "r"
+      }
+     ],
+     "derived": "drv_position_enters_region",
+     "params": []
+    },
+    "exists_region": {
+     "lit": "roundabout"
+    },
+    "var": "r"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_43_010_B_o2",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-43-010-B"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "t"
+           },
+           {
+            "var": "s"
+           }
+          ]
+         }
+        },
+        {
+         "args": [
+          {
+           "var": "t"
+          },
+          {
+           "lit": "DEF-NRS-484A-285::traffic"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        }
+       ]
+      },
+      {
+       "not": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "t"
+           }
+          ],
+          "derived": "prim_closest_approach_within",
+          "params": [
+           {
+            "param": "p.yield_critical_gap"
+           }
+          ]
+         },
+         {
+          "cmp": "lt",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "t"
+            }
+           ],
+           "params": [
+            {
+             "param": "p.yield_critical_gap"
+            }
+           ],
+           "quantity": "prim_closest_approach_distance"
+          },
+          "rhs": {
+           "param": "p.conflict_clearance"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "forall_user": "t"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "5077c94af35ebf392de6c772",
+  "candidate_digest": "1f27be563d8b16832d2eec5d43f6ebf8f0c3a1cd02e3ed32fdfda060576acb8f"
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 108131,
+  "stop_reason": "end_turn",
+  "session_id": "cbbd4c13-a23f-4230-bdce-4b74cb4ce0b9",
+  "total_cost_usd": 0.9904664,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 69137,
+   "cache_read_input_tokens": 452620,
+   "output_tokens": 12837,
+   "output_tokens_details": {
+    "thinking_tokens": 5321
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 69137,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 672,
+     "cache_read_input_tokens": 72678,
+     "cache_creation_input_tokens": 1170,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1170
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 12837,
+    "cacheReadInputTokens": 452620,
+    "cacheCreationInputTokens": 69137,
+    "webSearchRequests": 0,
+    "costUSD": 0.9904664,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5321,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69137,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01GjJcnCrz4UgZ3Tiywsc3Uw",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node passed the gate on the first of the 6 allowed runs: `OK — 10 witnesses, 8 names, composes nothing`.\n\n**The rule** (`LVMC_11_40_100_o2.lean`):\n- **Who it covers:** a bicycle, electric bicycle or electric scooter, each checked by its own aggregate id.\n- **When it applies:** the rider's footprint is on a roadway, and the rider is passing some road user `v` that belongs to the vehicle aggregate. That vehicle must be either standing, or moving in the same direction as the rider.\n- **What it requires:** for every vehicle that fits that condition, the sideways gap between rider and vehicle must be at least `p.bicycle_passing_clearance`. The obligation repeats the full condition that picks out `v`.\n- I declared no narrowings, because the node left nothing open. \"Same direction\" is written explicitly as the node maps it. The passing test already checks heading alignment with the same tolerance, so that part repeats the passing test.\n\n**The witnesses:** besides the 5 planned scenes (forbid, permit, idle, blind, branch_1), I added 5 more so that every part of the rule decides at least one scene:\n- **branch_2:** an electric scooter passes a slower car too closely (violated).\n- **branch_3:** an electric bicycle passes a standing car with enough room (compliant).\n- **branch_4:** a bicycle passes a slower bicycle, which doesn't count as a vehicle (not applicable).\n- **branch_5:** a bicycle on the shoulder passes a car closely (not applicable).\n- **branch_6:** a bicycle is behind a standing car and not yet beside it (not applicable).\n\nI had one refused shell call: a placeholder command, blocked by the hook before it ran, so it didn't use a gate run. No doubts remain, so I wrote no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 18423,
+  "type": "result",
+  "duration_ms": 125541,
+  "uuid": "2e01b58e-c683-4d9f-85bb-f4800fd108aa",
+  "ttft_stream_ms": 1257,
+  "time_to_request_ms": 436,
+  "first_content_frame_ms": 1258,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 12837,
+    "cacheReadInputTokens": 452620,
+    "cacheCreationInputTokens": 69137,
+    "webSearchRequests": 0,
+    "costUSD": 0.9904664,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5321,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69137,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:30:35.734Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

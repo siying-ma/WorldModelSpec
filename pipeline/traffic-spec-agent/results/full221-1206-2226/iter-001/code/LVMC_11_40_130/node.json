@@ -1,0 +1,184 @@
+{
+ "node_id": "LVMC_11_40_130",
+ "law_refs": [
+  "LVMC-11-40-130"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "It shall be unlawful for any person to operate",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "a bicycle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "at a speed greater than is reasonable and prudent under the conditions then existing",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "kin.speed: 'magnitude of velocity' (m/s) is the speed at which the bicycle is operated; 'operate' is read through the device's controlled motion (observable_reading, agency). Not acceleration: the words bound a speed."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate'; DEF-NRS-484A-025::bicycle is admitted for this law. Electric bicycles and scooters are not named and are not read."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s3",
+   "standard": "reasonable and prudent under the conditions then existing",
+   "concepts": [
+    "kin.speed",
+    "st.sight_distance",
+    "env.visibility",
+    "env.wet_road",
+    "env.ice_or_snow",
+    "st.curvature",
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "params": [
+    "p.bicycle_perception_reaction_time",
+    "p.bicycle_braking_deceleration_dry",
+    "p.bicycle_braking_deceleration_wet",
+    "p.bicycle_braking_deceleration_ice",
+    "p.bicycle_lateral_acceleration_max"
+   ],
+   "convention": "bicycle stopping sight distance and curve design, read at the roadway the bicycle occupies (rel.occupies, st.roadway; the sight distance and curvature are those of the subject's place): the distance travelled during the bicyclist perception-reaction time plus the braking distance at the surface's deceleration (ice or snow, else wet, else dry) does not exceed the smaller of the place's sight distance and the atmospheric visibility, and the lateral acceleration in the bend (speed squared times curvature) does not exceed the design lean limit",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle"
+   ]
+  }
+ ],
+ "applicability": "The subject is a bicycle (ru.aggregate=DEF-NRS-484A-025::bicycle).",
+ "obligation": "With v the subject's speed (kin.speed) and a the braking deceleration selected by the surface (p.bicycle_braking_deceleration_ice where env.ice_or_snow, else p.bicycle_braking_deceleration_wet where env.wet_road, else p.bicycle_braking_deceleration_dry): v times p.bicycle_perception_reaction_time plus v squared over twice a is at most the smaller of st.sight_distance at the subject and env.visibility; and v squared times st.curvature at the subject is at most p.bicycle_lateral_acceleration_max. Violated where either bound is exceeded; unknown where a reading that could change the verdict is unobserved. Surrogate: the verdict is evidence, not a legal conclusion.",
+ "params": [
+  "p.bicycle_perception_reaction_time",
+  "p.bicycle_braking_deceleration_dry",
+  "p.bicycle_braking_deceleration_wet",
+  "p.bicycle_braking_deceleration_ice",
+  "p.bicycle_lateral_acceleration_max"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'operate' is read through the bicycle's controlled motion, whoever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "the catch-all 'conditions then existing' is read only through sight distance, atmospheric visibility, a wet or icy surface and the road's curvature; traffic, pedestrians, darkness and grade are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bicycle rides fast toward a crest whose sight distance is shorter than its reaction and braking distance on a dry surface."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A bicycle rides slowly on a straight dry road with long sight distance and clear air."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "An electric scooter rides fast on the same road; it is not a bicycle."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A bicycle rides at moderate speed but the sight distance at its place is not observed, so the stopping bound cannot be decided.",
+   "masked": [
+    "st.sight_distance"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A bicycle rides at a speed whose stopping distance fits the sight distance on a dry surface, but the road is icy, and the icy deceleration makes the stopping distance exceed it."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.bicycle_perception_reaction_time",
+   "unit": "s",
+   "value": 2.5,
+   "convention": "bicyclist perception-reaction time used in bicycle stopping sight distance: the time before braking begins, during which the bicycle travels at its speed",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities, stopping sight distance"
+  },
+  {
+   "name": "p.bicycle_braking_deceleration_dry",
+   "unit": "m/s^2",
+   "value": 4.9,
+   "convention": "deceleration a bicycle reaches under braking on a dry paved surface in stopping sight distance design",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities, stopping sight distance"
+  },
+  {
+   "name": "p.bicycle_braking_deceleration_wet",
+   "unit": "m/s^2",
+   "value": 2.4,
+   "convention": "deceleration a bicycle reaches under braking on a wet paved surface in stopping sight distance design: half the dry value",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities, stopping sight distance"
+  },
+  {
+   "name": "p.bicycle_braking_deceleration_ice",
+   "unit": "m/s^2",
+   "value": 1.0,
+   "convention": "deceleration a bicycle reaches under braking on an icy or snow-covered surface, a fraction of the wet value in proportion to the lower friction of ice",
+   "source": "pavement friction coefficients on ice and snow relative to wet pavement"
+  },
+  {
+   "name": "p.bicycle_lateral_acceleration_max",
+   "unit": "m/s^2",
+   "value": 2.6,
+   "convention": "largest lateral acceleration of a bicycle in a bend at the design lean angle of bicycle path curves",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities, horizontal curve design"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

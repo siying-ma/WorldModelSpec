@@ -1,0 +1,239 @@
+{
+ "node_id": "LVMC_11_43_010_B_o1",
+ "law_refs": [
+  "LVMC-11-43-010-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "The following regulations pertain to the operation of",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b2",
+   "text": "vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "b3",
+   "text": "within a roundabout",
+   "role": "condition"
+  },
+  {
+   "id": "b4",
+   "text": "(B) The operator of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b5",
+   "text": "entering a roundabout",
+   "role": "trigger"
+  },
+  {
+   "id": "b6",
+   "text": "shall yield",
+   "role": "obligation"
+  },
+  {
+   "id": "b7",
+   "text": "the right-of-way",
+   "role": "standard"
+  },
+  {
+   "id": "b8",
+   "text": "to vehicles already in the roundabout",
+   "role": "condition"
+  },
+  {
+   "id": "b9",
+   "text": "and wait for a gap in traffic before entering",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the defined term of DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is claimed whole."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [],
+   "justification": "st.roundabout, 'a rotary intersection: its central island, its circulatory roadway and its entry and exit approaches', is the roundabout of DEF-LVMC-11-02-130 (\"encompasses the area bounded by the outermost curb line\"); 'within' is rel.occupies, 'a road user's footprint overlaps a lane / region'. At the entry the subject's footprint is on the region, so the lead-in holds at the judged observation."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'The operator of a vehicle' names the vehicle whose conduct is judged: the admitted aggregate DEF-NRS-484A-320::vehicle; the operator is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "drv.position.enters_region(s, r): 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation', with r a region of kind st.roundabout ('a rotary intersection'); the roundabout entered is the one the lead-in names, bound once as r."
+  },
+  {
+   "span": "b6",
+   "atoms": [],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "To yield is to grant precedence (DEF-NRS-484A-210: \"unless one grants precedence to the other\"): the entering vehicle grants it by not entering while a vehicle with precedence is in conflict, so the yield is judged at the observation of entry, drv.position.enters_region(s, r)."
+  },
+  {
+   "span": "b8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'already in the roundabout' is a road user v of it whose footprint overlaps the same region r (rel.occupies, 'a road user's footprint overlaps a lane / region') and that is not itself entering r at that observation (drv.position.enters_region(v, r) false), so that it was in r before the subject entered."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "b7",
+   "standard": "the right-of-way: precedence owed to a vehicle 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other' (DEF-NRS-484A-210)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.yield_critical_gap",
+    "p.conflict_clearance"
+   ],
+   "convention": "Gap acceptance at a yield-controlled entry with the traffic-conflict technique: a vehicle already in the roundabout whose centre, under constant velocities, comes closest to the entering vehicle's centre within the critical headway (p.yield_critical_gap) and at a centre distance below the conflict clearance (p.conflict_clearance) is one whose direction, speed and proximity give rise to the danger of a crash; direction and speed enter through the velocities, proximity through the positions.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), enters a roundabout region r at the observation: drv.position.enters_region(s, r) with r of kind st.roundabout.",
+ "obligation": "At the observation of entry into r, for every road user v other than the subject, of the aggregate DEF-NRS-484A-320::vehicle, whose footprint overlaps r there (rel.occupies) and that is not itself entering r there (drv.position.enters_region(v, r) false), it is not the case that the centres of s and v come closest within p.yield_critical_gap (prim.closest_approach_within(s, v)) at a centre distance below p.conflict_clearance (prim.closest_approach_distance(s, v) with horizon p.yield_critical_gap). Violated where such a v is in conflict; compliant where none is, including where no other vehicle is in r; unknown where the conflict, the occupancy or the entry of some v is unknown and none is decidedly in conflict.",
+ "params": [
+  "p.yield_critical_gap",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "b4",
+   "why": "'The operator' is read through the vehicle's controlled motion, whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "b6",
+   "why": "The yield is judged at the observation of entry into the roundabout: entering while a vehicle already in it is in conflict is the failure to grant precedence; a vehicle that never enters owes nothing at that observation.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s enters roundabout r; v, a vehicle already circulating in r, moves toward s's entry point so that their centres come closest well within the critical gap at a centre distance below the conflict clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s enters roundabout r with no other road user in the scene: no vehicle is already in the roundabout, the duty is met by the subject alone."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s waits on its approach lane short of r: its footprint does not overlap r at the observation or at the one before, so it does not enter."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "v circulates in r on a conflicting course; the occupancy of s on r at the observation is not observed, so whether s enters cannot be decided.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s enters r while v, already in r, moves away from s's entry point: their centres do not approach within the critical gap."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.yield_critical_gap",
+   "unit": "s",
+   "value": 5.0,
+   "convention": "critical headway of gap acceptance at a two-way stop-controlled intersection: the shortest time gap to an approaching major-street vehicle a minor-street driver accepts for entering; a smaller time to arrival is an immediate hazard",
+   "source": "Highway Capacity Manual critical headway values; proposed this iteration by LVMC_11_12_070_A_o2"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger car design dimensions; proposed this iteration by LVMC_11_22_010"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,333 @@
+{
+ "node_id": "NRS_484B_280_1c",
+ "law_refs": [
+  "NRS-484B-280-1c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "1.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "e2",
+   "text": "A driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e3",
+   "text": "shall: (c) Exercise",
+   "role": "obligation"
+  },
+  {
+   "id": "e4",
+   "text": "proper caution",
+   "role": "standard"
+  },
+  {
+   "id": "e5",
+   "text": "upon observing",
+   "role": "trigger"
+  },
+  {
+   "id": "e6",
+   "text": "a pedestrian",
+   "role": "trigger"
+  },
+  {
+   "id": "e7",
+   "text": "(1) On or near a highway, street or road",
+   "role": "condition"
+  },
+  {
+   "id": "e8",
+   "text": "(2) At or near a bus stop or bench, shelter or transit stop for passengers of public mass transportation",
+   "role": "condition"
+  },
+  {
+   "id": "e9",
+   "text": "or in the act of boarding a bus or other public transportation vehicle",
+   "role": "condition"
+  },
+  {
+   "id": "e10",
+   "text": "or",
+   "role": "boilerplate"
+  },
+  {
+   "id": "e11",
+   "text": "(3) In or near a school zone or a school crossing zone",
+   "role": "condition"
+  },
+  {
+   "id": "e12",
+   "text": "marked in accordance with NRS 484B.363",
+   "role": "reference"
+  },
+  {
+   "id": "e13",
+   "text": "or a marked or unmarked crosswalk",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as the aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails'); ru.aggregate 'membership of a legal aggregate'. 'A driver of' is a relational role, read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "e3",
+   "atoms": [
+    "kin.accel_longitudinal"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "caution is exercised through the vehicle's conduct toward the pedestrian: being at rest (drv.motion.at_rest 'the road user's speed (kin.speed, m/s) is at most the tolerance speed_tolerance', with p.halt_speed_tolerance) or slowing, kin.accel_longitudinal 'acceleration along heading, signed' at most minus p.conflict_response_deceleration; the atom is 'Not a stand-in for: speed'."
+  },
+  {
+   "span": "e5",
+   "atoms": [
+    "rel.visible"
+   ],
+   "derived": [],
+   "justification": "observing the pedestrian is read through what was in the vehicle's line of sight: rel.visible 'b is visible from a: an unobstructed line of sight from a's reference point to b's body'; it is 'Not a stand-in for: a distance ... or a lamp being lit', neither of which is read."
+  },
+  {
+   "span": "e6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is admitted as DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device')."
+  },
+  {
+   "span": "e7",
+   "atoms": [
+    "st.highway",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'highway' (DEF-NRS-484A-095 'the entire width between the boundary lines of every way dedicated to a public authority'), 'street' (DEF-NRS-484A-265, a highway inside a city) and 'road' (DEF-NRS-484A-215, a highway outside a city) are together every st.highway region, 'the entire public way between its boundary lines, including sidewalks and shoulders' (no city limit is read, since the three together cover both sides of it). On or near it is the ground distance from the pedestrian's body to it (st.region_geometry 'the ground distance from a road user's body outline to it (zero when they overlap)') at most p.pedestrian_vicinity_reach."
+  },
+  {
+   "span": "e8",
+   "atoms": [
+    "st.transit_stop",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.transit_stop 'a bus stop, bench, shelter or platform for public transport passengers' is a bus stop or bench, shelter or transit stop for passengers of public mass transportation; at or near it is the ground distance from the pedestrian's body to it (st.region_geometry) at most p.pedestrian_vicinity_reach."
+  },
+  {
+   "span": "e9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "ru.transit_bus",
+    "sig.door_open",
+    "rel.surface_gap"
+   ],
+   "derived": [],
+   "justification": "'bus' is the admitted aggregate DEF-NRS-484A-030::bus ('a vehicle ... designed for carrying more than 10 passengers and used for the transportation of persons'); 'other public transportation vehicle' is read as a road user of the admitted aggregate DEF-NRS-484A-320::vehicle carrying ru.transit_bus ('an RTC bus', the public transit operator's bus); a rail vehicle is no 'vehicle' (DEF-NRS-484A-320 'except: 1. Devices moved by human power or used exclusively upon stationary rails'). The act of boarding is read as the pedestrian's body within p.boarding_reach of that road user's body (rel.surface_gap 'distance between the nearest points of two bodies') while it shows a door open (sig.door_open 'a door open; side ∈ {traffic, curb}')."
+  },
+  {
+   "span": "e11",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "st.travel_region",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'school zone' (DEF-NRS-484B-063 'those sections of streets which are adjacent to school property') and 'school crossing zone' (DEF-NRS-484B-060) are legal region classes the words require to be marked: they are read through the sign that marks them, dev.zone_sign 'a sign that begins or ends a signed zone along the road; kind ∈ {school, school_crossing, ...}', and the travel regions it governs (dev.governs, st.travel_region). In or near the zone is the ground distance from the pedestrian's body to such a governed region (st.region_geometry) at most p.pedestrian_vicinity_reach. The sign is 'Not a stand-in for: whether the condition holds now': no hours condition is in the words."
+  },
+  {
+   "span": "e13",
+   "atoms": [
+    "st.crosswalk",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.crosswalk 'marked crossing, or the unmarked prolongation of sidewalks at an intersection' is a marked or unmarked crosswalk (DEF-NRS-484A-065, both parts); in or near it is the ground distance from the pedestrian's body to it (st.region_geometry) at most p.pedestrian_vicinity_reach. Not a sidewalk: the words say crosswalk."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "e4",
+   "standard": "proper caution",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.contact"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.conflict_response_deceleration"
+   ],
+   "convention": "traffic-conflict technique for vehicle-pedestrian conflicts: toward an observed pedestrian at such a place, proper caution is shown by no contact and, where the vehicle and the pedestrian approach within p.pedestrian_crossing_conflict_horizon to below p.pedestrian_crossing_conflict_clearance, by a response, the vehicle at rest or braking at a deceleration of at least p.conflict_response_deceleration",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "e12",
+   "why": "NRS 484B.363 is not a line of this corpus; that the zone is marked is read through the zone sign the scene records (status reading on e11), and the conformity of the marking to that section is not checked."
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user p other than s, of the aggregate DEF-NRS-484A-165::pedestrian, is visible from s (rel.visible) and: its body lies within p.pedestrian_vicinity_reach of a highway region, of a transit stop, of a travel region governed by a zone sign of kind school or school_crossing, or of a crosswalk (st.region_geometry); or its body lies within p.boarding_reach (rel.surface_gap) of a road user of the bus aggregate, or of the vehicle aggregate carrying ru.transit_bus, that shows a door open (sig.door_open).",
+ "obligation": "For every such pedestrian p: the bodies of s and p are not in contact (rel.contact); and where the centres of s and p approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest distance below p.pedestrian_crossing_conflict_clearance (prim.closest_approach_distance), s is at rest (drv.motion.at_rest with p.halt_speed_tolerance) or its longitudinal acceleration (kin.accel_longitudinal) is at most minus p.conflict_response_deceleration. Surrogate: caution is a standard of the driver's state of mind.",
+ "params": [
+  "p.pedestrian_vicinity_reach",
+  "p.boarding_reach",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "e2",
+   "why": "'A driver of' is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "e5",
+   "why": "observing is read through the pedestrian being in the vehicle's line of sight (rel.visible), not through what the driver perceived",
+   "kind": "observable_reading",
+   "category": "perception"
+  },
+  {
+   "span": "e11",
+   "why": "that a school zone or school crossing zone is marked (its legal status) is read through the presence of the zone sign the scene records",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "e4",
+   "why": "proper caution is read only through the response to a predicted conflict (halting or braking) and the absence of contact; other aspects of caution (a lower speed before a conflict arises) are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A pedestrian visible from the car stands at a crosswalk and steps into the roadway; their centres are predicted to come within 1 m in 2 s and the car neither brakes nor halts."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene, the car brakes at 3 m/s^2 and halts before the crosswalk."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The only pedestrian is hidden from the car behind a building (not visible)."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A pedestrian near the roadway is in conflict with the moving car, but whether it is visible from the car is not observed.",
+   "masked": [
+    "rel.visible"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.pedestrian_vicinity_reach",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "ground distance between a pedestrian's body and a place within which the pedestrian is near it: about a lane width plus a step",
+   "source": "pedestrian facility design guidance (AASHTO Guide for the Planning, Design, and Operation of Pedestrian Facilities)"
+  },
+  {
+   "name": "p.boarding_reach",
+   "unit": "m",
+   "value": 1.0,
+   "convention": "largest gap between a pedestrian's body and a public transport vehicle showing a door open at which the pedestrian is in the act of boarding it: one step from the door",
+   "source": "transit boarding area design (TCRP Transit Capacity and Quality of Service Manual)"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic-conflict technique (Hydén 1987)"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "design vehicle dimensions (AASHTO Green Book) and pedestrian body ellipse (HCM)"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "naturalistic driving deceleration distributions"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

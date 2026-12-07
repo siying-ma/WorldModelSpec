@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 210681,
+  "stop_reason": "end_turn",
+  "session_id": "8395e849-33bf-42d7-8c74-8478169ddcd3",
+  "total_cost_usd": 1.6669985200000002,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 102784,
+   "cache_read_input_tokens": 972626,
+   "output_tokens": 24928,
+   "output_tokens_details": {
+    "thinking_tokens": 13146
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 102784,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 802,
+     "cache_read_input_tokens": 105389,
+     "cache_creation_input_tokens": 2106,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2106
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 24928,
+    "cacheReadInputTokens": 972626,
+    "cacheCreationInputTokens": 102784,
+    "webSearchRequests": 0,
+    "costUSD": 1.6669985200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13146,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 102784,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01MpWMfeUmhVUAYBum2JzrHi",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_587_2b --help",
+     "description": "Gate command (checking help is not allowed; skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_587_2b, with all 12 witnesses passing. It took 2 counted runs out of 6. The second run only re-checked a header comment I added to the rule file.\n\n**The rule**\n- **Who it applies to:** a vehicle that is the subject, whose footprint is on a controlled-access region, with no declared emergency. The emergency (span s1) switches the duty off.\n- **The duty:** the vehicle may not move between a ramp lane and a through lane across a solid white line. More precisely, for every pair of lanes where exactly one is a ramp lane, the vehicle must not cross from one into the other on either side when the origin lane's marking on that side is solid or double solid and white. The lane change is read through the `drv_lane_enters_neighbour_lane` concept, with lane adjacency and the vehicle being on the origin lane also checked.\n- **The exception:** the move is compliant if the vehicle is one of the listed ones and is on a paved shoulder signed `shoulder_use_permitted` whose conditions hold for it. The listed vehicles are:\n  - an authorized emergency vehicle;\n  - a holder of the emergency-vehicle permit;\n  - an incident-management or coroner vehicle;\n  - a tow car;\n  - a public transit bus.\n- I declared no narrowings of my own.\n\n**Witnesses:** the five planned ones (forbid, permit, idle, blind, branch_1) plus seven I added so every part of the formula is tested:\n- **branch_2 to branch_6 (compliant):** one per listed vehicle type, each crossing the line while also on the signed shoulder.\n- **branch_7 (violated):** the exit direction, from the through lane into the exit lane on its right.\n- **branch_8 (violated):** an ordinary car on the signed shoulder.\n\n**One doubt for review**, written to `node_report.json`: s11 says \"a paved shoulder of a controlled-access highway\", but the exception doesn't check that the shoulder belongs to that highway. The rule already requires the vehicle to be on a controlled-access region. But the node claims no relation that ties the shoulder itself to that region, such as `st.on_way`. A reviewer needs to decide whether that link is required.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_587_2b/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 46548,
+  "type": "result",
+  "duration_ms": 248881,
+  "uuid": "bce00f22-327c-4097-abda-8d8503e66937",
+  "ttft_stream_ms": 1104,
+  "time_to_request_ms": 528,
+  "first_content_frame_ms": 1104,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 24928,
+    "cacheReadInputTokens": 972626,
+    "cacheCreationInputTokens": 102784,
+    "webSearchRequests": 0,
+    "costUSD": 1.6669985200000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13146,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 102784,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:02:20.185Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

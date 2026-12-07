@@ -1,0 +1,1893 @@
+{
+ "verdict": "OK",
+ "details": [
+  "20 witnesses, 32 names, composes nothing",
+  "reported, not judged: 9 witness(es) not decided with the run's library as the rule-set members"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "or": [
+       {
+        "body": {
+         "and": [
+          {
+           "not": {
+            "same": [
+             {
+              "var": "b"
+             },
+             {
+              "var": "s"
+             }
+            ]
+           }
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "b"
+              },
+              {
+               "lit": "DEF-NRS-484A-285::traffic"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "b"
+                },
+                {
+                 "var": "s"
+                }
+               ],
+               "derived": "drv_interaction_in_path_ahead",
+               "params": []
+              },
+              {
+               "or": [
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "b"
+                    }
+                   ],
+                   "derived": "drv_motion_at_rest",
+                   "params": [
+                    {
+                     "param": "p.halt_speed_tolerance"
+                    }
+                   ]
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "b"
+                     },
+                     {
+                      "var": "s"
+                     }
+                    ],
+                    "measure": "rel_surface_gap"
+                   },
+                   "rhs": {
+                    "param": "p.queue_standstill_gap"
+                   }
+                  }
+                 ]
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "b"
+                    },
+                    {
+                     "var": "s"
+                    }
+                   ],
+                   "derived": "prim_closest_approach_within",
+                   "params": [
+                    {
+                     "param": "p.conflict_horizon"
+                    }
+                   ]
+                  },
+                  {
+                   "cmp": "lt",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "b"
+                     },
+                     {
+                      "var": "s"
+                     }
+                    ],
+                    "params": [
+                     {
+                      "param": "p.conflict_horizon"
+                     }
+                    ],
+                    "quantity": "prim_closest_approach_distance"
+                   },
+                   "rhs": {
+                    "param": "p.conflict_clearance"
+                   }
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "exists_user": "b"
+       },
+       {
+        "or": [
+         {
+          "body": {
+           "and": [
+            {
+             "not": {
+              "same": [
+               {
+                "var": "p"
+               },
+               {
+                "var": "s"
+               }
+              ]
+             }
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "p"
+                },
+                {
+                 "lit": "DEF-NRS-484A-165::pedestrian"
+                }
+               ],
+               "atom": "ru_aggregate",
+               "params": []
+              },
+              {
+               "and": [
+                {
+                 "cmp": "lt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "p"
+                   }
+                  ],
+                  "measure": "rel_surface_gap"
+                 },
+                 "rhs": {
+                  "param": "p.pedestrian_yield_clearance"
+                 }
+                },
+                {
+                 "or": [
+                  {
+                   "body": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "r1"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   },
+                   "exists_region": {
+                    "lit": "crosswalk"
+                   },
+                   "var": "r1"
+                  },
+                  {
+                   "or": [
+                    {
+                     "body": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "r2"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     },
+                     "exists_region": {
+                      "lit": "sidewalk"
+                     },
+                     "var": "r2"
+                    },
+                    {
+                     "and": [
+                      {
+                       "body": {
+                        "args": [
+                         {
+                          "var": "p"
+                         },
+                         {
+                          "var": "r3"
+                         }
+                        ],
+                        "atom": "rel_occupies",
+                        "params": []
+                       },
+                       "exists_region": {
+                        "lit": "roadway"
+                       },
+                       "var": "r3"
+                      },
+                      {
+                       "not": {
+                        "body": {
+                         "args": [
+                          {
+                           "var": "p"
+                          },
+                          {
+                           "var": "r4"
+                          }
+                         ],
+                         "atom": "rel_occupies",
+                         "params": []
+                        },
+                        "exists_region": {
+                         "lit": "crosswalk"
+                        },
+                        "var": "r4"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "exists_user": "p"
+         },
+         {
+          "body": {
+           "body": {
+            "and": [
+             {
+              "not": {
+               "same": [
+                {
+                 "var": "m"
+                },
+                {
+                 "var": "s"
+                }
+               ]
+              }
+             },
+             {
+              "and": [
+               {
+                "not": {
+                 "same": [
+                  {
+                   "var": "c"
+                  },
+                  {
+                   "var": "s"
+                  }
+                 ]
+                }
+               },
+               {
+                "and": [
+                 {
+                  "not": {
+                   "same": [
+                    {
+                     "var": "c"
+                    },
+                    {
+                     "var": "m"
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "m"
+                     },
+                     {
+                      "lit": "DEF-NRS-484A-320::vehicle"
+                     }
+                    ],
+                    "atom": "ru_aggregate",
+                    "params": []
+                   },
+                   {
+                    "and": [
+                     {
+                      "not": {
+                       "args": [
+                        {
+                         "var": "m"
+                        }
+                       ],
+                       "derived": "drv_motion_at_rest",
+                       "params": [
+                        {
+                         "param": "p.halt_speed_tolerance"
+                        }
+                       ]
+                      }
+                     },
+                     {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "c"
+                         },
+                         {
+                          "lit": "DEF-NRS-484A-285::traffic"
+                         }
+                        ],
+                        "atom": "ru_aggregate",
+                        "params": []
+                       },
+                       {
+                        "and": [
+                         {
+                          "args": [
+                           {
+                            "var": "m"
+                           },
+                           {
+                            "var": "c"
+                           }
+                          ],
+                          "derived": "prim_closest_approach_within",
+                          "params": [
+                           {
+                            "param": "p.conflict_horizon"
+                           }
+                          ]
+                         },
+                         {
+                          "and": [
+                           {
+                            "cmp": "lt",
+                            "lhs": {
+                             "args": [
+                              {
+                               "var": "m"
+                              },
+                              {
+                               "var": "c"
+                              }
+                             ],
+                             "params": [
+                              {
+                               "param": "p.conflict_horizon"
+                              }
+                             ],
+                             "quantity": "prim_closest_approach_distance"
+                            },
+                            "rhs": {
+                             "param": "p.conflict_clearance"
+                            }
+                           },
+                           {
+                            "and": [
+                             {
+                              "not": {
+                               "args": [
+                                {
+                                 "var": "m"
+                                },
+                                {
+                                 "var": "c"
+                                }
+                               ],
+                               "atom": "rel_visible",
+                               "params": []
+                              }
+                             },
+                             {
+                              "and": [
+                               {
+                                "cmp": "gt",
+                                "lhs": {
+                                 "add": [
+                                  {
+                                   "mul": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "m"
+                                      },
+                                      {
+                                       "var": "s"
+                                      },
+                                      {
+                                       "lit": "x"
+                                      }
+                                     ],
+                                     "measure": "rel_bearing"
+                                    },
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "m"
+                                      },
+                                      {
+                                       "var": "c"
+                                      },
+                                      {
+                                       "lit": "x"
+                                      }
+                                     ],
+                                     "measure": "rel_bearing"
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "mul": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "m"
+                                      },
+                                      {
+                                       "var": "s"
+                                      },
+                                      {
+                                       "lit": "y"
+                                      }
+                                     ],
+                                     "measure": "rel_bearing"
+                                    },
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "m"
+                                      },
+                                      {
+                                       "var": "c"
+                                      },
+                                      {
+                                       "lit": "y"
+                                      }
+                                     ],
+                                     "measure": "rel_bearing"
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                },
+                                "rhs": {
+                                 "mul": [
+                                  {
+                                   "lit": {
+                                    "den": 1,
+                                    "num": 0
+                                   },
+                                   "unit": "metre"
+                                  },
+                                  {
+                                   "lit": {
+                                    "den": 1,
+                                    "num": 0
+                                   },
+                                   "unit": "metre"
+                                  }
+                                 ]
+                                }
+                               },
+                               {
+                                "and": [
+                                 {
+                                  "cmp": "lt",
+                                  "lhs": {
+                                   "add": [
+                                    {
+                                     "mul": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "m"
+                                        },
+                                        {
+                                         "var": "s"
+                                        },
+                                        {
+                                         "lit": "x"
+                                        }
+                                       ],
+                                       "measure": "rel_bearing"
+                                      },
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "m"
+                                        },
+                                        {
+                                         "var": "c"
+                                        },
+                                        {
+                                         "lit": "x"
+                                        }
+                                       ],
+                                       "measure": "rel_bearing"
+                                      }
+                                     ]
+                                    },
+                                    {
+                                     "mul": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "m"
+                                        },
+                                        {
+                                         "var": "s"
+                                        },
+                                        {
+                                         "lit": "y"
+                                        }
+                                       ],
+                                       "measure": "rel_bearing"
+                                      },
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "m"
+                                        },
+                                        {
+                                         "var": "c"
+                                        },
+                                        {
+                                         "lit": "y"
+                                        }
+                                       ],
+                                       "measure": "rel_bearing"
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  },
+                                  "rhs": {
+                                   "add": [
+                                    {
+                                     "mul": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "m"
+                                        },
+                                        {
+                                         "var": "c"
+                                        },
+                                        {
+                                         "lit": "x"
+                                        }
+                                       ],
+                                       "measure": "rel_bearing"
+                                      },
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "m"
+                                        },
+                                        {
+                                         "var": "c"
+                                        },
+                                        {
+                                         "lit": "x"
+                                        }
+                                       ],
+                                       "measure": "rel_bearing"
+                                      }
+                                     ]
+                                    },
+                                    {
+                                     "mul": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "m"
+                                        },
+                                        {
+                                         "var": "c"
+                                        },
+                                        {
+                                         "lit": "y"
+                                        }
+                                       ],
+                                       "measure": "rel_bearing"
+                                      },
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "m"
+                                        },
+                                        {
+                                         "var": "c"
+                                        },
+                                        {
+                                         "lit": "y"
+                                        }
+                                       ],
+                                       "measure": "rel_bearing"
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 },
+                                 {
+                                  "cmp": "le",
+                                  "lhs": {
+                                   "mul": [
+                                    {
+                                     "add": [
+                                      {
+                                       "sub": [
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          }
+                                         ]
+                                        },
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          }
+                                         ]
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "sub": [
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          }
+                                         ]
+                                        },
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          }
+                                         ]
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    },
+                                    {
+                                     "add": [
+                                      {
+                                       "sub": [
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          }
+                                         ]
+                                        },
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          }
+                                         ]
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "sub": [
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          }
+                                         ]
+                                        },
+                                        {
+                                         "mul": [
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "s"
+                                            },
+                                            {
+                                             "lit": "y"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          },
+                                          {
+                                           "args": [
+                                            {
+                                             "var": "m"
+                                            },
+                                            {
+                                             "var": "c"
+                                            },
+                                            {
+                                             "lit": "x"
+                                            }
+                                           ],
+                                           "measure": "rel_bearing"
+                                          }
+                                         ]
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  },
+                                  "rhs": {
+                                   "mul": [
+                                    {
+                                     "mul": [
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "s"
+                                        },
+                                        {
+                                         "lit": "width"
+                                        }
+                                       ],
+                                       "measure": "kin_extent"
+                                      },
+                                      {
+                                       "args": [
+                                        {
+                                         "var": "s"
+                                        },
+                                        {
+                                         "lit": "width"
+                                        }
+                                       ],
+                                       "measure": "kin_extent"
+                                      }
+                                     ]
+                                    },
+                                    {
+                                     "add": [
+                                      {
+                                       "mul": [
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "m"
+                                          },
+                                          {
+                                           "var": "c"
+                                          },
+                                          {
+                                           "lit": "x"
+                                          }
+                                         ],
+                                         "measure": "rel_bearing"
+                                        },
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "m"
+                                          },
+                                          {
+                                           "var": "c"
+                                          },
+                                          {
+                                           "lit": "x"
+                                          }
+                                         ],
+                                         "measure": "rel_bearing"
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "mul": [
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "m"
+                                          },
+                                          {
+                                           "var": "c"
+                                          },
+                                          {
+                                           "lit": "y"
+                                          }
+                                         ],
+                                         "measure": "rel_bearing"
+                                        },
+                                        {
+                                         "args": [
+                                          {
+                                           "var": "m"
+                                          },
+                                          {
+                                           "var": "c"
+                                          },
+                                          {
+                                           "lit": "y"
+                                          }
+                                         ],
+                                         "measure": "rel_bearing"
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           "exists_user": "c"
+          },
+          "exists_user": "m"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "not": {
+         "body": {
+          "and": [
+           {
+            "not": {
+             "same": [
+              {
+               "var": "e"
+              },
+              {
+               "var": "s"
+              }
+             ]
+            }
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "e"
+               },
+               {
+                "lit": "DEF-NRS-484A-285::traffic"
+               }
+              ],
+              "atom": "ru_aggregate",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "e"
+                 }
+                ],
+                "derived": "drv_interaction_in_path_ahead",
+                "params": []
+               },
+               {
+                "cmp": "le",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "e"
+                  }
+                 ],
+                 "measure": "rel_surface_gap"
+                },
+                "rhs": {
+                 "param": "p.queue_standstill_gap"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_user": "e"
+        }
+       },
+       {
+        "and": [
+         {
+          "not": {
+           "required_by": "halt",
+           "who": "s"
+          }
+         },
+         {
+          "not": {
+           "or": [
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "d0"
+                 },
+                 {
+                  "lit": "police_officer"
+                 }
+                ],
+                "atom": "dev_human_direction_role",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "d0"
+                   },
+                   {
+                    "lit": "stop"
+                   }
+                  ],
+                  "atom": "dev_human_direction_indication",
+                  "params": []
+                 },
+                 {
+                  "body": {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "d0"
+                      },
+                      {
+                       "var": "r0"
+                      }
+                     ],
+                     "atom": "dev_governs",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "r0"
+                      }
+                     ],
+                     "atom": "rel_occupies",
+                     "params": []
+                    }
+                   ]
+                  },
+                  "exists_region": {
+                   "lit": "travel_region"
+                  },
+                  "var": "r0"
+                 }
+                ]
+               }
+              ]
+             },
+             "exists_device": {
+              "lit": "human_direction"
+             },
+             "var": "d0"
+            },
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "c0"
+                 }
+                ],
+                "atom": "rel_occupies",
+                "params": []
+               },
+               {
+                "or": [
+                 {
+                  "and": [
+                   {
+                    "or": [
+                     {
+                      "or": [
+                       {
+                        "body": {
+                         "args": [
+                          {
+                           "var": "d1"
+                          },
+                          {
+                           "var": "c0"
+                          }
+                         ],
+                         "atom": "dev_governs",
+                         "params": []
+                        },
+                        "exists_device": {
+                         "lit": "stop_sign"
+                        },
+                        "var": "d1"
+                       },
+                       {
+                        "body": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "d2"
+                            },
+                            {
+                             "var": "c0"
+                            }
+                           ],
+                           "atom": "dev_governs",
+                           "params": []
+                          },
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "d2"
+                              },
+                              {
+                               "lit": "circular_red"
+                              }
+                             ],
+                             "atom": "dev_traffic_signal_shows",
+                             "params": []
+                            },
+                            {
+                             "or": [
+                              {
+                               "args": [
+                                {
+                                 "var": "d2"
+                                },
+                                {
+                                 "lit": "red_arrow(left)"
+                                }
+                               ],
+                               "atom": "dev_traffic_signal_shows",
+                               "params": []
+                              },
+                              {
+                               "or": [
+                                {
+                                 "args": [
+                                  {
+                                   "var": "d2"
+                                  },
+                                  {
+                                   "lit": "red_arrow(right)"
+                                  }
+                                 ],
+                                 "atom": "dev_traffic_signal_shows",
+                                 "params": []
+                                },
+                                {
+                                 "or": [
+                                  {
+                                   "args": [
+                                    {
+                                     "var": "d2"
+                                    },
+                                    {
+                                     "lit": "red_arrow(straight)"
+                                    }
+                                   ],
+                                   "atom": "dev_traffic_signal_shows",
+                                   "params": []
+                                  },
+                                  {
+                                   "or": [
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "d2"
+                                      },
+                                      {
+                                       "lit": "red_arrow(u_turn)"
+                                      }
+                                     ],
+                                     "atom": "dev_traffic_signal_shows",
+                                     "params": []
+                                    },
+                                    {
+                                     "args": [
+                                      {
+                                       "var": "d2"
+                                      },
+                                      {
+                                       "lit": "flashing_red"
+                                      }
+                                     ],
+                                     "atom": "dev_traffic_signal_shows",
+                                     "params": []
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        "exists_device": {
+                         "lit": "traffic_signal"
+                        },
+                        "var": "d2"
+                       }
+                      ]
+                     },
+                     {
+                      "body": {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "d3"
+                          },
+                          {
+                           "var": "c0"
+                          }
+                         ],
+                         "atom": "dev_governs",
+                         "params": []
+                        },
+                        {
+                         "or": [
+                          {
+                           "args": [
+                            {
+                             "var": "d3"
+                            },
+                            {
+                             "lit": "flashing"
+                            }
+                           ],
+                           "atom": "dev_railway_signal_or_gate_lights",
+                           "params": []
+                          },
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "d3"
+                              },
+                              {
+                               "lit": "lowering"
+                              }
+                             ],
+                             "atom": "dev_railway_signal_or_gate_gate",
+                             "params": []
+                            },
+                            {
+                             "args": [
+                              {
+                               "var": "d3"
+                              },
+                              {
+                               "lit": "down"
+                              }
+                             ],
+                             "atom": "dev_railway_signal_or_gate_gate",
+                             "params": []
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      "exists_device": {
+                       "lit": "railway_signal_or_gate"
+                      },
+                      "var": "d3"
+                     }
+                    ]
+                   },
+                   {
+                    "or": [
+                     {
+                      "body": {
+                       "and": [
+                        {
+                         "args": [
+                          {
+                           "var": "x1"
+                          },
+                          {
+                           "var": "c0"
+                          }
+                         ],
+                         "atom": "st_entrance_of",
+                         "params": []
+                        },
+                        {
+                         "cmp": "le",
+                         "lhs": {
+                          "args": [
+                           {
+                            "var": "s"
+                           },
+                           {
+                            "var": "x1"
+                           }
+                          ],
+                          "measure": "st_region_geometry_distance"
+                         },
+                         "rhs": {
+                          "param": "p.stop_point_tolerance"
+                         }
+                        }
+                       ]
+                      },
+                      "exists_region": {
+                       "lit": "stop_line"
+                      },
+                      "var": "x1"
+                     },
+                     {
+                      "or": [
+                       {
+                        "body": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "x2"
+                            },
+                            {
+                             "var": "c0"
+                            }
+                           ],
+                           "atom": "st_entrance_of",
+                           "params": []
+                          },
+                          {
+                           "cmp": "le",
+                           "lhs": {
+                            "args": [
+                             {
+                              "var": "s"
+                             },
+                             {
+                              "var": "x2"
+                             }
+                            ],
+                            "measure": "st_region_geometry_distance"
+                           },
+                           "rhs": {
+                            "param": "p.stop_point_tolerance"
+                           }
+                          }
+                         ]
+                        },
+                        "exists_region": {
+                         "lit": "crosswalk"
+                        },
+                        "var": "x2"
+                       },
+                       {
+                        "body": {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "c0"
+                            },
+                            {
+                             "var": "x3"
+                            }
+                           ],
+                           "atom": "st_lane_enters",
+                           "params": []
+                          },
+                          {
+                           "cmp": "le",
+                           "lhs": {
+                            "args": [
+                             {
+                              "var": "s"
+                             },
+                             {
+                              "var": "x3"
+                             }
+                            ],
+                            "measure": "st_region_geometry_distance"
+                           },
+                           "rhs": {
+                            "param": "p.stop_point_tolerance"
+                           }
+                          }
+                         ]
+                        },
+                        "exists_region": {
+                         "lit": "intersection"
+                        },
+                        "var": "x3"
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "and": [
+                   {
+                    "body": {
+                     "and": [
+                      {
+                       "args": [
+                        {
+                         "var": "d4"
+                        },
+                        {
+                         "var": "c0"
+                        }
+                       ],
+                       "atom": "dev_governs",
+                       "params": []
+                      },
+                      {
+                       "or": [
+                        {
+                         "args": [
+                          {
+                           "var": "d4"
+                          },
+                          {
+                           "lit": "flashing"
+                          }
+                         ],
+                         "atom": "dev_railway_signal_or_gate_lights",
+                         "params": []
+                        },
+                        {
+                         "or": [
+                          {
+                           "args": [
+                            {
+                             "var": "d4"
+                            },
+                            {
+                             "lit": "lowering"
+                            }
+                           ],
+                           "atom": "dev_railway_signal_or_gate_gate",
+                           "params": []
+                          },
+                          {
+                           "args": [
+                            {
+                             "var": "d4"
+                            },
+                            {
+                             "lit": "down"
+                            }
+                           ],
+                           "atom": "dev_railway_signal_or_gate_gate",
+                           "params": []
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    "exists_device": {
+                     "lit": "railway_signal_or_gate"
+                    },
+                    "var": "d4"
+                   },
+                   {
+                    "body": {
+                     "cmp": "le",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "x4"
+                       }
+                      ],
+                      "measure": "st_region_geometry_distance"
+                     },
+                     "rhs": {
+                      "param": "p.stop_point_tolerance"
+                     }
+                    },
+                    "exists_region": {
+                     "lit": "railway_crossing"
+                    },
+                    "var": "x4"
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "travel_region"
+             },
+             "var": "c0"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "atom": "ru_subject",
+        "params": []
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-320::vehicle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_52_130_A15",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-52-130-A15"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "or": [
+      {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      },
+      {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_standing",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "permission": false,
+   "purposes": [
+    "standing_or_parking"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "real_set_unknown": [
+   {
+    "witness": "forbid",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   },
+   {
+    "witness": "permit",
+    "expected": "compliant",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   },
+   {
+    "witness": "branch_1",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   },
+   {
+    "witness": "branch_2",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   },
+   {
+    "witness": "branch_12",
+    "expected": "not_applicable",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   },
+   {
+    "witness": "branch_13",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   },
+   {
+    "witness": "branch_14",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   },
+   {
+    "witness": "purpose_standing_or_parking_halt",
+    "expected": "violated",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   },
+   {
+    "witness": "purpose_standing_or_parking_move",
+    "expected": "compliant",
+    "sets": [
+     "#requiredBy:halt"
+    ],
+    "reasons": [
+     "composition_unknown:#requiredBy:halt: no rule of the library declares a case requiring halt"
+    ],
+    "cause": "no_member",
+    "library": "library 075d0cb49120"
+   }
+  ],
+  "context": "33f293838c196cb765ff5691",
+  "candidate_digest": "607779fa387328a54e09228f46fef11c17bebda40272d21f626186a39e227ce3"
+ }
+}

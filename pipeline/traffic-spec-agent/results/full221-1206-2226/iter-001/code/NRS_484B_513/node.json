@@ -1,0 +1,469 @@
+{
+ "node_id": "NRS_484B_513",
+ "law_refs": [
+  "NRS-484B-513"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-030::bus",
+   "ru.aggregate=DEF-NRS-484A-270::taxicab"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "u1",
+   "text": "The operator of a bus or taxicab",
+   "role": "subject"
+  },
+  {
+   "id": "u2",
+   "text": "shall not stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "u3",
+   "text": "upon any highway",
+   "role": "condition"
+  },
+  {
+   "id": "u4",
+   "text": "in any business district",
+   "role": "condition"
+  },
+  {
+   "id": "u5",
+   "text": "at any place other than a bus stop or taxicab stand, respectively",
+   "role": "exception"
+  },
+  {
+   "id": "u6",
+   "text": "except that this provision does not prohibit the driver of any such vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "u7",
+   "text": "from",
+   "role": "boilerplate"
+  },
+  {
+   "id": "u8",
+   "text": "temporarily",
+   "role": "standard"
+  },
+  {
+   "id": "u9",
+   "text": "stopping",
+   "role": "exception"
+  },
+  {
+   "id": "u10",
+   "text": "in accordance with other stopping, standing or parking regulations",
+   "role": "exception"
+  },
+  {
+   "id": "u11",
+   "text": "at any place",
+   "role": "exception"
+  },
+  {
+   "id": "u12",
+   "text": "for the purpose of and while engaged in the",
+   "role": "exception"
+  },
+  {
+   "id": "u13",
+   "text": "expeditious",
+   "role": "standard"
+  },
+  {
+   "id": "u14",
+   "text": "unloading or loading of passengers",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "u1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "ru.aggregate=DEF-NRS-484A-270::taxicab"
+   ],
+   "derived": [],
+   "justification": "'bus' and 'taxicab' are the admitted aggregates DEF-NRS-484A-030::bus and DEF-NRS-484A-270::taxicab; 'The operator of' is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "u2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead",
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "'stop' when prohibited is DEF-NRS-484A-260 'any halting, even momentarily, of a vehicle', read by drv.motion.at_rest; 'stand' (DEF-NRS-484A-250 'the halting of a vehicle') and 'park' (DEF-NRS-484A-155 'the standing of a vehicle') are halts within it. The exception of 'stop' ('except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device') is carried whole, as in the corpus's other stop-stand-park prohibitions: conflict through the road user of traffic in s's path ahead at the standstill gap (drv.interaction.in_path_ahead, rel.surface_gap) or approaching to a closest approach (prim.closest_approach_within/_distance); directions through a police officer's stop direction (dev.human_direction, dev.governs, rel.occupies, st.travel_region) or a stop sign, red or flashing red signal at whose approach stopping place s halts (drv.position.halted_short_of_entrance_mark, st.intersection, dev.stop_sign, dev.traffic_signal) or a railway signal or gate showing a stop (dev.railway_signal_or_gate)."
+  },
+  {
+   "span": "u3",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway: 'the entire public way between its boundary lines, including sidewalks and shoulders', the defined highway (DEF-NRS-484A-095 'the entire width between the boundary lines'); rel.occupies anchors s on it."
+  },
+  {
+   "span": "u5",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone",
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "ru.aggregate=DEF-NRS-484A-270::taxicab"
+   ],
+   "derived": [],
+   "justification": "st.curb_zone kind bus_stop and kind taxicab_stand ('a signed or marked length of curb'); the taxicab stand is DEF-NRS-484B-067 'a fixed area in a highway parallel and adjacent to the curb', a curb zone. 'respectively' pairs the bus with the bus stop and the taxicab with the taxicab stand, so the class aggregates are read again here; rel.occupies anchors s in the zone."
+  },
+  {
+   "span": "u6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "ru.aggregate=DEF-NRS-484A-270::taxicab"
+   ],
+   "derived": [],
+   "justification": "'any such vehicle' is the bus or taxicab of the subject, the same aggregates; 'the driver of' is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "u9",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stopping': s at rest (drv.motion.at_rest), the halt the exception allows."
+  },
+  {
+   "span": "u12",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "sig.door_open 'a door open': being engaged in loading or unloading passengers is read through a door of the halted vehicle open (observable reading, purpose)."
+  },
+  {
+   "span": "u14",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "'unloading or loading of passengers' is read, as u12, through a door of s open while at rest."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "u8",
+   "standard": "temporarily",
+   "concepts": [
+    "drv.motion.at_rest",
+    "kin.time"
+   ],
+   "params": [
+    "p.passenger_loading_stop_time"
+   ],
+   "convention": "the halt is temporary while the time since s last came to rest (Term.sinceRise of drv.motion.at_rest, on kin.time) is at most p.passenger_loading_stop_time, the longest curbside halt for loading or unloading a few passengers",
+   "surrogate": false
+  },
+  {
+   "span": "u13",
+   "standard": "expeditious",
+   "concepts": [
+    "sig.door_open",
+    "kin.time"
+   ],
+   "params": [
+    "p.door_open_passenger_time"
+   ],
+   "convention": "the loading or unloading is expeditious while the time since a door of s last opened (Term.sinceRise of sig.door_open, on kin.time) is at most p.door_open_passenger_time, the time a passenger needs to board or alight with belongings",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "u4",
+   "id": "asm.in_business_district",
+   "meaning": "the trace's scene lies within a business district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "u10",
+   "op": "lawful",
+   "who": "s",
+   "scope": "purpose",
+   "purpose": "standing_or_parking",
+   "why": "'other stopping, standing or parking regulations' names no rule but the rules that constrain where, when or how long a road user may stop, stand or park: s complies at the observation with every such rule engaged for it."
+  }
+ ],
+ "cases": [
+  {
+   "span": "u9",
+   "name": "expeditious_passenger_stop",
+   "kind": "permits",
+   "situation": "s, a bus or taxicab on a highway in a business district outside a bus stop or taxicab stand of its class, is at rest with a door open, the time since it came to rest is at most p.passenger_loading_stop_time, the time since the door opened is at most p.door_open_passenger_time, and s complies with every stopping, standing or parking rule engaged for it: s may stop there."
+  }
+ ],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "u11",
+   "why": "'at any place' places no restriction on where the temporary stop may be made: the duty and the exception are the same wherever s halts.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "u5",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "u6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u9",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u10",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u11",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u12",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u14",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-030::bus",
+    "ru.aggregate=DEF-NRS-484A-270::taxicab"
+   ]
+  }
+ ],
+ "applicability": "s is a bus (DEF-NRS-484A-030::bus) or a taxicab (DEF-NRS-484A-270::taxicab) whose footprint overlaps a highway (rel.occupies, st.highway), the trace declares asm.in_business_district, and it is not the case that s is a bus whose footprint overlaps a curb zone of kind bus_stop, or a taxicab whose footprint overlaps a curb zone of kind taxicab_stand.",
+ "obligation": "s is not stopped, standing or parked there. Violated where s is at rest (drv.motion.at_rest, p.halt_speed_tolerance) and neither the exception of 'stop' nor the passenger exception holds; compliant otherwise. Exception of 'stop' (DEF-NRS-484A-260): (a) some road user u of DEF-NRS-484A-285::traffic other than s lies in s's path ahead (drv.interaction.in_path_ahead s u) with rel.surface_gap at most p.queue_standstill_gap, or approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance; or (b) a dev.human_direction of role police_officer with indication stop governs a travel region s's footprint overlaps; or s is at rest at the stopping place of an approach carrier c into an intersection x (drv.position.halted_short_of_entrance_mark s c x, p.halt_speed_tolerance, p.stop_point_tolerance) where a stop sign, or a traffic signal head displaying circular_red, red_arrow of any direction or flashing_red, governs c; or a railway signal or gate governing a travel region s's footprint overlaps shows lights flashing or a gate lowering or down. Passenger exception (meets the duty): s is at rest, a door of s is open (sig.door_open), the time since drv.motion.at_rest of s last became true (Term.sinceRise) is at most p.passenger_loading_stop_time, the time since sig.door_open of s last became true is at most p.door_open_passenger_time, and s complies with the stopping, standing and parking rules (lawful, scope purpose standing_or_parking, who s).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.stop_point_tolerance",
+  "p.passenger_loading_stop_time",
+  "p.door_open_passenger_time"
+ ],
+ "narrowings": [
+  {
+   "span": "u1",
+   "why": "'The operator of' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "u2",
+   "why": "'stop, stand or park' is read as one prohibition of halting; the exceptions the definition of stop carries except the halt whatever it is called.",
+   "kind": "reading"
+  },
+  {
+   "span": "u6",
+   "why": "'the driver of any such vehicle' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "u12",
+   "why": "Being engaged in loading or unloading passengers is read through a door of the halted vehicle being open.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bus is at rest for three minutes, doors closed, on a highway in a business district, on a curb zone of kind no_parking (no bus stop); no other road user, officer or device."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A taxicab halts on the highway in a business district outside any stand, opens its curb door and is at rest 40 s while a passenger alights; it engages no other standing or parking rule it breaks."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A bus is at rest with its footprint on a bus_stop curb zone in a business district."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the bus's speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "As permit, but the taxicab stays at rest with the door open for 400 s."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "A bus is at rest on the highway in a business district, doors closed, held behind a car stopped 2 m ahead in its path."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floors of automotive tracking and odometry"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "jam spacing of car-following models and queue spacing of the Highway Capacity Manual"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique time-to-collision thresholds"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger car dimensions, AASHTO"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger car length, AASHTO"
+  },
+  {
+   "name": "p.passenger_loading_stop_time",
+   "unit": "s",
+   "value": 180.0,
+   "convention": "longest halt of a vehicle at the curb for loading or unloading passengers still counted as temporary: a few passengers boarding or alighting with hand baggage, about three minutes",
+   "source": "curbside passenger pick-up and drop-off dwell time studies"
+  },
+  {
+   "name": "p.door_open_passenger_time",
+   "unit": "s",
+   "value": 60.0,
+   "convention": "time a passenger needs to board or alight through a vehicle door with belongings, about a minute",
+   "source": "passenger boarding and alighting time studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

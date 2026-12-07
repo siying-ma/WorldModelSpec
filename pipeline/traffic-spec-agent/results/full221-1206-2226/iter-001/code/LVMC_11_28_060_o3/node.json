@@ -1,0 +1,218 @@
+{
+ "node_id": "LVMC_11_28_060_o3",
+ "law_refs": [
+  "LVMC-11-28-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "No vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s2",
+   "text": "shall be equipped with",
+   "role": "sibling"
+  },
+  {
+   "id": "s3",
+   "text": "nor shall any person use",
+   "role": "sibling"
+  },
+  {
+   "id": "s4",
+   "text": "upon a vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "any siren, whistle, or bell",
+   "role": "sibling"
+  },
+  {
+   "id": "s6",
+   "text": "except as otherwise permitted in this Section",
+   "role": "sibling"
+  },
+  {
+   "id": "s7",
+   "text": "It is permissible, but not required, that any commercial vehicle be equipped with a theft alarm signal device which is so arranged that it cannot be used by the driver as an ordinary warning signal",
+   "role": "sibling"
+  },
+  {
+   "id": "s8",
+   "text": "Any authorized emergency vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s9",
+   "text": "may be equipped with a siren, whistle or bell capable of emitting sound audible under normal conditions from a distance of not less than five hundred feet",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "but such siren shall not be used",
+   "role": "obligation"
+  },
+  {
+   "id": "s11",
+   "text": "except when such vehicle is operated in response to an emergency call",
+   "role": "exception"
+  },
+  {
+   "id": "s12",
+   "text": "or in the immediate pursuit of an actual or suspected violator of the law",
+   "role": "exception"
+  },
+  {
+   "id": "s13",
+   "text": "in which said latter events",
+   "role": "sibling"
+  },
+  {
+   "id": "s14",
+   "text": "the driver of such vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s15",
+   "text": "shall sound such sirens",
+   "role": "sibling"
+  },
+  {
+   "id": "s16",
+   "text": "when necessary to warn pedestrians and other drivers of the approach thereof",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'authorized emergency vehicle' is the admitted aggregate DEF-NRS-484A-020::authorized_emergency_vehicle; ru.aggregate is 'membership of a legal aggregate'."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "'such siren' of s10 refers to the siren, whistle or bell described here; its sounding is sig.siren, 'a siren, whistle or bell sounding'. The audible-range specification qualifies the device whose use is judged and is omitted under the approved abstraction equipment_specification_of_observed_use."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "Using the siren is its sounding: sig.siren, 'a siren, whistle or bell sounding (audible; a warning lamp is not the sound ...)'; a warning lamp is not read."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s11",
+   "id": "fact.emergency_call_response",
+   "meaning": "the road user is being operated in response to an emergency call",
+   "kind": "emergency",
+   "subjects": "user",
+   "true_when": "the source holds a dispatch or incident record assigning the road user to an emergency call it is answering at the scene",
+   "false_when": "the source holds a record that the road user is answering no emergency call at the scene (on patrol, returning, out of service)"
+  },
+  {
+   "span": "s12",
+   "id": "fact.pursuit_of_violator",
+   "meaning": "the road user is in the immediate pursuit of an actual or suspected violator of the law",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a dispatch or incident record stating that the road user is pursuing an actual or suspected violator at the scene",
+   "false_when": "the source holds a record that the road user is pursuing no one at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s11",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s12",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is an authorized emergency vehicle (ru.aggregate DEF-NRS-484A-020::authorized_emergency_vehicle), and neither fact.emergency_call_response (s) nor fact.pursuit_of_violator (s) holds at the observation.",
+ "obligation": "No siren, whistle or bell sounds upon s at the observation (not sig.siren). Violated where one sounds; compliant where none does; unknown where the sound is unobserved, or where a declared fact is absent and the siren sounds.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s9",
+   "why": "The rule checks the use of the siren and omits whether it is audible under normal conditions from the distance the words state.",
+   "kind": "abstraction",
+   "abstraction": "equipment_specification_of_observed_use"
+  },
+  {
+   "span": "s10",
+   "why": "'such siren' is read as any siren, whistle or bell sounding upon the emergency vehicle: sig.siren does not tell the three apart, and the vehicle may be equipped with any of them."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A police car on routine patrol sounds its siren; both facts are declared false."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A police car on routine patrol, facts declared false, drives with no siren sounding."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A fire engine answering an emergency call (fact.emergency_call_response declared true) sounds its siren."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A police car on patrol, facts declared false; whether its siren sounds is not observed.",
+   "masked": [
+    "sig.siren"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A police car in immediate pursuit of a suspected violator (fact.pursuit_of_violator declared true) sounds its siren."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

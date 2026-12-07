@@ -1,0 +1,890 @@
+{
+ "verdict": "OK",
+ "details": [
+  "18 witnesses, 21 names, composes nothing",
+  "narrowings declared by the coder: 1"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      }
+     },
+     {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "r"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "roadway"
+      },
+      "var": "r"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-025::bicycle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484B-017::electric_bicycle"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "DEF-NRS-484B-018::electric_scooter"
+           }
+          ],
+          "atom": "ru_aggregate",
+          "params": []
+         }
+        ]
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_777_1_o1",
+   "intentions": [
+    "int.left_turn"
+   ],
+   "laws": [
+    "NRS-484B-777-1"
+   ],
+   "narrowings": [
+    {
+     "kind": "reading",
+     "span": "u9",
+     "why": "\"Abreast of or ahead of\" a road user is read on rel.bearing's longitudinal component: the other road user's reference point is not behind the rider's (component at least zero)."
+    }
+   ],
+   "obligation": {
+    "or": [
+     {
+      "body": {
+       "and": [
+        {
+         "cmp": "le",
+         "lhs": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "e"
+           }
+          ],
+          "params": [],
+          "quantity": "prim_region_lateral_offset"
+         },
+         "rhs": {
+          "lit": {
+           "den": 1,
+           "num": 0
+          },
+          "unit": "metre"
+         }
+        },
+        {
+         "cmp": "le",
+         "lhs": {
+          "abs": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "e"
+            }
+           ],
+           "params": [],
+           "quantity": "prim_region_lateral_offset"
+          }
+         },
+         "rhs": {
+          "param": "p.bicycle_right_edge_offset"
+         }
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "road_edge"
+      },
+      "var": "e"
+     },
+     {
+      "or": [
+       {
+        "and": [
+         {
+          "body": {
+           "implies": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r1"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "body": {
+              "implies": [
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "var": "r1"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 },
+                 {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "lit": "maximum"
+                     }
+                    ],
+                    "atom": "dev_speed_limit_sign_kind",
+                    "params": []
+                   },
+                   {
+                    "not": {
+                     "body": {
+                      "and": [
+                       {
+                        "args": [
+                         {
+                          "var": "b"
+                         },
+                         {
+                          "var": "r1"
+                         }
+                        ],
+                        "atom": "dev_governs",
+                        "params": []
+                       },
+                       {
+                        "not": {
+                         "args": [
+                          {
+                           "var": "b"
+                          }
+                         ],
+                         "atom": "dev_speed_limit_beacon_flashing",
+                         "params": []
+                        }
+                       }
+                      ]
+                     },
+                     "exists_device": {
+                      "lit": "speed_limit_beacon"
+                     },
+                     "var": "b"
+                    }
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "cmp": "le",
+                "lhs": {
+                 "args": [
+                  {
+                   "var": "s"
+                  }
+                 ],
+                 "measure": "kin_speed"
+                },
+                "rhs": {
+                 "args": [
+                  {
+                   "var": "d"
+                  }
+                 ],
+                 "measure": "dev_speed_limit_sign_value"
+                }
+               }
+              ]
+             },
+             "forall_device": {
+              "lit": "speed_limit_sign"
+             },
+             "var": "d"
+            }
+           ]
+          },
+          "forall_region": {
+           "lit": "travel_region"
+          },
+          "var": "r1"
+         },
+         {
+          "and": [
+           {
+            "body": {
+             "and": [
+              {
+               "not": {
+                "same": [
+                 {
+                  "var": "t"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ]
+               }
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "t"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-285::traffic"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "s"
+                    },
+                    {
+                     "var": "t"
+                    }
+                   ],
+                   "atom": "rel_same_direction",
+                   "params": [
+                    {
+                     "param": "p.following_heading_tolerance"
+                    }
+                   ]
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "t"
+                     }
+                    ],
+                    "measure": "rel_surface_gap"
+                   },
+                   "rhs": {
+                    "param": "p.nearby_traffic_reach"
+                   }
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            "exists_user": "t"
+           },
+           {
+            "body": {
+             "implies": [
+              {
+               "and": [
+                {
+                 "not": {
+                  "same": [
+                   {
+                    "var": "t2"
+                   },
+                   {
+                    "var": "s"
+                   }
+                  ]
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "t2"
+                    },
+                    {
+                     "lit": "DEF-NRS-484A-285::traffic"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  },
+                  {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "t2"
+                      }
+                     ],
+                     "atom": "rel_same_direction",
+                     "params": [
+                      {
+                       "param": "p.following_heading_tolerance"
+                      }
+                     ]
+                    },
+                    {
+                     "cmp": "le",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "t2"
+                       }
+                      ],
+                      "measure": "rel_surface_gap"
+                     },
+                     "rhs": {
+                      "param": "p.nearby_traffic_reach"
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "cmp": "ge",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "s"
+                 }
+                ],
+                "measure": "kin_speed"
+               },
+               "rhs": {
+                "sub": [
+                 {
+                  "args": [
+                   {
+                    "var": "t2"
+                   }
+                  ],
+                  "measure": "kin_speed"
+                 },
+                 {
+                  "param": "p.commensurate_speed_margin"
+                 }
+                ]
+               }
+              }
+             ]
+            },
+            "forall_user": "t2"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "int": "int.left_turn"
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "roadway"
+          },
+          "var": "r"
+         },
+         {
+          "or": [
+           {
+            "body": {
+             "and": [
+              {
+               "not": {
+                "same": [
+                 {
+                  "var": "u"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ]
+               }
+              },
+              {
+               "and": [
+                {
+                 "or": [
+                  {
+                   "args": [
+                    {
+                     "var": "u"
+                    },
+                    {
+                     "lit": "DEF-NRS-484A-320::vehicle"
+                    }
+                   ],
+                   "atom": "ru_aggregate",
+                   "params": []
+                  },
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "u"
+                      },
+                      {
+                       "lit": "DEF-NRS-484A-025::bicycle"
+                      }
+                     ],
+                     "atom": "ru_aggregate",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "u"
+                      },
+                      {
+                       "lit": "DEF-NRS-484A-165::pedestrian"
+                      }
+                     ],
+                     "atom": "ru_aggregate",
+                     "params": []
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "and": [
+                  {
+                   "cmp": "lt",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "u"
+                     },
+                     {
+                      "lit": "y"
+                     }
+                    ],
+                    "measure": "rel_bearing"
+                   },
+                   "rhs": {
+                    "lit": {
+                     "den": 1,
+                     "num": 0
+                    },
+                    "unit": "metre"
+                   }
+                  },
+                  {
+                   "and": [
+                    {
+                     "body": {
+                      "implies": [
+                       {
+                        "cmp": "le",
+                        "lhs": {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "eu"
+                          }
+                         ],
+                         "params": [],
+                         "quantity": "prim_region_lateral_offset"
+                        },
+                        "rhs": {
+                         "lit": {
+                          "den": 1,
+                          "num": 0
+                         },
+                         "unit": "metre"
+                        }
+                       },
+                       {
+                        "cmp": "gt",
+                        "lhs": {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "u"
+                          },
+                          {
+                           "lit": "y"
+                          }
+                         ],
+                         "measure": "rel_bearing"
+                        },
+                        "rhs": {
+                         "args": [
+                          {
+                           "var": "s"
+                          },
+                          {
+                           "var": "eu"
+                          }
+                         ],
+                         "params": [],
+                         "quantity": "prim_region_lateral_offset"
+                        }
+                       }
+                      ]
+                     },
+                     "forall_region": {
+                      "lit": "road_edge"
+                     },
+                     "var": "eu"
+                    },
+                    {
+                     "and": [
+                      {
+                       "cmp": "ge",
+                       "lhs": {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "u"
+                         },
+                         {
+                          "lit": "x"
+                         }
+                        ],
+                        "measure": "rel_bearing"
+                       },
+                       "rhs": {
+                        "lit": {
+                         "den": 1,
+                         "num": 0
+                        },
+                        "unit": "metre"
+                       }
+                      },
+                      {
+                       "cmp": "le",
+                       "lhs": {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "u"
+                         },
+                         {
+                          "lit": "x"
+                         }
+                        ],
+                        "measure": "rel_bearing"
+                       },
+                       "rhs": {
+                        "param": "p.right_side_access_reach"
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            "exists_user": "u"
+           },
+           {
+            "or": [
+             {
+              "body": {
+               "and": [
+                {
+                 "cmp": "lt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "o"
+                   }
+                  ],
+                  "params": [],
+                  "quantity": "prim_region_lateral_offset"
+                 },
+                 "rhs": {
+                  "lit": {
+                   "den": 1,
+                   "num": 0
+                  },
+                  "unit": "metre"
+                 }
+                },
+                {
+                 "and": [
+                  {
+                   "body": {
+                    "implies": [
+                     {
+                      "cmp": "le",
+                      "lhs": {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "eo"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      },
+                      "rhs": {
+                       "lit": {
+                        "den": 1,
+                        "num": 0
+                       },
+                       "unit": "metre"
+                      }
+                     },
+                     {
+                      "cmp": "gt",
+                      "lhs": {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "o"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      },
+                      "rhs": {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "eo"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      }
+                     }
+                    ]
+                   },
+                   "forall_region": {
+                    "lit": "road_edge"
+                   },
+                   "var": "eo"
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "o"
+                     }
+                    ],
+                    "measure": "st_region_geometry_distance"
+                   },
+                   "rhs": {
+                    "param": "p.right_side_access_reach"
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "obstruction"
+              },
+              "var": "o"
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "l"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "cmp": "lt",
+                 "lhs": {
+                  "args": [
+                   {
+                    "var": "l"
+                   }
+                  ],
+                  "measure": "st_lane_width"
+                 },
+                 "rhs": {
+                  "param": "p.shared_lane_width"
+                 }
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "lane"
+              },
+              "var": "l"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "narrowings_added": [
+   {
+    "kind": "reading",
+    "span": "u9",
+    "why": "\"Abreast of or ahead of\" a road user is read on rel.bearing's longitudinal component: the other road user's reference point is not behind the rider's (component at least zero)."
+   }
+  ],
+  "context": "d0b79774d7c358b7ab94bbfa",
+  "candidate_digest": "5fcb456859610eba8accd256b3da70352f567b8e63cc29fe3454a27c93f31266"
+ }
+}

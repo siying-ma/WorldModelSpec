@@ -1,0 +1,39 @@
+'TrafficSpec.Rules.NRS_484B_450_1i.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_450_1i.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	purpose_standing_or_parking_halt	violated
+EXPECT	purpose_standing_or_parking_move	compliant
+EXPECT	branch_1	compliant
+EXPECT	branch_2	compliant
+EXPECT	branch_3	not_applicable
+EXPECT	branch_4	compliant
+EXPECT	branch_5	compliant
+EXPECT	branch_6	compliant
+EXPECT	branch_7	compliant
+EXPECT	branch_8	compliant
+EXPECT	branch_9	compliant
+EXPECT	branch_10	compliant
+TIME	library	139
+DONE_LIBRARY
+'TrafficSpec.Rules.NRS_484B_450_1i.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_450_1i.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	violated	
+REALSET	permit	compliant	compliant	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	purpose_standing_or_parking_halt	violated	violated	
+REALSET	purpose_standing_or_parking_move	compliant	compliant	
+REALSET	branch_1	compliant	compliant	
+REALSET	branch_2	compliant	compliant	
+REALSET	branch_3	not_applicable	not_applicable	
+REALSET	branch_4	compliant	compliant	
+REALSET	branch_5	compliant	compliant	
+REALSET	branch_6	compliant	compliant	
+REALSET	branch_7	compliant	compliant	
+REALSET	branch_8	compliant	compliant	
+REALSET	branch_9	compliant	compliant	
+REALSET	branch_10	compliant	violated	
+TIME	realset	5317
+DONE_REALSET

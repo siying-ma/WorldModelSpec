@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 138498,
+  "stop_reason": "end_turn",
+  "session_id": "e447d9c3-6040-42c7-98b0-c1ff6097ea0c",
+  "total_cost_usd": 1.0583287,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 69235,
+   "cache_read_input_tokens": 443665,
+   "output_tokens": 15972,
+   "output_tokens_details": {
+    "thinking_tokens": 7523
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 69235,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 825,
+     "cache_read_input_tokens": 72491,
+     "cache_creation_input_tokens": 1455,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1455
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 15972,
+    "cacheReadInputTokens": 443665,
+    "cacheCreationInputTokens": 69235,
+    "webSearchRequests": 0,
+    "costUSD": 1.0583287,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7523,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69235,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01GGqTCXB2VeKR3LvtPafgTd",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_227_1_o1 2>&1 | head -5; echo",
+     "description": "Placeholder - not run"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed (`OK`) on its first run, using 1 of the 6 allowed runs: all 7 witnesses gave their expected verdicts. Earlier I wrongly added extra shell commands around the gate command. The hook refused it before anything ran, so it didn't use a run.\n\n**Rule** (`NRS_484B_227_1_o1.lean`):\n- **Who it covers:** any member of `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** the vehicle overlaps a highway that has a median or divider on it and two different roadways on it.\n- **The duty:** on every such highway, for every lane and every roadway on it that the vehicle overlaps, the vehicle does not move against that lane or roadway's direction. This is checked with `drv_motion_moves_against_carrier`, using `p.halt_speed_tolerance` and `p.following_heading_tolerance`.\n- **The exception:** the vehicle also complies wherever it overlaps an intersection, or a median that has an opening.\n\n**Choices the node left open:**\n- Lanes and roadways are checked by two separate \"for every\" conditions, one for each kind the node names.\n- As the node states it, the exception doesn't require the intersection or the median opening to be on the same highway.\n- I didn't need to add any narrower readings of my own.\n\n**Witnesses** (`NRS_484B_227_1_o1.lean` in `TrafficSpecWitness`): the four planned scenarios plus three extras, so that every part of the formula affects some result:\n\n| Witness | What happens | Verdict |\n|---|---|---|\n| `forbid` | Wrong-way on the left-hand roadway's lane | violated |\n| `permit` | With the lane on the right-hand roadway | compliant |\n| `idle` | Undivided highway | not applicable |\n| `blind` | The `permit` scene with lane directions unrecorded | unknown |\n| `branch_1` | Wrong-way on a roadway where no lane is mapped | violated |\n| `branch_2` | Wrong-way while straddling a median opening | compliant |\n| `branch_3` | Wrong-way inside an intersection | compliant |\n\n`task_result.md` is in the working directory. I didn't write a `node_report.json`: no doubt about the node's mapping is left.",
+  "ttft_ms": 58832,
+  "type": "result",
+  "duration_ms": 153587,
+  "uuid": "1baab503-cd62-4f0b-8124-b3658f12499b",
+  "ttft_stream_ms": 1237,
+  "time_to_request_ms": 473,
+  "first_content_frame_ms": 1237,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 15972,
+    "cacheReadInputTokens": 443665,
+    "cacheCreationInputTokens": 69235,
+    "webSearchRequests": 0,
+    "costUSD": 1.0583287,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7523,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 69235,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:49:18.492Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,263 @@
+{
+ "verdict": "OK",
+ "details": [
+  "12 witnesses, 13 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "atom": "ru_emergency_vehicle",
+       "params": []
+      }
+     },
+     {
+      "and": [
+       {
+        "not": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "atom": "ru_pedestrian",
+         "params": []
+        }
+       },
+       {
+        "and": [
+         {
+          "asm": "asm.trails_dedicated_to_city"
+         },
+         {
+          "body": {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "body": {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "z"
+                   },
+                   {
+                    "var": "r"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "z"
+                   },
+                   {
+                    "lit": "trail"
+                   }
+                  ],
+                  "atom": "dev_zone_sign_kind",
+                  "params": []
+                 }
+                ]
+               },
+               "exists_device": {
+                "lit": "zone_sign"
+               },
+               "var": "z"
+              },
+              {
+               "and": [
+                {
+                 "body": {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "lit": "motor_vehicles_prohibited"
+                       }
+                      ],
+                      "atom": "dev_regulatory_sign_code",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "var": "s"
+                       }
+                      ],
+                      "derived": "prim_conditions_hold",
+                      "params": []
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "exists_device": {
+                  "lit": "regulatory_sign"
+                 },
+                 "var": "d"
+                },
+                {
+                 "not": {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "r"
+                   }
+                  ],
+                  "fact": "fact.maintenance_work_on_region"
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "exists_region": {
+           "lit": "travel_region"
+          },
+          "var": "r"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "asm.trails_dedicated_to_city"
+   ],
+   "binders": [
+    {
+     "cls": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "lit": "DEF-NRS-484A-320::vehicle"
+         }
+        ],
+        "atom": "ru_aggregate",
+        "params": []
+       },
+       {
+        "not": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "atom": "ru_trailer",
+         "params": []
+        }
+       }
+      ]
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "on_posted_trail",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": "tt"
+    }
+   ],
+   "facts": [
+    "fact.maintenance_work_on_region"
+   ],
+   "id": "LVMC_11_27_010_A",
+   "intentions": [],
+   "laws": [
+    "LVMC-11-27-010-A"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "args": [
+     {
+      "var": "s"
+     }
+    ],
+    "derived": "drv_motion_at_rest",
+    "params": [
+     {
+      "param": "p.halt_speed_tolerance"
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [
+    "device_instruction"
+   ],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "8f5ac874dcd14067774b8e43",
+  "candidate_digest": "cc6085ce9ce00ce61cf3e87cddca326fb786e90d909e3aa1be5d10973a686bd8"
+ }
+}

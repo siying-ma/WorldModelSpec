@@ -1,0 +1,73 @@
+{
+ "concept_id": "drv.interaction.in_path_ahead",
+ "kind": "formula",
+ "contract": "Road user b lies in road user a's path ahead at the observation: b is in front of a along a's heading and within the width a's body sweeps moving straight on, so that a cannot move straight ahead without coming up to b. Observed as: the bearing of b from a in a's frame (rel.bearing, m) has a positive longitudinal component, and the magnitude of its lateral component is at most half the sum of a's width and b's width (kin.extent, read as full widths). It is a state at the observation: false where b lies beside a, behind a, or farther to the side than that half sum; unknown where the bearing or either width is unobserved. Not denoted: how far ahead b lies or the gap between the bodies, whether either moves or in which direction, the lane or region either occupies, whether a's path bends, or whether the bodies touch.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [],
+ "elements": [
+  {
+   "span": "the bearing of b from a in a's frame (rel.bearing, m) has a positive longitudinal component, and the magnitude of its lateral component",
+   "atoms": [
+    "rel.bearing"
+   ],
+   "concepts": [],
+   "justification": "rel.bearing: 'direction of b from a in a's frame (for \"on the right of\", \"immediately to the rear\")': its longitudinal component tells in front from behind, its lateral component the offset to the side. It has no not-a-stand-in clause."
+  },
+  {
+   "span": "half the sum of a's width and b's width (kin.extent, read as full widths)",
+   "atoms": [
+    "kin.extent"
+   ],
+   "concepts": [],
+   "justification": "kin.extent: 'the body's size along its axes about the reference point ... a formula reads the full length, width and height': the two widths bound the lateral offset at which the bodies still meet when a moves straight on."
+  }
+ ],
+ "residues": [],
+ "literals": [
+  {
+   "value": 0.5,
+   "unit": "ratio",
+   "why": "half the sum of the two widths: the lateral reach of two bodies about their reference points, a geometric constant"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "b stands directly ahead of a in the same lane, its reference point on a's axis; the bearing of b from a has a positive longitudinal component and a lateral component of zero; both widths observed: holds"
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "b travels in the adjacent lane abreast of a: the lateral component of the bearing exceeds half the sum of the widths and the longitudinal component is near zero: fails"
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "b ahead of a, but the source supplies neither a bearing between them nor a's position: unknown",
+   "masked": [
+    "rel.bearing",
+    "kin.position"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_52_130_A1",
+  "LVMC_11_52_130_A10",
+  "LVMC_11_52_130_A11",
+  "LVMC_11_52_130_A12",
+  "LVMC_11_52_130_A13",
+  "LVMC_11_52_130_A14",
+  "LVMC_11_52_130_A15",
+  "LVMC_11_52_130_A16"
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 2 names, reads 4 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.extent",
+   "kin.heading",
+   "kin.position",
+   "st.region_geometry"
+  ],
+  "refs": [],
+  "canonical_body": "{\"sub\":[{\"div\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"width\"}],\"measure\":\"kin_extent\"},{\"lit\":{\"den\":1,\"num\":2},\"unit\":\"ratio\"}]},{\"abs\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"params\":[],\"quantity\":\"prim_region_lateral_offset\"}}]}",
+  "body_json": {
+   "sub": [
+    {
+     "div": [
+      {
+       "args": [
+        {
+         "var": "u"
+        },
+        {
+         "lit": "width"
+        }
+       ],
+       "measure": "kin_extent"
+      },
+      {
+       "lit": {
+        "den": 1,
+        "num": 2
+       },
+       "unit": "ratio"
+      }
+     ]
+    },
+    {
+     "abs": {
+      "args": [
+       {
+        "var": "u"
+       },
+       {
+        "var": "r"
+       }
+      ],
+      "params": [],
+      "quantity": "prim_region_lateral_offset"
+     }
+    }
+   ]
+  },
+  "context": "a94e606807a2c10ee36ccda8",
+  "candidate_digest": "4c60d6a4db9d8b0925a7ba513fae84be29b2a11bb104a2f310a703e18e5b1731"
+ }
+}

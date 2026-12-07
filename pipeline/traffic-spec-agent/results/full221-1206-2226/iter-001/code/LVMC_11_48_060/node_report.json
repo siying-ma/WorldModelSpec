@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "f4",
+   "why": "The record reads the trigger at the arrival observation and needs the stretch 'since it last overlapped t1' as it stood at the previous observation. The language has a non-strict `since` and no previous-observation operator, so the rule writes `rises (¬ since (¬onTruckRoute ∧ ¬fact) (fromOtherRoute t2))`. This equals the record's reading except where, at the arrival itself, s also overlaps a truck-route region on a highway that t2 does not lie on. There the rule is not engaged, while the record would engage it.",
+   "check": "Decide whether this corner case (entering two truck routes at the same observation, one on another highway) is an acceptable gap, or whether a strict-past operator is needed."},
+  {"span": "f5",
+   "why": "The applicability says the source declared fact.call_due_enroute true for s 'at no observation of the stretch'. The rule writes ¬fact at each observation of the stretch. An observation with no declaration is therefore unknown, not 'not declared true', and the rule is unknown, not engaged, on a stretch where the source is silent.",
+   "check": "Confirm that an undeclared fact should leave the trigger unknown, as the three-valued fact semantics gives, and not count as no call being due."}
+]}

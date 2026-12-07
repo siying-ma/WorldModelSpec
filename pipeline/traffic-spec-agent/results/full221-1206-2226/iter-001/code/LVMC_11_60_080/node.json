@@ -1,0 +1,440 @@
+{
+ "node_id": "LVMC_11_60_080",
+ "law_refs": [
+  "LVMC-11-60-080"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "u1",
+   "text": "Except for authorized emergency vehicles",
+   "role": "exception"
+  },
+  {
+   "id": "u2",
+   "text": "it is unlawful to stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "u3",
+   "text": "a vehicle of any description",
+   "role": "subject"
+  },
+  {
+   "id": "u4",
+   "text": "for any purpose or period of time",
+   "role": "condition"
+  },
+  {
+   "id": "u5",
+   "text": "at any area designated as a taxistand",
+   "role": "condition"
+  },
+  {
+   "id": "u6",
+   "text": "in accordance with the provisions of Section 11.60.050 et seq. [DEF-LVMC-11-60-050]",
+   "role": "reference"
+  },
+  {
+   "id": "u7",
+   "text": "provided, however, that any such other vehicle may temporarily stop thereat",
+   "role": "exception"
+  },
+  {
+   "id": "u8",
+   "text": "subject to the provisions of this Code",
+   "role": "condition"
+  },
+  {
+   "id": "u9",
+   "text": "only for the purpose of and while actually and",
+   "role": "exception"
+  },
+  {
+   "id": "u10",
+   "text": "expeditiously",
+   "role": "standard"
+  },
+  {
+   "id": "u11",
+   "text": "engaged in unloading passengers",
+   "role": "exception"
+  },
+  {
+   "id": "u12",
+   "text": "when such stopping does not interfere",
+   "role": "standard"
+  },
+  {
+   "id": "u13",
+   "text": "with any cab lawfully entitled to occupy such stand",
+   "role": "condition"
+  },
+  {
+   "id": "u14",
+   "text": "waiting to enter or about to enter upon such stand",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "u1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'authorized emergency vehicle' is DEF-NRS-484A-020 (\"a vehicle permitted to depart from certain traffic laws when equipped and operated in the manner provided by law\"), admitted as DEF-NRS-484A-020::authorized_emergency_vehicle; the duty does not apply to its members (membership false required; unknown where unknown)."
+  },
+  {
+   "span": "u2",
+   "atoms": [
+    "rel.surface_gap",
+    "dev.governs",
+    "dev.human_direction",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "st.travel_region",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "'stop' where prohibited is DEF-NRS-484A-260: \"when prohibited, any halting, even momentarily, of a vehicle, whether occupied or not, except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device\" (DEF-NRS-484A-255, 'when required', is not this use). Any halting is drv.motion.at_rest (\"The road user is at rest at the observation\"); standing and parking (DEF-NRS-484A-250, DEF-NRS-484A-155) are halts, so the prohibition of any halt carries all three words. The definition's exceptions are carried with the word: a halt necessary to avoid conflict with other traffic is read through another road user in the vehicle's path ahead (drv.interaction.in_path_ahead: \"b is in front of a along a's heading and within the width a's body sweeps\") with the gap between the bodies (rel.surface_gap, \"distance between the nearest points of two bodies\") within the standstill queue spacing, whatever lane that road user is in; a halt in compliance with directions is read from the directing source and its association with the vehicle: a police officer (dev.human_direction, role police_officer, indication stop) or a device (a dev.traffic_signal displaying circular_red, a red_arrow or flashing_red, a dev.stop_sign, or a dev.railway_signal_or_gate with lights flashing or gate down) that governs (dev.governs, \"the travel regions whose traffic the device controls\") a travel region the vehicle occupies (rel.occupies)."
+  },
+  {
+   "span": "u3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\", with its exclusions), admitted as DEF-NRS-484A-320::vehicle; 'of any description' adds no restriction."
+  },
+  {
+   "span": "u5",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "source_spans": [
+    "u6"
+   ],
+   "justification": "The taxistand is the stand DEF-LVMC-11-60-050 describes: \"at stands designated therefor, as herein provided, and marked by appropriate signs and curb painting by the Traffic Engineer\" — a marked length of curb: st.curb_zone \"a signed or marked length of curb; kind ∈ {... taxicab_stand ...}; colour ... where the curb itself is painted\", kind taxicab_stand. The vehicle is at it where rel.occupies holds (\"a road user's footprint overlaps a lane / region (... curb zone ...)\"). Same mapping as the index for 'in a taxicab stand'."
+  },
+  {
+   "span": "u7",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'may temporarily stop thereat': a halt (drv.motion.at_rest) of the vehicle with its footprint on the same taxistand; its temporariness is bounded with the standard on 'expeditiously'. 'any such other vehicle' is a vehicle the prohibition binds (not an authorized emergency vehicle, nor a cab entitled to the stand: see u13)."
+  },
+  {
+   "span": "u9",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "'only for the purpose of and while actually' unloading: the purpose is read through the conduct it explains, sig.door_open \"a door open; side ∈ {traffic, curb}\", at the judged observation (purpose reading). An open door is the physical passage of passengers, not a signal such as a lamp or horn the subject emits to claim an exemption."
+  },
+  {
+   "span": "u11",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "Unloading passengers is read through an open door of the halted vehicle (sig.door_open \"a door open\"); the trace does not tell unloading from loading, disclosed as a purpose reading."
+  },
+  {
+   "span": "u13",
+   "atoms": [
+    "ru.taxicab",
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [],
+   "justification": "'cab' has no definition in the table; it is read by ru.taxicab: \"a taxicab. Legal classification: the source lists this class for a road user only where it confirms that the road user is a taxicab under NRS 484A.270\". A cab 'lawfully entitled to occupy such stand' is a taxicab, the stand being \"set aside for taxicabs to stand for passengers\" (DEF-NRS-484B-067); 'such stand' is the same taxistand region the subject occupies (rel.occupies of st.curb_zone). The same words show that a cab entitled to the stand is not 'such other vehicle': a subject that is a taxicab is outside the prohibition."
+  },
+  {
+   "span": "u14",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "A cab 'waiting to enter or about to enter upon such stand' is one whose footprint does not overlap the stand (rel.occupies false of the same curb zone) and that has the halted vehicle in its path ahead (drv.interaction.in_path_ahead of the cab and the subject: \"b is in front of a along a's heading and within the width a's body sweeps moving straight on, so that a cannot move straight ahead without coming up to b\"): the waiting or the imminent entry read through its position and motion toward the stand the subject occupies."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "u10",
+   "standard": "expeditiously (and temporarily) engaged in unloading",
+   "concepts": [
+    "drv.motion.at_rest",
+    "kin.time",
+    "sig.door_open"
+   ],
+   "params": [
+    "p.door_open_passenger_time"
+   ],
+   "convention": "The unloading is expeditious where the time (kin.time) since the vehicle's halt on the taxistand last began (drv.motion.at_rest with its footprint on the stand) is at most the time a passenger needs to alight through a door with belongings; a longer halt is no longer expeditious unloading.",
+   "surrogate": false
+  },
+  {
+   "span": "u12",
+   "standard": "does not interfere with a cab waiting or about to enter",
+   "concepts": [
+    "drv.interaction.in_path_ahead",
+    "rel.surface_gap",
+    "ru.taxicab"
+   ],
+   "params": [
+    "p.taxistand_approach_reach"
+   ],
+   "convention": "The halt interferes where some taxicab outside the stand has the halted vehicle in its path ahead and the gap between their bodies is at most the reach of a short queue of cabs at a curbside stand; no such cab, no interference.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "u6",
+   "as": "definition",
+   "source": "DEF-LVMC-11-60-050",
+   "quote": "at stands designated therefor, as herein provided, and marked by appropriate signs and curb painting by the Traffic Engineer"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "u2",
+   "why": "The words constrain where a vehicle may stop, stand or park: not at a taxistand."
+  }
+ ],
+ "residues": [
+  {
+   "span": "u4",
+   "why": "'for any purpose or period of time' widens the prohibition to every halt whatever its purpose or length; it imposes no condition, so the duty is the same whether or not the words hold.",
+   "scope": "none"
+  },
+  {
+   "span": "u8",
+   "why": "'subject to the provisions of this Code' leaves the other provisions in force over the permitted stop; whether the stop complies with them is judged by those provisions, and this provision's verdict on the stop is the same either way.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "u1",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "u7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u9",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "u11",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (DEF-NRS-484A-320::vehicle), not an authorized emergency vehicle (DEF-NRS-484A-020::authorized_emergency_vehicle) and not a taxicab (ru.taxicab), and its footprint overlaps a taxicab_stand curb zone r at the observation.",
+ "obligation": "s is not at rest (drv.motion.at_rest, p.halt_speed_tolerance) on r, except where (a) some road user lies in s's path ahead (drv.interaction.in_path_ahead) with the gap between their bodies (rel.surface_gap) at most p.queue_standstill_gap; or (b) a police officer (dev.human_direction, role police_officer, indication stop), a traffic signal displaying circular_red, a red_arrow or flashing_red, a stop sign, or a railway signal or gate with lights flashing or gate down governs (dev.governs) a travel region s occupies; or (c) s has a door open (sig.door_open), the time since s's halt with its footprint on r last began is at most p.door_open_passenger_time, and no taxicab whose footprint does not overlap r has s in its path ahead with the gap between their bodies at most p.taxistand_approach_reach. Violated where s is at rest on r and none of (a)-(c) holds; compliant where s moves or one of them holds; unknown where an unobserved atom could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.door_open_passenger_time",
+  "p.taxistand_approach_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "u5",
+   "why": "The designation of the taxistand is read through the presence of the signed or painted curb zone of kind taxicab_stand.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "u9",
+   "why": "The purpose of unloading is read through an open door of the halted vehicle.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "u11",
+   "why": "Unloading passengers is read through an open door; the trace cannot tell unloading from loading, so a loading halt with a door open within the bound is also excepted.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "u13",
+   "why": "A cab's lawful entitlement to occupy the stand is read through its taxicab class, the stand being set aside for taxicabs.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "u14",
+   "why": "A cab about to enter the stand is read through its position behind the halted vehicle in its path ahead; an entry from another side of the stand is not read.",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "u12",
+   "why": "Interference is read only with a cab coming up behind the halted vehicle, within the queue reach; an obstruction of a cab approaching the stand from another direction is not read."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A passenger car, no taxicab and no emergency vehicle, is at rest with its doors closed and its footprint on a taxicab_stand curb zone; nothing lies in its path ahead and no device or officer governs its lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same car halts on the taxicab stand with its curb-side door open while a passenger alights, for twenty seconds, no taxicab near; it then drives away."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car is at rest on a lane far from any taxicab stand."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car's footprint is on the taxicab stand with its doors closed, but its speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The car halts on the stand with its door open for twenty seconds while a taxicab, outside the stand, waits at rest directly behind it five metres back."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "The car halts on the stand with its door open for three minutes, no taxicab near."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "The car is at rest on the stand because a vehicle at rest lies directly in its path ahead two metres away."
+  },
+  {
+   "name": "branch_4",
+   "expected": "not_applicable",
+   "narrative": "An authorized emergency vehicle is at rest on the taxicab stand with its doors closed."
+  },
+  {
+   "name": "branch_5",
+   "expected": "not_applicable",
+   "narrative": "A taxicab stands on the taxicab stand with its doors closed."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A passenger car with its footprint on a taxicab stand, at rest with its doors closed, nothing ahead and no device governing it."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same car on the same taxicab stand, moving through it at 2 m/s with its doors closed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle data recorders and tracked-object velocity noise"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "standstill spacing of queued vehicles in car-following models and queue observations"
+  },
+  {
+   "name": "p.door_open_passenger_time",
+   "unit": "s",
+   "value": 60.0,
+   "convention": "time a passenger needs to board or alight through a vehicle door with belongings, about a minute",
+   "source": "curbside passenger dwell-time observations"
+  },
+  {
+   "name": "p.taxistand_approach_reach",
+   "unit": "m",
+   "value": 12.0,
+   "convention": "largest gap between the bodies of a taxicab and a vehicle halted on a taxicab stand ahead of it at which the cab is waiting to enter the stand or about to enter it: two curbside cab spaces of a stand",
+   "source": "curbside taxicab stand design: about six metres of curb per cab space"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

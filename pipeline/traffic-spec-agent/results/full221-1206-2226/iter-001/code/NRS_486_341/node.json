@@ -1,0 +1,241 @@
+{
+ "node_id": "NRS_486_341",
+ "law_refs": [
+  "NRS-486-341"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "k1",
+   "text": "Every motorcycle or moped",
+   "role": "condition"
+  },
+  {
+   "id": "k2",
+   "text": "when being driven",
+   "role": "condition"
+  },
+  {
+   "id": "k3",
+   "text": "on the highway",
+   "role": "condition"
+  },
+  {
+   "id": "k4",
+   "text": "is entitled to full use of the traffic lane it is occupying",
+   "role": "condition"
+  },
+  {
+   "id": "k6",
+   "text": "and a person",
+   "role": "subject"
+  },
+  {
+   "id": "k7",
+   "text": "shall not drive",
+   "role": "obligation"
+  },
+  {
+   "id": "k8",
+   "text": "another motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "k9",
+   "text": "in a manner which would deprive any such motorcycle or moped of such use",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "k1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-486-041::motorcycle",
+    "ru.aggregate=DEF-NRS-486-038::moped"
+   ],
+   "derived": [],
+   "justification": "The protected road users: 'motorcycle' of DEF-NRS-486-041, 'every motor vehicle equipped with a seat or a saddle for the use of the driver and designed to travel on not more than three wheels in contact with the ground', admitted as DEF-NRS-486-041::motorcycle, and 'moped' of DEF-NRS-486-038, 'a motor-driven scooter, motor-driven cycle or similar vehicle that is propelled by a small engine', admitted as DEF-NRS-486-038::moped; both claimed whole, as the aggregates the run admitted, never expanded into class atoms."
+  },
+  {
+   "span": "k2",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "Being driven is read through the two-wheeler's controlled presence in a lane of the highway (rel.occupies, 'a road user's footprint overlaps a lane / region'), moving or halted in traffic: a vehicle on the road is taken to be driven (observable_reading, agency)."
+  },
+  {
+   "span": "k3",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "On the highway: the two-wheeler's footprint overlaps (rel.occupies) an st.highway region, 'the entire public way between its boundary lines', the highway of DEF-NRS-486-031, 'every way maintained by a public authority when any part thereof is open to the use of the public for purposes of vehicular traffic'."
+  },
+  {
+   "span": "k4",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "The traffic lane it is occupying: an st.lane, 'a longitudinal strip of roadway for one line of vehicles', that the two-wheeler's footprint overlaps (rel.occupies). 'Not a stand-in for: a half of the roadway or a lateral position within a lane' does not apply: the lane is the one the two-wheeler occupies, as the map records it. 'traffic lane' names the lane traffic uses, a lane; the word adds no class of road users."
+  },
+  {
+   "span": "k6",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "'a person' is the road user whose conduct the rule judges, ru.subject 'the road user whose conduct a rule judges (the ego)', as 'A person' was mapped for NRS_484B_153_2; the person's conduct is the conduct of the motor vehicle it drives."
+  },
+  {
+   "span": "k7",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [],
+   "justification": "Driving the other motor vehicle is read through its controlled position on the lanes of the way: its footprint on a lane (rel.occupies, st.lane), a vehicle on the road being taken to be driven (observable_reading, agency)."
+  },
+  {
+   "span": "k8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'another motor vehicle' is the defined term of DEF-NRS-484A-130, 'every vehicle which is self-propelled but not operated upon rails', admitted as DEF-NRS-484A-130::motor_vehicle; 'another' is a road user other than the protected two-wheeler (same excludes it)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "k9",
+   "standard": "in a manner which would deprive any such motorcycle or moped of such use",
+   "concepts": [
+    "drv.position.lateral_intrusion",
+    "rel.longitudinal_overlap"
+   ],
+   "params": [
+    "p.lane_intrusion_tolerance"
+   ],
+   "convention": "Lane-keeping convention: a vehicle stays out of a lane while its body reaches into it by no more than the width of a lane-line marking plus lateral positioning noise. The motor vehicle deprives the two-wheeler of the full use of its lane where, side by side with it (rel.longitudinal_overlap of s and the two-wheeler above zero), its body reaches into the lane the two-wheeler occupies by more than p.lane_intrusion_tolerance (drv.position.lateral_intrusion of s and that lane), so that the two share the lane's width abreast.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a motor vehicle (ru.aggregate DEF-NRS-484A-130::motor_vehicle).",
+ "obligation": "For every road user m other than s of the motorcycle aggregate (DEF-NRS-486-041::motorcycle) or the moped aggregate (DEF-NRS-486-038::moped) whose footprint overlaps a highway, and every lane L whose region m's footprint overlaps: it is not the case that the projections of s and m on s's heading share a length (rel.longitudinal_overlap of s and m above zero) while s's body reaches into L by more than p.lane_intrusion_tolerance (drv.position.lateral_intrusion of s and L).",
+ "params": [
+  "p.lane_intrusion_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "k2",
+   "why": "'when being driven' is read through the two-wheeler's presence in a lane of the highway, moving or halted in traffic, a vehicle on the road being taken to be driven.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "k7",
+   "why": "'shall not drive' is read through the motor vehicle's position on the lanes, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "k9",
+   "why": "Deprivation of the full use of the lane is read as sharing the lane's width abreast of the two-wheeler; crowding it from behind or cutting in ahead within the lane, without coming abreast, is not read as depriving it.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car, travels in lane L of a highway abreast of a motorcycle m that also occupies L (rel.longitudinal_overlap of s and m positive), s's body reaching well into L beyond p.lane_intrusion_tolerance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s travels in the neighbouring lane abreast of the motorcycle m in L, its body clear of L (lateral intrusion into L below zero)."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s, a bicycle (no motor vehicle), rides in L abreast of the motorcycle m."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s's body lies within L, which the motorcycle m occupies, but the longitudinal overlap of s and m is not observed.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s travels alone on a highway lane; no motorcycle or moped is in the scene."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s follows the motorcycle m in L, wholly behind it (rel.longitudinal_overlap negative)."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.lane_intrusion_tolerance",
+   "unit": "m",
+   "value": 0.3,
+   "convention": "lateral reach of a vehicle's body into a lane beside it still counted as staying out of that lane: the width of a lane-line marking plus lateral positioning noise",
+   "source": "lane-line marking widths of traffic control device standards plus map and localisation noise"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.lateral_intrusion": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

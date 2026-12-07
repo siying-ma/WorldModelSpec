@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 277777,
+  "stop_reason": "end_turn",
+  "session_id": "182606bb-31ed-4b8b-9828-cb09edae93be",
+  "total_cost_usd": 2.0177654200000004,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 116188,
+   "cache_read_input_tokens": 1212821,
+   "output_tokens": 33108,
+   "output_tokens_details": {
+    "thinking_tokens": 16899
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 116188,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 828,
+     "cache_read_input_tokens": 118294,
+     "cache_creation_input_tokens": 2605,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2605
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 33108,
+    "cacheReadInputTokens": 1212821,
+    "cacheCreationInputTokens": 116188,
+    "webSearchRequests": 0,
+    "costUSD": 2.0177654200000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16899,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 116188,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_016tEPrNFmnpWBhmXgxprGFB",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_450_1n 2>&1 | head -0; echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for node NRS_484B_450_1n on its second run, with 4 of the 6 runs left unused. The first run was a build failure: the witnesses wrote a speed as the plain number `0`, which the rational type `Q` doesn't accept. I changed those to `Q.zero` and the second run passed all 17 witnesses.\n\nThe gate also printed a note it doesn't judge: 4 witnesses are not decided when the run's own library stands in for the rules the \"in compliance with law\" exception (s5) checks. If that library has no rule requiring a halt that applies to these scenes, s5 stays unknown. A car stopped by a driveway would then come out **unknown** instead of **violated** in real use. I recorded this as a doubt in `node_report.json` for the operator to check.\n\n**Rule** (`NRS_484B_450_1n.lean`):\n- **When it applies:** the subject is a vehicle whose body is within 5 ft of a driveway entrance of kind driveway, private_road or property. It does not apply to a postal vehicle that the source says is on official business.\n- **What it forbids:** being at rest or standing there, unless one of these holds:\n  - **Conflict (s4):** another road user is approaching closely, or s is queued directly behind one.\n  - **Law (s5):** some rule requires s to halt.\n  - **Police (s6):** an officer directs stop on the lane s is in.\n  - **Device (s7):** s is waiting at the stop line under a stop sign or a red, flashing-red or yellow signal, or a railway signal or gate on its lane is active.\n- I added the declared purpose (standing or parking), which the starting file had left out.\n\n**Choices the node left open:**\n- **Postal exception:** it also checks that the vehicle is an official vehicle, not just that its kind is postal. The kind is unrecorded for ordinary cars, so without that check every ordinary car would make the rule's applicability unknown.\n- **No narrowings declared.**\n\n**Witnesses** (`NRS_484B_450_1n.lean` in the witness folder): besides the planned ones, I added `branch_4` to `branch_11` so each exception limb is tested once:\n- queued behind a stopped car\n- a flagger's stop, which is what the s5 test rule requires a halt for\n- a police officer's stop\n- a stop sign\n- a red signal\n- railway lights flashing\n- railway gate down\n- an alley entrance, where the rule doesn't apply\n\n`task_result.md` has the gate log and these choices.",
+  "ttft_ms": 41672,
+  "type": "result",
+  "duration_ms": 309897,
+  "uuid": "e7476150-691c-4751-9a55-0d05cd29b19b",
+  "ttft_stream_ms": 1267,
+  "time_to_request_ms": 459,
+  "first_content_frame_ms": 1267,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 33108,
+    "cacheReadInputTokens": 1212821,
+    "cacheCreationInputTokens": 116188,
+    "webSearchRequests": 0,
+    "costUSD": 2.0177654200000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16899,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 116188,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:55:08.149Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

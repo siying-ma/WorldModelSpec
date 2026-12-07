@@ -1,0 +1,218 @@
+{
+ "node_id": "NRS_484B_633_2",
+ "law_refs": [
+  "NRS-484B-633-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "2. It is unlawful for any person",
+   "role": "subject"
+  },
+  {
+   "id": "t2",
+   "text": "to drive",
+   "role": "trigger"
+  },
+  {
+   "id": "t3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t4",
+   "text": "over any bridge or other elevated structure constituting a part of a highway",
+   "role": "condition"
+  },
+  {
+   "id": "t5",
+   "text": "at a speed which is greater than the maximum speed which can be maintained with safety to the bridge or structure,",
+   "role": "obligation"
+  },
+  {
+   "id": "t6",
+   "text": "when such structure is signposted as provided in this section [(3) appended below].",
+   "role": "condition"
+  },
+  {
+   "id": "t7",
+   "text": "3. The Department of Transportation upon request from any local authority shall, or upon its own initiative may, conduct an investigation of any bridge or other elevated structure constituting a part of a highway constructed and maintained under the authority granted by chapter 408 of NRS, and if it thereupon finds that such structure cannot with safety to itself withstand vehicles traveling at the speed otherwise permissible under chapters 484A to 484E, inclusive, of NRS, the Department shall determine and declare the maximum speed of vehicles which such structure can safely withstand,",
+   "role": "condition"
+  },
+  {
+   "id": "t8",
+   "text": "and shall cause or permit suitable signs stating such maximum speed to be erected and maintained at a distance of 100 feet before each end of such structure.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "Reused mapping (\"it is unlawful for any person\" -> ru.subject): \"the road user whose conduct a rule judges\"."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "Reused mapping (\"to drive\" -> kin.speed, NRS_484B_620_2): the driving the words judge is the vehicle's motion at a speed, kin.speed \"magnitude of velocity\"."
+  },
+  {
+   "span": "t3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"vehicle\" is the admitted aggregate DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), claimed as ru.aggregate."
+  },
+  {
+   "span": "t4",
+   "atoms": [
+    "rel.occupies",
+    "st.elevated_structure",
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "\"over any bridge or other elevated structure\": the vehicle's footprint overlaps (rel.occupies) an st.elevated_structure region, \"bridge, viaduct or tunnel carrying the roadway\"; \"constituting a part of a highway\": the structure lies on a highway (st.on_way: \"the public way (a highway region) a structure region lies on\"; st.highway \"the entire public way between its boundary lines\"). A tunnel the source records as an elevated structure is no bridge or elevated structure; the rule reads the kind as recorded and the reading discloses it."
+  },
+  {
+   "span": "t5",
+   "atoms": [
+    "kin.speed",
+    "dev.speed_limit_sign",
+    "dev.speed_limit_beacon",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"the maximum speed which can be maintained with safety to the bridge or structure\" is the maximum speed the Department declares and posts (t7, t8): the value of a dev.speed_limit_sign (\"sign stating a maximum or minimum speed, with value and unit\") of kind structure_maximum governing (dev.governs) a travel region the vehicle's footprint overlaps (rel.occupies, st.travel_region) on the structure, in effect by the beacon reading (dev.speed_limit_beacon). \"greater than\" compares the vehicle's kin.speed with that value (dev_speed_limit_sign_value, m/s). dev.governs is \"Not a stand-in for: a position\": the sign's limit is read where the source records it governing the region, never from its place."
+  },
+  {
+   "span": "t6",
+   "atoms": [
+    "dev.speed_limit_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"such structure is signposted\": a dev.speed_limit_sign of kind structure_maximum governs (dev.governs) a travel region the vehicle overlaps while it overlaps the structure; the sign so governing is the structure's sign. \"as provided in this section [(3) appended below]\" is the legal status of the posted sign, presumed from its presence (status reading)."
+  },
+  {
+   "span": "t7",
+   "atoms": [
+    "dev.speed_limit_sign",
+    "st.elevated_structure"
+   ],
+   "derived": [],
+   "justification": "The Department's investigation, finding and declaration of the maximum speed the structure \"can safely withstand\" is the legal origin of the posted value: its observable evidence is the dev.speed_limit_sign of kind structure_maximum on the structure (st.elevated_structure), whose stated value is the declared maximum. The procedure (a request of a local authority, chapter 408 of NRS, chapters 484A to 484E) is the sign's legal status, read through its presence."
+  },
+  {
+   "span": "t8",
+   "atoms": [
+    "dev.speed_limit_sign",
+    "dev.governs",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"suitable signs stating such maximum speed\": dev.speed_limit_sign kind structure_maximum with its stated value; \"erected and maintained ... before each end of such structure\": the sign governs (dev.governs) the travel regions over the structure. Its erection as the section provides, including its placement, is its legal status, read through the sign the scene records as governing the region."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, has its footprint on an elevated structure lying on a highway and on a travel region r governed by a speed limit sign of kind structure_maximum whose limit is in effect there (beacon reading).",
+ "obligation": "At every such observation, s's speed (kin.speed) is at most the value (dev_speed_limit_sign_value) of every structure_maximum speed limit sign in effect governing a travel region s's footprint overlaps.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "t2",
+   "why": "\"to drive\" is read through the vehicle's motion, whoever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "t5",
+   "why": "The maximum speed that can be maintained with safety to the structure is read as the value the posted structure_maximum sign states, the speed the Department declared; no structural capacity is computed.",
+   "kind": "reading"
+  },
+  {
+   "span": "t6",
+   "why": "That the structure is signposted as the section provides is presumed from a structure_maximum sign the scene records as governing the travel region on the structure.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "t7",
+   "why": "The Department's investigation, finding and declaration are the legal status of the posted sign, presumed from its presence.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "t8",
+   "why": "The erection and maintenance of the signs as the section provides, their placement included, is presumed from the sign the scene records as governing the travel region on the structure; its distance from the structure's end is not measured.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car crosses a bridge lying on a highway; a structure_maximum speed limit sign governs the lane on the bridge; the car's speed exceeds the sign's value."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same car crosses the bridge below the posted structure maximum."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car crosses a bridge on which no structure_maximum sign governs any lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the car's speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

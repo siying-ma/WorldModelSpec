@@ -1,0 +1,14 @@
+'TrafficSpec.Rules.NRS_484B_307_7a_o3.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_484B_307_7a_o3.scenarios' depends on axioms: [propext, Quot.sound]
+CHECK	NRS_484B_307_7a_o3: a rule-set operator over a library a rule of which reads a declared intention names `o`, not the subject `s`
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	purpose_device_instruction_on	violated
+EXPECT	purpose_device_instruction_off	not_applicable
+EXPECT	branch_1	compliant
+EXPECT	branch_2	compliant
+EXPECT	branch_3	compliant
+TIME	library	138
+DONE_LIBRARY

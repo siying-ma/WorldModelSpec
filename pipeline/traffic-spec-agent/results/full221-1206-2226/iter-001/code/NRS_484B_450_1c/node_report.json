@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s7",
+   "why": "Words: 'or official traffic-control device' excepting a halt 'within an intersection'. Record: s at rest at the stopping place of an approach carrier c into an intersection x (drv.position.halted_short_of_entrance_mark) governed by a stop sign or red signal. Written as recorded. That concept requires s's footprint NOT to overlap x, while the applicability requires s to overlap an intersection; the limb can therefore hold only when s is inside one intersection and short of another intersection's entrance mark. A vehicle held inside the intersection by a red signal or a stop sign governing it is not excepted by this limb.",
+   "check": "Decide whether the device exception should also cover a halt inside the intersection that a device governing that intersection (or its approach) directs, rather than only a halt at an entrance mark outside it."},
+  {"span": "s6",
+   "why": "Words: 'the directions of a police officer'. Record: dev.human_direction (police_officer, stop) governing a travel region s's footprint overlaps, the intersection included. Written as recorded. The dev.governs contract says a source may list only the carriers a device governs, so control of an intersection is read through a governed carrier entering it (st.lane_enters), and governance of the intersection itself only beside that reading. st.lane_enters is not claimed, so an officer recorded as governing only the approach lanes does not except a halt inside the intersection. The same applies to the railway limb of s7.",
+   "check": "Decide whether s6 (and s7's railway limb) should also read governance through a carrier entering the occupied intersection (st.lane_enters)."}
+]}

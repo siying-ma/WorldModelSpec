@@ -1,0 +1,147 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 271820,
+  "stop_reason": "end_turn",
+  "session_id": "af2c2261-53ea-4a87-b1d8-338366ce71af",
+  "total_cost_usd": 1.9559045000000002,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 110580,
+   "cache_read_input_tokens": 1274275,
+   "output_tokens": 31924,
+   "output_tokens_details": {
+    "thinking_tokens": 15779
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 110580,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1162,
+     "cache_read_input_tokens": 112203,
+     "cache_creation_input_tokens": 3088,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3088
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 31924,
+    "cacheReadInputTokens": 1274275,
+    "cacheCreationInputTokens": 110580,
+    "webSearchRequests": 0,
+    "costUSD": 1.9559045000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15779,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 110580,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01L1kqHvp1XVstpNuchKR3Mw",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "Placeholder (not needed)"
+    }
+   },
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01664Wy7Fs7ujtJGH1FymqGp",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_450_1l --help",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_450_1l on the fourth of six runs: 15 witnesses, 27 names, no composed rules. The gate also noted that 4 witnesses can't be decided when the run's own library stands in for the rule-set members. It reports this without judging it.\n\n**The rule** (`NRS_484B_450_1l.lean`):\n- **Who it binds:** `s` is the judged road user and a member of the vehicle aggregate.\n- **When it applies:** some other vehicle `v` is at rest, its body within the curb reach (0.6 m) of a road edge lying on a highway. `s` is abreast of `v` (bodies overlap along `s`'s heading), the sideways gap between them is at most 1.5 m, and `s` is farther from the edge than `v`.\n- **What it requires:** `s` is not at rest or standing, unless one of four exceptions holds:\n  - **Conflict:** other traffic is closing on `s`, or a vehicle sits in its path within the queue gap.\n  - **Law:** some rule in the set requires `s` to halt.\n  - **Police:** an officer directs stop on a lane `s` occupies.\n  - **Device:** `s` is halted short of the entrance mark under a stop sign or a stop-type signal, or a railway signal or gate is active.\n- I added `purposes := [.standingOrParking]`. The node declares it, but the skeleton left the field out.\n\n**The witnesses:** the 8 planned ones plus `branch_3` to `branch_9`, so that every leaf is exercised:\n- `branch_3`: a flagger, not a police officer, directs stop, so only the law exception excuses `s`.\n- `branch_4` and `branch_9`: a railway gate down, and railway lights flashing.\n- `branch_5` and `branch_6`: a stop sign or a red signal at a junction `s` is halted short of.\n- `branch_7`: the stop sign governs only the curb lane, so the result is violated.\n- `branch_8`: a car closing from behind.\n\nEvery witness carries one small set member for the law exception: a flagger's stop direction requires a halt.\n\n**Gate runs:**\n1. `WITNESS_FAIL`: the witness scenes were still empty skeletons.\n2. `WITNESS_FAIL`: `blind` came out not applicable. When a body's extent is masked, Core measures its distance to a region from the body's centre point. A car whose body is 0.3 m from the edge then reads 1.3 m away, past the 0.6 m reach, so the rule reads as decidedly not applying instead of unknown. I made the blind scene's curbside vehicle a narrow motorcycle, so the masked overlap is what leaves the verdict open.\n3. `VACUOUS`: the railway \"lights flashing\" leaf had no witness, so I added `branch_9`.\n4. `OK`.\n\n**Open doubts** (in `node_report.json` for review):\n- **s12:** the `st.region_geometry` contract says this distance is unknown when the body outline isn't recorded, but Core falls back to the centre point. That mismatch is why `blind` uses a motorcycle rather than the car its narrative (\"As forbid\") describes.\n- **s2:** the node claims both \"at rest\" and \"standing\". Since standing implies at rest, the \"standing\" part of the prohibition never changes a verdict.\n\n`task_result.md` is written in the working directory.",
+  "ttft_ms": 76142,
+  "type": "result",
+  "duration_ms": 347905,
+  "uuid": "c9fcb1af-4e84-488b-a93e-d7092226e6e4",
+  "ttft_stream_ms": 1470,
+  "time_to_request_ms": 517,
+  "first_content_frame_ms": 1470,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 31924,
+    "cacheReadInputTokens": 1274275,
+    "cacheCreationInputTokens": 110580,
+    "webSearchRequests": 0,
+    "costUSD": 1.9559045000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15779,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 110580,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:54:38.403Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

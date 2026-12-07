@@ -1,0 +1,75 @@
+{
+ "concept_id": "drv.motion.heading_change_since_entry_into_kind",
+ "kind": "quantity",
+ "contract": "The signed heading change (deg, left positive) of road user u since its footprint last came onto the regions of the kind given: integrated from u's yaw rate (kin.yaw_rate) from the latest observation at which u's footprint overlaps some region of that kind (rel.occupies) and overlapped none at the observation before, counted from zero at that observation, with step the longest interval between consecutive observations integrated as one sample. Moving from one region of the kind into an adjoining one while still overlapping one is no new entry, so a stay over several such regions is measured from its start. Leaving the regions of the kind, a halt or a reversal of motion does not end it; only the next entry onto regions of the kind, after overlapping none, starts it again. Where u overlaps such a region from its first observation, it is counted from that observation. Undefined where u has overlapped a region of the kind at no observation so far in the recording; unknown where an unknown occupancy could hide the latest entry, where an interval between consecutive observations since the entry is longer than step, or where a yaw rate since the entry is missing. Not denoted: which region of the kind u entered or occupies now, whether u is on one now, the path it took, or whether the change makes a turn, which the caller decides by comparing the value with its own bounds.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  },
+  {
+   "name": "kind",
+   "sort": "literal",
+   "values": [
+    "centre_turn_lane",
+    "turn_lane",
+    "intersection"
+   ]
+  }
+ ],
+ "params": [
+  {
+   "name": "step",
+   "unit": "ms",
+   "meaning": "the longest interval between consecutive observations integrated as one sample of the yaw rate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "integrated from u's yaw rate (kin.yaw_rate)",
+   "atoms": [
+    "kin.yaw_rate"
+   ],
+   "concepts": [],
+   "justification": "kin.yaw_rate: 'rate of change of heading, positive when the heading turns to the left (counter-clockwise)'; the formula language's headingSince integrates it with the step bound. It is not road curvature (its exclusion): the change is the road user's own heading."
+  },
+  {
+   "span": "u's footprint overlaps some region of that kind (rel.occupies)",
+   "atoms": [
+    "rel.occupies",
+    "st.centre_turn_lane",
+    "st.turn_lane",
+    "st.intersection"
+   ],
+   "concepts": [],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region'. The literal formal kind is the quantifier's kind, one of st.centre_turn_lane ('a single centre lane used only for turning by traffic in both directions'), st.turn_lane ('a lane designated only for turning') or st.intersection ('the region where two roadways meet'): regions a road user crosses in pieces (segments, or an intersection and the lanes beside it), so the onset is the rise of overlap with the union of the regions of that kind."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "Instance with kind centre_turn_lane and bounds from the turn threshold to a half turn: a car drifts from its lane into a centre turn lane, passes from one centre-turn-lane segment into the next while overlapping both, then turns left a quarter turn out of it; the value at the end of the turn lies within the bounds, counted from the first entry, not from the segment change."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "Same instance: the car drifts into the centre turn lane, travels along it and drifts back into its lane without turning; the value stays near zero, outside the bounds."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same as holds, but the yaw rate is missing at observations after the entry onto the centre turn lane: the value is unknown.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_223_3a",
+  "NRS_484B_223_3b",
+  "NRS_484B_223_3c"
+ ]
+}

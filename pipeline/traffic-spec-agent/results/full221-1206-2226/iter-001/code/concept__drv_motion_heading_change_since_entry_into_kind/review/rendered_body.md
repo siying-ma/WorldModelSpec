@@ -1,0 +1,3 @@
+Arguments: `u` (a track), `kind` (a literal among ['centre_turn_lane', 'turn_lane', 'intersection']).
+Parameters (bounds the caller sets): `step` in ms.
+The value is: the heading change of `u` since (for some region `r` of kind '`kind`': (`rel_occupies` holds of `u`, `r` [a road user's footprint overlaps a lane / region (roadway, shoulder, sidewalk, intersection, crosswalk, stop line, safety zone, bicycle lane, median, alley, curb zone, controlled-access lane, structure)])) last became true, integrated with steps of at most `step` (a parameter the caller sets)

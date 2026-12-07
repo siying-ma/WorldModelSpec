@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 159939,
+  "stop_reason": "end_turn",
+  "session_id": "e1ac1017-3614-4de9-ae70-a318963c2cbc",
+  "total_cost_usd": 1.43048642,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 91840,
+   "cache_read_input_tokens": 899631,
+   "output_tokens": 19285,
+   "output_tokens_details": {
+    "thinking_tokens": 8101
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 91840,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 863,
+     "cache_read_input_tokens": 94949,
+     "cache_creation_input_tokens": 1602,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1602
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 19285,
+    "cacheReadInputTokens": 899631,
+    "cacheCreationInputTokens": 91840,
+    "webSearchRequests": 0,
+    "costUSD": 1.43048642,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8101,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 91840,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01B1JpZSm6QBD8qwYf15SKcp",
+    "tool_input": {
+     "command": "true",
+     "description": "No-op placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed `LVMC_11_30_060_A` with **OK** on the second of six runs, with all 10 witnesses matching their expected verdicts.\n\n**The rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_30_060_A.lean`):\n- **Who it applies to:** a pedestrian who is on some roadway, is not in any crosswalk, and no \"pedestrians prohibited\" sign governs that roadway.\n- **What it requires:** for every such roadway, and every vehicle on it other than the pedestrian, it is violated only when both of these hold:\n  - the pedestrian is not at rest;\n  - the two would come within the conflict clearance inside the conflict horizon.\n- **Case:** `conflict_with_vehicle_on_roadway` requires a halt. It applies when a vehicle on that same roadway is in conflict with the pedestrian.\n\n**Run 1 returned VACUOUS.** The rule checks the sign exception twice: once to decide whether it applies, and again for each roadway in the duty. With only one roadway in every scene, the second check never changed a verdict. The rule itself was fine, so I added one test scene, `branch_3` (expected compliant):\n- The pedestrian walks along the edge where two roadways meet, so they are on both.\n- One roadway has the sign and a car heading for the pedestrian; the other has no sign and no vehicle.\n- The rule applies through the unsigned roadway, but the sign lifts the duty toward the car.\n\nRun 2 then returned OK.\n\n**Choices the node left open:**\n- **Crosswalk condition:** \"not in any crosswalk\" is about where the pedestrian is, not about the roadway. So it appears only in the \"applies to\" condition and isn't repeated when the duty picks out the roadway again. The sign exception is about the roadway, so it appears in both places.\n- **No narrowings declared:** the node's own narrowings aren't restated.\n\n**Main scenes:** one roadway; the pedestrian crosses north at 1.4 m/s (walk), 0.3 m/s (creep) or stands still (halt); a car comes from the west at 8 m/s. At the closest point the two are about 2.07 m apart when walking, 0.45 m when creeping and 0 m when standing. That is under the 3 m clearance and within the 3 s horizon in every case. The halt, walk and creep scenes differ only in how the pedestrian moves.\n\nI have no open doubt about how the node maps its spans, so there is no `node_report.json`. The run-by-run log and these choices are in `task_result.md` in the working directory.",
+  "ttft_ms": 43180,
+  "type": "result",
+  "duration_ms": 191720,
+  "uuid": "34c6f9dd-9dfb-4a8c-a15a-c7349698e254",
+  "ttft_stream_ms": 1040,
+  "time_to_request_ms": 445,
+  "first_content_frame_ms": 1041,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 19285,
+    "cacheReadInputTokens": 899631,
+    "cacheCreationInputTokens": 91840,
+    "webSearchRequests": 0,
+    "costUSD": 1.43048642,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8101,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 91840,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:28:56.094Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

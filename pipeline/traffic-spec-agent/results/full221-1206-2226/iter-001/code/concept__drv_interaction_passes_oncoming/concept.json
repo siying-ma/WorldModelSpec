@@ -1,0 +1,68 @@
+{
+ "concept_id": "drv.interaction.passes_oncoming",
+ "kind": "formula",
+ "contract": "Road users a and b pass each other travelling opposite ways at the observation: their bodies are abreast, the projections of the two bodies on a's heading sharing a length (rel.longitudinal_overlap of a and b above zero), and their headings are opposed (rel.oncoming, with heading_tolerance the cosine of the largest angle off exactly opposed still counted as opposed). It is a state at the observation: false where the projections share no length or where the headings are not opposed; unknown where the overlap or the relation of the headings is unobserved. Not denoted: on which side of a the road user b lies, the lateral gap between them, whether either moves or how fast, the lane or region either occupies, or the class of either.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "heading_tolerance",
+   "unit": "ratio",
+   "meaning": "cosine of the largest angle off exactly opposed between the two headings still counted as opposed"
+  }
+ ],
+ "elements": [
+  {
+   "span": "their bodies are abreast, the projections of the two bodies on a's heading sharing a length",
+   "atoms": [
+    "rel.longitudinal_overlap"
+   ],
+   "concepts": [],
+   "justification": "rel.longitudinal_overlap: 'the bodies overlap along the subject's heading (side by side): the length the two footprints' projections on that axis share, negative for the gap between the projections'. Read above zero it is the abreast position. Its own caveat ('a projection, so neither a contact nor a distance between the bodies') is kept: the concept denotes no contact and no clearance."
+  },
+  {
+   "span": "their headings are opposed",
+   "atoms": [
+    "rel.oncoming"
+   ],
+   "concepts": [],
+   "justification": "rel.oncoming: 'headings opposed and closing: the cosine of the angle between the headings is below the negative of its tolerance, which is the cosine of the largest angle off exactly opposed allowed'. Its exclusion (not a stand-in for the direction a road user approaches an intersection from) does not apply: the concept reads the current headings of two road users side by side, not an approach to an intersection through a carrier."
+  }
+ ],
+ "residues": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "Two cars meet on a two-way road: at the observation their bodies are side by side along the first car's heading and their headings point opposite ways.",
+   "masked": []
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "Two cars travel the same way side by side in adjacent lanes: their bodies are abreast but their headings are aligned, not opposed.",
+   "masked": []
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Two cars meet with opposed headings, but neither the longitudinal overlap of their bodies nor their extents are observed, so whether they are abreast cannot be computed.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent"
+   ]
+  }
+ ],
+ "used_by": [
+  "NRS_484B_203_1_o1",
+  "NRS_484B_203_1_o2"
+ ]
+}

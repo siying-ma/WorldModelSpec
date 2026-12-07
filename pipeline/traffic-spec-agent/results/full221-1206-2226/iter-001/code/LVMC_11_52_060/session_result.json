@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 133756,
+  "stop_reason": "end_turn",
+  "session_id": "e9d7bb95-beae-4f68-9f9a-860c9584bc60",
+  "total_cost_usd": 1.26699298,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 90311,
+   "cache_read_input_tokens": 583699,
+   "output_tokens": 15626,
+   "output_tokens_details": {
+    "thinking_tokens": 7270
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 90311,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 686,
+     "cache_read_input_tokens": 92833,
+     "cache_creation_input_tokens": 2189,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2189
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 15626,
+    "cacheReadInputTokens": 583699,
+    "cacheCreationInputTokens": 90311,
+    "webSearchRequests": 0,
+    "costUSD": 1.26699298,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7270,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 90311,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of six runs, with all 8 witnesses passing. The first run failed only because the rule did not declare the node's purpose; I added `purposes := [.standingOrParking]` and it passed.\n\n**What the rule says:**\n- **Who it covers:** any member of the `DEF-NRS-484A-320::vehicle` group.\n- **When it applies:** the vehicle overlaps some highway.\n- **What it forbids:** a vehicle at rest that occupies a lane or roadway `c` and is more than fifteen feet from every road edge `e`. \"Distance\" here is how far the vehicle reaches out from that edge, measured across `c`'s direction:\n  - the ground gap from the body to `e`,\n  - plus the full length × |cross product of `c`'s direction and the heading|,\n  - plus the full width × |dot product of the two|.\n- Fifteen feet is written as `Units.feet 15`. Lanes and roadways each get their own \"some region of this kind\" check, joined by \"or\". I added no readings of my own beyond the node's.\n\n**Witnesses:** the seven planned scenes, plus one I added, `branch_2`. It puts the same at-rest combination on a roadway that has a direction and no lanes, expecting violated, so the roadway check has a test.\n- The violated scenes have the 10 m combination reaching 10 m out, against a 4.572 m limit.\n- The permitted car reaches 2.15 m out.\n\n**Two doubts, recorded in `node_report.json` for review:**\n- **No road edge in the scene:** the \"every road edge\" check is then automatically true, so a vehicle at rest on a highway with no observed curb would read as violated.\n- **Two carriers, one unobserved:** if the vehicle occupies one carrier that gives compliance and another whose direction is not observed, the result is unknown. The node says unknown only where every direction is unobserved.\n\nFiles are in `results/full221-1206-2226/iter-001/code/LVMC_11_52_060/`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 4875,
+  "type": "result",
+  "duration_ms": 153535,
+  "uuid": "24594cd1-4aab-4dfb-9263-01e913877762",
+  "ttft_stream_ms": 1282,
+  "time_to_request_ms": 385,
+  "first_content_frame_ms": 1283,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 15626,
+    "cacheReadInputTokens": 583699,
+    "cacheCreationInputTokens": 90311,
+    "webSearchRequests": 0,
+    "costUSD": 1.26699298,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7270,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 90311,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:35:38.272Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

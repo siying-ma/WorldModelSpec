@@ -1,0 +1,216 @@
+{
+ "node_id": "NRS_484B_210_2",
+ "law_refs": [
+  "NRS-484B-210-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "u1",
+   "text": "2. The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "u2",
+   "text": "may overtake and pass another vehicle upon the right only",
+   "role": "obligation"
+  },
+  {
+   "id": "u3",
+   "text": "under conditions permitting such movement in safety.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "u1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"a vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), read of the subject; \"The driver\" is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "u2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.bearing"
+   ],
+   "derived": [
+    "drv.interaction.passes_alongside",
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"may overtake and pass another vehicle upon the right only\": the act is as in NRS 484B.210(1): the subject moves past a travelling vehicle v (ru.aggregate DEF-NRS-484A-320::vehicle; drv.motion.at_rest(v) false) side by side and faster, the same way (drv.interaction.passes_alongside: \"side by side with it and faster than it, travelling the same way\"), with v to its left (rel.bearing: \"direction of b from a in a's frame (for 'on the right of' …)\", lateral component positive). \"only\" confines the act to the situation the standard states."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "u3",
+   "standard": "conditions permitting such movement in safety",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: the pass is made in safety where no road user of the scene approaches the subject, under constant velocities, to a centre distance below the conflict clearance within the time-to-collision horizon",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and passes some vehicle on the right at the judged observation: there is a road user v, a member of DEF-NRS-484A-320::vehicle, not at rest (drv.motion.at_rest(v) false, speed_tolerance p.halt_speed_tolerance), with drv.interaction.passes_alongside(s, v) (heading_tolerance p.following_heading_tolerance, speed_tolerance p.halt_speed_tolerance) and v to s's left (rel.bearing of v from s, lateral component positive).",
+ "obligation": "The pass is made in safety at the judged observation: no road user w of the scene other than s, whatever its class and the overtaken vehicle included, both approaches s within p.conflict_horizon (prim.closest_approach_within(s, w)) and reaches a closest-approach centre distance (prim.closest_approach_distance(s, w)) below p.conflict_clearance. Violated where some such w does.",
+ "params": [
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "u1",
+   "why": "\"The driver\" is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "u2",
+   "why": "overtaking and passing upon the right is read in the phase in which the subject is abreast of a travelling vehicle on its right and faster than it; the approach before the bodies are abreast is not read",
+   "kind": "reading"
+  },
+  {
+   "span": "u3",
+   "why": "safety is read only as freedom from a near collision with any road user under constant velocities within the horizon; other aspects of safety (sight, surface) are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Within one wide lane the subject comes up on the right of a slower travelling vehicle, so close beside it that their centres, under constant velocities, will come within the conflict clearance within the horizon."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "On a highway with two marked lanes in each direction, the subject in the right lane passes a slower vehicle in the left lane a full lane width away; no other road user is in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject travels alone; no other road user is in the scene, so it passes no vehicle."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but neither the projections of the two bodies on the subject's heading nor the bodies' extents are observed, so whether the subject is passing the vehicle is unknown while the near approach is shown.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique time-to-collision thresholds"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger car design dimensions"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "heading alignment convention of the run's following rules"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

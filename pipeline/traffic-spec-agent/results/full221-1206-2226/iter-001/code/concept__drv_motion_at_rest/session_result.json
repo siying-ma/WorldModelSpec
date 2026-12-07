@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 33376,
+  "stop_reason": "end_turn",
+  "session_id": "599c897f-de0d-431b-bfb0-af7e21c48e45",
+  "total_cost_usd": 0.47648612000000007,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 40568,
+   "cache_read_input_tokens": 132166,
+   "output_tokens": 4108,
+   "output_tokens_details": {
+    "thinking_tokens": 399
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 40568,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 388,
+     "cache_read_input_tokens": 44410,
+     "cache_creation_input_tokens": 869,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 869
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 4108,
+    "cacheReadInputTokens": 132166,
+    "cacheCreationInputTokens": 40568,
+    "webSearchRequests": 0,
+    "costUSD": 0.47648612000000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 399,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 40568,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The `drv.motion.at_rest` concept passed the gate on the first run with `OK` (3 witnesses, 1 atom read). That used 1 of the 6 runs.\n\n- **Body:** the road user's speed must be at most the tolerance: `.cmp (.measure \"kin_speed\" [aS]) .le (.param \"speed_tolerance\")`. When the speed is not observed, the comparison comes out unknown. It uses `kin.speed`, the only atom the record claims, and calls no other concept.\n- **Narrowings:** none. The contract fixes both the comparison (\"at most\") and what is compared, so I had no reading to choose.\n- **Witnesses:** the instance sets the tolerance to 0.1 m/s. Each scenario has one car heading east on a single lane with a stop line, observed three times, 1 s apart:\n  - `holds`: the car stands at the stop line at 0 m/s.\n  - `fails`: the car rolls through the stop line at 5 km/h.\n  - `blind`: the same scene as `holds`, with `kin.speed` hidden from the source.\n\nThe run log, choices and reason for finishing are in `task_result.md` in the working directory.",
+  "ttft_ms": 4900,
+  "type": "result",
+  "duration_ms": 55220,
+  "uuid": "827cf280-1f6e-47ca-8209-b32d4c8dcad8",
+  "ttft_stream_ms": 1180,
+  "time_to_request_ms": 417,
+  "first_content_frame_ms": 1181,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 4108,
+    "cacheReadInputTokens": 132166,
+    "cacheCreationInputTokens": 40568,
+    "webSearchRequests": 0,
+    "costUSD": 0.47648612000000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 399,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 40568,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:14:15.775Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

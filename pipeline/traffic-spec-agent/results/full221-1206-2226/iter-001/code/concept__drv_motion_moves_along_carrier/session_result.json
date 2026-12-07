@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 58610,
+  "stop_reason": "end_turn",
+  "session_id": "86b4aebc-c6e3-441d-9ef4-78dc90546f07",
+  "total_cost_usd": 0.8176940200000001,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 67733,
+   "cache_read_input_tokens": 295631,
+   "output_tokens": 7116,
+   "output_tokens_details": {
+    "thinking_tokens": 2041
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 67733,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 594,
+     "cache_read_input_tokens": 71474,
+     "cache_creation_input_tokens": 970,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 970
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 7116,
+    "cacheReadInputTokens": 295631,
+    "cacheCreationInputTokens": 67733,
+    "webSearchRequests": 0,
+    "costUSD": 0.8176940200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2041,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 67733,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01HV7sJdr1fds83xmCf7pBbC",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>/dev/null | head -0; grep -rn \"kin_velocity\\|st_lane_direction\" /scratch/fsw/portfolios/av/projects/av_alpamayo_reasoning/users/wcong/WorldModelSpec/.worktrees/full221-v4/WorldModelSpec/pipeline/traffic-spec-agent/library/TrafficSpec/Core --include=*.lean | head -40",
+     "description": "Search Core for vector atom usage"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The concept `drv.motion.moves_along_carrier` passed the gate on the first run, so 5 of the 6 runs are unused.\n\n**The body** (in `TrafficSpec/Concepts/motion/moves_along_carrier.lean`) is two conditions joined by a three-valued \"and\":\n- **Moving:** `kin_speed(u)` is strictly greater than `speed_tolerance`, because the contract says \"exceeding\".\n- **Along the axis:** the absolute value of the velocity's component along c's direction is at least `alignment_tolerance` times the speed. The component is velocity x times direction x plus velocity y times direction y.\n  - The absolute value covers motion in either sense.\n  - The evaluator normalises `st_lane_direction` itself. A missing or zero direction reads as unknown, which matches \"unknown where c carries no direction\".\n  - The bound is written as a product, so nothing is divided by a measured speed.\n\nThe contract decided everything, so I declared no narrowings.\n\n**The witnesses** use one lane (region 100), 100 m × 4 m, with its direction set to east. Pedestrian 1 walks at 1.5 m/s over three observations, 1 s apart. The instance sets `speed_tolerance` to 0.1 m/s and `alignment_tolerance` to 0.9.\n- **holds:** the pedestrian walks west, against the lane's direction, so the condition is true.\n- **fails:** the pedestrian walks north, across the lane, so the component along the axis is 0.\n- **blind:** the `holds` trace with the lane's direction masked, so the result is unknown.\n\nNone of the scenes has the pedestrian at or below the speed tolerance, because the record's three scenarios don't call for one. The gate did not object.\n\n`task_result.md` is written in the working directory.",
+  "ttft_ms": 2894,
+  "type": "result",
+  "duration_ms": 79075,
+  "uuid": "4fe27bb8-3ce9-4df8-a026-a5781b91737a",
+  "ttft_stream_ms": 1122,
+  "time_to_request_ms": 405,
+  "first_content_frame_ms": 1123,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 7116,
+    "cacheReadInputTokens": 295631,
+    "cacheCreationInputTokens": 67733,
+    "webSearchRequests": 0,
+    "costUSD": 0.8176940200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2041,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 67733,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:14:27.021Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

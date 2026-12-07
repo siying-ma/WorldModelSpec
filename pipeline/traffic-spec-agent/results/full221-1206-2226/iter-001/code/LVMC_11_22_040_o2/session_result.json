@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 54222,
+  "stop_reason": "end_turn",
+  "session_id": "ac32c512-608c-42de-aed6-8fcac6d486bc",
+  "total_cost_usd": 0.7121881800000001,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 56525,
+   "cache_read_input_tokens": 287979,
+   "output_tokens": 6880,
+   "output_tokens_details": {
+    "thinking_tokens": 1224
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 56525,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 720,
+     "cache_read_input_tokens": 60166,
+     "cache_creation_input_tokens": 1070,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1070
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 6880,
+    "cacheReadInputTokens": 287979,
+    "cacheCreationInputTokens": 56525,
+    "webSearchRequests": 0,
+    "costUSD": 0.7121881800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1224,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 56525,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed **OK** on the first of six runs: all 7 witnesses gave their expected verdicts, and the node calls no other rule.\n\n**The rule** (`LVMC_11_22_040_o2.lean`):\n- **Who it covers:** `s` is a vehicle, written as `ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`.\n- **When it applies:** some sidewalk region `w` is overlapped by the vehicle's footprint (`existsRegion \"sidewalk\" w (rel_occupies s w)`). This is the only use of `st.sidewalk`, as the kind the region search ranges over.\n- **The duty:** `not (drv_motion_standing s [p.halt_speed_tolerance])`. The standing concept already handles the passenger exception: a car at rest with a door open is not standing.\n- **Purpose:** I added `purposes := [.standingOrParking]`, which the node declares but the skeleton had left out. Every other declaration is as the harness wrote it.\n\n**The witnesses:** a roadway strip and a sidewalk strip beside it, with one car heading east.\n- **`forbid` and `purpose_standing_or_parking_halt` (violated):** at rest on the sidewalk, doors closed.\n- **`permit` (compliant):** the same, with the curb-side door open.\n- **`idle` (not applicable):** at rest on the roadway, its footprint 2 m clear of the sidewalk.\n- **`blind` (unknown):** at rest on the sidewalk with no door state recorded, and `sig.door_open` masked.\n- **`branch_1` and `purpose_standing_or_parking_move` (compliant):** moving along the sidewalk at 2 m/s, twenty times the 0.1 m/s tolerance.\n\n**Choice I made:** the duty doesn't repeat the sidewalk region, because the node's obligation speaks only of standing and the rule is only judged where it applies. I declared no narrowings, and with no open doubts I wrote no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 10900,
+  "type": "result",
+  "duration_ms": 65829,
+  "uuid": "dd76bcf0-a321-4e08-922c-41e2d258df3f",
+  "ttft_stream_ms": 1084,
+  "time_to_request_ms": 422,
+  "first_content_frame_ms": 1084,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 6880,
+    "cacheReadInputTokens": 287979,
+    "cacheCreationInputTokens": 56525,
+    "webSearchRequests": 0,
+    "costUSD": 0.7121881800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1224,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 56525,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:23:44.755Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

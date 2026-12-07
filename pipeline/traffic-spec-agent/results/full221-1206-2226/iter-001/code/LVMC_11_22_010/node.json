@@ -1,0 +1,189 @@
+{
+ "node_id": "LVMC_11_22_010",
+ "law_refs": [
+  "LVMC-11-22-010"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "o1",
+   "text": "A person shall",
+   "role": "obligation"
+  },
+  {
+   "id": "t1",
+   "text": "when operating a vehicle",
+   "role": "trigger"
+  },
+  {
+   "id": "d1",
+   "text": "give his full time and attention to the operation of the vehicle",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "o1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. The person is read through the conduct of the vehicle that person operates (agency); the duty's content is the standard d1."
+  },
+  {
+   "span": "t1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'). 'when operating' is read through the vehicle's controlled motion: a vehicle moving is taken to be operated, i.e. drv.motion.at_rest fails."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "d1",
+   "standard": "full time and attention to the operation of the vehicle",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.conflict_response_deceleration"
+   ],
+   "convention": "traffic-conflict technique: inattention is shown by a conflict left unanswered - the subject and another road user approach, under constant velocities, to a centre distance below the conflict clearance within the time-to-collision horizon while the subject is not decelerating at the response deceleration",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle that is not at rest at the observation (drv.motion.at_rest with p.halt_speed_tolerance fails).",
+ "obligation": "Surrogate. There is no road user u other than s, of whatever class, such that prim.closest_approach_within(s,u) with horizon p.conflict_horizon holds and prim.closest_approach_distance(s,u) at that horizon is below p.conflict_clearance, while s's kin.accel_longitudinal is above minus p.conflict_response_deceleration (s not braking). Violated where such an unanswered conflict exists; compliant where none does; unknown where a velocity or acceleration is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.conflict_response_deceleration"
+ ],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "The person giving attention is read through the controlled motion of the vehicle; who or what controls it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d1",
+   "why": "Attention is a state of mind, not observable; it is read only through the failure to answer an imminent conflict by braking. Surrogate: verdicts are evidence, not a legal conclusion.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "The subject car travels toward a car stopped ahead in its lane, on a course to close within the clearance inside the horizon, and keeps its speed without braking."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same approach; the subject car brakes at more than the response deceleration."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject car stands parked at rest."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The subject car closes on a stopped car within the horizon, but its longitudinal acceleration is unrecorded.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The subject car drives with no other road user in the scene: decided for the subject alone."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle odometry and tracking sources"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "Hayward (1972) TTC; traffic-conflict technique literature"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger-car design dimensions (AASHTO design vehicle)"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "naturalistic driving studies of braking response onset"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

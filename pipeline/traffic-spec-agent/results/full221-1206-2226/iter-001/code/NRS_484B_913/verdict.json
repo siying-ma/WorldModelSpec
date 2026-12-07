@@ -1,0 +1,331 @@
+{
+ "verdict": "OK",
+ "details": [
+  "9 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "h"
+          },
+          {
+           "lit": "hose"
+          }
+         ],
+         "atom": "st_obstruction_kind",
+         "params": []
+        },
+        {
+         "not": {
+          "args": [
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "st_obstruction_protected",
+          "params": []
+         }
+        }
+       ]
+      },
+      {
+       "body": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "h"
+         }
+        ],
+        "atom": "rel_contact_structure",
+        "params": []
+       },
+       "defined_when": {
+        "cmp": "ge",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "h"
+          }
+         ],
+         "measure": "st_region_geometry_distance"
+        },
+        "rhs": {
+         "lit": {
+          "den": 1,
+          "num": 0
+         },
+         "unit": "metre"
+        }
+       }
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "obstruction"
+    },
+    "var": "h"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "on_unprotected_hose",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": {
+      "body": {
+       "and": [
+        {
+         "and": [
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "h"
+              },
+              {
+               "lit": "hose"
+              }
+             ],
+             "atom": "st_obstruction_kind",
+             "params": []
+            },
+            {
+             "not": {
+              "args": [
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_obstruction_protected",
+              "params": []
+             }
+            }
+           ]
+          },
+          {
+           "body": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "rel_contact_structure",
+            "params": []
+           },
+           "defined_when": {
+            "cmp": "ge",
+            "lhs": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "h"
+              }
+             ],
+             "measure": "st_region_geometry_distance"
+            },
+            "rhs": {
+             "lit": {
+              "den": 1,
+              "num": 0
+             },
+             "unit": "metre"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "not": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "fact": "fact.consent_to_drive_over_hose"
+         }
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "obstruction"
+      },
+      "var": "h"
+     }
+    }
+   ],
+   "facts": [
+    "fact.consent_to_drive_over_hose"
+   ],
+   "id": "NRS_484B_913",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-913"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "h"
+            },
+            {
+             "lit": "hose"
+            }
+           ],
+           "atom": "st_obstruction_kind",
+           "params": []
+          },
+          {
+           "not": {
+            "args": [
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_obstruction_protected",
+            "params": []
+           }
+          }
+         ]
+        },
+        {
+         "body": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "h"
+           }
+          ],
+          "atom": "rel_contact_structure",
+          "params": []
+         },
+         "defined_when": {
+          "cmp": "ge",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "h"
+            }
+           ],
+           "measure": "st_region_geometry_distance"
+          },
+          "rhs": {
+           "lit": {
+            "den": 1,
+            "num": 0
+           },
+           "unit": "metre"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "or": [
+        {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "derived": "drv_motion_at_rest",
+         "params": [
+          {
+           "param": "p.halt_speed_tolerance"
+          }
+         ]
+        },
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "h"
+          }
+         ],
+         "fact": "fact.consent_to_drive_over_hose"
+        }
+       ]
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "obstruction"
+    },
+    "var": "h"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "fb8c2b150592e7d4a0e4e187",
+  "candidate_digest": "2b798023efd1dc23c7996d8b6b6c3fa3cde742fba24a7089aa63a740d96ebf37"
+ }
+}

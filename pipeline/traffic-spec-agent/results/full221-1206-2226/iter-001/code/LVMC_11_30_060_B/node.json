@@ -1,0 +1,273 @@
+{
+ "node_id": "LVMC_11_30_060_B",
+ "law_refs": [
+  "LVMC-11-30-060-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(B) Any pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "crossing a roadway",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "at a point where a pedestrian tunnel or overhead pedestrian crossing has been provided",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "shall yield",
+   "role": "obligation"
+  },
+  {
+   "id": "s5",
+   "text": "the right-of-way",
+   "role": "standard"
+  },
+  {
+   "id": "s6",
+   "text": "to all vehicles upon the roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "(C) The foregoing rules in this Section shall have no application under the conditions stated in Section 11.30.070 when pedestrians are prohibited from crossing at certain designated places",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is the admitted aggregate DEF-NRS-484A-165::pedestrian; ru.aggregate is 'membership of a legal aggregate'."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "A pedestrian crossing a roadway is on it: rel.occupies, 'a road user's footprint overlaps a lane / region (roadway, ...)', on st.roadway, 'the part of a highway improved for vehicular traffic, excluding shoulder'."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "st.pedestrian_grade_separation",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.pedestrian_grade_separation is 'a pedestrian tunnel or overpass at a point on the highway'; the pedestrian crosses at that point where its footprint overlaps (rel.occupies) the region the facility occupies on the highway."
+  },
+  {
+   "span": "s4",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Yielding is granting the vehicle precedence: the pedestrian does not proceed while in conflict, read as drv.motion.at_rest, 'The road user is at rest at the observation'."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'upon the roadway' is the vehicle's footprint on the same roadway the pedestrian crosses (rel.occupies on the st.roadway region bound by s2)."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "Pedestrians prohibited from crossing at a designated place is shown on the road by a dev.regulatory_sign of code pedestrians_prohibited that governs (dev.governs) the roadway the pedestrian crosses; there the rules of this Section have no application."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s5",
+   "standard": "the right-of-way: precedence owed to a vehicle 'approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash unless one grants precedence to the other'",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique for vehicle-pedestrian conflicts: the direction, speed and proximity of the vehicle give rise to the danger of a crash where, under constant velocities, the pedestrian and the vehicle approach within the conflict horizon to a closest-approach centre distance below the conflict clearance; the closest-approach time and distance enter the bound",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "s4",
+   "name": "conflict_with_vehicle_on_roadway",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The pedestrian is on a roadway at the point of a pedestrian tunnel or overpass, no pedestrians_prohibited sign governs that roadway, and some vehicle on the same roadway approaches the pedestrian within the conflict horizon to below the conflict clearance: the pedestrian is required to be at rest, granting the vehicle precedence."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s7",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a pedestrian (ru.aggregate DEF-NRS-484A-165::pedestrian) whose footprint at the observation overlaps (rel.occupies) some roadway region r (st.roadway) and some region of kind st.pedestrian_grade_separation, and no dev.regulatory_sign of code pedestrians_prohibited governs (dev.governs) that r.",
+ "obligation": "For every roadway r as selected in the applicability (re-bound with the same conditions) and every road user v other than s that is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) whose footprint overlaps r: it is not the case that s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance) while v and s approach each other within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.pedestrian_crossing_conflict_clearance. Violated where such a vehicle exists and s moves; compliant otherwise (the pedestrian alone included); unknown where a vehicle's class, occupancy or approach, or the pedestrian's speed, is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'crossing' is read as the pedestrian's footprint on the roadway; why the pedestrian is there is not observed.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s3",
+   "why": "'at a point where ... has been provided' is read as the pedestrian's footprint overlapping the region the tunnel or overpass occupies on the highway; that it was provided by an authority is presumed from its presence.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s4",
+   "why": "Yielding is read as the pedestrian being at rest while a vehicle on the roadway is in conflict with it."
+  },
+  {
+   "span": "s7",
+   "why": "The conditions of Section 11.30.070, which has no node in the library, are read through the words stated here: a pedestrians_prohibited regulatory sign governing the roadway crossed.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A pedestrian walks across the roadway beneath a pedestrian overpass while a car on that roadway approaches with its closest approach within the horizon and below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A pedestrian walks across the roadway beneath the overpass with no vehicle in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A pedestrian walks across a roadway mid-block far from any pedestrian tunnel or overpass."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A pedestrian walks across the roadway near an overpass while a car approaches in conflict; whether the pedestrian's footprint overlaps the overpass region is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A pedestrian walks across the roadway beneath the overpass where a pedestrians_prohibited sign governs that roadway, while a car approaches in conflict."
+  },
+  {
+   "name": "stop_conflict_with_vehicle_on_roadway_halt",
+   "expected": "compliant",
+   "narrative": "A pedestrian on the roadway beneath the overpass, a car on that roadway heading straight at the pedestrian's position in conflict; the pedestrian is at rest."
+  },
+  {
+   "name": "stop_conflict_with_vehicle_on_roadway_drive",
+   "expected": "violated",
+   "narrative": "The same place and car; the pedestrian walks across at a normal walking speed, still in conflict."
+  },
+  {
+   "name": "stop_conflict_with_vehicle_on_roadway_creep",
+   "expected": "violated",
+   "narrative": "The same place and car; the pedestrian shuffles forward slowly above the halt tolerance, still in conflict."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of instrumented-vehicle and simulator recordings"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic-conflict technique literature (time-to-collision thresholds for vehicle-pedestrian conflicts)"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "design passenger-car dimensions and pedestrian space studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

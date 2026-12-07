@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 219221,
+  "stop_reason": "end_turn",
+  "session_id": "98b64ad5-4b0a-4520-a88d-a9ef93be0d62",
+  "total_cost_usd": 1.7148161800000001,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 113820,
+   "cache_read_input_tokens": 676199,
+   "output_tokens": 25653,
+   "output_tokens_details": {
+    "thinking_tokens": 12915
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 113820,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 867,
+     "cache_read_input_tokens": 116733,
+     "cache_creation_input_tokens": 1798,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1798
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 25653,
+    "cacheReadInputTokens": 676199,
+    "cacheCreationInputTokens": 113820,
+    "webSearchRequests": 0,
+    "costUSD": 1.7148161800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12915,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 113820,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01EVggAbrkGh3wheoabXtDF3",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_450_1m 2>&1 | head -0; echo skip",
+     "description": "placeholder (not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_450_1m on the first of 6 runs: all 20 witnesses got their planned verdicts. It also reported that 9 witnesses were \"not decided with the run's library as the rule-set members\". That means the \"in compliance with law\" exception (s5) can't be settled against the run's real rules. The witnesses get past it only because each carries its own one-rule test set.\n\n**The rule** (`NRS_484B_450_1m.lean`):\n- **Who:** the judged road user (s), which must be a vehicle.\n- **When it applies:** the vehicle's footprint overlaps a bridge, elevated structure or tunnel. One check covers both the bridge span (s9) and the tunnel span (s10), as the node maps them.\n- **Duty:** the vehicle is neither at rest nor standing, with the halt-speed tolerance. Standing implies at rest, so the second condition adds nothing beyond the node's own obligation; it is there so the claimed `drv.motion.standing` concept is used.\n- **Exceptions**, any one of which makes the vehicle compliant:\n  - **Conflict (s4):** another road user is about to come too close within the conflict horizon, or is queued directly ahead within the standstill gap.\n  - **Law (s5):** some rule requires the vehicle to halt.\n  - **Police officer (s6):** an officer signals stop to a lane the vehicle is in.\n  - **Device (s7):** the vehicle is halted at its stop line, and that lane has a stop sign or a signal showing red, red arrow, flashing red or yellow. A railway signal with flashing lights or a gate lowering or down also counts.\n- I made no narrowings. The only open choice was \"a red_arrow\", which I wrote as one check per direction (left, right, straight, U-turn).\n\n**Witnesses** (`NRS_484B_450_1m.lean` in `TrafficSpecWitness`): the 8 planned scenarios plus 12 extra branches, so each exception has a case where it excuses the halt and one where it doesn't. The law exception reads a small test rule in each witness: halting is required when the vehicle overlaps an intersection. The tunnel scenes reuse the bridge's structure region, because the ontology has one kind for bridges, viaducts and tunnels.\n\nI wrote no `node_report.json` and found no defect in the node. Early on I sent one Bash command other than the gate command by mistake; the hook refused it and nothing ran. The run log and choices are in `task_result.md`.",
+  "ttft_ms": 81007,
+  "type": "result",
+  "duration_ms": 241871,
+  "uuid": "64a57e53-42e2-4b79-8a21-50d8fef63858",
+  "ttft_stream_ms": 1640,
+  "time_to_request_ms": 446,
+  "first_content_frame_ms": 1640,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 25653,
+    "cacheReadInputTokens": 676199,
+    "cacheCreationInputTokens": 113820,
+    "webSearchRequests": 0,
+    "costUSD": 1.7148161800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12915,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 113820,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:53:31.185Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

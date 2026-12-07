@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "a3",
+   "why": "'facing the signal' is mapped to a travel region c (st.travel_region) the subject occupies whose entrance end is x (st.lane_enters). The intersection x is itself a travel region, and Core evaluates st_lane_enters(x, x) as unknown (an intersection carries no lane record) rather than false. The written rule adds .not (.same c x) beside st_lane_enters c x so that x is never taken as its own approach carrier; without it the blind witness was also unknown for st_lane_enters, and a head governing the intersection itself would leave the selection open. The record does not state this exclusion, though by st.lane_enters's contract a region is never the approach to itself.",
+   "check": "Confirm that excluding c = x is entailed by the record's reading of st.lane_enters (no narrowing), or whether Core should decide st_lane_enters false for a non-carrier region instead."},
+  {"span": "a4",
+   "why": "The meets_duty exception 'may proceed straight through' (-p.turn_heading_min < hc < p.turn_heading_min) is logically the complement of the a5 duty's 'turn right or left' (hc >= p.turn_heading_min or hc <= -p.turn_heading_min), so the obligation (.or noTurn straightThrough) states the same condition twice. That is faithful to the record but redundant.",
+   "check": "Decide whether the record should keep a4 as a separate meets_duty exception when its bound coincides with the duty's."},
+  {"span": "a1",
+   "why": "The planned narrative for purpose_device_instruction_off has a head governing only the neighbouring lane, but Core's deviceInstruction paired control requires the second witness to hold no device at all, so the witness has no device.",
+   "check": "Align the planned narrative of purpose_device_instruction_off with the Core control (no device present)."}
+]}

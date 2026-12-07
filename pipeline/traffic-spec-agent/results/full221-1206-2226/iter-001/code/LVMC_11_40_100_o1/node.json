@@ -1,0 +1,258 @@
+{
+ "node_id": "LVMC_11_40_100_o1",
+ "law_refs": [
+  "LVMC-11-40-100"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Every person operating a bicycle, electric bicycle, or electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "upon a roadway",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "shall ride as near to the right-hand side of the roadway",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "as practicable",
+   "role": "standard"
+  },
+  {
+   "id": "s5",
+   "text": "exercising",
+   "role": "sibling"
+  },
+  {
+   "id": "s6",
+   "text": "due care",
+   "role": "sibling"
+  },
+  {
+   "id": "s7",
+   "text": "when passing",
+   "role": "sibling"
+  },
+  {
+   "id": "s8",
+   "text": "a standing vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s9",
+   "text": "or one proceeding in the same direction",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate: the atom's literal argument is an aggregate id'; the definitions table admits DEF-NRS-484A-025::bicycle, DEF-LVMC-11-02-082::electric_bicycle and DEF-LVMC-11-02-083::electric_scooter for the three terms, so each is claimed as its aggregate and never expanded. The exclusion 'a relational role such as who drives or controls a vehicle' does not apply: 'operating' is read through the device's controlled motion (observable_reading, agency), not through membership."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region (roadway, ...)'; st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder', which is DEF-NRS-484A-220 'that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder'. Not a stand-in for the sidewalk: the words name the roadway, and a rider on a shoulder or sidewalk is outside the duty."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "prim.region_lateral_offset",
+    "st.road_edge"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "st.road_edge: 'curb or edge of the roadway' is the right-hand side of the roadway the words name; prim.region_lateral_offset: 'the signed lateral offset (m, left positive) of a structure region from a road user', so an edge on the subject's right reads a non-positive offset and how near the subject rides to it is that offset's magnitude. 'ride' is read through the device in motion: drv.motion.at_rest ('The road user is at rest at the observation') negated; a rider at rest is not riding."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s4",
+   "standard": "as practicable",
+   "concepts": [
+    "prim.region_lateral_offset",
+    "st.road_edge",
+    "drv.interaction.passes_alongside"
+   ],
+   "params": [
+    "p.bicycle_right_edge_offset",
+    "p.following_heading_tolerance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "bicyclist operating space at the right of a shared roadway: a rider keeps within the gutter and edge shy distance plus half a bicycle's operating width of the right edge (p.bicycle_right_edge_offset), except while it passes alongside another road user (drv.interaction.passes_alongside, heading tolerance p.following_heading_tolerance, speed resolution p.halt_speed_tolerance), when keeping to the edge is not practicable",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The subject is a bicycle, an electric bicycle or an electric scooter (ru.aggregate of one of the three admitted ids), its footprint overlaps a roadway (rel.occupies, st.roadway) and it is not at rest (not drv.motion.at_rest with p.halt_speed_tolerance).",
+ "obligation": "At each such observation: where the subject passes alongside another road user (drv.interaction.passes_alongside with the subject as a, heading tolerance p.following_heading_tolerance, speed tolerance p.halt_speed_tolerance), the duty is met. Otherwise some road-edge region e (st.road_edge) lies on the subject's right within p.bicycle_right_edge_offset: prim.region_lateral_offset of e from the subject is at most zero and not below minus p.bicycle_right_edge_offset. Violated where no road-edge region meets this and the offsets that could meet it are observed; unknown where such an offset is unobserved.",
+ "params": [
+  "p.bicycle_right_edge_offset",
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'operating' and the riding the duty names are read through the device's controlled motion on the roadway, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "'the right-hand side of the roadway' is read as the road edge (curb or edge) lying to the subject's right, measured across the subject's heading from its reference point",
+   "kind": "reading"
+  },
+  {
+   "span": "s4",
+   "why": "the catch-all 'as practicable' is read only through the offset bound to the right edge and its relief while the subject passes alongside another road user; obstructions, surface hazards, a lane too narrow to share and preparation for a left turn are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bicycle rides along the middle of a wide roadway, its right road edge observed far beyond the offset bound to its right, with no road user beside it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A bicycle rides along the roadway close to the curb, the right road edge within the offset bound."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "An electric scooter rides along a sidewalk; its footprint overlaps no roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A bicycle rides on the roadway away from the curb, but the scene records no road-edge region, so no offset to the right edge can be read.",
+   "masked": [
+    "st.road_edge"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "A bicycle moves out from the curb while it passes alongside a standing car, its offset to the right edge beyond the bound during the pass."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.bicycle_right_edge_offset",
+   "unit": "m",
+   "value": 1.2,
+   "convention": "lateral distance from a cyclist's reference point to the right edge of the roadway within which the cyclist rides as near the right-hand side as practicable: a gutter and edge shy distance plus half a bicycle's operating width",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities (bicyclist operating space)"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "car-following identification in naturalistic driving studies"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of the acquisition standard"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

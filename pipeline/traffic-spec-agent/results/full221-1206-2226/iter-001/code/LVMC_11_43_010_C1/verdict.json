@@ -1,0 +1,389 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "r"
+        }
+       ],
+       "derived": "drv_position_leaves_region",
+       "params": []
+      },
+      {
+       "and": [
+        {
+         "cmp": "ge",
+         "lhs": {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "params": [
+           {
+            "param": "p.heading_since_step_carla_scene_graph"
+           }
+          ],
+          "quantity": "drv_motion_heading_change_since_entry"
+         },
+         "rhs": {
+          "param": "p.turn_heading_min"
+         }
+        },
+        {
+         "since": [
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "derived": "drv_position_leaves_region",
+             "params": []
+            }
+           ]
+          },
+          {
+           "and": [
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "derived": "drv_position_leaves_region",
+               "params": []
+              }
+             ]
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "r"
+              }
+             ],
+             "int": "int.exit"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "roundabout"
+    },
+    "var": "r"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "LVMC_11_43_010_C1",
+   "intentions": [
+    "int.exit"
+   ],
+   "laws": [
+    "LVMC-11-43-010-C1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "r"
+          }
+         ],
+         "derived": "drv_position_leaves_region",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "cmp": "ge",
+           "lhs": {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "params": [
+             {
+              "param": "p.heading_since_step_carla_scene_graph"
+             }
+            ],
+            "quantity": "drv_motion_heading_change_since_entry"
+           },
+           "rhs": {
+            "param": "p.turn_heading_min"
+           }
+          },
+          {
+           "since": [
+            {
+             "or": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "derived": "drv_position_leaves_region",
+               "params": []
+              }
+             ]
+            },
+            {
+             "and": [
+              {
+               "or": [
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "r"
+                  }
+                 ],
+                 "atom": "rel_occupies",
+                 "params": []
+                },
+                {
+                 "args": [
+                  {
+                   "var": "s"
+                  },
+                  {
+                   "var": "r"
+                  }
+                 ],
+                 "derived": "drv_position_leaves_region",
+                 "params": []
+                }
+               ]
+              },
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "int": "int.exit"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "not": {
+        "since": [
+         {
+          "or": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "derived": "drv_position_leaves_region",
+            "params": []
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "l"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              {
+               "body": {
+                "args": [
+                 {
+                  "var": "l"
+                 },
+                 {
+                  "lit": "left"
+                 },
+                 {
+                  "var": "n"
+                 }
+                ],
+                "atom": "st_lane_adjacency",
+                "params": []
+               },
+               "exists_region": {
+                "lit": "lane"
+               },
+               "var": "n"
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "lane"
+            },
+            "var": "l"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "roundabout"
+    },
+    "var": "r"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "5267c032f8f2700e6dca56ea",
+  "candidate_digest": "7e51d8c959d73d4d10b1c1ca8d93adafa0c89054c7f426166f7e3c8b34fda35d"
+ }
+}

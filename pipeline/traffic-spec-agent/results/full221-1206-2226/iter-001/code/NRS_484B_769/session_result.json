@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 96796,
+  "stop_reason": "end_turn",
+  "session_id": "26d83ec1-3f0f-4b45-9ab6-2fe157de87b4",
+  "total_cost_usd": 1.0135345,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 73324,
+   "cache_read_input_tokens": 531855,
+   "output_tokens": 11418,
+   "output_tokens_details": {
+    "thinking_tokens": 3411
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 73324,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 712,
+     "cache_read_input_tokens": 76025,
+     "cache_creation_input_tokens": 2010,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2010
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 11418,
+    "cacheReadInputTokens": 531855,
+    "cacheCreationInputTokens": 73324,
+    "webSearchRequests": 0,
+    "costUSD": 1.0135345,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3411,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 73324,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Dy34GCeK2z7h2PBNrfmQhd",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_769 2>&1 | head -0; echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed with **OK**: all 6 witnesses got their planned verdicts. It took 3 of the 6 gate runs.\n\n**The rule** (`NRS_484B_769.lean`):\n- **Who it covers:** a bicycle, an electric bicycle or an electric scooter.\n- **When it applies:** the device's footprint is on some roadway.\n- **What it requires:** if the turn indicator shows left, the rider gives a left hand signal. If it shows right, the rider gives a right hand signal. A right hand signal also meets the duty on its own, which is the b5 exception.\n\n**The witnesses:** a roadway with a sidewalk beside it, and the rider going east. The planned scenes are:\n- **forbid:** left indicator, no arm signal → violated.\n- **permit:** left indicator, left arm signal → compliant.\n- **idle:** on the sidewalk, off the roadway → not applicable.\n- **blind:** hand signal not observed → unknown.\n- **branch_1:** electric bicycle, right indicator, right arm signal → compliant.\n- **branch_2:** bicycle, indicator off, no signal → compliant.\n\n**Gate runs:**\n1. **WITNESS_FAIL:** my mistake. I ran the gate before writing any witness scenes, so it found them empty.\n2. **VACUOUS:** I had repeated the three device types inside the b5 exception. They could never change a verdict, because the rule only applies to those devices anyway. I removed them, so the device-type check now lives in one place.\n3. **OK.**\n\n**One doubt, sent to the operator in `node_report.json`:** because the exception is just \"the rider gives a right hand signal,\" a rider whose left indicator is on but who signals right by hand counts as compliant. The law limits the exception to \"a signal for a right turn.\" The node's own wording does support this reading (\"whichever posture gives it\"). Since posture isn't modelled, the exception also adds nothing for right turns that the duty doesn't already cover. A reviewer should decide whether the exception should only apply when the right indicator is on.\n\nFiles are in the working directory:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 19929,
+  "type": "result",
+  "duration_ms": 124859,
+  "uuid": "add5720e-6c67-477c-a8a0-6a8475ab1528",
+  "ttft_stream_ms": 1265,
+  "time_to_request_ms": 574,
+  "first_content_frame_ms": 1265,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 11418,
+    "cacheReadInputTokens": 531855,
+    "cacheCreationInputTokens": 73324,
+    "webSearchRequests": 0,
+    "costUSD": 1.0135345,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3411,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 73324,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:02:26.787Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

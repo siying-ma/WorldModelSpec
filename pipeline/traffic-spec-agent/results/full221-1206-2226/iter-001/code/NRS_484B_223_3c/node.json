@@ -1,0 +1,248 @@
+{
+ "node_id": "NRS_484B_223_3c",
+ "law_refs": [
+  "NRS-484B-223-3c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "3. If a highway has been designed to provide a single center lane to be used only for turning by traffic moving in both directions",
+   "role": "condition"
+  },
+  {
+   "id": "g2",
+   "text": "the following rules apply:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g3",
+   "text": "(c) A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "g4",
+   "text": "must not travel more than 50 feet in a center turn lane",
+   "role": "obligation"
+  },
+  {
+   "id": "g5",
+   "text": "after making a left-hand turn onto the highway",
+   "role": "trigger"
+  },
+  {
+   "id": "g6",
+   "text": "before merging with traffic.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "st.centre_turn_lane",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "As NRS_484B_223_3a: st.centre_turn_lane 'a single centre lane used only for turning by traffic in both directions'; 'center' (DEF-NRS-484A-040: 'allocated to traffic proceeding in the two opposite directions'); rel.occupies anchors the subject; 'traffic' names the lane's users."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway'."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "kin.path_length",
+    "rel.occupies",
+    "st.centre_turn_lane"
+   ],
+   "derived": [],
+   "justification": "The travel in the centre turn lane is the path travelled while the subject's footprint continuously overlaps a centre turn lane under the conditions of g5 and g6 (Term.distanceWhile), a distance along the body's path: kin.path_length, 'distance travelled along the body's path since the start of the trace, monotone'. 50 feet is the law's figure (literal)."
+  },
+  {
+   "span": "g5",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.centre_turn_lane"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry_into_kind",
+    "drv.motion.moves_along_carrier"
+   ],
+   "justification": "The left-hand turn onto the highway is made into the centre turn lane: the heading change since the subject came onto the centre turn lanes (drv.motion.heading_change_since_entry_into_kind, kind centre_turn_lane, 'signed heading change (deg, left positive)') has reached the turn threshold, and the subject came onto them across the highway, not along it: at that entry it moved along no lane (st.lane, rel.occupies) that is no centre turn lane (drv.motion.moves_along_carrier false for each such lane occupied, or no such lane occupied). 'onto the highway' (DEF-NRS-484A-095: 'the entire width between the boundary lines of every way') is the highway of the centre turn lane."
+  },
+  {
+   "span": "g6",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.centre_turn_lane"
+   ],
+   "derived": [],
+   "justification": "Merging with traffic is the move from the centre turn lane into the through lane the traffic of the new direction uses: the travel counted ends when the subject's footprint overlaps a lane (st.lane, rel.occupies) that is no centre turn lane. 'traffic' names the users of that lane; whether any road user is there does not change where the merge happens, so the aggregate is not read."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, occupies a centre turn lane at the observation (rel.occupies, st.centre_turn_lane); its heading change since it last came onto the centre turn lanes (drv.motion.heading_change_since_entry_into_kind(s, centre_turn_lane), step p.heading_since_step_carla_scene_graph) is at least p.turn_heading_min; and at the latest observation at which its occupancy of the centre turn lanes rose, it moved along no lane it occupied that is no centre turn lane (drv.motion.moves_along_carrier, speed_tolerance p.halt_speed_tolerance, alignment_tolerance p.following_heading_tolerance, false for each such lane), written since(not that rise, that rise and the condition).",
+ "obligation": "The path the subject has travelled continuously while it occupies a centre turn lane, its heading change since coming onto the centre turn lanes is at least p.turn_heading_min, and it occupies no lane that is no centre turn lane (Term.distanceWhile, kin.path_length) is at most 50 feet. Violated at an observation where it exceeds 50 feet.",
+ "params": [
+  "p.turn_heading_min",
+  "p.heading_since_step_carla_scene_graph",
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "g4",
+   "why": "The travel after the turn is counted from the observation at which the heading change reaches the turn threshold, and ends when the body first overlaps a through lane (the merge begins); travel before the turn reaches the threshold is not counted.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car leaves a driveway, turns left across the near lanes into the centre turn lane, completes its turn there and travels along it about twice 50 feet before moving into the through lane."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same manoeuvre, the car moving into the through lane well within 50 feet of completing its turn."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car keeps to its through lane and never enters the centre turn lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the path length is not observed while the car is in the centre turn lane.",
+   "masked": [
+    "kin.path_length"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The car moves along its through lane into the centre turn lane, travels in it and turns left out of it: it came onto the lane along the highway, the case of NRS_484B_223_3b."
+  }
+ ],
+ "literals": [
+  {
+   "span": "g4",
+   "text": "50 feet",
+   "value": 50,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "geometric convention: half of a right-angle turn"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle sensing"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "geometric convention for car-following heading alignment"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry_into_kind": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "kind",
+     "literal",
+     [
+      "centre_turn_lane",
+      "turn_lane",
+      "intersection"
+     ]
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_along_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

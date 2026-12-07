@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 107819,
+  "stop_reason": "end_turn",
+  "session_id": "5432ed7c-1f2d-4d79-9a97-fd63113e4c76",
+  "total_cost_usd": 1.0652301000000002,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 74765,
+   "cache_read_input_tokens": 593255,
+   "output_tokens": 12577,
+   "output_tokens_details": {
+    "thinking_tokens": 4744
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 74765,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 688,
+     "cache_read_input_tokens": 78184,
+     "cache_creation_input_tokens": 1292,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1292
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 12577,
+    "cacheReadInputTokens": 593255,
+    "cacheCreationInputTokens": 74765,
+    "webSearchRequests": 0,
+    "costUSD": 1.0652301000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4744,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 74765,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_223_4a (6 witnesses, no compositions), using 2 of the 6 runs.\n\n**How the rule is written** (`NRS_484B_223_4a.lean`):\n- **Who it covers:** the subject must belong to the vehicle aggregate (`ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`).\n- **When it applies:** some lane `l` of kind `turn_lane` that the subject occupies, whose turn side is `right`, and that is the only one. \"Only one\" means no turn lane on either side of `l` (per `st_lane_adjacency` left/right) has side `right`.\n- **What it requires:** for every lane picked out that way, the subject's declared `int.right_turn` intention at that lane. The obligation repeats the whole lane selection, as rule 3c requires. Because the right-turn purpose is the only way to comply, the result is violated when the intention is declared false, compliant when declared true, and unknown when nothing is declared.\n- I made no reading choices of my own and declared no narrowings.\n\n**Gate runs:**\n1. **`VACUOUS`.** In the obligation, the check that a neighbouring turn lane is a *right* turn lane never changed any witness's verdict. I added a `branch_2` witness to exercise it: a two-lane approach with a left-only lane next to the right turn lane. The subject is in the right turn lane, declared to go straight, and the expected verdict is violated. The rule itself didn't change.\n2. **`OK`.**\n\n**Witnesses:**\n- The four planned ones: `forbid` (violated), `permit` (compliant), `idle` (not applicable, subject in the through lane) and `blind` (unknown, with `rel.occupies` masked).\n- `branch_1` (added, not applicable): two right turn lanes side by side, so neither is the single one.\n- `branch_2` (added, violated): the one described above.\n\nI have no open doubts about the node, so I didn't write a `node_report.json`. The write-up is in `task_result.md` in the working directory.",
+  "ttft_ms": 16807,
+  "type": "result",
+  "duration_ms": 169978,
+  "uuid": "d77cea2c-d0a7-4137-9b3d-0b0d841ed202",
+  "ttft_stream_ms": 1195,
+  "time_to_request_ms": 406,
+  "first_content_frame_ms": 1195,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 12577,
+    "cacheReadInputTokens": 593255,
+    "cacheCreationInputTokens": 74765,
+    "webSearchRequests": 0,
+    "costUSD": 1.0652301000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4744,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 74765,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:49:16.238Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

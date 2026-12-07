@@ -1,0 +1,41 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 6 names, reads 3 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.time",
+   "kin.yaw_rate",
+   "rel.occupies"
+  ],
+  "refs": [],
+  "canonical_body": "{\"heading_since\":\"$a0\",\"max_step\":{\"param\":\"$p0\"},\"onset\":{\"body\":{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$b0\"}],\"atom\":\"rel_occupies\",\"params\":[]},\"exists_region\":{\"var\":\"$a1\"},\"var\":\"$b0\"}}",
+  "body_json": {
+   "heading_since": "u",
+   "max_step": {
+    "param": "step"
+   },
+   "onset": {
+    "body": {
+     "args": [
+      {
+       "var": "u"
+      },
+      {
+       "var": "r"
+      }
+     ],
+     "atom": "rel_occupies",
+     "params": []
+    },
+    "exists_region": {
+     "var": "kind"
+    },
+    "var": "r"
+   }
+  },
+  "context": "b1480911a69468ba465b21e9",
+  "candidate_digest": "7456fcb329109b6bf8bdf72e31ab2d991893470ab61cf8cbc3032f4885fa4fc3"
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "node_id": "NRS_484B_769",
+ "law_refs": [
+  "NRS-484B-769"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "An operator of a bicycle, an electric bicycle or an electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "upon a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "shall give all signals by hand and arm",
+   "role": "obligation"
+  },
+  {
+   "id": "b4",
+   "text": "in the manner required by NRS 484B.420 [DEF-NRS-484B-420],",
+   "role": "reference"
+  },
+  {
+   "id": "b5",
+   "text": "except that the operator may give a signal for a right turn by extending his or her right hand and arm horizontally and to the right side of the bicycle, electric bicycle or electric scooter.",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "\"bicycle\", \"electric bicycle\" and \"electric scooter\" are admitted aggregates of DEF-NRS-484A-025 (\"a device propelled by human power upon which a person may ride\"), DEF-NRS-484B-017 (\"a device upon which a person may ride, having two or three wheels\") and DEF-NRS-484B-018 (\"a vehicle with handlebars and an electric motor\"), each claimed as ru.aggregate; the operator is read through the device's controlled motion."
+  },
+  {
+   "span": "b2",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "\"upon a roadway\": the device's footprint overlaps (rel.occupies) a st.roadway region, \"the part of a highway improved for vehicular traffic, excluding shoulder\"."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "sig.hand_signal",
+    "sig.turn_indicator"
+   ],
+   "derived": [],
+   "source_spans": [
+    "b4"
+   ],
+   "justification": "\"give all signals by hand and arm\": a signal the operator gives is a hand signal, sig.hand_signal \"a driver's or rider's arm signal; meaning in {no_signal, left, right, stop_or_slow, re_enter}\". A signal given otherwise is a lit turn indicator (sig.turn_indicator \"the turn indicator state in {off, left, right, both}\"), whose contract is \"Not a stand-in for: the turn ... itself\", so it is read as the signal shown, not as the turn. The manner borrowed from NRS 484B.420, \"All signals given by hand and arm shall be given by hand and arm extended beyond the left side of the vehicle in the following manner, and shall indicate the turns that follow: 1. Left turn: Hand and arm extended horizontally. 2. Right turn: Hand and arm extended upward. 3. Stop or decrease speed: Hand and arm extended downward.\", is read by the posture convention as the meanings left, right and stop_or_slow."
+  },
+  {
+   "span": "b5",
+   "atoms": [
+    "sig.hand_signal",
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "\"a signal for a right turn by extending his or her right hand and arm horizontally\" is a posture the words permit for the meaning right: under the posture convention it is carried as sig.hand_signal meaning right, the same meaning the manner of NRS 484B.420 gives the upward left arm. \"the bicycle, electric bicycle or electric scooter\" is the operator's own device, of the subject's aggregates."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [
+  {
+   "span": "b4",
+   "as": "definition",
+   "source": "DEF-NRS-484B-420",
+   "quote": "All signals given by hand and arm shall be given by hand and arm extended beyond the left side of the vehicle in the following manner, and shall indicate the turns that follow: 1. Left turn: Hand and arm extended horizontally. 2. Right turn: Hand and arm extended upward. 3. Stop or decrease speed: Hand and arm extended downward."
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "b5",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "s, a bicycle, an electric bicycle or an electric scooter, has its footprint on a roadway.",
+ "obligation": "Wherever s's turn indicator shows left (right), s gives at the same observation a hand signal (sig.hand_signal) of meaning left (right): a turn signal is given by hand and arm. A hand signal of meaning right meets the duty whichever posture gives it (the permitted right-arm posture included).",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "b3",
+   "why": "Posture reading: a hand signal is read by its meaning; which arm, which side and which direction of extension are not modelled, so the manner of NRS 484B.420 is read as the meanings it assigns. \"all signals\" is read through the turn signals the operator shows by indicator: a brake lamp lit by braking is not read as a signal the operator gives.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "An electric scooter on a roadway shows its left turn indicator while its rider gives no arm signal."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same scooter shows its left indicator and its rider gives a left arm signal."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The scooter shows its left indicator on a sidewalk, off any roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the rider's arm signal is not observed.",
+   "masked": [
+    "sig.hand_signal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "An electric bicycle on a roadway shows its right indicator and its rider gives a right arm signal with the right arm."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "A bicycle with no indicator rides on a roadway and its rider gives no signal."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

@@ -1,0 +1,174 @@
+{
+ "node_id": "LVMC_11_22_070",
+ "law_refs": [
+  "LVMC-11-22-070"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "No vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall at any time be driven",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "through or within a safety zone",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is a defined term whose admitted aggregate is DEF-NRS-484A-320::vehicle; ru.aggregate is 'membership of a legal aggregate: the atom's literal argument is an aggregate id'. The definition's exclusions ('Devices moved by human power', 'Electric bicycles', electric personal assistive mobility devices, 'An electric scooter') are carried by the run's classification of the aggregate, not by the rule."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'be driven' is read through the vehicle's controlled motion: drv.motion.at_rest states 'The road user is at rest at the observation', so a vehicle not at rest is a vehicle being driven. 'at any time' places no time exception: the prohibition is judged at every observation."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "st.safety_zone",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.safety_zone is 'an area within the highway marked off for pedestrians only', the definition's 'area officially set aside within a highway for the exclusive use of pedestrians and which is so plainly marked or indicated by proper signs'. 'through or within' is the vehicle's footprint on that area: rel.occupies, 'a road user's footprint overlaps a lane / region (... safety zone ...)'."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "s2",
+   "name": "within_safety_zone",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint overlaps a safety zone at the observation: any motion there is driving within the zone, so the duty requires the vehicle to be at rest at that observation."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and at the observation its footprint overlaps (rel.occupies) some region of kind st.safety_zone.",
+ "obligation": "At such an observation s is at rest (drv.motion.at_rest with p.halt_speed_tolerance). Violated where s moves while its footprint overlaps a safety zone; compliant where it is at rest; unknown where the overlap or the speed is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'be driven' is read through the vehicle's motion: a vehicle not at rest is taken to be driven, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s3",
+   "why": "That the zone is 'officially set aside' and plainly marked is presumed from the safety zone the scene records.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car (ru.motor_vehicle) drives across a painted safety zone island; its footprint overlaps the st.safety_zone region while its speed is well above the halt tolerance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car is at rest with its front corner overlapping a safety zone (speed below the halt tolerance)."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car drives along a lane; no safety zone overlaps its footprint."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A moving car passes beside a safety zone; whether its footprint overlaps the zone is not observed.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "stop_within_safety_zone_halt",
+   "expected": "compliant",
+   "narrative": "A car whose footprint overlaps a safety zone is at rest (speed below the halt tolerance)."
+  },
+  {
+   "name": "stop_within_safety_zone_drive",
+   "expected": "violated",
+   "narrative": "The same car, in the same place over the safety zone, moves at ordinary driving speed."
+  },
+  {
+   "name": "stop_within_safety_zone_creep",
+   "expected": "violated",
+   "narrative": "The same car, in the same place over the safety zone, creeps at a walking pace above the halt tolerance."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of instrumented-vehicle and simulator recordings"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

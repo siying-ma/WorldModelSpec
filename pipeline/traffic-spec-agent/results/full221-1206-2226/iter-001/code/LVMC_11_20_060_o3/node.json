@@ -1,0 +1,262 @@
+{
+ "node_id": "LVMC_11_20_060_o3",
+ "law_refs": [
+  "LVMC-11-20-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "c1",
+   "text": "within a business or residence district",
+   "role": "condition"
+  },
+  {
+   "id": "t1",
+   "text": "emerging or entering an alley, driveway or building",
+   "role": "trigger"
+  },
+  {
+   "id": "o1",
+   "text": "shall stop such vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "t2",
+   "text": "immediately prior to driving onto a sidewalk or onto the sidewalk area extending across any alleyway or driveway",
+   "role": "sibling"
+  },
+  {
+   "id": "o2",
+   "text": "yielding the right-of-way to",
+   "role": "sibling"
+  },
+  {
+   "id": "c2",
+   "text": "any pedestrian",
+   "role": "sibling"
+  },
+  {
+   "id": "d1",
+   "text": "as may be necessary to avoid collision",
+   "role": "sibling"
+  },
+  {
+   "id": "b1",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t3",
+   "text": "upon entering the roadway",
+   "role": "trigger"
+  },
+  {
+   "id": "o3",
+   "text": "shall yield the right-of-way to",
+   "role": "obligation"
+  },
+  {
+   "id": "c3",
+   "text": "all vehicles approaching on said roadway",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); 'The driver' is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "t1",
+   "atoms": [
+    "st.driveway_or_alley_entrance",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "As in LVMC_11_20_060_o1: st.driveway_or_alley_entrance, 'the place where a driveway, a private road, an alley or another entrance to abutting property meets the highway'; alley = kind alley, driveway = DEF-NRS-484A-190 'every way or place in private ownership' read through the private attribute, building = kind property. Emerging is read as the subject's footprint overlapping that entrance e (rel.occupies) at the observation it enters the roadway and while it stays across both."
+  },
+  {
+   "span": "t3",
+   "atoms": [
+    "st.roadway",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder' = DEF-NRS-484A-220 'that portion of a highway which is improved and ordinarily used for vehicular traffic, exclusive of the shoulder'. 'upon entering' is drv.position.enters_region on that roadway region r while the footprint overlaps e, and the duty runs from that entry while the subject still overlaps both r and e (rel.occupies)."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.occupies",
+    "st.roadway",
+    "prim.closest_approach_within"
+   ],
+   "derived": [],
+   "justification": "'all vehicles' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'on said roadway' is the same roadway region r the subject entered, occupied by the other vehicle (rel.occupies); 'approaching' is the two closing on each other under constant velocities within the horizon (prim.closest_approach_within, read here only as closing, not as danger)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "o3",
+   "standard": "shall yield the right-of-way to (DEF-NRS-484A-210: approaching under such circumstances of direction, speed and proximity as to give rise to the danger of a crash)",
+   "concepts": [
+    "drv.motion.at_rest",
+    "prim.closest_approach_within",
+    "rel.surface_gap",
+    "kin.speed"
+   ],
+   "params": [
+    "p.yield_critical_gap",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "gap acceptance at an unsignalized entry: the subject proceeds onto the roadway only where every vehicle approaching on it is farther than the distance it covers at its own speed within the critical gap; a nearer approaching vehicle is the danger of a crash and the subject must be at rest",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "c1",
+   "id": "asm.in_business_or_residence_district",
+   "meaning": "the trace's scene lies within a business district or a residence district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Under asm.in_business_or_residence_district, s is a vehicle that has entered a roadway region r from an entrance e (st.driveway_or_alley_entrance of kind alley, of kind property, or recorded private): at the observation, since the observation at which s entered r (drv.position.enters_region s r) while overlapping e, s's footprint has overlapped both r and e at every observation (a since formula).",
+ "obligation": "At each such observation at which s is not at rest (drv.motion.at_rest with p.halt_speed_tolerance fails), there is no vehicle v other than s (ru.aggregate=DEF-NRS-484A-320::vehicle) whose footprint overlaps the same r, that closes on s within the critical gap (prim.closest_approach_within(s,v) with horizon p.yield_critical_gap) and whose body gap to s (rel.surface_gap) is below kin.speed(v) times p.yield_critical_gap. Violated where s moves onto or on r while such a vehicle approaches; compliant where s is at rest or no such vehicle approaches; unknown where a speed, velocity, occupancy or class is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.yield_critical_gap"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The driver' is read through the vehicle's controlled motion; who or what controls it is not observable.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "o3",
+   "why": "The danger of a crash is read through the approaching vehicle's distance against its speed over the critical gap and the constant-velocity closing of the two; acceleration of the approaching vehicle is not anticipated.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "In a declared business district a car emerges from a driveway entrance onto the roadway while a car on that roadway approaches it and is nearer than its own speed times the critical gap."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same entry; the only approaching car on the roadway is farther than its speed times the critical gap."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car travels along the roadway, never entering it from a driveway, alley or building entrance."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car enters the roadway from the driveway while another car approaches nearby, but the approaching car's speed is unrecorded.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "The car enters the roadway from the driveway with no other road user in the scene: decided for the subject alone."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of vehicle odometry and tracking sources"
+  },
+  {
+   "name": "p.yield_critical_gap",
+   "unit": "s",
+   "value": 5.0,
+   "convention": "critical headway of gap acceptance at a two-way stop-controlled intersection: the shortest time gap to an approaching major-street vehicle a minor-street driver accepts for entering; a smaller time to arrival is an immediate hazard",
+   "source": "Highway Capacity Manual critical headway for minor-street movements"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

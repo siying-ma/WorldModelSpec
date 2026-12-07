@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 2,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 283419,
+  "stop_reason": "end_turn",
+  "session_id": "c2c5eb83-86a7-47b2-a001-051b824d9c9b",
+  "total_cost_usd": 2.11496296,
+  "usage": {
+   "input_tokens": 34,
+   "cache_creation_input_tokens": 128166,
+   "cache_read_input_tokens": 1491748,
+   "output_tokens": 29944,
+   "output_tokens_details": {
+    "thinking_tokens": 21051
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 128166,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 757,
+     "cache_read_input_tokens": 128828,
+     "cache_creation_input_tokens": 4049,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4049
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 34,
+    "outputTokens": 29944,
+    "cacheReadInputTokens": 1491748,
+    "cacheCreationInputTokens": 128166,
+    "webSearchRequests": 0,
+    "costUSD": 2.11496296,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21051,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 128166,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01QTME9LmcUyyWbmVNqrYT99",
+    "tool_input": {
+     "command": "python -m harness gate --help 2>&1 | head -5; true",
+     "description": "Check gate help (no-op)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node did not reach OK. The gate's final verdict is GATE_TIMEOUT, and changing my two files can't fix that. The rule and all 9 witnesses pass every check that completed; the timeout comes from how long a violated witness has to be.\n\n**Why it can't finish in time:**\n- **Minimum length:** the 30-minute limit is measured in samples of at most 50 ms (the run's reviewed step parameter). So `forbid` and `purpose_standing_or_parking_halt` each need at least 36,001 scenes to come out violated.\n- **A third long trace:** `purpose_standing_or_parking_move` has to share `halt`'s instants for the paired purpose check, so it is just as long.\n- **Time:** each of these three long witnesses takes about 100 s to evaluate. The adequacy check evaluates each one 8 times (4 leaves, each set to true and then false), which is about 2,400 s. Only about 1,166 s were left after the 634 s witness phase, inside the 1,800 s deadline.\n\n**Gate run this launch (the 4th of 6):** in the witness file only, I made three changes before running it:\n- The long traces now record from 9 min to 40 min: 37,201 scenes instead of 48,001. The car still shows 31 minutes parked, a minute over the limit.\n- `blind` now has one scene a minute, since hiding occupancy alone makes it unknown.\n- The `move` car drives off at 35 min.\n\nThat cut the witness phase from 1,192 s to 634 s, but the adequacy check still timed out. Shortening to the 36,001-scene floor would save only about 3%, so I left the last two runs unused. The harness will re-run the gate on the current files.\n\n**What needs to change, outside my two files:** either the gate needs a longer deadline for rules that measure time this way, or the adequacy check should stop testing a leaf once one witness changes its verdict. In the last run every leaf except the obligation's could be settled on the short witnesses, if the check stops at the first witness that changes. Planning could instead accept witnesses this large. The node's reading, its literals and the step parameter are correct as stated.\n\nThe full run log, my choices and these recommendations are in `task_result.md` in the working directory.",
+  "ttft_ms": 1400,
+  "type": "result",
+  "duration_ms": 2092217,
+  "uuid": "d8ca5292-e94f-4afd-bd85-2cdde9e20d5b",
+  "ttft_stream_ms": 1257,
+  "time_to_request_ms": 490,
+  "first_content_frame_ms": 1257,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 34,
+    "outputTokens": 29944,
+    "cacheReadInputTokens": 1491748,
+    "cacheCreationInputTokens": 128166,
+    "webSearchRequests": 0,
+    "costUSD": 2.11496296,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21051,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 128166,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:11:59.472Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

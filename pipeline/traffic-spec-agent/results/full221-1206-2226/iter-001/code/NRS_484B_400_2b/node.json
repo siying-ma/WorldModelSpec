@@ -1,0 +1,269 @@
+{
+ "node_id": "NRS_484B_400_2b",
+ "law_refs": [
+  "NRS-484B-400-2b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b0",
+   "text": "If",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "the driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t1",
+   "text": "intends to turn",
+   "role": "trigger"
+  },
+  {
+   "id": "t2",
+   "text": "at an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "b1",
+   "text": "and:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b2",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c1",
+   "text": "Both intersecting highways are two-directional:",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "(b)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "t3",
+   "text": "After entering the intersection,",
+   "role": "trigger"
+  },
+  {
+   "id": "o1",
+   "text": "the left turn must be made so as to leave the intersection to the right of the centerline of the highway being entered",
+   "role": "obligation"
+  },
+  {
+   "id": "b4",
+   "text": "; and",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'driver' (DEF-NRS-484A-080: 'every person who drives or is in actual physical control of a vehicle') is read through the vehicle's controlled motion; the vehicle is the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "t2",
+   "atoms": [
+    "st.intersection",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.intersection: 'the region where two roadways meet, bounded by the prolongation of their edges; a junction where an alley meets another way … is no intersection', carrying DEF-NRS-484A-105's alley exclusion; the intersection x is the intention's target, anchored by the subject's footprint (rel.occupies) during its stay in x."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "st.highway",
+    "st.on_way",
+    "st.intersection",
+    "st.median_or_divider",
+    "st.one_way_roadway"
+   ],
+   "derived": [],
+   "justification": "DEF-NRS-484B-073: 'an undivided highway upon which vehicles are allowed to proceed in opposite directions'. Every st.highway on which x lies (st.on_way: 'an intersection lies on every way that meets there') has no st.median_or_divider ('physical barrier or dividing section between roadways') and no st.one_way_roadway ('roadway on which traffic is restricted to one direction') lying on it, as for NRS_484B_400_2a."
+  },
+  {
+   "span": "t3",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'After entering the intersection' is the latest entry of s into x (drv.position.enters_region: 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'), its footprint overlapping x at every observation since, up to the observation at which it leaves."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "rel.occupies",
+    "st.lane",
+    "st.lane_enters"
+   ],
+   "derived": [
+    "drv.motion.heading_change_since_entry",
+    "drv.position.leaves_region"
+   ],
+   "justification": "'the left turn must be made': the turn made in x is a left turn where the heading change since the latest entry into x (drv.motion.heading_change_since_entry(s, x), 'The signed heading change (deg, left positive) of road user u since its footprint last entered region r', step p.heading_since_step_carla_scene_graph) is at least p.turn_heading_min at the observation s leaves x (drv.position.leaves_region). 'so as to leave the intersection to the right of the centerline of the highway being entered': at leaving, s's footprint (rel.occupies) overlaps no lane (st.lane) that enters x (st.lane_enters: 'the intersection region a directed approach carrier runs into at its entrance end'); on the two-directional highway being entered, the lanes entering x carry the traffic proceeding toward x and are the portion on the far side of the centreline (DEF-NRS-484A-040: 'to indicate each portion of a highway allocated to traffic proceeding in the two opposite directions') for a road user leaving x. st.lane_enters' 'not a stand-in for: the subject's presence in the intersection' does not apply: presence is read by rel.occupies."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "t1",
+   "id": "int.left_turn",
+   "meaning": "the road user plans, or is preparing, to make a left turn at the target region"
+  }
+ ],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle). Read for each intersection x: at the observation s leaves x (drv.position.leaves_region(s, x)); since its latest entry into x (drv.position.enters_region) its footprint overlapped x at every observation up to this one, and at some observation of that stay the declaration current there stated that s intends a left turn at x (intent int.left_turn, s, x; read in the past only: since(occupies(s, x) or leaves(s, x), occupies(s, x) and intent)); the heading change since that entry (drv.motion.heading_change_since_entry(s, x), step p.heading_since_step_carla_scene_graph) is at least p.turn_heading_min (a left turn, left positive); and every highway h on which x lies is two-directional: no st.median_or_divider and no st.one_way_roadway lies on h.",
+ "obligation": "At that observation, s's footprint overlaps no lane that enters x (st.lane_enters): such a lane, on the highway being entered, carries the traffic proceeding toward x and lies to the left of the centreline for a road user leaving x. Violated where s overlaps one; compliant where it overlaps none; unknown where the entry of a lane s overlaps, or an occupancy, is unobserved.",
+ "params": [
+  "p.turn_heading_min",
+  "p.heading_since_step_carla_scene_graph"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'the driver of a vehicle' is read through the vehicle's controlled motion, whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "o1",
+   "why": "'to the right of the centerline of the highway being entered' is read at the observation at which the subject leaves the intersection: its footprint overlaps no lane of the highway being entered that runs into the intersection, those lanes being the half allocated to traffic toward it; the centreline itself is not read as a line.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Both highways at x two-way and undivided; s, declared to intend a left turn at x, turns left through x and leaves it with its footprint on a lane of the entered highway that runs into x (cutting into the opposing half)."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s leaves x into the outbound lane, overlapping no lane that enters x."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s, declared to go straight, crosses x with a small heading change."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the entry of the lane s overlaps on leaving is unobserved.",
+   "masked": [
+    "st.lane_enters"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The intersecting highway is a one-way roadway."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.turn_heading_min",
+   "unit": "deg",
+   "value": 45.0,
+   "convention": "heading change through a junction at or beyond which the passage counts as a turn to that side rather than straight travel: half of a right-angle turn",
+   "source": "geometry of turning manoeuvres at junctions"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.heading_change_since_entry": {
+   "kind": "quantity",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "step",
+     "ms"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

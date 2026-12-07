@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 129717,
+  "stop_reason": "end_turn",
+  "session_id": "6ce7ac30-e291-4281-8b60-f3fa8927c7ce",
+  "total_cost_usd": 1.22861024,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 80965,
+   "cache_read_input_tokens": 773112,
+   "output_tokens": 15724,
+   "output_tokens_details": {
+    "thinking_tokens": 5586
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 80965,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 744,
+     "cache_read_input_tokens": 84278,
+     "cache_creation_input_tokens": 1398,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1398
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 15724,
+    "cacheReadInputTokens": 773112,
+    "cacheCreationInputTokens": 80965,
+    "webSearchRequests": 0,
+    "costUSD": 1.22861024,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5586,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 80965,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_363_2 passes the gate (**OK**, 15 witnesses), on the first run that counted against the budget. I also re-ran the gate once by accident before editing anything; the files still matched the skeletons, so that run wasn't charged.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_363_2.lean`):\n- **Who it covers:** `s` must be a motor vehicle under the definition DEF-NRS-484A-130.\n- **When it applies:** `s` is the road user being judged; the trace declares a school session day and the half-hour operating period; and `s` is in a travel region `r` that a school crossing zone sign (not an end sign) governs.\n- **Exceptions:** neither of these may hold for that region `r`:\n  - **(c)** a speed limit beacon governs `r`, pupils are in class, and no beacon governing `r` is flashing.\n  - **(d)** no beacon governs `r`, and a school zone sign (not an end sign) governs `r` whose conditions don't hold for `s` at the time.\n- **Duty:** `s`'s speed is at most 25 mph. \"In excess of\" is strict, so driving exactly at 25 mph complies.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_363_2.lean`): the 8 planned scenarios, plus 7 more so that every part of the formula changes some witness's verdict:\n\n| Witness | Situation | Expected |\n|---|---|---|\n| branch_5 | outside the half-hour operating period | not applicable |\n| branch_6 | pupils not in class, beacon not flashing | violated |\n| branch_7 | the crossing sign is an end sign | not applicable |\n| branch_8 | `s` is in a lane the sign doesn't govern | not applicable |\n| branch_9 | `s` is a bicycle | not applicable |\n| branch_10 | the school zone sign's conditions hold | violated |\n| branch_11 | the school zone sign is an end sign | violated |\n\nI declared no narrowings and wrote no `node_report.json`, because no doubt about the node's mapping is left open. The full account is in `task_result.md`.",
+  "ttft_ms": 19258,
+  "type": "result",
+  "duration_ms": 154152,
+  "uuid": "9b66afcf-7288-424a-8852-a7babe1aefcc",
+  "ttft_stream_ms": 1261,
+  "time_to_request_ms": 427,
+  "first_content_frame_ms": 1261,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 15724,
+    "cacheReadInputTokens": 773112,
+    "cacheCreationInputTokens": 80965,
+    "webSearchRequests": 0,
+    "costUSD": 1.22861024,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5586,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 80965,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:41:42.851Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,276 @@
+{
+ "node_id": "NRS_484B_250_4_o2",
+ "law_refs": [
+  "NRS-484B-250-4"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b0",
+   "text": "4. When",
+   "role": "boilerplate"
+  },
+  {
+   "id": "subj",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "t",
+   "text": "enters an intersection",
+   "role": "trigger"
+  },
+  {
+   "id": "c1",
+   "text": "controlled by a traffic-control signal which is installed and has its vehicular signals uncovered, but is inoperative at the time the vehicle enters the intersection",
+   "role": "condition"
+  },
+  {
+   "id": "subj2",
+   "text": "the driver of the vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "ob1",
+   "text": "shall proceed as if a stop sign had been erected at each entrance to the intersection and shall stop at a clearly marked stop line or, if there is none, before entering the crosswalk on the near side of the intersection or, if there is none, at the point nearest the intersection where the driver has a view of approaching traffic on the through highway",
+   "role": "sibling"
+  },
+  {
+   "id": "ca",
+   "text": "After making such a stop,",
+   "role": "condition"
+  },
+  {
+   "id": "ob2",
+   "text": "the driver shall proceed",
+   "role": "obligation"
+  },
+  {
+   "id": "std",
+   "text": "cautiously, yielding to vehicles which have previously completed a stop or are within the intersection",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "subj",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicle' (DEF-NRS-484A-320: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway') is admitted as DEF-NRS-484A-320::vehicle; ru.aggregate, 'membership of a legal aggregate', one atom."
+  },
+  {
+   "span": "t",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'enters an intersection': drv.position.enters_region, 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation', of a st.intersection ('the region where two roadways meet, bounded by the prolongation of their edges'; DEF-NRS-484A-105 'The area embraced within the prolongation or connection of the lateral curb lines'), through a carrier it occupied at the observation before whose entrance end is that intersection (st.lane_enters, a st.travel_region)."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.inoperative",
+    "dev.governs",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'Traffic-control signal' (DEF-NRS-484A-290: 'any official traffic-control device ... by which traffic is alternately directed to stop or proceed'): dev.traffic_signal, 'a signal head', governing (dev.governs, 'the travel regions whose traffic the device controls ... or an intersection') the intersection or the approach carrier (st.lane_enters); 'installed and has its vehicular signals uncovered, but is inoperative at the time the vehicle enters': dev.inoperative, 'a signal head installed and uncovered but showing no valid indication', read at the entry. dev.governs is 'not a stand-in for a position' and none is read from it."
+  },
+  {
+   "span": "ca",
+   "atoms": [
+    "rel.occupies",
+    "st.lane_enters",
+    "st.travel_region"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'After making such a stop' refers to the stop the preceding words require: the subject came to rest ('Stop', DEF-NRS-484A-255, 'complete cessation from movement': drv.motion.at_rest) on the approach carrier through which it enters the intersection (rel.occupies of a carrier whose entrance end is the intersection, st.lane_enters), at some observation after it came onto that carrier and before the entry. Where the stop was made is the first node's to judge."
+  },
+  {
+   "span": "ob2",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'the driver shall proceed': the vehicle's proceeding into the intersection, its entry (drv.position.enters_region, 'its footprint overlaps the region here and did not overlap it at the previous observation', of the st.intersection; rel.occupies anchors it); the driver (DEF-NRS-484A-080) is read through the vehicle's controlled motion (agency)."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "std",
+   "standard": "proceed cautiously, yielding to vehicles which have previously completed a stop or are within the intersection",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.occupies",
+    "st.intersection",
+    "st.lane_enters",
+    "st.travel_region",
+    "st.region_geometry",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.conflict_clearance",
+    "p.conflict_horizon",
+    "p.stop_point_tolerance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "Vehicles within the intersection: the traffic-conflict technique; the subject's entry yields to such a vehicle unless, under constant velocities, their centres do not approach within p.conflict_horizon (prim.closest_approach_within) or the centre distance at closest approach is not below p.conflict_clearance (prim.closest_approach_distance), so caution is read as entering without a serious conflict with a vehicle already in the intersection. Vehicles that have previously completed a stop: the first-come-first-served order of all-way stop control; a vehicle at rest (drv.motion.at_rest) on another carrier entering the intersection, outside it and within p.stop_point_tolerance of it (st.region_geometry), whose current halt began before the subject's last halt began (the time since each halt began, Term.sinceRise of drv.motion.at_rest), is due to go first.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, enters an intersection x at the observation (drv.position.enters_region s x) from a carrier c it occupied at the observation before (st.lane_enters c x); at the entry at least one traffic signal head (dev.traffic_signal) governs x or c (dev.governs) and every such head is inoperative (dev.inoperative); and s was at rest (drv.motion.at_rest, p.halt_speed_tolerance) at some observation while occupying c after it came onto c and before the entry.",
+ "obligation": "At the entry there is no vehicle v other than s (ru.aggregate DEF-NRS-484A-320::vehicle) such that either (i) v's footprint overlaps x (rel.occupies) and the centres of s and v approach within p.conflict_horizon (prim.closest_approach_within) to a closest centre distance below p.conflict_clearance (prim.closest_approach_distance); or (ii) v is at rest (drv.motion.at_rest), outside x, on a carrier other than c that enters x (st.lane_enters), its body within p.stop_point_tolerance of x (st.region_geometry), and the time since v's current halt began exceeds the time since s's last halt began (Term.sinceRise of drv.motion.at_rest for each). Violated where such a v exists; compliant where none does, including where s is alone; unknown where a v's occupancy, motion, carrier or halt onset is unobserved and could decide.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.stop_point_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "std",
+   "why": "'cautiously' is read only through the yield the same words state: an entry with no serious conflict, by the closest-approach bound, with a vehicle within the intersection, and no entry ahead of a vehicle whose stop began earlier and that still waits at another entrance within the stop-point tolerance.",
+   "kind": "reading"
+  },
+  {
+   "span": "ob2",
+   "why": "'the driver' is read through the vehicle's controlled motion, whoever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "At a dark-signal intersection x, v comes to rest at the cross-street entrance; s then comes to rest at its own stop line and enters x while v still waits there."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "At the dark-signal intersection s comes to rest at its stop line and enters x; no other road user is in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The signal of x operates normally (not inoperative); s halts at red and enters on green."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s halts and enters x while v is within x on a conflicting path; whether the governing head is inoperative is not observed.",
+   "masked": [
+    "dev.inoperative"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "traffic-conflict technique (Swedish TCT, Hydén 1987)"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique (Swedish TCT, Hydén 1987)"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger-car length (AASHTO design vehicle)"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

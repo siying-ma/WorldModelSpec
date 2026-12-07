@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 456967,
+  "stop_reason": "end_turn",
+  "session_id": "d61c5a5b-ad1b-4540-98ae-82e52d7c9174",
+  "total_cost_usd": 2.7342092800000004,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 147449,
+   "cache_read_input_tokens": 1360444,
+   "output_tokens": 51693,
+   "output_tokens_details": {
+    "thinking_tokens": 37977
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 147449,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 818,
+     "cache_read_input_tokens": 149261,
+     "cache_creation_input_tokens": 2899,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2899
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 51693,
+    "cacheReadInputTokens": 1360444,
+    "cacheCreationInputTokens": 147449,
+    "webSearchRequests": 0,
+    "costUSD": 2.7342092800000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 37977,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 147449,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0153exLYcF8fihKviVZBhScN",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_250_4_o1 --help 2>&1 | head -5; true",
+     "description": "(not run — placeholder)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run (1 of 6 used): \"11 witnesses, 16 names, composes nothing\". Before that run I made one wrong shell call (the gate command with `--help` added). The hook refused it, so nothing ran.\n\n**How the rule reads the node**\n- **When it applies:** the vehicle enters an intersection from a lane it was on at the previous observation. That lane leads into the intersection. At least one signal head controls the intersection or the lane, and every such head is inoperative.\n- **What it requires:** for each lane the vehicle approached on, a halt at the first place that exists:\n  - a pavement stop line marking that lane;\n  - otherwise, a crosswalk marking it;\n  - otherwise, the lane's end at the intersection.\n\n  A halt counts if the vehicle is at rest, on the lane, short of the place and within the stop-point tolerance (5 m). For a crosswalk or the intersection edge, the vehicle must also not be on it.\n- **How far back it looks:** the search for the halt ends at the last point where the vehicle was upstream and more than 5 m from the place, or at its previous entry into the intersection.\n- **\"Previous observation\":** the formula language has no operator for this, so I built it from `since` over the entry event. At the moment of entry it gives exactly the value at the observation before.\n\n**Witnesses:** the 5 planned ones plus `branch_1`–`branch_6`:\n- one where the vehicle halts at the place, backs up beyond 5 m, then enters without halting again, for each of the three places (violated);\n- the crosswalk and intersection-edge places each met with a halt (compliant), with decoy lines and crosswalks that mark other lanes;\n- the dark head controlling only the lane (violated).\n\nEvery scene also has a working signal on an unrelated lane, so that the \"every head is inoperative\" check has something to rule out.\n\n**Doubts filed in `node_report.json`** (the operator needs to decide these):\n- **Reaching the start of the recording without a halt gives violated, not unknown.** This matches the planned `history_boundary` witness. The record's \"unknown only where it reaches neither\" could be read the other way.\n- **If several pavement stop lines mark the same lane, a halt at any one of them counts.** The record doesn't say which line governs.\n- **A halt at the moment of entry is not counted.** The search starts at the observation before the entry.\n\nI declared no narrowings. `task_result.md` and `node_report.json` are in the working directory.",
+  "ttft_ms": 79381,
+  "type": "result",
+  "duration_ms": 680797,
+  "uuid": "27b97ddc-e3b2-476f-a273-a1924f68c8f5",
+  "ttft_stream_ms": 1065,
+  "time_to_request_ms": 417,
+  "first_content_frame_ms": 1066,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 51693,
+    "cacheReadInputTokens": 1360444,
+    "cacheCreationInputTokens": 147449,
+    "webSearchRequests": 0,
+    "costUSD": 2.7342092800000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 37977,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 147449,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:00:17.278Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

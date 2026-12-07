@@ -1,0 +1,146 @@
+{
+ "node_id": "NRS_484B_600_1e",
+ "law_refs": [
+  "NRS-484B-600-1e"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e0",
+   "text": "1. It is unlawful for",
+   "role": "boilerplate"
+  },
+  {
+   "id": "e9",
+   "text": "any person",
+   "role": "subject"
+  },
+  {
+   "id": "e1",
+   "text": "to drive or operate",
+   "role": "trigger"
+  },
+  {
+   "id": "e2",
+   "text": "a vehicle of any kind or character",
+   "role": "subject"
+  },
+  {
+   "id": "e3",
+   "text": "at:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "e4",
+   "text": "(e) In any event, a rate of speed greater than 80 miles per hour.",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e9",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'; the person is read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "e1",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "Driving or operating at a rate of speed is the vehicle's speed: kin.speed 'magnitude of velocity', m/s, as the mapping index maps these words for NRS_484B_600_1a. The person is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "e2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle; 'of any kind or character' adds no class beyond it."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "The rate of speed is kin.speed, 'magnitude of velocity' (m/s), compared with the stated figure of 80 miles per hour, carried as a literal. 'In any event' makes the bound hold whatever the other conditions, adding no condition."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (every observation of it).",
+ "obligation": "s's speed (kin.speed) is at most the literal 80 miles per hour.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "e1",
+   "why": "Driving or operating is read through the vehicle's speed, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car travels at 37 m/s (about 83 mph)."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car travels at 30 m/s (about 67 mph)."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The judged road user is a pedestrian walking at 1.5 m/s: no vehicle is judged."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car's speed is unobserved.",
+   "masked": [
+    "kin.speed"
+   ]
+  }
+ ],
+ "literals": [
+  {
+   "span": "e4",
+   "text": "80 miles per hour",
+   "value": 80,
+   "unit": "mph"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

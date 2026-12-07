@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-460-2::high_occupancy_vehicle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The human-power exception removes the bicycles described by the contract from vehicle, and none of the other admitting clauses reaches them.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Clause (c) expressly admits buses regardless of passenger count, and the quoted classification establishes the cited bus kind.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas every admitting clause requires a vehicle kind.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Both the motor vehicle and the tracked motor-vehicle-and-trailer combination fall within vehicle, while transporting more than one person remains a dynamic condition carried by the rule.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes the electric-bicycle kind expressly excepted from vehicle, which also prevents admission as a motorcycle, bus or other designated vehicle.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes equivalence with the electric-scooter kind expressly excepted from vehicle, so none of the vehicle-based admitting clauses reaches it.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited emergency-vehicle definition establishes a vehicle within clause (a), with present transport of more than one person carried as a dynamic condition.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a motor vehicle within clause (a), while its present transport of more than one person remains a dynamic condition rather than an inferred class fact.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited limousine definition establishes a motor vehicle within clause (a), whose current carriage of more than one person is a dynamic condition carried by the rule.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited moped definitions establish a vehicle within clause (a), and the rule retains the dynamic requirement that it transport more than one person.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes vehicles reached by clause (a) rather than an excepted class, with current transport of more than one person carried by the rule.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Clause (b) expressly admits motorcycles regardless of passenger count, and the quoted classification establishes membership under NRS 484A.135.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly limits the class to motor vehicles reached by clause (a), with current occupancy retained as the rule's dynamic condition.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is the pedestrian person rather than the mobility device, and none of the vehicle-only admitting clauses reaches that person.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not any vehicle kind admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The stationary-rails exception removes the devices described by the contract from vehicle and therefore from every admitting alternative.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited school-bus definition establishes a motor vehicle reached by clause (a), without requiring an inference of ru.bus, while present transport of more than one person remains dynamic.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited taxicab definition establishes a motor vehicle within clause (a), and transporting more than one person is retained as a dynamic condition.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited definition establishes a motor vehicle within clause (a) independently of the separate bus classification, while current carriage of more than one person remains dynamic.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited tow-car definition establishes a motor vehicle reached by clause (a), with its present carriage of more than one person left to the rule.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The separately tracked drawn vehicle falls within the broad vehicle definition, while whether it currently transports more than one person is a dynamic condition carried by clause (a).\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited RTC-bus definition establishes a vehicle within clause (a) independently of ru.bus, with present transport of more than one person retained as a dynamic condition.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited trimobile definition establishes a motor vehicle within clause (a) without requiring motorcycle classification, while current transport of more than one person remains dynamic.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited truck definition establishes a motor vehicle reached by clause (a), and current carriage of more than one person remains a condition evaluated by the rule.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motor vehicle and drawn vehicles tracked as one body form a transporting device within vehicle, while present transport of more than one person remains a dynamic condition.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 113024,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15810,
+   "input_tokens_details": {
+    "cache_write_tokens": 15807,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15807
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 5012,
+   "output_tokens_details": {
+    "reasoning_tokens": 3598,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 20822,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_cDAt14H4GwvMVEdCqAaoVcnJSlA-LaNYqjpg13BGMonAMlPL_kwpsxWa7fdrsGNmeJpdMRZlKVLJFB3_zL_VXFo-dSSjUvWjFGbZrHqmbvoHoYQcbWgmTqC2sFQZzfrKiq1h53JV1X6m0O61nhc07gpOf3_jOSJ4dqD7xo8-5NguqyUNF0lXBYs_3zVd2x7V1fnnaQa1kXQU-5lPHpj-NjAavxUdaR_0h6GwsjSrtdQX-vdBm-_5z1pdvF_nKrfdGgIAP3q9_NlYRzPKmJleDDxkvQe11SYUJrk4M4KAKO8oC4i7AZlbGb7NxxCDk7HVVc-Xzze3tlGN-2d1HvCsWp8DYclq0TtwfZecnLvO2Jne83ENA5VcfXPZ_jexvclEk470SB5Nmx4jYw25Rd1ulzq0NbvkvReqNAZTBqISEKBXbyY=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

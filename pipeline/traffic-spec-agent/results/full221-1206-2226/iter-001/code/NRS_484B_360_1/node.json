@@ -1,0 +1,123 @@
+{
+ "node_id": "NRS_484B_360_1",
+ "law_refs": [
+  "NRS-484B-360-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-230::school_bus"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "n1",
+   "text": "A school bus",
+   "role": "subject"
+  },
+  {
+   "id": "n2",
+   "text": "shall not exceed: 1. A speed of 55 miles per hour",
+   "role": "obligation"
+  },
+  {
+   "id": "n3",
+   "text": "when transporting pupils to and from school",
+   "role": "condition"
+  },
+  {
+   "id": "n4",
+   "text": "; or",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "n1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-230::school_bus"
+   ],
+   "derived": [],
+   "justification": "Admitted aggregate DEF-NRS-484A-230 'every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver and which is ... regularly operated for the transportation of children to or from school', claimed as the aggregate, never as a class list."
+  },
+  {
+   "span": "n2",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "kin.speed 'magnitude of velocity' (m/s) compared with the literal 55 miles per hour the text states."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "n3",
+   "id": "fact.transporting_pupils_to_or_from_school",
+   "meaning": "the road user is carrying pupils on a trip to or from school",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a route, run or trip record placing the road user on a run carrying pupils to or from school under way at the scene",
+   "false_when": "the source holds a record that at the scene the road user carries no pupils, or that its trip is not to or from school (a school-activity trip, a deadhead run, out of service)"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-230::school_bus"
+   ]
+  }
+ ],
+ "applicability": "s is a school bus and the source declares fact.transporting_pupils_to_or_from_school true for s at the observation.",
+ "obligation": "s's speed (kin.speed) is at most the literal 55 miles per hour.",
+ "params": [],
+ "narrowings": [],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A school bus on a morning run carrying pupils to school travels at 60 mph."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same bus on the same run travels at 50 mph."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The bus returns empty from school at 60 mph; the source records the trip as a deadhead run."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The bus carries pupils to school; its speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  }
+ ],
+ "literals": [
+  {
+   "span": "n2",
+   "text": "55 miles per hour",
+   "value": 55,
+   "unit": "mph"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

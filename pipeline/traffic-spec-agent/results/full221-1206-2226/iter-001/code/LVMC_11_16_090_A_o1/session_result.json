@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 88448,
+  "stop_reason": "end_turn",
+  "session_id": "51e851e5-2bd5-41e2-a4cd-af008db56696",
+  "total_cost_usd": 0.9045449600000001,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 63898,
+   "cache_read_input_tokens": 474588,
+   "output_tokens": 10807,
+   "output_tokens_details": {
+    "thinking_tokens": 2760
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 63898,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 860,
+     "cache_read_input_tokens": 66467,
+     "cache_creation_input_tokens": 2142,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2142
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 10807,
+    "cacheReadInputTokens": 474588,
+    "cacheCreationInputTokens": 63898,
+    "webSearchRequests": 0,
+    "costUSD": 0.9045449600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2760,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 63898,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0182kRBFGEomriCw8PWhj18e",
+    "tool_input": {
+     "command": "python -c \"print(1)\" 2>/dev/null; true",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed: `LVMC_11_16_090_A_o1` returned **OK** (6 witnesses, 7 names, composes nothing). I used 2 of the 6 gate runs.\n\nAfter the passing run I only edited the rule file's header comment, to record how each span is written. I didn't re-run the gate for that, but the harness re-runs it on the final files.\n\n**Rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_16_090_A_o1.lean`)\n- **Class of `s`:** `ru_aggregate s \"DEF-NRS-484A-130::motor_vehicle\"`.\n- **Applicability:** `s` is the subject (`ru_subject s`) and its footprint overlaps some highway region (`rel_occupies`).\n- **Obligation:** no speed contest and no exhibition.\n  - **Speed contest:** some other road user `u` is a motor vehicle, heads the same way as `s` within `p.following_heading_tolerance`, overlaps `s` lengthwise (overlap ≥ 0), and both cars' longitudinal acceleration is at or above `p.hard_acceleration`.\n  - **Exhibition:** `s`'s longitudinal acceleration is at or above `p.exhibition_acceleration`.\n\n**Gate runs**\n1. `UNUSED_CLAIM ru_subject`: the node claims `ru.subject` and I hadn't written it. I added `ru_subject s` to the applicability.\n2. `OK`.\n\n**Witnesses** (one highway; two cars start side by side from rest, heading the same way, with equal acceleration)\n- **forbid:** both at 4 m/s². That is above the hard threshold (3.0) but below the exhibition threshold (4.5), so only the contest part can trigger the violation.\n- **permit:** both at 1 m/s².\n- **idle:** the car accelerates at 6 m/s² off the highway, so the rule clearly does not apply.\n- **blind:** the forbid scene with longitudinal acceleration hidden, so the verdict is unknown.\n- **branch_1:** the car alone at 6 m/s², so the exhibition part triggers the violation.\n- **branch_2:** the car alone at 1 m/s², compliant.\n\nI added no narrowings of my own, and I wrote no `node_report.json` because no doubt about the mapping was left open. `task_result.md` is in the working directory.",
+  "ttft_ms": 8640,
+  "type": "result",
+  "duration_ms": 108380,
+  "uuid": "efb3d37e-d893-4c58-ad54-3bc5d58c9102",
+  "ttft_stream_ms": 1217,
+  "time_to_request_ms": 412,
+  "first_content_frame_ms": 1218,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 10807,
+    "cacheReadInputTokens": 474588,
+    "cacheCreationInputTokens": 63898,
+    "webSearchRequests": 0,
+    "costUSD": 0.9045449600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2760,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 63898,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:23:50.984Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

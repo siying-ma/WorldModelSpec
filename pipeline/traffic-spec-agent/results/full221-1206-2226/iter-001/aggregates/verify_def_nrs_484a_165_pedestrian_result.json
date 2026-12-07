@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-165::pedestrian\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The admitting words describe persons in specified modes of movement, not the bicycle that this class identifies.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The definition admits only specified persons, whereas this class identifies a vehicle.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A child walking is a person afoot, and the quoted pedestrian contract ensures that every admitted child carries ru.pedestrian or has that class marked unobserved.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The definition admits specified persons, not the motor vehicle or vehicle-and-trailer combination this class identifies.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The admitting words describe specified persons rather than the electric bicycle that this class identifies.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The pedestrian definition admits a person in a specified mode of movement, not the scooter that this class identifies.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies an authorized emergency vehicle, while the admitting words reach only specified persons.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a motor vehicle intended for firefighting, not a person admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a motor vehicle, whereas the definition admits only specified persons.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a moped vehicle rather than a person in one of the admitted modes of movement.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The definition admits persons rather than motor vehicles, and the pedestrian contract does not track a person's wheelchair or mobility device as a separate road user.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a motorcycle vehicle, not a person admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a motor vehicle in official or contracted service, while the definition admits only specified persons.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted basis establishes legal classification under NRS 484A.165 itself, whose admitting words encompass the persons this class identifies.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A blind person walking with a white cane is a person afoot, and the quoted contracts ensure that every admitted member carries ru.pedestrian or has that class marked unobserved.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a rail device, whereas the admitting words describe only specified persons.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a school bus motor vehicle, not a person admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a taxicab motor vehicle, while the definition admits only specified persons.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a tour or shuttle bus motor vehicle rather than a person admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a tow car motor vehicle, whereas the admitting words reach only specified persons.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a separately tracked unpowered vehicle, not a person admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies an RTC bus vehicle, while the definition admits only specified persons.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a three-wheeled motor vehicle, not a person admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies a goods-carrying motor vehicle, whereas the admitting words reach only specified persons.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class identifies coupled vehicles tracked as one body, not a person admitted by the definition.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 28826,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 14964,
+   "input_tokens_details": {
+    "cache_write_tokens": 14961,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 14961
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 1806,
+   "output_tokens_details": {
+    "reasoning_tokens": 590,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 16770,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_LRHjh47B4FNbhoi88sI8Q3DUfK-VyP1GYCpOsUiyA4NebVLtduujhKrO1pfmkbfIDli3fvBWs-3vvYOiZoNRVUZASMlCaVuQB5OKF0YoKUpWS1F15cFYoXFPRUW0AAJPO0lb0ks89m7UABM-TgrwlRbmbMe4gCGtXGU34AlgltS1bUDBOeNTFX6IxYc6N1Sb3d4ZgW1ryeeI22oMx7Taxjal-9eLYzcblh77RU5zirOkAmQh3SkvXeJx4vB3I5krFHPqfB_Fc2ncs_duhjjexESEPwVP7K5wh5le-fGHBogMuEevn4Wvb0T0xl4ojfFuZgH6hVm7vFfLl1if0XtZ0toKYMxJYFsE71Hf9crtl05k7F9ybJIFOoY2dZbhXQt_kBBvIV97L055JmGed7FjlM3P9lvOBV4TeskX7ayRSwIw2RY=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

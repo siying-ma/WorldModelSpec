@@ -1,0 +1,200 @@
+{
+ "verdict": "OK",
+ "details": [
+  "6 witnesses, 3 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "args": [
+     {
+      "var": "s"
+     },
+     {
+      "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+     }
+    ],
+    "atom": "ru_aggregate",
+    "params": []
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": "tt",
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": "permits",
+     "name": "siren_on_call_or_pursuit",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "sig_siren",
+      "params": []
+     },
+     "when": {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "fact": "fact.emergency_call_response"
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "fact": "fact.pursuit_of_violator"
+       }
+      ]
+     }
+    },
+    {
+     "kind": "permits",
+     "name": "warning_lamps_without_siren",
+     "shown": {
+      "and": [
+       {
+        "or": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "lit": "red"
+           }
+          ],
+          "atom": "sig_warning_lamp",
+          "params": []
+         },
+         {
+          "or": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "lit": "blue"
+             }
+            ],
+            "atom": "sig_warning_lamp",
+            "params": []
+           },
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "lit": "amber"
+               }
+              ],
+              "atom": "sig_warning_lamp",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "lit": "white"
+               }
+              ],
+              "atom": "sig_warning_lamp",
+              "params": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "not": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "atom": "sig_siren",
+         "params": []
+        }
+       }
+      ]
+     },
+     "when": "tt"
+    }
+   ],
+   "facts": [
+    "fact.emergency_call_response",
+    "fact.pursuit_of_violator"
+   ],
+   "id": "NRS_484D_400_5",
+   "intentions": [],
+   "laws": [
+    "NRS-484D-400-5"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "or": [
+     {
+      "not": {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "atom": "sig_siren",
+       "params": []
+      }
+     },
+     {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "fact": "fact.emergency_call_response"
+       },
+       {
+        "args": [
+         {
+          "var": "s"
+         }
+        ],
+        "fact": "fact.pursuit_of_violator"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The audible range describes the device the vehicle may be equipped with; the restriction on using the siren binds its use whatever range the device has, so the duty is the same whether or not the device meets that range.",
+    "The warning of pedestrians and other drivers is what a sounding siren gives whoever is about; the permission in the event of an emergency call or a pursuit does not depend on anyone being present, so the duty is the same whether or not the words hold."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "f7ea8ccd287a025bdb6982df",
+  "candidate_digest": "042bd81a42dc7b99d7181a299bd86c2a2c48178f1b55b5bd8243a25697d921d4"
+ }
+}

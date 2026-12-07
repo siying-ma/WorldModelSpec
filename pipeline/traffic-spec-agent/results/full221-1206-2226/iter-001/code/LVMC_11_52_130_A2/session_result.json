@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 226707,
+  "stop_reason": "end_turn",
+  "session_id": "117901b7-0140-4454-bd9a-3e6150c77a67",
+  "total_cost_usd": 1.8151115400000004,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 118926,
+   "cache_read_input_tokens": 797807,
+   "output_tokens": 26953,
+   "output_tokens_details": {
+    "thinking_tokens": 14152
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 118926,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 848,
+     "cache_read_input_tokens": 121136,
+     "cache_creation_input_tokens": 2501,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2501
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 26953,
+    "cacheReadInputTokens": 797807,
+    "cacheCreationInputTokens": 118926,
+    "webSearchRequests": 0,
+    "costUSD": 1.8151115400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14152,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 118926,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01WgqBSwnygrYxQEykXbHtCh",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_52_130_A2 2>&1 | head -5; echo; ",
+     "description": "Run gate (baseline)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its witnesses for LVMC_11_52_130_A2 passed the gate with **OK** on the first run (1 of 6), with 16 witnesses.\n\n**One thing to check:** the gate also said that 7 witnesses are \"not decided with the run's library as the rule-set members\". It reports this and does not judge it. The witnesses decide only with the one small rule they bring along for the \"in compliance with law\" exception (a5). With the run's real library that exception may stay unknown, which would make the rule unknown whenever a vehicle is at rest in a fire lane. This is one of the doubts I wrote to `node_report.json` for the reviewer.\n\n**What the rule says:**\n- **Who and where:** the vehicle being judged, while its footprint overlaps a curb zone of kind `fire_lane`.\n- **Duty:** it must not be at rest or standing there.\n- **\"Avoid conflict with other traffic\" (a4):** the duty is lifted when another road user on the highway is in its path ahead, at most 4 m away (`p.queue_standstill_gap`).\n- **\"In compliance with law\" (a5):** the duty is lifted where some other rule requires the vehicle to halt.\n- **Police or device directions (a6):** the duty is lifted in three cases:\n  - a police officer directing stop over the lane it occupies;\n  - a stop sign or red signal governing its lane, with the vehicle within 5 m of that lane's stop line or crosswalk, or of the intersection where the lane has neither, and not inside the intersection;\n  - an active railway signal or gate governing its lane, with the vehicle not on a level crossing.\n\n**Witnesses:** besides the 8 planned scenes I added `branch_3` to `branch_10`, so each exception branch has a scene that exercises it. Two of them expect a violation, where the lane's stop line or crosswalk is about 8.5 m behind the vehicle. For a5, each witness uses one small rule saying a vehicle must halt when a flagger directs it to stop.\n\n**Other choices the node left open** (the remaining doubt in `node_report.json`):\n- \"Not in that intersection\" applies to the stop-line and crosswalk cases as well as the no-mark case, following the record's applicability sentence.\n- Nothing ties a level crossing to the railway device, so the rule reads it as \"not on any level crossing\".\n\n`task_result.md` explains the full reasoning.\n\nFiles are in `.../code/LVMC_11_52_130_A2/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 67168,
+  "type": "result",
+  "duration_ms": 257428,
+  "uuid": "9ed4b96e-3dc5-4f3d-b2c8-8905c2a5c4ad",
+  "ttft_stream_ms": 1205,
+  "time_to_request_ms": 470,
+  "first_content_frame_ms": 1206,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 26953,
+    "cacheReadInputTokens": 797807,
+    "cacheCreationInputTokens": 118926,
+    "webSearchRequests": 0,
+    "costUSD": 1.8151115400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14152,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 118926,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:39:18.041Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

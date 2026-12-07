@@ -1,0 +1,181 @@
+{
+ "verdict": "OK",
+ "details": [
+  "4 witnesses, 7 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "r"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "d"
+           },
+           {
+            "lit": "one_way"
+           }
+          ],
+          "atom": "dev_regulatory_sign_code",
+          "params": []
+         },
+         {
+          "args": [
+           {
+            "var": "d"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "dev_governs",
+          "params": []
+         }
+        ]
+       },
+       "exists_device": {
+        "lit": "regulatory_sign"
+       },
+       "var": "d"
+      }
+     ]
+    },
+    "exists_region": {
+     "lit": "one_way_roadway"
+    },
+    "var": "r"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_220_1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-220-1"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "r"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        },
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "lit": "one_way"
+             }
+            ],
+            "atom": "dev_regulatory_sign_code",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           }
+          ]
+         },
+         "exists_device": {
+          "lit": "regulatory_sign"
+         },
+         "var": "d"
+        }
+       ]
+      },
+      {
+       "not": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "r"
+         }
+        ],
+        "derived": "drv_motion_moves_against_carrier",
+        "params": [
+         {
+          "param": "p.halt_speed_tolerance"
+         },
+         {
+          "param": "p.following_heading_tolerance"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "one_way_roadway"
+    },
+    "var": "r"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "4b41af0449e376c95d8b2a29",
+  "candidate_digest": "6e36bf22a3b17b9abfc306d3047d82cb7e2b26f8b44839c4d1a8a26752aadf4e"
+ }
+}

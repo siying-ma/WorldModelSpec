@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "u6",
+   "why": "\"any nearby traffic\" is mapped to road users of the traffic aggregate travelling the rider's way, read by rel.same_direction (headings aligned) and rel.surface_gap only. Nothing in that mapping requires the other road user to be moving. So a parked vehicle facing the rider's way within p.nearby_traffic_reach counts as nearby traffic. Its speed is zero, so the rider's speed is always 'commensurate' with it (speed >= 0 - margin). Exception (a) then holds wherever a cyclist passes a parked car facing its way under the posted limit. The rule is written as mapped. In branch_4 the parked car faces west so that exception (c), not (a), decides that witness.",
+   "check": "Decide whether nearby traffic should exclude road users at rest (e.g. not drv.motion.at_rest of t). If so, re-map u6 so that the record claims that reading."},
+  {"span": "u4",
+   "why": "\"in effect by the beacon reading (dev.speed_limit_beacon)\": the vocabulary has no relation that ties a beacon device to the speed sign it is mounted with. The rule therefore treats a maximum sign as out of effect on a travel region where a speed limit beacon governing that same region is observed not flashing. Where no beacon governs the region, the sign is in effect. A dark beacon that belongs to some other sign on the same region would also suspend this sign.",
+   "check": "Confirm that relating the beacon and the sign through the region both govern is the intended reading of the beacon claim."},
+  {"span": "u9",
+   "why": "The convention reads 'abreast of or ahead of it within p.right_side_access_reach' for an obstruction through st.region_geometry ground distance only. An obstruction to the right within that distance therefore counts even when it lies behind the rider. For road users, the rule uses rel.bearing's longitudinal component >= 0 (a declared narrowing). That component is measured from reference point to reference point, so a road user whose reference point is slightly behind the rider's, but still alongside it, is not counted as abreast.",
+   "check": "Decide whether the obstruction branch needs an 'ahead' reading the convention does not give (no claimed atom yields it), and whether 'abreast' should allow body overlap instead of comparing reference points."}
+]}

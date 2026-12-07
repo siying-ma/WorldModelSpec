@@ -1,0 +1,178 @@
+{
+ "node_id": "NRS_484D_165_4",
+ "law_refs": [
+  "NRS-484D-165-4"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "4. Any lighted headlamps",
+   "role": "condition"
+  },
+  {
+   "id": "d2",
+   "text": "upon a",
+   "role": "boilerplate"
+  },
+  {
+   "id": "d3",
+   "text": "parked",
+   "role": "trigger"
+  },
+  {
+   "id": "d4",
+   "text": "vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "d5",
+   "text": "shall be depressed or dimmed",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "sig.headlamp"
+   ],
+   "derived": [],
+   "justification": "Lighted headlamps: sig.headlamp 'headlamp state in {off, low_beam, high_beam}' at a state other than off."
+  },
+  {
+   "span": "d3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "A parked vehicle is a vehicle standing, halted otherwise than while receiving or discharging passengers: drv.motion.standing, 'the road user is at rest (drv.motion.at_rest ...) and none of its doors is open', the mapping the word 'parked' received for NRS_484B_473_2. The concept does not tell a halt in traffic from a parked halt; the words name no duration, so none is added."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the defined term of DEF-NRS-484A-320, 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway', the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "sig.headlamp"
+   ],
+   "derived": [],
+   "justification": "Depressed or dimmed headlamps are the lower beam: sig.headlamp at low_beam, never high_beam; the same words were mapped to sig.headlamp for NRS_484B_473_2."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is standing (drv.motion.standing with p.halt_speed_tolerance) and its sig.headlamp state is not off.",
+ "obligation": "s's sig.headlamp state is low_beam.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a car, stands at rest with every door closed and sig.headlamp at high_beam."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s stands at rest with every door closed and sig.headlamp at low_beam."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s moves along a roadway with sig.headlamp at high_beam."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s stands at rest with every door closed; its headlamp state is not observed.",
+   "masked": [
+    "sig.headlamp"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "s stands at rest with every door closed and sig.headlamp off."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking sources"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

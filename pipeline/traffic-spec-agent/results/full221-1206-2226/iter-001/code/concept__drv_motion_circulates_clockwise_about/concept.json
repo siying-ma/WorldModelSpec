@@ -1,0 +1,73 @@
+{
+ "concept_id": "drv.motion.circulates_clockwise_about",
+ "kind": "formula",
+ "contract": "Road user u travels clockwise about the reference point of region r at the observation, as seen from above in the world frame, in which counter-clockwise is the positive sense (as kin.yaw_rate counts it). It holds where the component of u's velocity (kin.velocity, m/s) perpendicular to the line from r's reference point (st.region_geometry) to u's reference point (kin.position), signed positive in the counter-clockwise sense about r's reference point, is negative and its magnitude exceeds speed_tolerance, a magnitude that stands only for the source's speed resolution. It is computed without a division: the cross product of the offset from r's reference point to u's reference point with u's velocity is negative, and its square exceeds the square of speed_tolerance times the squared length of that offset. It fails where that component is zero, positive, or within speed_tolerance of zero, so that motion straight toward or away from the reference point, a halt, and a reference point of u coinciding with r's all read false; it is unknown where u's position or velocity, or r's reference point, is unobserved. Not denoted: whether u is in r (its occupancy is the caller's), the radial part of u's motion, u's heading (the direction its body points), where in r its reference point lies, or for how long u has travelled so.",
+ "args": [
+  {
+   "name": "u",
+   "sort": "track"
+  },
+  {
+   "name": "r",
+   "sort": "region"
+  }
+ ],
+ "params": [
+  {
+   "name": "speed_tolerance",
+   "unit": "m/s",
+   "meaning": "the magnitude of the clockwise velocity component at or below which no clockwise travel is read: the source's speed resolution only"
+  }
+ ],
+ "elements": [
+  {
+   "span": "the component of u's velocity (kin.velocity, m/s)",
+   "atoms": [
+    "kin.velocity"
+   ],
+   "concepts": [],
+   "justification": "kin.velocity is the 'velocity vector' in m/s in the world frame; the sense of travel about a point is the sign of its component across the line to that point. It is the motion, not the heading: kin.heading is not read, so a body pointing one way and moving another is judged by its motion."
+  },
+  {
+   "span": "u's reference point (kin.position)",
+   "atoms": [
+    "kin.position"
+   ],
+   "concepts": [],
+   "justification": "kin.position is the 'position of the body's reference point' in the world frame: one end of the offset whose cross product with the velocity gives the sense of travel."
+  },
+  {
+   "span": "r's reference point (st.region_geometry)",
+   "atoms": [
+    "st.region_geometry"
+   ],
+   "concepts": [],
+   "justification": "st.region_geometry carries 'the reference point and the boundary polygon of a structure region in the world frame': the reference point is the centre the sense is taken about. It is not read as occupancy ('Not a stand-in for: occupancy'), which stays the caller's."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "r's reference point lies due west of u; u moves due south at a speed well above speed_tolerance: the offset-velocity cross product is negative and its square exceeds the bound, so u travels clockwise about r's reference point."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "Same positions; u moves due north at a speed well above speed_tolerance: the cross product is positive, the travel is counter-clockwise, and the concept is false."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same positions; u's velocity is not observed on the source: the sense of travel cannot be computed.",
+   "masked": [
+    "kin.velocity"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_43_010_A"
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 103232,
+  "stop_reason": "end_turn",
+  "session_id": "1be0d3b4-f78c-49ac-8315-9412490b585b",
+  "total_cost_usd": 0.8618508800000001,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 60433,
+   "cache_read_input_tokens": 241384,
+   "output_tokens": 12586,
+   "output_tokens_details": {
+    "thinking_tokens": 5137
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 60433,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 759,
+     "cache_read_input_tokens": 63887,
+     "cache_creation_input_tokens": 1257,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1257
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 12586,
+    "cacheReadInputTokens": 241384,
+    "cacheCreationInputTokens": 60433,
+    "webSearchRequests": 0,
+    "costUSD": 0.8618508800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5137,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 60433,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the second of six runs: \"6 witnesses, 7 names, composes nothing.\"\n\n**The rule** (`NRS_484B_113_2.lean`):\n- **Who it covers:** `s` is a vehicle under the `DEF-NRS-484A-320::vehicle` definition.\n- **When it applies:** the car's footprint overlaps some intersection or some crosswalk.\n- **What it forbids:** the car reversing (with `p.halt_speed_tolerance` as the speed tolerance) while any one of these holds:\n  - **(a)** it enters an intersection at this observation;\n  - **(b)** its footprint overlaps a crosswalk;\n  - **(c)** the scene is within city limits, it overlaps an intersection, and its yaw rate exceeds `p.yaw_rate_resolution`.\n\nIn (a) I also require that the car overlaps the intersection, alongside the \"enters region\" concept. That condition is already implied, so it changes no result. I added it so the intersection is explicitly tied to the car, which the gate requires of every region the rule searches for.\n\n**The witnesses:** I built all six planned scenarios:\n- **`forbid`:** a car reversing at 1.5 m/s enters the intersection.\n- **`permit`:** a car drives forward over the crosswalk into the intersection.\n- **`idle`:** a car reverses on a lane far from both.\n- **`blind`:** a car sits over the crosswalk with its velocity hidden.\n- **`branch_1`:** a car reverses over a mid-block crosswalk.\n- **`branch_2`:** a car reverses inside the intersection while turning at 15°/s.\n\n**Gate runs:**\n1. **Failed** (`WITNESS_FAIL`) on `branch_2`. Its car turned at 15°/s while its heading stayed fixed, and the gate rejects that as an impossible trace. I reduced `branch_2` to a single scene, so there is no interval over which the heading would have to change. Because entering can't be detected at the first observation, that scene still tests the corner case (c) on its own.\n2. **OK.**\n\nI made no reading choices beyond what the node already records, and I have no doubts left open, so I wrote no `node_report.json`. The run log is in `task_result.md` in the working directory.",
+  "ttft_ms": 39161,
+  "type": "result",
+  "duration_ms": 123038,
+  "uuid": "3656fb64-cbd9-45c7-8eb2-9d16445a3747",
+  "ttft_stream_ms": 1281,
+  "time_to_request_ms": 411,
+  "first_content_frame_ms": 1282,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 12586,
+    "cacheReadInputTokens": 241384,
+    "cacheCreationInputTokens": 60433,
+    "webSearchRequests": 0,
+    "costUSD": 0.8618508800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5137,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 60433,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:43:59.949Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 358272,
+  "stop_reason": "end_turn",
+  "session_id": "4ad3d3b0-6b00-4b8d-a160-47a50470be4f",
+  "total_cost_usd": 2.3868968200000005,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 137937,
+   "cache_read_input_tokens": 1300531,
+   "output_tokens": 40310,
+   "output_tokens_details": {
+    "thinking_tokens": 27423
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 137937,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1028,
+     "cache_read_input_tokens": 140193,
+     "cache_creation_input_tokens": 2455,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2455
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 40310,
+    "cacheReadInputTokens": 1300531,
+    "cacheCreationInputTokens": 137937,
+    "webSearchRequests": 0,
+    "costUSD": 2.3868968200000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27423,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 137937,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_019iTKnGzUBkVEFD7qCqBu9A",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_310_1 --help 2>&1 | head -0",
+     "description": "(not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on NRS_484B_310_1 (9 witnesses, 16 names, composes nothing), using 2 of the 6 gate runs.\n\n**Gate runs**\n1. `UNUSED_CLAIM drv_motion_at_rest`: the rule only reached that concept through `halted_short_of_entrance_mark`, which calls it. I now write the halt as `at_rest(s) ∧ halted_short_of_entrance_mark(s,c,x)`. Its contract already makes the second imply the first, so this changes nothing in meaning.\n2. `OK`.\n\nEarly on I also sent one malformed shell command (the gate command with extra text after it). The hook refused it before it ran, so it didn't count against the budget.\n\n**How the rule reads**\n- **Class:** `s` is in both the traffic and vehicle aggregates.\n- **Applies when:** `s` enters intersection `x` from a carrier `c` it occupied at the observation before. `c` must lead into `x`, and a signal head governing `c` must show `flashing_red`.\n  - Core has no \"previous observation\" operator, so \"occupied `c` at the observation before\" is written as `rises(occupies s x ∨ ¬occupies s c)`. Next to the entry, that means exactly the same thing.\n- **Obligation:** for every such `c` and `x`, the rule reads `since(¬Start ∧ ¬EntryC) halted` at the observation before the entry.\n  - The search runs back to whichever is later: the approach start or the previous entry through `c`.\n  - The approach start is the last point where `s` was on `c` and outside the stop zone of every mark of `c`'s entrance, or of `x`'s edge if no mark is recorded.\n  - If no halt is found within the recording, the result is violated, as the record says.\n- I made no narrowings. I added `purposes := [.deviceInstruction]` from the node; the harness skeleton had left it out.\n\n**Witnesses:** the 7 planned ones plus `branch_1` and `branch_2`. Each extra one has `s` halt, back away beyond the stop zone, then enter without stopping again (violated). `branch_1` uses a stop line and `branch_2` the edge of `x` with no mark; without them some approach-start checks would be tested by no witness. In `blind`, the stop line sits 7.5 m short of `x`, beyond the 5 m stop-point tolerance. A halt at the line therefore counts only if the line marks `c`, and with that hidden the verdict is unknown.\n\n**Doubts for review (`node_report.json`):**\n- The `at_rest` conjunct is redundant and is there only because the record claims that concept separately. The record could drop the claim.\n- Someone should confirm that the `rises` / `since` encoding matches how the record picks `c` and where it ends the search.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_310_1/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 35142,
+  "type": "result",
+  "duration_ms": 384071,
+  "uuid": "876379eb-c120-4a4a-9433-88e36d57276e",
+  "ttft_stream_ms": 1524,
+  "time_to_request_ms": 421,
+  "first_content_frame_ms": 1524,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 40310,
+    "cacheReadInputTokens": 1300531,
+    "cacheCreationInputTokens": 137937,
+    "webSearchRequests": 0,
+    "costUSD": 2.3868968200000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 27423,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 137937,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:44:43.032Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

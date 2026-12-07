@@ -1,0 +1,85 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 2 names, reads 2 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "rel.ahead_behind_in_lane",
+   "rel.same_direction"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$a0\"}],\"atom\":\"rel_ahead_behind_in_lane\",\"params\":[]},{\"and\":[{\"args\":[{\"var\":\"$a0\"},{\"var\":\"$a1\"}],\"atom\":\"rel_same_direction\",\"params\":[{\"param\":\"$p0\"}]},{\"body\":{\"not\":{\"and\":[{\"args\":[{\"var\":\"$b0\"},{\"var\":\"$a0\"}],\"atom\":\"rel_ahead_behind_in_lane\",\"params\":[]},{\"args\":[{\"var\":\"$a1\"},{\"var\":\"$b0\"}],\"atom\":\"rel_ahead_behind_in_lane\",\"params\":[]}]}},\"forall_user\":\"$b0\"}]}]}",
+  "body_json": {
+   "and": [
+    {
+     "args": [
+      {
+       "var": "b"
+      },
+      {
+       "var": "a"
+      }
+     ],
+     "atom": "rel_ahead_behind_in_lane",
+     "params": []
+    },
+    {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "a"
+        },
+        {
+         "var": "b"
+        }
+       ],
+       "atom": "rel_same_direction",
+       "params": [
+        {
+         "param": "heading_tolerance"
+        }
+       ]
+      },
+      {
+       "body": {
+        "not": {
+         "and": [
+          {
+           "args": [
+            {
+             "var": "c"
+            },
+            {
+             "var": "a"
+            }
+           ],
+           "atom": "rel_ahead_behind_in_lane",
+           "params": []
+          },
+          {
+           "args": [
+            {
+             "var": "b"
+            },
+            {
+             "var": "c"
+            }
+           ],
+           "atom": "rel_ahead_behind_in_lane",
+           "params": []
+          }
+         ]
+        }
+       },
+       "forall_user": "c"
+      }
+     ]
+    }
+   ]
+  },
+  "context": "836d85696308adffe6df61aa",
+  "candidate_digest": "1871b98cccce9b64b2ec9ab82b5634a2da3f7bc0514a66f29887f7a23c856692"
+ }
+}

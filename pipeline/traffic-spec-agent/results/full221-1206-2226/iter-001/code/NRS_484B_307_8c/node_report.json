@@ -1,0 +1,11 @@
+{"doubts": [
+  {"span": "k11",
+   "why": "The record reads 'situated on the extreme left' as st.lane_adjacency ordinal 1. The node declares no literals, and a count of 1 would be a bare literal. So the rule writes it through the same atom's side relation: no lane l2 is the left neighbour of the occupied lane (st_lane_adjacency l 'left' l2 is false for every lane l2). Core's st_lane_left_of makes this false for every l2 exactly when no left neighbour is recorded and the ordinal is 1. Where the neighbour record and the ordinal disagree, though, the two readings could differ: for example, a lane recorded with ordinal 2 but no recorded left neighbour leaves the formula unknown rather than false.",
+   "check": "Decide whether the neighbour form is an acceptable writing of 'ordinal 1'. If it is not, add the literal 1 (count) to the node's literals so the rule can compare st_lane_adjacency_ordinal with it directly."},
+  {"span": "k8",
+   "why": "'Opposed designated directions' is written as the dot product of the two carriers' st.lane_direction being below zero. 'Points to the right / left of c's designated direction' is written as the sign of the 2-D cross product c × r (below zero means right, above zero means left). The words give no angular bound beyond the side, so any rightward component counts as 'to the right'.",
+   "check": "Confirm that the signs of these products state the record's 'opposed' and 'to the right/left'. If they do not, a tolerance parameter is needed."},
+  {"span": "k5",
+   "why": "'The lane it occupied on c' (k5), and for k11 the one-way roadway and lane, are read at the halt observation, inside the `since` that carries k2. During the turn in the intersection the subject occupies no lane.",
+   "check": "Confirm that reading the lane position at the observation of the required stop is the record's intent."}
+]}

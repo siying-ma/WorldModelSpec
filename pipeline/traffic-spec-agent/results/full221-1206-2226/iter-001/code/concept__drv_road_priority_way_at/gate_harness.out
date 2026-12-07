@@ -1,0 +1,57 @@
+'TrafficSpec.Concepts.road.priority_way_at.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.road.priority_way_at.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.road.priority_way_at.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"args":[{"name":"x","sort":{"sort":"region"}},{"name":"h","sort":{"sort":"region"}}],"body":{"and":[{"body":{"same":[{"var":"i"},{"var":"x"}]},"exists_region":{"lit":"intersection"},"var":"i"},{"and":[{"body":{"same":[{"var":"w"},{"var":"h"}]},"exists_region":{"lit":"highway"},"var":"w"},{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"body":{"implies":[{"and":[{"not":{"same":[{"var":"c"},{"var":"x"}]}},{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"not":{"args":[{"var":"c"}],"derived":"drv_road_yield_controlled_carrier","params":[]}}]},"forall_region":{"lit":"travel_region"},"var":"c"},{"body":{"and":[{"not":{"same":[{"var":"d"},{"var":"x"}]}},{"and":[{"args":[{"var":"d"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"not":{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"args":[{"var":"d"}],"derived":"drv_road_yield_controlled_carrier","params":[]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"d"}]}]}]}]},"contract":"At the observation, the way h (a highway region) is the way with priority at the intersection x as the devices show it: x lies on h (st.on_way); no travel region that lies on h and enters x (st.lane_enters) is a yield-controlled carrier (drv.road.yield_controlled_carrier); and at least one travel region that enters x and does not lie on h is one. False where one of these fails decidedly; unknown where a region's way, its entry or a device it depends on is unobserved and could change the answer. Not denoted: a designation of the way recorded anywhere but in its devices, an intersection where every approach or none is yield-controlled, or the alternating priority a steady signal gives.","definition":null,"id":"drv.road.priority_way_at","kind":"formula","narrowings":[{"kind":"reading","span":"travel region that lies on h and enters x","why":"x itself is a travel region (an intersection refines it) but no approach into itself; st.lane_enters is never recorded of an intersection, so x is excluded from both quantifiers by `same` rather than left unknown"}],"params":[],"residues":[],"supersedes":null}
+ATOMS	st_intersection,st_highway,st_on_way,st_travel_region,st_lane_enters,drv_road_yield_controlled_carrier
+READS	st_intersection,st_highway,st_on_way,st_travel_region,st_lane_enters,dev_stop_sign,dev_governs,dev_yield_sign,dev_traffic_signal,dev_traffic_signal_shows
+AGGREGATES	
+HARDAGG	
+BODY	{"and":[{"body":{"same":[{"var":"i"},{"var":"x"}]},"exists_region":{"lit":"intersection"},"var":"i"},{"and":[{"body":{"same":[{"var":"w"},{"var":"h"}]},"exists_region":{"lit":"highway"},"var":"w"},{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"body":{"implies":[{"and":[{"not":{"same":[{"var":"c"},{"var":"x"}]}},{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"not":{"and":[{"body":{"same":[{"var":"r#0"},{"var":"c"}]},"exists_region":{"lit":"travel_region"},"var":"r#0"},{"or":[{"body":{"args":[{"var":"d#0"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#0"},{"or":[{"body":{"args":[{"var":"e#0"},{"var":"c"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#0"},{"body":{"and":[{"args":[{"var":"h#0"},{"var":"c"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#0"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#0"}]}]}]}}]},"forall_region":{"lit":"travel_region"},"var":"c"},{"body":{"and":[{"not":{"same":[{"var":"d"},{"var":"x"}]}},{"and":[{"args":[{"var":"d"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"not":{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"and":[{"body":{"same":[{"var":"r#1"},{"var":"d"}]},"exists_region":{"lit":"travel_region"},"var":"r#1"},{"or":[{"body":{"args":[{"var":"d#1"},{"var":"d"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"stop_sign"},"var":"d#1"},{"or":[{"body":{"args":[{"var":"e#1"},{"var":"d"}],"atom":"dev_governs","params":[]},"exists_device":{"lit":"yield_sign"},"var":"e#1"},{"body":{"and":[{"args":[{"var":"h#1"},{"var":"d"}],"atom":"dev_governs","params":[]},{"args":[{"var":"h#1"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]}]},"exists_device":{"lit":"traffic_signal"},"var":"h#1"}]}]}]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"d"}]}]}]}]}
+RAWBODY	{"and":[{"body":{"same":[{"var":"i"},{"var":"x"}]},"exists_region":{"lit":"intersection"},"var":"i"},{"and":[{"body":{"same":[{"var":"w"},{"var":"h"}]},"exists_region":{"lit":"highway"},"var":"w"},{"and":[{"args":[{"var":"x"},{"var":"h"}],"atom":"st_on_way","params":[]},{"and":[{"body":{"implies":[{"and":[{"not":{"same":[{"var":"c"},{"var":"x"}]}},{"and":[{"args":[{"var":"c"},{"var":"h"}],"atom":"st_on_way","params":[]},{"args":[{"var":"c"},{"var":"x"}],"atom":"st_lane_enters","params":[]}]}]},{"not":{"args":[{"var":"c"}],"derived":"drv_road_yield_controlled_carrier","params":[]}}]},"forall_region":{"lit":"travel_region"},"var":"c"},{"body":{"and":[{"not":{"same":[{"var":"d"},{"var":"x"}]}},{"and":[{"args":[{"var":"d"},{"var":"x"}],"atom":"st_lane_enters","params":[]},{"and":[{"not":{"args":[{"var":"d"},{"var":"h"}],"atom":"st_on_way","params":[]}},{"args":[{"var":"d"}],"derived":"drv_road_yield_controlled_carrier","params":[]}]}]}]},"exists_region":{"lit":"travel_region"},"var":"d"}]}]}]}]}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.road.priority_way_at@w
+WITNESS	fails	drv.road.priority_way_at@w
+WITNESS	blind	drv.road.priority_way_at@w
+OCC	?i
+OCC	i,x
+OCC	?w
+OCC	w,h
+OCC	x,h
+OCC	?c
+OCC	c,x
+OCC	c,h
+OCC	c,x
+OCC	c
+OCC	?d
+OCC	d,x
+OCC	d,h
+OCC	d
+INST	drv.road.priority_way_at@w	ok
+TIME	checks	11
+TIME	lint	48
+SCEN	holds	drv.road.priority_way_at@w	compliant	compliant	ok
+TIME	scenario:drv.road.priority_way_at@w/holds	24
+SCEN	fails	drv.road.priority_way_at@w	violated	violated	ok
+TIME	scenario:drv.road.priority_way_at@w/fails	14
+SCEN	blind	drv.road.priority_way_at@w	unknown	unknown	ok
+TIME	scenario:drv.road.priority_way_at@w/blind	27
+TIME	witnesses	65
+DONE_WITNESSES
+'TrafficSpec.Concepts.road.priority_way_at.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.road.priority_way_at.instances' does not depend on any axioms
+'TrafficSpecWitness.Concepts.road.priority_way_at.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	drv.road.priority_way_at@w	7	2
+TIME	adequacy_start	40
+TIME	adequacy	296
+DONE

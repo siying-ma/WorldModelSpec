@@ -1,0 +1,204 @@
+{
+ "node_id": "NRS_484B_350_1b",
+ "law_refs": [
+  "NRS-484B-350-1b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "1. The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "g2",
+   "text": "(b) Shall not proceed until the highway is clear of all persons",
+   "role": "obligation"
+  },
+  {
+   "id": "g3",
+   "text": "including, without limitation, the school crossing guard",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "4. As used in this section, “school crossing guard” means a volunteer or paid employee of a local authority, local law enforcement agency or school district whose duties include assisting pupils to cross a highway",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' claims the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'); 'driver' (DEF-NRS-484A-080) is no aggregate and is read through the vehicle's controlled motion. As the index maps '1. The driver of a vehicle'."
+  },
+  {
+   "span": "g2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "ru.pedestrian"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'proceed' is the vehicle moving on after the halt made for the school crossing guard: not proceeding is remaining at rest (drv.motion.at_rest, 'complete cessation from movement' within p.halt_speed_tolerance). 'the highway' is st.highway, 'the entire public way between its boundary lines, including sidewalks and shoulders', as DEF-NRS-484A-095 defines it ('the entire width between the boundary lines of every way'): the whole width, sidewalks included, since the words state no narrower part; its 'Not a stand-in for: the roadway' does not apply. It is the highway the vehicle is on where the guard directs traffic. 'clear of all persons' is no person's footprint overlapping it (rel.occupies): the persons a crossing guard assists and who cross on foot are pedestrians, ru.pedestrian ('a person on foot, in a manual or motorized wheelchair'); its 'Not a stand-in for: a person on a bicycle or scooter' does not apply, as such riders and the occupants of vehicles are read as traffic, not as the persons the highway must be clear of."
+  },
+  {
+   "span": "g3",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.on_way",
+    "ru.pedestrian"
+   ],
+   "derived": [],
+   "justification": "'the school crossing guard' is the guard whose direction the vehicle obeyed: a dev.human_direction of role school_crossing_guard ('a person directing traffic and the direction given') that governs (dev.governs, 'the travel regions whose traffic the device controls') a travel region (st.travel_region) the vehicle's footprint overlaps (rel.occupies), that region lying on the highway (st.on_way). The halt in obedience to it is the vehicle at rest while that direction showed stop. The guard is also one of the persons the highway must be clear of, read through the source's track of the guard as a pedestrian (ru.pedestrian). dev.human_direction's 'Not a stand-in for: a permission or a consent' does not apply: the rule reads the direction's indication and the guard's presence, and reads a proceed indication as no permission to move while persons remain."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "dev.human_direction"
+   ],
+   "derived": [],
+   "justification": "The definition fixes who a school crossing guard is; dev.human_direction's role value school_crossing_guard is the source's identification of a person directing traffic as such a guard, 'a role is never read as another'. Employment by 'a local authority, local law enforcement agency or school district' and the duty of 'assisting pupils to cross a highway' are what that role names; the rule reads the role the source records."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "g2",
+   "name": "persons_on_highway_after_guard_stop",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle has halted while a school crossing guard's stop direction governed a travel region it overlapped, has overlapped a travel region governed by that guard's direction at every observation since, and a pedestrian's footprint overlaps the highway on which that region lies: the vehicle is required to be at rest."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "Vehicle s's footprint overlaps a travel region r governed (dev.governs) by a dev.human_direction of role school_crossing_guard (any indication), r lying on a highway h (st.on_way); and since an observation at which s was at rest (drv.motion.at_rest) while a school crossing guard's direction with indication stop governed a travel region s overlapped, s has overlapped a travel region governed by a school crossing guard's direction at every observation (since).",
+ "obligation": "s is at rest (drv.motion.at_rest with p.halt_speed_tolerance), or no road user of class ru.pedestrian (the guard included where the source tracks the guard as one) has its footprint overlapping the highway h, re-bound with its whole selection: each highway on which a travel region lies that s overlaps and a school crossing guard's direction governs.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "g1",
+   "why": "'driver' is read through the vehicle's controlled motion: a vehicle moving on the road is taken to be driven, and the duty binds its conduct whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "g2",
+   "why": "'all persons' is read as the persons on foot the source tracks as pedestrians; persons riding or occupying vehicles are traffic and are not read. The guard counts only where the source tracks the guard's body as a pedestrian.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A vehicle halted for a school crossing guard's stop sign; the guard turns to proceed while children are still walking on the roadway of the highway, and the vehicle moves on."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The vehicle stays at rest until no pedestrian, the guard included, overlaps the highway, and then moves on."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A vehicle drives along a highway where no school crossing guard directs traffic."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the class of the road users walking on the highway is not observed, so whether persons remain on it is unknown.",
+   "masked": [
+    "ru.pedestrian"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "After halting for the guard, the vehicle moves on with no pedestrian in the scene at all."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A vehicle passes a school crossing guard who directs proceed throughout, without having halted for a stop direction: no stop was made, so the vehicle does not proceed after one."
+  },
+  {
+   "name": "stop_persons_on_highway_after_guard_stop_halt",
+   "expected": "compliant",
+   "narrative": "A vehicle halted for a school crossing guard's stop direction; the guard now shows proceed while a child still walks on the roadway of the highway; the vehicle stays at rest."
+  },
+  {
+   "name": "stop_persons_on_highway_after_guard_stop_drive",
+   "expected": "violated",
+   "narrative": "The same situation, the vehicle driving on at an urban speed."
+  },
+  {
+   "name": "stop_persons_on_highway_after_guard_stop_creep",
+   "expected": "violated",
+   "narrative": "The same situation, the vehicle creeping forward at a walking pace."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of the acquisition profile"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

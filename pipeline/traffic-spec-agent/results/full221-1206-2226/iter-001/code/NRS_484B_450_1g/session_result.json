@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 247461,
+  "stop_reason": "end_turn",
+  "session_id": "13d0698f-6af3-4a1a-9924-47b31ad8643d",
+  "total_cost_usd": 1.8395830200000003,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 109941,
+   "cache_read_input_tokens": 1053521,
+   "output_tokens": 29101,
+   "output_tokens_details": {
+    "thinking_tokens": 15233
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 109941,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 781,
+     "cache_read_input_tokens": 112129,
+     "cache_creation_input_tokens": 2523,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2523
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 29101,
+    "cacheReadInputTokens": 1053521,
+    "cacheCreationInputTokens": 109941,
+    "webSearchRequests": 0,
+    "costUSD": 1.8395830200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15233,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 109941,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484B_450_1g` on the second of six runs.\n\n- **Run 1 — VACUOUS:** the railway-signal witness had the lights flashing and the gate down at the same time, so neither condition on its own changed the verdict. I split it into `branch_7` (lights flashing, gate up) and `branch_11` (gate down, lights dark).\n- **Run 2 — OK:** 17 witnesses pass. The gate also noted that 4 witnesses were left undecided when it used the run's own library of rules instead of the witnesses' own.\n\n**The rule**\n- **Who it applies to:** `s` is the subject and a vehicle.\n- **When it applies:** a signal head mounted at the roadside governs the lane `s` is in, or governs the intersection that lane enters. The head is also ahead of `s` along the lane, and the front of `s` is within 30 ft of it. The node says \"distance less half the length ≤ 30 ft\"; I wrote it as \"2 × distance − length ≤ 30 ft + 30 ft\", the same comparison, because only declared literals are allowed and a literal 2 is not one.\n- **Duty:** `s` is neither at rest nor standing. Any of the four exceptions meets the duty: a conflict with other traffic, a halt another rule requires, a police officer's stop direction, or a halt the device directs (a stop sign, a red signal at the stopping place, or an active railway signal or gate).\n- I added the standing-or-parking purpose the node declares and no reading choices of my own.\n\n**Witnesses:** the 10 planned scenarios plus 7 extra `branch_` ones (5–11), so every exception and both ways the head can govern `s`'s lane change at least one verdict. Every witness includes one small rule that the \"in compliance with law\" exception reads: a flagger's stop direction requires a halt.\n\n**Open doubt (span s5, \"in compliance with law\"):** this exception asks whether any rule in the library requires `s` to halt. Where the run's library can't answer that, the exception is unknown, so a halt that should be a violation comes out unknown. That explains the 4 undecided witnesses. I wrote it up in `node_report.json` for review.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_450_1g`:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 41946,
+  "type": "result",
+  "duration_ms": 297302,
+  "uuid": "6e790cc2-366c-44f3-8e44-d0da79b3427b",
+  "ttft_stream_ms": 1347,
+  "time_to_request_ms": 466,
+  "first_content_frame_ms": 1348,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 29101,
+    "cacheReadInputTokens": 1053521,
+    "cacheCreationInputTokens": 109941,
+    "webSearchRequests": 0,
+    "costUSD": 1.8395830200000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15233,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 109941,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:52:27.774Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

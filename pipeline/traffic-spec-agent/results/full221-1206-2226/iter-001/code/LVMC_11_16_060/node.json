@@ -1,0 +1,148 @@
+{
+ "node_id": "LVMC_11_16_060",
+ "law_refs": [
+  "LVMC-11-16-060"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.subject"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The prima facie speed limit is twenty-five miles per hour",
+   "role": "obligation"
+  },
+  {
+   "id": "s2",
+   "text": "on all streets and highways",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "unless a different speed limit is posted as set forth in this Title",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "kin.speed"
+   ],
+   "derived": [],
+   "justification": "A speed limit bounds the road user's speed: kin.speed, the \"magnitude of velocity\"; the figure is the law's literal."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "\"on all streets and highways\": s's footprint overlaps (rel.occupies) a highway (st.highway, \"the entire public way between its boundary lines\"; DEF-NRS-484A-095, \"the entire width between the boundary lines of every way dedicated to a public authority\"); a street (DEF-NRS-484A-265) is such a highway inside a city, so the one atom carries both. It is the way, not only the roadway (its exclusion)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "dev.speed_limit_sign",
+    "dev.speed_limit_beacon",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "\"a different speed limit is posted\": a speed limit sign (dev.speed_limit_sign, \"sign stating a maximum or minimum speed, with value and unit; kind ∈ {maximum, minimum, structure_maximum, zone}\") of a kind that states a limit (maximum, structure_maximum or zone; a minimum states no limit) governs (dev.governs) a travel region s occupies, its limit in effect there under the ontology's reading of the sign a beacon belongs to (dev.speed_limit_beacon, flashing), and its value differs from the literal twenty-five miles per hour. \"as set forth in this Title\": the sign's presence is the evidence of its lawful posting."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s3",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.subject"
+   ]
+  }
+ ],
+ "applicability": "s occupies a highway (rel.occupies, st.highway). Not applicable where a speed limit sign of kind maximum, structure_maximum or zone governs a travel region s occupies, its limit in effect there (where beacons govern that region and that sign is the only speed limit sign governing it, only while they flash; undecided where two or more such signs govern a region a beacon governs), and its value (dev_speed_limit_sign_value) differs from twenty-five miles per hour.",
+ "obligation": "s's speed (kin.speed) is at most twenty-five miles per hour.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "A prima facie limit makes speed above it presumptively unlawful; the rule reads any speed above it as violated and does not model the rebuttal.",
+   "kind": "reading"
+  },
+  {
+   "span": "s3",
+   "why": "That the limit is posted as the Title provides is read from the sign's presence on the road; which sign a beacon belongs to follows the ontology's reading, disclosed.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s drives on a city street no speed limit sign governs, well above the literal limit."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same street, s below the limit."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A maximum speed limit sign stating a higher limit governs s's lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A speed limit sign stating a higher limit stands by the street but what it governs is unobserved; s is above twenty-five miles per hour.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A maximum sign stating exactly the literal limit governs s's lane; s is above it."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "s drives in a private lot that lies on no highway."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s1",
+   "text": "twenty-five miles per hour",
+   "value": 25,
+   "unit": "mph"
+  }
+ ],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

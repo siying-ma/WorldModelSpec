@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s10",
+   "why": "The record carries the stop definition's exception into 'a standing vehicle' and names 'an active railway signal or gate' without saying which states are active. The rule reads active as lights flashing, or the gate lowering or down; the bell and the raising gate are not read. It also reads 'red_arrow' as a red arrow in any of the four directions, because the record names no direction. These choices fall in the applicability, which the gate does not let a coder narrow.",
+   "check": "Decide whether 'active' railway device and 'red_arrow' should be stated in the record (which gate/light/bell states; which arrow directions) so that the applicability does not rest on the coder's choice."},
+  {"span": "s11",
+   "why": "'the nearer of the roadway edge and any road user at rest abreast' is written as: every road edge lying on h on that side, and every abreast at-rest road user on that side, clears p.free_passage_width. This is equivalent to the least clear width clearing it. A side with no road edge recorded on it reads as unbounded by an edge.",
+   "check": "Confirm that a side with no recorded road edge should count as clear up to the road users, or whether the record should require an edge on that side."}
+]}

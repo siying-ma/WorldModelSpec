@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-082::electric_bicycle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bicycle contract leaves electric-bicycle membership unsettled, while the quoted exhaustive classification under the reviewed definition labels qualifying members or marks their classification unobserved.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is an NRS vehicle, which excludes both the NRS electric bicycles and the NRS electric scooters among which every device admitted by the reviewed definition falls.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas the admitting words require a device.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"contradicted\",\n      \"reason\": \"The motor-vehicle exclusion governs a combination’s drawing unit rather than necessarily the combination tracked as one road user, and the exhaustive electric-bicycle classification accounts for any such combination the definition admits.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract expressly carries LVMC 11.02.082, including its conditions and exclusions.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is an electric scooter under LVMC 11.02.083, the meaning supplied for the reviewed definition’s express scooter exclusion.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited authorized-emergency-vehicle definition requires an NRS vehicle, which excludes both possible NRS kinds of devices admitted by the reviewed definition.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract supplies no controlling legal motor-vehicle definition that settles admission, and the quoted exhaustive electric-bicycle contract labels potentially qualifying members or marks their classification unobserved.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member must be a motor vehicle under the supplied nested definition, which excludes the NRS electric bicycles and electric scooters encompassing devices admitted here.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes membership in the moped kind expressly excluded by the reviewed definition.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract excludes electric bicycles and electric scooters, while every device admitted here belongs to one of those NRS kinds.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a motorcycle under NRS 484A.135, the supplied meaning of the reviewed definition’s express motorcycle exclusion.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract’s motor-vehicle description does not import NRS 484A.130, and the quoted exhaustive classification under LVMC 11.02.082 accounts for potentially admitted members through a label or an unobserved classification.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is the person rather than any mobility device, so the device-only admitting words reach no member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not a device upon which a person may ride.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The admitting words impose no rail restriction, and the quoted exhaustive electric-bicycle classification accounts for potentially qualifying rail devices through a label or an unobserved classification.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a motor vehicle under the supplied nested definition, which excludes both NRS kinds encompassing devices admitted by the reviewed definition.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited taxicab definition requires a motor vehicle whose supplied meaning excludes the NRS electric bicycles and electric scooters encompassing devices admitted here.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited definition requires a motor vehicle under a supplied meaning that excludes both possible NRS kinds of devices admitted here.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member must satisfy the cited definition’s motor-vehicle requirement, whose supplied meaning excludes devices admitted here as NRS electric bicycles or electric scooters.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract requires a road user without motor power, whereas the admitting words require an electric motor meeting an assistance-class requirement.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is an NRS vehicle, whose exceptions exclude both NRS kinds encompassing devices admitted by the reviewed definition.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited trimobile definition requires a motor vehicle under the supplied meaning that excludes NRS electric bicycles and electric scooters.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member is a motor vehicle under the supplied nested definition, which excludes both NRS kinds encompassing devices admitted here.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract does not settle admission of the combination as one road user, and the quoted exhaustive electric-bicycle classification labels any qualifying combination or marks its classification unobserved.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 181693,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15866,
+   "input_tokens_details": {
+    "cache_write_tokens": 15863,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15863
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 8117,
+   "output_tokens_details": {
+    "reasoning_tokens": 6719,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 23983,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_mI-3hW5hTqMjEWsqj9dTtaYQBdeNRfQcyaW4DbwVqbCYnRK6wX29NGpVcNmDgj0O-XaZfvI-w_Isy9zPfa52peLqXkqTEOgI4FL7aMZLqIPlcxrL-aVgTRViPwObeMTszEpfLjwk60dXQLtHPxT-WGCnXehoFyu_KZaWG21RpVNb3SBCs47gcmlMCGmE0VpGiZoebsNFSV7BeyV4gauvgroxDDZ1PV_XV7NVkAHUyBlubx2RZsdU9h89uiZJYbUtPkBfRlcDcHZQG7y0QRH1vZghbEcY1IIle_21ZBPP1aXIeTAR2Bz0Z_BjKc2T7PpxQilMm7UuIl_FlsW1Z2woKmlKwVMGLf91jv_UAr4bJC22kQB3YVA1wkvndD2tvYkoIcG3neDRsZvBP7TpwEPkXIXomAWDF9WJ_FygBkgf6LwyAR0=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

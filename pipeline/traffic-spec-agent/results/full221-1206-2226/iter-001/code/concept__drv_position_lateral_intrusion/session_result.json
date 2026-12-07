@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 44379,
+  "stop_reason": "end_turn",
+  "session_id": "f290ef5f-499f-4213-956b-cbedf5acd6a8",
+  "total_cost_usd": 0.55967912,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 46671,
+   "cache_read_input_tokens": 149096,
+   "output_tokens": 5279,
+   "output_tokens_details": {
+    "thinking_tokens": 1248
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 46671,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 490,
+     "cache_read_input_tokens": 50452,
+     "cache_creation_input_tokens": 930,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 930
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 5279,
+    "cacheReadInputTokens": 149096,
+    "cacheCreationInputTokens": 46671,
+    "webSearchRequests": 0,
+    "costUSD": 0.55967912,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1248,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 46671,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the `drv.position.lateral_intrusion` concept and its witness file, and the gate returned **OK** on the first run (1 of 6 used).\n\n**The concept** (`lateral_intrusion.lean`): the value is half of `kin_extent u \"width\"` minus the absolute value of `prim_region_lateral_offset u r`. The 2 is the literal the record declares (`Units.ratio 2 1`). If the offset is undefined, or u's position, heading or width or r's boundary is unobserved, the value is undefined or unknown too, as the contract says. The contract states the calculation exactly, so I didn't need to choose any reading and declared no narrowing.\n\n**The witnesses**: two eastbound lanes 3.5 m wide. Lane 101 is the car's own lane and lane 100, next to it on the left, is `r`. The car (track 1) is 1.8 m wide, drives east at 10 m/s, and is observed at t = 0, 1 and 2 s. The expected range for the value is 1 cm to 1 m.\n- **holds:** the car's reference point is 0.5 m from lane 100, so the value is 0.9 − 0.5 = 0.4 m.\n- **fails:** the car is centred in its own lane, 1.75 m from lane 100, so the value is −0.85 m.\n- **blind:** the holds scene with `kin.extent` masked, so the value is unknown.\n\n`task_result.md` is in the working directory and records the gate run and these choices.",
+  "ttft_ms": 12742,
+  "type": "result",
+  "duration_ms": 63702,
+  "uuid": "6f86af62-72a1-4ee5-a319-6f874b72d37b",
+  "ttft_stream_ms": 1132,
+  "time_to_request_ms": 365,
+  "first_content_frame_ms": 1133,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 5279,
+    "cacheReadInputTokens": 149096,
+    "cacheCreationInputTokens": 46671,
+    "webSearchRequests": 0,
+    "costUSD": 0.55967912,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1248,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 46671,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:16:02.691Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

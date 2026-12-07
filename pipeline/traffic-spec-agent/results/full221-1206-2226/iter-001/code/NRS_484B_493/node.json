@@ -1,0 +1,246 @@
+{
+ "node_id": "NRS_484B_493",
+ "law_refs": [
+  "NRS-484B-493"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "w1",
+   "text": "When official traffic-control devices are erected giving notice thereof",
+   "role": "trigger"
+  },
+  {
+   "id": "w2",
+   "text": "a person",
+   "role": "subject"
+  },
+  {
+   "id": "w3",
+   "text": "shall not stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "w4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "w5",
+   "text": "upon the left-hand side of a one-way",
+   "role": "condition"
+  },
+  {
+   "id": "w6",
+   "text": "street",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "w1",
+   "atoms": [
+    "dev.regulatory_sign",
+    "prim.conditions_hold",
+    "dev.governs",
+    "st.travel_region",
+    "st.curb_zone",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'official traffic-control devices' (DEF-NRS-484A-145: 'every sign, signal, marking and device ... placed or erected by a public authority') 'giving notice thereof', of the prohibition of standing or parking on the left-hand side, are the devices that prohibit standing or parking at the region s occupies: a dev.regulatory_sign ('a point regulation by catalogue code') of code no_standing, no_parking or no_stopping whose conditions hold for s (prim.conditions_hold) governing (dev.governs: 'the travel regions whose traffic the device controls') a st.travel_region s's footprint overlaps (rel.occupies), or a st.curb_zone ('a signed or marked length of curb') of kind no_parking or no_stopping s's footprint overlaps. A no_parking sign gives notice of a prohibition of parking; with it the rule's stand-or-park duty is read, since a sign naming parking alone still notices the prohibition 'thereof'. The sign is 'not a stand-in for a manoeuvre or a road feature': the left-hand side is read on w5."
+  },
+  {
+   "span": "w2",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'; the person is read through the vehicle's own conduct (agency reading)."
+  },
+  {
+   "span": "w3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'stand' (DEF-NRS-484A-250: 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers') is drv.motion.standing ('the road user is at rest ... and none of its doors is open (sig.door_open ...), an open door being the observable conduct of receiving or discharging passengers'); 'park' (DEF-NRS-484A-155: 'the standing of a vehicle ... otherwise than temporarily ... loading or unloading') is a kind of standing, so 'stand or park' is standing."
+  },
+  {
+   "span": "w4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exceptions), claimed as the aggregate."
+  },
+  {
+   "span": "w5",
+   "atoms": [
+    "rel.occupies",
+    "st.one_way_roadway",
+    "st.highway",
+    "st.on_way",
+    "st.lane_direction",
+    "st.road_edge",
+    "st.region_geometry",
+    "kin.position"
+   ],
+   "derived": [],
+   "justification": "'a one-way' street's roadway is st.one_way_roadway ('roadway on which traffic is restricted to one direction'), lying (st.on_way) on the st.highway h of the street, s's footprint overlapping it (rel.occupies). 'the left-hand side' is read relative to that roadway's direction of travel, st.lane_direction ('direction of travel designated for a structure a vehicle travels in ... a roadway, one-way roadway'), never s's heading, since a parked vehicle may face either way: a road edge (st.road_edge: 'curb or edge of the roadway') lying on h is on the left where the cross product of the roadway's direction with the vector from s's position (kin.position) to the edge's reference point (st.region_geometry) is positive, on the right where negative; s is upon the left-hand side where the ground distance from its body to the nearest left edge (st.region_geometry) is smaller than to every right edge. The side is read from the edge's reference point, which on a curved way may lie off the stretch beside s; this is disclosed as the rule's reading."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "w6",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "w3",
+   "why": "The rule constrains where a vehicle may stand or park: not on the left-hand side of a one-way street where devices give notice of the prohibition."
+  },
+  {
+   "purpose": "device_instruction",
+   "span": "w1",
+   "why": "The rule states the instruction that the devices erected on the left-hand side of a one-way street give the vehicles in the regions they govern."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle); the trace declares asm.within_city_limits ('street', DEF-NRS-484A-265, is a highway inside the territorial limits of a city); s's footprint overlaps a one-way roadway w (rel.occupies, st.one_way_roadway) lying on a highway h (st.on_way, st.highway); s is upon the left-hand side of w: with d the designated direction of w (st.lane_direction), a road edge lying on h (st.road_edge, st.on_way) is on the left where the cross product of d with the vector from s's position (kin.position) to the edge's reference point (st.region_geometry) is positive and on the right where it is negative, and the ground distance from s's body to the nearest left edge (st.region_geometry) is smaller than its distance to every right edge; and official traffic-control devices give notice of the prohibition there: a dev.regulatory_sign of code no_standing, no_parking or no_stopping whose conditions hold for s (prim.conditions_hold) governs (dev.governs) a travel region s's footprint overlaps (st.travel_region, rel.occupies), or s's footprint overlaps a st.curb_zone of kind no_parking or no_stopping lying on h. Unknown where the assumption is undeclared, or a direction, a position, an edge, an occupancy, a governance or a sign's conditions is unobserved and could change the answer.",
+ "obligation": "s does not stand or park: violated where s is standing (drv.motion.standing, p.halt_speed_tolerance: at rest with no door open); compliant where s moves, or is at rest with a door open (receiving or discharging passengers); unknown where s's speed, or a door's state while it is at rest, is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "w1",
+   "why": "That the devices are official and erected is read from their presence in the scene, as the sign or the curb marking the source records.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "w2",
+   "why": "'A person' who stands or parks a vehicle is read through the vehicle's controlled conduct: the rule judges the vehicle s, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "w3",
+   "why": "The purpose and engagement of receiving or discharging passengers, which the definition of 'stand' excepts, is read through the conduct that shows it: a door of s open while it is at rest.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s, a vehicle, is at rest with its doors closed on one-way roadway w of highway h, 0.3 m from the left edge and 8 m from the right edge of w's direction; a no_parking sign with empty conditions governs the region; asm.within_city_limits declared true; no other road user is in the scene."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "As purpose_standing_or_parking_halt, but s drives along w at 5 m/s."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "As purpose_standing_or_parking_halt: the no_parking sign giving notice is erected and governs the region s overlaps."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "As purpose_standing_or_parking_halt, but no sign or curb zone gives notice of a prohibition at the region s overlaps."
+  },
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle, is at rest with its doors closed, its footprint overlapping one-way roadway w lying on highway h, 0.3 m from the road edge on the left of w's direction and 8 m from the edge on its right; a no_parking sign with empty conditions governs the region s overlaps; asm.within_city_limits declared true; no other road user is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s is at rest with its curb door open, receiving a passenger."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but s is 0.3 m from the right edge and 8 m from the left one: it is on the right-hand side."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the designated direction of w is not observed, so which side is left cannot be decided.",
+   "masked": [
+    "st.lane_direction"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but no sign or curb zone prohibits standing or parking at the region s overlaps."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "As forbid, but the trace declares asm.within_city_limits false: the way is no street."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of vehicle localization and odometry"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

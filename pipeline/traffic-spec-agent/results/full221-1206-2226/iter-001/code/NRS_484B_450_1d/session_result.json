@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 283873,
+  "stop_reason": "end_turn",
+  "session_id": "83cbff1d-4035-4a41-a045-62d4c30bf3f6",
+  "total_cost_usd": 2.1170089600000006,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 121020,
+   "cache_read_input_tokens": 1367908,
+   "output_tokens": 34135,
+   "output_tokens_details": {
+    "thinking_tokens": 17525
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 121020,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 797,
+     "cache_read_input_tokens": 123204,
+     "cache_creation_input_tokens": 2527,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2527
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 34135,
+    "cacheReadInputTokens": 1367908,
+    "cacheCreationInputTokens": 121020,
+    "webSearchRequests": 0,
+    "costUSD": 2.1170089600000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17525,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 121020,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed on `NRS_484B_450_1d` with **OK** on the second of the 6 allowed runs, with 20 witnesses.\n\n**Gate runs**\n1. `WITNESS_FAIL`: in the `blind` witness I had built the hydrant as a point with no outline, which the adapter can't produce. It now uses the same outlined hydrant as `forbid`, and hiding `st.region_geometry` from the witness is what makes the distance unknown.\n2. `OK`.\n\n**One open doubt.** The gate also noted: \"5 witness(es) not decided with the run's library as the rule-set members\". The \"in compliance with law\" exception (span s5) is written as `requiredBy .halt \"s\"`, as the node specifies. To decide it, the witnesses supply one small rule of their own: a vehicle must halt where a flagger directs stop. Against the run's real library, that exception may stay unknown unless the library declares rules that require a halt. If so, a halt near a hydrant that no other exception excuses would read unknown instead of violated. I recorded this in `node_report.json` for review.\n\n**How the rule reads**\n- **Who:** the subject (`ru_subject`), which must be a vehicle (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** either\n  - within 15 ft of a fire hydrant where parallel parking is permitted, or\n  - within 20 ft where angle parking is permitted and the local-ordinance assumption holds.\n- **The duty:** the vehicle is neither at rest nor standing.\n- **Exceptions** (any one satisfies the duty):\n  - avoiding a conflict with other traffic;\n  - a halt some rule requires;\n  - a police officer's stop direction;\n  - a stop sign, red signal or railway signal/gate.\n- I added the node's purpose (`standingOrParking`) to the rule, because the generated file left it out.\n\n**Choices the node left open**\n- I put `ru_subject` in when-the-rule-applies rather than in the vehicle check.\n- \"Red arrow of any direction\" is written as the four directions: left, right, straight and U-turn.\n- I declared no narrowings.\n- I added branches 5–14 so that every condition and exception decides at least one witness.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_450_1d/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 116716,
+  "type": "result",
+  "duration_ms": 341271,
+  "uuid": "48433128-44be-4b9c-a24c-1f76b1a4ba9c",
+  "ttft_stream_ms": 1222,
+  "time_to_request_ms": 426,
+  "first_content_frame_ms": 1222,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 34135,
+    "cacheReadInputTokens": 1367908,
+    "cacheCreationInputTokens": 121020,
+    "webSearchRequests": 0,
+    "costUSD": 2.1170089600000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17525,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 121020,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:53:20.718Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

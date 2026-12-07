@@ -1,0 +1,275 @@
+{
+ "node_id": "LVMC_11_48_050",
+ "law_refs": [
+  "LVMC-11-48-050"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "e1",
+   "text": "No vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "e2",
+   "text": "in excess of eight thousand pounds unladen weight",
+   "role": "subject"
+  },
+  {
+   "id": "e3",
+   "text": "shall be operated or moved",
+   "role": "obligation"
+  },
+  {
+   "id": "e4",
+   "text": "upon any",
+   "role": "condition"
+  },
+  {
+   "id": "e4b",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "e5",
+   "text": "(other than a truck route)",
+   "role": "exception"
+  },
+  {
+   "id": "e6",
+   "text": "in any residence district",
+   "role": "condition"
+  },
+  {
+   "id": "e7",
+   "text": "between the hours of seven p.m. and six a.m.",
+   "role": "condition"
+  },
+  {
+   "id": "e8",
+   "text": "provided, however, that the Department of Public Works may, at its discretion, upon application in writing, issue a special permit in writing authorizing the applicant to operate or move such vehicle between the hours of seven p.m. and six a.m. In issuing such permit, the Department may impose such conditions thereon, such as routes to be followed, time of operation or movement, or other matters, as it deems necessary or desirable",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "e1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the defined term of DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is claimed whole."
+  },
+  {
+   "span": "e2",
+   "atoms": [
+    "ru.unladen_mass"
+   ],
+   "derived": [],
+   "justification": "'unladen weight' is ru.unladen_mass, 'the mass of a vehicle as built and equipped for the road, without its load, its occupants or a vehicle it draws, as the source records it'; it is not the laden mass nor the size (kin.extent), which its 'Not a stand-in for' excludes. The figure is the law's own literal."
+  },
+  {
+   "span": "e3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "A vehicle 'operated or moved' is one in motion, whether driven or drawn: the duty is that it be at rest, drv.motion.at_rest(s), \"complete cessation from movement\" within the speed tolerance; any motion there is operating or moving it."
+  },
+  {
+   "span": "e4",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'upon any' places the vehicle on the street the next word names: a street (DEF-NRS-484A-265, \"the entire width between the boundary lines of every highway inside the territorial limits of a city\") is, as a way, st.highway, 'the entire public way between its boundary lines, including sidewalks and shoulders'; 'upon' is rel.occupies, 'a road user's footprint overlaps a lane / region', on any such highway. The definition's city-limits part, a legal region class, is carried by the assumption on the word 'street'."
+  },
+  {
+   "span": "e5",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A truck route is marked on the road by a regulatory sign of code truck_route (dev.regulatory_sign 'a point regulation by catalogue code'), and where a legal designation is also marked by a sign, the sign is the atom. The vehicle is on a truck route where its footprint overlaps (rel.occupies) a travel region (st.travel_region) such a sign governs (dev.governs 'the travel regions whose traffic the device controls')."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "e4b",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  },
+  {
+   "span": "e6",
+   "id": "asm.in_residence_district",
+   "meaning": "the trace's scene lies within a residence district"
+  },
+  {
+   "span": "e7",
+   "id": "asm.between_seven_pm_and_six_am",
+   "meaning": "the trace's observations fall between seven p.m. and six a.m. local time"
+  }
+ ],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "e8",
+   "id": "fact.special_movement_permit",
+   "meaning": "the road user holds a special written permit, issued by the local public works authority, authorizing it to be operated or moved at the time and on the route of the observation, within every condition the permit imposes",
+   "kind": "permit",
+   "subjects": "user",
+   "true_when": "the source holds a permit record for the road user, issued by the authority, whose stated hours, route and other conditions cover the road user's movement at the scene",
+   "false_when": "the source holds a record that the road user holds no such permit, or that its permit's stated hours, route or other conditions exclude the road user's movement at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "e3",
+   "name": "heavy_vehicle_on_residence_street_at_night",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle, of unladen mass in excess of eight thousand pounds, has its footprint on a highway; no travel region it overlaps is governed by a truck_route sign; the scene lies in a residence district inside the city between seven p.m. and six a.m.; and the vehicle holds no declared special movement permit: any motion is operating or moving it there, so it is required to be at rest."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "e5",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "e8",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) whose unladen mass (ru.unladen_mass) exceeds eight thousand pounds; its footprint overlaps a highway region (rel.occupies, st.highway); no travel region its footprint overlaps is governed (dev.governs) by a regulatory sign of code truck_route; the assumptions asm.within_city_limits, asm.in_residence_district and asm.between_seven_pm_and_six_am hold; and the source does not declare fact.special_movement_permit true for s.",
+ "obligation": "The subject is at rest at the observation: drv.motion.at_rest(s) with p.halt_speed_tolerance. Violated where it moves; compliant where it is at rest; unknown where its speed is unobserved.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "e3",
+   "why": "'operated or moved' is read through the vehicle's controlled or drawn motion, whoever or whatever moves it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "e5",
+   "why": "The designation of a street as a truck route is read through a truck_route regulatory sign governing a travel region the vehicle occupies; the sign's presence is the evidence of the designation.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle whose recorded unladen mass is well above eight thousand pounds, moves well above the halt speed tolerance on a lane of a highway no truck_route sign governs; the trace declares the city, residence-district and night-hours assumptions; the source declares fact.special_movement_permit false for s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s is at rest."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same scene; the recorded unladen mass of s is well below eight thousand pounds."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Same scene as forbid; the unladen mass of s is not recorded.",
+   "masked": [
+    "ru.unladen_mass"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "Same scene as forbid, but the lane s occupies is governed by a truck_route regulatory sign."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "Same scene as forbid, but the source declares fact.special_movement_permit true for s."
+  },
+  {
+   "name": "stop_heavy_vehicle_on_residence_street_at_night_halt",
+   "expected": "compliant",
+   "narrative": "s, recorded unladen mass well above eight thousand pounds, on a lane of a highway no truck_route sign governs, city, residence-district and night-hours assumptions declared, permit declared false: s is at rest."
+  },
+  {
+   "name": "stop_heavy_vehicle_on_residence_street_at_night_drive",
+   "expected": "violated",
+   "narrative": "The same situation; s drives at an ordinary urban speed."
+  },
+  {
+   "name": "stop_heavy_vehicle_on_residence_street_at_night_creep",
+   "expected": "violated",
+   "narrative": "The same situation; s creeps at a walking pace, still above the halt speed tolerance."
+  }
+ ],
+ "literals": [
+  {
+   "span": "e2",
+   "text": "eight thousand pounds",
+   "value": 8000,
+   "unit": "lb"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement resolution of vehicle tracking sources; proposed this iteration by LVMC_11_12_070_A_o1"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 197597,
+  "stop_reason": "end_turn",
+  "session_id": "c9aa6fb3-ee02-4d19-909e-56bbb8b13ae9",
+  "total_cost_usd": 1.35757248,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 84626,
+   "cache_read_input_tokens": 400604,
+   "output_tokens": 23849,
+   "output_tokens_details": {
+    "thinking_tokens": 11188
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 84626,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 911,
+     "cache_read_input_tokens": 87556,
+     "cache_creation_input_tokens": 1781,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1781
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 23849,
+    "cacheReadInputTokens": 400604,
+    "cacheCreationInputTokens": 84626,
+    "webSearchRequests": 0,
+    "costUSD": 1.35757248,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11188,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 84626,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node NRS_484B_450_1i passes the gate (**OK**, 16 witnesses), using 2 of the 6 gate runs.\n\n1. **Run 1 — `UNUSED_CLAIM ru_subject`:** the node claims `ru.subject` and my first version didn't use it. I added it to the vehicle class of `s`.\n2. **Run 2 — OK.** The gate also printed a note: \"3 witness(es) not decided with the run's library as the rule-set members.\" It reports this without judging it. It refers to the stand-in law I give the witnesses for the \"in compliance with law\" exception (explained below).\n\n**What the rule says:**\n- **When it applies:** `s` is a vehicle and its body is within 50 ft of the outline of a track of kind railroad.\n- **The duty:** `s` is neither at rest nor standing.\n- **The exceptions:** each one counts as meeting the duty, joined by \"or\":\n  - **Avoiding conflict:** other traffic is directly ahead within the queue gap, or another road user is about to come very close to `s` (within the conflict clearance, inside the conflict horizon).\n  - **In compliance with law:** some rule requires `s` to halt here.\n  - **Police officer:** an officer directing \"stop\" controls a lane `s` is in.\n  - **Traffic-control device:** `s` is halted at the stop line of a lane controlled by a stop sign or a red signal, or a railway signal or gate is active (lights flashing, gate lowering or down) on a lane `s` is in.\n\nI also set the node's standing-or-parking purpose, which the generated skeleton left out. I declared no narrowings.\n\n**Witnesses:** beyond the 9 planned ones, I added `branch_4` to `branch_10` so that each exception path is tested on its own:\n- a vehicle closing in from behind;\n- crossing lights flashing with the gate up;\n- lights dark with the gate down;\n- a police officer;\n- a stop sign at a stop line;\n- a red signal at a stop line;\n- the \"required by law\" case.\n\nThe \"in compliance with law\" exception is unknown unless there is at least one law to check against. So every witness carries one small stand-in law of its own: a vehicle must halt when an emergency vehicle sounding its siren is within 300 m. With it, the forbid scene comes out violated rather than unknown, and `branch_10` exercises that exception.\n\nI have no open doubts, so I wrote no `node_report.json`. The gate-run history and each choice are in `task_result.md`.\n\nFiles are in `library/`:\n- `TrafficSpec/Rules/NRS_484B/NRS_484B_450_1i.lean`\n- `TrafficSpecWitness/NRS_484B/NRS_484B_450_1i.lean`",
+  "ttft_ms": 102020,
+  "type": "result",
+  "duration_ms": 225909,
+  "uuid": "ccceb282-8798-435c-91d0-86295d4a9826",
+  "ttft_stream_ms": 1350,
+  "time_to_request_ms": 433,
+  "first_content_frame_ms": 1351,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 12,
+    "outputTokens": 23849,
+    "cacheReadInputTokens": 400604,
+    "cacheCreationInputTokens": 84626,
+    "webSearchRequests": 0,
+    "costUSD": 1.35757248,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11188,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 84626,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:51:21.187Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 114875,
+  "stop_reason": "end_turn",
+  "session_id": "0fc13ae4-764f-4ac3-ae55-f0900442c8f4",
+  "total_cost_usd": 0.5252216200000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22243,
+   "cache_read_input_tokens": 1711,
+   "output_tokens": 14959,
+   "output_tokens_details": {
+    "thinking_tokens": 8821
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22243,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 14959,
+     "cache_read_input_tokens": 1711,
+     "cache_creation_input_tokens": 22243,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22243
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 14959,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 22243,
+    "webSearchRequests": 0,
+    "costUSD": 0.5252216200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8821,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 22243,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n{\"selection\": [{\"definition\": \"DEF-NRS-484B-017\", \"term\": \"electric bicycle\", \"representation\": \"aggregate\", \"target\": \"DEF-NRS-484B-017::electric_bicycle\", \"quote\": \"“Electric bicycle” means a device upon which a person may ride, having two or three wheels, or every such device generally recognized as a bicycle that has fully operable pedals, a seat or saddle for the rider, an electric motor which produces not more than 750 watts\", \"reason\": \"The definition denotes a set of ridden devices that the road-user classes can classify, chiefly ru.electric_bicycle, whose contract cites this very definition.\"}],\n \"aggregates\": [{\"aggregate_id\": \"DEF-NRS-484B-017::electric_bicycle\", \"term\": \"electric bicycle\", \"definition\": \"DEF-NRS-484B-017\",\n  \"classifications\": [\n   {\"class\": \"ru.bicycle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"every such device generally recognized as a bicycle that has fully operable pedals, a seat or saddle for the rider, an electric motor which produces not more than 750 watts\"},\n               {\"definition\": \"DEF-NRS-484A-025\", \"words\": \"“Bicycle” means a device propelled by human power upon which a person may ride\"}],\n    \"reason\": \"The words admit a bicycle only where it has the stated electric motor and meets one of the three classes. A pedal-assist bicycle with two tandem wheels over 14 inches, propelled by its rider's pedaling with a motor under 750 watts that stops assisting at 20 miles per hour, is a member ru.bicycle describes that meets the words. Every such admitted member is an electric bicycle under NRS 484B.017. So the source lists ru.electric_bicycle for it, or marks that class unobserved where LVMC 11.02.082 disagrees or it cannot decide.\",\n    \"covered_by\": [\"ru.electric_bicycle\"],\n    \"basis\": [{\"class\": \"ru.electric_bicycle\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is an electric bicycle under both NRS 484B.017 (to which NRS 484A.081 ascribes the term's meaning) and LVMC 11.02.082, and lists it for every road user it confirms under both\"},\n              {\"class\": \"ru.electric_bicycle\", \"words\": \"the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.bus\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-030\", \"words\": \"“Bus” means a vehicle owned by the State\"},\n               {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"2. Electric bicycles\"}],\n    \"reason\": \"A bus is a vehicle under NRS 484A.030, and the meaning of vehicle (NRS 484A.320) excepts electric bicycles, so no member of the class is admitted.\"},\n   {\"class\": \"ru.child\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride\"}],\n    \"reason\": \"The words admit devices ridden by a person, and the class is a pedestrian person, not a device.\"},\n   {\"class\": \"ru.commercial_motor_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride, having two or three wheels\"},\n               {\"definition\": \"DEF-LVMC-11-02-070\", \"words\": \"means a motor vehicle or combination of motor vehicle and trailer\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A motor vehicle tracked on its own is never an electric bicycle. The words do not decide whether a combination of a motor vehicle and a trailer, tracked as one road user, is admitted. Any member they admitted would be an electric bicycle under NRS 484B.017, and ru.electric_bicycle is listed for every such road user or marked unobserved where the source cannot decide or the two definitions disagree.\",\n    \"covered_by\": [\"ru.electric_bicycle\"],\n    \"basis\": [{\"class\": \"ru.electric_bicycle\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is an electric bicycle under both NRS 484B.017 (to which NRS 484A.081 ascribes the term's meaning) and LVMC 11.02.082, and lists it for every road user it confirms under both\"},\n              {\"class\": \"ru.electric_bicycle\", \"words\": \"the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"},\n              {\"class\": \"ru.commercial_motor_vehicle\", \"words\": \"A motor vehicle and the trailer it draws are a commercial vehicle as a combination only where the source tracks them as one road user (`ru.vehicle_combination`), which then carries the class\"}]},\n   {\"class\": \"ru.electric_bicycle\", \"status\": \"included\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride, having two or three wheels, or every such device generally recognized as a bicycle that has fully operable pedals, a seat or saddle for the rider, an electric motor which produces not more than 750 watts\"}],\n    \"reason\": \"The class's contract cites NRS 484B.017, so every member is an electric bicycle under this definition.\",\n    \"basis\": [{\"class\": \"ru.electric_bicycle\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is an electric bicycle under both NRS 484B.017 (to which NRS 484A.081 ascribes the term's meaning) and LVMC 11.02.082\"}]},\n   {\"class\": \"ru.electric_scooter\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"The term does not include a moped or an electric scooter.\"}],\n    \"reason\": \"Every member of the class is confirmed an electric scooter under one of NRS 484B.018, NRS 484A.082 and NRS 482.0295, which admit the same road users. NRS 484B.018 is the meaning of electric scooter in this definition, and the definition excludes such scooters.\"},\n   {\"class\": \"ru.emergency_vehicle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-020\", \"words\": \"means a vehicle permitted to depart from certain traffic laws\"},\n               {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"2. Electric bicycles\"}],\n    \"reason\": \"An authorized emergency vehicle is a vehicle under NRS 484A.020, and vehicle (NRS 484A.320) excepts electric bicycles, so no member is admitted.\"},\n   {\"class\": \"ru.fire_apparatus\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride, having two or three wheels\"}],\n    \"reason\": \"The contract calls the class a motor vehicle but cites no definition of that term. So the words do not decide whether a member is admitted. Any member they admitted would be an electric bicycle under NRS 484B.017, and would carry ru.electric_bicycle, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.electric_bicycle\"],\n    \"basis\": [{\"class\": \"ru.electric_bicycle\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is an electric bicycle under both NRS 484B.017 (to which NRS 484A.081 ascribes the term's meaning) and LVMC 11.02.082, and lists it for every road user it confirms under both\"},\n              {\"class\": \"ru.electric_bicycle\", \"words\": \"the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.limousine\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-090\", \"words\": \"means a lengthened motor vehicle\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A limousine is a motor vehicle, and motor vehicle excludes an electric bicycle, so no member is admitted.\"},\n   {\"class\": \"ru.moped\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"The term does not include a moped or an electric scooter.\"}],\n    \"reason\": \"Every member of the class is confirmed a moped under NRS 484A.125 or NRS 486.038, which admit the same road users. NRS 484A.125 is the meaning of moped in this definition, and the definition excludes mopeds.\"},\n   {\"class\": \"ru.motor_vehicle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride, having two or three wheels\"}],\n    \"reason\": \"The class contract excludes the cycles and scooters classed apart from motor vehicles, electric bicycles among them, so no member of the class is an electric bicycle.\"},\n   {\"class\": \"ru.motorcycle\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-135\", \"words\": \"excluding an electric bicycle, a tractor or a moped\"},\n               {\"definition\": \"DEF-NRS-486-041\", \"words\": \"excluding an electric bicycle as defined in NRS 484B.017 [DEF-NRS-484B-017]\"}],\n    \"reason\": \"Every member is confirmed a motorcycle under both NRS 484A.135 and NRS 486.041, and both exclude an electric bicycle.\"},\n   {\"class\": \"ru.official_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride, having two or three wheels\"}],\n    \"reason\": \"The contract says the source classifies the road user as a motor vehicle but cites no definition of that term. So the words do not decide whether a member is admitted. Any member they admitted would be an electric bicycle under NRS 484B.017, and would carry ru.electric_bicycle, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.electric_bicycle\"],\n    \"basis\": [{\"class\": \"ru.electric_bicycle\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is an electric bicycle under both NRS 484B.017 (to which NRS 484A.081 ascribes the term's meaning) and LVMC 11.02.082, and lists it for every road user it confirms under both\"},\n              {\"class\": \"ru.electric_bicycle\", \"words\": \"the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.pedestrian\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride\"}],\n    \"reason\": \"The words admit devices, and the class's road user is the person, whom the source classifies as a pedestrian and not as a vehicle or device.\"},\n   {\"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride\"}],\n    \"reason\": \"The words admit devices, and the class is a pedestrian person, not a device.\"},\n   {\"class\": \"ru.rail_vehicle\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride, having two or three wheels\"}],\n    \"reason\": \"The words neither admit nor exclude devices used only on rails, so they do not decide whether a member is admitted. Any member they admitted would be an electric bicycle under NRS 484B.017, and would carry ru.electric_bicycle, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.electric_bicycle\"],\n    \"basis\": [{\"class\": \"ru.electric_bicycle\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is an electric bicycle under both NRS 484B.017 (to which NRS 484A.081 ascribes the term's meaning) and LVMC 11.02.082, and lists it for every road user it confirms under both\"},\n              {\"class\": \"ru.electric_bicycle\", \"words\": \"the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]},\n   {\"class\": \"ru.school_bus\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-230\", \"words\": \"means every motor vehicle which is designed or used to carry more than 10 passengers in addition to the driver\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A school bus is a motor vehicle, and motor vehicle excludes an electric bicycle.\"},\n   {\"class\": \"ru.taxicab\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-270\", \"words\": \"means a motor vehicle designed or constructed to accommodate and transport not more than six passengers\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A taxicab is a motor vehicle, and motor vehicle excludes an electric bicycle.\"},\n   {\"class\": \"ru.tour_or_shuttle_bus\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-150\", \"words\": \"means a motor vehicle, other than a limousine\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A tour or shuttle bus is a motor vehicle, and motor vehicle excludes an electric bicycle.\"},\n   {\"class\": \"ru.tow_car\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-280\", \"words\": \"means a motor vehicle which has been altered or designed and equipped for\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A tow car is a motor vehicle, and motor vehicle excludes an electric bicycle.\"},\n   {\"class\": \"ru.trailer\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"an electric motor which produces not more than 750 watts\"}],\n    \"reason\": \"The words require an electric motor, and the class contract describes a vehicle without motor power, so no member is admitted.\"},\n   {\"class\": \"ru.transit_bus\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-LVMC-11-02-120\", \"words\": \"means a vehicle which is owned or operated by the Regional Transportation Commission\"},\n               {\"definition\": \"DEF-NRS-484A-320\", \"words\": \"2. Electric bicycles\"}],\n    \"reason\": \"An RTC bus is a vehicle, and vehicle (NRS 484A.320) excepts electric bicycles.\"},\n   {\"class\": \"ru.trimobile\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-486-057\", \"words\": \"means every motor vehicle equipped with handlebars and a saddle seat\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A trimobile is a motor vehicle, and motor vehicle excludes an electric bicycle.\"},\n   {\"class\": \"ru.truck\", \"status\": \"excluded\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484A-305\", \"words\": \"means every motor vehicle which is used for the transportation or delivery of goods\"},\n               {\"definition\": \"DEF-NRS-484A-130\", \"words\": \"The term does not include an electric bicycle or an electric scooter.\"}],\n    \"reason\": \"A truck is a motor vehicle, and motor vehicle excludes an electric bicycle.\"},\n   {\"class\": \"ru.vehicle_combination\", \"status\": \"covered\",\n    \"quotes\": [{\"definition\": \"DEF-NRS-484B-017\", \"words\": \"“Electric bicycle” means a device upon which a person may ride, having two or three wheels\"}],\n    \"reason\": \"The words do not decide whether a drawing unit and what it draws, tracked as one body, are an electric bicycle, so they do not decide whether a member is admitted. Any member they admitted would be an electric bicycle under NRS 484B.017, and would carry ru.electric_bicycle, listed or marked unobserved.\",\n    \"covered_by\": [\"ru.electric_bicycle\"],\n    \"basis\": [{\"class\": \"ru.electric_bicycle\", \"words\": \"the source lists this class for a road user only where it confirms that the road user is an electric bicycle under both NRS 484B.017 (to which NRS 484A.081 ascribes the term's meaning) and LVMC 11.02.082, and lists it for every road user it confirms under both\"},\n              {\"class\": \"ru.electric_bicycle\", \"words\": \"the source marks the class unobserved where the two disagree on the road user, as it does where it cannot decide\"}]}\n  ]}]}\n```",
+  "ttft_ms": 74764,
+  "type": "result",
+  "duration_ms": 115278,
+  "uuid": "ef8a0972-9a43-4bd5-9f11-0abef4cbe03e",
+  "ttft_stream_ms": 963,
+  "time_to_request_ms": 398,
+  "first_content_frame_ms": 963,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 14959,
+    "cacheReadInputTokens": 1711,
+    "cacheCreationInputTokens": 22243,
+    "webSearchRequests": 0,
+    "costUSD": 0.5252216200000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 8821,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 22243,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T08:23:07.334Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

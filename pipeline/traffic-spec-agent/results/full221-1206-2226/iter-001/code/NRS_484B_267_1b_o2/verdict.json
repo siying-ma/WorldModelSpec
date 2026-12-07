@@ -1,0 +1,1003 @@
+{
+ "verdict": "OK",
+ "details": [
+  "14 witnesses, 22 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [
+    "equipment_specification_of_observed_use"
+   ],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "and": [
+        {
+         "not": {
+          "same": [
+           {
+            "var": "e"
+           },
+           {
+            "var": "s"
+           }
+          ]
+         }
+        },
+        {
+         "and": [
+          {
+           "or": [
+            {
+             "args": [
+              {
+               "var": "e"
+              },
+              {
+               "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+              }
+             ],
+             "atom": "ru_aggregate",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "e"
+                }
+               ],
+               "atom": "ru_official_vehicle",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "e"
+                },
+                {
+                 "lit": "regulatory_agency"
+                }
+               ],
+               "atom": "ru_official_vehicle_kind",
+               "params": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "e"
+              },
+              {
+               "lit": "red"
+              },
+              {
+               "lit": "flashing"
+              },
+              {
+               "lit": "front"
+              }
+             ],
+             "atom": "sig_warning_lamp",
+             "params": []
+            },
+            {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "e"
+                },
+                {
+                 "var": "s"
+                }
+               ],
+               "derived": "prim_closest_approach_within",
+               "params": [
+                {
+                 "param": "p.siren_warning_horizon"
+                }
+               ]
+              },
+              {
+               "cmp": "le",
+               "lhs": {
+                "args": [
+                 {
+                  "var": "e"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ],
+                "params": [
+                 {
+                  "param": "p.siren_warning_horizon"
+                 }
+                ],
+                "quantity": "prim_closest_approach_distance"
+               },
+               "rhs": {
+                "param": "p.siren_warning_clearance"
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "exists_user": "e"
+     },
+     {
+      "not": {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "d"
+           },
+           {
+            "lit": "police_officer"
+           }
+          ],
+          "atom": "dev_human_direction_role",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "or": [
+             {
+              "args": [
+               {
+                "var": "d"
+               },
+               {
+                "lit": "proceed"
+               }
+              ],
+              "atom": "dev_human_direction_indication",
+              "params": []
+             },
+             {
+              "or": [
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "lit": "slow"
+                 }
+                ],
+                "atom": "dev_human_direction_indication",
+                "params": []
+               },
+               {
+                "or": [
+                 {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "lit": "turn(left)"
+                   }
+                  ],
+                  "atom": "dev_human_direction_indication",
+                  "params": []
+                 },
+                 {
+                  "or": [
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "lit": "turn(right)"
+                     }
+                    ],
+                    "atom": "dev_human_direction_indication",
+                    "params": []
+                   },
+                   {
+                    "or": [
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "lit": "turn(straight)"
+                       }
+                      ],
+                      "atom": "dev_human_direction_indication",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "lit": "turn(u_turn)"
+                       }
+                      ],
+                      "atom": "dev_human_direction_indication",
+                      "params": []
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "body": {
+             "and": [
+              {
+               "args": [
+                {
+                 "var": "d"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "dev_governs",
+               "params": []
+              },
+              {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "r"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              }
+             ]
+            },
+            "exists_region": {
+             "lit": "travel_region"
+            },
+            "var": "r"
+           }
+          ]
+         }
+        ]
+       },
+       "exists_device": {
+        "lit": "human_direction"
+       },
+       "var": "d"
+      }
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_267_1b_o2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-267-1b"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "not": {
+     "and": [
+      {
+       "args": [
+        {
+         "var": "s"
+        }
+       ],
+       "derived": "drv_motion_at_rest",
+       "params": [
+        {
+         "param": "p.halt_speed_tolerance"
+        }
+       ]
+      },
+      {
+       "and": [
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "z"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "z"
+               }
+              ],
+              "atom": "st_shoulder_paved",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "body": {
+                 "args": [
+                  {
+                   "var": "z"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "atom": "st_on_way",
+                 "params": []
+                },
+                "exists_region": {
+                 "lit": "highway"
+                },
+                "var": "h"
+               },
+               {
+                "and": [
+                 {
+                  "body": {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "g"
+                      },
+                      {
+                       "lit": "shoulder_use_permitted"
+                      }
+                     ],
+                     "atom": "dev_regulatory_sign_code",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "g"
+                      },
+                      {
+                       "var": "z"
+                      }
+                     ],
+                     "atom": "dev_governs",
+                     "params": []
+                    }
+                   ]
+                  },
+                  "exists_device": {
+                   "lit": "regulatory_sign"
+                  },
+                  "var": "g"
+                 },
+                 {
+                  "body": {
+                   "since": [
+                    {
+                     "and": [
+                      {
+                       "not": {
+                        "same": [
+                         {
+                          "var": "e"
+                         },
+                         {
+                          "var": "s"
+                         }
+                        ]
+                       }
+                      },
+                      {
+                       "and": [
+                        {
+                         "or": [
+                          {
+                           "args": [
+                            {
+                             "var": "e"
+                            },
+                            {
+                             "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+                            }
+                           ],
+                           "atom": "ru_aggregate",
+                           "params": []
+                          },
+                          {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "e"
+                              }
+                             ],
+                             "atom": "ru_official_vehicle",
+                             "params": []
+                            },
+                            {
+                             "args": [
+                              {
+                               "var": "e"
+                              },
+                              {
+                               "lit": "regulatory_agency"
+                              }
+                             ],
+                             "atom": "ru_official_vehicle_kind",
+                             "params": []
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "and": [
+                          {
+                           "args": [
+                            {
+                             "var": "e"
+                            },
+                            {
+                             "lit": "red"
+                            },
+                            {
+                             "lit": "flashing"
+                            },
+                            {
+                             "lit": "front"
+                            }
+                           ],
+                           "atom": "sig_warning_lamp",
+                           "params": []
+                          },
+                          {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "e"
+                              },
+                              {
+                               "var": "s"
+                              }
+                             ],
+                             "derived": "prim_closest_approach_within",
+                             "params": [
+                              {
+                               "param": "p.siren_warning_horizon"
+                              }
+                             ]
+                            },
+                            {
+                             "cmp": "le",
+                             "lhs": {
+                              "args": [
+                               {
+                                "var": "e"
+                               },
+                               {
+                                "var": "s"
+                               }
+                              ],
+                              "params": [
+                               {
+                                "param": "p.siren_warning_horizon"
+                               }
+                              ],
+                              "quantity": "prim_closest_approach_distance"
+                             },
+                             "rhs": {
+                              "param": "p.siren_warning_clearance"
+                             }
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "and": [
+                      {
+                       "and": [
+                        {
+                         "not": {
+                          "same": [
+                           {
+                            "var": "e"
+                           },
+                           {
+                            "var": "s"
+                           }
+                          ]
+                         }
+                        },
+                        {
+                         "and": [
+                          {
+                           "or": [
+                            {
+                             "args": [
+                              {
+                               "var": "e"
+                              },
+                              {
+                               "lit": "DEF-NRS-484A-020::authorized_emergency_vehicle"
+                              }
+                             ],
+                             "atom": "ru_aggregate",
+                             "params": []
+                            },
+                            {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "e"
+                                }
+                               ],
+                               "atom": "ru_official_vehicle",
+                               "params": []
+                              },
+                              {
+                               "args": [
+                                {
+                                 "var": "e"
+                                },
+                                {
+                                 "lit": "regulatory_agency"
+                                }
+                               ],
+                               "atom": "ru_official_vehicle_kind",
+                               "params": []
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "and": [
+                            {
+                             "args": [
+                              {
+                               "var": "e"
+                              },
+                              {
+                               "lit": "red"
+                              },
+                              {
+                               "lit": "flashing"
+                              },
+                              {
+                               "lit": "front"
+                              }
+                             ],
+                             "atom": "sig_warning_lamp",
+                             "params": []
+                            },
+                            {
+                             "and": [
+                              {
+                               "args": [
+                                {
+                                 "var": "e"
+                                },
+                                {
+                                 "var": "s"
+                                }
+                               ],
+                               "derived": "prim_closest_approach_within",
+                               "params": [
+                                {
+                                 "param": "p.siren_warning_horizon"
+                                }
+                               ]
+                              },
+                              {
+                               "cmp": "le",
+                               "lhs": {
+                                "args": [
+                                 {
+                                  "var": "e"
+                                 },
+                                 {
+                                  "var": "s"
+                                 }
+                                ],
+                                "params": [
+                                 {
+                                  "param": "p.siren_warning_horizon"
+                                 }
+                                ],
+                                "quantity": "prim_closest_approach_distance"
+                               },
+                               "rhs": {
+                                "param": "p.siren_warning_clearance"
+                               }
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "not": {
+                        "args": [
+                         {
+                          "var": "s"
+                         },
+                         {
+                          "var": "z"
+                         }
+                        ],
+                        "atom": "rel_occupies",
+                        "params": []
+                       }
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  "exists_user": "e"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "shoulder"
+         },
+         "var": "z"
+        },
+        {
+         "not": {
+          "or": [
+           {
+            "body": {
+             "and": [
+              {
+               "not": {
+                "same": [
+                 {
+                  "var": "u"
+                 },
+                 {
+                  "var": "s"
+                 }
+                ]
+               }
+              },
+              {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "u"
+                  },
+                  {
+                   "lit": "DEF-NRS-484A-285::traffic"
+                  }
+                 ],
+                 "atom": "ru_aggregate",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "u"
+                    },
+                    {
+                     "var": "s"
+                    }
+                   ],
+                   "derived": "prim_closest_approach_within",
+                   "params": [
+                    {
+                     "param": "p.conflict_horizon"
+                    }
+                   ]
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "u"
+                     },
+                     {
+                      "var": "s"
+                     }
+                    ],
+                    "params": [
+                     {
+                      "param": "p.conflict_horizon"
+                     }
+                    ],
+                    "quantity": "prim_closest_approach_distance"
+                   },
+                   "rhs": {
+                    "param": "p.conflict_clearance"
+                   }
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            "exists_user": "u"
+           },
+           {
+            "or": [
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "d"
+                  },
+                  {
+                   "lit": "police_officer"
+                  }
+                 ],
+                 "atom": "dev_human_direction_role",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "d"
+                    },
+                    {
+                     "lit": "stop"
+                    }
+                   ],
+                   "atom": "dev_human_direction_indication",
+                   "params": []
+                  },
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "var": "r"
+                       }
+                      ],
+                      "atom": "dev_governs",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "r"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "travel_region"
+                   },
+                   "var": "r"
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_device": {
+               "lit": "human_direction"
+              },
+              "var": "d"
+             },
+             {
+              "or": [
+               {
+                "body": {
+                 "body": {
+                  "and": [
+                   {
+                    "args": [
+                     {
+                      "var": "d"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "rel_occupies",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "exists_region": {
+                  "lit": "travel_region"
+                 },
+                 "var": "r"
+                },
+                "exists_device": {
+                 "lit": "stop_sign"
+                },
+                "var": "d"
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "or": [
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      },
+                      {
+                       "lit": "circular_red"
+                      }
+                     ],
+                     "atom": "dev_traffic_signal_shows",
+                     "params": []
+                    },
+                    {
+                     "args": [
+                      {
+                       "var": "d"
+                      },
+                      {
+                       "lit": "flashing_red"
+                      }
+                     ],
+                     "atom": "dev_traffic_signal_shows",
+                     "params": []
+                    }
+                   ]
+                  },
+                  {
+                   "body": {
+                    "and": [
+                     {
+                      "args": [
+                       {
+                        "var": "d"
+                       },
+                       {
+                        "var": "r"
+                       }
+                      ],
+                      "atom": "dev_governs",
+                      "params": []
+                     },
+                     {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "r"
+                       }
+                      ],
+                      "atom": "rel_occupies",
+                      "params": []
+                     }
+                    ]
+                   },
+                   "exists_region": {
+                    "lit": "travel_region"
+                   },
+                   "var": "r"
+                  }
+                 ]
+                },
+                "exists_device": {
+                 "lit": "traffic_signal"
+                },
+                "var": "d"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The words name the classes (paragraphs (a) to (f) of NRS 484B.210(4)) that the shoulder signage allows; no atom reads which classes a sign's legend names independently of a road user that meets it, so the rule reads every shoulder_use_permitted sign as such signage and does not check its classes.",
+    "The appended list of NRS 484B.210(4) only names the classes the signage allows (authorized emergency vehicles, permit holders, traffic incident management vehicles, tow cars, coroner vehicles, public transit motor buses); the rule does not check them against the sign's legend, as stated on the reference span."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "5f45f3b04872bc1e9f8a17c1",
+  "candidate_digest": "88288036093815426437efd03d10035d32b7641fed0e62ad3fca141df767ae52"
+ }
+}

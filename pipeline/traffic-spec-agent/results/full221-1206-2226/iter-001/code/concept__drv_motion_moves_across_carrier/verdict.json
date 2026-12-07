@@ -1,0 +1,111 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 3 names, reads 3 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.speed",
+   "kin.velocity",
+   "st.lane_direction"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"cmp\":\"gt\",\"lhs\":{\"args\":[{\"var\":\"$a0\"}],\"measure\":\"kin_speed\"},\"rhs\":{\"param\":\"$p0\"}},{\"cmp\":\"le\",\"lhs\":{\"abs\":{\"add\":[{\"mul\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_velocity\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_lane_direction\"}]},{\"mul\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_velocity\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_lane_direction\"}]}]}},\"rhs\":{\"mul\":[{\"param\":\"$p1\"},{\"args\":[{\"var\":\"$a0\"}],\"measure\":\"kin_speed\"}]}}]}",
+  "body_json": {
+   "and": [
+    {
+     "cmp": "gt",
+     "lhs": {
+      "args": [
+       {
+        "var": "u"
+       }
+      ],
+      "measure": "kin_speed"
+     },
+     "rhs": {
+      "param": "speed_tolerance"
+     }
+    },
+    {
+     "cmp": "le",
+     "lhs": {
+      "abs": {
+       "add": [
+        {
+         "mul": [
+          {
+           "args": [
+            {
+             "var": "u"
+            },
+            {
+             "lit": "x"
+            }
+           ],
+           "measure": "kin_velocity"
+          },
+          {
+           "args": [
+            {
+             "var": "c"
+            },
+            {
+             "lit": "x"
+            }
+           ],
+           "measure": "st_lane_direction"
+          }
+         ]
+        },
+        {
+         "mul": [
+          {
+           "args": [
+            {
+             "var": "u"
+            },
+            {
+             "lit": "y"
+            }
+           ],
+           "measure": "kin_velocity"
+          },
+          {
+           "args": [
+            {
+             "var": "c"
+            },
+            {
+             "lit": "y"
+            }
+           ],
+           "measure": "st_lane_direction"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "rhs": {
+      "mul": [
+       {
+        "param": "perpendicular_tolerance"
+       },
+       {
+        "args": [
+         {
+          "var": "u"
+         }
+        ],
+        "measure": "kin_speed"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "context": "7ade9b6ae86042159542dc90",
+  "candidate_digest": "f5e0d3adf66d21518949cdf3ff5f6d72f899fc2ddf17674a6f6c7aa38b7ac528"
+ }
+}

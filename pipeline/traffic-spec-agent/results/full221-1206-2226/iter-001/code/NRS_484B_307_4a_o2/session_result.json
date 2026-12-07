@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 494461,
+  "stop_reason": "end_turn",
+  "session_id": "1ff8e52f-b2ab-4a42-90f4-2535b152e1b7",
+  "total_cost_usd": 3.3450425800000003,
+  "usage": {
+   "input_tokens": 36,
+   "cache_creation_input_tokens": 181930,
+   "cache_read_input_tokens": 2395019,
+   "output_tokens": 55318,
+   "output_tokens_details": {
+    "thinking_tokens": 37625
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 181930,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1028,
+     "cache_read_input_tokens": 183750,
+     "cache_creation_input_tokens": 2891,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2891
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 55318,
+    "cacheReadInputTokens": 2395019,
+    "cacheCreationInputTokens": 181930,
+    "webSearchRequests": 0,
+    "costUSD": 3.3450425800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 37625,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 181930,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01QVw8Kmc4rcXfiBVe5LQhLk",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_307_4a_o2 --help 2>/dev/null | head -0; true",
+     "description": "(skipped)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 23,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_4a_o2 on the second of six runs. The rule says what the node records and needed no narrowings of my own.\n\n**Gate runs**\n1. **WITNESS_FAIL** on `blind`: its unknown verdict also carried an `st_lane_enters` reason, not just the masked `dev.governs`. The rule picks the approach lane c from all travel regions, and the intersection x is one of them. Core leaves \"does x enter x\" unknown, because an intersection has no approach record. In the other witnesses, \"the signal governs x\" is false, which settles it. Once governance is masked, nothing settles it while the vehicle is inside x. I changed only the witness: in `blind` the vehicle is still on its approach lane, about to hit a lawful pedestrian in a new crosswalk at that lane's entrance. I added that crosswalk to every witness's map.\n2. **OK**, on 11 witnesses. It also said 5 witnesses are \"reported, not judged\" against the run's own rule library. After this run I only edited comments in the witness file; the harness re-runs the gate on the files as they now stand.\n\n**How the rule is written**\n- **When it applies:** the vehicle faces a signal head that governs its approach lane and shows a green turn arrow (left, right or u-turn) with no circular green, yellow or red. \"Facing\" means the vehicle is on that lane, or has stayed in the intersection ever since it left that lane.\n- **What it requires:** the same selection is repeated in the obligation. For every lawful pedestrian it conflicts with in a crosswalk at an entrance to x, the vehicle must be at rest or braking at least at the conflict-response deceleration. The same applies to every other lawful road user in the intersection. Pedestrians and other traffic each use their own conflict horizon and clearance.\n\n**Witnesses I added:**\n- `branch_4`: the other vehicle entered on red, so it is not lawful and the rule is compliant.\n- `branch_5`: the green arrow is shown together with a circular red, so it is not \"alone\" and the rule does not apply.\n\nThe \"lawfully\" checks run against two small device-instruction rules in the witness file, one for pedestrians crossing on a steady don't-walk and one for vehicles entering on red.\n\n**Two doubts, recorded in `node_report.json` for the operator:**\n- `blind` does not follow its planned narrative, \"as in forbid\", because of the problem above. The reviewer needs to decide whether that is acceptable. Alternatively, either Core should read \"enters\" as false on non-lane regions, or the node should pick c from lane kinds only.\n- The 5 \"not judged\" witnesses rest on my small stand-in rules, so whether the run's own library can decide \"lawfully\" on real traces is still open.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_307_4a_o2/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 103984,
+  "type": "result",
+  "duration_ms": 1065643,
+  "uuid": "f0e72962-5cae-4690-b166-e8c80314b902",
+  "ttft_stream_ms": 1426,
+  "time_to_request_ms": 525,
+  "first_content_frame_ms": 1426,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 36,
+    "outputTokens": 55318,
+    "cacheReadInputTokens": 2395019,
+    "cacheCreationInputTokens": 181930,
+    "webSearchRequests": 0,
+    "costUSD": 3.3450425800000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 37625,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 181930,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:38:39.694Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

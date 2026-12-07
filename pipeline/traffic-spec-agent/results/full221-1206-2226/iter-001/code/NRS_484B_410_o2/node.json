@@ -1,0 +1,240 @@
+{
+ "node_id": "NRS_484B_410_o2",
+ "law_refs": [
+  "NRS-484B-410"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "A person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "except when stopping, standing or parking where no parking is permitted",
+   "role": "exception"
+  },
+  {
+   "id": "s3",
+   "text": "shall not start",
+   "role": "sibling"
+  },
+  {
+   "id": "s4",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "which is stopped, standing or parked on a highway",
+   "role": "sibling"
+  },
+  {
+   "id": "s6",
+   "text": "nor enter upon a highway",
+   "role": "obligation"
+  },
+  {
+   "id": "s7",
+   "text": "unless and until such movement can be made with safety",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is 'the road user whose conduct a rule judges (the ego)'; 'A person' entering the highway is read through the vehicle's controlled motion (agency reading, disclosed). Index: 'A person' -> ru.subject."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region",
+    "st.curb_zone"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "As in NRS_484B_410_o1: 'stopping, standing or parking' is any halt, s at rest (drv.motion.at_rest); 'where no parking is permitted' is a regulatory sign (dev.regulatory_sign) of code no_parking, no_standing or no_stopping whose conditions hold (prim.conditions_hold) governing (dev.governs) a travel region (st.travel_region) s's footprint overlaps (rel.occupies), or a curb zone (st.curb_zone) of kind no_parking, no_stopping or fire_lane s's footprint overlaps; read at the observation before the entry."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle. The section governs the movement of a vehicle ('such movement' joins the start and the entry): the road user entering the highway is that vehicle."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'enter upon a highway': drv.position.enters_region ('its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation') of a region of kind st.highway ('the entire public way between its boundary lines'). The event is the observation of entry. Index: 'about to enter or cross a highway' -> drv.position.enters_region, rel.occupies, st.highway."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s7",
+   "standard": "such movement can be made with safety",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: the entry is made with safety where no other road user, of whatever class, approaches s within the time-to-collision horizon p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance at the observation of entry.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s2",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle; s enters a highway region h at the observation (drv.position.enters_region(s, h)); and it is not the case that at the previous observation s was at rest with its footprint overlapping a travel region governed by a regulatory sign of code no_parking, no_standing or no_stopping whose conditions hold, or a curb zone of kind no_parking, no_stopping or fire_lane.",
+ "obligation": "At the observation of entry no road user other than s approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance; violated where one does.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'A person' entering the highway is read through the vehicle's controlled motion, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s7",
+   "why": "'with safety' is read only through the closest approach of other road users under constant velocities at the entry; fixed objects that are no road user and the view of the road are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle, moves from a private driveway off the highway onto the highway region while a vehicle on the highway approaches it at 15 m/s, closest approach within 1.5 s at 1 m centre distance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s enters the highway from the driveway with no other road user in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels along the highway throughout and never enters a highway region."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s moves from the driveway toward the highway; its occupancy of the highway region is not observed, so whether it enters is unknown, while a vehicle approaches closely.",
+   "masked": [
+    "rel.occupies"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor of the acquisition profile"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "AASHTO Green Book design passenger car dimensions"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique (Hayward 1972; Hyden 1987)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

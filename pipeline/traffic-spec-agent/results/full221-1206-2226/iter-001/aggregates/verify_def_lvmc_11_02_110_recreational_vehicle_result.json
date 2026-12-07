@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-110::recreational_vehicle\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a human-powered device, which the vehicle definition excludes and the nested trailer definition therefore cannot admit.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bus contract neither establishes nor rules out the required design, maintenance and use as one of the listed recreational kinds or a vehicle of similar nature.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas the admitting words reach only a vehicle or trailer.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Commercial maintenance or use neither establishes nor precludes the recreational design, maintenance and use required by the quoted words.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The vehicle definition expressly excludes the electric bicycles described by the contract, and the nested trailer definition also requires a vehicle.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The vehicle definition expressly excludes the electric scooters described by the contract, and the nested trailer definition also requires a vehicle.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Authorized emergency status does not settle whether the vehicle has the design, maintenance and use required for a listed recreational kind or a vehicle of similar nature.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The declared firefighting kind neither establishes nor expressly precludes the recreational design, maintenance and use required by the quoted words.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine contract does not decide whether the vehicle also satisfies the required design, maintenance and use as a listed recreational kind or a vehicle of similar nature.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The moped contract does not decide whether a member is designed, maintained and used as an other vehicle of a similar nature.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Self-propulsion and the class's exclusions do not settle the additional recreational design, maintenance and use required by the definition.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motorcycle contract does not decide whether a member satisfies the design, maintenance and use requirement for an other vehicle of a similar nature.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Official or contracted road service neither establishes nor rules out the recreational design, maintenance and use required by the quoted words.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is a person rather than a vehicle or trailer, including when that person uses a wheelchair or mobility device.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not a vehicle or trailer admitted by the definition.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Exclusive use on fixed rails matches the vehicle exception, and the nested trailer definition cannot admit a device excluded from vehicles.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school-bus classification does not establish or negate the additional design, maintenance and use required for a listed recreational kind or a vehicle of similar nature.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab contract does not decide whether a member also has the recreational design, maintenance and use required by the quoted words.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The specified passenger-transport service neither establishes nor rules out the additional recreational design, maintenance and use required by the definition.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The towing or assistance business requirements do not decide whether a member also satisfies the listed recreational kinds or the similar-nature clause.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract's unpowered drawn vehicle is not necessarily a recreational kind, and it does not establish or rule out the required design, maintenance and use.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"RTC ownership or operation, capacity and marking do not settle the additional recreational design, maintenance and use required by the definition.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile's stated construction does not decide whether it is designed, maintained and used as an other vehicle of a similar nature.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The goods-carrying design and use do not establish or expressly preclude the additional recreational design, maintenance and use required by the quoted words.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Tracking a drawing vehicle and its drawn units as one body does not decide whether that whole road user meets the definition's vehicle-or-trailer and recreational design, maintenance and use requirements.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 35588,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15063,
+   "input_tokens_details": {
+    "cache_write_tokens": 15060,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15060
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 1955,
+   "output_tokens_details": {
+    "reasoning_tokens": 600,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 17018,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_xF_9OnSyXrAXcle0LldzoUoiUBTZRh6xJ-0fSi4kk898MKEVPa5xO8tpO4eVicT9fXtG4nFeucSHfmfTi6vh8NP48YP1Q9oph6Lc1JEk59ymkXE0h5ShxxOHCSABZNjneEC8VpJol3UUhZQkobHjgFEhne4KrJG5EEmHXK09PLtnQbconppTjf9DEeGj0QGewSE1ERDF8CIRb5M8GEsPCAMFeNdFYDJ7ZiyvfCZCuDHbvxL7SLhp1oYQxduTOYCt6C9RN-HEKmOhw3VKNcsljxZ8JJ81_fDQkvxGtBtD0nObLVqtN7zYJkZVpZ7RWufRRtwrgwcvyt7RNSziEWrL6QQldA6sKOzLEsRH9nrXHCYb3fRlU2F0KR4QF-0oxHOPnW7xkGAx0Ea1nIShLbZOZhw4sMYPT_5o87TD9qqtmQU8wlg=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

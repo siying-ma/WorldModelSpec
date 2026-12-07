@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-486-057::trimobile\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a human-powered bicycle, not a self-propelled motor vehicle with a power-driven wheel.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The words do not rule out a qualifying bus, and the quoted ru.trimobile contract exhaustively classifies road users under this definition, marking undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The admitting words require a motor vehicle, whereas this class describes a pedestrian person.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Commercial classification does not preclude the trimobile requirements, and the quoted exhaustive ru.trimobile contract covers every potentially admitted member, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class carries the electric-bicycle classification expressly excluded from the motor vehicles that the trimobile definition admits.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes classification under the electric-scooter definition used by the motor-vehicle exclusion, so no member is admitted as a trimobile.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Emergency authorization does not rule out the trimobile requirements, and the quoted exhaustive ru.trimobile classification covers every potentially admitted member, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The fire-apparatus contract does not preclude the required design and equipment, and the quoted exhaustive ru.trimobile classification supplies coverage for every potentially admitted member.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine definition does not rule out the trimobile requirements, and the quoted exhaustive ru.trimobile contract covers every potentially admitted limousine, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described three-wheeled moped with handlebars, a saddle seat and a driven wheel meets the admitting words without falling within the motorcycle-with-sidecar exception, and the exhaustive ru.trimobile contract supplies coverage.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A member of the described three-wheeled, non-sidecar kind can satisfy the trimobile requirements, and every admitted member falls under the quoted exhaustive ru.trimobile classification.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The described three-wheeled motorcycle without a sidecar can satisfy the trimobile requirements, and the quoted exhaustive ru.trimobile contract covers every admitted member.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Official service does not preclude the trimobile requirements, and the quoted exhaustive ru.trimobile classification covers every potentially admitted member, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies the road user as a person rather than the motor vehicle required by the admitting words.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"This class describes a pedestrian person, whom the motor-vehicle admitting clause does not reach.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class is used only on rails, whereas the controlling meaning of motor vehicle excludes operation upon rails.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school-bus contract does not rule out the trimobile requirements, and the quoted exhaustive ru.trimobile classification covers every potentially admitted member, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab definition does not preclude the trimobile requirements, and the quoted exhaustive ru.trimobile contract covers every potentially admitted taxicab, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tour-or-shuttle-bus contract does not rule out the trimobile requirements, and the quoted exhaustive ru.trimobile classification covers every potentially admitted member.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tow-car definition does not preclude the trimobile requirements, and the quoted exhaustive ru.trimobile classification covers every potentially admitted member, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A separately tracked trailer without motor power does not meet the requirement for a power-driven wheel.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC-bus contract does not rule out the trimobile requirements, and the quoted exhaustive ru.trimobile classification covers every potentially admitted member, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract carries NRS 486.057 in full, including its conditions and motorcycle-with-sidecar exception.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A goods-carrying body does not preclude the trimobile requirements, and the quoted exhaustive ru.trimobile classification covers every potentially admitted truck, with undecidable cases unobserved.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The words do not settle whether the tracked combination itself qualifies, while the quoted exhaustive classification under NRS 486.057 covers every potentially admitted combination and marks undecidable cases unobserved.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 85241,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 16223,
+   "input_tokens_details": {
+    "cache_write_tokens": 16220,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 16220
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 4323,
+   "output_tokens_details": {
+    "reasoning_tokens": 2858,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 20546,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_jNoKVQMGvnfJkQbrprAhxycVFi0wcO4zlCUP_lvfr1IImV2fksuepYwRBVCnNqc6y-E7CXeSUydJYDvMofhR7UBXpzGYqnIZ8VjV2R9ir_7N8bHINVCJlxNBJn_esVen7c13RFW-P08j02PErNYyOigsVec0pU9GYYma17CfYENS33rkJU9nTut3fKct1G2QIKdSs5avI0XEGCcdnEwpIGK3Om8KldZJ_Yl3zgK3vxpdD5ZtjEkeB_9FnmeB6i74OyrKpyqpHwpnoj5132dYSBIG38uYGNVUKuBF5CBmugXwwWUWVSE8EtPP6NyIpwyxG4bms4AcFyE20MCZ-Iqh1DcAD5QuvQQa72dSdAe5DziI9iumMHXyPPLdSf0l7nG0rLeXZcYbYtvTcsFl8apVoBaJf2t30RIO-vtmWHwxruY265U=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

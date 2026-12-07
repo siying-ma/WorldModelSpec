@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 905183,
+  "stop_reason": "end_turn",
+  "session_id": "1c80472c-d5d9-48e6-9d4e-719652348709",
+  "total_cost_usd": 5.75724028,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 315809,
+   "cache_read_input_tokens": 2349954,
+   "output_tokens": 111866,
+   "output_tokens_details": {
+    "thinking_tokens": 65505
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 315809,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1225,
+     "cache_read_input_tokens": 315969,
+     "cache_creation_input_tokens": 4546,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4546
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 111866,
+    "cacheReadInputTokens": 2349954,
+    "cacheCreationInputTokens": 315809,
+    "webSearchRequests": 0,
+    "costUSD": 5.75724028,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 65505,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 315809,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've planned 10 nodes for the 8 laws, and the validator accepts all of them on its last run. The plan adds no new concepts, aggregates, assumptions, declared facts or gaps.\n\n**NRS-484B-290 (driver yields to a blind pedestrian), three nodes:**\n- **`NRS_484B_290_o1` (yield):** the vehicle is at rest, or its predicted path keeps it clear of the person.\n- **`NRS_484B_290_o2` (full stop if necessary):** \"necessary\" means the person is in the vehicle's path ahead and within reach. It declares a case requiring the vehicle to halt.\n- **`NRS_484B_290_o3` (precautions before proceeding):** marked as a surrogate, because \"precautions\" is itself the whole duty. It requires no contact with the person, and no conflict at the moment the vehicle moves off from rest.\n\nEach node has two binders: the vehicle and the blind person. That differs from the earlier precedent LVMC_11_30_140_B, which leaves the blind person unbound. I did it so NRS 484B.287 can tie its exception to the same pedestrian.\n\n**NRS-484B-287(1)(a)–(e) (pedestrian duties), five nodes:**\n- **(a) and (b):** \"crossing\" means being on the roadway and not walking along a lane. Each declares a case requiring the pedestrian to halt when a vehicle is in conflict with them.\n- **(c):** \"devices in operation\" means operating signals, stop signs, yield signs, or flashing-red or flashing-yellow heads at both adjacent intersections. A pedestrian on an unmarked crosswalk counts as being at an intersection, not between two.\n- **(d) and (e):** \"diagonally\" means moving neither along nor across any lane entering the intersection. A marked crosswalk counts as the device's authorization. For (e), the check is that a pedestrian entering the diagonal crosswalk does so on walk or green.\n- **The \"Except as provided in NRS 484B.290\" clause:** each node treats it as an exception that reads `NRS_484B_290_o1`. The 290 nodes o2 and o3 are recorded as having no effect on these duties.\n\n**NRS-484B-350(1)(a)–(b) (school crossing guard), two nodes:**\n- **(a):** the vehicle must be at rest once the guard's stop direction has covered its lane for longer than a short window (`p.immediate_stop_window`). It declares a halt case and the device-instruction purpose.\n- **(b):** after halting for the guard, the vehicle stays at rest while any pedestrian is on the highway. It declares a halt case.\n\nThere is one new parameter, `p.pedestrian_encounter_reach` (proposed value 15 m). It bounds both \"encounters\" and \"if necessary\" in NRS 484B.290.\n\nTwo readings need an operator decision; both are in `PLAN.md` under \"For the operator\":\n- **\"The highway\" in 350(1)(b) includes sidewalks.** The rule on defined place words keeps the full defined width, so a pedestrian on the sidewalk keeps the vehicle at rest. That is probably stricter than labellers will expect. A narrower reading (the roadway only) would need your approval.\n- **A blind pedestrian alone is still judged by 287(1)(c)–(e).** The exception only applies when a vehicle approaches or is near them. Closing this would need a corpus convention, such as treating 290's grant of right-of-way as a permission other rules can read.\n\nFiles are in `iter-001/plan/batch-20`:\n- `blueprint.jsonl`\n- `PLAN.md`\n- `aggregates.jsonl` (empty)",
+  "ttft_ms": 573803,
+  "type": "result",
+  "duration_ms": 939060,
+  "uuid": "0de554ad-0786-4c26-b24f-b63261b10f4b",
+  "ttft_stream_ms": 1623,
+  "time_to_request_ms": 633,
+  "first_content_frame_ms": 1624,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 111866,
+    "cacheReadInputTokens": 2349954,
+    "cacheCreationInputTokens": 315809,
+    "webSearchRequests": 0,
+    "costUSD": 5.75724028,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 65505,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 315809,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T14:13:51.084Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

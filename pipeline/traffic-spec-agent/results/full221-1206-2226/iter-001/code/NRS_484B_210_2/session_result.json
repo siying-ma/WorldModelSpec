@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 122321,
+  "stop_reason": "end_turn",
+  "session_id": "00db64f4-de80-4f4d-8026-fe75a206715e",
+  "total_cost_usd": 1.2439668999999998,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 87267,
+   "cache_read_input_tokens": 749675,
+   "output_tokens": 14136,
+   "output_tokens_details": {
+    "thinking_tokens": 5941
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 87267,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 839,
+     "cache_read_input_tokens": 90808,
+     "cache_creation_input_tokens": 1170,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1170
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 14136,
+    "cacheReadInputTokens": 749675,
+    "cacheCreationInputTokens": 87267,
+    "webSearchRequests": 0,
+    "costUSD": 1.2439668999999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5941,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 87267,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01BC18yZJbx1wpoNcqeVP8sD",
+    "tool_input": {
+     "command": "python -m harness gate --help >/dev/null 2>&1; echo skip",
+     "description": "No-op placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on NRS_484B_210_2: 10 witnesses, no other rules composed. It took one counted gate run. The first run was on the unchanged skeletons and didn't count against the budget, so 5 of 6 runs are left.\n\n**What the rule says:**\n- **Who it covers:** the subject is a member of the vehicle aggregate `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** some other road user `v` is a vehicle of that aggregate, is not at rest, and the subject is passing it (`drv_interaction_passes_alongside`) with `v` on the subject's left (`rel_bearing(s, v, \"left\")`, which Core defines as lateral component above zero).\n- **What it requires:** no other road user `w`, of any class, comes within `p.conflict_horizon` to a centre distance below `p.conflict_clearance` of the subject (`prim_closest_approach_within` together with `prim_closest_approach_distance`).\n\n**Witnesses:**\n- **The four the node plans:** `forbid` is violated: the subject passes a car 2 m to its left, so their centres come 2 m apart within the horizon, under the 2.5 m clearance. In `permit` (compliant) the car is a lane away, and the centres come no closer than 3.5 m. In `idle` (not applicable) the subject is alone. `blind` (unknown) repeats `forbid` with overlap and extent masked.\n- **Six I added, each changing one fact so every condition affects a verdict:**\n  - `branch_1`: the other vehicle is standing (not applicable).\n  - `branch_2`: the other vehicle is on the subject's right (not applicable).\n  - `branch_3`: the road user being passed is a bicycle (not applicable).\n  - `branch_4`: the subject is a bicycle (not applicable).\n  - `branch_5`: the subject is slower than the other vehicle (not applicable).\n  - `branch_6`: the subject is already ahead and pulling away, so they never draw closer (compliant).\n\nThe node left only one thing open. I added \"`v` is not the subject itself\" so that in `idle` the rule clearly doesn't apply, rather than depending on the subject being compared with itself. It doesn't narrow the reading, so I declared no narrowing and wrote no `node_report.json`.\n\nBefore the first gate run I also sent one shell command that wasn't the gate command. The hook refused it and nothing ran.\n\n`task_result.md` is written in the working directory.",
+  "ttft_ms": 25285,
+  "type": "result",
+  "duration_ms": 141076,
+  "uuid": "4bfa2a2b-e12b-4489-8f61-5284160bafd3",
+  "ttft_stream_ms": 1166,
+  "time_to_request_ms": 488,
+  "first_content_frame_ms": 1166,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 14136,
+    "cacheReadInputTokens": 749675,
+    "cacheCreationInputTokens": 87267,
+    "webSearchRequests": 0,
+    "costUSD": 1.2439668999999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5941,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 87267,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:45:56.081Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 269144,
+  "stop_reason": "end_turn",
+  "session_id": "0721b5d9-d301-44f4-84ea-a1733134702d",
+  "total_cost_usd": 2.12561954,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 131594,
+   "cache_read_input_tokens": 1190867,
+   "output_tokens": 32068,
+   "output_tokens_details": {
+    "thinking_tokens": 17808
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 131594,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 794,
+     "cache_read_input_tokens": 133847,
+     "cache_creation_input_tokens": 2458,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2458
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 32068,
+    "cacheReadInputTokens": 1190867,
+    "cacheCreationInputTokens": 131594,
+    "webSearchRequests": 0,
+    "costUSD": 2.12561954,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17808,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 131594,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed node `NRS_484B_450_1o` with **OK** on the first run (1 of 6), covering 20 witnesses. One open doubt is filed in `node_report.json`.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_450_1o.lean`):\n- **When it applies:** the subject is a vehicle, and either a no-stopping, no-standing or no-parking sign governs a lane it overlaps and the sign's conditions hold for it, or it overlaps a no-stopping or no-parking curb zone.\n- **The duty:** what is forbidden depends on each sign or curb zone:\n  - no-stopping forbids being at rest;\n  - no-standing forbids standing (at rest with no door open);\n  - no-parking forbids standing, or being at rest for the whole of the last 1200 s (`p.commercial_loading_dwell_time`).\n- **The exceptions,** any one of which meets the duty:\n  - a conflict with other traffic: something closing on the car, or a vehicle directly ahead within the queue gap;\n  - some rule of the library requires the car to halt (\"in compliance with law\");\n  - a police officer directs a stop;\n  - the car is halted at a stop sign or red signal, or at an active railway signal or gate.\n- No narrowings were needed; the node left nothing open beyond two small spelling choices, noted in `task_result.md`.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_450_1o.lean`): the 9 planned scenarios plus `branch_4`–`branch_14`, so that every branch of the rule changes the verdict of at least one witness. For the \"in compliance with law\" exception, each witness supplies one small rule of its own in which a flagger's stop direction requires a halt. Without such a rule that exception would be unknown, and so would every violation that depends on it.\n\n**The doubt (span s5):** alongside OK, the gate reported that 7 witnesses are not decided when the run's real library stands in for that small rule. A violation needs the \"in compliance with law\" exception to be false. Against the real library, this rule may therefore report unknown where it should report violated. I couldn't settle in this session whether that reading is acceptable; it's for the reviewer or the plan agent.\n\n`task_result.md` is written in the working directory.",
+  "ttft_ms": 66846,
+  "type": "result",
+  "duration_ms": 314094,
+  "uuid": "36b93646-8d08-4e99-bd23-6a0414c7b796",
+  "ttft_stream_ms": 1325,
+  "time_to_request_ms": 484,
+  "first_content_frame_ms": 1326,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 32068,
+    "cacheReadInputTokens": 1190867,
+    "cacheCreationInputTokens": 131594,
+    "webSearchRequests": 0,
+    "costUSD": 2.12561954,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17808,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 131594,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:55:48.829Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

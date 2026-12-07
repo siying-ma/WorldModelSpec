@@ -1,0 +1,245 @@
+{
+ "node_id": "LVMC_11_46_030_o1",
+ "law_refs": [
+  "LVMC-11-46-030"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "It shall be unlawful for any person driving or operating, propelling or causing to be propelled",
+   "role": "subject"
+  },
+  {
+   "id": "d2",
+   "text": "any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "d3",
+   "text": "to fail to stop",
+   "role": "obligation"
+  },
+  {
+   "id": "d4",
+   "text": "not less than fifty feet from the nearest side of",
+   "role": "condition"
+  },
+  {
+   "id": "d5",
+   "text": "a school pedestrian lane",
+   "role": "condition"
+  },
+  {
+   "id": "d6",
+   "text": "where any signal device, flagman or other person is stationed",
+   "role": "condition"
+  },
+  {
+   "id": "d7",
+   "text": "giving warning that children are about to cross or are crossing the street",
+   "role": "condition"
+  },
+  {
+   "id": "d8",
+   "text": "and it is further declared unlawful to proceed",
+   "role": "sibling"
+  },
+  {
+   "id": "d9",
+   "text": "until such signal has stopped, raised, or been removed, or the flagman or person stationed at such pedestrian lane has given a signal to go, or has left the locality",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is 'the road user whose conduct a rule judges (the ego)': the person driving, operating, propelling or causing the vehicle to be propelled is read through the vehicle's controlled motion (agency reading), so the duty binds the vehicle's conduct."
+  },
+  {
+   "span": "d2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the defined term of DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is claimed whole."
+  },
+  {
+   "span": "d3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'stop', where required, is DEF-NRS-484A-255, \"complete cessation from movement\", the definition drv.motion.at_rest quotes: speed at most the tolerance standing only for the source's speed resolution. The stop is owed outside the fifty-foot zone, while the warning is given: a halt there, since the warning began, discharges it."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "prim.region_gap_along",
+    "prim.region_offset_along"
+   ],
+   "derived": [],
+   "justification": "The distance 'from the nearest side' of the crossing, along the way the vehicle travels, is prim.region_gap_along(s, c, k): 'the distance between the interval that the road user's body outline covers on that direction and the interval that the region's boundary covers on it', along the carrier's designated direction, so it is measured to the crossing's near side; that the vehicle is short of the crossing (not past it) is prim.region_offset_along(s, c, k) at least zero, whose sign 'gives the side'. Neither is a ground distance, which would count the separation across the direction."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "st.crosswalk",
+    "st.highway",
+    "st.on_way",
+    "st.travel_region",
+    "rel.occupies",
+    "dev.zone_sign",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "A 'pedestrian lane' is a crossing: st.crosswalk, 'marked crossing, or the unmarked prolongation of sidewalks at an intersection'. The vehicle's own crossing is tied to it by relations: the vehicle's footprint overlaps a carrier k (rel.occupies; k a travel region, st.travel_region) and the crosswalk lies on the same highway (st.on_way(c, h), st.on_way(k, h), h of kind st.highway). It is a 'school' crossing where a zone sign of kind school_crossing (dev.zone_sign 'a sign that begins or ends a signed zone along the road', not one that ends a zone) governs k (dev.governs 'the travel regions whose traffic the device controls'). The word 'pedestrian' names the crossing, not a road user the duty turns on."
+  },
+  {
+   "span": "d6",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction",
+    "dev.governs"
+   ],
+   "derived": [],
+   "justification": "'any signal device' is dev.crossing_warning_signal, 'a signal device at a pedestrian or school crossing that warns of persons crossing'; 'flagman or other person' is dev.human_direction, 'a person directing traffic and the direction given', of any role. 'stationed' at the crossing is read through the device's or person's control of the traffic of the carrier k the crossing lies across, dev.governs, never through nearness."
+  },
+  {
+   "span": "d7",
+   "atoms": [
+    "dev.crossing_warning_signal",
+    "dev.human_direction"
+   ],
+   "derived": [],
+   "justification": "The warning given is the device's indication: a crossing warning signal whose 'active attribute' is true, or a person whose 'indication' is stop. A sign is not the hazard it warns of: what the warning announces (children about to cross) is read through the indication the device holds, not through children in the scene."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "d3",
+   "why": "The stop is the instruction the crossing warning signal or the person directing traffic, governing the carrier the vehicle travels on, gives it."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle), has its footprint on a travel region k (rel.occupies); a crosswalk c lies on a highway h on which k lies (st.on_way) and is not behind s along k (prim.region_offset_along(s, c, k) at least zero); a zone sign of kind school_crossing that does not end a zone governs k; and the warning W(k) holds at the observation: some dev.crossing_warning_signal governing k is active, or some dev.human_direction governing k shows indication stop.",
+ "obligation": "Let inZone(s, c, k) be: prim.region_offset_along(s, c, k) at least zero and prim.region_gap_along(s, c, k) below fifty feet. For every such k and c, at every observation at which W(k) holds: it is not the case that s is in the zone here and was not at the previous observation (a rise of inZone) while s has not halted outside the zone during the current warning, the halt read as: since W(k) has held continuously, there was an observation at which W(k) held, s was at rest (drv.motion.at_rest(s), p.halt_speed_tolerance), prim.region_offset_along(s, c, k) was above zero and inZone(s, c, k) was false. Violated at the observation s crosses into the zone without such a halt; compliant otherwise; unknown where the gap, the offset, the governance or the warning state is unobserved and could change the verdict. The duty is owed through every carrier s occupies. History before the recording is not counted.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "d1",
+   "why": "The person driving, operating, propelling or causing the vehicle to be propelled is read through the vehicle's controlled motion; the duty binds the vehicle's conduct.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d5",
+   "why": "The crossing's designation as a school crossing is read through the posted school_crossing zone sign governing the carrier the vehicle travels on; its presence is the evidence of the designation.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s travels on lane k of highway h; a school_crossing zone sign and an active crossing warning signal govern k; crosswalk c on h lies ahead along k; s moves well above the halt speed tolerance from beyond the fifty-foot zone into it without coming to rest."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s comes to rest on k ahead of the fifty-foot zone and stays there while the warning is active."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Same scene, but the crossing warning signal is inactive and no person directing traffic governs k: no warning is given."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s moves into the fifty-foot zone without halting; what the crossing warning signal and the zone sign govern is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "As in forbid: the active crossing warning signal governing k is present while s crosses into the fifty-foot zone without halting."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same scenes without the crossing warning signal and without any person directing traffic: s crosses into the zone and no warning is given."
+  }
+ ],
+ "literals": [
+  {
+   "span": "d4",
+   "text": "fifty feet",
+   "value": 50,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement resolution of vehicle tracking sources; proposed this iteration by LVMC_11_12_070_A_o1"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

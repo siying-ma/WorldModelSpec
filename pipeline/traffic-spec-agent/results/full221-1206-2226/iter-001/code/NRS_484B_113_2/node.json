@@ -1,0 +1,248 @@
+{
+ "node_id": "NRS_484B_113_2",
+ "law_refs": [
+  "NRS-484B-113-2"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "z1",
+   "text": "The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "z2",
+   "text": "2.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "z3",
+   "text": "Shall not back",
+   "role": "obligation"
+  },
+  {
+   "id": "z9",
+   "text": "into an intersection",
+   "role": "condition"
+  },
+  {
+   "id": "z4",
+   "text": "on or over a crosswalk",
+   "role": "condition"
+  },
+  {
+   "id": "z5",
+   "text": "or around a",
+   "role": "condition"
+  },
+  {
+   "id": "z6",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "z7",
+   "text": "corner",
+   "role": "condition"
+  },
+  {
+   "id": "z8",
+   "text": "and",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "z1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle; 'driver' (DEF-NRS-484A-080, \"every person who drives or is in actual physical control of a vehicle\") is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "z3",
+   "atoms": [],
+   "derived": [
+    "drv.motion.reversing"
+   ],
+   "justification": "Backing is read from kinematics (kin.gear: \"a vehicle in a forward gear rolls backwards on a grade; backing is read from kinematics\"): drv.motion.reversing, the vehicle moving against the direction its body points, at the observation at which a place condition holds."
+  },
+  {
+   "span": "z9",
+   "atoms": [
+    "st.intersection",
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "Backing into an intersection is the vehicle's entry into an intersection (drv.position.enters_region: \"its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation\"; st.intersection \"the region where two roadways meet\") at an observation at which it is reversing."
+  },
+  {
+   "span": "z4",
+   "atoms": [
+    "st.crosswalk",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "Backing on or over a crosswalk: the vehicle reversing while its footprint overlaps a crosswalk (rel.occupies; st.crosswalk \"marked crossing, or the unmarked prolongation of sidewalks at an intersection\")."
+  },
+  {
+   "span": "z5",
+   "atoms": [
+    "kin.yaw_rate"
+   ],
+   "derived": [],
+   "justification": "Backing around a corner: the vehicle reversing (drv.motion.reversing) while turning, its heading changing — kin.yaw_rate \"rate of change of heading\" — with a magnitude above the source's yaw-rate resolution (the feature named without a measure read by its presence). Not a stand-in for road curvature: the yaw rate is the vehicle's own turning."
+  },
+  {
+   "span": "z7",
+   "atoms": [
+    "st.intersection",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "A street corner is where two ways meet: read through the intersection (st.intersection \"the region where two roadways meet, bounded by the prolongation of their edges\") that the reversing, turning vehicle's footprint overlaps (rel.occupies)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "z6",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (DEF-NRS-484A-320::vehicle) whose footprint overlaps an intersection or a crosswalk at the observation (rel.occupies).",
+ "obligation": "s does not back: violated where s is reversing (drv.motion.reversing, p.halt_speed_tolerance) and (a) s enters an intersection at this observation (drv.position.enters_region), or (b) s's footprint overlaps a crosswalk, or (c) the scene lies within the limits of a city (asm.within_city_limits) and s's footprint overlaps an intersection while the magnitude of its yaw rate (kin.yaw_rate) exceeds p.yaw_rate_resolution; compliant where s is not reversing or none of (a)-(c) holds; unknown where an unobserved atom could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.yaw_rate_resolution"
+ ],
+ "narrowings": [
+  {
+   "span": "z1",
+   "why": "'driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "z3",
+   "why": "Backing around a street corner is read as reversing while turning with the footprint on the intersection at the corner; a corner turned without the footprint touching the intersection region is not read."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car reverses at 1.5 m/s, its velocity opposite its heading, and its footprint enters an intersection at this observation."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A car drives forward into the intersection and across the crosswalk."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car reverses along a lane far from any intersection or crosswalk."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car's footprint overlaps a crosswalk; its velocity is unobserved.",
+   "masked": [
+    "kin.velocity"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A car reverses at 1 m/s with its footprint over a crosswalk outside any intersection."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "Within a city, a car already inside an intersection reverses at 1 m/s while turning at 15 deg/s around the corner."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle data recorders and tracked-object velocity noise"
+  },
+  {
+   "name": "p.yaw_rate_resolution",
+   "unit": "deg/s",
+   "value": 1.0,
+   "convention": "yaw-rate resolution of a vehicle's inertial measurement: a magnitude at or below it reads as no turning",
+   "source": "bias stability of automotive-grade yaw-rate sensors"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.reversing": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 64581,
+  "stop_reason": "end_turn",
+  "session_id": "d2c91ed4-40fd-4a9d-b0e4-f350a5c3691c",
+  "total_cost_usd": 0.7708705400000002,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 58262,
+   "cache_read_input_tokens": 401057,
+   "output_tokens": 7721,
+   "output_tokens_details": {
+    "thinking_tokens": 1969
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 58262,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 676,
+     "cache_read_input_tokens": 61952,
+     "cache_creation_input_tokens": 1021,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1021
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 7721,
+    "cacheReadInputTokens": 401057,
+    "cacheCreationInputTokens": 58262,
+    "webSearchRequests": 0,
+    "costUSD": 0.7708705400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1969,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 58262,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01TTC6Dho7bfwkRCn97eLmwe",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_22_070 2>&1 | head -0; true",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed node `LVMC_11_22_070` with **OK** on its first run, using 1 of the 6 runs (7 witnesses, nothing composed).\n\nBefore that, I called the gate command with extra shell syntax by mistake. The hook refused it, so the gate didn't run and no budget was used.\n\n**The rule** (`LVMC_11_22_070.lean`):\n- **Who it covers:** `s` must be a vehicle, written as `ru_aggregate` with the id `\"DEF-NRS-484A-320::vehicle\"`.\n- **When it applies:** some safety-zone region overlaps the vehicle's footprint, written as `existsRegion \"safety_zone\" z (rel_occupies s z)`. The `rel_occupies` relation ties the region to `s`.\n- **What it requires:** the vehicle is at rest at every observation, written as `drv_motion_at_rest s` with `p.halt_speed_tolerance`.\n- **Case:** `within_safety_zone` requires a halt. Its condition is just the applicability above, and it is met when the vehicle is at rest.\n\nThe node mapped every span directly, so I added no narrowings of my own and there are no open doubts. That means there is no `node_report.json`.\n\n**The witnesses:** a safety-zone island (x 0–40 m, y −1–1 m) beside a lane (y 2–6 m), with one car heading east and three observations 1 s apart.\n- **forbid** (violated): the car drives across the zone at 10 m/s.\n- **permit** (compliant): the car is at rest with its front overlapping the zone.\n- **idle** (not applicable): the car drives in the lane, 2 m clear of the zone.\n- **blind** (unknown): the car moves beside the zone, with `rel.occupies` hidden.\n- **halt / drive / creep:** the car is over the zone at 0, 10 and 1 m/s, expecting compliant, violated and violated.\n\n`task_result.md` is written in the working directory.",
+  "ttft_ms": 12766,
+  "type": "result",
+  "duration_ms": 78911,
+  "uuid": "ebd571c8-c67e-4293-9623-f65d2ec81274",
+  "ttft_stream_ms": 1343,
+  "time_to_request_ms": 396,
+  "first_content_frame_ms": 1343,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 7721,
+    "cacheReadInputTokens": 401057,
+    "cacheCreationInputTokens": 58262,
+    "webSearchRequests": 0,
+    "costUSD": 0.7708705400000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1969,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 58262,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:24:05.214Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

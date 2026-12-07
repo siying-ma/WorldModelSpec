@@ -1,0 +1,201 @@
+{
+ "node_id": "LVMC_11_22_090_o2",
+ "law_refs": [
+  "LVMC-11-22-090"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "No person",
+   "role": "sibling"
+  },
+  {
+   "id": "s2",
+   "text": "shall open the door",
+   "role": "sibling"
+  },
+  {
+   "id": "s3",
+   "text": "of a motor vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s4",
+   "text": "on the side available to moving traffic",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "unless and until it is reasonably safe to do so",
+   "role": "sibling"
+  },
+  {
+   "id": "s6",
+   "text": "nor shall any person",
+   "role": "subject"
+  },
+  {
+   "id": "s7",
+   "text": "leave a door open",
+   "role": "obligation"
+  },
+  {
+   "id": "s8",
+   "text": "upon the side",
+   "role": "condition"
+  },
+  {
+   "id": "s9",
+   "text": "of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s10",
+   "text": "available to moving traffic",
+   "role": "condition"
+  },
+  {
+   "id": "s11",
+   "text": "for a period of time longer than necessary to load or unload passengers",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s6",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is 'the road user whose conduct a rule judges (the ego)'; the person who leaves the door open is read through the vehicle whose door is open."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "sig.door_open is 'a door open; side ∈ {traffic, curb}': a door left open is the door open over the observations."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "'upon the side' names the side of the open door, the side attribute of sig.door_open ('side ∈ {traffic, curb}')."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is a defined term whose admitted aggregate is DEF-NRS-484A-320::vehicle; ru.aggregate is 'membership of a legal aggregate'."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "The side 'available to moving traffic' is the side attribute value 'traffic' of sig.door_open ('side ∈ {traffic, curb}'); the words describe which side, and impose no condition that traffic be present while the door is open."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s11",
+   "standard": "longer than necessary to load or unload passengers",
+   "concepts": [
+    "sig.door_open"
+   ],
+   "params": [
+    "p.door_open_passenger_time"
+   ],
+   "convention": "passenger boarding and alighting time: a traffic-side door continuously open for longer than the time a passenger needs to board or alight with belongings is open longer than necessary",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and at the observation a door on its traffic side is open (sig.door_open with side traffic).",
+ "obligation": "It is not the case that the traffic-side door has been open at every observation of the window of length p.door_open_passenger_time behind the observation (holdsFor over time). Violated where it has been open throughout that window; compliant where it was closed at some observation of the window or the window has not yet elapsed since the first observation; unknown where the door state in the window is unobserved and could change the verdict.",
+ "params": [
+  "p.door_open_passenger_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s11",
+   "why": "Whether passengers are being loaded or unloaded is not observed; the necessity is read through the duration the door stays open, against the time a passenger needs to board or alight.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s6",
+   "why": "The person who leaves the door open is not observed; the duty is read on the vehicle whose door is open.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A parked car keeps its traffic-side door open continuously for longer than the passenger time window."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A parked car opens its traffic-side door, a passenger steps out, and the door closes well within the window; judged at an observation while the door is open."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A parked car keeps only its curb-side door open for a long time."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A parked car's traffic-side door is open at the judged observation but its state is unobserved over the earlier part of the window.",
+   "masked": [
+    "sig.door_open"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.door_open_passenger_time",
+   "unit": "s",
+   "value": 60.0,
+   "convention": "time a passenger needs to board or alight through a vehicle door with belongings, about a minute",
+   "source": "curbside passenger pick-up and drop-off dwell-time studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

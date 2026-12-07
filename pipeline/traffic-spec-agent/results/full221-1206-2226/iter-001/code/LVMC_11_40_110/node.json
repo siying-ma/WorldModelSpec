@@ -1,0 +1,243 @@
+{
+ "node_id": "LVMC_11_40_110",
+ "law_refs": [
+  "LVMC-11-40-110"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Persons riding bicycles, electric bicycles, or electric scooters",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "upon a roadway",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "shall not ride more than two abreast",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "except on paths or parts of roadways set aside for the exclusive use of bicycles, electric bicycles, and electric scooters",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate: the atom's literal argument is an aggregate id'; the definitions table admits the three ids for bicycle, electric bicycle and electric scooter. They type the subject and the other riders counted in its rank. 'riding' is read through controlled motion (observable_reading, agency), never membership."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region (roadway, ...)'; st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder', DEF-NRS-484A-220. Not a stand-in for the sidewalk: the words name the roadway."
+  },
+  {
+   "span": "s3",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.abreast",
+    "drv.motion.at_rest"
+   ],
+   "justification": "drv.interaction.abreast: 'Road user a rides abreast of road user b at the observation: the two are side by side in one rank, travelling the same way'; the rank size is the subject plus the other riders abreast of it, compared with the stated figure. Its exclusion 'how many road users ride in the same rank' is why the count is the rule's. 'ride' reads the riders in motion: drv.motion.at_rest negated."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.bicycle_lane_or_path"
+   ],
+   "derived": [],
+   "justification": "st.bicycle_lane_or_path: 'lane or separate path reserved for bicycles and the devices a jurisdiction groups with them' is exactly 'paths or parts of roadways set aside for the exclusive use of' the three classes; rel.occupies anchors it to the subject's footprint. The setting aside is read through the region's presence (observable_reading, status)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The subject is a bicycle, an electric bicycle or an electric scooter (ru.aggregate of one of the three admitted ids), not at rest (not drv.motion.at_rest, p.halt_speed_tolerance), its footprint overlapping a roadway (rel.occupies, st.roadway) and overlapping no bicycle lane or path (st.bicycle_lane_or_path), which lifts the duty.",
+ "obligation": "The rank the subject rides in holds no more than the stated figure of riders: violated where at least two distinct other road users, each of one of the three aggregates and not at rest (p.halt_speed_tolerance), ride abreast of the subject (drv.interaction.abreast s p, heading tolerance p.following_heading_tolerance, lateral gap p.abreast_lateral_gap), so that one plus their count exceeds the literal; compliant where fewer than two are; unknown where an unobserved relation could make the count reach two.",
+ "params": [
+  "p.abreast_lateral_gap",
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'riding' is read through each device's controlled motion, whoever controls it; devices at rest side by side are not riding",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s4",
+   "why": "'set aside for the exclusive use' is read through the presence of a mapped bicycle lane or path",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s3",
+   "why": "the rank is counted from the subject: the riders abreast of it within the lateral gap; in a rank of three whose outer riders lie beyond that gap from each other, the middle rider is the one judged violated",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Three bicycles ride side by side across a lane of the roadway, the subject in the middle, all moving the same way."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Two bicycles ride side by side in a lane of the roadway."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Three electric scooters ride side by side along a sidewalk, off the roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Three bicycles ride close together on the roadway but neither the longitudinal overlap of their bodies, nor their extents, nor the surface gaps between them are observed.",
+   "masked": [
+    "rel.longitudinal_overlap",
+    "kin.extent",
+    "rel.surface_gap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "Three bicycles ride side by side within a bicycle path laid along the roadway."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "A single bicycle rides on the roadway with no other rider in the scene."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s3",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.abreast_lateral_gap",
+   "unit": "m",
+   "value": 1.0,
+   "convention": "largest lateral gap between the bodies of two riders side by side still counted as one rank of riders travelling together: a rider's shy distance on each side",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities (bicyclist operating space)"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "car-following identification in naturalistic driving studies"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of the acquisition standard"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.abreast": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "lateral_gap",
+     "m"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

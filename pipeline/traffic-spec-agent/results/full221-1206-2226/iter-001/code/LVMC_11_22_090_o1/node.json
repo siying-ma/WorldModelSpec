@@ -1,0 +1,230 @@
+{
+ "node_id": "LVMC_11_22_090_o1",
+ "law_refs": [
+  "LVMC-11-22-090"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "No person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall open the door",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "on the side available to moving traffic",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "unless and until it is reasonably safe to do so",
+   "role": "standard"
+  },
+  {
+   "id": "s6",
+   "text": "nor shall any person",
+   "role": "sibling"
+  },
+  {
+   "id": "s7",
+   "text": "leave a door open",
+   "role": "sibling"
+  },
+  {
+   "id": "s8",
+   "text": "upon the side",
+   "role": "sibling"
+  },
+  {
+   "id": "s9",
+   "text": "of a vehicle",
+   "role": "sibling"
+  },
+  {
+   "id": "s10",
+   "text": "available to moving traffic",
+   "role": "sibling"
+  },
+  {
+   "id": "s11",
+   "text": "for a period of time longer than necessary to load or unload passengers",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is 'the road user whose conduct a rule judges (the ego)'; the person who opens the door is read through the vehicle whose door opens, the subject of the rule."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [],
+   "justification": "sig.door_open is 'a door open; side ∈ {traffic, curb}'; opening the door is the observation at which the door is open and was not at the previous observation (a rise of sig.door_open)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is a defined term whose admitted aggregate is DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails'); ru.aggregate is 'membership of a legal aggregate'."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "sig.door_open",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The side available to moving traffic is the door's side attribute 'traffic' of sig.door_open ('side ∈ {traffic, curb}'). 'moving traffic' names the road users whose approach the safety bound reads: 'traffic' is the admitted aggregate DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances ... using any highway for purposes of travel'), and 'moving' is their not being at rest (drv.motion.at_rest, 'The road user is at rest at the observation')."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s5",
+   "standard": "reasonably safe (to open the door on the traffic side)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.door_opening_horizon",
+    "p.door_opening_clearance"
+   ],
+   "convention": "door-zone conflict: at the moment the door opens, no moving road user of the traffic approaches the vehicle, under constant velocities, within the door-opening horizon to a closest-approach centre distance below the door-opening clearance (the swept door plus the passing road user's half-width and a margin); the closest-approach distance and time enter the bound, so a nearer or faster approach is judged by its own magnitude",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a motor vehicle (ru.aggregate DEF-NRS-484A-130::motor_vehicle) and at the observation a door on its traffic side opens: sig.door_open with side traffic holds here and did not hold at the previous observation.",
+ "obligation": "At that observation no road user u other than s that is traffic (ru.aggregate DEF-NRS-484A-285::traffic) and not at rest (drv.motion.at_rest with p.halt_speed_tolerance) approaches s within p.door_opening_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.door_opening_clearance. Violated where such a road user exists; compliant where none does (the subject alone included); unknown where a road user's class, motion or approach is unobserved and could change the verdict.",
+ "params": [
+  "p.door_opening_horizon",
+  "p.door_opening_clearance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "The person who opens the door is not observed; the duty is read on the vehicle whose door opens.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s5",
+   "why": "'unless and until it is reasonably safe' is judged at the observation the door opens: the door may be opened once no moving traffic is in conflict, and the conflict is read through the closest approach of the moving traffic only; a stationary obstacle or a road user at rest is not read."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A parked car opens its traffic-side door while a bicycle rides up from behind along the door zone and its closest approach to the car falls within the horizon and below the clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A parked car opens its traffic-side door with no other road user in the scene."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A parked car opens only its curb-side door while traffic passes."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A bicycle approaches a parked car along the door zone; the car's door state is not observed at the observation and the one before.",
+   "masked": [
+    "sig.door_open"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.door_opening_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time ahead within which an approaching road user would reach an opening door: the time to swing a door open and begin to step out",
+   "source": "door-zone (dooring) crash studies and traffic-conflict technique horizons"
+  },
+  {
+   "name": "p.door_opening_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which an approaching road user passes through the swept door zone: a car's half-width plus a door's swing plus the passing road user's half-width and a margin",
+   "source": "door-zone width guidance in bicycle facility design manuals"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of instrumented-vehicle and simulator recordings"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

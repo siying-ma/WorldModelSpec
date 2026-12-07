@@ -1,0 +1,81 @@
+'TrafficSpec.Rules.LVMC_11_40_130.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_40_130.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_40_130","intentions":[],"laws":["LVMC-11-40-130"],"narrowings":[{"kind":"reading","span":"s3","why":"the place's sight distance is read at every roadway the bicycle occupies (the stopping distance bounded by each); where it occupies no roadway no place's sight distance is read, the visibility and bend bounds still are"}],"operationalizations":[{"concepts":["env.ice_or_snow","env.visibility","env.wet_road","kin.speed","rel.occupies","st.curvature","st.roadway","st.sight_distance"],"params":["p.bicycle_perception_reaction_time","p.bicycle_braking_deceleration_dry","p.bicycle_braking_deceleration_wet","p.bicycle_braking_deceleration_ice","p.bicycle_lateral_acceleration_max"],"standard":"reasonable and prudent under the conditions then existing","surrogate":true}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":true}
+RULEJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_40_130","intentions":[],"laws":["LVMC-11-40-130"],"narrowings":[{"kind":"reading","span":"s3","why":"the place's sight distance is read at every roadway the bicycle occupies (the stopping distance bounded by each); where it occupies no roadway no place's sight distance is read, the visibility and bend bounds still are"}],"obligation":{"and":[{"body":{"implies":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_perception_reaction_time"}]},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"args":[],"atom":"env_wet_road","params":[]},"else":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_dry"},{"param":"p.bicycle_braking_deceleration_dry"}]}]},"then":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_wet"},{"param":"p.bicycle_braking_deceleration_wet"}]}]}},"then":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_ice"},{"param":"p.bicycle_braking_deceleration_ice"}]}]}}]},"rhs":{"args":[{"var":"r"}],"measure":"st_sight_distance"}}]},"forall_region":{"lit":"roadway"},"var":"r"},{"and":[{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_perception_reaction_time"}]},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"args":[],"atom":"env_wet_road","params":[]},"else":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_dry"},{"param":"p.bicycle_braking_deceleration_dry"}]}]},"then":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_wet"},{"param":"p.bicycle_braking_deceleration_wet"}]}]}},"then":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_ice"},{"param":"p.bicycle_braking_deceleration_ice"}]}]}}]},"rhs":{"args":[],"measure":"env_visibility"}},{"cmp":"le","lhs":{"mul":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"args":[{"var":"s"}],"measure":"st_curvature"}]},"rhs":{"param":"p.bicycle_lateral_acceleration_max"}}]}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+RULEXJSON	{"abstractions":[],"applicability":"tt","assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-025::bicycle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_40_130","intentions":[],"laws":["LVMC-11-40-130"],"narrowings":[{"kind":"reading","span":"s3","why":"the place's sight distance is read at every roadway the bicycle occupies (the stopping distance bounded by each); where it occupies no roadway no place's sight distance is read, the visibility and bend bounds still are"}],"obligation":{"and":[{"body":{"implies":[{"args":[{"var":"s"},{"var":"r"}],"atom":"rel_occupies","params":[]},{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_perception_reaction_time"}]},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"args":[],"atom":"env_wet_road","params":[]},"else":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_dry"},{"param":"p.bicycle_braking_deceleration_dry"}]}]},"then":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_wet"},{"param":"p.bicycle_braking_deceleration_wet"}]}]}},"then":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_ice"},{"param":"p.bicycle_braking_deceleration_ice"}]}]}}]},"rhs":{"args":[{"var":"r"}],"measure":"st_sight_distance"}}]},"forall_region":{"lit":"roadway"},"var":"r"},{"and":[{"cmp":"le","lhs":{"add":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"param":"p.bicycle_perception_reaction_time"}]},{"cond":{"args":[],"atom":"env_ice_or_snow","params":[]},"else":{"cond":{"args":[],"atom":"env_wet_road","params":[]},"else":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_dry"},{"param":"p.bicycle_braking_deceleration_dry"}]}]},"then":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_wet"},{"param":"p.bicycle_braking_deceleration_wet"}]}]}},"then":{"div":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"add":[{"param":"p.bicycle_braking_deceleration_ice"},{"param":"p.bicycle_braking_deceleration_ice"}]}]}}]},"rhs":{"args":[],"measure":"env_visibility"}},{"cmp":"le","lhs":{"mul":[{"mul":[{"args":[{"var":"s"}],"measure":"kin_speed"},{"args":[{"var":"s"}],"measure":"kin_speed"}]},{"args":[{"var":"s"}],"measure":"st_curvature"}]},"rhs":{"param":"p.bicycle_lateral_acceleration_max"}}]}]},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":true}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_roadway,rel_occupies,kin_speed,env_ice_or_snow,env_wet_road,st_sight_distance,env_visibility,st_curvature
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-025::bicycle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.sight_distance
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+OCC	s	class s
+OCC	?r	obligation
+OCC	s,r	obligation
+OCC	s	obligation
+OCC		obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	r	obligation
+OCC	s	obligation
+OCC		obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC		obligation
+OCC	s	obligation
+OCC	s	obligation
+OCC	s	obligation
+TIME	occurrences	0
+TIME	checks	5
+TIME	lint	19
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	24
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	20
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	22
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	25
+SCEN	branch_1	violated	violated	ok
+TIME	scenario:branch_1	18
+SCEN	branch_2	violated	violated	ok
+TIME	scenario:branch_2	15
+SCEN	branch_3	violated	violated	ok
+TIME	scenario:branch_3	20
+SCEN	branch_4	violated	violated	ok
+TIME	scenario:branch_4	14
+TIME	witnesses	159
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_40_130.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_40_130.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_40_130	4	7
+TIME	adequacy_start	20
+TIME	adequacy	510
+DONE

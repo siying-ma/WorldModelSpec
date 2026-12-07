@@ -1,0 +1,323 @@
+{
+ "node_id": "LVMC_11_30_140_B_o2",
+ "law_refs": [
+  "LVMC-11-30-140-B"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "(B)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "b2",
+   "text": "Any pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "b3",
+   "text": "who is not wholly or partially blind",
+   "role": "condition"
+  },
+  {
+   "id": "b4",
+   "text": "or any driver of any vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "b5",
+   "text": "who approaches",
+   "role": "standard"
+  },
+  {
+   "id": "b6",
+   "text": "or comes in contact with",
+   "role": "trigger"
+  },
+  {
+   "id": "b7",
+   "text": "a person wholly or partially blind",
+   "role": "trigger"
+  },
+  {
+   "id": "b8",
+   "text": "carrying a cane or walking stick white in color, or white tipped in red",
+   "role": "condition"
+  },
+  {
+   "id": "b9",
+   "text": "or being assisted by a person",
+   "role": "condition"
+  },
+  {
+   "id": "b10",
+   "text": "with wisdom",
+   "role": "condition"
+  },
+  {
+   "id": "b11",
+   "text": "shall immediately",
+   "role": "sibling"
+  },
+  {
+   "id": "b12",
+   "text": "come to a full stop",
+   "role": "sibling"
+  },
+  {
+   "id": "b13",
+   "text": "and take such precautions before proceeding",
+   "role": "obligation"
+  },
+  {
+   "id": "b14",
+   "text": "as may be necessary to avoid an accident or injury",
+   "role": "standard"
+  },
+  {
+   "id": "b15",
+   "text": "to the person wholly or partially blind",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is admitted as DEF-NRS-484A-165::pedestrian; ru.aggregate is 'membership of a legal aggregate'. One of the two subject classes joined by 'or'."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "ru.pedestrian_with_white_cane_or_guide_animal"
+   ],
+   "derived": [],
+   "justification": "Read negated on the pedestrian subject: the class is 'a pedestrian the source records as wholly or partially blind ... a pedestrian the source does not record so is not of the class'."
+  },
+  {
+   "span": "b4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is admitted as DEF-NRS-484A-320::vehicle; 'driver' (DEF-NRS-484A-080) is read through the vehicle's controlled motion, never membership."
+  },
+  {
+   "span": "b6",
+   "atoms": [
+    "rel.contact"
+   ],
+   "derived": [],
+   "justification": "rel.contact: 'the bodies of two road users ... touch or overlap (a collision)'; not a near miss, which b5 bounds."
+  },
+  {
+   "span": "b7",
+   "atoms": [
+    "ru.pedestrian_with_white_cane_or_guide_animal"
+   ],
+   "derived": [],
+   "justification": "The class is 'a pedestrian the source records as wholly or partially blind, identified by carrying a white or white-and-red cane or walking stick, being accompanied by a guide or service animal, or being led or assisted by another person'; quantified inside the rule."
+  },
+  {
+   "span": "b8",
+   "atoms": [
+    "ru.pedestrian_with_white_cane_or_guide_animal"
+   ],
+   "derived": [],
+   "justification": "A mark the class names ('carrying a white or white-and-red cane or walking stick'); the marks are read together through the class."
+  },
+  {
+   "span": "b9",
+   "atoms": [
+    "ru.pedestrian_with_white_cane_or_guide_animal"
+   ],
+   "derived": [],
+   "justification": "A mark the class names ('being led or assisted by another person'); read together through the class."
+  },
+  {
+   "span": "b13",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Proceeding is leaving rest: the subject is not at rest at the observation after being at rest at the previous one (drv.motion.at_rest, 'The road user is at rest at the observation ... \"complete cessation from movement\"', DEF-NRS-484A-255, the stop 'when required'). The precautions are judged at that moment."
+  },
+  {
+   "span": "b15",
+   "atoms": [
+    "ru.pedestrian_with_white_cane_or_guide_animal"
+   ],
+   "derived": [],
+   "justification": "'the person wholly or partially blind' refers back to the blind person of b7: the same class, the same quantified road user."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "b5",
+   "standard": "approaches (a blind person)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique: the subject approaches the person where the two would come within the conflict clearance within the conflict time-to-collision horizon",
+   "surrogate": false
+  },
+  {
+   "span": "b14",
+   "standard": "such precautions as may be necessary to avoid an accident or injury",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "rel.contact",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: the precaution before proceeding is shown where the subject moves off from rest only when neither a time-to-collision conflict below the clearance within the horizon nor a contact with the blind person holds",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "b10",
+   "why": "Every mark of a blind pedestrian is read together through ru.pedestrian_with_white_cane_or_guide_animal ('a law that names fewer of the marks is read with all of them'), so a quality of the assisting person restricts nothing: the duty is the same whether or not the assistant has it.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject is either a pedestrian (DEF-NRS-484A-165::pedestrian) not of the class ru.pedestrian_with_white_cane_or_guide_animal, or a vehicle (DEF-NRS-484A-320::vehicle); and some other road user p of the class ru.pedestrian_with_white_cane_or_guide_animal is in the scene.",
+ "obligation": "At every observation at which the subject proceeds (not at rest here and at rest at the previous observation, drv.motion.at_rest with p.halt_speed_tolerance), for every blind pedestrian p: the subject's body does not touch p (rel.contact), and the subject and p do not approach within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest centre distance (prim.closest_approach_distance) below p.pedestrian_crossing_conflict_clearance.",
+ "params": [
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "b4",
+   "why": "'driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "b14",
+   "why": "'such precautions as may be necessary', a standard of care, is read only through the conduct at the moment of moving off: no contact and no time-to-collision conflict with the blind person. The node is a surrogate.",
+   "kind": "reading"
+  },
+  {
+   "span": "b13",
+   "why": "'before proceeding' is read at the observation at which the subject leaves rest, whatever the reason it was at rest.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Vehicle s is at rest before blind pedestrian p crossing ahead; s moves off while p is still in its path, the closest approach falling below the clearance within the horizon."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; s stays at rest until p has cleared its path, then moves off with no conflict."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No blind pedestrian is in the scene; vehicle s moves off from a halt near an ordinary pedestrian."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Vehicle s moves off toward a crossing pedestrian p in conflict; whether p is of the blind class is unobserved.",
+   "masked": [
+    "ru.pedestrian_with_white_cane_or_guide_animal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A sighted pedestrian subject, halted beside blind pedestrian p, steps off into contact with p."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "traffic conflict technique literature; design vehicle dimensions"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "naturalistic driving data processing practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

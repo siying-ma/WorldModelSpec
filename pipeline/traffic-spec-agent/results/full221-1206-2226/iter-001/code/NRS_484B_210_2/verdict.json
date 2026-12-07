@@ -1,0 +1,199 @@
+{
+ "verdict": "OK",
+ "details": [
+  "10 witnesses, 6 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "body": {
+     "and": [
+      {
+       "not": {
+        "same": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "v"
+         }
+        ]
+       }
+      },
+      {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "v"
+          },
+          {
+           "lit": "DEF-NRS-484A-320::vehicle"
+          }
+         ],
+         "atom": "ru_aggregate",
+         "params": []
+        },
+        {
+         "and": [
+          {
+           "not": {
+            "args": [
+             {
+              "var": "v"
+             }
+            ],
+            "derived": "drv_motion_at_rest",
+            "params": [
+             {
+              "param": "p.halt_speed_tolerance"
+             }
+            ]
+           }
+          },
+          {
+           "and": [
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "v"
+              }
+             ],
+             "derived": "drv_interaction_passes_alongside",
+             "params": [
+              {
+               "param": "p.following_heading_tolerance"
+              },
+              {
+               "param": "p.halt_speed_tolerance"
+              }
+             ]
+            },
+            {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "v"
+              },
+              {
+               "lit": "left"
+              }
+             ],
+             "atom": "rel_bearing",
+             "params": []
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "exists_user": "v"
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_210_2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-210-2"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "not": {
+        "same": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "w"
+         }
+        ]
+       }
+      },
+      {
+       "not": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "w"
+           }
+          ],
+          "derived": "prim_closest_approach_within",
+          "params": [
+           {
+            "param": "p.conflict_horizon"
+           }
+          ]
+         },
+         {
+          "cmp": "lt",
+          "lhs": {
+           "args": [
+            {
+             "var": "s"
+            },
+            {
+             "var": "w"
+            }
+           ],
+           "params": [
+            {
+             "param": "p.conflict_horizon"
+            }
+           ],
+           "quantity": "prim_closest_approach_distance"
+          },
+          "rhs": {
+           "param": "p.conflict_clearance"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "forall_user": "w"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "c2a26ed33df252f5426e79f9",
+  "candidate_digest": "72b332430041090fb188e7ec7fa5a83930e48aa38ac7880ca6c81f5ee313d9da"
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 82777,
+  "stop_reason": "end_turn",
+  "session_id": "37f3ed8a-d9cb-428d-8419-00cab462ceb6",
+  "total_cost_usd": 0.62047216,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 52216,
+   "cache_read_input_tokens": 111368,
+   "output_tokens": 6202,
+   "output_tokens_details": {
+    "thinking_tokens": 739
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 52216,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 477,
+     "cache_read_input_tokens": 56053,
+     "cache_creation_input_tokens": 874,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 874
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 6202,
+    "cacheReadInputTokens": 111368,
+    "cacheCreationInputTokens": 52216,
+    "webSearchRequests": 0,
+    "costUSD": 0.62047216,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 739,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 52216,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed the node `LVMC_11_28_060_o2` on its first run (1 of 6), checking all 7 witnesses.\n\n**The rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_28_060_o2.lean`):\n- **Who it covers:** any road user in the \"vehicle\" aggregate (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** always, except for an authorized emergency vehicle declared to be either answering an emergency call or chasing a suspected violator. Being an emergency vehicle alone doesn't remove the duty.\n- **What it requires:** no siren, whistle or bell sounds on the vehicle.\n\nThe node left no choice open, so the rule declares no narrowings of its own. Span s6 (\"except as otherwise permitted\") stays as the node's residue.\n\n**The witnesses** (`library/TrafficSpecWitness/LVMC_11/LVMC_11_28_060_o2.lean`): one road user observed at three one-second instants, with no road geometry, since the rule reads only the user's class, its siren and the declared facts. Beyond the six planned scenarios I added `branch_3`: a police car chasing a violator but not answering an emergency call, expected not applicable. No planned scene tested the pursuit exception on its own.\n\nI didn't write `node_report.json` because no doubts remain. `task_result.md` is in the working directory.",
+  "ttft_ms": 8121,
+  "type": "result",
+  "duration_ms": 114249,
+  "uuid": "548fbe15-6c9d-4af2-b5d8-178b5a12b2c8",
+  "ttft_stream_ms": 1406,
+  "time_to_request_ms": 724,
+  "first_content_frame_ms": 1406,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 6202,
+    "cacheReadInputTokens": 111368,
+    "cacheCreationInputTokens": 52216,
+    "webSearchRequests": 0,
+    "costUSD": 0.62047216,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 739,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 52216,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:26:12.483Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

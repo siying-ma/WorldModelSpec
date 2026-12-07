@@ -1,0 +1,203 @@
+{
+ "node_id": "LVMC_11_40_070",
+ "law_refs": [
+  "LVMC-11-40-070"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "Any person operating a bicycle",
+   "role": "subject"
+  },
+  {
+   "id": "d2",
+   "text": "electric bicycle",
+   "role": "subject"
+  },
+  {
+   "id": "d3",
+   "text": "or electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "d4",
+   "text": "shall obey the instructions of official traffic-control signals, signs and other control devices",
+   "role": "obligation"
+  },
+  {
+   "id": "d6",
+   "text": "applicable to vehicles",
+   "role": "condition"
+  },
+  {
+   "id": "d5",
+   "text": "unless otherwise directed by a Police Officer",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle"
+   ],
+   "derived": [],
+   "justification": "'bicycle' is admitted as DEF-NRS-484A-025::bicycle ('a device propelled by human power upon which a person may ride ...'); ru.aggregate is 'membership of a legal aggregate'. 'person operating' is read through the device's controlled motion."
+  },
+  {
+   "span": "d2",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle"
+   ],
+   "derived": [],
+   "justification": "'electric bicycle' is admitted as DEF-LVMC-11-02-082::electric_bicycle ('a device upon which a person may ride, having two or three wheels ... an electric motor which produces not more than seven hundred fifty watts')."
+  },
+  {
+   "span": "d3",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "'electric scooter' is admitted as DEF-LVMC-11-02-083::electric_scooter ('a device with handlebars and an electric motor that is designed to be ridden on in an upright or seated position')."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "dev.traffic_signal",
+    "dev.stop_sign",
+    "dev.yield_sign",
+    "dev.regulatory_sign",
+    "dev.lane_control_signal",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "The devices whose instructions are obeyed are the traffic-control devices of the ontology: a traffic-control signal (DEF-NRS-484A-290, 'any official traffic-control device ... by which traffic is alternately directed to stop or proceed') is dev.traffic_signal ('a signal head') or dev.lane_control_signal ('an overhead per-lane signal'); signs are dev.stop_sign, dev.yield_sign and dev.regulatory_sign ('a point regulation by catalogue code'; not a stand-in for a manoeuvre, the sign is the condition); other control devices are read through the same rules. They instruct the subject where they govern (dev.governs, 'the travel regions whose traffic the device controls') a travel region (st.travel_region) its footprint overlaps (rel.occupies). What each instruction requires is stated by the rules the rule-set operator on span d6 reads, never rebuilt here; 'official' is a legal status read through the device's presence."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A Police Officer (DEF-NRS-484A-180, 'every officer authorized to direct or regulate traffic') directing is dev.human_direction with role police_officer ('a person directing traffic and the direction given'); the exclusion 'a permission or a consent the role may give' does not apply, the rule reads only that an officer gives an indication. dev.governs ties the direction to a travel region (st.travel_region) the subject's footprint overlaps (rel.occupies), so the officer directs the subject's traffic and not another place. Directing 'otherwise' is read as an officer's indication for the subject's region: where one is given, it takes the place of the devices' instructions."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "d6",
+   "op": "lawful",
+   "who": "s",
+   "scope": "as_class_purpose",
+   "aggregate": "DEF-NRS-484A-320::vehicle",
+   "purpose": "device_instruction",
+   "why": "The words require the rider to comply with the instructions traffic-control devices give to vehicles, naming no single rule: the rules that state a device's instruction (purpose device_instruction) and whose subject is a vehicle, each read as binding the rider whatever its class, since a bicycle, an electric bicycle and an electric scooter are outside DEF-NRS-484A-320::vehicle and would engage none of them as their own class."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "d4",
+   "why": "The duty is to obey the instructions of the traffic-control devices governing the rider."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "d5",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The subject is a bicycle, an electric bicycle or an electric scooter (any of the three admitted aggregates), and no police officer (dev.human_direction role police_officer) gives an indication governing (dev.governs) a travel region the subject's footprint overlaps (rel.occupies).",
+ "obligation": "The subject complies at the observation with every rule of the library that states a device's instruction (purpose device_instruction) and whose subject is a vehicle (DEF-NRS-484A-320::vehicle), each read as binding the subject whatever its class: lawful(as_class_purpose DEF-NRS-484A-320::vehicle device_instruction, s).",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "d1",
+   "why": "'person operating' is read through the device's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d4",
+   "why": "'official' devices are read through their presence on the road: the status is presumed from the feature.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Electric scooter s approaches an intersection on a lane a stop sign governs and enters the intersection without coming to rest; the vehicle stop-sign rule, read as binding s, is violated."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Bicycle s halts at the stop line before entering the same intersection, then proceeds."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject is a passenger car (ru.motor_vehicle) at the same stop sign."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Bicycle s enters the intersection without halting; what the stop sign governs is unobserved.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A police officer (dev.human_direction role police_officer, indication proceed) governs the lane of bicycle s, which enters the intersection past the stop sign without halting."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "The forbid scene with the stop sign governing the lane of s."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "compliant",
+   "narrative": "The same scene with every traffic-control device removed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 79633,
+  "stop_reason": "end_turn",
+  "session_id": "e918fa7a-3aa7-4809-9fed-4af4f0aae116",
+  "total_cost_usd": 0.82865684,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 59640,
+   "cache_read_input_tokens": 420302,
+   "output_tokens": 9604,
+   "output_tokens_details": {
+    "thinking_tokens": 2869
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 59640,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 759,
+     "cache_read_input_tokens": 63083,
+     "cache_creation_input_tokens": 1268,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1268
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 9604,
+    "cacheReadInputTokens": 420302,
+    "cacheCreationInputTokens": 59640,
+    "webSearchRequests": 0,
+    "costUSD": 0.82865684,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2869,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 59640,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The node LVMC_11_22_010 passed the gate with **OK** on the second of six runs: all 5 witnesses, 6 names used, no other rules composed. The first run failed to build because I passed an extra argument to the longitudinal-acceleration measure; removing it fixed the build.\n\n**The rule** (`LVMC_11_22_010.lean`):\n- **Who it covers:** `s` is a vehicle under the definition DEF-NRS-484A-320.\n- **When it applies:** `s` is the judged road user and is not at rest (its speed is above `p.halt_speed_tolerance`).\n- **The duty:** this is the node's stand-in for \"full time and attention\", so it gives evidence rather than a legal conclusion. It is broken when some other road user is in a conflict with `s` and `s` is not braking. A conflict means their centres approach within `p.conflict_horizon` and come closer than `p.conflict_clearance`. Not braking means `s`'s longitudinal acceleration is above minus `p.conflict_response_deceleration`.\n\nTwo choices the node didn't dictate:\n- I put the \"judged road user\" condition in the \"when it applies\" part. The node's own reading already treats the person as the vehicle, so I declared no narrowing of my own.\n- Comparisons are strict, because the node says \"below\" the clearance and \"above\" minus the deceleration.\n\n**The witnesses** (`LVMC_11_22_010.lean` in the witness folder): every scene has two cars on a straight eastbound line, with a stopped car 25 m ahead. Each trace has three instants, one second apart.\n\n| Witness | What happens | Verdict |\n|---|---|---|\n| forbid | The subject holds 10 m/s; the time to close is 2.5, 1.5 and 0.5 s, all inside the 3 s horizon | violated |\n| permit | Same approach, but the subject brakes at 3 m/s², twice the response deceleration | compliant |\n| idle | The subject is parked at speed 0 | not applicable |\n| blind | Same as forbid, with longitudinal acceleration masked | unknown |\n| branch_1 | The subject drives alone | compliant |\n\nI left no open doubts, so I didn't write `node_report.json`. The run log and these choices are in `task_result.md` in the working directory.",
+  "ttft_ms": 24481,
+  "type": "result",
+  "duration_ms": 96754,
+  "uuid": "03d20bdd-bfe1-417a-b0e0-c9edf031128c",
+  "ttft_stream_ms": 1137,
+  "time_to_request_ms": 417,
+  "first_content_frame_ms": 1137,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 9604,
+    "cacheReadInputTokens": 420302,
+    "cacheCreationInputTokens": 59640,
+    "webSearchRequests": 0,
+    "costUSD": 0.82865684,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2869,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 59640,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:24:05.956Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

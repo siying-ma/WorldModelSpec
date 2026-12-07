@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 332013,
+  "stop_reason": "end_turn",
+  "session_id": "91db61a5-f3c5-49cc-8d60-d1efd336e1f4",
+  "total_cost_usd": 2.48316508,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 160045,
+   "cache_read_input_tokens": 1050314,
+   "output_tokens": 38346,
+   "output_tokens_details": {
+    "thinking_tokens": 24160
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 160045,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 747,
+     "cache_read_input_tokens": 161766,
+     "cache_creation_input_tokens": 2990,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2990
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 38346,
+    "cacheReadInputTokens": 1050314,
+    "cacheCreationInputTokens": 160045,
+    "webSearchRequests": 0,
+    "costUSD": 2.48316508,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24160,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 160045,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I stopped after one gate run, which returned `UNANCHORED_VARIABLE`. The cause is a defect in the node's mapping of exception (a) (\"When there are no children present\"), not in the Lean.\n\n**Why it fails:** the record reads \"present\" as present anywhere in the recorded scene, and says explicitly that it is not narrowed to a region. It claims only `ru.child` for that span. That makes exception (a) a road-user quantifier with nothing tying the child to the subject, and the gate's anchoring rule refuses that. I couldn't fix it within the rules:\n- Tying the child to the zone's lane with `rel_occupies` would narrow an exception span, which is forbidden. The record also rejects that narrowing, and it would be wrong anyway: children stand on sidewalks, not in travel lanes.\n- The node claims no other relation between the child and the subject or the zone that could supply the tie.\n- A tautological `same` tie would only get past the check without saying anything, so I didn't write one.\n\n**What's in the files:**\n- **Rule:** complete. It covers the vehicle class, the zone sign and region pairing, exceptions (a)–(e) placed as the record says, the window readings of the turn, and the obligation on the turn's recognition. It got past the build and the static checks, then failed only at anchoring. I declared no narrowings.\n- **Witnesses:** 23 scenes from one generator: the 16 planned ones plus branches 5–11 for parts the planned scenes don't reach. The gate stopped at anchoring, so none of them has been checked yet.\n\n**What the plan agent needs to change on `xa`**, one of:\n1. Re-map \"present\" to something observable that ties the child to the zone or the subject. For example, the child on a sidewalk the zone sign governs (claiming `st.sidewalk` and `dev.governs_sidewalk`), or a distance or visibility relation to the subject with a proximity parameter.\n2. Withdraw `xa` as a gap, if a scene-wide reading is what's intended, since Core can't state it.\n\nWith option 1, only the child-present definition in the rule and where the child stands in the witnesses would need to change. I used 1 of the 6 gate runs.\n\nThe full report is in `task_result.md`, in the node's results directory.",
+  "ttft_ms": 51378,
+  "type": "result",
+  "duration_ms": 343772,
+  "uuid": "1dc3b6c5-3cf1-4b80-9347-9c3ddb6fc193",
+  "ttft_stream_ms": 1359,
+  "time_to_request_ms": 421,
+  "first_content_frame_ms": 1359,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 38346,
+    "cacheReadInputTokens": 1050314,
+    "cacheCreationInputTokens": 160045,
+    "webSearchRequests": 0,
+    "costUSD": 2.48316508,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24160,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 160045,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:44:55.223Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

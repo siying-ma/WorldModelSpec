@@ -1,0 +1,53 @@
+'TrafficSpec.Concepts.motion.heading_change_since_entry_into_kind.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.heading_change_since_entry_into_kind.instances' depends on axioms: [propext,
+ Quot.sound]
+'TrafficSpecWitness.Concepts.motion.heading_change_since_entry_into_kind.scenarios' depends on axioms: [propext,
+ Quot.sound]
+DECL	{"args":[{"name":"u","sort":{"sort":"track"}},{"name":"kind","sort":{"sort":"literal","values":["centre_turn_lane","turn_lane","intersection"]}}],"body":{"heading_since":"u","max_step":{"param":"step"},"onset":{"body":{"args":[{"var":"u"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"var":"kind"},"var":"r"}},"contract":"The signed heading change (deg, left positive) of road user u since its footprint last came onto the regions of the kind given: integrated from u's yaw rate (kin.yaw_rate) from the latest observation at which u's footprint overlaps some region of that kind (rel.occupies) and overlapped none at the observation before, counted from zero at that observation, with step the longest interval between consecutive observations integrated as one sample. Moving from one region of the kind into an adjoining one while still overlapping one is no new entry, so a stay over several such regions is measured from its start. Leaving the regions of the kind, a halt or a reversal of motion does not end it; only the next entry onto regions of the kind, after overlapping none, starts it again. Where u overlaps such a region from its first observation, it is counted from that observation. Undefined where u has overlapped a region of the kind at no observation so far in the recording; unknown where an unknown occupancy could hide the latest entry, where an interval between consecutive observations since the entry is longer than step, or where a yaw rate since the entry is missing. Not denoted: which region of the kind u entered or occupies now, whether u is on one now, the path it took, or whether the change makes a turn, which the caller decides by comparing the value with its own bounds.","definition":null,"id":"drv.motion.heading_change_since_entry_into_kind","kind":"quantity","narrowings":[],"params":[{"name":"step","unit":"second"}],"residues":[],"supersedes":null}
+ATOMS	kin_yaw_rate,kin_time,st_centre_turn_lane,rel_occupies,st_turn_lane,st_intersection
+READS	kin_yaw_rate,kin_time,rel_occupies
+AGGREGATES	
+HARDAGG	
+BODY	{"heading_since":"u","max_step":{"param":"step"},"onset":{"body":{"args":[{"var":"u"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"var":"kind"},"var":"r"}}
+RAWBODY	{"heading_since":"u","max_step":{"param":"step"},"onset":{"body":{"args":[{"var":"u"},{"var":"r"}],"atom":"rel_occupies","params":[]},"exists_region":{"var":"kind"},"var":"r"}}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+WITNESS	holds	drv.motion.heading_change_since_entry_into_kind@w
+WITNESS	fails	drv.motion.heading_change_since_entry_into_kind@w
+WITNESS	blind	drv.motion.heading_change_since_entry_into_kind@w
+OCC	u
+OCC	?r
+OCC	u,r
+OCC	u
+OCC	?r
+OCC	u,r
+INST	drv.motion.heading_change_since_entry_into_kind@w	ok
+TIME	checks	3
+TIME	lint	63
+SCEN	holds	drv.motion.heading_change_since_entry_into_kind@w	compliant	compliant	ok
+TIME	scenario:drv.motion.heading_change_since_entry_into_kind@w/holds	30
+SCEN	fails	drv.motion.heading_change_since_entry_into_kind@w	violated	violated	ok
+TIME	scenario:drv.motion.heading_change_since_entry_into_kind@w/fails	28
+SCEN	blind	drv.motion.heading_change_since_entry_into_kind@w	unknown	unknown	ok
+TIME	scenario:drv.motion.heading_change_since_entry_into_kind@w/blind	32
+TIME	witnesses	90
+DONE_WITNESSES
+'TrafficSpec.Concepts.motion.heading_change_since_entry_into_kind.concept' does not depend on any axioms
+'TrafficSpecWitness.Concepts.motion.heading_change_since_entry_into_kind.instances' depends on axioms: [propext,
+ Quot.sound]
+'TrafficSpecWitness.Concepts.motion.heading_change_since_entry_into_kind.scenarios' depends on axioms: [propext,
+ Quot.sound]
+ADEQ_SIZE	drv.motion.heading_change_since_entry_into_kind@w	2	2
+TIME	adequacy_start	53
+TIME	adequacy	192
+DONE

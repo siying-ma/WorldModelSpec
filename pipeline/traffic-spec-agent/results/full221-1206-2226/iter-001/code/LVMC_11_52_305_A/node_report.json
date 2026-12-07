@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s8",
+   "why": "'commercial vehicle, recreational vehicle, trailer' is mapped to admitted aggregates. In the run's reading, DEF-LVMC-11-02-110::recreational_vehicle and DEF-LVMC-11-02-170::trailer include no class (every vehicle class is unresolved or excluded), so those two leaves are never true. An RV, or a standalone trailer of 24 ft or more standing on such a street, yields unknown, never violated. The written rule carries the leaves exactly as mapped.",
+   "check": "Decide whether the reading of these two aggregates should include some class (for example ru.trailer under the trailer definition), or whether the unknown verdict for RVs and trailers is intended."},
+  {"span": "s14",
+   "why": "The dwell standard ('only for that period of time during which goods or passengers are being expeditiously loaded or unloaded') is written as sinceRise(drv.motion.at_rest) <= p.commercial_loading_dwell_time inside the negated subsection-(B) exception, as the record states. The obligation is not drv.motion.standing, which fails whenever a door is open. So a commercial vehicle at rest with a door open past the dwell time is judged compliant, not violated: the bound only moves a verdict from not_applicable to compliant (witness branch_6).",
+   "check": "Decide whether an over-long halt with a door open should violate subsection (A). If it should, the obligation needs a reading of 'stand/park' that does not excuse every open door, for example at_rest outside the dwell allowance."}
+]}

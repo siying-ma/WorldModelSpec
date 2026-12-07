@@ -1,0 +1,352 @@
+{
+ "node_id": "NRS_484B_560_7a",
+ "law_refs": [
+  "NRS-484B-560-7a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "z1",
+   "text": "7.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "z2",
+   "text": "It is unlawful for the driver of any vehicle:",
+   "role": "subject"
+  },
+  {
+   "id": "z3",
+   "text": "(a)",
+   "role": "boilerplate"
+  },
+  {
+   "id": "z4",
+   "text": "When crossing at grade any track or tracks of a railroad,",
+   "role": "trigger"
+  },
+  {
+   "id": "z5",
+   "text": "to fail to completely cross the track or tracks without stopping",
+   "role": "obligation"
+  },
+  {
+   "id": "z6",
+   "text": "due to insufficient:",
+   "role": "condition"
+  },
+  {
+   "id": "z7",
+   "text": "(1) Space for the vehicle on the opposite side of the railroad crossing;",
+   "role": "condition"
+  },
+  {
+   "id": "z8",
+   "text": "or",
+   "role": "boilerplate"
+  },
+  {
+   "id": "z9",
+   "text": "(2) Undercarriage clearance of the vehicle;",
+   "role": "condition"
+  },
+  {
+   "id": "z10",
+   "text": "or",
+   "role": "boilerplate"
+  },
+  {
+   "id": "z11",
+   "text": "8. As used in this section, “completely cross” means to travel across a railroad track or tracks in such a manner that the trailing end of the vehicle is 15 feet or more past the nearest rail of the railroad track or tracks.",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "z2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'any vehicle' is DEF-NRS-484A-320::vehicle; 'the driver of' is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "z4",
+   "atoms": [
+    "st.railway_crossing",
+    "st.region_geometry",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "st.railway_crossing kind railroad: 'level crossing of a railway with the roadway, and its nearest rail'. s is crossing it at grade from the observation its footprint first overlaps it (rel.occupies, ground distance zero by st.region_geometry) until it has completely crossed (z11)."
+  },
+  {
+   "span": "z5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "st.intersection",
+    "dev.stop_sign",
+    "dev.traffic_signal"
+   ],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.position.halted_short_of_entrance_mark"
+   ],
+   "justification": "'stopping' when prohibited is DEF-NRS-484A-260 'any halting, even momentarily, of a vehicle' (drv.motion.at_rest), with its exception 'except when necessary to avoid conflict with other traffic or in compliance with the directions of a police officer or official traffic-control device': a road user of traffic approaching s to a closest approach (prim.closest_approach_within/_distance), a police officer's stop direction (dev.human_direction, dev.governs, rel.occupies, st.travel_region), or a stop sign or red or flashing red signal at whose approach stopping place s halts (drv.position.halted_short_of_entrance_mark, st.intersection, dev.stop_sign, dev.traffic_signal). The queue ahead the law itself names as a cause (z7) and the railway signal or gate warning of the train the halt endangers it from are not carried as excuses (narrowing)."
+  },
+  {
+   "span": "z6",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'due to' names the cause of the halt: a cause is read through the condition that explains the halt at the observation s is at rest (drv.motion.at_rest), z7 or z9 (observable reading, purpose)."
+  },
+  {
+   "span": "z7",
+   "atoms": [
+    "rel.surface_gap",
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "Insufficient space on the opposite side is read through the road user of traffic in s's path ahead (drv.interaction.in_path_ahead s u) held at the standstill gap (rel.surface_gap at most p.queue_standstill_gap), which holds s on the crossing."
+  },
+  {
+   "span": "z9",
+   "atoms": [
+    "kin.throttle"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Insufficient undercarriage clearance holds a vehicle grounded on the crossing hump: read through propulsion demanded (kin.throttle above p.throttle_resolution) while s stays at rest (drv.motion.at_rest), the vehicle driven but not moving."
+  },
+  {
+   "span": "z11",
+   "atoms": [
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "'completely cross' is defined: the trailing end of the vehicle 15 feet or more past the nearest rail. Having been on the crossing (ground distance zero), s has completely crossed when the ground distance between its body and the crossing (st.region_geometry, whose nearest rail st.railway_crossing carries) reaches the literal 15 ft."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (DEF-NRS-484A-320::vehicle) and r a railway crossing of kind railroad (st.railway_crossing) such that the ground distance between s's body and r (st.region_geometry) is below the literal 15 ft and has stayed below it since the last observation at which it was zero (Term.since: s's footprint overlapped r): s has entered the crossing and not yet completely crossed it.",
+ "obligation": "Violated where s is at rest (drv.motion.at_rest, p.halt_speed_tolerance), the halt is due to insufficient space or clearance — some road user u of DEF-NRS-484A-285::traffic other than s lies in s's path ahead (drv.interaction.in_path_ahead s u) with rel.surface_gap at most p.queue_standstill_gap, or s's throttle input (kin.throttle) exceeds p.throttle_resolution — and none of the following holds: some road user other than s approaches s within p.conflict_horizon (prim.closest_approach_within) to a closest-approach centre distance (prim.closest_approach_distance) below p.conflict_clearance; a dev.human_direction of role police_officer with indication stop governs a travel region s's footprint overlaps; s is at rest at the stopping place of an approach carrier c into an intersection x (drv.position.halted_short_of_entrance_mark s c x, p.halt_speed_tolerance, p.stop_point_tolerance) where a stop sign, or a traffic signal head displaying circular_red, red_arrow of any direction or flashing_red, governs c. Compliant otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.queue_standstill_gap",
+  "p.throttle_resolution",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "z2",
+   "why": "'the driver of any vehicle' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "z5",
+   "why": "Of the exceptions the definition of stop carries, the conflict with the queue ahead (the very cause the law names) and the railway signal or gate (which warns of the train the halt on the tracks exposes the vehicle to) are not read as excusing a halt on the crossing.",
+   "kind": "reading"
+  },
+  {
+   "span": "z6",
+   "why": "The cause of the halt is read through the conditions that explain it: a road user ahead in the path at the standstill gap, or propulsion demanded without motion.",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car enters a railroad crossing and comes to rest with its body over the rails, held 2 m behind a queued car in its path on the far side."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The car crosses the railroad crossing at 8 m/s without halting until its body is 20 ft past it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The car is at rest 30 m before the crossing behind a queue."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the car's speed is not observed.",
+   "masked": [
+    "kin.speed"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The car comes to rest on the crossing with no road user ahead, throttle input 0.4, not moving."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "The car comes to rest on the crossing behind a queued car 2 m ahead, at the stop direction of a police officer governing its lane."
+  }
+ ],
+ "literals": [
+  {
+   "span": "z11",
+   "text": "15 feet",
+   "value": 15,
+   "unit": "ft"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floors of automotive tracking and odometry"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "jam spacing of car-following models and queue spacing of the Highway Capacity Manual"
+  },
+  {
+   "name": "p.throttle_resolution",
+   "unit": "ratio",
+   "value": 0.05,
+   "convention": "accelerator input resolution: an input at or below it reads as no input",
+   "source": "accelerator pedal position sensor resolution and dead band"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique time-to-collision thresholds"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger car dimensions, AASHTO"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger car length, AASHTO"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.position.halted_short_of_entrance_mark": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ],
+    [
+     "x",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "stop_point_tolerance",
+     "m"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

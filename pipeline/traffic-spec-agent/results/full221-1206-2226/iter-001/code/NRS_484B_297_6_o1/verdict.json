@@ -1,0 +1,983 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 11 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "not": {
+       "body": {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "w1"
+         }
+        ],
+        "atom": "rel_occupies",
+        "params": []
+       },
+       "exists_region": {
+        "lit": "sidewalk"
+       },
+       "var": "w1"
+      }
+     },
+     {
+      "body": {
+       "and": [
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "r"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "travel_region"
+         },
+         "var": "r"
+        },
+        {
+         "since": [
+          {
+           "not": {
+            "body": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "w0"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            "exists_region": {
+             "lit": "sidewalk"
+            },
+            "var": "w0"
+           }
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "w"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "w"
+                 }
+                ],
+                "derived": "drv_position_leaves_region",
+                "params": []
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "x"
+                    },
+                    {
+                     "var": "h"
+                    }
+                   ],
+                   "atom": "st_on_way",
+                   "params": []
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "x"
+                     }
+                    ],
+                    "measure": "st_region_geometry_distance"
+                   },
+                   "rhs": {
+                    "param": "p.obstruction_reach"
+                   }
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "impassable_section"
+                },
+                "var": "x"
+               }
+              ]
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "sidewalk"
+           },
+           "var": "w"
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "highway"
+      },
+      "var": "h"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-165::pedestrian"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [
+    {
+     "kind": "permits",
+     "name": "travel_in_bicycle_lane",
+     "shown": {
+      "body": {
+       "args": [
+        {
+         "var": "s"
+        },
+        {
+         "var": "bs"
+        }
+       ],
+       "atom": "rel_occupies",
+       "params": []
+      },
+      "exists_region": {
+       "lit": "bicycle_lane_or_path"
+      },
+      "var": "bs"
+     },
+     "when": {
+      "body": {
+       "and": [
+        {
+         "and": [
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "r"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "travel_region"
+           },
+           "var": "r"
+          },
+          {
+           "since": [
+            {
+             "not": {
+              "body": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "w0"
+                }
+               ],
+               "atom": "rel_occupies",
+               "params": []
+              },
+              "exists_region": {
+               "lit": "sidewalk"
+              },
+              "var": "w0"
+             }
+            },
+            {
+             "body": {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "w"
+                 },
+                 {
+                  "var": "h"
+                 }
+                ],
+                "atom": "st_on_way",
+                "params": []
+               },
+               {
+                "and": [
+                 {
+                  "args": [
+                   {
+                    "var": "s"
+                   },
+                   {
+                    "var": "w"
+                   }
+                  ],
+                  "derived": "drv_position_leaves_region",
+                  "params": []
+                 },
+                 {
+                  "body": {
+                   "and": [
+                    {
+                     "args": [
+                      {
+                       "var": "x"
+                      },
+                      {
+                       "var": "h"
+                      }
+                     ],
+                     "atom": "st_on_way",
+                     "params": []
+                    },
+                    {
+                     "cmp": "le",
+                     "lhs": {
+                      "args": [
+                       {
+                        "var": "s"
+                       },
+                       {
+                        "var": "x"
+                       }
+                      ],
+                      "measure": "st_region_geometry_distance"
+                     },
+                     "rhs": {
+                      "param": "p.obstruction_reach"
+                     }
+                    }
+                   ]
+                  },
+                  "exists_region": {
+                   "lit": "impassable_section"
+                  },
+                  "var": "x"
+                 }
+                ]
+               }
+              ]
+             },
+             "exists_region": {
+              "lit": "sidewalk"
+             },
+             "var": "w"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "b"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "b"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "bicycle_lane_or_path"
+           },
+           "var": "b"
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "xb"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "wb"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "atom": "st_on_way",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "cmp": "gt",
+                   "lhs": {
+                    "abs": {
+                     "add": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "xb"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "wb"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      }
+                     ]
+                    }
+                   },
+                   "rhs": {
+                    "abs": {
+                     "sub": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "wb"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "xb"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      }
+                     ]
+                    }
+                   }
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "abs": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "xb"
+                      }
+                     ],
+                     "params": [],
+                     "quantity": "prim_region_lateral_offset"
+                    }
+                   },
+                   "rhs": {
+                    "abs": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "wb"
+                      }
+                     ],
+                     "params": [],
+                     "quantity": "prim_region_lateral_offset"
+                    }
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "sidewalk"
+              },
+              "var": "wb"
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "impassable_section"
+           },
+           "var": "xb"
+          }
+         ]
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "highway"
+      },
+      "var": "h"
+     }
+    }
+   ],
+   "facts": [],
+   "id": "NRS_484B_297_6_o1",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-297-6"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "implies": [
+      {
+       "and": [
+        {
+         "body": {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "s"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "rel_occupies",
+            "params": []
+           },
+           {
+            "args": [
+             {
+              "var": "r"
+             },
+             {
+              "var": "h"
+             }
+            ],
+            "atom": "st_on_way",
+            "params": []
+           }
+          ]
+         },
+         "exists_region": {
+          "lit": "travel_region"
+         },
+         "var": "r"
+        },
+        {
+         "since": [
+          {
+           "not": {
+            "body": {
+             "args": [
+              {
+               "var": "s"
+              },
+              {
+               "var": "w0"
+              }
+             ],
+             "atom": "rel_occupies",
+             "params": []
+            },
+            "exists_region": {
+             "lit": "sidewalk"
+            },
+            "var": "w0"
+           }
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "w"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "and": [
+               {
+                "args": [
+                 {
+                  "var": "s"
+                 },
+                 {
+                  "var": "w"
+                 }
+                ],
+                "derived": "drv_position_leaves_region",
+                "params": []
+               },
+               {
+                "body": {
+                 "and": [
+                  {
+                   "args": [
+                    {
+                     "var": "x"
+                    },
+                    {
+                     "var": "h"
+                    }
+                   ],
+                   "atom": "st_on_way",
+                   "params": []
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "args": [
+                     {
+                      "var": "s"
+                     },
+                     {
+                      "var": "x"
+                     }
+                    ],
+                    "measure": "st_region_geometry_distance"
+                   },
+                   "rhs": {
+                    "param": "p.obstruction_reach"
+                   }
+                  }
+                 ]
+                },
+                "exists_region": {
+                 "lit": "impassable_section"
+                },
+                "var": "x"
+               }
+              ]
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "sidewalk"
+           },
+           "var": "w"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "or": [
+        {
+         "or": [
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "ws"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "ws"
+                }
+               ],
+               "measure": "st_region_geometry_distance"
+              },
+              "rhs": {
+               "param": "p.detour_side_offset"
+              }
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "sidewalk"
+           },
+           "var": "ws"
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "xs"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "cmp": "le",
+              "lhs": {
+               "args": [
+                {
+                 "var": "s"
+                },
+                {
+                 "var": "xs"
+                }
+               ],
+               "measure": "st_region_geometry_distance"
+              },
+              "rhs": {
+               "param": "p.detour_side_offset"
+              }
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "impassable_section"
+           },
+           "var": "xs"
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "s"
+               },
+               {
+                "var": "b"
+               }
+              ],
+              "atom": "rel_occupies",
+              "params": []
+             },
+             {
+              "args": [
+               {
+                "var": "b"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "bicycle_lane_or_path"
+           },
+           "var": "b"
+          },
+          {
+           "body": {
+            "and": [
+             {
+              "args": [
+               {
+                "var": "xb"
+               },
+               {
+                "var": "h"
+               }
+              ],
+              "atom": "st_on_way",
+              "params": []
+             },
+             {
+              "body": {
+               "and": [
+                {
+                 "args": [
+                  {
+                   "var": "wb"
+                  },
+                  {
+                   "var": "h"
+                  }
+                 ],
+                 "atom": "st_on_way",
+                 "params": []
+                },
+                {
+                 "and": [
+                  {
+                   "cmp": "gt",
+                   "lhs": {
+                    "abs": {
+                     "add": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "xb"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "wb"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      }
+                     ]
+                    }
+                   },
+                   "rhs": {
+                    "abs": {
+                     "sub": [
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "wb"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      },
+                      {
+                       "args": [
+                        {
+                         "var": "s"
+                        },
+                        {
+                         "var": "xb"
+                        }
+                       ],
+                       "params": [],
+                       "quantity": "prim_region_lateral_offset"
+                      }
+                     ]
+                    }
+                   }
+                  },
+                  {
+                   "cmp": "le",
+                   "lhs": {
+                    "abs": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "xb"
+                      }
+                     ],
+                     "params": [],
+                     "quantity": "prim_region_lateral_offset"
+                    }
+                   },
+                   "rhs": {
+                    "abs": {
+                     "args": [
+                      {
+                       "var": "s"
+                      },
+                      {
+                       "var": "wb"
+                      }
+                     ],
+                     "params": [],
+                     "quantity": "prim_region_lateral_offset"
+                    }
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              "exists_region": {
+               "lit": "sidewalk"
+              },
+              "var": "wb"
+             }
+            ]
+           },
+           "exists_region": {
+            "lit": "impassable_section"
+           },
+           "var": "xb"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "forall_region": {
+     "lit": "highway"
+    },
+    "var": "h"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "'with due care' qualifies only the permission to proceed on the highway; the duty of (a) binds a pedestrian that has proceeded on the highway around the obstruction whether or not it did so with due care, so the duty is the same either way.",
+    "(b) permits the pedestrian to travel in either direction regardless of the direction of traffic; the duty of (a) to keep to the sidewalk side is the same whichever direction the pedestrian travels."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "0a94d02226657cb6661c8774",
+  "candidate_digest": "ff101d669c07a538c8584717a9899f2daf865b700a7eaeff4692d7f220fd5787"
+ }
+}

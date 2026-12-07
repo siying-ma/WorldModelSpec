@@ -1,0 +1,268 @@
+{
+ "node_id": "LVMC_11_40_120",
+ "law_refs": [
+  "LVMC-11-40-120"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Whenever a",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "usable",
+   "role": "standard"
+  },
+  {
+   "id": "s3",
+   "text": "path for bicycles, electric bicycles, or electric scooters has been provided",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "adjacent to a roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "riders of bicycles, electric bicycles, and electric scooters",
+   "role": "subject"
+  },
+  {
+   "id": "s6",
+   "text": "shall use such path and shall not use the roadway",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s3",
+   "atoms": [
+    "st.bicycle_lane_or_path"
+   ],
+   "derived": [],
+   "justification": "st.bicycle_lane_or_path: 'lane or separate path reserved for bicycles and the devices a jurisdiction groups with them' is a path for bicycles, electric bicycles or electric scooters. 'has been provided' is read through the path's presence on the map (observable_reading, status)."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "st.on_way",
+    "st.highway",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.on_way: 'the public way (a highway region) a structure region lies on — a lane, roadway, shoulder ... or any other part of it'; a path adjacent to a roadway is read as a path lying on the same highway (st.highway, 'the entire public way between its boundary lines') as the roadway (st.roadway, DEF-NRS-484A-220). Not a stand-in for nearness to a way: nearness to the rider is read by the standard's reach, not here."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate: the atom's literal argument is an aggregate id'; the three ids are admitted for this law. 'riders' is read through controlled motion (observable_reading, agency)."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway",
+    "st.bicycle_lane_or_path",
+    "st.intersection"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region (roadway, ... bicycle lane ...)': using the roadway is the moving device's footprint on st.roadway, outside st.intersection ('the region where two roadways meet'), where a rider continuing along a path must cross the roadway; using such path is its footprint on that st.bicycle_lane_or_path. drv.motion.at_rest negated reads the riding."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s2",
+   "standard": "usable",
+   "concepts": [
+    "st.region_geometry",
+    "dev.governs",
+    "dev.regulatory_sign",
+    "dev.temporary_traffic_control",
+    "prim.conditions_hold",
+    "drv.motion.moves_against_carrier"
+   ],
+   "params": [
+    "p.bicycle_path_reach",
+    "p.halt_speed_tolerance",
+    "p.following_heading_tolerance"
+   ],
+   "convention": "a bicycle path is usable by a rider on the roadway where it is at hand, its ground distance from the rider's body (st.region_geometry) within the cross-section reach of a parking lane, a buffer and a path width (p.bicycle_path_reach); it is open to the rider, no temporary traffic control device and no regulatory sign of code closed_to_traffic, bicycle_ebike_escooter_prohibited, or (for a bicycle) bicycles_prohibited governing it (dev.governs) with its conditions holding (prim.conditions_hold); and riding it would not be against its designated direction (drv.motion.moves_against_carrier with p.halt_speed_tolerance and alignment tolerance p.following_heading_tolerance)",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The subject is a bicycle, an electric bicycle or an electric scooter (ru.aggregate of one of the three admitted ids), not at rest (p.halt_speed_tolerance), its footprint overlapping a roadway r (rel.occupies, st.roadway) and no intersection; r lies on a highway h (st.on_way, st.highway) on which some bicycle lane or path b (st.bicycle_lane_or_path) also lies, and b is usable: its ground distance from the subject's body (st.region_geometry) is at most p.bicycle_path_reach, no temporary traffic control device and no regulatory sign of code closed_to_traffic or bicycle_ebike_escooter_prohibited, nor for a bicycle subject one of code bicycles_prohibited, governs b (dev.governs) with its conditions holding (prim.conditions_hold), and the subject does not move against b's direction (not drv.motion.moves_against_carrier s b, p.halt_speed_tolerance, p.following_heading_tolerance).",
+ "obligation": "The subject's footprint overlaps such a usable path b on the same highway. Violated where it overlaps none of them; unknown where an unobserved occupancy could place it on one.",
+ "params": [
+  "p.bicycle_path_reach",
+  "p.halt_speed_tolerance",
+  "p.following_heading_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s3",
+   "why": "'has been provided' is read through the presence of the mapped bicycle lane or path",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s5",
+   "why": "'riders' is read through the device's controlled motion, whoever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s2",
+   "why": "the catch-all 'usable' is read only through the path being at hand within the reach, not closed by a device or sign, and not one-way against the rider; its surface, width and obstructions are not read",
+   "kind": "reading"
+  },
+  {
+   "span": "s6",
+   "why": "'use the roadway' is read as riding on the roadway outside an intersection; crossing the roadway within an intersection is not counted as using it",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bicycle rides in a general lane of the roadway while an open bicycle path lies on the same highway within the reach, with no device closing it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The bicycle rides along that bicycle path."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A bicycle rides on a roadway whose highway carries no bicycle lane or path."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A bicycle rides on the roadway near a bicycle path, but which highway the path lies on is not observed.",
+   "masked": [
+    "st.on_way"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The bicycle path beside the roadway is governed by a temporary traffic control barricade closing it; the bicycle rides on the roadway."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "The path beside the roadway is one-way and the bicycle on the roadway travels against the path's designated direction."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.bicycle_path_reach",
+   "unit": "m",
+   "value": 10.0,
+   "convention": "ground distance from a rider on the roadway within which a bicycle path or lane on the same highway is at hand to use: a parking lane, a buffer and a path width",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities (cross-sections)"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of the acquisition standard"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "car-following identification in naturalistic driving studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

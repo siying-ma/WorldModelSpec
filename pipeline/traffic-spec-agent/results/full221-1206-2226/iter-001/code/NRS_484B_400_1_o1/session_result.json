@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 138062,
+  "stop_reason": "end_turn",
+  "session_id": "2ae68771-f36c-4db4-86a5-63717e684829",
+  "total_cost_usd": 1.3769298400000003,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 90788,
+   "cache_read_input_tokens": 1004792,
+   "output_tokens": 16219,
+   "output_tokens_details": {
+    "thinking_tokens": 6429
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 90788,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 940,
+     "cache_read_input_tokens": 93367,
+     "cache_creation_input_tokens": 2132,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2132
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 16219,
+    "cacheReadInputTokens": 1004792,
+    "cacheCreationInputTokens": 90788,
+    "webSearchRequests": 0,
+    "costUSD": 1.3769298400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6429,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 90788,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_011aWRA1pTYZMBd5wkQhohPG",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_400_1_o1 2>&1 | head -5; echo",
+     "description": "Placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484B_400_1_o1` on the first counted run (6 witnesses, 9 names, composes nothing), with 5 of 6 runs left. An earlier run on the untouched skeletons returned `UNUSED_CLAIM` and wasn't counted.\n\n**Rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_400_1_o1.lean`)\n- **Who it covers:** `s` belongs to the vehicle aggregate `DEF-NRS-484A-320::vehicle`.\n- **When it applies:** for some intersection `x`:\n  - `s` enters `x` at this observation (`drv_position_enters_region`);\n  - the current declaration says `s` intends a right turn at `x`;\n  - a right-side turn lane enters `x` and points the same way as a lane `s` occupies that also enters `x`. \"Same way\" means the dot product of the two lane directions is at least `p.following_heading_tolerance`.\n- **Obligation:** for every intersection picked out by that same test, `s` overlaps a right turn lane of its approach at the moment it enters.\n- I added no narrowings and made no reading of my own. The `lane` quantifier also covers turn lanes, so when `s` is in the turn lane, that lane counts as its approach lane.\n\n**Witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_400_1_o1.lean`): one intersection with a northbound approach. `s` enters it at t = 2 s, 1 m clear of every lane edge.\n\n| Witness | Scene | Verdict |\n|---|---|---|\n| `forbid` | `s` enters from the through lane | violated |\n| `permit` | `s` enters from the right turn lane | compliant |\n| `idle` | right-turn intention declared false | not applicable |\n| `blind` | lane occupancy (`rel.occupies`) masked | unknown |\n| `branch_1` | no turn lane on `s`'s approach | not applicable |\n| `branch_2` | a right turn lane only on the opposite approach (directions opposed, below the tolerance) | not applicable |\n\n**One open doubt** (in `node_report.json`, span `o1`): a vehicle that overlaps both the through lane and the right turn lane as it enters counts as compliant. That follows the record (\"compliant where it overlaps one\"). However, the `st.lane_enters` contract says that when a vehicle occupies several lanes entering the same intersection, the duty must be met through each of them. A reviewer should decide which reading is right.\n\n`task_result.md` and `node_report.json` are in the working directory.",
+  "ttft_ms": 4574,
+  "type": "result",
+  "duration_ms": 157350,
+  "uuid": "4d14e7fc-200f-40e0-9711-8c1a017af426",
+  "ttft_stream_ms": 1296,
+  "time_to_request_ms": 407,
+  "first_content_frame_ms": 1296,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 16219,
+    "cacheReadInputTokens": 1004792,
+    "cacheCreationInputTokens": 90788,
+    "webSearchRequests": 0,
+    "costUSD": 1.3769298400000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6429,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 90788,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:42:37.109Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

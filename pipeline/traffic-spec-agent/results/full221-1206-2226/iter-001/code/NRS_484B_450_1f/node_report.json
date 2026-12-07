@@ -1,0 +1,8 @@
+{"doubts": [
+ {"span": "s5",
+  "why": "'or in compliance with law' is read as requiredBy halt s, as the record maps it, and or-ed beside the duty. requiredBy is unknown where the library declares no case requiring a halt or the run declares the set incomplete. In that case a lone vehicle halted near a crosswalk (the forbid situation) is judged unknown, not violated. The witnesses supply a small set member so that requiredBy is decided. The gate reported that 3 witnesses are not decided with the run's library as the members.",
+  "check": "Decide whether the run's library makes requiredBy halt decided (false) in an ordinary halted-near-a-crosswalk scene. If it does not, this rule will report unknown wherever it is engaged and no other exception holds."},
+ {"span": "s2",
+  "why": "'stop, stand or park' is written as not at_rest and not standing. drv.motion.standing requires at_rest, so the standing conjunct is implied by the at_rest one and never changes a verdict.",
+  "check": "Confirm that claiming drv.motion.standing beside drv.motion.at_rest is intended, even though it is redundant."}
+]}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 35906,
+  "stop_reason": "end_turn",
+  "session_id": "66adbb7f-e9d2-4aea-b5d0-5d78985c690d",
+  "total_cost_usd": 0.47438556000000004,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 40481,
+   "cache_read_input_tokens": 89538,
+   "output_tokens": 4474,
+   "output_tokens_details": {
+    "thinking_tokens": 901
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 40481,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 478,
+     "cache_read_input_tokens": 44341,
+     "cache_creation_input_tokens": 851,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 851
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 4474,
+    "cacheReadInputTokens": 89538,
+    "cacheCreationInputTokens": 40481,
+    "webSearchRequests": 0,
+    "costUSD": 0.47438556000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 901,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 40481,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote `drv.position.leaves_region` and its three witnesses, and the gate returned **OK** on the first run (1 of 6 used).\n\n**The concept:** `.rises (.not (.atom \"rel_occupies\" [aS, aR] []))`, which is the \"rise of the absence of that occupancy\" the contract names. It is true only at the observation where the road user's footprint stops overlapping the region. It is false while the road user stays outside or overlaps the region, and unknown where the occupancy at that observation or the one before is unobserved. The contract leaves no reading open, so there are no narrowings.\n\n**The witnesses** all use one region and one car. Region 100 is an intersection rectangle from x 0 to 20 m and y −5 to 5 m. Car 1 is 4 m × 2 m and heads east. Each trace has two observations, at 0 and 1000 ms, and each scenario is judged at 1000 ms only. Occupancy comes from the geometry; I didn't supply it.\n- **holds (compliant):** the car is inside the region at x = 10, then wholly outside at x = 40.\n- **fails (violated):** the car is inside the region at both observations, at x = 8 and x = 12.\n- **blind (unknown):** at the first observation only the car's position is recorded, so its occupancy there is unobserved. `rel.occupies` is also masked in the manifest.\n\n`task_result.md` is in the working directory.",
+  "ttft_ms": 9650,
+  "type": "result",
+  "duration_ms": 54916,
+  "uuid": "58badb16-92bc-4d91-a9a4-ab09367aa01d",
+  "ttft_stream_ms": 1135,
+  "time_to_request_ms": 370,
+  "first_content_frame_ms": 1136,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 4474,
+    "cacheReadInputTokens": 89538,
+    "cacheCreationInputTokens": 40481,
+    "webSearchRequests": 0,
+    "costUSD": 0.47438556000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 901,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 40481,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:14:12.744Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

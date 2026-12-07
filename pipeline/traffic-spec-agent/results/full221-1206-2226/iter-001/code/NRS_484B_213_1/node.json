@@ -1,0 +1,296 @@
+{
+ "node_id": "NRS_484B_213_1",
+ "law_refs": [
+  "NRS-484B-213-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "1. A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "d2",
+   "text": "must not be driven to the left side of the center",
+   "role": "obligation"
+  },
+  {
+   "id": "d3",
+   "text": "of a two-lane, two-directional highway",
+   "role": "condition"
+  },
+  {
+   "id": "d4",
+   "text": "and overtaking and passing another vehicle proceeding in the same direction,",
+   "role": "condition"
+  },
+  {
+   "id": "d5",
+   "text": "unless such left side is clearly visible and is free of oncoming traffic for a sufficient distance ahead to permit such overtaking and passing to be completely made without interfering with the safe operation of any vehicle approaching from the opposite direction or any vehicle overtaken.",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "\"A vehicle\" is the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), read of the subject through ru.aggregate."
+  },
+  {
+   "span": "d2",
+   "atoms": [
+    "rel.occupies",
+    "st.lane"
+   ],
+   "derived": [
+    "drv.motion.moves_against_carrier"
+   ],
+   "justification": "\"must not be driven to the left side of the center\": DEF-NRS-484A-040 makes the center the line \"to indicate each portion of a highway allocated to traffic proceeding in the two opposite directions\"; the left side of it is the portion allocated to the opposite direction, the lanes designated for it. The subject's footprint overlaps (rel.occupies) a lane L' (st.lane) against whose designated direction it moves (drv.motion.moves_against_carrier: \"moves along the carrier c against c's designated direction\"), which also reads that it is driven (moving). Not a stand-in: the concept does not say the subject is on L', which rel.occupies gives."
+  },
+  {
+   "span": "d3",
+   "atoms": [
+    "st.lane",
+    "st.lane_adjacency",
+    "st.lane_direction",
+    "st.on_way",
+    "st.highway",
+    "st.one_way_roadway",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "\"a two-lane, two-directional highway\": DEF-NRS-484B-073 \"an undivided highway upon which vehicles are allowed to proceed in opposite directions\". L' lies on a highway h (st.on_way, st.highway) on which a lane L also lies with a designated direction opposed to L's (st.lane_direction, product of the normalised directions negative); the lane counts in the two directions (st.lane_adjacency \"the count of lanes in that direction\") sum to two (literal); and the subject occupies no one-way roadway (st.one_way_roadway, rel.occupies). Not a stand-in: lane_adjacency is not read as a roadway half; the counts are read per direction."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "\"overtaking and passing another vehicle proceeding in the same direction\": the subject moves past a vehicle v (ru.aggregate DEF-NRS-484A-320::vehicle) side by side, faster, headings aligned (drv.interaction.passes_alongside: \"side by side with it and faster than it, travelling the same way\"). The concept reads the abreast phase of the pass; the pull-out before the bodies are abreast is not read."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "d5",
+   "standard": "clearly visible and free of oncoming traffic for a sufficient distance ahead to permit the overtaking and passing to be completely made without interfering with the safe operation of any vehicle approaching from the opposite direction or any vehicle overtaken",
+   "concepts": [
+    "st.sight_distance",
+    "env.visibility",
+    "kin.speed",
+    "rel.oncoming",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.passing_sight_time",
+    "p.passing_completion_time",
+    "p.conflict_clearance",
+    "p.oncoming_heading_tolerance"
+   ],
+   "convention": "MUTCD minimum passing sight distance per unit of speed for the distance that must be clearly visible; AASHTO time in the opposing lane as the horizon within which no oncoming road user and no vehicle may come within the conflict clearance under constant velocities",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) and at the judged observation: s's footprint overlaps a lane L' (rel.occupies, st.lane) against whose designated direction s moves (drv.motion.moves_against_carrier(s, L'), speed_tolerance p.halt_speed_tolerance, alignment_tolerance p.following_heading_tolerance); L' lies on a highway h (st.on_way, st.highway) on which a lane L also lies whose designated direction is opposed to L''s (st.lane_direction, product of the normalised directions negative); the counts of lanes in the directions of L' and of L (st.lane_adjacency count) sum to two; s occupies no one-way roadway (st.one_way_roadway); and s passes alongside some road user v, a member of DEF-NRS-484A-320::vehicle (drv.interaction.passes_alongside(s, v), heading_tolerance p.following_heading_tolerance, speed_tolerance p.halt_speed_tolerance).",
+ "obligation": "At the judged observation: (i) the left side is clearly visible far enough ahead: the sight distance at s's place (st.sight_distance) and the visibility distance (env.visibility) each are at least kin.speed(s) times p.passing_sight_time; and (ii) no road user w other than s that is oncoming to s (rel.oncoming(s, w), tolerance p.oncoming_heading_tolerance), whatever its class (oncoming traffic), and no road user w other than s that is a member of DEF-NRS-484A-320::vehicle (the aggregate the node claims on its subject and passing spans), approaches s within p.passing_completion_time (prim.closest_approach_within(s, w)) to a closest-approach centre distance (prim.closest_approach_distance(s, w)) below p.conflict_clearance. Violated where (i) or (ii) fails.",
+ "params": [
+  "p.passing_sight_time",
+  "p.passing_completion_time",
+  "p.conflict_clearance",
+  "p.oncoming_heading_tolerance",
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "d2",
+   "why": "the left side of the center is read as a lane designated for the opposite direction that the subject occupies while moving against its direction; a body on the centre line of an unlaned road, or in a centre turn lane, is not read",
+   "kind": "reading"
+  },
+  {
+   "span": "d2",
+   "why": "\"driven\" is read through the vehicle's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d5",
+   "why": "\"clearly visible\" is read through the sight distance of the place and the visibility distance; whether the subject's driver actually saw is not read. \"interfering with the safe operation\" is read only as a near collision under constant velocities within the horizon",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "On a two-lane two-way highway the subject, in the opposing lane and moving against its direction, is abreast of a slower vehicle it is passing, while an oncoming vehicle in that lane is close enough that their centres would meet well within the passing completion time."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but no oncoming road user is in the scene, and the sight distance and the visibility both exceed the subject's speed times the passing sight time."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "On the two-lane two-way highway the subject travels in its own lane behind a slower vehicle and does not pull out."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As permit, but the sight distance at the subject's place is not recorded.",
+   "masked": [
+    "st.sight_distance"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "On an undivided highway with two lanes in each direction, the subject passes a slower vehicle using a lane of its own direction."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "As permit, but fog limits the visibility distance below the subject's speed times the passing sight time."
+  }
+ ],
+ "literals": [
+  {
+   "span": "d3",
+   "text": "two",
+   "value": 2,
+   "unit": "count"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.passing_sight_time",
+   "unit": "s",
+   "value": 11.0,
+   "convention": "minimum passing sight distance per unit of the vehicle's speed: the MUTCD minimum passing sight distance divided by its speed (about one thousand feet at sixty miles per hour); a sight distance shorter than this many seconds of travel is too short for passing and marks a no-passing zone",
+   "source": "MUTCD Section 3B.02 minimum passing sight distances"
+  },
+  {
+   "name": "p.passing_completion_time",
+   "unit": "s",
+   "value": 10.0,
+   "convention": "time a passing vehicle spends in the opposing lane to complete a pass on a two-lane highway: a road user that would come within the conflict clearance of it within this time interferes with the pass",
+   "source": "AASHTO Green Book passing sight distance model (time in the left lane)"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger car design dimensions"
+  },
+  {
+   "name": "p.oncoming_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest angle off exactly opposed between two vehicles' headings still counted as travelling in opposite directions along one road",
+   "source": "heading alignment convention of the run's passing rules"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "heading alignment convention of the run's following rules"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of vehicle tracking"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.moves_against_carrier": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "c",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ],
+    [
+     "alignment_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 99749,
+  "stop_reason": "end_turn",
+  "session_id": "86f40878-07bd-464c-a2d2-b1aa58195661",
+  "total_cost_usd": 1.0433302000000002,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 74650,
+   "cache_read_input_tokens": 463190,
+   "output_tokens": 12929,
+   "output_tokens_details": {
+    "thinking_tokens": 3536
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 74650,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 652,
+     "cache_read_input_tokens": 78042,
+     "cache_creation_input_tokens": 1319,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1319
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 12929,
+    "cacheReadInputTokens": 463190,
+    "cacheCreationInputTokens": 74650,
+    "webSearchRequests": 0,
+    "costUSD": 1.0433302000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3536,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 74650,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01XwHoNM4icD6nrzPo421V1J",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_40_180_B --help"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `LVMC_11_40_180_B`. The rule and 15 witnesses (the 11 planned plus 4 of my own) all pass. Only one gate run was counted against the budget. Earlier I ran it on the untouched skeletons twice (uncounted, both DECLARATION_MISMATCH) and once with an extra `--help` argument, which the hook refused.\n\n**The rule**\n- **Who it covers:** a bicycle, an electric bicycle or an electric scooter.\n- **When it applies:** the scene is within city limits, and some regulatory sign meets three conditions:\n  - Its code is `bicycle_ebike_escooter_prohibited`, or `bicycles_prohibited` when the rider is a bicycle.\n  - Its conditions hold for the rider.\n  - It governs a sidewalk, roadway or lane that the rider's footprint overlaps.\n- **What it requires:** the rider is at rest (`drv_motion_at_rest` with `p.halt_speed_tolerance`).\n- **Also declared:** the `on_signed_region` case (requires halt) and the `deviceInstruction` purpose. The skeleton was missing both, which is what the first gate runs flagged.\n- **Narrowings:** none.\n\n**Witnesses I added** so every part of the condition is tested:\n- `branch_3`: a bicycle on a governed roadway (violated).\n- `branch_4`: an electric bicycle on a governed sidewalk (violated).\n- `branch_5`: the sign's 07:00–09:00 weekday window doesn't cover a Monday noon scene, so the rule doesn't apply.\n- `branch_6`: the same scene outside city limits, so the rule doesn't apply.\n\n`branch_2` builds only a lane, so it tests the lane case on its own. No doubts were left open, so there is no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 18255,
+  "type": "result",
+  "duration_ms": 131052,
+  "uuid": "c68104b5-8193-4ccc-870f-83063d609417",
+  "ttft_stream_ms": 1035,
+  "time_to_request_ms": 390,
+  "first_content_frame_ms": 1036,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 16,
+    "outputTokens": 12929,
+    "cacheReadInputTokens": 463190,
+    "cacheCreationInputTokens": 74650,
+    "webSearchRequests": 0,
+    "costUSD": 1.0433302000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3536,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 74650,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:31:49.971Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

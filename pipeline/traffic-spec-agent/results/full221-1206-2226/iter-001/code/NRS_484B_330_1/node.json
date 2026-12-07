@@ -1,0 +1,244 @@
+{
+ "node_id": "NRS_484B_330_1",
+ "law_refs": [
+  "NRS-484B-330-1"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "1. It is unlawful for a driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "a2",
+   "text": "to fail or refuse to comply with any signal",
+   "role": "obligation"
+  },
+  {
+   "id": "a3",
+   "text": "of an authorized flagger serving in a traffic control capacity",
+   "role": "condition"
+  },
+  {
+   "id": "a4",
+   "text": "in a clearly marked area of highway construction or maintenance",
+   "role": "condition"
+  },
+  {
+   "id": "a5",
+   "text": "or any other area which has been designated as a temporary traffic control zone.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a driver of a vehicle': the vehicle (DEF-NRS-484A-320), the driver role read through its controlled motion."
+  },
+  {
+   "span": "a2",
+   "atoms": [
+    "kin.accel_longitudinal",
+    "kin.yaw_rate"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "Complying with the flagger's indication is read by the conduct each indication directs: stop, the vehicle at rest (drv.motion.at_rest, 'complete cessation from movement'); slow, the vehicle not gaining speed (kin.accel_longitudinal 'acceleration along heading, signed', at most p.deceleration_resolution); turn(dir), the vehicle not turning to the other side (kin.yaw_rate 'positive when the heading turns to the left'). kin.accel_longitudinal is not used as a speed."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "dev.human_direction: 'a person directing traffic and the direction given; role ∈ {police_officer, flagger, ...}; indication ∈ {stop, proceed, slow, turn(dir)}'; role flagger, its direction governing (dev.governs) a travel region the subject's footprint overlaps (rel.occupies). A role is never read as another."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "dev.temporary_traffic_control",
+    "dev.governs",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A clearly marked area of works is read, as the ontology's reading of a clearly marked marking states, through a device placed for it governing the travel region being judged: dev.temporary_traffic_control 'cones, barricades, temporary signs and flashers marking works, a closure or an obstruction', recorded as governing (dev.governs) the region; a device elsewhere is no evidence."
+  },
+  {
+   "span": "a5",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.governs",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A designated temporary traffic control zone is read through the sign that begins it: dev.zone_sign kind temporary_traffic_control (not an end sign) governing (dev.governs) the travel region; the designation's legal status is presumed from the sign's presence."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "a2",
+   "name": "flagger_directs_stop",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "A flagger's direction (dev.human_direction role flagger) with indication stop has governed a travel region the vehicle's footprint overlaps at every observation of the window p.immediate_stop_window behind the observation, and that region is governed by a temporary traffic control device or by a temporary_traffic_control zone sign: the vehicle is required to be at rest."
+  }
+ ],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, occupies a travel region r governed by a flagger's direction (dev.human_direction role flagger, dev.governs), and r is governed by a temporary traffic control device (dev.temporary_traffic_control) or by a zone sign of kind temporary_traffic_control that is not an end sign (dev.zone_sign).",
+ "obligation": "Where the flagger's indication governing r has been the same at every observation of the window p.immediate_stop_window behind the observation: stop, s is at rest (drv.motion.at_rest, p.halt_speed_tolerance); slow, s's longitudinal acceleration is at most p.deceleration_resolution; turn(d), s's yaw rate is not beyond p.yaw_rate_resolution toward the side opposite d (for d left or u_turn, at least minus p.yaw_rate_resolution; for d right, at most p.yaw_rate_resolution; for d straight, of magnitude at most p.yaw_rate_resolution); proceed places no constraint.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.immediate_stop_window",
+  "p.deceleration_resolution",
+  "p.yaw_rate_resolution"
+ ],
+ "narrowings": [
+  {
+   "span": "a1",
+   "why": "'driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "a2",
+   "why": "'refuse' is read through the conduct that shows it, a failure to comply.",
+   "kind": "observable_reading",
+   "category": "intention"
+  },
+  {
+   "span": "a2",
+   "why": "Compliance is judged once an indication has held for the immediate-stop window, the time a road user needs to respond; slow is read as not gaining speed; a proceed indication is read as permitting motion, a halt under it being left to the traffic ahead.",
+   "kind": "reading"
+  },
+  {
+   "span": "a3",
+   "why": "The flagger's authorization and traffic control capacity are presumed from the recorded flagger role directing the region.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "In a lane governed by cones, a flagger governing it shows stop for 6 s; s keeps driving at 8 m/s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s comes to rest within 3 s of the stop indication."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No flagger governs s's lane."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s keeps driving through a work zone; whether a flagger's direction governs its lane is not observed.",
+   "masked": [
+    "dev.human_direction"
+   ]
+  },
+  {
+   "name": "stop_flagger_directs_stop_halt",
+   "expected": "compliant",
+   "narrative": "A flagger shows stop to s's lane in a cone-marked work area for 6 s; s is at rest."
+  },
+  {
+   "name": "stop_flagger_directs_stop_drive",
+   "expected": "violated",
+   "narrative": "Same situation; s drives at 8 m/s."
+  },
+  {
+   "name": "stop_flagger_directs_stop_creep",
+   "expected": "violated",
+   "narrative": "Same situation; s creeps at 0.5 m/s."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floor (proposed this iteration by LVMC_11_12_070_A_o1)"
+  },
+  {
+   "name": "p.immediate_stop_window",
+   "unit": "s",
+   "value": 4.5,
+   "convention": "time within which a road user bound to stop at once comes to rest: a driver perception-reaction time plus the braking time from an urban speed at a comfortable deceleration",
+   "source": "perception-reaction and braking conventions (proposed this iteration by LVMC_11_30_140_B_o1)"
+  },
+  {
+   "name": "p.deceleration_resolution",
+   "unit": "m/s^2",
+   "value": 0.3,
+   "convention": "longitudinal acceleration resolution: a deceleration whose magnitude is at or below it reads as no slowing, the noise floor of the acceleration measurement",
+   "source": "acceleration-measurement noise floor (proposed this iteration by NRS_484B_257_1_o2)"
+  },
+  {
+   "name": "p.yaw_rate_resolution",
+   "unit": "deg/s",
+   "value": 1.0,
+   "convention": "yaw-rate resolution of a vehicle's inertial measurement: a magnitude at or below it reads as no turning",
+   "source": "inertial-measurement noise floor (proposed this iteration by NRS_484B_113_2)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

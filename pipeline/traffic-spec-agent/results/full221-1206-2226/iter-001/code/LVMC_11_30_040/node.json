@@ -1,0 +1,178 @@
+{
+ "node_id": "LVMC_11_30_040",
+ "law_refs": [
+  "LVMC-11-30-040"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "b1",
+   "text": "Pedestrians shall move",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "whenever practicable",
+   "role": "standard"
+  },
+  {
+   "id": "b3",
+   "text": "upon the right one-half of crosswalks",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "“Pedestrians”: admitted aggregate DEF-NRS-484A-165::pedestrian (“a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device”). “shall move”: the duty concerns the pedestrian while it moves, read as not at rest (drv.motion.at_rest: “complete cessation from movement, observed on the sampled speed”), so a pedestrian standing in a crosswalk is not judged on its half."
+  },
+  {
+   "span": "b3",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk",
+    "st.region_geometry",
+    "kin.position",
+    "kin.heading"
+   ],
+   "derived": [],
+   "justification": "“crosswalks”: st.crosswalk (“marked crossing, or the unmarked prolongation of sidewalks at an intersection”, both forms of DEF-NRS-484A-065), anchored by rel.occupies (the pedestrian's footprint overlaps it). “the right one-half”: the half to the pedestrian's right of the line through the crosswalk's reference point (st.region_geometry: “the reference point and the boundary polygon of a structure region in the world frame”) parallel to the pedestrian's heading (kin.heading: “direction the body points”, a unit vector): the pedestrian's position (kin.position) lies there where the component of the vector from the reference point to it along the heading's left normal is not positive. No exclusion applies: occupancy is read as occupancy, and the reference point and heading are read as geometry."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "b2",
+   "standard": "whenever practicable",
+   "concepts": [
+    "rel.surface_gap",
+    "rel.bearing",
+    "prim.region_lateral_offset",
+    "st.obstruction",
+    "st.region_geometry"
+   ],
+   "params": [
+    "p.pedestrian_passing_clearance"
+   ],
+   "convention": "Pedestrian level-of-service space (Highway Capacity Manual body ellipse and shy distance): keeping to the right half is impracticable where the room on the pedestrian's right is taken, by another road user's body on its right (rel.bearing lateral component negative) at a surface gap below the passing clearance, or by an obstruction on its right (prim.region_lateral_offset negative) at a ground distance below that clearance.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "The pedestrian s occupies a crosswalk (rel.occupies, st.crosswalk) and is not at rest (drv.motion.at_rest with p.halt_speed_tolerance).",
+ "obligation": "For every crosswalk c that s occupies: s's position lies on c's right one-half, the component of the vector from c's reference point (st.region_geometry) to s's position (kin.position) along the left normal of s's heading (kin.heading), that is (px - cx)(-hy) + (py - cy)(hx), being not positive; or keeping to the right half is impracticable: some other road user lies on s's right (rel.bearing from s, lateral component negative) with a surface gap (rel.surface_gap) below p.pedestrian_passing_clearance, or some obstruction (st.obstruction) lies on s's right (prim.region_lateral_offset negative) at a ground distance (st.region_geometry) below p.pedestrian_passing_clearance.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_passing_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "b3",
+   "why": "The right one-half is read as the side, to the pedestrian's right, of the line through the crosswalk's reference point parallel to the pedestrian's heading: the reference point stands for the crosswalk's centre and the heading for the direction of crossing; the pedestrian's reference point decides the half, and a pedestrian overlapping several crosswalks is held to each.",
+   "kind": "reading"
+  },
+  {
+   "span": "b2",
+   "why": "Practicability is read only through the room on the pedestrian's right (another road user or an obstruction within the passing clearance); other factors, such as a turning vehicle or the crosswalk's width, are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Pedestrian s walks across crosswalk c with its position to the left of the line through c's reference point along its heading; no other road user and no obstruction is in the scene."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "As forbid, but s walks to the right of that line."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "Pedestrian s walks on a sidewalk and occupies no crosswalk."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but s's heading is not observed, nor are the bearings and surface gaps that would be computed from it: the side of the line s is on cannot be decided.",
+   "masked": [
+    "kin.heading",
+    "rel.bearing",
+    "rel.surface_gap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "As forbid, but another pedestrian walks on s's right at a surface gap below the passing clearance: the right half is not practicable."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of the acquisition profile; standstill thresholds of naturalistic-driving data reduction"
+  },
+  {
+   "name": "p.pedestrian_passing_clearance",
+   "unit": "m",
+   "value": 1.0,
+   "convention": "lateral room a walking pedestrian needs beside it: the pedestrian body ellipse width plus shy distance; a road user or obstruction nearer than this on the right leaves no room to keep to the right",
+   "source": "Highway Capacity Manual pedestrian body ellipse and shy distance"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

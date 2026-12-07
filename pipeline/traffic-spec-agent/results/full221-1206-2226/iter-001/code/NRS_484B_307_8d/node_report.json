@@ -1,0 +1,14 @@
+{"doubts": [
+  {"span": "m3",
+   "why": "The idle scenario's narrative is 'a passenger car, of none of the named classes'. The run's reading of DEF-NRS-484A-135::motorcycle leaves ru.motor_vehicle (and every other motor-vehicle class) unresolved, so a road user carrying ru.motor_vehicle makes the class of s unknown, not false. The idle witness therefore gives the car an observed but empty class list, so that every class atom is decidedly false.",
+   "check": "Whether a passenger car can only be decidedly outside the motorcycle aggregate with an empty class list, i.e. whether the reading's 'unresolved' classification of ru.motor_vehicle under DEF-NRS-484A-135::motorcycle is intended."},
+  {"span": "m2",
+   "why": "The record says 'since the onset of that display the subject has been at rest at the stopping place' and counts cycles and the unchanging red 'since that halt'. Written: the count of cross-green onsets starts at the start of the latest run of (halted_short_of_entrance_mark ∧ head shows circular_red alone), and the head has shown red alone at every observation since some observation of that halt under red. The halt is not required to begin exactly at the red's onset (a road user arriving during the red cannot be at rest from its onset).",
+   "check": "Whether reading the halt as starting under the red (rather than at the red's onset) states what the record states."},
+  {"span": "m1",
+   "why": "The applicability's 'or overlapping x having last entered it from such a carrier' is written as since(occupies s x, occupies s c). As a result, the rule is engaged (and compliant, as a permission) where the second cross-street green onset since the halt occurs while the subject is already inside x having moved after only one cycle (witness branch_1, needed to exercise that leaf). The verdict of a permission is never violated, so this only affects engagement, but it means engagement does not check that the count was reached before the subject moved.",
+   "check": "Whether the applicability should require the two cycles to have elapsed before the subject left its stopping place; if so the record's applicability must say so."},
+  {"span": "m9",
+   "why": "The turn is read at the subject's leaving x; at that observation the subject is on neither c nor x, so the record's applicability does not hold there. The case's situation therefore reads it ahead: not until(occupies s x, leaves_region s x ∧ heading change since entry ≥ p.turn_heading_min (≤ −p.turn_heading_min) ∧ a no_left_turn (no_right_turn) sign whose conditions hold governs c or x). No witness exercises the case's m9 and m11–m14 leaves (the gate did not require it; a permission's verdict does not depend on them).",
+   "check": "Whether the forward reading of the turn from the observation of entry is what the record intends for 'where it makes that turn at x'."}
+]}

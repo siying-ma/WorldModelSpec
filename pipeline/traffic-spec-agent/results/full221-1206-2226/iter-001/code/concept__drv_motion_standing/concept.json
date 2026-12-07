@@ -1,0 +1,67 @@
+{
+ "concept_id": "drv.motion.standing",
+ "kind": "formula",
+ "contract": "The vehicle is standing at the observation, read as \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\": the road user is at rest (drv.motion.at_rest, with speed_tolerance standing only for the source's speed resolution) and none of its doors is open (sig.door_open, on the traffic side or the curb side), an open door being the observable conduct of receiving or discharging passengers. It holds where the road user is at rest and no door is open; it fails where the road user is moving, or at rest with a door open; it is unknown where its speed is unobserved, or where it is at rest and the state of a door is unobserved. Not denoted: how long the halt has lasted, where the road user is, whether it is occupied, whether its engine runs or its parking brake is set, or why a door is open.",
+ "definition": "DEF-NRS-484A-250",
+ "args": [
+  {
+   "name": "s",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "speed_tolerance",
+   "unit": "m/s",
+   "meaning": "the largest sampled speed still read as at rest: the source's speed resolution, passed to drv.motion.at_rest"
+  }
+ ],
+ "elements": [
+  {
+   "span": "the road user is at rest",
+   "atoms": [],
+   "concepts": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'the halting of a vehicle' is the state of being at rest, which drv.motion.at_rest observes on the sampled speed within the tolerance; 'whether occupied or not' adds no condition, so occupancy is not read."
+  },
+  {
+   "span": "none of its doors is open",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "concepts": [],
+   "justification": "sig.door_open: 'a door open; side in {traffic, curb}'. 'while actually engaged in receiving or discharging passengers' is the conduct of boarding or alighting, which shows as an open door; a halt with a door open is therefore not standing."
+  }
+ ],
+ "residues": [
+  {
+   "span": "for the purpose of",
+   "why": "The purpose is read through the conduct it explains, an open door; a door opened for another purpose (loading goods) is not told apart from passengers boarding or alighting, so such a halt is read as not standing."
+  }
+ ],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A car is at rest with every door closed."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "A car is moving along the roadway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A car is at rest but the source records no door state.",
+   "masked": [
+    "sig.door_open"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_22_040_o2"
+ ]
+}

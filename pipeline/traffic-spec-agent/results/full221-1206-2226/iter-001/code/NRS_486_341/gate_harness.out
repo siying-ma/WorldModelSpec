@@ -1,0 +1,62 @@
+'TrafficSpec.Rules.NRS_486_341.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_486_341.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"NRS_486_341","intentions":[],"laws":["NRS-486-341"],"narrowings":[],"operationalizations":[{"concepts":["drv.position.lateral_intrusion","rel.longitudinal_overlap"],"params":["p.lane_intrusion_tolerance"],"standard":"in a manner which would deprive any such motorcycle or moped of such use","surrogate":false}],"permission":false,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_486_341","intentions":[],"laws":["NRS-486-341"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"m"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"m"},{"lit":"DEF-NRS-486-041::motorcycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"m"},{"lit":"DEF-NRS-486-038::moped"}],"atom":"ru_aggregate","params":[]}]},{"body":{"args":[{"var":"m"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"body":{"implies":[{"args":[{"var":"m"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"not":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"m"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"L"}],"params":[],"quantity":"drv_position_lateral_intrusion"},"rhs":{"param":"p.lane_intrusion_tolerance"}}]}}]},"forall_region":{"lit":"lane"},"var":"L"}]},"forall_user":"m"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"args":[{"var":"s"}],"atom":"ru_subject","params":[]},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-130::motor_vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"NRS_486_341","intentions":[],"laws":["NRS-486-341"],"narrowings":[],"obligation":{"body":{"implies":[{"and":[{"not":{"same":[{"var":"m"},{"var":"s"}]}},{"and":[{"or":[{"args":[{"var":"m"},{"lit":"DEF-NRS-486-041::motorcycle"}],"atom":"ru_aggregate","params":[]},{"args":[{"var":"m"},{"lit":"DEF-NRS-486-038::moped"}],"atom":"ru_aggregate","params":[]}]},{"body":{"args":[{"var":"m"},{"var":"h"}],"atom":"rel_occupies","params":[]},"exists_region":{"lit":"highway"},"var":"h"}]}]},{"body":{"implies":[{"args":[{"var":"m"},{"var":"L"}],"atom":"rel_occupies","params":[]},{"not":{"and":[{"cmp":"gt","lhs":{"args":[{"var":"s"},{"var":"m"}],"measure":"rel_longitudinal_overlap"},"rhs":{"lit":{"den":1,"num":0},"unit":"metre"}},{"cmp":"gt","lhs":{"sub":[{"div":[{"args":[{"var":"s"},{"lit":"width"}],"measure":"kin_extent"},{"lit":{"den":1,"num":2},"unit":"ratio"}]},{"abs":{"args":[{"var":"s"},{"var":"L"}],"params":[],"quantity":"prim_region_lateral_offset"}}]},"rhs":{"param":"p.lane_intrusion_tolerance"}}]}}]},"forall_region":{"lit":"lane"},"var":"L"}]},"forall_user":"m"},"permission":false,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,ru_subject,st_highway,rel_occupies,st_lane,rel_longitudinal_overlap,drv_position_lateral_intrusion
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-130::motor_vehicle	DEF-NRS-486-041::motorcycle	DEF-NRS-486-038::moped
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	kin.extent,rel.longitudinal_overlap
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+OCC	s	class s
+OCC	s	applicability
+OCC	?m	obligation
+OCC	m,s	obligation
+OCC	m	obligation
+OCC	m	obligation
+OCC	?h	obligation
+OCC	m,h	obligation
+OCC	?L	obligation
+OCC	m,L	obligation
+OCC	s	obligation
+OCC	m	obligation
+OCC	s,L	obligation
+TIME	occurrences	0
+TIME	checks	4
+TIME	lint	50
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	15
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	13
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	12
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	18
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	10
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	12
+TIME	witnesses	80
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_486_341.rule' does not depend on any axioms
+'TrafficSpecWitness.NRS_486_341.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_486_341	7	5
+TIME	adequacy_start	38
+TIME	adequacy	377
+DONE

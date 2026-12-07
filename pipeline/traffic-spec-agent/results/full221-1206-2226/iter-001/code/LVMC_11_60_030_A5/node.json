@@ -1,0 +1,248 @@
+{
+ "node_id": "LVMC_11_60_030_A5",
+ "law_refs": [
+  "LVMC-11-60-030-A5"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-030::bus"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) The operator of a bus",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "other than a tour bus",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall: (5) Not stand or park a bus",
+   "role": "obligation"
+  },
+  {
+   "id": "s4",
+   "text": "at a bus stop",
+   "role": "condition"
+  },
+  {
+   "id": "s5",
+   "text": "or an origin or destination point",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "for a period of time longer than has been designated for such bus stop or origin or destination point",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "in accordance with Section 11.60.010 [DEF-LVMC-11-60-010]",
+   "role": "reference"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ],
+   "derived": [],
+   "justification": "'bus' is defined by DEF-NRS-484A-030 (\"a vehicle, other than a taxicab, designed and used for the transportation of persons for compensation\"), selected as an aggregate and admitted as DEF-NRS-484A-030::bus; ru.aggregate is \"membership of a legal aggregate\" and is claimed with the admitted id, never expanded. 'The operator' names who controls the bus: read through the bus's controlled motion (agency reading below). Not a stand-in for a relational role: the aggregate here is the bus's membership, the operator is read through the bus's conduct. Same mapping as the index for '(A) The operator of a bus'."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-150::tour_bus"
+   ],
+   "derived": [],
+   "justification": "'tour bus' is defined by DEF-LVMC-11-02-150 (\"a motor vehicle, other than a limousine, which is designed, maintained and used to transport more than six persons\" to tourist attractions), admitted as DEF-LVMC-11-02-150::tour_bus; the words exclude its members from the duty, so the rule requires the subject not to be of that aggregate (false membership), unknown where membership is unknown. Same mapping as the index for 'other than a tour bus'."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'stand' is DEF-NRS-484A-250: \"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\"; 'park' is DEF-NRS-484A-155: \"the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\". drv.motion.standing (DEF-NRS-484A-250) is the vehicle at rest with no door open, an open door being the observable conduct of receiving or discharging passengers; parking is a standing, so one concept carries both words and both definitions' exceptions (a halt with a door open is neither). 'a bus' is the subject itself (DEF-NRS-484A-030::bus). Same mapping as the index for 'shall: (1) Not stand or park such vehicle'."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.curb_zone",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A bus stop is st.curb_zone of kind bus_stop: \"a signed or marked length of curb; kind ∈ {... bus_stop ...}\"; the bus is at it where rel.occupies holds: \"a road user's footprint overlaps a lane / region (... curb zone ...)\". st.travel_region is claimed as the kind of the regions the origin-or-destination fact and the duration sign read (a region a terminus is declared at, and the lane beside the stop that a sign governs). Same mapping as the index for 'a bus stop' (rel.occupies, st.curb_zone)."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.zone_sign",
+    "dev.regulatory_sign",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "kin.time"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "source_spans": [
+    "s7"
+   ],
+   "justification": "The words borrow from DEF-LVMC-11-60-010: \"he may designate the length of time that a bus may stand or park at each\", every such stop or point being \"designated by appropriate signs\". The designated length is the duration limit a sign's legend states: dev.zone_sign \"conditions attribute: a structured reading of the sign's legend — ... a duration limit\", read as the measure dev_zone_sign_duration_limit (s) \"of this sign's or a regulatory sign's conditions\" (dev.regulatory_sign carries the same conditions). The sign is tied to the place by dev.governs (\"the travel regions whose traffic the device controls\") of a travel region the bus occupies (rel.occupies) at the same observation as it occupies the stop or point; never by distance. The period is the time the bus has stood there continuously: the time (kin.time) since standing (drv.motion.standing) at that same stop or point last began, compared with the limit (greater: violation). Not a stand-in: the sign's conditions are not whether they hold now (prim.conditions_hold), only the stated limit is read."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s5",
+   "id": "fact.route_terminus_at_region",
+   "meaning": "the region is an origin or destination point, posted with signs as such, of the route the road user is assigned to serve",
+   "kind": "assignment",
+   "subjects": "user_region",
+   "true_when": "the source holds the road user's current route assignment naming the region as an origin or destination point of that route, a point posted with signs as such",
+   "false_when": "the source holds the road user's current route assignment and it names no origin or destination point at the region, or a record that the road user is assigned to no route at the scene"
+  }
+ ],
+ "compositions": [
+  {
+   "span": "s7",
+   "as": "definition",
+   "source": "DEF-LVMC-11-60-010",
+   "quote": "he may designate the length of time that a bus may stand or park at each"
+  }
+ ],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s3",
+   "why": "The words constrain how long a bus may stand or park at a bus stop or an origin or destination point."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-030::bus"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a bus (DEF-NRS-484A-030::bus) and not a tour bus (DEF-LVMC-11-02-150::tour_bus), and at the observation its footprint overlaps a region r that is a bus_stop curb zone, or a region (curb zone or travel region) the source declares an origin or destination point of the route s is assigned to (fact.route_terminus_at_region of s and r); and a zone sign or regulatory sign whose conditions state a duration limit governs a travel region s occupies at that observation.",
+ "obligation": "s does not stand at r for longer than the designated limit: it is violated where s is standing (drv.motion.standing, p.halt_speed_tolerance) at the observation and the time since the condition 's standing with its footprint overlapping r' last became true exceeds the duration limit (dev_zone_sign_duration_limit) of a sign governing a travel region s occupies; compliant otherwise; unknown where the standing, the occupancy, the time or the limit is unobserved and could change the verdict.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The operator' is read through the bus's controlled motion: the duty binds the bus's conduct whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "The designation of a length of time is read through the posted sign's stated duration limit (DEF-LVMC-11-60-010: designated 'by appropriate signs'); the sign's presence is taken as the designation, and a stop or point with no sign stating a limit has no designated period here.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bus that is no tour bus stands, doors closed and at rest, with its footprint on a bus_stop curb zone and the lane beside it; a zone sign governing that lane states a duration limit of five minutes; the bus has stood there continuously for eight minutes."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same bus and sign; the bus has stood there for three minutes and then drives away."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A bus drives along a lane on which there is no bus stop and no declared origin or destination point."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The bus has been at rest beside the bus stop for eight minutes under the same sign, but the source does not observe whether its footprint overlaps the bus stop curb zone or the lane.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A tour bus (member of DEF-LVMC-11-02-150::tour_bus) stands at the same bus stop for eight minutes under the same sign."
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "A bus stands for eight minutes on a lane region the source declares an origin or destination point of its route (fact.route_terminus_at_region true), the lane governed by a regulatory sign stating a five-minute limit."
+  },
+  {
+   "name": "branch_3",
+   "expected": "compliant",
+   "narrative": "A bus at the bus stop for eight minutes keeps its curb-side door open throughout while passengers board: it is not standing."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A bus at a bus stop under a sign stating a five-minute limit, at rest with doors closed for eight minutes."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same bus at the same bus stop under the same sign, eight minutes after it arrived, creeping forward along the stop at 1 m/s with doors closed."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle data recorders and tracked-object velocity noise"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

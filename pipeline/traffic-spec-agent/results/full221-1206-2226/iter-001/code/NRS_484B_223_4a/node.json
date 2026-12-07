@@ -1,0 +1,158 @@
+{
+ "node_id": "NRS_484B_223_4a",
+ "law_refs": [
+  "NRS-484B-223-4a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t",
+   "text": "4. If a highway has been designed to provide a single right lane to be used only for turning",
+   "role": "trigger"
+  },
+  {
+   "id": "subj",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "ob",
+   "text": "must: (a) Be driven",
+   "role": "obligation"
+  },
+  {
+   "id": "place",
+   "text": "in the right turn lane",
+   "role": "condition"
+  },
+  {
+   "id": "ex",
+   "text": "only for the purpose of making a right turn",
+   "role": "exception"
+  },
+  {
+   "id": "b1",
+   "text": "and",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t",
+   "atoms": [
+    "st.turn_lane",
+    "st.lane_adjacency"
+   ],
+   "derived": [],
+   "justification": "st.turn_lane, 'a lane designated only for turning; side ∈ {left, right}', with side right denotes 'a right lane to be used only for turning'; it refines st.lane, a strip of the roadway of a highway ('Highway', DEF-NRS-484A-095: 'the entire width between the boundary lines of every way dedicated to a public authority'), so the highway the words name is the one the lane lies on. 'single': st.lane_adjacency, 'left / right neighbouring lane of the same direction, lying side by side with it', read so that neither side neighbour of the lane is itself a right turn lane; it is 'not a stand-in for the marking between two lanes', and no marking is read. 'has been designed' is read through the lane's designation as the map records it (observable_reading, status)."
+  },
+  {
+   "span": "subj",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'Vehicle' is defined (DEF-NRS-484A-320: 'every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its four exceptions) and admitted as the aggregate DEF-NRS-484A-320::vehicle; ru.aggregate, 'membership of a legal aggregate', claimed as one atom and never expanded into classes."
+  },
+  {
+   "span": "ob",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'Be driven' in a lane: rel.occupies, 'a road user's footprint overlaps a lane / region', read of the subject on the lane the place span binds; who or what controls the vehicle is not observable and a vehicle on the road is taken to be driven (observable_reading, agency). Not a stand-in exclusion: none in the contract applies."
+  },
+  {
+   "span": "place",
+   "atoms": [
+    "rel.occupies",
+    "st.turn_lane"
+   ],
+   "derived": [],
+   "justification": "'the right turn lane' is the single right turn lane the trigger singles out: the region l of kind st.turn_lane (side right) the subject's footprint overlaps (rel.occupies, 'a road user's footprint overlaps a lane / region'); it anchors the lane to the subject and is the target region at which the declared intention is read."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [
+  {
+   "span": "ex",
+   "id": "int.right_turn",
+   "meaning": "the road user plans, or is preparing, to make a right turn at the target region, at its end where the target region is a lane it travels in"
+  }
+ ],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "ex",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s, a vehicle, has its footprint on a lane l (rel.occupies) that is a right turn lane (st.turn_lane, side right), and neither side neighbour of l of the same direction (st.lane_adjacency, left and right) is itself a right turn lane: l is the single right lane designed only for turning.",
+ "obligation": "At each such observation s is in l only for the purpose of making a right turn: the source's current declaration for s at l (intent int.right_turn s l) is true. Compliant where it is true (the exception: being in the lane for the purpose of a right turn meets the duty); violated where the source declares it false (its plan at l is to go straight or turn left); unknown where the declaration is absent.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "t",
+   "why": "'has been designed to provide' is read through the lane's designation as a right turn lane recorded on the map; its design history is not observed.",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "ob",
+   "why": "'Be driven' is read as the vehicle's footprint on the lane, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s drives in the single right turn lane l; the source declares int.right_turn false for s at l (its plan is to go straight through the junction)."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s drives in l and the source declares int.right_turn true for s at l."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s drives in the through lane beside the right turn lane; its footprint never overlaps l."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Whether s's footprint overlaps l is not observed; the source declares int.right_turn false for s at l.",
+   "masked": [
+    "rel.occupies"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

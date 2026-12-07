@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "a6",
+   "why": "The record reads (iii) as 'the subject not on the crossing (st.railway_crossing)'. The surface has no relation tying a railway_crossing region to the railway_signal_or_gate device, so the rule reads it as: the subject occupies no railway_crossing region of the scene. Where several crossings are near, a vehicle on an unrelated crossing loses the exception. Also, (ii) applies 'not in it' to the intersection limb only, because the record's sentence attaches it to the intersection fallback.",
+   "check": "Decide whether 'not on the crossing' may range over every crossing of the scene, and whether 'not in it' should also bind the stop-line and crosswalk limbs."},
+  {"span": "a2",
+   "why": "The record's obligation is 'not at rest (drv.motion.at_rest) and not standing (drv.motion.standing)'. drv.motion.standing implies drv.motion.at_rest with the same tolerance, so the standing conjunct never decides the verdict. The gate accepted it, but the claim of drv.motion.standing carries no weight in the formula.",
+   "check": "Decide whether drv.motion.standing should stay claimed in a2, or whether the obligation should rest on drv.motion.at_rest alone."}
+]}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 150772,
+  "stop_reason": "end_turn",
+  "session_id": "375e602e-6029-4591-a70f-109343a24c85",
+  "total_cost_usd": 1.2225914800000002,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 79803,
+   "cache_read_input_tokens": 555454,
+   "output_tokens": 18093,
+   "output_tokens_details": {
+    "thinking_tokens": 7899
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 79803,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 878,
+     "cache_read_input_tokens": 83213,
+     "cache_creation_input_tokens": 1301,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1301
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 18093,
+    "cacheReadInputTokens": 555454,
+    "cacheCreationInputTokens": 79803,
+    "webSearchRequests": 0,
+    "costUSD": 1.2225914800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7899,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 79803,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01CnYoHQzWKMMSAgahbSxAbB",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id LVMC_11_20_060_o1 --help 2>/dev/null | head -0; echo skip",
+     "description": "No-op placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_20_060_o1 (7 witnesses) on its third run out of a budget of 6. Before the first gate run I also made one shell call that wasn't the gate command; the hook refused it and nothing ran.\n\n**The rule** (`LVMC_11_20_060_o1.lean`):\n- **Who it applies to:** a vehicle (`ru_aggregate s \"DEF-NRS-484A-320::vehicle\"`).\n- **When it applies:** the business-or-residence-district assumption holds, and at this observation the vehicle enters a sidewalk while its footprint overlaps an entrance. The entrance must be an alley, a building entrance (kind property), or recorded as private.\n- **What it requires:** for every such sidewalk and entrance, the vehicle was at rest and not on that sidewalk at some point within the last `p.stop_point_tolerance` of distance travelled. At rest means speed at or below `p.halt_speed_tolerance`.\n\nThe rule repeats the sidewalk-and-entrance selection in full in the obligation, as rule 3c requires. I declared no narrowings, because the \"immediately prior\" reading is the node's own.\n\n**The witnesses** use a roadway, a sidewalk along it, and an entrance area that covers the driveway apron, the sidewalk crossing and the driveway. They are the six planned ones plus one I added:\n- **`forbid`:** drives out of the driveway onto the sidewalk without stopping. Expected violated.\n- **`permit`:** stops 1 m short of the sidewalk, then drives on. Expected compliant.\n- **`idle`:** stays on the roadway. Expected not applicable.\n- **`blind`:** the `forbid` motion with speed masked. Expected unknown.\n- **`branch_1`:** stops 12 m back, then drives onto the sidewalk without stopping again. Expected violated.\n- **`branch_2`:** turns in from the roadway to an alley, stops short of the sidewalk, then drives on. Expected compliant.\n- **`branch_3`** (added): leaves an alley whose private/public status isn't recorded, without stopping. Expected violated.\n\n**What the gate runs caught:**\n1. WITNESS_FAIL: in `branch_2`, the distance travelled during the turn was shorter than the straight-line distance between the two positions. I corrected those figures.\n2. VACUOUS: the obligation's \"alley\" condition changed no witness result. I added `branch_3` so it does.\n3. OK.\n\n`task_result.md` is written in the working directory. I wrote no `node_report.json`, because no doubt about the node remained.",
+  "ttft_ms": 45485,
+  "type": "result",
+  "duration_ms": 258960,
+  "uuid": "491f4ed8-b76d-42ea-bfd1-dc1e64cc3c9e",
+  "ttft_stream_ms": 1097,
+  "time_to_request_ms": 416,
+  "first_content_frame_ms": 1098,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 18093,
+    "cacheReadInputTokens": 555454,
+    "cacheCreationInputTokens": 79803,
+    "webSearchRequests": 0,
+    "costUSD": 1.2225914800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7899,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 79803,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:26:40.983Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

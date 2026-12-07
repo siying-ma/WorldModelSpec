@@ -1,0 +1,415 @@
+{
+ "verdict": "OK",
+ "details": [
+  "3 witnesses, 3 names, reads 3 atom(s)"
+ ],
+ "extras": {
+  "reads": [
+   "kin.position",
+   "kin.velocity",
+   "st.region_geometry"
+  ],
+  "refs": [],
+  "canonical_body": "{\"and\":[{\"cmp\":\"lt\",\"lhs\":{\"mul\":[{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_region_geometry\"}]},{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_velocity\"}]},\"rhs\":{\"mul\":[{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_region_geometry\"}]},{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_velocity\"}]}},{\"cmp\":\"gt\",\"lhs\":{\"mul\":[{\"sub\":[{\"mul\":[{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_region_geometry\"}]},{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_velocity\"}]},{\"mul\":[{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_region_geometry\"}]},{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_velocity\"}]}]},{\"sub\":[{\"mul\":[{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_region_geometry\"}]},{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_velocity\"}]},{\"mul\":[{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_region_geometry\"}]},{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_velocity\"}]}]}]},\"rhs\":{\"mul\":[{\"mul\":[{\"param\":\"$p0\"},{\"param\":\"$p0\"}]},{\"add\":[{\"mul\":[{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_region_geometry\"}]},{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"x\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"x\"}],\"measure\":\"st_region_geometry\"}]}]},{\"mul\":[{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_region_geometry\"}]},{\"sub\":[{\"args\":[{\"var\":\"$a0\"},{\"lit\":\"y\"}],\"measure\":\"kin_position\"},{\"args\":[{\"var\":\"$a1\"},{\"lit\":\"y\"}],\"measure\":\"st_region_geometry\"}]}]}]}]}}]}",
+  "body_json": {
+   "and": [
+    {
+     "cmp": "lt",
+     "lhs": {
+      "mul": [
+       {
+        "sub": [
+         {
+          "args": [
+           {
+            "var": "u"
+           },
+           {
+            "lit": "x"
+           }
+          ],
+          "measure": "kin_position"
+         },
+         {
+          "args": [
+           {
+            "var": "r"
+           },
+           {
+            "lit": "x"
+           }
+          ],
+          "measure": "st_region_geometry"
+         }
+        ]
+       },
+       {
+        "args": [
+         {
+          "var": "u"
+         },
+         {
+          "lit": "y"
+         }
+        ],
+        "measure": "kin_velocity"
+       }
+      ]
+     },
+     "rhs": {
+      "mul": [
+       {
+        "sub": [
+         {
+          "args": [
+           {
+            "var": "u"
+           },
+           {
+            "lit": "y"
+           }
+          ],
+          "measure": "kin_position"
+         },
+         {
+          "args": [
+           {
+            "var": "r"
+           },
+           {
+            "lit": "y"
+           }
+          ],
+          "measure": "st_region_geometry"
+         }
+        ]
+       },
+       {
+        "args": [
+         {
+          "var": "u"
+         },
+         {
+          "lit": "x"
+         }
+        ],
+        "measure": "kin_velocity"
+       }
+      ]
+     }
+    },
+    {
+     "cmp": "gt",
+     "lhs": {
+      "mul": [
+       {
+        "sub": [
+         {
+          "mul": [
+           {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "kin_position"
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "st_region_geometry"
+             }
+            ]
+           },
+           {
+            "args": [
+             {
+              "var": "u"
+             },
+             {
+              "lit": "y"
+             }
+            ],
+            "measure": "kin_velocity"
+           }
+          ]
+         },
+         {
+          "mul": [
+           {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "lit": "y"
+               }
+              ],
+              "measure": "kin_position"
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "lit": "y"
+               }
+              ],
+              "measure": "st_region_geometry"
+             }
+            ]
+           },
+           {
+            "args": [
+             {
+              "var": "u"
+             },
+             {
+              "lit": "x"
+             }
+            ],
+            "measure": "kin_velocity"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "sub": [
+         {
+          "mul": [
+           {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "kin_position"
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "st_region_geometry"
+             }
+            ]
+           },
+           {
+            "args": [
+             {
+              "var": "u"
+             },
+             {
+              "lit": "y"
+             }
+            ],
+            "measure": "kin_velocity"
+           }
+          ]
+         },
+         {
+          "mul": [
+           {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "lit": "y"
+               }
+              ],
+              "measure": "kin_position"
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "lit": "y"
+               }
+              ],
+              "measure": "st_region_geometry"
+             }
+            ]
+           },
+           {
+            "args": [
+             {
+              "var": "u"
+             },
+             {
+              "lit": "x"
+             }
+            ],
+            "measure": "kin_velocity"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "rhs": {
+      "mul": [
+       {
+        "mul": [
+         {
+          "param": "speed_tolerance"
+         },
+         {
+          "param": "speed_tolerance"
+         }
+        ]
+       },
+       {
+        "add": [
+         {
+          "mul": [
+           {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "kin_position"
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "st_region_geometry"
+             }
+            ]
+           },
+           {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "kin_position"
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "lit": "x"
+               }
+              ],
+              "measure": "st_region_geometry"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "mul": [
+           {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "lit": "y"
+               }
+              ],
+              "measure": "kin_position"
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "lit": "y"
+               }
+              ],
+              "measure": "st_region_geometry"
+             }
+            ]
+           },
+           {
+            "sub": [
+             {
+              "args": [
+               {
+                "var": "u"
+               },
+               {
+                "lit": "y"
+               }
+              ],
+              "measure": "kin_position"
+             },
+             {
+              "args": [
+               {
+                "var": "r"
+               },
+               {
+                "lit": "y"
+               }
+              ],
+              "measure": "st_region_geometry"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "context": "05cdadc4149e0e4dc8fd9c34",
+  "candidate_digest": "3f4c4e7337c2f101ff88844972e8a073042fd384a9c7e9ea182feb7bafc97a00"
+ }
+}

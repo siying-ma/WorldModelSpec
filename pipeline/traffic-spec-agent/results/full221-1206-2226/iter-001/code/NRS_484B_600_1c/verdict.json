@@ -1,0 +1,442 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 11 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "atom": "ru_subject",
+      "params": []
+     },
+     {
+      "body": {
+       "body": {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "or": [
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "lit": "maximum"
+                 }
+                ],
+                "atom": "dev_speed_limit_sign_kind",
+                "params": []
+               },
+               {
+                "or": [
+                 {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "lit": "structure_maximum"
+                   }
+                  ],
+                  "atom": "dev_speed_limit_sign_kind",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "lit": "zone"
+                   }
+                  ],
+                  "atom": "dev_speed_limit_sign_kind",
+                  "params": []
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "or": [
+               {
+                "body": {
+                 "not": {
+                  "args": [
+                   {
+                    "var": "b"
+                   },
+                   {
+                    "var": "r"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 }
+                },
+                "forall_device": {
+                 "lit": "speed_limit_beacon"
+                },
+                "var": "b"
+               },
+               {
+                "body": {
+                 "body": {
+                  "implies": [
+                   {
+                    "args": [
+                     {
+                      "var": "b"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "b"
+                     }
+                    ],
+                    "atom": "dev_speed_limit_beacon_flashing",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "forall_device": {
+                  "lit": "speed_limit_beacon"
+                 },
+                 "var": "b"
+                },
+                "defined_when": {
+                 "body": {
+                  "implies": [
+                   {
+                    "args": [
+                     {
+                      "var": "d2"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   {
+                    "same": [
+                     {
+                      "var": "d2"
+                     },
+                     {
+                      "var": "d"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "forall_device": {
+                  "lit": "speed_limit_sign"
+                 },
+                 "var": "d2"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "exists_device": {
+        "lit": "speed_limit_sign"
+       },
+       "var": "d"
+      },
+      "exists_region": {
+       "lit": "travel_region"
+      },
+      "var": "r"
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    }
+   ],
+   "cases": [],
+   "facts": [],
+   "id": "NRS_484B_600_1c",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-600-1c"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "body": {
+     "body": {
+      "implies": [
+       {
+        "and": [
+         {
+          "args": [
+           {
+            "var": "s"
+           },
+           {
+            "var": "r"
+           }
+          ],
+          "atom": "rel_occupies",
+          "params": []
+         },
+         {
+          "and": [
+           {
+            "args": [
+             {
+              "var": "d"
+             },
+             {
+              "var": "r"
+             }
+            ],
+            "atom": "dev_governs",
+            "params": []
+           },
+           {
+            "and": [
+             {
+              "or": [
+               {
+                "args": [
+                 {
+                  "var": "d"
+                 },
+                 {
+                  "lit": "maximum"
+                 }
+                ],
+                "atom": "dev_speed_limit_sign_kind",
+                "params": []
+               },
+               {
+                "or": [
+                 {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "lit": "structure_maximum"
+                   }
+                  ],
+                  "atom": "dev_speed_limit_sign_kind",
+                  "params": []
+                 },
+                 {
+                  "args": [
+                   {
+                    "var": "d"
+                   },
+                   {
+                    "lit": "zone"
+                   }
+                  ],
+                  "atom": "dev_speed_limit_sign_kind",
+                  "params": []
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "or": [
+               {
+                "body": {
+                 "not": {
+                  "args": [
+                   {
+                    "var": "b"
+                   },
+                   {
+                    "var": "r"
+                   }
+                  ],
+                  "atom": "dev_governs",
+                  "params": []
+                 }
+                },
+                "forall_device": {
+                 "lit": "speed_limit_beacon"
+                },
+                "var": "b"
+               },
+               {
+                "body": {
+                 "body": {
+                  "implies": [
+                   {
+                    "args": [
+                     {
+                      "var": "b"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   {
+                    "args": [
+                     {
+                      "var": "b"
+                     }
+                    ],
+                    "atom": "dev_speed_limit_beacon_flashing",
+                    "params": []
+                   }
+                  ]
+                 },
+                 "forall_device": {
+                  "lit": "speed_limit_beacon"
+                 },
+                 "var": "b"
+                },
+                "defined_when": {
+                 "body": {
+                  "implies": [
+                   {
+                    "args": [
+                     {
+                      "var": "d2"
+                     },
+                     {
+                      "var": "r"
+                     }
+                    ],
+                    "atom": "dev_governs",
+                    "params": []
+                   },
+                   {
+                    "same": [
+                     {
+                      "var": "d2"
+                     },
+                     {
+                      "var": "d"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "forall_device": {
+                  "lit": "speed_limit_sign"
+                 },
+                 "var": "d2"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "cmp": "le",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          }
+         ],
+         "measure": "kin_speed"
+        },
+        "rhs": {
+         "args": [
+          {
+           "var": "d"
+          }
+         ],
+         "measure": "dev_speed_limit_sign_value"
+        }
+       }
+      ]
+     },
+     "forall_device": {
+      "lit": "speed_limit_sign"
+     },
+     "var": "d"
+    },
+    "forall_region": {
+     "lit": "travel_region"
+    },
+    "var": "r"
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "adba203f6ff2a631c1bece8b",
+  "candidate_digest": "503b166add0336388d79bdfcb20caa2968a31b4bdfd40df65a3a9b57c91e179e"
+ }
+}

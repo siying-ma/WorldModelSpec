@@ -1,0 +1,409 @@
+{
+ "node_id": "LVMC_11_52_305_A",
+ "law_refs": [
+  "LVMC-11-52-305-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) Except as otherwise provided in this Section",
+   "role": "reference"
+  },
+  {
+   "id": "s2",
+   "text": "or as permitted by posted sign",
+   "role": "exception"
+  },
+  {
+   "id": "s3",
+   "text": "it is unlawful for a person to",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "stand, park or store",
+   "role": "obligation"
+  },
+  {
+   "id": "s5",
+   "text": "upon any",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "street",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "adjacent to a residence district, public school or public park",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "a commercial vehicle, recreational vehicle, trailer, or any combination of vehicle and trailer",
+   "role": "subject"
+  },
+  {
+   "id": "s9",
+   "text": "having an overall length of twenty-four feet or more",
+   "role": "condition"
+  },
+  {
+   "id": "s10",
+   "text": "or an unladen weight in excess of eight thousand pounds",
+   "role": "condition"
+  },
+  {
+   "id": "s11",
+   "text": "For purposes of the preceding sentence, a \"residence district\" means the territory contiguous to a street, not comprising a business district, in which the parcels abutting such street for a distance of three hundred feet or more are mainly occupied by dwellings or by dwellings and buildings in use for residence",
+   "role": "definitional"
+  },
+  {
+   "id": "s12",
+   "text": "(B) The provisions of Subsection (A) do not apply to a commercial vehicle that is",
+   "role": "exception"
+  },
+  {
+   "id": "s13",
+   "text": "(1) Parked in front of property from which or to which goods or passengers are being picked up or delivered",
+   "role": "exception"
+  },
+  {
+   "id": "s14",
+   "text": "but only for that period of time during which goods or passengers are being expeditiously loaded or unloaded",
+   "role": "standard"
+  },
+  {
+   "id": "s15",
+   "text": "or (2) Being used in conjunction with the performance of service, repair, construction or similar essential use within the immediate neighborhood",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "dev.regulatory_sign",
+    "dev.governs",
+    "prim.conditions_hold",
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "A posted sign permitting the vehicle to stand or park is a dev.regulatory_sign of code parking_permitted, whose contract says it \"permits parking in the regions it governs, under its conditions, and is not the absence of a prohibition\"; dev.governs gives \"the travel regions whose traffic the device controls\", the sign is read only for a travel region (st.travel_region) the vehicle's footprint overlaps (rel.occupies), never by nearness; prim.conditions_hold decides that \"the structured conditions of a device ... hold at the observation for a road user\", including the vehicle class the sign names. That the sign is posted is read from its presence (observable_reading of status)."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject is \"the road user whose conduct a rule judges (the ego)\"; the person who stands, parks or stores the vehicle is read through the vehicle's conduct (observable_reading of agency)."
+  },
+  {
+   "span": "s4",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'stand' is DEF-NRS-484A-250 (\"the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers\") and 'park' DEF-NRS-484A-155 (\"the standing of a vehicle ... otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\"); drv.motion.standing quotes the first and denotes the vehicle at rest with no door open, the open door being the observable conduct the definitions except; parking is a kind of standing, and to 'store' a vehicle on the street is to keep it standing there, so all three are read through the one concept."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "'upon any' places the vehicle on the street, which DEF-NRS-484A-265 defines as \"the entire width between the boundary lines of every highway inside the territorial limits of a city\"; st.highway is \"the entire public way between its boundary lines\", the whole width the definition names, not the roadway alone; rel.occupies anchors the vehicle on its own highway. The city-limits part is the assumption on s6."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-070::commercial_vehicle",
+    "ru.aggregate=DEF-LVMC-11-02-110::recreational_vehicle",
+    "ru.aggregate=DEF-LVMC-11-02-170::trailer",
+    "ru.vehicle_combination",
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'commercial vehicle', 'recreational vehicle' and 'trailer' are the terms DEF-LVMC-11-02-070 (\"a motor vehicle or combination of motor vehicle and trailer maintained or used primarily for the furtherance of a commercial enterprise\"), DEF-LVMC-11-02-110 (\"any vehicle or trailer designed, maintained and used as a travel trailer, camper, motor home ...\") and DEF-LVMC-11-02-170 (\"a vehicle, other than a commercial vehicle or recreational vehicle, that is without motor power\") define, each claimed by its admitted aggregate id. 'any combination of vehicle and trailer' is ru.vehicle_combination, \"a motor vehicle together with the vehicle or vehicles it draws ... tracked by the source as one body\"; it is not either unit tracked on its own, and a drawn unit tracked apart is already a trailer. 'vehicle' is the admitted DEF-NRS-484A-320::vehicle, the class of the binder: each listed kind is a vehicle under \"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "kin.extent"
+   ],
+   "derived": [],
+   "justification": "'overall length' is the body's full length: kin.extent is \"the body's size along its axes about the reference point\", read by a formula as \"the full length, width and height\"; for a combination tracked as one body the length is the whole combination's. Compared at or above the stated twenty-four feet."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "ru.unladen_mass"
+   ],
+   "derived": [],
+   "justification": "ru.unladen_mass is \"the mass of a vehicle as built and equipped for the road, without its load, its occupants or a vehicle it draws\", and \"a vehicle combination's is the sum of its units'\": the unladen weight the words name; it is not the laden mass nor the size (kin.extent). Compared strictly above the stated eight thousand pounds."
+  },
+  {
+   "span": "s12",
+   "atoms": [
+    "ru.aggregate=DEF-LVMC-11-02-070::commercial_vehicle"
+   ],
+   "derived": [],
+   "justification": "Subsection (B) relieves only 'a commercial vehicle', the admitted aggregate DEF-LVMC-11-02-070::commercial_vehicle (\"a motor vehicle or combination of motor vehicle and trailer maintained or used primarily for the furtherance of a commercial enterprise\"); the exceptions s13 and s15 are read only for a member of it."
+  },
+  {
+   "span": "s13",
+   "atoms": [
+    "sig.door_open"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "The vehicle halted where goods or passengers are picked up or delivered: the purpose and the property served are read through the conduct they explain (observable_reading of purpose), the vehicle at rest (drv.motion.at_rest, \"complete cessation from movement\" observed on the sampled speed) with a door open (sig.door_open, \"a door open; side ∈ {traffic, curb}\"), the door through which goods or passengers pass; it is not the standing concept, which by its contract excludes an open door."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s14",
+   "standard": "only for that period of time during which goods or passengers are being expeditiously loaded or unloaded",
+   "concepts": [
+    "drv.motion.at_rest",
+    "sig.door_open",
+    "kin.time"
+   ],
+   "params": [
+    "p.commercial_loading_dwell_time",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "commercial curbside dwell time: the halt with a door open counts as expeditious loading or unloading only while the time since the vehicle came to rest (Term.sinceRise of drv.motion.at_rest, read from kin.time) is at most the dwell time of a curbside delivery or collection taken from urban freight dwell-time studies",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "s6",
+   "id": "asm.within_city_limits",
+   "meaning": "the trace's scene lies within the territorial limits of an incorporated city"
+  },
+  {
+   "span": "s7",
+   "id": "asm.street_adjacent_to_residence_school_or_park",
+   "meaning": "the street the trace's scene lies on is adjacent to a residence district, a public school or a public park"
+  },
+  {
+   "span": "s11",
+   "id": "asm.street_adjacent_to_residence_school_or_park",
+   "meaning": "the street the trace's scene lies on is adjacent to a residence district, a public school or a public park"
+  }
+ ],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "s15",
+   "id": "fact.essential_work_nearby",
+   "meaning": "the road user is being used in performing service, repair, construction or similar essential work at a site on the street where it is, or on property abutting that street within the same block",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a work order, dispatch or work log placing the road user in service, repair, construction or similar essential work under way at the scene at a site on the street where it is, or on property abutting that street within the same block",
+   "false_when": "the source holds a record that the road user has no such work under way at the scene, or that its work site lies outside the street where it is and the property abutting that street within the same block"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s4",
+   "why": "the words forbid large vehicles to stand, park or be stored on residential, school and park streets"
+  }
+ ],
+ "residues": [
+  {
+   "span": "s1",
+   "why": "'this Section' is LVMC 11.52.305; the only other provision of it supplied to the corpus is subsection (B), which this line carries in its own exception spans s12 to s15; no other node of the section exists in the corpus or the library, so the rest of the section is outside the corpus and nothing further is composed"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "s2",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s12",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s13",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s15",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) that is a commercial vehicle, a recreational vehicle or a trailer (their admitted aggregates) or a vehicle combination (ru.vehicle_combination), and whose full length (kin.extent length) is at least twenty-four feet (literal) or whose unladen mass (ru.unladen_mass) exceeds eight thousand pounds (literal); its footprint overlaps some highway (rel.occupies over st.highway); the trace declares asm.within_city_limits and asm.street_adjacent_to_residence_school_or_park. It does not apply where a parking_permitted regulatory sign (dev.regulatory_sign) governs a travel region s occupies and its conditions hold for s (prim.conditions_hold); nor where s is a commercial vehicle and either (B1) it is at rest (drv.motion.at_rest) with a door open (sig.door_open on either side) and the time since it came to rest (Term.sinceRise of drv.motion.at_rest) is at most p.commercial_loading_dwell_time, or (B2) the trace declares fact.essential_work_nearby true for s.",
+ "obligation": "s is not standing (drv.motion.standing, p.halt_speed_tolerance): violated where it is standing at the judged observation, compliant where it is moving or at rest with a door open.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.commercial_loading_dwell_time"
+ ],
+ "narrowings": [
+  {
+   "span": "s4",
+   "why": "stand and park are read through drv.motion.standing, the purposes their definitions except (receiving or discharging passengers, loading or unloading merchandise) being read through the conduct that explains them, a door open while at rest; 'store' adds no conduct beyond standing",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s3",
+   "why": "the person who stands, parks or stores the vehicle is read through the vehicle's controlled conduct",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s2",
+   "why": "that a sign is posted is read from the presence of the sign in the scene",
+   "kind": "observable_reading",
+   "category": "status"
+  },
+  {
+   "span": "s13",
+   "why": "the property from or to which goods or passengers are picked up or delivered, and the pick-up or delivery itself, are read through the loading conduct: the vehicle at rest with a door open",
+   "kind": "observable_reading",
+   "category": "purpose"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A commercial vehicle (truck class with the commercial-vehicle aggregate), 9 m long, stands on a city street with its doors closed; the trace declares the city-limits and adjacency assumptions; no parking_permitted sign governs its lane, and the source holds a record that it has no essential work under way."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same 9 m commercial vehicle drives along the same street at 8 m/s, assumptions declared."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A passenger car 4.5 m long with an unladen mass of 1500 kg, of no listed kind, stands on the same street."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The 9 m commercial vehicle is at rest with doors closed, assumptions declared, but the source does not report which regions its footprint overlaps.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The 9 m commercial vehicle stands with doors closed on the street, and the source declares fact.essential_work_nearby true for it (a repair crew working on the abutting property)."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "A recreational vehicle 8 m long stands with doors closed in a lane governed by a parking_permitted regulatory sign whose conditions hold for it."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A 9 m commercial vehicle with doors closed is at rest on the city street, assumptions declared, no permitting sign, a record that it has no essential work under way."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same vehicle in the same situation moves along the street at 4 m/s."
+  }
+ ],
+ "literals": [
+  {
+   "span": "s9",
+   "text": "twenty-four feet",
+   "value": 24,
+   "unit": "ft"
+  },
+  {
+   "span": "s10",
+   "text": "eight thousand pounds",
+   "value": 8000,
+   "unit": "lb"
+  }
+ ],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of object-tracking sources used for standstill detection"
+  },
+  {
+   "name": "p.commercial_loading_dwell_time",
+   "unit": "s",
+   "value": 1200,
+   "convention": "longest curbside dwell of a commercial vehicle delivering or collecting goods or passengers at one address, the upper end of observed urban delivery dwell times (about twenty minutes): a halt with a door open lasting longer is no longer expeditious loading or unloading",
+   "source": "urban freight curbside delivery dwell-time studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

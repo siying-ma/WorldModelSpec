@@ -1,0 +1,257 @@
+{
+ "node_id": "LVMC_11_30_130_o2",
+ "law_refs": [
+  "LVMC-11-30-130"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Notwithstanding the foregoing provisions of this Chapter",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "every driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s3",
+   "text": "shall exercise due care",
+   "role": "sibling"
+  },
+  {
+   "id": "s4",
+   "text": "to avoid colliding with",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "any pedestrian",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "upon any roadway",
+   "role": "condition"
+  },
+  {
+   "id": "s7",
+   "text": "and shall give warning by sounding the horn",
+   "role": "obligation"
+  },
+  {
+   "id": "s8",
+   "text": "when necessary",
+   "role": "standard"
+  },
+  {
+   "id": "s9",
+   "text": "and shall exercise",
+   "role": "sibling"
+  },
+  {
+   "id": "s10",
+   "text": "proper precaution",
+   "role": "sibling"
+  },
+  {
+   "id": "s11",
+   "text": "upon observing",
+   "role": "sibling"
+  },
+  {
+   "id": "s12",
+   "text": "any child",
+   "role": "sibling"
+  },
+  {
+   "id": "s13",
+   "text": "or any confused or incapacitated person",
+   "role": "sibling"
+  },
+  {
+   "id": "s14",
+   "text": "upon a roadway",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is admitted as DEF-NRS-484A-320::vehicle; ru.aggregate is 'membership of a legal aggregate'. 'driver' (DEF-NRS-484A-080) is a relational role read through the vehicle's controlled motion, never membership. Same mapping as the index gives 'every driver of a vehicle'."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is admitted as DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'); the warning the sentence requires is given to the pedestrian it names, quantified inside the obligation."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder' (DEF-NRS-484A-220, 'exclusive of the shoulder'); not the sidewalk, which the words do not name. rel.occupies ('a road user's footprint overlaps a lane / region') anchors the pedestrian on it."
+  },
+  {
+   "span": "s7",
+   "atoms": [
+    "sig.horn"
+   ],
+   "derived": [],
+   "justification": "sig.horn: 'an ordinary horn or a rail vehicle's horn or bell sounding (audible; no visible state stands in for it)' denotes sounding the horn; its exclusion 'a siren' does not apply, the words name the horn."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s8",
+   "standard": "when necessary (a horn warning to a pedestrian)",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.motion.at_rest"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: a warning to a pedestrian on the roadway is necessary where the moving vehicle and the pedestrian approach within the conflict time-to-collision horizon to a closest centre distance below the conflict clearance; the warning counts where the horn sounded within that horizon",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s1",
+   "why": "The words state only that no other provision of the chapter relieves this duty; the rule judges its own duty on its own words, so its verdict is the same whether or not another provision applies.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject is a vehicle (DEF-NRS-484A-320::vehicle).",
+ "obligation": "At every observation at which the subject is not at rest (drv.motion.at_rest with p.halt_speed_tolerance) and some pedestrian p (DEF-NRS-484A-165::pedestrian) whose footprint overlaps a roadway approaches the subject within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within) to a closest centre distance (prim.closest_approach_distance) below p.pedestrian_crossing_conflict_clearance, the subject's horn (sig.horn) sounds at that observation or sounded at some observation of the window of length p.pedestrian_crossing_conflict_horizon behind it.",
+ "params": [
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "'driver' is read through the vehicle's controlled motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s8",
+   "why": "'when necessary' is a catch-all; it is read only through a time-to-collision conflict between the moving vehicle and a pedestrian on a roadway, the persons the sentence protects; other occasions on which a warning might be necessary are not read.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "Vehicle s moves along a roadway toward pedestrian p crossing it; prim.closest_approach_within holds with the distance below the clearance; sig.horn is silent at every observation of the conflict and of the horizon before it."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene; sig.horn sounds as the conflict begins."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The subject is a bicycle (ru.bicycle, outside DEF-NRS-484A-320::vehicle) in the same conflict with a pedestrian."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Vehicle s is in conflict with pedestrian p on the roadway; the horn state is unobserved.",
+   "masked": [
+    "sig.horn"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "No pedestrian is in the scene; vehicle s drives along the roadway without sounding its horn: the duty binds s alone and is met."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "traffic conflict technique literature; design vehicle dimensions"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "naturalistic driving data processing practice"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

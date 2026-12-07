@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 312787,
+  "stop_reason": "end_turn",
+  "session_id": "c1530557-34ef-4a49-93f0-e480ba9f72b8",
+  "total_cost_usd": 2.64150832,
+  "usage": {
+   "input_tokens": 44,
+   "cache_creation_input_tokens": 146654,
+   "cache_read_input_tokens": 2534616,
+   "output_tokens": 36052,
+   "output_tokens_details": {
+    "thinking_tokens": 21372
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 146654,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 832,
+     "cache_read_input_tokens": 149074,
+     "cache_creation_input_tokens": 2291,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2291
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 44,
+    "outputTokens": 36052,
+    "cacheReadInputTokens": 2534616,
+    "cacheCreationInputTokens": 146654,
+    "webSearchRequests": 0,
+    "costUSD": 2.64150832,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21372,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 146654,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0149eoXucE3KWzxoNJpUJ1jD",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_497 --help 2>/dev/null | head -0; true",
+     "description": "(no-op placeholder; not run)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_497 (15 witnesses, 21 names, no compositions). It took 4 of the 6 allowed runs.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_497.lean`):\n- **Who it covers:** the vehicle `s` (aggregate `DEF-NRS-484A-320::vehicle`) whose conduct the rule judges.\n- **When it applies:** all of these must hold:\n  - `s` overlaps a one-way roadway `w` lying on a highway `h`.\n  - The roadway counts as laned: some lane on `h` has a recorded left or right neighbour.\n  - `s` is on the left-hand side. A road edge counts as left when the cross product of `w`'s direction with the vector from `s`'s position to the edge's reference point is positive. `s` is on the left when some left edge is nearer to its body than every right edge.\n  - No permit applies. A permit is either a `parking_permitted` sign whose conditions hold for `s` and that governs a region `s` overlaps, or a `general` parking space that `s` overlaps.\n- **Duty:** `s` is not standing (`drv.motion.standing`, using `p.halt_speed_tolerance`).\n- I wrote every span as the node maps it, so no narrowings are declared.\n\n**Witnesses:** the 9 planned scenarios, plus branches 4–9, all expecting `violated`, so that each condition of the rule changes at least one verdict:\n- only the right neighbour recorded;\n- only the left neighbour recorded;\n- a disabled parking space;\n- a `parking_permitted` sign whose bus-only condition doesn't hold for `s`;\n- a `one_way` sign;\n- a permit sign governing only the other lane.\n\n**Gate runs:** the first three were build failures in the witness file. I had left out the speed argument when calling my vehicle helper. I found it by splitting the failing line across several lines, and the fourth run passed.\n\n**One doubt, recorded in `node_report.json` for review:** the node reads \"laned\" from any lane on the same highway `h`, not from lanes inside the one-way roadway itself. I wrote it that way, but on a divided highway, lanes on the other carriageway could make `w` count as laned.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 22264,
+  "type": "result",
+  "duration_ms": 339094,
+  "uuid": "bc90c848-8b94-4b31-9e80-eee7592687c2",
+  "ttft_stream_ms": 1246,
+  "time_to_request_ms": 494,
+  "first_content_frame_ms": 1246,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 44,
+    "outputTokens": 36052,
+    "cacheReadInputTokens": 2534616,
+    "cacheCreationInputTokens": 146654,
+    "webSearchRequests": 0,
+    "costUSD": 2.64150832,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21372,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 146654,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:59:41.440Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

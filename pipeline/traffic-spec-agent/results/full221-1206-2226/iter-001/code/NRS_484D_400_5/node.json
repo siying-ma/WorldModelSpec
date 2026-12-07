@@ -1,0 +1,251 @@
+{
+ "node_id": "NRS_484D_400_5",
+ "law_refs": [
+  "NRS-484D-400-5"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "5. An authorized emergency vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "g2",
+   "text": "may be equipped with a siren, whistle or bell",
+   "role": "condition"
+  },
+  {
+   "id": "g3",
+   "text": "capable of emitting sound audible under normal conditions from a distance of not less than 500 feet",
+   "role": "condition"
+  },
+  {
+   "id": "g4",
+   "text": "but the siren must not be used",
+   "role": "obligation"
+  },
+  {
+   "id": "g5",
+   "text": "except when the vehicle is operated in response to an emergency call",
+   "role": "exception"
+  },
+  {
+   "id": "g6",
+   "text": "or in the immediate pursuit of an actual or suspected violator of the law",
+   "role": "exception"
+  },
+  {
+   "id": "g7",
+   "text": "in which event the driver of the vehicle may sound the siren",
+   "role": "exception"
+  },
+  {
+   "id": "g8",
+   "text": "to warn pedestrians and other drivers of his or her approach",
+   "role": "exception"
+  },
+  {
+   "id": "g9",
+   "text": "A driver of an emergency vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "g10",
+   "text": "may operate the vehicle’s warning lamps without sounding the siren",
+   "role": "permission"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'An authorized emergency vehicle' is the defined term of DEF-NRS-484A-020, 'a vehicle permitted to depart from certain traffic laws when equipped and operated in the manner provided by law', admitted as the aggregate DEF-NRS-484A-020::authorized_emergency_vehicle and claimed whole; the operation in the manner provided by law is carried by the rule's facts, never by the class."
+  },
+  {
+   "span": "g2",
+   "atoms": [
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "The siren, whistle or bell the vehicle may carry is the device whose sounding the duty restricts: sig.siren 'a siren, whistle or bell sounding (audible; a warning lamp is not the sound)'. Being equipped is no observed act and the words only permit it, so the rule reads the device only through its sounding."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "Using the siren is its sounding: sig.siren 'a siren, whistle or bell sounding (audible ...)', as the words 'but such siren shall not be used' were mapped for LVMC_11_28_060_o3. 'the two are separable and a road user may show one without the other': a lit warning lamp is not a use of the siren."
+  },
+  {
+   "span": "g7",
+   "atoms": [
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "In the event of an emergency call or a pursuit, sounding the siren (sig.siren) is permitted: the exception's sounding meets the duty."
+  },
+  {
+   "span": "g9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ],
+   "derived": [],
+   "justification": "'an emergency vehicle' in this subsection is the authorized emergency vehicle the subsection concerns, the aggregate DEF-NRS-484A-020::authorized_emergency_vehicle; its driver is read through the vehicle's conduct (observable_reading, agency)."
+  },
+  {
+   "span": "g10",
+   "atoms": [
+    "sig.warning_lamp",
+    "sig.siren"
+   ],
+   "derived": [],
+   "justification": "Operating the warning lamps without sounding the siren: sig.warning_lamp 'a warning lamp lit' while sig.siren does not sound; the warning lamp is 'Not a stand-in for: an audible warning', so the lamp lit with the siren silent is no use of the siren."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [
+  {
+   "span": "g5",
+   "id": "fact.emergency_call_response",
+   "meaning": "the road user is being operated in response to an emergency call",
+   "kind": "emergency",
+   "subjects": "user",
+   "true_when": "the source holds a dispatch or incident record assigning the road user to an emergency call it is answering at the scene",
+   "false_when": "the source holds a record that the road user is answering no emergency call at the scene (on patrol, returning, out of service)"
+  },
+  {
+   "span": "g6",
+   "id": "fact.pursuit_of_violator",
+   "meaning": "the road user is in the immediate pursuit of an actual or suspected violator of the law",
+   "kind": "duty",
+   "subjects": "user",
+   "true_when": "the source holds a dispatch or incident record stating that the road user is pursuing an actual or suspected violator at the scene",
+   "false_when": "the source holds a record that the road user is pursuing no one at the scene"
+  }
+ ],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "g7",
+   "name": "siren_on_call_or_pursuit",
+   "kind": "permits",
+   "situation": "s, an authorized emergency vehicle, for which the source declares fact.emergency_call_response or fact.pursuit_of_violator true: s may sound its siren (sig.siren)."
+  },
+  {
+   "span": "g10",
+   "name": "warning_lamps_without_siren",
+   "kind": "permits",
+   "situation": "s, an authorized emergency vehicle, shows a lit warning lamp (sig.warning_lamp) while its siren does not sound (sig.siren false): s may operate its warning lamps so."
+  }
+ ],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "g3",
+   "why": "The audible range describes the device the vehicle may be equipped with; the restriction on using the siren binds its use whatever range the device has, so the duty is the same whether or not the device meets that range.",
+   "scope": "none"
+  },
+  {
+   "span": "g8",
+   "why": "The warning of pedestrians and other drivers is what a sounding siren gives whoever is about; the permission in the event of an emergency call or a pursuit does not depend on anyone being present, so the duty is the same whether or not the words hold.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "g5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g7",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "g8",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-020::authorized_emergency_vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is an authorized emergency vehicle (ru.aggregate DEF-NRS-484A-020::authorized_emergency_vehicle).",
+ "obligation": "s's siren does not sound (sig.siren false), unless the source declares fact.emergency_call_response or fact.pursuit_of_violator true for s, in which event its sounding is compliant. Where the siren sounds and neither fact is declared either way, the verdict is unknown.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "g4",
+   "why": "'the siren' is read as the audible warning device the vehicle may be equipped with, siren, whistle or bell, which sig.siren carries alike and does not tell apart.",
+   "kind": "reading"
+  },
+  {
+   "span": "g9",
+   "why": "'A driver of an emergency vehicle' is read through the vehicle's conduct, whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, an authorized emergency vehicle, travels with sig.siren sounding; the source declares fact.emergency_call_response and fact.pursuit_of_violator false for s."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s travels with sig.siren sounding; the source declares fact.emergency_call_response true for s."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s, a car that is not an authorized emergency vehicle, travels with sig.siren sounding."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s, an authorized emergency vehicle, travels; whether its siren sounds is not observed; both facts are declared false.",
+   "masked": [
+    "sig.siren"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s travels with sig.siren sounding; the source declares fact.pursuit_of_violator true for s and fact.emergency_call_response false."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "s travels with a red warning lamp lit (sig.warning_lamp) and sig.siren silent; both facts are declared false."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {}
+}

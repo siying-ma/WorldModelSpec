@@ -1,0 +1,75 @@
+{
+ "concept_id": "drv.interaction.follows",
+ "kind": "formula",
+ "contract": "Road user a follows road user b at the observation: b is ahead of a in the same lane along the lane direction (rel.ahead_behind_in_lane), their headings are aligned (rel.same_direction, with heading_tolerance the cosine of the largest angle between the headings still counted as aligned), and no third road user of the scene, of whatever class, is ahead of a and behind b in that lane, so that b is the road user immediately ahead of a. False where b is not ahead of a in a shared lane, where their headings are not aligned, or where another road user lies between them; unknown where one of these relations is unobserved. Not denoted: the distance between them or whether it is enough, a road user ahead in another lane, an oncoming road user, or one ahead outside any lane.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [
+  {
+   "name": "heading_tolerance",
+   "unit": "ratio",
+   "meaning": "the cosine of the largest angle between the two headings still counted as travelling the same way"
+  }
+ ],
+ "elements": [
+  {
+   "span": "b is ahead of a in the same lane along the lane direction (rel.ahead_behind_in_lane)",
+   "atoms": [
+    "rel.ahead_behind_in_lane"
+   ],
+   "concepts": [],
+   "justification": "rel.ahead_behind_in_lane is \"a is ahead of / behind b in the same lane, along the lane direction\": exactly the order the concept needs, in a shared lane."
+  },
+  {
+   "span": "their headings are aligned (rel.same_direction",
+   "atoms": [
+    "rel.same_direction"
+   ],
+   "concepts": [],
+   "justification": "rel.same_direction is \"headings aligned: the cosine of the angle between the headings is above its tolerance\"; following is travel the same way, so an oncoming or crossing road user in the lane is not followed."
+  },
+  {
+   "span": "no third road user of the scene, of whatever class, is ahead of a and behind b in that lane",
+   "atoms": [
+    "rel.ahead_behind_in_lane"
+   ],
+   "concepts": [],
+   "justification": "The same relation, read of every road user of the scene, tells that none lies between a and b, so b is the one immediately ahead; the contract states the quantifier's full range (every road user, whatever its class)."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "Two cars travel the same way in one lane, one directly behind the other with nothing between them."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "Two cars in one lane with a third car between them: the rear car does not follow the front one."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "Two cars in what may be one lane, the source reporting neither their order in the lane nor the lanes their footprints occupy.",
+   "masked": [
+    "rel.ahead_behind_in_lane",
+    "rel.occupies"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_12_080_A",
+  "LVMC_11_12_080_B"
+ ]
+}

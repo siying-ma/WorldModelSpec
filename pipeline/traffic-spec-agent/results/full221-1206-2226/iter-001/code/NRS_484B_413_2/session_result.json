@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 257715,
+  "stop_reason": "end_turn",
+  "session_id": "545bd0de-e181-4453-ab5c-df484f1d3bce",
+  "total_cost_usd": 2.0213899199999994,
+  "usage": {
+   "input_tokens": 32,
+   "cache_creation_input_tokens": 119825,
+   "cache_read_input_tokens": 1434096,
+   "output_tokens": 29604,
+   "output_tokens_details": {
+    "thinking_tokens": 17387
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 119825,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 797,
+     "cache_read_input_tokens": 122873,
+     "cache_creation_input_tokens": 1663,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1663
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 29604,
+    "cacheReadInputTokens": 1434096,
+    "cacheCreationInputTokens": 119825,
+    "webSearchRequests": 0,
+    "costUSD": 2.0213899199999994,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17387,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 119825,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01LFMs4haerqcBGEWyXd1dFc",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_413_2 --help",
+     "description": "Gate help"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate passed with **OK** for NRS_484B_413_2. It accepted 8 witnesses and used 2 of the 6 counted runs.\n\n**The rule**\n- **When it applies:** the vehicle is making either of two kinds of course change at this observation.\n  - **A turn:** it is in an intersection and its heading change since entering rises past 45° left or right.\n  - **A lane change:** it enters the neighbouring lane on the left or right.\n- **What it requires:** the signal for that side, either the turn indicator or a hand signal, held at every observation over:\n  - the last 300 feet travelled, or\n  - the last 100 feet where the scene is declared to be in a business or residence district.\n- **Where the window ends:** for a turn, at the moment the vehicle entered the intersection, with the vehicle staying in the intersection since then. For a lane change, at the observation where it reaches the new lane. I wrote the turn and lane selections out again in the obligation, as the rules require.\n- **Choices:** I made no reading of my own, so no narrowings are declared.\n\n**Gate runs**\n1. Two uncounted runs on the unchanged skeleton returned UNUSED_CLAIM, as expected. The second was an accidental repeat.\n2. **WITNESS_FAIL:** the `blind` scenario came out unknown partly because no district was declared, not only because the signal was hidden. I fixed it by declaring the scene outside any district, so only the hidden signal leaves the verdict open.\n3. **OK.**\n\n**Witnesses**\n- **Turn scenarios:** a long approach sampled once a second, then every 50 ms around the intersection entry. The finer sampling keeps the heading-change calculation within its allowed step. The turn is recognised once, at 48°, after 148 m of travel (more than 300 ft).\n- **Lane-change scenarios:** two eastbound lanes. In `branch_1` and `branch_2` the left indicator is on for the last 51 m, which is between 100 and 300 ft. `branch_1` declares a business district and passes; `branch_2` declares none and is violated.\n- **Added `branch_4`:** a right lane change signalled by hand over more than 300 ft. It covers the right-side lane change and hand-signal parts of the rule.\n\nI have no open doubts about how the record maps the spans, so I did not write a `node_report.json`. The run log is in `task_result.md` in the working directory.",
+  "ttft_ms": 39616,
+  "type": "result",
+  "duration_ms": 317486,
+  "uuid": "91d3d367-4d46-4934-851e-c436429fda72",
+  "ttft_stream_ms": 1104,
+  "time_to_request_ms": 438,
+  "first_content_frame_ms": 1105,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 32,
+    "outputTokens": 29604,
+    "cacheReadInputTokens": 1434096,
+    "cacheCreationInputTokens": 119825,
+    "webSearchRequests": 0,
+    "costUSD": 2.0213899199999994,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 17387,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 119825,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:49:28.498Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,147 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 84519,
+  "stop_reason": "end_turn",
+  "session_id": "2bbfc93c-1d16-445f-882d-3a04ba2070e0",
+  "total_cost_usd": 0.9077628999999999,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 65312,
+   "cache_read_input_tokens": 511015,
+   "output_tokens": 10023,
+   "output_tokens_details": {
+    "thinking_tokens": 2949
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 65312,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 605,
+     "cache_read_input_tokens": 69082,
+     "cache_creation_input_tokens": 941,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 941
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 10023,
+    "cacheReadInputTokens": 511015,
+    "cacheCreationInputTokens": 65312,
+    "webSearchRequests": 0,
+    "costUSD": 0.9077628999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2949,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65312,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0116sxqkiu3cEaQdJuKSkq6b",
+    "tool_input": {
+     "command": "grep -n \"heading_change\\|sparse\\|maxGap\\|sampl\" /scratch/fsw/portfolios/av/projects/av_alpamayo_reasoning/users/wcong/WorldModelSpec/.worktrees/full221-v4/WorldModelSpec/pipeline/traffic-spec-agent/library/TrafficSpec/Core/Vocab/Primitives.lean | head -40",
+     "description": "Search primitive heading change definition"
+    }
+   },
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01MrGVnn2QT9jCqJnyeSr2Bg",
+    "tool_input": {
+     "command": "grep -n \"backWindows\\|adequate\\|maxGap\" -r /scratch/fsw/portfolios/av/projects/av_alpamayo_reasoning/users/wcong/WorldModelSpec/.worktrees/full221-v4/WorldModelSpec/pipeline/traffic-spec-agent/library/TrafficSpec/Core/Foundations/Time.lean",
+     "description": "Find window adequacy definition"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on its first run (3 witnesses, 1 atom read), so 5 of the 6 runs are unused.\n\n**Concept body:** the concept holds when the size of u's heading change over the window is between `reversal_heading_min` and 360° minus `reversal_heading_min`, both ends included. The heading change comes from `prim_heading_change(u, window)`, and 360° is the record's declared literal (`Units.degrees 360`). If the heading change is unknown, the body is unknown. The contract's wording settles everything, so I declared no narrowings.\n\n**Witnesses:** the instance sets the window to 10 s and `reversal_heading_min` to 150°, so the band is 150°–210°. Each trace is one car seen 10 times, 1 s apart. The car turns 45° per second, and its heading vectors turn by the same amount, which the trace check that compares heading with yaw rate requires.\n- **holds:** the car makes a 180° left turn between 3 s and 6 s. The scenario is judged from 6 s to 9 s only, because before 6 s the turn hasn't reached the band yet.\n- **fails:** a 90° left turn, then the car drives on north; it never reaches 150°.\n- **blind:** the same trace as holds, but the yaw rate is missing at 4 s and `kin.yaw_rate` is masked, so the heading change is unknown.\n\nThe narratives mention a lane and an intersection, but I left those regions out of the scenes. The concept doesn't read regions, so they wouldn't affect any result.\n\nFiles are in `library/`:\n- `TrafficSpec/Concepts/motion/turns_to_opposite_direction.lean`\n- `TrafficSpecWitness/Concepts/motion/turns_to_opposite_direction.lean`\n- `task_result.md`, in the working directory",
+  "ttft_ms": 2329,
+  "type": "result",
+  "duration_ms": 99314,
+  "uuid": "e2f71cb2-7eed-43b7-969a-bc0c7d27f82f",
+  "ttft_stream_ms": 1050,
+  "time_to_request_ms": 433,
+  "first_content_frame_ms": 1051,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 10023,
+    "cacheReadInputTokens": 511015,
+    "cacheCreationInputTokens": 65312,
+    "webSearchRequests": 0,
+    "costUSD": 0.9077628999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2949,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 65312,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:17:01.218Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

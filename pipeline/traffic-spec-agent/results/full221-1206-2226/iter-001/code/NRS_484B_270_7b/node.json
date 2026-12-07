@@ -1,0 +1,224 @@
+{
+ "node_id": "NRS_484B_270_7b",
+ "law_refs": [
+  "NRS-484B-270-7b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+   "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "g1",
+   "text": "7.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "g2",
+   "text": "The operator of a bicycle, an electric bicycle or an electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "g3",
+   "text": "shall not: (b) Overtake and pass",
+   "role": "obligation"
+  },
+  {
+   "id": "g4",
+   "text": "a motor vehicle",
+   "role": "trigger"
+  },
+  {
+   "id": "g5",
+   "text": "unless the operator can do so safely without endangering himself or herself or the occupants of the motor vehicle",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "g2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "'bicycle', 'electric bicycle' and 'electric scooter' are admitted aggregates (DEF-NRS-484A-025::bicycle 'a device propelled by human power upon which a person may ride'; DEF-NRS-484B-017::electric_bicycle; DEF-NRS-484B-018::electric_scooter); ru.aggregate 'membership of a legal aggregate'. 'The operator of' is read through the device's controlled motion (agency reading)."
+  },
+  {
+   "span": "g3",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_from_behind",
+    "drv.interaction.wholly_behind"
+   ],
+   "justification": "to overtake and pass is drv.interaction.passes_from_behind: 'a draws wholly ahead of b, measured along b's heading, having come up from wholly behind b', with p.following_heading_tolerance; it holds at the observation at which the rider draws wholly ahead of the motor vehicle. The pass whose manner the standard judges is the stretch since the latest observation at which the rider lay wholly behind the vehicle, drv.interaction.wholly_behind ('a is to the rear of b and no part of a's body is abreast of b's'), the same history passes_from_behind reads."
+  },
+  {
+   "span": "g4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails')."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "g5",
+   "standard": "safely without endangering himself or herself or the occupants of the motor vehicle",
+   "concepts": [
+    "rel.longitudinal_overlap",
+    "rel.surface_gap",
+    "rel.contact"
+   ],
+   "params": [
+    "p.bicycle_passing_clearance"
+   ],
+   "convention": "door and mirror zone clearance: throughout the pass, the rider's body does not touch the motor vehicle's and, wherever the two are abreast (projections on the rider's heading sharing a length), the lateral gap between the bodies is at least p.bicycle_passing_clearance",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "For some road user v other than s, of the aggregate DEF-NRS-484A-130::motor_vehicle, s passes v from behind at the observation (drv.interaction.passes_from_behind with p.following_heading_tolerance).",
+ "obligation": "For every such motor vehicle v: since the latest observation at which s lay wholly behind v (drv.interaction.wholly_behind), at every observation up to and including this one (since), the bodies of s and v are not in contact (rel.contact) and, wherever rel.longitudinal_overlap of s and v is above zero, the lateral component of rel.surface_gap between them is at least p.bicycle_passing_clearance. Where this holds the pass was made safely (exception) and the duty is met; otherwise it is violated.",
+ "params": [
+  "p.following_heading_tolerance",
+  "p.bicycle_passing_clearance"
+ ],
+ "narrowings": [
+  {
+   "span": "g2",
+   "why": "'The operator of' is read through the device's controlled motion",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "g5",
+   "why": "'safely without endangering himself or herself' is read only through the gap to and contact with the motor vehicle passed; danger from other road users (oncoming traffic) and the safety the rider 'can' achieve are read through the pass as it was made",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A cyclist comes up from behind a car and passes it on the right with a lateral gap of 0.3 m while abreast, then draws wholly ahead."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A cyclist passes a car with a lateral gap of 1.5 m throughout the time they are abreast and no contact."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A cyclist follows a car and never draws ahead of it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A cyclist passes a car; while abreast the surface gap between them is not observed.",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent",
+    "rel.contact",
+    "rel.longitudinal_overlap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "The lateral gap is 1.5 m for the first half of the time abreast and 0.4 m for the second half, then the cyclist draws ahead."
+  },
+  {
+   "name": "branch_2",
+   "expected": "compliant",
+   "narrative": "Before the pass, while wholly behind the car, the cyclist rides 0.5 m behind it; from the last wholly-behind observation to drawing ahead, the lateral gap while abreast is 1.5 m and no contact occurs."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "lane-keeping heading deviation figures"
+  },
+  {
+   "name": "p.bicycle_passing_clearance",
+   "unit": "m",
+   "value": 1.0,
+   "convention": "lateral gap between a passing cyclist's body and the vehicle it passes below which the cyclist rides within the door and mirror zone: the swing of an opened car door",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities, door zone width"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_from_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ]
+   ],
+   "act": null
+  },
+  "drv.interaction.wholly_behind": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

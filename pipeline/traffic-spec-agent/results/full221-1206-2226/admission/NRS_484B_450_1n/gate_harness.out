@@ -1,0 +1,41 @@
+'TrafficSpec.Rules.NRS_484B_450_1n.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_450_1n.scenarios' depends on axioms: [propext, Quot.sound]
+EXPECT	forbid	violated
+EXPECT	permit	compliant
+EXPECT	idle	not_applicable
+EXPECT	blind	unknown
+EXPECT	branch_1	not_applicable
+EXPECT	branch_2	violated
+EXPECT	branch_3	compliant
+EXPECT	branch_4	compliant
+EXPECT	branch_5	compliant
+EXPECT	branch_6	compliant
+EXPECT	branch_7	compliant
+EXPECT	branch_8	compliant
+EXPECT	branch_9	compliant
+EXPECT	branch_10	compliant
+EXPECT	branch_11	not_applicable
+EXPECT	purpose_standing_or_parking_halt	violated
+EXPECT	purpose_standing_or_parking_move	compliant
+TIME	library	138
+DONE_LIBRARY
+'TrafficSpec.Rules.NRS_484B_450_1n.rule' depends on axioms: [propext, Quot.sound]
+'TrafficSpecWitness.NRS_484B_450_1n.scenarios' depends on axioms: [propext, Quot.sound]
+REALSET	forbid	violated	violated	
+REALSET	permit	compliant	compliant	
+REALSET	idle	not_applicable	not_applicable	
+REALSET	branch_1	not_applicable	not_applicable	
+REALSET	branch_2	violated	violated	
+REALSET	branch_3	compliant	compliant	
+REALSET	branch_4	compliant	compliant	
+REALSET	branch_5	compliant	unknown	branch_5: expected compliant, got unknown [fact_missing:fact.paving_or_repair_work_on_region]
+REALSET	branch_6	compliant	compliant	
+REALSET	branch_7	compliant	compliant	
+REALSET	branch_8	compliant	compliant	
+REALSET	branch_9	compliant	compliant	
+REALSET	branch_10	compliant	compliant	
+REALSET	branch_11	not_applicable	not_applicable	
+REALSET	purpose_standing_or_parking_halt	violated	violated	
+REALSET	purpose_standing_or_parking_move	compliant	compliant	
+TIME	realset	5864
+DONE_REALSET

@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "c1",
+   "why": "c1 'facing the signal': the record selects a carrier c of kind st.travel_region with st.lane_enters c x. An intersection is itself a travel region, and Core's st_lane_enters on an intersection (no carrier record, which the trace lint forbids giving it) is unknown, never false. So the combination c := x is decided only by dev_governs g x. Wherever governance is unobserved and the subject overlaps x, the rule is unknown with an extra absent_atom:st_lane_enters reason. The planned blind witness ('as in forbid', s inside x) therefore could not be unknown for dev.governs alone. It was rebuilt with s still on its approach c, in conflict with a lawful pedestrian in the crosswalk that marks c's entrance.",
+   "check": "Whether blind's departure from its narrative is acceptable, and whether st_lane_enters should read false (not unknown) on a region that is not a carrier kind, or whether the record should quantify c over the carrier kinds rather than over st.travel_region."},
+  {"span": "c4",
+   "why": "c4/c7 'lawfully' are written as lawful (purpose deviceInstruction) of p and of o. The gate reports 5 witnesses as 'reported, not judged: not decided with the run's library as the rule-set members'. Their verdicts rest on the two small device-instruction member rules the witness file declares (pedestrian crossing against dont_walk_steady; vehicle entering on circular_red), not on the run's library.",
+   "check": "Whether the run's device-instruction library is complete enough for lawful(p) and lawful(o) to be decided on real traces."}
+]}

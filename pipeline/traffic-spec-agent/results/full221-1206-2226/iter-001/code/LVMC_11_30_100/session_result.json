@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 98117,
+  "stop_reason": "end_turn",
+  "session_id": "e7ab5573-7d48-4980-bbbd-d4309de601f5",
+  "total_cost_usd": 0.9118403800000001,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 66623,
+   "cache_read_input_tokens": 260209,
+   "output_tokens": 12194,
+   "output_tokens_details": {
+    "thinking_tokens": 4335
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 66623,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 706,
+     "cache_read_input_tokens": 69936,
+     "cache_creation_input_tokens": 1398,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1398
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 12194,
+    "cacheReadInputTokens": 260209,
+    "cacheCreationInputTokens": 66623,
+    "webSearchRequests": 0,
+    "costUSD": 0.9118403800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4335,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 66623,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote the rule and witnesses for `LVMC_11_30_100`, and the gate returned **OK** on the first run (1 of 6 used): \"6 witnesses, 12 names, composes nothing\".\n\n**The rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_30_100.lean`):\n- **Who it covers:** anyone in the pedestrian aggregate `DEF-NRS-484A-165::pedestrian`.\n- **When it applies:** all three must hold.\n  - The trace declares the scene within city limits.\n  - The pedestrian occupies a lane or shoulder and moves along it, in either direction.\n  - No sidewalk on that lane's or shoulder's way is within `p.sidewalk_reach` (12 m) of the pedestrian's body.\n- **What it requires:** one of two things.\n  - On every lane and every shoulder the pedestrian occupies, it moves against that carrier's designated direction.\n  - Or an impassable section lies on its left within `p.walkway_practicability_reach` (15 m), which counts as walking on the left being impracticable.\n\nI put the sidewalk check inside the lane/shoulder quantifier, because the way being checked is the way of the carrier the pedestrian is walking on. I added no narrowings of my own; the node's two existing ones already cover the reading.\n\n**The witnesses** use a two-way, two-lane road with a shoulder on each side, and a pedestrian walking at 1 m/s:\n\n| Witness | Scene | Expected |\n|---|---|---|\n| forbid | walking east in the eastbound lane | violated |\n| permit | walking west on the south shoulder, against its direction | compliant |\n| idle | a sidewalk about 4 m away | not applicable |\n| blind | lane direction masked | unknown |\n| branch_1 | an impassable section about 7.5 m to the pedestrian's left | compliant |\n| branch_2 | scene declared outside city limits | not applicable |\n\nI have no open doubts about the node, so I didn't write a `node_report.json`. The run log and choices are in `task_result.md` in the working directory.",
+  "ttft_ms": 38593,
+  "type": "result",
+  "duration_ms": 113401,
+  "uuid": "33b29ea8-683f-4043-8a05-12c0c2d583df",
+  "ttft_stream_ms": 2178,
+  "time_to_request_ms": 1251,
+  "first_content_frame_ms": 2179,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 12194,
+    "cacheReadInputTokens": 260209,
+    "cacheCreationInputTokens": 66623,
+    "webSearchRequests": 0,
+    "costUSD": 0.9118403800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4335,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 66623,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:28:28.705Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

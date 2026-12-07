@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 72059,
+  "stop_reason": "end_turn",
+  "session_id": "3568448f-8046-4f29-8486-0d4b950d7222",
+  "total_cost_usd": 0.7248934000000001,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 55544,
+   "cache_read_input_tokens": 171250,
+   "output_tokens": 9018,
+   "output_tokens_details": {
+    "thinking_tokens": 3031
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 55544,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 561,
+     "cache_read_input_tokens": 59165,
+     "cache_creation_input_tokens": 1090,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1090
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 9018,
+    "cacheReadInputTokens": 171250,
+    "cacheCreationInputTokens": 55544,
+    "webSearchRequests": 0,
+    "costUSD": 0.7248934000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3031,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 55544,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run (1 of 6 used), with 7 witnesses passing.\n\n**The rule** (`LVMC_11_30_070_B.lean`):\n- **Subject:** `s` belongs to the pedestrian group defined in `DEF-NRS-484A-165`.\n- **When it applies:** the trace declares a business district, `s` is on some roadway, and `s` is not walking along any lane it is on (tested with `drv_motion_moves_along_carrier` using `p.halt_speed_tolerance` and `p.pedestrian_along_way_tolerance`). In other words, `s` is crossing.\n- **Obligation:** `s` is in some crosswalk, marked or unmarked. The exception (e3) is the obligation itself, because the rule against crossing is already in the applicability.\n\n**The witnesses:** a two-lane roadway with sidewalks, an intersection, and an unmarked crosswalk on its approach. On top of the five planned scenarios (forbid, permit, idle, blind, branch_1) I added two of my own:\n- **branch_2:** the pedestrian walks along the lane, so the \"walking along a lane\" condition decides one witness.\n- **branch_3:** a bicycle crosses instead of a pedestrian, so the pedestrian condition decides one witness.\n\nBoth expect \"not applicable\".\n\nOne choice the node left open: I placed the \"each lane it occupies\" condition next to the roadway condition rather than inside it, because the record doesn't tie the lane to the roadway. This choice is recorded in the file header. I added no narrowings of my own.\n\nI found no defect in the node, so there is no `node_report.json`. `task_result.md` is in the working directory.",
+  "ttft_ms": 27718,
+  "type": "result",
+  "duration_ms": 85849,
+  "uuid": "721197aa-2367-4ae9-99cf-c1d5713ffcfd",
+  "ttft_stream_ms": 1067,
+  "time_to_request_ms": 390,
+  "first_content_frame_ms": 1068,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 8,
+    "outputTokens": 9018,
+    "cacheReadInputTokens": 171250,
+    "cacheCreationInputTokens": 55544,
+    "webSearchRequests": 0,
+    "costUSD": 0.7248934000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3031,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 55544,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:27:56.346Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

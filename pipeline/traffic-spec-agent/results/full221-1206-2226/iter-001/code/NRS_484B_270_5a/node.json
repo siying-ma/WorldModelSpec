@@ -1,0 +1,209 @@
+{
+ "node_id": "NRS_484B_270_5a",
+ "law_refs": [
+  "NRS-484B-270-5a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "d1",
+   "text": "5.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "d2",
+   "text": "The driver of a motor vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "d3",
+   "text": "shall: (a) Exercise due care",
+   "role": "standard"
+  },
+  {
+   "id": "d4",
+   "text": "to avoid a collision",
+   "role": "obligation"
+  },
+  {
+   "id": "d5",
+   "text": "with a person riding a bicycle, an electric bicycle or an electric scooter",
+   "role": "trigger"
+  },
+  {
+   "id": "d6",
+   "text": "and",
+   "role": "boilerplate"
+  }
+ ],
+ "elements": [
+  {
+   "span": "d2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ],
+   "derived": [],
+   "justification": "'motor vehicle' is admitted as the aggregate DEF-NRS-484A-130::motor_vehicle ('every vehicle which is self-propelled but not operated upon rails'); ru.aggregate 'membership of a legal aggregate'. 'The driver of' is a relational role, read through the vehicle's controlled motion (agency reading)."
+  },
+  {
+   "span": "d4",
+   "atoms": [
+    "rel.contact"
+   ],
+   "derived": [],
+   "justification": "a collision is rel.contact 'the bodies of two road users ... touch or overlap (a collision)'; its exclusion 'Not a stand-in for: a near miss' is respected: the near miss is read by the operationalization of due care, not by contact."
+  },
+  {
+   "span": "d5",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-NRS-484B-017::electric_bicycle",
+    "ru.aggregate=DEF-NRS-484B-018::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "'bicycle', 'electric bicycle' and 'electric scooter' are admitted aggregates (DEF-NRS-484A-025::bicycle 'a device propelled by human power upon which a person may ride'; DEF-NRS-484B-017::electric_bicycle; DEF-NRS-484B-018::electric_scooter 'designed to be ridden on'); the person riding is read through the ridden device the scene tracks."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "d3",
+   "standard": "due care",
+   "concepts": [
+    "drv.motion.at_rest",
+    "kin.accel_longitudinal",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.conflict_response_deceleration",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "traffic-conflict technique: where the vehicle and the rider approach within p.conflict_horizon to below p.conflict_clearance, due care is shown by a response, the vehicle at rest or braking at a deceleration of at least p.conflict_response_deceleration",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-130::motor_vehicle"
+   ]
+  }
+ ],
+ "applicability": "Some road user u other than s, of the aggregate DEF-NRS-484A-025::bicycle, DEF-NRS-484B-017::electric_bicycle or DEF-NRS-484B-018::electric_scooter, is in the scene.",
+ "obligation": "For every such road user u: the bodies of s and u are not in contact (rel.contact); and where the centres of s and u approach within p.conflict_horizon (prim.closest_approach_within) to a closest distance below p.conflict_clearance (prim.closest_approach_distance), s is at rest (drv.motion.at_rest with p.halt_speed_tolerance) or its longitudinal acceleration (kin.accel_longitudinal) is at most minus p.conflict_response_deceleration. Surrogate: due care is a standard of the driver's state of mind.",
+ "params": [
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.conflict_response_deceleration",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "d2",
+   "why": "'The driver of' is read through the vehicle's controlled motion: the duty binds the vehicle's conduct whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "d3",
+   "why": "due care is read only through the response to a predicted conflict (halting or braking) and the absence of contact; other aspects of care (lateral clearance, speed choice before a conflict arises) are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car closes on a cyclist ahead at 10 m/s relative speed, centres predicted to come within 1 m in 2 s, and the car neither brakes nor halts."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same scene, the car brakes at 3 m/s^2 and no contact occurs."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "No bicycle, electric bicycle or electric scooter is in the scene."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The car and the cyclist are in conflict, the car is moving, and its longitudinal acceleration is not observed.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic-conflict technique (Hydén 1987; Hayward 1972)"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design vehicle dimensions (AASHTO Green Book, passenger car)"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "naturalistic driving deceleration distributions"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "vehicle speed sensor resolution"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

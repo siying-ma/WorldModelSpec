@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-LVMC-11-02-170::trailer\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a human-powered device, which the controlling vehicle definition expressly excludes.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The bus contract does not settle whether a member lacks motor power, is constructed to be drawn, or meets the remaining trailer requirements.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract identifies a pedestrian person, whereas the admitting words require a vehicle.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract confirms the same LVMC commercial-vehicle kind that the trailer definition expressly excepts.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract confirms an electric bicycle under the definition reached by the controlling vehicle definition's express exception.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract confirms the electric-scooter kind expressly excepted by the controlling vehicle definition.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Authorized-emergency-vehicle classification does not settle whether a member is unpowered, constructed to be drawn, and otherwise qualified as a trailer.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly identifies a motor vehicle, which cannot meet the requirement to be without motor power.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The limousine definition requires a motor vehicle, contrary to the trailer definition's requirement of no motor power.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"A moped's defining engine or motor propulsion conflicts with the requirement to be without motor power.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract's self-propelled vehicle does not satisfy the requirement to be without motor power.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The cited motorcycle definition requires a motor vehicle, which conflicts with the absence-of-motor-power condition.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract expressly requires a motor vehicle, so no member satisfies the absence-of-motor-power condition.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is a person rather than a vehicle, including when that person uses a wheelchair or mobility device.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, not a vehicle admitted by the trailer definition.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract's exclusively rail-used devices fall within the controlling vehicle definition's express rail exception.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The school-bus definition requires a motor vehicle, contrary to the requirement that a trailer be without motor power.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The taxicab definition requires a motor vehicle, which cannot satisfy the absence-of-motor-power condition.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tour-or-shuttle-bus definition requires a motor vehicle, contrary to the trailer definition's motor-power restriction.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tow-car definition requires a motor vehicle, which does not meet the requirement to be without motor power.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract establishes an unpowered drawn vehicle but does not settle the recreational-vehicle exception or all own-structure carriage requirements.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The RTC-bus definition does not settle whether a member lacks motor power or meets the drawn-construction and other trailer requirements.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract requires a motor vehicle with a power-driven wheel, contrary to the requirement of no motor power.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The truck definition requires a motor vehicle, which conflicts with the absence-of-motor-power condition.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked combination includes its drawing motor vehicle and therefore is not without motor power.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 139640,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 14533,
+   "input_tokens_details": {
+    "cache_write_tokens": 14530,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 14530
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 6824,
+   "output_tokens_details": {
+    "reasoning_tokens": 5597,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 21357,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp__xa4xRD8msrcK2THOnhOS7fBYH1TbiGtiOEX3fMFwj17-NgrgVqA5LHi-uuSfE3ePh-vc64VlKwUVY1xZQTbj2_ij06fODeJnY-ZUFyMFFgN9U9XGnq096QRmgKv4QbCVgyzgVTQqAnGvVTo32zzS5VcFWT8b-Gq3cbOBYgZEyZGc21JKzKAdLIVxOcZkyc3RAMQW1BOq-nDYjbvZm2g5l5HMb0XqNodiaxLYKlJOzYp4yJM0fOh7UhXATvVT5qnEQexikPSbM6lgMPRkfcC5jBFa6ooG9VK5rp4XLkqUzKVc0tw9UQH9vrHAs4c2q3X-dvrQkFO4jzvRluY691sSQ03G4JKcA6NKMDwmbV6si4FfyOuUrWqLK0DsQcEyafxiRvMXxkUMQbxMBniOJ6-D4KS6pRUujRq3EgJhWASV5LbSd0=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

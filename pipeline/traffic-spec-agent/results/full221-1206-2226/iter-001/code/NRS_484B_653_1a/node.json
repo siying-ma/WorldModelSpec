@@ -1,0 +1,228 @@
+{
+ "node_id": "NRS_484B_653_1a",
+ "law_refs": [
+  "NRS-484B-653-1a"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "r1",
+   "text": "1. It is unlawful for a person to:",
+   "role": "subject"
+  },
+  {
+   "id": "r2",
+   "text": "(a) Drive a vehicle",
+   "role": "obligation"
+  },
+  {
+   "id": "r3",
+   "text": "in willful or wanton disregard of the safety of persons or property",
+   "role": "standard"
+  },
+  {
+   "id": "r4",
+   "text": "on a highway",
+   "role": "condition"
+  },
+  {
+   "id": "r5",
+   "text": "or premises to which the public has access.",
+   "role": "condition"
+  },
+  {
+   "id": "r6",
+   "text": "A violation of paragraph (a), (b) or (d) of this subsection or subsection 1 of NRS 484B.550 constitutes reckless driving.",
+   "role": "definitional"
+  }
+ ],
+ "elements": [
+  {
+   "span": "r1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "Reused mapping (\"A person\" -> ru.subject): \"the road user whose conduct a rule judges\"; the person is judged through the vehicle it drives."
+  },
+  {
+   "span": "r2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "\"a vehicle\" is the admitted aggregate DEF-NRS-484A-320 (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"); \"Drive\" is the vehicle's controlled motion, the negation of drv.motion.at_rest (\"complete cessation from movement, observed on the sampled speed\") with p.halt_speed_tolerance, as \"It is unlawful for any person to drive or operate a vehicle\" maps in LVMC_11_22_020."
+  },
+  {
+   "span": "r4",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "Reused mapping (\"on a highway\" -> rel.occupies, st.highway): the vehicle's footprint overlaps (rel.occupies) a st.highway region, \"the entire public way between its boundary lines, including sidewalks and shoulders\" (DEF-NRS-484A-095 \"the entire width between the boundary lines of every way\"); its exclusion \"Not a stand-in for: the roadway\" does not apply since the words name the highway."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "r3",
+   "standard": "willful or wanton disregard of the safety of persons or property",
+   "concepts": [
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "kin.accel_longitudinal",
+    "rel.contact",
+    "st.obstruction",
+    "st.fire_hydrant",
+    "st.region_geometry"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.conflict_response_deceleration"
+   ],
+   "convention": "Traffic-conflict technique: the moving vehicle disregards the safety of persons or property where another road user approaches it within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance (a serious conflict with a person), or its body touches another road user or an obstruction or fire hydrant (rel.contact, rel_contact_structure, the outline from st.region_geometry: harm to persons or property), and it does not respond by decelerating at least p.conflict_response_deceleration (kin.accel_longitudinal at most its negative). A state of mind: the operationalization is a surrogate.",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [
+  {
+   "span": "r5",
+   "id": "asm.on_premises_open_to_public",
+   "meaning": "the trace's scene lies on premises to which the public has access"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "r6",
+   "why": "Names the offence a violation of paragraph (a) constitutes; it states no condition on the conduct the rule checks."
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s, a vehicle, is moving (not drv.motion.at_rest with p.halt_speed_tolerance), and its footprint overlaps a highway, or the trace declares asm.on_premises_open_to_public.",
+ "obligation": "Surrogate. It is not the case that (some road user u, u not s, approaches s within p.conflict_horizon to a closest-approach centre distance below p.conflict_clearance, or s's body touches a road user or a region of kind obstruction or fire hydrant (rel.contact)) while s's longitudinal acceleration is above the negative of p.conflict_response_deceleration (no braking response).",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.conflict_horizon",
+  "p.conflict_clearance",
+  "p.conflict_response_deceleration"
+ ],
+ "narrowings": [
+  {
+   "span": "r2",
+   "why": "\"Drive\" is read through the vehicle's controlled motion, whoever is at the controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "r3",
+   "why": "Willfulness and wantonness are states of mind no trace shows: they are read only through the conduct, a serious conflict or a contact without a braking response, and the verdict is surrogate evidence. Property is read as other road users and recorded obstructions and fire hydrants only.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A car drives along a highway toward a pedestrian crossing ahead of it; their closest approach lies within the conflict horizon below the clearance, and the car does not brake."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The same approach, but the car brakes hard as the conflict arises."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A car stands at rest on the highway while a pedestrian walks past it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the car's longitudinal acceleration is not observed.",
+   "masked": [
+    "kin.accel_longitudinal"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "As in forbid, but the car drives in a private yard that is no highway and the trace declares no premises assumption."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of vehicle tracking and odometry"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "Swedish traffic conflict technique"
+  },
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "design passenger car dimensions"
+  },
+  {
+   "name": "p.conflict_response_deceleration",
+   "unit": "m/s^2",
+   "value": 1.5,
+   "convention": "deceleration showing a response to a conflict: above coasting and engine-braking levels",
+   "source": "naturalistic driving braking studies"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 173545,
+  "stop_reason": "end_turn",
+  "session_id": "29330023-c798-453c-ba95-b3b12aaf73a0",
+  "total_cost_usd": 1.1438702,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 72589,
+   "cache_read_input_tokens": 273050,
+   "output_tokens": 20226,
+   "output_tokens_details": {
+    "thinking_tokens": 11360
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 72589,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 726,
+     "cache_read_input_tokens": 74920,
+     "cache_creation_input_tokens": 2380,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2380
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 20226,
+    "cacheReadInputTokens": 273050,
+    "cacheCreationInputTokens": 72589,
+    "webSearchRequests": 0,
+    "costUSD": 1.1438702,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11360,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 72589,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first run, with 1 of the 6 runs used and all 10 witnesses passing. One doubt is left open, about the rule's applicability; it is in `node_report.json`.\n\n**The rule** (`LVMC_11_32_040.lean`):\n- **Who it covers:** the subject must be both traffic and a vehicle, using the two definitions the node claims.\n- **When it applies:** some lane control signal head governs a lane that lies on a highway, and that highway is the one the vehicle is on.\n- **The duty:** for every lane on a highway governed by a head showing `red_x`, the vehicle must not enter it. It must also not be in it while moving faster than the 0.1 m/s standstill tolerance.\n- **Case `travel_green_lane` (a permission):** the vehicle is in a lane under a `green_down_arrow` head and in no lane under a `red_x` head.\n- **Purpose:** device instruction.\n\n**The doubt:** the node's applicability doesn't link the signal or the lane to the vehicle at all. The gate requires that link, and the only claimed atom that can make it is `rel.occupies`, so I added \"the vehicle is on that highway.\" This can't change any instant where the duty is broken, because a vehicle entering or in a lane of that highway is on the highway. It only turns instants where the vehicle is off the highway from compliant into not applicable. I declared no narrowing for it, because the span it touches (e1, the trigger) can't be narrowed. A reviewer should decide whether \"street or highway\" means the one the vehicle travels on.\n\n**Witnesses:** the seven planned scenarios plus three of my own:\n- **`branch_2` (violated):** the lane change into the red lane with the vehicle's speed unobserved, so the entry alone breaks the duty.\n- **`branch_3` (violated):** the vehicle drives in the red lane from the start without ever entering it, so travelling there alone breaks the duty.\n- **`branch_4` (not applicable):** the vehicle is off the highway.\n\nFiles are in `results/full221-1206-2226/iter-001/code/LVMC_11_32_040/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 107039,
+  "type": "result",
+  "duration_ms": 185306,
+  "uuid": "d3fc3ff4-015b-4adb-bb53-81943a854096",
+  "ttft_stream_ms": 1266,
+  "time_to_request_ms": 376,
+  "first_content_frame_ms": 1266,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 10,
+    "outputTokens": 20226,
+    "cacheReadInputTokens": 273050,
+    "cacheCreationInputTokens": 72589,
+    "webSearchRequests": 0,
+    "costUSD": 1.1438702,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 11360,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 72589,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:30:04.172Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

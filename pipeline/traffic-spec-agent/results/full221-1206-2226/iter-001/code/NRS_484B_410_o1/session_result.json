@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 247841,
+  "stop_reason": "end_turn",
+  "session_id": "22702f56-cfb5-4810-8ba1-0f932270abb1",
+  "total_cost_usd": 1.8292359800000002,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 115492,
+   "cache_read_input_tokens": 857529,
+   "output_tokens": 28371,
+   "output_tokens_details": {
+    "thinking_tokens": 16742
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 115492,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 691,
+     "cache_read_input_tokens": 117976,
+     "cache_creation_input_tokens": 2227,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2227
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 28371,
+    "cacheReadInputTokens": 857529,
+    "cacheCreationInputTokens": 115492,
+    "webSearchRequests": 0,
+    "costUSD": 1.8292359800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16742,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115492,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_410_o1 passed the gate (`OK`) on the first of 6 runs, with all 16 witnesses holding their expected verdicts.\n\n**What the rule says:**\n- **Who it covers:** `s` is the judged road user and belongs to the `DEF-NRS-484A-320::vehicle` aggregate.\n- **When it applies:** at the observation before, `s` was at rest with its footprint on a highway, and not in a no-parking place. A no-parking place is either a travel region that `s` overlaps under a no_parking / no_standing / no_stopping sign whose conditions hold, or a no_parking / no_stopping / fire_lane curb zone.\n- **What it requires:** `s` stays at rest, or no other road user is on an unsafe approach to it, both now and at the observation before. An unsafe approach means closing within `p.conflict_horizon` to a closest-approach centre distance below `p.conflict_clearance`.\n- **Case `unsafe_to_start` (requires halt):** applies where such an approach held at the observation before.\n\n**One choice the node left open:** the formula language has no \"previous observation\" operator. I built it from the rising-edge operator as `prev φ := (φ ∧ ¬rises φ) ∨ rises ¬φ`, which is exact wherever a previous observation exists. At a trace's first observation it reads φ at that observation itself. So the rule there applies only if `s` is at rest, is then compliant, and is never violated at a trace's first observation. I recorded this in `node_report.json` for the reviewer to decide.\n\n**Witnesses:** every trace has two observations (0 ms and 1000 ms). Besides the nine planned scenarios, I added `branch_3` to `branch_9` to exercise the remaining parts of the formula: the fire-lane curb zone, coming to rest without starting, being off the highway, an unsafe approach only at the observation before, one only at the start, a vehicle passing in the adjacent lane, and a vehicle ahead driving away.\n\nFiles are in the run's working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 15347,
+  "type": "result",
+  "duration_ms": 265247,
+  "uuid": "582f3435-299c-4b03-b9f6-48f93d4b4401",
+  "ttft_stream_ms": 1335,
+  "time_to_request_ms": 460,
+  "first_content_frame_ms": 1336,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 20,
+    "outputTokens": 28371,
+    "cacheReadInputTokens": 857529,
+    "cacheCreationInputTokens": 115492,
+    "webSearchRequests": 0,
+    "costUSD": 1.8292359800000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16742,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115492,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:47:17.943Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

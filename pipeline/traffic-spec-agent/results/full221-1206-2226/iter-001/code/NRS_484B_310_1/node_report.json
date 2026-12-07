@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "f5",
+   "why": "The record claims drv.motion.at_rest beside drv.position.halted_short_of_entrance_mark, whose contract already requires u at rest (it calls drv.motion.at_rest). The gate refused the claim as unused when it was reached only through that call, so the rule writes the halt as at_rest(s) ∧ halted_short_of_entrance_mark(s,c,x): logically the same as the second conjunct alone, the first carried only to use the claim.",
+   "check": "Whether the record should drop the separate drv.motion.at_rest claim (the halted-short concept carries the stop), so the rule's halt is the single concept call."},
+  {"span": "f3",
+   "why": "The applicability's 'from an approach carrier c it occupied at the observation before' has no previous-observation operator; it is written rises(occupies s x ∨ ¬occupies s c) beside enters_region s x, which equals occupancy of c at the observation before given the entry. The search's bound 'previous entry of s into x through c' reuses the same conjunction; the obligation reads the search at the observation before the entry as rises(¬since(…)).",
+   "check": "Whether this encoding states the record's selection of c and its history bound as intended."}
+]}

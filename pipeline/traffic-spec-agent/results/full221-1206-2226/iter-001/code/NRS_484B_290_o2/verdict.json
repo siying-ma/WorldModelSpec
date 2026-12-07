@@ -1,0 +1,233 @@
+{
+ "verdict": "OK",
+ "details": [
+  "8 witnesses, 8 names, composes nothing"
+ ],
+ "extras": {
+  "rule_json": {
+   "abstractions": [],
+   "applicability": {
+    "and": [
+     {
+      "body": {
+       "and": [
+        {
+         "args": [
+          {
+           "var": "h"
+          }
+         ],
+         "atom": "st_highway",
+         "params": []
+        },
+        {
+         "args": [
+          {
+           "var": "p"
+          },
+          {
+           "var": "h"
+          }
+         ],
+         "atom": "rel_occupies",
+         "params": []
+        }
+       ]
+      },
+      "exists_region": {
+       "lit": "highway"
+      },
+      "var": "h"
+     },
+     {
+      "or": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "p"
+         }
+        ],
+        "derived": "prim_closest_approach_within",
+        "params": [
+         {
+          "param": "p.pedestrian_crossing_conflict_horizon"
+         }
+        ]
+       },
+       {
+        "cmp": "lt",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "p"
+          }
+         ],
+         "measure": "rel_surface_gap"
+        },
+        "rhs": {
+         "param": "p.pedestrian_encounter_reach"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "binders": [
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "s"
+       },
+       {
+        "lit": "DEF-NRS-484A-320::vehicle"
+       }
+      ],
+      "atom": "ru_aggregate",
+      "params": []
+     },
+     "name": "s"
+    },
+    {
+     "cls": {
+      "args": [
+       {
+        "var": "p"
+       }
+      ],
+      "atom": "ru_pedestrian_with_white_cane_or_guide_animal",
+      "params": []
+     },
+     "name": "p"
+    }
+   ],
+   "cases": [
+    {
+     "kind": {
+      "requires": "halt"
+     },
+     "name": "blind_pedestrian_in_path_ahead",
+     "shown": {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     },
+     "when": {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "p"
+         }
+        ],
+        "derived": "drv_interaction_in_path_ahead",
+        "params": []
+       },
+       {
+        "cmp": "lt",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "p"
+          }
+         ],
+         "measure": "rel_surface_gap"
+        },
+        "rhs": {
+         "param": "p.pedestrian_encounter_reach"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "facts": [],
+   "id": "NRS_484B_290_o2",
+   "intentions": [],
+   "laws": [
+    "NRS-484B-290"
+   ],
+   "narrowings": [],
+   "obligation": {
+    "implies": [
+     {
+      "and": [
+       {
+        "args": [
+         {
+          "var": "s"
+         },
+         {
+          "var": "p"
+         }
+        ],
+        "derived": "drv_interaction_in_path_ahead",
+        "params": []
+       },
+       {
+        "cmp": "lt",
+        "lhs": {
+         "args": [
+          {
+           "var": "s"
+          },
+          {
+           "var": "p"
+          }
+         ],
+         "measure": "rel_surface_gap"
+        },
+        "rhs": {
+         "param": "p.pedestrian_encounter_reach"
+        }
+       }
+      ]
+     },
+     {
+      "args": [
+       {
+        "var": "s"
+       }
+      ],
+      "derived": "drv_motion_at_rest",
+      "params": [
+       {
+        "param": "p.halt_speed_tolerance"
+       }
+      ]
+     }
+    ]
+   },
+   "permission": false,
+   "purposes": [],
+   "residues": [
+    "The words name the State whose law this is; every rule of this corpus is Nevada law applied to the ways it governs, so the driver's duty is the same whether or not a scene states it."
+   ],
+   "sampled_duration": false,
+   "surrogate": false
+  },
+  "context": "6aad4d30d7dd6c885d36cea6",
+  "candidate_digest": "15407e9aa8a57ddc8895fa2822aa5a08fc67534c273638c6cc19d33f1d559e23"
+ }
+}

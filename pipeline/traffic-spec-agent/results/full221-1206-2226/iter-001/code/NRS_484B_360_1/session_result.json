@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 47805,
+  "stop_reason": "end_turn",
+  "session_id": "735d52ec-326d-479b-a2a8-ba22765479f2",
+  "total_cost_usd": 0.64792706,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 51495,
+   "cache_read_input_tokens": 317943,
+   "output_tokens": 5671,
+   "output_tokens_details": {
+    "thinking_tokens": 1117
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 51495,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 518,
+     "cache_read_input_tokens": 55324,
+     "cache_creation_input_tokens": 882,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 882
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 5671,
+    "cacheReadInputTokens": 317943,
+    "cacheCreationInputTokens": 51495,
+    "webSearchRequests": 0,
+    "costUSD": 0.64792706,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1117,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 51495,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The NRS_484B_360_1 rule and its four witnesses pass the gate. It returned `OK` on the first run, so 5 of the 6 runs are unused.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_360_1.lean`):\n- **Who it covers:** `s` must be a member of the school-bus group defined in NRS 484A.230, checked with `ru_aggregate(s, \"DEF-NRS-484A-230::school_bus\")`.\n- **When it applies:** only when the source records `s` as carrying pupils to or from school (the declared fact `fact.transporting_pupils_to_or_from_school`).\n- **What it requires:** `s`'s speed is at most 55 mph. A bus at exactly 55 mph complies, matching the record's \"at most\".\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_360_1.lean`) each use one school bus heading east, observed three times one second apart:\n\n| Witness | Trip on record | Speed | Result |\n|---|---|---|---|\n| forbid | carrying pupils | 60 mph | violated |\n| permit | carrying pupils | 50 mph | compliant |\n| idle | empty run with only the driver | 60 mph | not applicable |\n| blind | carrying pupils | not observed (`kin.speed` masked) | unknown |\n\nThe node left nothing open, so I declared no narrowings and wrote no `node_report.json`. `task_result.md` in the working directory records the run and these points.",
+  "ttft_ms": 2622,
+  "type": "result",
+  "duration_ms": 57384,
+  "uuid": "67a6aa18-08d2-4957-ad3d-a3680fbe5f07",
+  "ttft_stream_ms": 1250,
+  "time_to_request_ms": 430,
+  "first_content_frame_ms": 1250,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 14,
+    "outputTokens": 5671,
+    "cacheReadInputTokens": 317943,
+    "cacheCreationInputTokens": 51495,
+    "webSearchRequests": 0,
+    "costUSD": 0.64792706,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1117,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 51495,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:39:42.666Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

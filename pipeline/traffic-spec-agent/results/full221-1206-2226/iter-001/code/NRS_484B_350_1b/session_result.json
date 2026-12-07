@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 177030,
+  "stop_reason": "end_turn",
+  "session_id": "08e49f1b-730e-47a4-83ac-8deb16702d09",
+  "total_cost_usd": 1.49947512,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 95784,
+   "cache_read_input_tokens": 936556,
+   "output_tokens": 20474,
+   "output_tokens_details": {
+    "thinking_tokens": 10566
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 95784,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 661,
+     "cache_read_input_tokens": 99130,
+     "cache_creation_input_tokens": 1365,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1365
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20474,
+    "cacheReadInputTokens": 936556,
+    "cacheCreationInputTokens": 95784,
+    "webSearchRequests": 0,
+    "costUSD": 1.49947512,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10566,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 95784,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_015Yf8SESvAmhivG5WHYp3TC",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_350_1b --help 2>/dev/null | head -0",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** on the first counted run: the rule and all 11 witnesses passed, and the rule composes no other rule.\n\n**The rule** (`NRS_484B_350_1b.lean`):\n- **Who it applies to:** a vehicle, using the `DEF-NRS-484A-320::vehicle` aggregate.\n- **When it applies:** the vehicle is on a travel region that a school crossing guard's direction governs (any indication), and that region lies on a highway. Before that, the vehicle must have stopped while the guard's direction showed stop, and stayed on a guard-governed region at every observation since.\n- **The duty:** the vehicle stays at rest (within `p.halt_speed_tolerance`) unless no pedestrian overlaps the highway. The highway is identified again in the duty the same way the record identifies it.\n- **The case** `persons_on_highway_after_guard_stop` requires a halt when a pedestrian overlaps that highway.\n- I added no readings of my own.\n\n**The witnesses** (`NRS_484B_350_1b.lean` in the witness folder): the nine planned scenarios plus two more, both expecting not applicable:\n- **`branch_3`:** the vehicle waits at rest while the guard shows *proceed*, then moves on with a child on the highway. This tests the \"stop\" condition.\n- **`branch_4`:** the guard shows stop throughout but the vehicle never halts. This tests the \"at rest\" part of the initial stop.\n\n**Process slips, neither counted against the budget:**\n- Before editing, I ran the gate on the unchanged files. It returned a mismatch because the case wasn't declared yet, and the harness didn't count that run.\n- I also tried a modified gate command, which the shell refused.\n\nI left no open doubts, so there is no `node_report.json`. The run log and choices are in `task_result.md` in the working directory.",
+  "ttft_ms": 46234,
+  "type": "result",
+  "duration_ms": 1835834,
+  "uuid": "837728e2-4c21-459c-8bf2-7954ec979b71",
+  "ttft_stream_ms": 1265,
+  "time_to_request_ms": 462,
+  "first_content_frame_ms": 1265,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 20474,
+    "cacheReadInputTokens": 936556,
+    "cacheCreationInputTokens": 95784,
+    "webSearchRequests": 0,
+    "costUSD": 1.49947512,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10566,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 95784,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:31:23.452Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

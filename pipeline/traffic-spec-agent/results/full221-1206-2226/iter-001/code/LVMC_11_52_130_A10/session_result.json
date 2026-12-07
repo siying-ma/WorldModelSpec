@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 317803,
+  "stop_reason": "end_turn",
+  "session_id": "54d06f83-63db-44cc-aed5-c255865e6c4a",
+  "total_cost_usd": 2.4828326600000006,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 149370,
+   "cache_read_input_tokens": 1526143,
+   "output_tokens": 37841,
+   "output_tokens_details": {
+    "thinking_tokens": 21393
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 149370,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 789,
+     "cache_read_input_tokens": 151556,
+     "cache_creation_input_tokens": 2525,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2525
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 37841,
+    "cacheReadInputTokens": 1526143,
+    "cacheCreationInputTokens": 149370,
+    "webSearchRequests": 0,
+    "costUSD": 2.4828326600000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21393,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 149370,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_52_130_A10 (16 witnesses), using 2 of the 6 counted runs.\n\n**The rule** (`LVMC_11_52_130_A10.lean`):\n- **Who it applies to:** the judged road user `s`, which must be in the vehicle aggregate.\n- **When it applies:** some other vehicle `b` is at rest within the curb reach of a road edge that lies on a highway. `s` is beside `b`, within the double-parking gap, and farther from that same edge than `b` is.\n- **Exceptions:** the rule does not apply if any of these three holds:\n  - traffic is in `s`'s path ahead within the queue gap;\n  - another rule requires `s` to halt (the \"in compliance with law\" span);\n  - a police officer directs stop, or a stop sign, red signal or active railway device controls `s`'s lane while `s` is close enough to the stop line, crosswalk, intersection or railway crossing.\n- **Duty:** `s` is neither at rest nor standing.\n- **Choices:** none of my own, so no narrowings are declared.\n\n**Witnesses:** the 8 planned scenarios, plus `branch_3`–`branch_10`, one for each way an exception can lift the duty. Each witness carries one small set-member rule: a flagger's stop requires a halt. It applies only in `branch_4`, so that witness tests the \"in compliance with law\" exception on its own.\n\n**The one failure (run 2):** `blind` came back not_applicable instead of unknown. When a vehicle's size is masked, Core measures its distance to the curb from its centre point. The original `b` centre was 1.1 m from the curb, beyond the 0.6 m reach, so the rule was decided not to apply. I fixed it by using a narrow vehicle (a motorcycle) whose centre is within reach. The masked overlap and gap now leave the verdict unknown, as the narrative intends.\n\n**Open doubt (in `node_report.json`):** the gate noted that 5 witnesses are not decided when the run's actual library is used for the \"another rule requires a halt\" check. If the library can't settle that check, the exception stays unknown. Ordinary double-parking scenes could then come out unknown instead of violated in practice. The reviewer needs to decide whether that's acceptable.\n\nFiles are in the working directory:\n- task_result.md\n- node_report.json",
+  "ttft_ms": 10748,
+  "type": "result",
+  "duration_ms": 381482,
+  "uuid": "02045f4a-303a-4f8a-8c18-e2268b73724b",
+  "ttft_stream_ms": 2868,
+  "time_to_request_ms": 496,
+  "first_content_frame_ms": 2869,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 28,
+    "outputTokens": 37841,
+    "cacheReadInputTokens": 1526143,
+    "cacheCreationInputTokens": 149370,
+    "webSearchRequests": 0,
+    "costUSD": 2.4828326600000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21393,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 149370,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:40:00.071Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

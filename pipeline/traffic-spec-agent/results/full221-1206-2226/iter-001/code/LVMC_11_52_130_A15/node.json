@@ -1,0 +1,450 @@
+{
+ "node_id": "LVMC_11_52_130_A15",
+ "law_refs": [
+  "LVMC-11-52-130-A15"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "(A) No person",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall stop, stand or park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "except when necessary to avoid conflict with other traffic",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "in compliance with law",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "or the directions of a police officer or a traffic control device",
+   "role": "exception"
+  },
+  {
+   "id": "s7",
+   "text": "in any of the following places:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s8",
+   "text": "(15) In such a manner as to create",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s9",
+   "text": "an undue obstruction to or interference with",
+   "role": "standard"
+  },
+  {
+   "id": "s10",
+   "text": "traffic,",
+   "role": "condition"
+  },
+  {
+   "id": "s11",
+   "text": "a hazardous condition for",
+   "role": "standard"
+  },
+  {
+   "id": "s12",
+   "text": "pedestrians",
+   "role": "condition"
+  },
+  {
+   "id": "s13",
+   "text": "or a visual obstruction for",
+   "role": "standard"
+  },
+  {
+   "id": "s14",
+   "text": "motorists; or",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.subject"
+   ],
+   "derived": [],
+   "justification": "ru.subject: 'the road user whose conduct a rule judges (the ego)'. 'No person shall stop ... a vehicle' judges the vehicle that is halted; who controls it is read through its controlled motion (agency reading, declared as a narrowing)."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest",
+    "drv.motion.standing"
+   ],
+   "justification": "'stop' is here prohibited, so DEF-NRS-484A-260 applies by its own scope: 'Stop or stopping means, when prohibited, any halting, even momentarily, of a vehicle, whether occupied or not'. drv.motion.at_rest ('The road user is at rest at the observation', its speed at most a tolerance that stands only for the source's speed resolution) denotes a halting at any observation however brief. 'stand' (DEF-NRS-484A-250: 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers') is drv.motion.standing. 'park' (DEF-NRS-484A-155: 'the standing of a vehicle ... otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers') is a kind of standing, carried by drv.motion.standing as the mapping index carries 'shall park'. Joined by 'or', the prohibited conduct is any halt: the rule reads at_rest or standing. The exception DEF-NRS-484A-260 carries with 'stop' is the law's own spans s4 and s6, carried there whole."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is admitted as DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', with its exclusions, which the reading classifies); claimed as ru.aggregate with that id and never expanded into classes."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic",
+    "rel.surface_gap"
+   ],
+   "derived": [
+    "drv.interaction.in_path_ahead"
+   ],
+   "justification": "The ontology reads an exception for a halt made to avoid conflict with other traffic 'through the conflict between the subject and the other road users: the concepts that relate the subject's path at that halt to another road user's, whichever lane that road user is in, never only a queue ahead in the subject's own lane and never the halt's duration alone'. The halt is necessary where a road user of 'traffic' (DEF-NRS-484A-285::traffic: 'pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'), other than the subject, lies in the subject's path ahead (drv.interaction.in_path_ahead: 'b is in front of a along a's heading and within the width a's body sweeps moving straight on'), in whatever lane or region it is, with the gap between the bodies (rel.surface_gap: 'distance between the nearest points of two bodies') at most p.queue_standstill_gap. rel.surface_gap has no not-a-stand-in clause; no closest approach of centres is read, so a road user coming toward the halted subject does not excuse it."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "dev.human_direction",
+    "dev.governs",
+    "rel.occupies",
+    "st.travel_region",
+    "dev.stop_sign",
+    "dev.traffic_signal",
+    "dev.railway_signal_or_gate",
+    "st.stop_line",
+    "st.crosswalk",
+    "st.entrance_of",
+    "st.lane_enters",
+    "st.intersection",
+    "st.railway_crossing",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "The exception turns on an identified source of instructions, read from the atoms that record it and its association with the subject, never from its presence alone. 'a police officer' (DEF-NRS-484A-180: 'every officer authorized to direct or regulate traffic') is dev.human_direction ('a person directing traffic and the direction given') of role police_officer with indication stop, governing (dev.governs) a travel region (st.travel_region) the subject's footprint overlaps (rel.occupies); a role is never read as another. 'a traffic control device' directing a halt is a stop sign (dev.stop_sign: 'regulatory sign requiring a full halt'), a traffic signal head (dev.traffic_signal) displaying circular_red, a red_arrow or flashing_red, or a railway signal or gate (dev.railway_signal_or_gate) with lights flashing or gate lowering or down, that governs the travel region c the subject occupies. dev.governs is 'Not a stand-in for: a position', so the place of the directed halt is read through the marks: the subject's body within p.stop_point_tolerance (st.region_geometry) of a stop line (st.stop_line) or crosswalk (st.crosswalk) recorded as marking c's entrance (st.entrance_of), of the intersection c enters (st.lane_enters, st.intersection), or, for a railway device, of the railway crossing (st.railway_crossing)."
+  },
+  {
+   "span": "s10",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-285::traffic"
+   ],
+   "derived": [],
+   "justification": "'traffic' is admitted as DEF-NRS-484A-285::traffic ('pedestrians, ridden or herded animals, vehicles and other conveyances either singly or together using any highway for purposes of travel'): the road users the obstruction standard (s9) concerns, read of the other road user it quantifies; never expanded."
+  },
+  {
+   "span": "s12",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrians' is admitted as DEF-NRS-484A-165::pedestrian ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'): the road users the hazard standard (s11) concerns, read of the other road user it quantifies; never expanded."
+  },
+  {
+   "span": "s14",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'motorists' has no definition of its own; the drivers of motor-driven conveyances are read as the road users of the admitted vehicle aggregate (DEF-NRS-484A-320::vehicle: 'every device ... transported or drawn upon a highway, except: 1. Devices moved by human power ... 2. Electric bicycles; 3. Electric personal assistive mobility devices ...; and 4. An electric scooter'), whose exclusions leave out the human-powered and light electric devices a motorist does not drive; the visual-obstruction standard (s13) reads it of a moving road user m. ru.motor_vehicle is not used: its contract excludes motorcycles and mopeds, whose riders are motorists too."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s9",
+   "standard": "an undue obstruction to or interference with traffic",
+   "concepts": [
+    "drv.interaction.in_path_ahead",
+    "drv.motion.at_rest",
+    "rel.surface_gap",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.queue_standstill_gap",
+    "p.halt_speed_tolerance",
+    "p.conflict_horizon",
+    "p.conflict_clearance"
+   ],
+   "convention": "traffic-conflict technique and queue standstill spacing: the halted subject obstructs or interferes with traffic where some road user of the traffic aggregate, other than the subject, in whose path ahead the subject lies (drv.interaction.in_path_ahead b s), is held behind it - at rest (drv.motion.at_rest b) with the gap between their bodies (rel.surface_gap b s) at most p.queue_standstill_gap - or is brought toward it under constant velocities within p.conflict_horizon (prim.closest_approach_within b s) to a centre distance (prim.closest_approach_distance) below p.conflict_clearance, so that it must halt or swerve. The degree is read through the gap and the closest-approach distance, each compared with its bound.",
+   "surrogate": false
+  },
+  {
+   "span": "s11",
+   "standard": "a hazardous condition for pedestrians",
+   "concepts": [
+    "rel.surface_gap",
+    "rel.occupies",
+    "st.crosswalk",
+    "st.sidewalk",
+    "st.roadway"
+   ],
+   "params": [
+    "p.pedestrian_yield_clearance"
+   ],
+   "convention": "vehicle-pedestrian conflict distance: the halted subject creates a hazard for a pedestrian (DEF-NRS-484A-165::pedestrian) where the gap between their bodies (rel.surface_gap s p) is below p.pedestrian_yield_clearance and either the subject's footprint overlaps a crosswalk or a sidewalk (rel.occupies; st.crosswalk, st.sidewalk), so that it stands in the pedestrian's way, or the pedestrian's footprint overlaps a roadway (st.roadway) and no crosswalk, so that it walks in the roadway beside the vehicle. The degree is read through the gap compared with its bound.",
+   "surrogate": false
+  },
+  {
+   "span": "s13",
+   "standard": "a visual obstruction for motorists",
+   "concepts": [
+    "drv.motion.at_rest",
+    "rel.visible",
+    "rel.bearing",
+    "kin.extent",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance"
+   ],
+   "params": [
+    "p.conflict_horizon",
+    "p.conflict_clearance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "line-of-sight obstruction judged by the traffic-conflict technique: the halted subject obstructs a motorist's view where some vehicle m other than s, not at rest (drv.motion.at_rest m fails), and some road user c of the traffic aggregate, neither s nor m, are converging - c brought within p.conflict_horizon (prim.closest_approach_within m c) to a centre distance (prim.closest_approach_distance) below p.conflict_clearance - while c is not visible from m (rel.visible m c false) and s lies across the line of sight between them: from the bearings of c and of s from m (rel.bearing, in m's frame), the projection of s's offset on c's offset is positive and shorter than c's offset, and s's reference point lies within half s's width (kin.extent) of the straight line from m to c. The degree is read through the closest-approach distance compared with its bound.",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [
+  {
+   "span": "s5",
+   "op": "required_by",
+   "who": "s",
+   "conduct": "halt",
+   "why": "'in compliance with law' names no rule: it excepts a halt some rule of the library requires of the subject here; a rule that is not engaged excuses nothing."
+  }
+ ],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "the rule constrains where and in what manner a vehicle may stop, stand or park"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s5",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle) placed so as to create at least one of the following at the observation. (i) Obstruction of traffic: some road user b other than s of the traffic aggregate (ru.aggregate=DEF-NRS-484A-285::traffic) in whose path ahead s lies (drv.interaction.in_path_ahead b s) is at rest (drv.motion.at_rest b; p.halt_speed_tolerance) with rel.surface_gap(b, s) at most p.queue_standstill_gap, or approaches s within p.conflict_horizon (prim.closest_approach_within b s) to a centre distance (prim.closest_approach_distance b s) below p.conflict_clearance. (ii) Hazard for pedestrians: some road user p of the pedestrian aggregate (ru.aggregate=DEF-NRS-484A-165::pedestrian) with rel.surface_gap(s, p) below p.pedestrian_yield_clearance, where s's footprint overlaps (rel.occupies) a crosswalk or a sidewalk, or p's footprint overlaps a roadway and overlaps no crosswalk. (iii) Visual obstruction: some road user m other than s of the vehicle aggregate, not at rest, and some road user c of the traffic aggregate distinct from s and m, such that m and c approach within p.conflict_horizon (prim.closest_approach_within m c) to a centre distance below p.conflict_clearance, c is not visible from m (rel.visible m c false), and s lies across the line of sight from m to c: with the bearings of c and of s from m (rel.bearing), the projection of s's bearing on c's is positive and less than the squared length of c's bearing, and the perpendicular distance of s's reference point from that line is at most half of s's width (kin.extent), compared without a division. Not applicable where an exception holds: (a) necessary to avoid conflict: some road user e other than s of the traffic aggregate lies in s's path ahead (drv.interaction.in_path_ahead s e) and rel.surface_gap(s, e) is at most p.queue_standstill_gap; (b) in compliance with law: requiredBy halt s; (c) the directions of a police officer or a device: a dev.human_direction of role police_officer with indication stop governs (dev.governs) a travel region s's footprint overlaps; or s's footprint overlaps a travel region c governed by a stop sign, by a traffic signal head displaying circular_red, a red_arrow of any direction or flashing_red, or by a railway signal or gate whose lights are flashing or whose gate is lowering or down, and s's body lies within p.stop_point_tolerance (st.region_geometry) of a stop line or crosswalk recorded as marking c's entrance (st.entrance_of), of the intersection c enters (st.lane_enters), or, for a railway signal or gate, of a railway crossing. Where an exception is unknown and could lift the duty, the verdict is unknown.",
+ "obligation": "s does not stop, stand or park at the observation: neither drv.motion.at_rest(s; p.halt_speed_tolerance) nor drv.motion.standing(s; p.halt_speed_tolerance) holds. Violated where s is at rest while one of the conditions holds and no exception holds; compliant where s is moving; unknown where its speed is unobserved.",
+ "params": [
+  "p.conflict_clearance",
+  "p.conflict_horizon",
+  "p.halt_speed_tolerance",
+  "p.pedestrian_yield_clearance",
+  "p.queue_standstill_gap",
+  "p.stop_point_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'No person shall stop ... a vehicle' is read through the vehicle's controlled motion: the duty binds the vehicle's halting whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s9",
+   "why": "obstruction or interference is read only where a road user is held behind the subject or brought toward it on a conflicting course; a reduction of a road's capacity with no road user present to be held is not read"
+  },
+  {
+   "span": "s11",
+   "why": "a hazardous condition for pedestrians is read only through a pedestrian close to the subject where the subject stands on a crosswalk or sidewalk or the pedestrian walks in the roadway beside it; a hazard with no pedestrian present, and the hiding of a pedestrian from drivers (read under s13), are not read here"
+  },
+  {
+   "span": "s13",
+   "why": "motorists are read as road users of the vehicle aggregate in motion, and a visual obstruction only where the subject stands across the line of sight to a road user the motorist cannot see and is converging with; a view obstructed with no such road user present is not read"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle, at rest in a travel lane with nothing in its path ahead; b, a vehicle behind it in the same lane, at rest with s directly in its path ahead and the gap between their bodies within p.queue_standstill_gap; no device or officer governs the lane; no rule requires s to halt: violated"
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "the same lane, s moving at a speed well above p.halt_speed_tolerance with b following it: compliant"
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s at rest at the curb of a roadway, no other road user in the scene: no obstruction, hazard or visual obstruction arises: not_applicable"
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s at rest in a lane with b at rest behind it with s in b's path ahead, but the source supplies no gap between their bodies and no other condition holds: unknown",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "s at rest with its footprint on a crosswalk, a pedestrian beside it on the crosswalk within p.pedestrian_yield_clearance and not in s's path ahead: violated"
+  },
+  {
+   "name": "branch_2",
+   "expected": "violated",
+   "narrative": "s at rest at the curb near a junction; a moving vehicle m and a pedestrian c converge within p.conflict_horizon to below p.conflict_clearance, c is not visible from m and s lies across the line between them: violated"
+  },
+  {
+   "name": "branch_3",
+   "expected": "not_applicable",
+   "narrative": "s at rest in a lane behind another vehicle at rest directly in its path ahead within p.queue_standstill_gap, with b held behind s: necessary to avoid conflict: not_applicable"
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "s at rest with doors closed on a crosswalk, a pedestrian beside it within p.pedestrian_yield_clearance and not in its path ahead: violated"
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "the same scene, s moving across the crosswalk at a speed well above p.halt_speed_tolerance: compliant"
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.conflict_clearance",
+   "unit": "m",
+   "value": 2.5,
+   "convention": "centre distance at closest approach below which two vehicles' bodies would touch or nearly touch: about the half-length of one plus the half-width of the other",
+   "source": "passenger car dimensions of highway geometric design"
+  },
+  {
+   "name": "p.conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision threshold of the traffic-conflict technique: an approach to the conflict clearance within it is a serious conflict",
+   "source": "traffic conflict technique literature (time-to-collision thresholds)"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floor of vehicle tracking and odometry"
+  },
+  {
+   "name": "p.pedestrian_yield_clearance",
+   "unit": "m",
+   "value": 1.5,
+   "convention": "distance between a vehicle and a pedestrian below which they are in conflict: about half a car width plus a pedestrian's personal space",
+   "source": "pedestrian space and vehicle width figures of pedestrian facility design"
+  },
+  {
+   "name": "p.queue_standstill_gap",
+   "unit": "m",
+   "value": 4.0,
+   "convention": "largest gap between the bodies of a halted vehicle and the road user directly in its path ahead at which the vehicle is held in place by it: the standstill spacing of queued vehicles",
+   "source": "standstill distance of car-following models in traffic simulation practice"
+  },
+  {
+   "name": "p.stop_point_tolerance",
+   "unit": "m",
+   "value": 5.0,
+   "convention": "stop-point tolerance: the farthest ground distance from the mark (a crosswalk, a stop line, or the edge of the region entered) at which a vehicle's halt still counts as made at it; about one passenger-car length",
+   "source": "design passenger car length of highway geometric design"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

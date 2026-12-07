@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 205953,
+  "stop_reason": "end_turn",
+  "session_id": "bd806f1b-b2cb-4564-8029-f3c57996164c",
+  "total_cost_usd": 1.6120214000000004,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 100126,
+   "cache_read_input_tokens": 881650,
+   "output_tokens": 24402,
+   "output_tokens_details": {
+    "thinking_tokens": 12382
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 100126,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 839,
+     "cache_read_input_tokens": 102785,
+     "cache_creation_input_tokens": 2052,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2052
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 24402,
+    "cacheReadInputTokens": 881650,
+    "cacheCreationInputTokens": 100126,
+    "webSearchRequests": 0,
+    "costUSD": 1.6120214000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12382,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 100126,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01MEshrgY5y2K6memsnr5VQA",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_280_1c on the first run, so 5 of the 6 gate runs are unused. It reported 11 witnesses, 18 names, and no rules composed. Early on I also tried one placeholder shell command that wasn't the gate; it was refused, ran nothing and used no gate run.\n\n**The rule** (`NRS_484B_280_1c.lean`):\n- **Who it binds:** a vehicle `s` of the motor-vehicle aggregate.\n- **When it applies:** some other road user `p` of the pedestrian aggregate is visible from `s` and is at one of these places:\n  - within the vicinity reach of a highway, a transit stop or a crosswalk;\n  - within the vicinity reach of a travel region governed by a school or school-crossing zone sign;\n  - within the boarding reach of a bus, or of an RTC transit vehicle, that has a door open.\n- **What it requires:** for every pedestrian selected that way, `s` and `p` do not touch. And where their centres are predicted to come within the conflict clearance inside the conflict horizon, the car is at rest or braking at least at the response deceleration.\n- **Choices:** I added no narrowings. Every place and duty is written as the node maps it, with no other atoms.\n\n**Witnesses:** besides the four planned scenes (forbid, permit, idle, blind), I added seven branch scenes so that every part of the formula changes a verdict somewhere:\n- **`branch_1` to `branch_5`:** one place each (highway, transit stop, boarding a bus, boarding an RTC transit vehicle, school-zone lane), with the car not responding. All are expected to be violated.\n- **`branch_6`:** the car is at rest while a pedestrian crosses ahead of it. Expected compliant.\n- **`branch_7`:** the stopped car touches a pedestrian. Expected violated.\n\n**One open doubt**, recorded in `node_report.json` for the operator: the school-zone condition counts any school or school-crossing zone sign, including one that marks the *end* of a zone. That's because the node doesn't claim the sign's end attribute. A reviewer should decide whether end signs should be excluded; if so, the node would need to claim that attribute.\n\nFiles are in `results/full221-1206-2226/iter-001/code/NRS_484B_280_1c/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 44208,
+  "type": "result",
+  "duration_ms": 1220484,
+  "uuid": "f6fc17f8-5a67-4922-9eda-60ba774bc74c",
+  "ttft_stream_ms": 1067,
+  "time_to_request_ms": 438,
+  "first_content_frame_ms": 1067,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 24402,
+    "cacheReadInputTokens": 881650,
+    "cacheCreationInputTokens": 100126,
+    "webSearchRequests": 0,
+    "costUSD": 1.6120214000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 12382,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 100126,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:20:39.080Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

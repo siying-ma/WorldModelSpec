@@ -1,0 +1,76 @@
+'TrafficSpec.Rules.LVMC_11_18_020.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_18_020.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[],"facts":[],"id":"LVMC_11_18_020","intentions":[],"laws":["LVMC-11-18-020"],"narrowings":[],"operationalizations":[],"permission":false,"purposes":[],"residues":["Authorization to the City Traffic Engineer to mark school crosswalks: it imposes no duty on a road user and decides nothing the rule reads; the crosswalk's presence on the road is read in o1 and t1.","Authorization to the City Traffic Engineer to mark or sign the words School-Xing in advance of each such crosswalk: no duty on a road user; the sign the duty turns on is read in t1, and the placement distance governs the engineer, not the driver."],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"body":{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"and":[{"not":{"args":[{"var":"d"}],"atom":"dev_zone_sign_end","params":[]}},{"and":[{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"w"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"w"},"exists_region":{"lit":"travel_region"},"var":"c"},"exists_device":{"lit":"zone_sign"},"var":"d"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_18_020","intentions":[],"laws":["LVMC-11-18-020"],"narrowings":[],"obligation":{"body":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"and":[{"not":{"args":[{"var":"d"}],"atom":"dev_zone_sign_end","params":[]}},{"and":[{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"w"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]}]}]}]},{"not":{"and":[{"args":[{"var":"s"},{"var":"w"}],"derived":"drv_position_enters_region","params":[]},{"body":{"and":[{"not":{"same":[{"var":"p"},{"var":"s"}]}},{"and":[{"not":{"args":[{"var":"p"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]}},{"and":[{"args":[{"var":"p"},{"var":"w"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"p"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"cmp":"gt","lhs":{"add":[{"mul":[{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"travel_region"},"var":"l"}]}]}]},"exists_user":"p"}]}}]},"forall_region":{"lit":"crosswalk"},"var":"w"},"forall_region":{"lit":"travel_region"},"var":"c"},"forall_device":{"lit":"zone_sign"},"var":"d"},"permission":false,"purposes":[],"residues":["Authorization to the City Traffic Engineer to mark school crosswalks: it imposes no duty on a road user and decides nothing the rule reads; the crosswalk's presence on the road is read in o1 and t1.","Authorization to the City Traffic Engineer to mark or sign the words School-Xing in advance of each such crosswalk: no duty on a road user; the sign the duty turns on is read in t1, and the placement distance governs the engineer, not the driver."],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"body":{"body":{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"and":[{"not":{"args":[{"var":"d"}],"atom":"dev_zone_sign_end","params":[]}},{"and":[{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"w"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"w"},"exists_region":{"lit":"travel_region"},"var":"c"},"exists_device":{"lit":"zone_sign"},"var":"d"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[],"facts":[],"id":"LVMC_11_18_020","intentions":[],"laws":["LVMC-11-18-020"],"narrowings":[],"obligation":{"body":{"body":{"body":{"implies":[{"and":[{"args":[{"var":"d"},{"lit":"school_crossing"}],"atom":"dev_zone_sign_kind","params":[]},{"and":[{"not":{"args":[{"var":"d"}],"atom":"dev_zone_sign_end","params":[]}},{"and":[{"args":[{"var":"d"},{"var":"c"}],"atom":"dev_governs","params":[]},{"and":[{"args":[{"var":"s"},{"var":"c"}],"atom":"rel_occupies","params":[]},{"args":[{"var":"w"},{"var":"c"}],"atom":"st_entrance_of","params":[]}]}]}]}]},{"not":{"and":[{"rises":{"args":[{"var":"s"},{"var":"w"}],"atom":"rel_occupies","params":[]}},{"body":{"and":[{"not":{"same":[{"var":"p"},{"var":"s"}]}},{"and":[{"not":{"args":[{"var":"p"},{"lit":"DEF-NRS-484A-320::vehicle"}],"atom":"ru_aggregate","params":[]}},{"and":[{"args":[{"var":"p"},{"var":"w"}],"atom":"rel_occupies","params":[]},{"body":{"and":[{"args":[{"var":"p"},{"var":"l"}],"atom":"rel_occupies","params":[]},{"cmp":"gt","lhs":{"add":[{"mul":[{"args":[{"var":"l"},{"lit":"x"}],"measure":"st_lane_direction"},{"args":[{"var":"c"},{"lit":"x"}],"measure":"st_lane_direction"}]},{"mul":[{"args":[{"var":"l"},{"lit":"y"}],"measure":"st_lane_direction"},{"args":[{"var":"c"},{"lit":"y"}],"measure":"st_lane_direction"}]}]},"rhs":{"lit":{"den":1,"num":0},"unit":"ratio"}}]},"exists_region":{"lit":"travel_region"},"var":"l"}]}]}]},"exists_user":"p"}]}}]},"forall_region":{"lit":"crosswalk"},"var":"w"},"forall_region":{"lit":"travel_region"},"var":"c"},"forall_device":{"lit":"zone_sign"},"var":"d"},"permission":false,"purposes":[],"residues":["Authorization to the City Traffic Engineer to mark school crosswalks: it imposes no duty on a road user and decides nothing the rule reads; the crosswalk's presence on the road is read in o1 and t1.","Authorization to the City Traffic Engineer to mark or sign the words School-Xing in advance of each such crosswalk: no duty on a road user; the sign the duty turns on is read in t1, and the placement distance governs the engineer, not the driver."],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,dev_zone_sign,st_travel_region,st_crosswalk,dev_zone_sign_kind,dev_zone_sign_end,dev_governs,rel_occupies,st_entrance_of,drv_position_enters_region,st_lane_direction
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-320::vehicle
+MANIFEST	forbid	
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	st.lane_direction
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+OCC	s	class s
+OCC	?d	applicability
+OCC	?c	applicability
+OCC	?w	applicability
+OCC	d	applicability
+OCC	d	applicability
+OCC	d,c	applicability
+OCC	s,c	applicability
+OCC	w,c	applicability
+OCC	?d	obligation
+OCC	?c	obligation
+OCC	?w	obligation
+OCC	d	obligation
+OCC	d	obligation
+OCC	d,c	obligation
+OCC	s,c	obligation
+OCC	w,c	obligation
+OCC	s,w	obligation
+OCC	?p	obligation
+OCC	p	obligation
+OCC	p,w	obligation
+OCC	?l	obligation
+OCC	p,l	obligation
+OCC	l	obligation
+OCC	c	obligation
+OCC	l	obligation
+OCC	c	obligation
+TIME	occurrences	0
+TIME	checks	5
+TIME	lint	59
+SCEN	forbid	violated	violated	ok
+TIME	scenario:forbid	20
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	18
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	13
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	21
+SCEN	branch_1	compliant	compliant	ok
+TIME	scenario:branch_1	16
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	16
+TIME	witnesses	104
+DONE_WITNESSES
+'TrafficSpec.Rules.LVMC_11_18_020.rule' does not depend on any axioms
+'TrafficSpecWitness.LVMC_11_18_020.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	LVMC_11_18_020	15	5
+TIME	adequacy_start	42
+TIME	adequacy	1129
+DONE

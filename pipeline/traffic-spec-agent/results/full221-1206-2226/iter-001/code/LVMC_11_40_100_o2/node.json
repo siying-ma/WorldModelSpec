@@ -1,0 +1,297 @@
+{
+ "node_id": "LVMC_11_40_100_o2",
+ "law_refs": [
+  "LVMC-11-40-100"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-025::bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+   "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "Every person operating a bicycle, electric bicycle, or electric scooter",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "upon a roadway",
+   "role": "trigger"
+  },
+  {
+   "id": "s3",
+   "text": "shall ride as near to the right-hand side of the roadway",
+   "role": "sibling"
+  },
+  {
+   "id": "s4",
+   "text": "as practicable",
+   "role": "sibling"
+  },
+  {
+   "id": "s5",
+   "text": "exercising",
+   "role": "obligation"
+  },
+  {
+   "id": "s6",
+   "text": "due care",
+   "role": "standard"
+  },
+  {
+   "id": "s7",
+   "text": "when passing",
+   "role": "condition"
+  },
+  {
+   "id": "s8",
+   "text": "a standing vehicle",
+   "role": "condition"
+  },
+  {
+   "id": "s9",
+   "text": "or one proceeding in the same direction",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ],
+   "derived": [],
+   "justification": "ru.aggregate: 'membership of a legal aggregate: the atom's literal argument is an aggregate id'; the definitions table admits the three ids for bicycle, electric bicycle and electric scooter. Not a stand-in for who controls the device: 'operating' is read through its controlled motion (observable_reading, agency)."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.roadway"
+   ],
+   "derived": [],
+   "justification": "rel.occupies: 'a road user's footprint overlaps a lane / region (roadway, ...)'; st.roadway: 'the part of a highway improved for vehicular traffic, excluding shoulder', DEF-NRS-484A-220. Not a stand-in for the sidewalk: the words name the roadway."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.surface_gap"
+   ],
+   "derived": [],
+   "justification": "rel.surface_gap: 'distance between the nearest points of two bodies ... its longitudinal and lateral components are the lengths of the vector between those nearest points along and across the subject's heading'; the care exercised while passing is observed as the lateral gap the rider keeps from the vehicle it passes. Not a contact: a gap of zero is contact, which the bound excludes."
+  },
+  {
+   "span": "s7",
+   "atoms": [],
+   "derived": [
+    "drv.interaction.passes_alongside"
+   ],
+   "justification": "drv.interaction.passes_alongside: 'Road user a moves past road user b at the observation, side by side with it and faster than it, travelling the same way' is passing: the subject as a, the vehicle passed as b. Its exclusions (side, lane, closeness) are what the standard bounds, not what the condition needs."
+  },
+  {
+   "span": "s8",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "vehicle: admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway', excluding devices moved by human power, electric bicycles, electric personal assistive mobility devices and electric scooters, which the reading classifies). standing: DEF-NRS-484A-250 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers', carried whole by drv.motion.standing, whose contract quotes it."
+  },
+  {
+   "span": "s9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle",
+    "rel.same_direction"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'one' is a vehicle (same admitted aggregate); 'proceeding' is that vehicle not at rest (drv.motion.at_rest negated: 'The road user is at rest at the observation'); 'in the same direction' is rel.same_direction 'headings aligned: the cosine of the angle between the headings is above its tolerance', which drv.interaction.passes_alongside already reads with p.following_heading_tolerance."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s6",
+   "standard": "due care",
+   "concepts": [
+    "rel.surface_gap",
+    "drv.interaction.passes_alongside"
+   ],
+   "params": [
+    "p.bicycle_passing_clearance",
+    "p.following_heading_tolerance",
+    "p.halt_speed_tolerance"
+   ],
+   "convention": "door-zone clearance of bicycle facility guidance: a rider passing a standing or slower vehicle keeps a lateral gap of at least the swing of an opened car door (p.bicycle_passing_clearance) between its body and the vehicle's",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-025::bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-082::electric_bicycle",
+    "ru.aggregate=DEF-LVMC-11-02-083::electric_scooter"
+   ]
+  }
+ ],
+ "applicability": "The subject is a bicycle, an electric bicycle or an electric scooter (ru.aggregate of one of the three admitted ids) whose footprint overlaps a roadway (rel.occupies, st.roadway), and some road user v of the vehicle aggregate (ru.aggregate=DEF-NRS-484A-320::vehicle) is passed by it (drv.interaction.passes_alongside s v, heading tolerance p.following_heading_tolerance, speed tolerance p.halt_speed_tolerance) where v is standing (drv.motion.standing v, p.halt_speed_tolerance) or not at rest (proceeding; same direction carried by the passing concept).",
+ "obligation": "For every such vehicle v at the observation, the lateral component of the surface gap between the subject and v (rel.surface_gap, lateral) is at least p.bicycle_passing_clearance. Violated where it is below for some such v; unknown where the gap is unobserved for a v that could decide it. Surrogate: the verdict is evidence on due care, not a legal conclusion.",
+ "params": [
+  "p.bicycle_passing_clearance",
+  "p.following_heading_tolerance",
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'operating' is read through the device's controlled motion, whoever or whatever controls it",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "due care, a standard about the rider's state of mind, is read only through the lateral clearance kept while passing; speed difference, sight and the passed vehicle's signals are not read",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A bicycle on the roadway passes a standing parked car with no door open, its lateral gap to the car below the passing clearance."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A bicycle passes a slower car travelling the same way, keeping a lateral gap above the passing clearance."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A bicycle rides alone on the roadway; it passes no vehicle."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A bicycle passes a standing car on the roadway, but neither the surface gap between them, nor their extents, nor the overlap of their bodies is observed.",
+   "masked": [
+    "rel.surface_gap",
+    "kin.extent",
+    "rel.longitudinal_overlap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "A bicycle passes close by a car at rest with its curb-side door open, receiving a passenger: the car is not standing as defined and is not proceeding."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.bicycle_passing_clearance",
+   "unit": "m",
+   "value": 1.0,
+   "convention": "lateral gap between a passing cyclist's body and the vehicle it passes below which the cyclist rides within the door and mirror zone: the swing of an opened car door",
+   "source": "AASHTO Guide for the Development of Bicycle Facilities; NACTO door-zone guidance"
+  },
+  {
+   "name": "p.following_heading_tolerance",
+   "unit": "ratio",
+   "value": 0.9,
+   "convention": "cosine of the largest heading difference still counted as travelling the same way in one lane",
+   "source": "car-following identification in naturalistic driving studies"
+  },
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement resolution of the acquisition standard"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.passes_alongside": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "heading_tolerance",
+     "ratio"
+    ],
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  },
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

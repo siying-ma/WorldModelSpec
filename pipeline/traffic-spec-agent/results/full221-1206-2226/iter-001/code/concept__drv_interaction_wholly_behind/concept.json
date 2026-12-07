@@ -1,0 +1,61 @@
+{
+ "concept_id": "drv.interaction.wholly_behind",
+ "kind": "formula",
+ "contract": "Road user a lies wholly behind road user b at the observation, measured along b's heading: a is to the rear of b and no part of a's body is abreast of b's. Observed as: a lies to the rear of b in b's frame (rel.bearing of a from b, longitudinal component negative) and the projections of the two bodies on b's heading share no length (rel.longitudinal_overlap of b and a negative). It is a state at the observation: false where a lies ahead of b or where the projections share a length; unknown where the bearing or the overlap is unobserved. Not denoted: how far behind a lies, on which side or in which lane, whether either moves or in which direction, or whether a later passes b.",
+ "args": [
+  {
+   "name": "a",
+   "sort": "track"
+  },
+  {
+   "name": "b",
+   "sort": "track"
+  }
+ ],
+ "params": [],
+ "elements": [
+  {
+   "span": "a lies to the rear of b in b's frame",
+   "atoms": [
+    "rel.bearing"
+   ],
+   "concepts": [],
+   "justification": "rel.bearing: 'direction of b from a in a's frame (for \"on the right of\", \"immediately to the rear\")'; read from b to a, a negative longitudinal component places a to b's rear."
+  },
+  {
+   "span": "the projections of the two bodies on b's heading share no length",
+   "atoms": [
+    "rel.longitudinal_overlap"
+   ],
+   "concepts": [],
+   "justification": "rel.longitudinal_overlap: 'the length the two footprints' projections on that axis share, negative for the gap between the projections'; with b as subject the axis is b's heading, and a negative value means no part of a is abreast of b."
+  }
+ ],
+ "residues": [],
+ "literals": [],
+ "scenarios": [
+  {
+   "name": "holds",
+   "expected": "compliant",
+   "narrative": "A bicycle rides along a sidewalk a few body lengths behind a pedestrian walking the same way."
+  },
+  {
+   "name": "fails",
+   "expected": "violated",
+   "narrative": "The bicycle has drawn alongside the pedestrian: their projections on the pedestrian's heading share a length."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The bicycle is behind the pedestrian but neither the bearing between them, nor their headings, nor the overlap of their bodies is observed.",
+   "masked": [
+    "rel.bearing",
+    "kin.heading",
+    "rel.longitudinal_overlap"
+   ]
+  }
+ ],
+ "used_by": [
+  "LVMC_11_40_180_C_o2"
+ ]
+}

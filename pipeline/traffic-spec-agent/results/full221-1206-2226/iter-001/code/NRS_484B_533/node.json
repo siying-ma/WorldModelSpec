@@ -1,0 +1,252 @@
+{
+ "node_id": "NRS_484B_533",
+ "law_refs": [
+  "NRS-484B-533"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "w1",
+   "text": "A vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "w2",
+   "text": "shall not be permitted to stand",
+   "role": "obligation"
+  },
+  {
+   "id": "w3",
+   "text": "unattended",
+   "role": "condition"
+  },
+  {
+   "id": "w4",
+   "text": "upon any perceptible grade",
+   "role": "condition"
+  },
+  {
+   "id": "w5",
+   "text": "without stopping the engine",
+   "role": "exception"
+  },
+  {
+   "id": "w6",
+   "text": "and effectively setting the brake thereon",
+   "role": "exception"
+  },
+  {
+   "id": "w7",
+   "text": "and turning the front wheels to the curb or side of the highway",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "w1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'A vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "w2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'stand' is DEF-NRS-484A-250 'the halting of a vehicle, whether occupied or not, otherwise than for the purpose of and while actually engaged in receiving or discharging passengers', which drv.motion.standing carries with its exception (at rest and no door open). 'shall not be permitted' is read through the vehicle's own standing: whoever is in charge, the duty binds the vehicle's conduct (agency reading)."
+  },
+  {
+   "span": "w3",
+   "atoms": [
+    "ru.occupant_count"
+   ],
+   "derived": [],
+   "justification": "ru.occupant_count: 'the number of persons in or on a vehicle'. Unattended is read as no person in or on the vehicle (count zero). 'Not a stand-in for: a person arriving at or leaving a vehicle' does not apply: the count at the observation is read, not its change."
+  },
+  {
+   "span": "w4",
+   "atoms": [
+    "st.grade"
+   ],
+   "derived": [],
+   "justification": "st.grade: 'longitudinal slope of the roadway at a road user's position ... the rise per unit of horizontal distance'. 'any perceptible grade' names the feature and no size of it: the slope's magnitude stands clear of zero by the source's resolution (p.grade_resolution). 'Not a stand-in for: the place of a crest' does not apply."
+  },
+  {
+   "span": "w5",
+   "atoms": [
+    "kin.engine_running"
+   ],
+   "derived": [],
+   "justification": "kin.engine_running: 'the vehicle's engine or motor is running, so that propulsion is available'; stopping the engine is the atom false. 'Not a stand-in for: motion or a halt' respected: the halt is read by drv.motion.standing."
+  },
+  {
+   "span": "w6",
+   "atoms": [
+    "kin.parking_brake"
+   ],
+   "derived": [],
+   "justification": "kin.parking_brake: 'the parking brake (hand brake) is set'; 'Not a stand-in for: the service brake ... or the brake lamp' respected. 'effectively' is read as the brake set while the vehicle stands at rest, so that it holds the vehicle."
+  },
+  {
+   "span": "w7",
+   "atoms": [
+    "kin.steer_angle",
+    "prim.region_lateral_offset",
+    "st.road_edge",
+    "st.region_geometry",
+    "st.highway",
+    "st.on_way",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "kin.steer_angle: 'front-wheel steering angle' is read as turned where its magnitude exceeds p.steer_angle_resolution, toward the side on which lies the curb or edge of the highway (st.road_edge 'curb or edge of the roadway', lying on the highway s occupies: st.on_way, st.highway, rel.occupies) nearest s (st.region_geometry distance), the side given by the sign of prim.region_lateral_offset ('the signed lateral offset (m, left positive) of a structure region from a road user'). 'Not a stand-in for: road geometry, a turn' respected: the angle is read as the wheels' position only."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "w2",
+   "why": "The duty constrains how a vehicle may be left standing: not unattended on a grade unless secured."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "w5",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "w6",
+   "kind": "meets_duty"
+  },
+  {
+   "span": "w7",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (DEF-NRS-484A-320::vehicle) with no person in or on it (ru.occupant_count equal to zero) whose position lies on a grade whose magnitude exceeds p.grade_resolution (st.grade).",
+ "obligation": "Violated where s is standing (drv.motion.standing, speed_tolerance p.halt_speed_tolerance) and it is not the case that all of the following hold at the observation: its engine is not running (kin.engine_running false); its parking brake is set (kin.parking_brake true); and its front wheels are turned to the curb or side of the highway: the magnitude of kin.steer_angle exceeds p.steer_angle_resolution and its sign (read left positive, as kin.yaw_rate and prim.region_lateral_offset count) equals the sign of prim.region_lateral_offset of a road edge e (st.road_edge) lying on a highway s's footprint overlaps (st.on_way, rel.occupies), where no road edge lying on that highway whose lateral offset from s has the opposite sign lies nearer s's body (st.region_geometry ground distance) than e. Compliant otherwise.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.grade_resolution",
+  "p.steer_angle_resolution"
+ ],
+ "narrowings": [
+  {
+   "span": "w2",
+   "why": "'shall not be permitted to stand' is read through the vehicle's standing; who permits it is not observed and the duty binds the vehicle's conduct.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "An unoccupied car stands on a 5 % grade with its engine running, parking brake set and wheels straight."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "An unoccupied car stands on a 5 % grade, engine off, parking brake set, front wheels turned 20 degrees to the right toward the curb 0.3 m to its right; the opposite edge is 8 m to its left."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "An unoccupied car stands on a level road (grade 0)."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As forbid, but the occupant count is not observed.",
+   "masked": [
+    "ru.occupant_count"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "As permit, but the wheels are turned to the left, away from the nearer edge."
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "As forbid: the car stands unattended on the grade unsecured."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "not_applicable",
+   "narrative": "Same scene, but the car moves at 3 m/s with no occupant reported."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed noise floors of automotive tracking and odometry"
+  },
+  {
+   "name": "p.grade_resolution",
+   "unit": "ratio",
+   "value": 0.01,
+   "convention": "grade resolution of map elevation data: a longitudinal slope whose magnitude is at or below it reads as level",
+   "source": "vertical accuracy of HD map elevation profiles"
+  },
+  {
+   "name": "p.steer_angle_resolution",
+   "unit": "deg",
+   "value": 2.0,
+   "convention": "steering resolution: a front-wheel angle whose magnitude is at or below it reads as wheels straight ahead",
+   "source": "steering angle sensor resolution and wheel alignment tolerances"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

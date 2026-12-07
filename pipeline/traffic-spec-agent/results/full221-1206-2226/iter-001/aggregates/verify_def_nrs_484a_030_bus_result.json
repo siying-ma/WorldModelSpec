@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484A-030::bus\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a human-powered device, which the vehicle definition excludes and neither bus branch admits.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract carries the definition under review in full.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a pedestrian person, whereas both admitting branches require a vehicle.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class does not settle the bus conditions, but the quoted exhaustive ru.bus contract captures every member those conditions may admit.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class carries the electric-bicycle classification expressly excluded from the vehicle definition used by both bus branches.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract establishes the electric-scooter kind expressly excluded from the vehicle definition used by both bus branches.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Emergency-vehicle classification does not settle the bus conditions, and the quoted exhaustive ru.bus contract captures every member those conditions may admit.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The fire-apparatus contract does not decide the required ownership, design and use, while the quoted exhaustive ru.bus contract captures every potentially admitted member.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named ten-person non-taxicab limousine designed and used to transport persons for compensation meets the second branch, and the quoted exhaustive ru.bus contract captures every admitted limousine.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The moped contract does not decide whether a member meets the non-taxicab compensated-transport branch, and the quoted exhaustive ru.bus contract captures every member it may admit.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class does not settle the bus conditions, but the quoted exhaustive ru.bus contract captures every member those conditions may admit.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The motorcycle contract does not decide whether a member meets the non-taxicab compensated-transport branch, and the quoted exhaustive ru.bus contract captures every member it may admit.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Official or contracted road service does not settle the bus conditions, while the quoted exhaustive ru.bus contract captures every potentially admitted member.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tracked road user is a person rather than a vehicle, including when using a wheelchair or mobility device.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class describes a pedestrian person, whereas both admitting branches require a vehicle.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Devices used exclusively on stationary rails are expressly excluded from the vehicle definition required by both bus branches.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named school bus owned by a political subdivision and designed for 40 passengers meets the first branch, and the quoted exhaustive ru.bus contract captures every admitted school bus.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The second branch expressly excludes taxicabs, and their stated six-person maximum does not meet the first branch's requirement of design for more than ten passengers.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named 20-seat shuttle designed and used to carry hotel guests for compensation meets the non-taxicab second branch, and the quoted exhaustive ru.bus contract captures every admitted member.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The tow-car contract does not settle whether the bus conditions hold, and the quoted exhaustive ru.bus contract captures every member those conditions may admit.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Neither bus branch requires motor power, the trailer contract leaves the other conditions undecided, and the quoted exhaustive ru.bus contract captures every potentially admitted trailer.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The named 40-seat RTC bus owned by a political subdivision and used to transport persons meets the first branch, and the quoted exhaustive ru.bus contract captures every admitted RTC bus.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The trimobile contract does not decide whether a member meets the non-taxicab compensated-transport branch, and the quoted exhaustive ru.bus contract captures every member it may admit.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The truck contract does not settle the bus conditions or expressly preclude them, and the quoted exhaustive ru.bus contract captures every potentially admitted truck.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The combination contract leaves admission undecided, but the quoted exhaustive ru.bus contract captures every combination the definition may admit as that tracked road user.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 81306,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 17064,
+   "input_tokens_details": {
+    "cache_write_tokens": 17061,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 17061
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 4039,
+   "output_tokens_details": {
+    "reasoning_tokens": 2662,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 21103,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_6Bm65U5ZEEPIwUeNyGAO3zWnMCLuE8GjZMQ7nLCSAgtfUZpWRE9_vy-fEHR35U1gfQENeM50562kgXGQg20czLsb8djf71KP_GrVX0XesV2R58r5JbZ0kP5LNjL43CbKXi5dyP-EyfFyik9iPf9xCoj1Bh94zQ1nwtIl3u9oapb2o4HIQh9e_79pJg-6Bo7j6YXof4_GA9LYiVjybJxzKtUboFiQWnKw-FWpW5z0Vqf9firO2KB5KMFQH9GhddqBFTyM3sOAMLFacRkkEpW8DpN5OWFz2hWiVmvFRqpY0VW1wOJndJ25kFYMZ6KzlJT3DJwnSmc9lRckxHxfgVuW6u2aHr2RqMPNDlMDeCfD7fQeyKwlfXUXkzRur9ACRR6KUlQwY7c-HnHOkR5gk0X3HKbI4atI2Mj5Evb-YEfhULgY1Dc=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

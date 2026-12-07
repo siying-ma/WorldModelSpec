@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 262319,
+  "stop_reason": "end_turn",
+  "session_id": "5075329c-a093-4596-bfea-fab37295c3ca",
+  "total_cost_usd": 1.8132525400000004,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 115254,
+   "cache_read_input_tokens": 699637,
+   "output_tokens": 29319,
+   "output_tokens_details": {
+    "thinking_tokens": 20228
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 115254,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 714,
+     "cache_read_input_tokens": 117761,
+     "cache_creation_input_tokens": 2204,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2204
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 29319,
+    "cacheReadInputTokens": 699637,
+    "cacheCreationInputTokens": 115254,
+    "webSearchRequests": 0,
+    "costUSD": 1.8132525400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 20228,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115254,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The rule and its five witnesses for LVMC_11_48_060 pass the gate: it returned **OK** on the first run, using 1 of the 6 runs.\n\n**How the rule reads the law**\n- **Truck route:** a travel region that a regulatory sign with code `truck_route` governs.\n- **When it applies:** the truck arrives on a truck-route region t2 after being on no truck route at the previous observation. Since it last overlapped a truck-route region t1, it has been on no truck route, and t1 lies on a highway that t2 does not lie on. The source must not declare a pick-up or delivery due at any observation of that stretch.\n- **What it forbids:** at any observation of that stretch, the truck overlapping a travel region that is not an intersection, is not governed by a truck-route sign, and lies on a highway.\n- **Previous observation:** the language has no \"previous observation\" operator and its `since` includes the current one. At the arrival the truck is on a truck route, so both stretch formulas are false there. Wrapping each in `rises (¬ …)` therefore gives its value at the previous observation.\n\n**Witnesses**\n- **Five witnesses:** forbid (violated), permit (compliant), idle (not applicable), blind (unknown, with `dev.governs` masked), and branch_1 (not applicable: a call is declared due while the truck is on the street).\n- **Changes to forbid:** I added a `no_parking` sign governing the street, so the sign-code checks are actually tested. The route also passes through an intersection after the street, so the stretch continues past the street use.\n\n**Two doubts, recorded in `node_report.json`**\n1. **Trigger (f4):** there is one corner case the rule misses. If the truck enters t2 while also overlapping another truck-route region on a different highway at the same observation, the rule is not engaged; the record would engage it.\n2. **Exception (f5):** the record says the call was \"declared true at no observation\". The rule reads this as \"declared false\" at each observation. If the source declares nothing, the result is unknown, not \"not applicable\". Every witness declares the fact.\n\nNeither doubt changed the gate's verdict. The written rule is in `task_result.md`.",
+  "ttft_ms": 31474,
+  "type": "result",
+  "duration_ms": 277370,
+  "uuid": "aa1fddb4-9c82-4bdc-bd20-cdc247dc4efe",
+  "ttft_stream_ms": 1332,
+  "time_to_request_ms": 453,
+  "first_content_frame_ms": 1333,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 29319,
+    "cacheReadInputTokens": 699637,
+    "cacheCreationInputTokens": 115254,
+    "webSearchRequests": 0,
+    "costUSD": 1.8132525400000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 20228,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 115254,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:36:50.702Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,8 @@
+{"doubts": [
+  {"span": "s2",
+   "why": "'shall stop, stand or park' is read by the record as at_rest OR standing; the rule writes not(drv_motion_at_rest s ∨ drv_motion_standing s). By its contract drv.motion.standing holds only where drv.motion.at_rest holds, so the disjunction equals at_rest alone and the standing leaf never changes a verdict: the 'stand'/'park' words are subsumed by 'stop' (DEF-NRS-484A-260, any halting).",
+   "check": "Confirm that subsuming stand/park under the prohibited 'stop' is the intended reading, and whether the standing claim is needed at all."},
+  {"span": "s5",
+   "why": "'in compliance with law' is written as requiredBy halt s per the record's rule_sets. The gate reported that 7 witnesses are not decided with the run's library as the rule-set members (the witnesses decide with their own setMembers), so on real traces this exception may leave verdicts unknown wherever the library's halt cases are unknown or the set is declared incomplete.",
+   "check": "Decide whether the run's library is complete enough for requiredBy halt to decide this exception on the bridge/tunnel scenes, or whether that unknown is accepted."}
+]}

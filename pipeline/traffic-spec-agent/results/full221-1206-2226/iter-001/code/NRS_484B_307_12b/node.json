@@ -1,0 +1,273 @@
+{
+ "node_id": "NRS_484B_307_12b",
+ "law_refs": [
+  "NRS-484B-307-12b"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "t1",
+   "text": "12. Whenever signals are placed over the individual lanes of a highway",
+   "role": "trigger"
+  },
+  {
+   "id": "b1",
+   "text": "the signals indicate",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s1",
+   "text": "and apply to drivers of vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "b2",
+   "text": "as follows:",
+   "role": "boilerplate"
+  },
+  {
+   "id": "c1",
+   "text": "(b) A red “X” symbol",
+   "role": "condition"
+  },
+  {
+   "id": "b3",
+   "text": "means",
+   "role": "boilerplate"
+  },
+  {
+   "id": "s2",
+   "text": "a driver",
+   "role": "subject"
+  },
+  {
+   "id": "c2",
+   "text": "facing the signal",
+   "role": "condition"
+  },
+  {
+   "id": "o1",
+   "text": "must not enter or drive in",
+   "role": "obligation"
+  },
+  {
+   "id": "c3",
+   "text": "any lane over which the red signal is shown.",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "t1",
+   "atoms": [
+    "dev.lane_control_signal",
+    "dev.governs",
+    "st.lane",
+    "st.on_way",
+    "st.highway",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'signals are placed over the individual lanes of a highway': lane control signal heads (dev.lane_control_signal: 'an overhead per-lane signal') govern lanes (dev.governs: 'the travel regions whose traffic the device controls'; st.lane: 'a longitudinal strip of roadway for one line of vehicles') lying on the highway (st.on_way; st.highway: 'the entire public way between its boundary lines', as DEF-NRS-484A-095) whose region the vehicle's footprint overlaps (rel.occupies: 'a road user's footprint overlaps a lane / region'). The presence of the heads is the evidence that they are placed (status). Not a stand-in for: dev.governs is not where a halt is required; st.on_way is not nearness. Reuses the mapping of 'When lane-directional-control signals are placed on the individual lanes of a street or highway' (LVMC_11_32_040)."
+  },
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'drivers of vehicles': 'vehicle' is admitted as the aggregate DEF-NRS-484A-320::vehicle and claimed whole; 'driver' (DEF-NRS-484A-080, 'every person who drives or is in actual physical control of a vehicle') is no aggregate and is read through the vehicle's controlled motion (agency)."
+  },
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.lane_control_signal"
+   ],
+   "derived": [],
+   "justification": "'A red X symbol': the lane control signal head displays state red_x (dev.lane_control_signal: 'state in {green_down_arrow, red_x, yellow_x, yellow_arrow(dir), dark}')."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'a driver': the driver of a vehicle of the aggregate DEF-NRS-484A-320::vehicle, read through the vehicle's controlled motion (agency); the vehicle is the subject."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "dev.governs",
+    "dev.position",
+    "kin.position",
+    "kin.heading"
+   ],
+   "derived": [],
+   "justification": "'facing the signal': the head governs the lane (dev.governs) and lies ahead of the vehicle along the direction its body points: the component along kin.heading ('direction the body points') of the vector from the vehicle's reference point (kin.position: 'position of the body's reference point') to the head (dev.position: 'location of the device head / sign face') is positive. A head over a reversible lane that faces the other direction lies behind a vehicle that has passed under it or travels the other way. Not a stand-in for: dev.position is read only for the side of the vehicle the head lies on, never as a stop line or crossing."
+  },
+  {
+   "span": "o1",
+   "atoms": [
+    "rel.occupies"
+   ],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'must not enter or drive in': wherever the vehicle's footprint overlaps such a lane (rel.occupies: 'a road user's footprint overlaps a lane / region') the vehicle is at rest (drv.motion.at_rest: 'The road user is at rest at the observation', within p.halt_speed_tolerance): entering the lane is motion at which the footprint comes to overlap it, and driving in it is motion while the footprint overlaps it, so any motion with the footprint on the lane is one or the other. Not a stand-in for: at_rest states the observation only, not why the vehicle halted."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "dev.governs",
+    "dev.lane_control_signal",
+    "st.lane",
+    "rel.occupies"
+   ],
+   "derived": [],
+   "justification": "'any lane over which the red signal is shown': each lane (st.lane) a lane control signal head displaying red_x governs (dev.governs: 'the travel regions whose traffic the device controls'; dev.lane_control_signal), read wherever the vehicle's footprint overlaps it (rel.occupies). Reuses the mapping of 'any lane over which a red signal is shown' (LVMC_11_32_040)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "o1",
+   "name": "in_red_x_lane",
+   "kind": "requires",
+   "conduct": "halt",
+   "situation": "The vehicle's footprint overlaps a lane governed by a lane control signal head displaying red_x that lies ahead of the vehicle along its heading: any motion there is entering or driving in that lane, so the vehicle is required to be at rest at the observation."
+  }
+ ],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "c1",
+   "why": "the duty is what the red X shown by an overhead lane control signal governing the lane instructs the driver facing it"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle (ru.aggregate=DEF-NRS-484A-320::vehicle) whose footprint overlaps a highway h (rel.occupies, st.highway), and some lane lying on h (st.on_way) is governed by a lane control signal head (dev.governs, dev.lane_control_signal).",
+ "obligation": "For every lane L lying on h whose region s's footprint overlaps (rel.occupies) and every lane control signal head g displaying red_x that governs L (dev.governs) and lies ahead of s along its heading (the component along kin.heading of dev.position of g minus kin.position of s is positive): s is at rest (drv.motion.at_rest, speed_tolerance p.halt_speed_tolerance).",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "o1",
+   "why": "'enter or drive in' is read as any motion while the vehicle's footprint overlaps the lane: an entry is motion at which the footprint comes to overlap it, and a vehicle already in the lane when the red X is shown is held to rest while its footprint remains on the lane, since moving out of it is motion within it until the footprint clears it",
+   "kind": "reading"
+  },
+  {
+   "span": "s2",
+   "why": "'a driver' is read through the vehicle's controlled motion, whoever or whatever is at the controls",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s (ru.aggregate vehicle) travels along lane L lying on highway h at highway speed; lane control signal head g governing L shows red_x and lies ahead of s along its heading."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "s travels along lane L1 of highway h under head g1 showing green_down_arrow ahead of it; the neighbouring lane L2 is governed by head g2 showing red_x; s's footprint does not overlap L2."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels along a lane of highway h; no lane control signal head governs any lane lying on h."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "as in forbid, but which lanes head g governs is not observed.",
+   "masked": [
+    "dev.governs"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "reversible lane L of highway h has head g1 showing red_x that lies behind s along its heading (it faces the opposite direction) and head g2 showing green_down_arrow ahead of s; s travels along L."
+  },
+  {
+   "name": "stop_in_red_x_lane_halt",
+   "expected": "compliant",
+   "narrative": "s's footprint overlaps lane L of highway h under head g showing red_x ahead of it; s is at rest, its speed below p.halt_speed_tolerance."
+  },
+  {
+   "name": "stop_in_red_x_lane_drive",
+   "expected": "violated",
+   "narrative": "the same scene as stop_in_red_x_lane_halt, but s drives along L at highway speed."
+  },
+  {
+   "name": "stop_in_red_x_lane_creep",
+   "expected": "violated",
+   "narrative": "the same scene as stop_in_red_x_lane_halt, but s creeps along L at a walking pace, above p.halt_speed_tolerance."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "as in forbid: head g showing red_x governs lane L ahead of s and s drives along L."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "the same scenes as purpose_device_instruction_on with no lane control signal head in the scene."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed-measurement noise floors of tracked road users in naturalistic driving data"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 246514,
+  "stop_reason": "end_turn",
+  "session_id": "ac4a2948-f2be-4983-a33d-3d4d1fcbc00a",
+  "total_cost_usd": 1.6733765399999998,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 92556,
+   "cache_read_input_tokens": 1098617,
+   "output_tokens": 28048,
+   "output_tokens_details": {
+    "thinking_tokens": 15032
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 92556,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 812,
+     "cache_read_input_tokens": 94930,
+     "cache_creation_input_tokens": 2337,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2337
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 28048,
+    "cacheReadInputTokens": 1098617,
+    "cacheCreationInputTokens": 92556,
+    "webSearchRequests": 0,
+    "costUSD": 1.6733765399999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15032,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 92556,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01LAZFhMk8ZWwJAXYZx7oSPT",
+    "tool_input": {
+     "command": "python -m harness gate --run_id full221-1206-2226 --node_id NRS_484B_400_2b --help 2>/dev/null | head -0",
+     "description": "(skip)"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "NRS_484B_400_2b passes the gate with **OK** on the third of six runs (10 witnesses). After that run I changed only a comment in the witness file, so the harness's own final run should give the same result.\n\n**The rule.** It is judged at the moment the vehicle leaves an intersection x. It applies when all of these hold:\n- the vehicle entered x and stayed in it until now;\n- at some point during that stay it was declared to intend a left turn at x;\n- its heading turned left by at least `p.turn_heading_min` since entering;\n- every highway x lies on has no median and no one-way roadway.\n\nThe obligation repeats that same selection of x and requires that, on leaving, the vehicle overlaps no lane that runs into x. I added no narrowings; every span is written the way the record maps it.\n\n**Gate runs:**\n1. **`UNUSED_CLAIM` for `drv_position_enters_region`.** The heading concept uses the entry internally, but the record claims it for t3 (\"After entering the intersection\"). I added it as its own condition: the vehicle has stayed in x since its latest entry.\n2. **`VACUOUS` on the obligation's copy of the two-directional check.** With only one intersection, that check can never change a verdict. I added `branch_5` and `branch_6`: the vehicle also leaves a second intersection, drawn as the same square, onto a lane that runs into it. That second intersection lies on a divided highway (branch_5) or a one-way roadway (branch_6), so no duty is owed there and both expect compliant.\n3. **OK.**\n\n**Witnesses.** Besides the five planned ones, I added three that each expect not applicable: a median on the highway (branch_2), no left turn declared (branch_3), and a left turn declared but a straight crossing (branch_4). Scenes are every 50 ms to match the step parameter, and the vehicle turns 90° against the 45° bound.\n\n**What to know:** the geometry in branch_5 and branch_6 is deliberately artificial, two intersections on the same square with one lane laid over another. It was the only way to exercise that part of the obligation. I found nothing wrong with the node and didn't file a doubt report.\n\nFiles are in `library/` and the run's working directory:\n- `TrafficSpec/Rules/NRS_484B/NRS_484B_400_2b.lean`\n- `TrafficSpecWitness/NRS_484B/NRS_484B_400_2b.lean`\n- `task_result.md`",
+  "ttft_ms": 49726,
+  "type": "result",
+  "duration_ms": 310159,
+  "uuid": "5766986e-be5b-4e01-80fb-d32468f8a0cd",
+  "ttft_stream_ms": 1332,
+  "time_to_request_ms": 451,
+  "first_content_frame_ms": 1332,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 28048,
+    "cacheReadInputTokens": 1098617,
+    "cacheCreationInputTokens": 92556,
+    "webSearchRequests": 0,
+    "costUSD": 1.6733765399999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15032,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 92556,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:46:21.504Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

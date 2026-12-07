@@ -1,0 +1,178 @@
+{
+ "node_id": "LVMC_11_43_010_A",
+ "law_refs": [
+  "LVMC-11-43-010-A"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "a1",
+   "text": "The following regulations pertain to the operation of",
+   "role": "boilerplate"
+  },
+  {
+   "id": "a2",
+   "text": "vehicles",
+   "role": "subject"
+  },
+  {
+   "id": "a3",
+   "text": "within a roundabout",
+   "role": "condition"
+  },
+  {
+   "id": "a4",
+   "text": "(A) All vehicular travel",
+   "role": "subject"
+  },
+  {
+   "id": "a5",
+   "text": "shall be in a counterclockwise direction",
+   "role": "obligation"
+  }
+ ],
+ "elements": [
+  {
+   "span": "a2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicles' is the defined term of DEF-NRS-484A-320, \"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\", admitted as the aggregate DEF-NRS-484A-320::vehicle: ru.aggregate 'membership of a legal aggregate', claimed whole and never expanded into classes."
+  },
+  {
+   "span": "a3",
+   "atoms": [
+    "rel.occupies",
+    "st.roundabout"
+   ],
+   "derived": [],
+   "justification": "st.roundabout is 'a rotary intersection: its central island, its circulatory roadway and its entry and exit approaches', the roundabout of DEF-LVMC-11-02-130, which \"encompasses the area bounded by the outermost curb line\"; 'within' places the subject on it, read by rel.occupies, 'a road user's footprint overlaps a lane / region'. Distance (st.region_geometry) never stands for being within."
+  },
+  {
+   "span": "a4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicular travel' is the travel of vehicles: the subject is of the admitted aggregate DEF-NRS-484A-320::vehicle (\"every device in, upon or by which any person or property is or may be transported\"); its travel is its motion, read by the concept of the obligation span."
+  },
+  {
+   "span": "a5",
+   "atoms": [],
+   "derived": [
+    "drv.motion.circulates_clockwise_about"
+   ],
+   "justification": "Travel 'in a counterclockwise direction' about the roundabout is violated where the vehicle's travel within it turns the other way: drv.motion.circulates_clockwise_about(s, r) holds where s's velocity has a clockwise component about r's reference point beyond the speed tolerance. The circulatory roadway is, by DEF-LVMC-11-02-040, the part \"used by vehicles to travel counterclockwise around a central island\", so the sense is taken about the roundabout's centre. The concept reads the velocity (kin.velocity), not the heading, so a vehicle pointing one way and moving the other is judged by its motion."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) whose footprint overlaps a roundabout region r (st.roundabout, rel.occupies) at the observation.",
+ "obligation": "For every roundabout region r the subject's footprint overlaps at the observation, the subject does not travel clockwise about r's reference point: drv.motion.circulates_clockwise_about(s, r), with speed_tolerance p.halt_speed_tolerance, is false. Violated where it holds for some such r; compliant where it is false for every one; unknown where it is unknown for one and holds for none.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "a5",
+   "why": "The counterclockwise sense is taken about the roundabout region's reference point (st.region_geometry), read as the centre about which its circulatory roadway turns. Motion straight toward or away from that point (entering or leaving the circulatory roadway) has no clockwise component and is not judged against the direction; only a clockwise component beyond the speed tolerance violates.",
+   "kind": "reading"
+  },
+  {
+   "span": "a4",
+   "why": "The 'travel' and 'operation' of a vehicle are read through its controlled motion, whoever or whatever is at its controls; the duty binds that vehicle's motion.",
+   "kind": "observable_reading",
+   "category": "agency"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "s, a vehicle, has its footprint on roundabout r; r's reference point lies due west of s; s moves due south well above the halt speed tolerance: its travel turns clockwise about the roundabout."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same place; s moves due north well above the halt speed tolerance: counterclockwise travel about the roundabout."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "s travels on a lane outside every roundabout region: rel.occupies of s on any st.roundabout region is false."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "s has its footprint on r; its velocity is not observed: the sense of its travel cannot be decided.",
+   "masked": [
+    "kin.velocity"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "s has its footprint on r and moves straight toward r's reference point (entering the circulatory roadway): no clockwise component, compliant."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement resolution of vehicle tracking sources; proposed this iteration by LVMC_11_12_070_A_o1"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.circulates_clockwise_about": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

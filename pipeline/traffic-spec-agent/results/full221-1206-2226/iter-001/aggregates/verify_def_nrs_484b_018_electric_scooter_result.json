@@ -1,0 +1,47 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "{\n  \"aggregate_id\": \"DEF-NRS-484B-018::electric_scooter\",\n  \"classifications\": [\n    {\n      \"class\": \"ru.bicycle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Admission of bicycles is unsettled, and the quoted covering contract guarantees exhaustive listing only for scooters confirmed under both definitions, not under the reviewed definition alone.\"\n    },\n    {\n      \"class\": \"ru.bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Both branches of the bus definition require a vehicle under NRS 484A.320, which excludes electric scooters under the equivalent NRS 484A.082 definition.\"\n    },\n    {\n      \"class\": \"ru.child\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a pedestrian person, whereas the admitting words require a vehicle.\"\n    },\n    {\n      \"class\": \"ru.commercial_motor_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Excluding electric scooters from the drawing motor vehicle does not establish exclusion of a combination tracked as one road user, whose qualification and complete coverage remain unsettled.\"\n    },\n    {\n      \"class\": \"ru.electric_bicycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries NRS 484B.017, whose express electric-scooter exception uses the definition under review.\"\n    },\n    {\n      \"class\": \"ru.electric_scooter\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The quoted legal-classification contract expressly carries the reviewed definition, so every member satisfies its defining conditions.\"\n    },\n    {\n      \"class\": \"ru.emergency_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"An authorized emergency vehicle must be a vehicle under NRS 484A.320, which excludes the electric-scooter kind defined equivalently in NRS 484A.082.\"\n    },\n    {\n      \"class\": \"ru.fire_apparatus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract restricts fire apparatus to motor vehicles, a kind that excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.limousine\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried limousine definition requires a motor vehicle, whose applicable definition expressly excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.moped\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried moped definitions expressly exclude electric scooters defined by provisions admitting the same road users as the reviewed definition.\"\n    },\n    {\n      \"class\": \"ru.motor_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The class contract expressly excludes electric scooters from the motor-vehicle kind it describes.\"\n    },\n    {\n      \"class\": \"ru.motorcycle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"Every member carries NRS 486.041, which expressly excludes electric scooters under the equivalent NRS 482.0295 definition.\"\n    },\n    {\n      \"class\": \"ru.official_vehicle\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract permits this class only for a road user classified as a motor vehicle, a kind that excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.pedestrian\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract makes the person the road user and expressly prevents a vehicle-limited definition from admitting that person through a mobility device.\"\n    },\n    {\n      \"class\": \"ru.pedestrian_with_white_cane_or_guide_animal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"This class describes a pedestrian person rather than the vehicle required by the admitting words.\"\n    },\n    {\n      \"class\": \"ru.rail_vehicle\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Admission of rail devices is unsettled, and the quoted covering contract guarantees exhaustive listing only for scooters confirmed under both definitions, not under the reviewed definition alone.\"\n    },\n    {\n      \"class\": \"ru.school_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried school-bus definition requires a motor vehicle, whose applicable definition expressly excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.taxicab\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried taxicab definition requires a motor vehicle, whose applicable definition expressly excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.tour_or_shuttle_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried tour-or-shuttle-bus definition requires a motor vehicle, whose applicable definition expressly excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.tow_car\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried tow-car definition requires a motor vehicle, whose applicable definition expressly excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.trailer\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The contract describes a drawn vehicle without motor power, not a vehicle with the electric motor required by the reviewed definition.\"\n    },\n    {\n      \"class\": \"ru.transit_bus\",\n      \"verdict\": \"supported\",\n      \"reason\": \"An RTC bus must be a vehicle under NRS 484A.320, which excludes electric scooters under the equivalent NRS 484A.082 definition.\"\n    },\n    {\n      \"class\": \"ru.trimobile\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried trimobile definition requires a motor vehicle, whose applicable definition expressly excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.truck\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The carried truck definition requires a motor vehicle, whose applicable definition expressly excludes electric scooters.\"\n    },\n    {\n      \"class\": \"ru.vehicle_combination\",\n      \"verdict\": \"underdetermined\",\n      \"reason\": \"Admission of combinations is unsettled, and the quoted covering contract guarantees exhaustive listing only for scooters confirmed under both definitions, not under the reviewed definition alone.\"\n    }\n  ]\n}",
+  "num_turns": 1,
+  "duration_ms": 143955,
+  "total_cost_usd": null,
+  "usage": {
+   "input_tokens": 15418,
+   "input_tokens_details": {
+    "cache_write_tokens": 15415,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 15415
+    },
+    "audio_tokens": null,
+    "cached_tokens_details": null,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": null
+   },
+   "output_tokens": 6733,
+   "output_tokens_details": {
+    "reasoning_tokens": 5423,
+    "audio_tokens": null,
+    "text_tokens": null
+   },
+   "total_tokens": 22151,
+   "cost": null
+  },
+  "vendor": "openai",
+  "model": "openai/openai/gpt-6.1-sol",
+  "response_id": "resp_wtmf7jQfibO9eLNxqfQsDvDwI4yxXyA_uKMOjwYXDx-uI2xd-EV1xI-ImLKJqzKxyVMCtvO6G7Ti5ntXflHAsqv3pG3TXcQsVSCH4jm0GU1Zgfy_V0xuC4qAvmU70qSuNwmON3kpMFQ_-G9uO0aPzOnGCzgR-NGVQ5_ymoh8cI3z0QMtIlHTPHbMeBqGB5HWo8YjlAaNLg5EUGHGL-h1NEFZ7kiOXxl0RiGzWQPQld3jQI7RCxjNnfW87tGfMHpFFah4UCXqRSGpHinarL6dpgNoMukPNnCJj3JayyYpifOJnrLeDkXgUWTm74CZZaJUkUi3J90I3LUdTns1MVwGfqpefu2ZQ-TB_srgM1ef4U-TX6pm483Orp1mNGCmGdwEKyoUQH5h2GIGTgH24Zvbx3oc0599AXMxIHvXMCTFR9smm58=",
+  "status": "completed",
+  "incomplete_details": null
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 236120,
+  "stop_reason": "end_turn",
+  "session_id": "25a41ac4-79c3-4594-a167-b9134bedd707",
+  "total_cost_usd": 1.9520311799999999,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 132168,
+   "cache_read_input_tokens": 873289,
+   "output_tokens": 27125,
+   "output_tokens_details": {
+    "thinking_tokens": 16289
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 132168,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 766,
+     "cache_read_input_tokens": 133981,
+     "cache_creation_input_tokens": 2898,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2898
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 27125,
+    "cacheReadInputTokens": 873289,
+    "cacheCreationInputTokens": 132168,
+    "webSearchRequests": 0,
+    "costUSD": 1.9520311799999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16289,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 132168,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`NRS_484B_560_7a` passed the gate with **OK** on the first run (1 of 6), with 13 witnesses. After that run I only added a comment to the rule file's header, so the formulas the gate accepted are unchanged. The harness will re-run the gate on the final files.\n\n**The rule** (`NRS_484B_560_7a.lean`):\n- **Who it covers:** the subject `s` is a vehicle under DEF-NRS-484A-320.\n- **When it applies:** `s`'s footprint has overlapped a railroad crossing, and its body has stayed less than 15 ft from the crossing since. Once the body is 15 ft past, the car has \"completely crossed\" and the rule no longer applies.\n- **When it is violated:** `s` is at rest, and the halt has a cause from the law:\n  - a road user of traffic is in its path ahead within the standstill gap (no space on the far side), or\n  - the throttle is above its resolution while the car doesn't move (insufficient undercarriage clearance).\n- **When the halt is excused:** none of the definition's exceptions holds:\n  - stopping to avoid a conflict, using the two closest-approach primitives;\n  - a police officer directing it to stop, on a travel region it occupies;\n  - a halt at the entrance mark of a lane governed by a stop sign or a red signal.\n\n**The witnesses:** I built the six planned ones (forbid, permit, idle, blind, branch_1, branch_2). I added seven more so that every part of the formula changes at least one verdict:\n- a car ahead but beyond the standstill gap → compliant;\n- a car close by but not in `s`'s path → compliant;\n- a car closing from behind, a real conflict → compliant;\n- an oncoming car passing 3.5 m to the side, no conflict → violated;\n- a stop sign at the lane's entrance mark → compliant;\n- a red signal there → compliant;\n- a green signal there → violated.\n\nIn `permit`, the car crosses and then stops with its rear 20 ft past the crossing, which shows the rule stops applying beyond 15 ft.\n\nI declared no narrowings, because every choice I made is one the record already states. I found no defect in the node, so there is no `node_report.json` or `dependency_defect.json`. `task_result.md` in the working directory has the run log and the choices.",
+  "ttft_ms": 25869,
+  "type": "result",
+  "duration_ms": 253140,
+  "uuid": "046dda6d-495b-4c46-b009-6c485bdc295c",
+  "ttft_stream_ms": 1493,
+  "time_to_request_ms": 474,
+  "first_content_frame_ms": 1494,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 27125,
+    "cacheReadInputTokens": 873289,
+    "cacheCreationInputTokens": 132168,
+    "webSearchRequests": 0,
+    "costUSD": 1.9520311799999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 16289,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 132168,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T20:01:21.347Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

@@ -1,0 +1,277 @@
+{
+ "node_id": "NRS_484B_290_o3",
+ "law_refs": [
+  "NRS-484B-290"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "A person who is blind and who is on foot and using a service animal or carrying a cane or walking stick white in color, or white tipped with red",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "has the right-of-way when entering or when on a highway, street or road",
+   "role": "condition"
+  },
+  {
+   "id": "s3",
+   "text": "of this State",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "Any driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s5",
+   "text": "who approaches or encounters such a person",
+   "role": "trigger"
+  },
+  {
+   "id": "s6",
+   "text": "shall yield the right-of-way",
+   "role": "sibling"
+  },
+  {
+   "id": "s7",
+   "text": "come to a full stop, if necessary",
+   "role": "sibling"
+  },
+  {
+   "id": "s8",
+   "text": "and take precautions before proceeding",
+   "role": "obligation"
+  },
+  {
+   "id": "s9",
+   "text": "to avoid a crash or injury to the person",
+   "role": "standard"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.pedestrian_with_white_cane_or_guide_animal"
+   ],
+   "derived": [],
+   "justification": "The class's contract denotes 'a pedestrian the source records as wholly or partially blind, identified by carrying a white or white-and-red cane or walking stick, being accompanied by a guide or service animal, or being led or assisted by another person'. The ontology reads the marks of a blind pedestrian together ('a law that names fewer of the marks is read with all of them') and reads words that such a pedestrian is on foot through the class, which 'describes a pedestrian person'. The class states no not-a-stand-in clause. The words describe the protected person, the binder p."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [],
+   "justification": "st.highway is 'the entire public way between its boundary lines, including sidewalks and shoulders', as DEF-NRS-484A-095 defines a highway ('the entire width between the boundary lines of every way'); a street ('every highway inside the territorial limits of a city', DEF-NRS-484A-265) and a road ('every highway outside the territorial limits of a city', DEF-NRS-484A-215) are highways, so the one atom carries the three words. Its 'Not a stand-in for: the roadway' does not apply: the words name the whole way. rel.occupies ('a road user's footprint overlaps a lane / region') anchors p on that region: 'when on' is the overlap at the observation and 'when entering' its first observation."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' claims the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway'). 'driver' is no aggregate (DEF-NRS-484A-080): it is read through the vehicle's controlled motion."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "prim.closest_approach_within",
+    "rel.surface_gap"
+   ],
+   "derived": [],
+   "justification": "'approaches': prim.closest_approach_within holds where 'under constant velocities, the centres of two road users approach each other at some time between the observation and the horizon', the horizon being p.pedestrian_crossing_conflict_horizon; it is read only as the approach the words name, never as contact or a danger of a crash, so its not-a-stand-in clause does not apply. 'encounters': rel.surface_gap ('distance between the nearest points of two bodies') below p.pedestrian_encounter_reach. 'such a person' is the binder p. Same applicability as NRS_484B_290_o1."
+  },
+  {
+   "span": "s8",
+   "atoms": [],
+   "derived": [
+    "drv.motion.at_rest"
+   ],
+   "justification": "'proceeding' is the vehicle moving on after a halt: the observation at which drv.motion.at_rest ('complete cessation from movement', within p.halt_speed_tolerance) held at the observation before and does not hold here. The precautions owed before it are bounded by the standard span that follows."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "s9",
+   "standard": "take precautions ... to avoid a crash or injury to the person",
+   "concepts": [
+    "rel.contact",
+    "prim.closest_approach_within",
+    "prim.closest_approach_distance",
+    "drv.interaction.in_path_ahead",
+    "rel.surface_gap"
+   ],
+   "params": [
+    "p.pedestrian_crossing_conflict_horizon",
+    "p.pedestrian_crossing_conflict_clearance",
+    "p.pedestrian_encounter_reach"
+   ],
+   "convention": "traffic-conflict technique: the precautions are read through the outcome they secure; the vehicle never touches the person (rel.contact), and it moves on from rest only where the person is not in its path ahead within the encounter reach (AASHTO perception-reaction distance at urban speed) and its approach does not bring the centres within the conflict clearance within the time-to-collision horizon",
+   "surrogate": true
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "s3",
+   "why": "The words name the State whose law this is; every rule of this corpus is Nevada law applied to the ways it governs, so the driver's duty is the same whether or not a scene states it.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  },
+  {
+   "name": "p",
+   "class_elements": [
+    "ru.pedestrian_with_white_cane_or_guide_animal"
+   ]
+  }
+ ],
+ "applicability": "Road user p is of the blind-pedestrian class (ru.pedestrian_with_white_cane_or_guide_animal) and its footprint overlaps a highway region (rel.occupies, st.highway); vehicle s approaches p (under constant velocities their centres approach each other within p.pedestrian_crossing_conflict_horizon: prim.closest_approach_within) or encounters p (the gap between their bodies, rel.surface_gap, is below p.pedestrian_encounter_reach). This is the applicability of NRS_484B_290_o1, word for word.",
+ "obligation": "s does not touch p (rel.contact false); and at an observation at which s proceeds (drv.motion.at_rest held at the previous observation and does not hold here), p does not lie in s's path ahead (drv.interaction.in_path_ahead) with the gap between their bodies below p.pedestrian_encounter_reach, and s's approach to p does not bring their centres within p.pedestrian_crossing_conflict_clearance within p.pedestrian_crossing_conflict_horizon (prim.closest_approach_within with prim.closest_approach_distance). At an observation at which s does not proceed, only the contact condition is judged.",
+ "params": [
+  "p.halt_speed_tolerance",
+  "p.pedestrian_crossing_conflict_horizon",
+  "p.pedestrian_crossing_conflict_clearance",
+  "p.pedestrian_encounter_reach"
+ ],
+ "narrowings": [
+  {
+   "span": "s4",
+   "why": "'driver' is read through the vehicle's controlled motion: a vehicle moving on the road is taken to be driven, and the duty binds its conduct whoever or whatever is at its controls.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s9",
+   "why": "'precautions' names no factor; it is read only through the outcome the words name (no crash with the person) and the conflict and path checks at the moment the vehicle moves on from rest. Precautions taken while moving without a prior halt are judged by the contact check alone, the conflict while moving being NRS_484B_290_o1's.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A vehicle has halted for a blind pedestrian crossing in front of it; while the pedestrian is still in its path ahead within the encounter reach, the vehicle starts moving."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The vehicle waits at rest until the blind pedestrian has left its path and is beyond the conflict clearance, then moves on without contact."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A blind pedestrian stands on the sidewalk behind a vehicle that drives away: no approach and the gap exceeds the encounter reach."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "As in forbid, but the bearing of the pedestrian from the vehicle is not observed when the vehicle moves on, so whether the pedestrian is in its path ahead is unknown; its heading, contact and the gap between the bodies are not observed either.",
+   "masked": [
+    "rel.bearing",
+    "kin.heading",
+    "rel.contact",
+    "rel.surface_gap"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "violated",
+   "narrative": "A vehicle moving slowly past a blind pedestrian on the roadway touches the pedestrian's body without having halted."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed measurement noise floor of the acquisition profile"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_horizon",
+   "unit": "s",
+   "value": 3.0,
+   "convention": "time-to-collision horizon of the traffic-conflict technique for a pedestrian crossing in front of a vehicle: an approach to the conflict clearance within it is a danger of a crash",
+   "source": "traffic conflict technique, time-to-collision thresholds"
+  },
+  {
+   "name": "p.pedestrian_crossing_conflict_clearance",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "centre distance at closest approach below which a vehicle's body and a pedestrian would touch or nearly touch: about a passenger car's half-length plus a pedestrian's personal space",
+   "source": "design vehicle dimensions and pedestrian personal-space studies"
+  },
+  {
+   "name": "p.pedestrian_encounter_reach",
+   "unit": "m",
+   "value": 15.0,
+   "convention": "largest gap between a vehicle's body and a pedestrian's body at which the vehicle has come upon the pedestrian, and at which a pedestrian in the vehicle's path ahead leaves it no room to move on without stopping: about the distance a vehicle covers at urban speed in one perception-reaction time",
+   "source": "AASHTO perception-reaction time at urban speeds"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.interaction.in_path_ahead": {
+   "kind": "formula",
+   "args": [
+    [
+     "a",
+     "track",
+     []
+    ],
+    [
+     "b",
+     "track",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  },
+  "drv.motion.at_rest": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

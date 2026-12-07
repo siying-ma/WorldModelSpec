@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 219337,
+  "stop_reason": "end_turn",
+  "session_id": "728ab06e-f5ae-4f2c-b603-5d40b9ed7d31",
+  "total_cost_usd": 1.9881721200000004,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 126604,
+   "cache_read_input_tokens": 1280466,
+   "output_tokens": 26920,
+   "output_tokens_details": {
+    "thinking_tokens": 10958
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 126604,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 991,
+     "cache_read_input_tokens": 128297,
+     "cache_creation_input_tokens": 3018,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3018
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 26920,
+    "cacheReadInputTokens": 1280466,
+    "cacheCreationInputTokens": 126604,
+    "webSearchRequests": 0,
+    "costUSD": 1.9881721200000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10958,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 126604,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for LVMC_11_52_130_A16 on the first counted run, with 16 witnesses and 1 of the 6 runs used. An earlier skeleton run didn't count against the budget.\n\n**The rule** (`library/TrafficSpec/Rules/LVMC_11/LVMC_11_52_130_A16.lean`):\n- **Who it covers:** `s` must be a vehicle (`DEF-NRS-484A-320::vehicle`) and the subject being judged.\n- **Where it applies:** some elevated structure (bridge, viaduct or tunnel) that `s` occupies, or whose ground distance from `s`'s body is zero. The zero-distance case covers an underpass.\n- **Exceptions, each turning the rule off where it holds:**\n  - **Avoiding conflict (s4):** another road user of the traffic aggregate is in `s`'s path ahead, with the gap between bodies at most `p.queue_standstill_gap`.\n  - **Compliance with law (s5):** `requiredBy .halt \"s\"`.\n  - **Directions (s6):** a police officer directing stop governs a travel region `s` occupies. Or a device directing a halt governs the region `s` occupies and `s` is within `p.stop_point_tolerance` of that region's halting point. The devices are a stop sign, a signal showing a red light, red arrow or flashing red, or a railway signal with lights flashing or gate lowering or down. The halting point is a stop line or crosswalk recorded as marking the lane's entrance, or the intersection the lane enters; for a railway device, a railway crossing also counts.\n- **The duty:** `s` is neither at rest nor standing, both read with `p.halt_speed_tolerance`.\n- **Choices:** I declared no narrowings. The one wording choice is writing \"distance is zero\" as `≤ 0 m`, which is the same thing because the distance is never negative.\n\n**The witnesses:** besides the seven planned ones, I added `branch_2` to `branch_10` so that every exception path is tested (a car close ahead vs. far ahead, a rule requiring the halt, a police officer, stop sign with stop line, red signal with crosswalk, stop sign before an intersection, railway lights, railway gate). For the \"compliance with law\" exception, each witness supplies a small stand-in rule instead of the library. It requires a halt nowhere, except in `branch_4`, where it requires one everywhere.\n\n**Two doubts**, written to `node_report.json` for review:\n- **s2:** \"standing\" can only hold when \"at rest\" holds, so \"at rest or standing\" is the same as \"at rest\" alone. \"Stand or park\" never changes a verdict beyond \"stop\".\n- **s5:** the gate noted that 7 witnesses are not decided when the run's real library is used for the \"compliance with law\" check; it reported this without judging it. On real recordings, that exception may leave verdicts unknown.\n\nThe full log is in `task_result.md` in the working directory.",
+  "ttft_ms": 57008,
+  "type": "result",
+  "duration_ms": 258554,
+  "uuid": "a321b4c1-453a-4a99-9faf-7b22e983d1bb",
+  "ttft_stream_ms": 1252,
+  "time_to_request_ms": 426,
+  "first_content_frame_ms": 1252,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 26,
+    "outputTokens": 26920,
+    "cacheReadInputTokens": 1280466,
+    "cacheCreationInputTokens": 126604,
+    "webSearchRequests": 0,
+    "costUSD": 1.9881721200000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10958,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 126604,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T18:38:59.385Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

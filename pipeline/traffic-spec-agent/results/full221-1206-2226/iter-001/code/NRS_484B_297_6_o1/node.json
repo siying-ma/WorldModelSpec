@@ -1,0 +1,328 @@
+{
+ "node_id": "NRS_484B_297_6_o1",
+ "law_refs": [
+  "NRS-484B-297-6"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "p1",
+   "text": "6.",
+   "role": "boilerplate"
+  },
+  {
+   "id": "p2",
+   "text": "A pedestrian",
+   "role": "subject"
+  },
+  {
+   "id": "p3",
+   "text": "walking or otherwise traveling on a sidewalk",
+   "role": "trigger"
+  },
+  {
+   "id": "p4",
+   "text": "who encounters an obstruction to his or her mobility on the sidewalk, including, without limitation, a short section of the sidewalk that is missing or impassable",
+   "role": "trigger"
+  },
+  {
+   "id": "p5",
+   "text": "may proceed",
+   "role": "trigger"
+  },
+  {
+   "id": "p6",
+   "text": "with due care",
+   "role": "condition"
+  },
+  {
+   "id": "p7",
+   "text": "on the immediately adjacent highway",
+   "role": "trigger"
+  },
+  {
+   "id": "p8",
+   "text": "to move around such an obstruction",
+   "role": "trigger"
+  },
+  {
+   "id": "p9",
+   "text": "Such a pedestrian:",
+   "role": "subject"
+  },
+  {
+   "id": "p10",
+   "text": "(a) Must walk or otherwise travel as far to the side of the highway near the sidewalk",
+   "role": "obligation"
+  },
+  {
+   "id": "p11",
+   "text": "as possible",
+   "role": "standard"
+  },
+  {
+   "id": "p12",
+   "text": "(b) May walk or otherwise travel on the highway in the direction he or she was walking or traveling on the sidewalk, regardless of the direction of traffic",
+   "role": "condition"
+  },
+  {
+   "id": "p13",
+   "text": "(c) May walk or otherwise travel in a lane provided for bicycles, electric bicycles or electric scooters if the area between the lane and the sidewalk is impassable",
+   "role": "exception"
+  },
+  {
+   "id": "p14",
+   "text": "and",
+   "role": "boilerplate"
+  },
+  {
+   "id": "p15",
+   "text": "(d) Must return to the sidewalk as soon as practicable",
+   "role": "sibling"
+  }
+ ],
+ "elements": [
+  {
+   "span": "p2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'pedestrian' is a defined term; its applicable definition DEF-NRS-484A-165 ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device') is admitted as the aggregate DEF-NRS-484A-165::pedestrian. ru.aggregate is 'membership of a legal aggregate'; it is not used for a relational role."
+  },
+  {
+   "span": "p3",
+   "atoms": [
+    "rel.occupies",
+    "st.sidewalk"
+   ],
+   "derived": [],
+   "justification": "st.sidewalk 'area for pedestrians between roadway and property line' is the sidewalk the pedestrian travels on; rel.occupies 'a road user's footprint overlaps a lane / region (... sidewalk ...)' anchors the pedestrian on it. It is read at the observation at which the pedestrian left that sidewalk, the anchor of its detour, and in the condition that it has overlapped no sidewalk since. Not a crosswalk: the words say sidewalk."
+  },
+  {
+   "span": "p4",
+   "atoms": [
+    "st.impassable_section",
+    "st.region_geometry"
+   ],
+   "derived": [],
+   "justification": "st.impassable_section 'a section of a sidewalk, or of the ground beside a roadway where a pedestrian would walk, that a pedestrian cannot traverse on foot (missing, broken, closed or too narrow), as the source records it, as a region' is an obstruction to the pedestrian's mobility on the sidewalk, the words' own example being 'a short section of the sidewalk that is missing or impassable' (the size is no condition: 'including, without limitation'). 'encounters' is read as the pedestrian's body coming within p.obstruction_reach of the section, by st.region_geometry 'the ground distance from a road user's body outline to it'. The exclusion 'Not a stand-in for: an obstruction (st.obstruction)' does not bite: the words turn on an obstruction to mobility, which is the section the pedestrian cannot traverse, not on an object being there."
+  },
+  {
+   "span": "p5",
+   "atoms": [
+    "rel.occupies",
+    "st.travel_region"
+   ],
+   "derived": [],
+   "justification": "the pedestrian that has proceeded is on the highway off the sidewalk: its footprint overlaps (rel.occupies) a travel region, st.travel_region 'the union of the kinds a device can govern ...: a lane ..., a bicycle lane or path, a roadway ..., a shoulder, or an intersection'; a sidewalk is no travel region, so the region is the part of the highway it proceeds on."
+  },
+  {
+   "span": "p7",
+   "atoms": [
+    "st.highway",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "'the immediately adjacent highway' is the way the sidewalk lies on: st.highway 'the entire public way between its boundary lines, including sidewalks and shoulders', and st.on_way 'the public way (a highway region) a structure region lies on' ties the sidewalk left, the impassable section and the travel region now occupied to one and the same highway h. Adjacency is read as lying on that same way."
+  },
+  {
+   "span": "p8",
+   "atoms": [],
+   "derived": [
+    "drv.position.leaves_region"
+   ],
+   "justification": "the purpose of moving around the obstruction is read through the conduct it explains: drv.position.leaves_region ('its footprint does not overlap the region (rel.occupies) here and overlapped it at the previous observation') marks the observation at which the pedestrian left the sidewalk lying on h while within p.obstruction_reach of the impassable section, and the pedestrian has overlapped no sidewalk at any observation since (since)."
+  },
+  {
+   "span": "p9",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'Such a pedestrian' is the pedestrian the trigger describes, of the admitted aggregate DEF-NRS-484A-165::pedestrian."
+  },
+  {
+   "span": "p10",
+   "atoms": [
+    "st.region_geometry",
+    "st.sidewalk",
+    "st.impassable_section",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "'as far to the side of the highway near the sidewalk' is read as the ground distance (st.region_geometry 'the ground distance from a road user's body outline to it (zero when they overlap)') between the pedestrian's body and the nearest sidewalk or impassable section lying on h (st.on_way): the side of the highway near the sidewalk is the side bordered by them. The impassable section counts beside the sidewalk because, where the map cuts the sidewalk at the section, the nearest edge alongside the pedestrian is the section's."
+  },
+  {
+   "span": "p13",
+   "atoms": [
+    "rel.occupies",
+    "st.bicycle_lane_or_path",
+    "st.impassable_section",
+    "st.sidewalk",
+    "st.on_way",
+    "prim.region_lateral_offset"
+   ],
+   "derived": [],
+   "justification": "st.bicycle_lane_or_path 'lane or separate path reserved for bicycles and the devices a jurisdiction groups with them' is the lane provided for bicycles, electric bicycles or electric scooters (the words name the lane's kind, not road users the duty turns on); rel.occupies anchors the pedestrian in one lying on h. 'the area between the lane and the sidewalk is impassable' is read across the pedestrian's heading: an st.impassable_section ('that a pedestrian cannot traverse on foot') lying on h whose signed lateral offset from the pedestrian (prim.region_lateral_offset 'the signed lateral offset (m, left positive) of a structure region from a road user') has the sign of a sidewalk's lying on h and no greater magnitude, so that it lies between the pedestrian in the lane and that sidewalk."
+  }
+ ],
+ "operationalizations": [
+  {
+   "span": "p11",
+   "standard": "as possible",
+   "concepts": [
+    "st.region_geometry"
+   ],
+   "params": [
+    "p.detour_side_offset"
+   ],
+   "convention": "pedestrian edge position: a pedestrian walking around a sidewalk obstruction keeps as far to the sidewalk side as possible where its body lies within a gutter pan width plus a shy distance of the sidewalk edge",
+   "surrogate": false
+  }
+ ],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [
+  {
+   "span": "p13",
+   "name": "travel_in_bicycle_lane",
+   "kind": "permits",
+   "situation": "The pedestrian, on the highway since it left a sidewalk lying on that highway while within p.obstruction_reach of an impassable section lying on it and off every sidewalk since, overlaps a bicycle lane or path lying on that highway, and an impassable section lying on that highway lies across its heading between it and a sidewalk lying on that highway (their signed lateral offsets of one sign, the section's of no greater magnitude): it may walk or travel in that lane."
+  }
+ ],
+ "purposes": [],
+ "residues": [
+  {
+   "span": "p6",
+   "why": "'with due care' qualifies only the permission to proceed on the highway; the duty of (a) binds a pedestrian that has proceeded on the highway around the obstruction whether or not it did so with due care, so the duty is the same either way.",
+   "scope": "none"
+  },
+  {
+   "span": "p12",
+   "why": "(b) permits the pedestrian to travel in either direction regardless of the direction of traffic; the duty of (a) to keep to the sidewalk side is the same whichever direction the pedestrian travels.",
+   "scope": "none"
+  }
+ ],
+ "exception_kinds": [
+  {
+   "span": "p13",
+   "kind": "meets_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "The pedestrian s overlaps no sidewalk at the observation and, for some highway h: s's footprint overlaps a travel region lying on h; and since the latest observation at which s left a sidewalk lying on h (drv.position.leaves_region) while its body was within p.obstruction_reach of an impassable section lying on h (st.region_geometry), s has overlapped no sidewalk at any observation (since).",
+ "obligation": "For every highway h selected as in the applicability (re-bound with its whole selection): the ground distance between s's body and some sidewalk or impassable section lying on h is at most p.detour_side_offset; or (exception (c), case travel_in_bicycle_lane) s's footprint overlaps a bicycle lane or path lying on h and some impassable section lying on h lies across s's heading between s and some sidewalk lying on h: the prim.region_lateral_offset of the section and of the sidewalk from s are of one sign and the section's magnitude is at most the sidewalk's.",
+ "params": [
+  "p.obstruction_reach",
+  "p.detour_side_offset"
+ ],
+ "narrowings": [
+  {
+   "span": "p8",
+   "why": "the purpose of moving around the obstruction is read through the conduct it explains: the pedestrian left the sidewalk at the impassable section and has stayed off every sidewalk since",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "p11",
+   "why": "'as possible' is read through the side offset to the sidewalk and the bicycle-lane provision of (c) only: other things at the edge that make walking there impossible (a parked vehicle, standing water) are not read",
+   "kind": "reading"
+  },
+  {
+   "span": "p10",
+   "why": "an obstruction to the pedestrian's mobility is read only where the source records an impassable section; an object that impedes one pedestrian (a wheelchair user) but leaves the section traversable on foot does not trigger the duty",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A pedestrian walks on a sidewalk, comes up to an impassable section of it, steps onto the roadway of the same highway and walks in the general lane with its body 3 m from the sidewalk edge and the impassable section; no bicycle lane is there."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "Same detour, the pedestrian walks in the gutter with its body 0.4 m from the sidewalk edge, within p.detour_side_offset."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The pedestrian walks on the sidewalk; it has not left it."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "The pedestrian is on the roadway after leaving the sidewalk, but the boundary of the impassable section and of the sidewalk is not recorded, so neither the encounter nor the distance to the sidewalk can be read.",
+   "masked": [
+    "st.region_geometry"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "compliant",
+   "narrative": "After leaving the sidewalk at the impassable section, the pedestrian walks in a bicycle lane 2.5 m from the sidewalk; a recorded impassable strip of ground lies between the lane and the sidewalk, on the pedestrian's sidewalk side and nearer than the sidewalk."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "The pedestrian steps off the sidewalk onto the roadway far from any impassable section (no obstruction encountered) and walks 3 m from the curb."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.obstruction_reach",
+   "unit": "m",
+   "value": 3.0,
+   "convention": "ground distance between a pedestrian's body and an impassable section of the sidewalk within which the pedestrian has come up to it or walks alongside it: a sidewalk width plus a step",
+   "source": "pedestrian facility design guidance (AASHTO Guide for the Planning, Design, and Operation of Pedestrian Facilities)"
+  },
+  {
+   "name": "p.detour_side_offset",
+   "unit": "m",
+   "value": 1.0,
+   "convention": "largest ground distance between the body of a pedestrian walking on the highway around a sidewalk obstruction and the sidewalk edge at which it keeps as far to that side as possible: a gutter pan width plus a pedestrian's shy distance from the curb",
+   "source": "pedestrian facility design guidance (AASHTO Guide for the Planning, Design, and Operation of Pedestrian Facilities)"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.position.leaves_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

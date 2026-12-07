@@ -1,0 +1,283 @@
+{
+ "node_id": "NRS_484B_403_3",
+ "law_refs": [
+  "NRS-484B-403-3"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "3. The driver of a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s2",
+   "text": "shall not make a U-turn",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "in a business district",
+   "role": "condition"
+  },
+  {
+   "id": "s4",
+   "text": "except at an intersection",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "or on a divided highway",
+   "role": "exception"
+  },
+  {
+   "id": "s6",
+   "text": "where an appropriate opening or crossing place exists",
+   "role": "exception"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the admitted aggregate DEF-NRS-484A-320::vehicle ('every device in, upon or by which any person or property is or may be transported or drawn upon a highway, except ...'); claimed as the aggregate, never expanded into classes. 'The driver of' names who controls the vehicle, read through the vehicle's controlled motion (agency reading, disclosed). Mapping index: 'The driver of a vehicle' -> the same aggregate."
+  },
+  {
+   "span": "s2",
+   "atoms": [
+    "rel.occupies",
+    "st.highway"
+   ],
+   "derived": [
+    "drv.motion.turns_to_opposite_direction"
+   ],
+   "justification": "'U-turn' is defined by DEF-NRS-484B-077: 'the turning of a vehicle upon a highway so as to proceed in the opposite direction, whether accomplished by one continuous movement or not'. drv.motion.turns_to_opposite_direction is the concept built on that definition ('turned so as to proceed in the opposite direction ... observed on its heading', with a heading-change band and a window that counts several movements alike), as the index maps 'shall not make a U-turn' (NRS_484B_363_3). The definition's 'upon a highway' is carried beside the concept: s's footprint overlaps (rel.occupies: 'a road user's footprint overlaps a lane / region') a region of kind st.highway ('the entire public way between its boundary lines') at some observation while the turn is under way; st.highway is not a stand-in for the roadway here because the definition names the highway."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "rel.occupies",
+    "st.intersection"
+   ],
+   "derived": [],
+   "justification": "'at an intersection': DEF-NRS-484A-105 'the area embraced within the prolongation or connection of the lateral curb lines ... of the roadways of two highways which join', 'The junction of an alley with a street, road or highway shall not constitute an intersection'; st.intersection is 'the region where two roadways meet, bounded by the prolongation of their edges; a junction where an alley meets another way ... is no intersection', which makes the definition's alley exclusion itself. Read as s's footprint overlapping an intersection region (rel.occupies) throughout the turn while it is under way; the contract's 'not a stand-in for a crosswalk or a stop line' does not bite since the words name the intersection. Index: 'within an intersection' -> rel.occupies, st.intersection."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.highway",
+    "st.median_or_divider",
+    "st.on_way"
+   ],
+   "derived": [],
+   "justification": "'on a divided highway': DEF-NRS-484A-070 'a highway divided into two or more roadways by means of a physical barrier or dividing section'. Read as s's footprint overlapping (rel.occupies) a highway region h (st.highway) on which a region of kind st.median_or_divider ('physical barrier or dividing section between roadways') lies (st.on_way: 'the public way ... a structure region lies on'), throughout the turn while it is under way. st.on_way is not used for nearness: the median is recorded as lying on h."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "rel.occupies",
+    "st.median_or_divider"
+   ],
+   "derived": [],
+   "justification": "'where an appropriate opening or crossing place exists': st.median_or_divider carries an 'opening attribute where a crossover exists'. Read as: s's footprint overlaps (rel.occupies) a median region lying on the same highway h of s5 whose opening attribute is set, at some observation while the turn is under way (the turn is made through the opening). 'appropriate' is the legal status of the crossover, read through its presence on the map (observable_reading, status, disclosed)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [
+  {
+   "span": "s3",
+   "id": "asm.in_business_district",
+   "meaning": "the trace's scene lies within a business district"
+  }
+ ],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s5",
+   "kind": "lifts_duty"
+  },
+  {
+   "span": "s6",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "s is a vehicle; the trace declares asm.in_business_district; and the turn is not excepted: it is not the case that s's footprint overlaps an intersection at every observation while the turn is under way, nor that s's footprint overlaps a highway h on which a median lies at every observation while the turn is under way and overlaps a median region lying on h with its opening attribute set at some observation while the turn is under way.",
+ "obligation": "At the observation at which drv.motion.turns_to_opposite_direction(s) with window p.u_turn_window and reversal_heading_min p.u_turn_heading_min rises (the U-turn is recognized), the rule is violated where s's footprint overlapped a highway at some observation while the turn was under way (from the observation at which the windowed heading change began to accumulate, the heading changing: |kin.yaw_rate| above p.yaw_rate_resolution); at every other observation the rule is compliant.",
+ "params": [
+  "p.u_turn_window",
+  "p.u_turn_heading_min",
+  "p.yaw_rate_resolution"
+ ],
+ "narrowings": [
+  {
+   "span": "s1",
+   "why": "'The driver of' is read through the vehicle's controlled motion; the duty binds the vehicle's conduct whoever or whatever controls it.",
+   "kind": "observable_reading",
+   "category": "agency"
+  },
+  {
+   "span": "s6",
+   "why": "'appropriate' opening or crossing place: its status as a crossover provided for turning is read through the opening the map records on the median.",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "asm.in_business_district declared true; s, a vehicle, travels mid-block on a highway with no intersection and no median, and its heading changes by 180 deg within 12 s (kin.yaw_rate about 15 deg/s): the U-turn is recognized while its footprint overlaps the highway."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "asm.in_business_district declared true; s travels straight along the highway with kin.yaw_rate 0 throughout; no turn to the opposite direction is recognized."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "asm.in_business_district declared false; s makes the same mid-block U-turn on a highway."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "asm.in_business_district declared true; s travels on the highway mid-block, its yaw rate is not observed, so the heading change over the window is unknown.",
+   "masked": [
+    "kin.yaw_rate"
+   ]
+  },
+  {
+   "name": "occasion_s4",
+   "expected": "violated",
+   "narrative": "Business district; s begins the U-turn mid-block and its footprint first overlaps an intersection only during the last part of the turn: the exception's place does not hold throughout the turn."
+  },
+  {
+   "name": "occasion_s4_outside",
+   "expected": "not_applicable",
+   "narrative": "Business district; s, travelling mid-block before the turn, enters an intersection and makes the whole U-turn with its footprint overlapping the intersection at every observation of the turn."
+  },
+  {
+   "name": "occasion_s5",
+   "expected": "violated",
+   "narrative": "Business district; s turns through a median opening but its highway carries a median only for the first part of the turn: s's footprint lies off any highway on which a median lies for the rest of the turn, and no intersection is overlapped."
+  },
+  {
+   "name": "occasion_s5_outside",
+   "expected": "not_applicable",
+   "narrative": "Business district; s, on a highway on which a median lies, makes the U-turn through a median region whose opening attribute is set, on that highway at every observation of the turn."
+  },
+  {
+   "name": "occasion_s6",
+   "expected": "not_applicable",
+   "narrative": "Business district; s on a divided highway throughout the turn overlaps the median region with its opening set during the middle part of the turn only."
+  },
+  {
+   "name": "occasion_s6_outside",
+   "expected": "violated",
+   "narrative": "Business district; s on a divided highway crosses the median opening before the turn begins, then makes the U-turn mid-block elsewhere on the highway without overlapping any opening or intersection while the turn is under way."
+  }
+ ],
+ "occasion": {
+  "act": "drv.motion.turns_to_opposite_direction",
+  "boundary": "window",
+  "window": "p.u_turn_window",
+  "under_way": {
+   "words": "shall not make a U-turn",
+   "atoms": [
+    "kin.yaw_rate"
+   ],
+   "derived": [],
+   "justification": "An observation lies inside the U-turn where it lies within the window behind the recognition from the observation at which the heading change began to accumulate, s's heading changing there (|kin.yaw_rate| above p.yaw_rate_resolution); kin.yaw_rate is s's own motion ('rate of change of heading'), not a place, so it tells the turn from the travel before it."
+  },
+  "spans": {
+   "s4": "throughout",
+   "s5": "throughout",
+   "s6": "some_moment"
+  }
+ },
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.u_turn_window",
+   "unit": "s",
+   "value": 20.0,
+   "convention": "time within which a vehicle completes a turn to the opposite direction, in one continuous movement or in several with halts and backing between them (a three-point turn): the window over which its heading change is read",
+   "source": "observed durations of U-turns and three-point turns in urban driving"
+  },
+  {
+   "name": "p.u_turn_heading_min",
+   "unit": "deg",
+   "value": 135.0,
+   "convention": "heading change at or beyond which a turn counts as reversing the direction of travel: midway between a right-angle turn and a full reversal",
+   "source": "geometric convention"
+  },
+  {
+   "name": "p.yaw_rate_resolution",
+   "unit": "deg/s",
+   "value": 1.0,
+   "convention": "yaw-rate resolution of a vehicle's inertial measurement: a magnitude at or below it reads as no turning",
+   "source": "automotive IMU yaw-rate noise floor"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.turns_to_opposite_direction": {
+   "kind": "formula",
+   "args": [
+    [
+     "u",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "window",
+     "s"
+    ],
+    [
+     "reversal_heading_min",
+     "deg"
+    ]
+   ],
+   "act": {
+    "boundary": "window",
+    "onset": "it began within the window behind that observation, at the observation from which the heading change accumulates",
+    "recognition": "The turn is recognized at the observation at which the heading change over the window first enters the band",
+    "extent": "it holds at the later observations while the change over the window stays in the band, and ends when the window no longer holds the turn",
+    "history": "conduct before the window is not read",
+    "window": "window"
+   }
+  }
+ }
+}

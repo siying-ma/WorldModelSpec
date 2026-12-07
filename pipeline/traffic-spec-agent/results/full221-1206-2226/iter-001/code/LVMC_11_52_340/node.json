@@ -1,0 +1,211 @@
+{
+ "node_id": "LVMC_11_52_340",
+ "law_refs": [
+  "LVMC-11-52-340"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-320::vehicle"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "s1",
+   "text": "The City Council may designate parking spaces upon City streets or in City parking facilities for the parking of City vehicles",
+   "role": "condition"
+  },
+  {
+   "id": "s2",
+   "text": "It is unlawful to park",
+   "role": "obligation"
+  },
+  {
+   "id": "s3",
+   "text": "a vehicle",
+   "role": "subject"
+  },
+  {
+   "id": "s4",
+   "text": "other than a City vehicle",
+   "role": "exception"
+  },
+  {
+   "id": "s5",
+   "text": "in any such space",
+   "role": "condition"
+  },
+  {
+   "id": "s6",
+   "text": "that has been duly posted or marked",
+   "role": "condition"
+  }
+ ],
+ "elements": [
+  {
+   "span": "s1",
+   "atoms": [
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "The spaces the Council designates for the parking of City vehicles are st.parking_space, \"marked bay for standing or parking\", of **designation** municipal: the designation attribute records the space as set aside for municipal vehicles. The designation by the Council is read from the space's recorded designation (observable_reading of status); 'City streets' (DEF-NRS-484A-265, \"every highway inside the territorial limits of a city\") and 'City parking facilities' (DEF-LVMC-11-02-050, \"a parking lot, parking garage, or other parking structure or facility which the City owns, operates or maintains\") are the only places the Council's authority reaches, so a space recorded with the municipal designation lies in one of them."
+  },
+  {
+   "span": "s2",
+   "atoms": [],
+   "derived": [
+    "drv.motion.standing"
+   ],
+   "justification": "'park' is DEF-NRS-484A-155: \"the standing of a vehicle, whether occupied or not, otherwise than temporarily for the purpose of and while actually engaged in loading or unloading of merchandise or passengers\"; drv.motion.standing denotes the vehicle at rest with no door open, the open door being the observable conduct of the excepted loading or unloading."
+  },
+  {
+   "span": "s3",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ],
+   "derived": [],
+   "justification": "'vehicle' is the term DEF-NRS-484A-320 defines (\"every device in, upon or by which any person or property is or may be transported or drawn upon a highway\"), admitted as DEF-NRS-484A-320::vehicle."
+  },
+  {
+   "span": "s4",
+   "atoms": [
+    "ru.official_vehicle"
+   ],
+   "derived": [],
+   "justification": "A City vehicle is a vehicle in the City's own service: ru.official_vehicle, \"a motor vehicle in official or contracted road service, identifiable by livery or equipment\", of **kind** municipal; its exclusion 'Not a stand-in for: an emergency vehicle' does not apply, since the words name City vehicles, not emergency vehicles. No defined term 'City vehicle' exists, so no aggregate applies."
+  },
+  {
+   "span": "s5",
+   "atoms": [
+    "rel.occupies",
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "'in any such space': the vehicle's footprint overlaps (rel.occupies, \"a road user's footprint overlaps a lane / region\") a st.parking_space whose designation is municipal, the space s1 describes; the vehicle's own space is read, never a space nearby."
+  },
+  {
+   "span": "s6",
+   "atoms": [
+    "st.parking_space"
+   ],
+   "derived": [],
+   "justification": "'duly posted or marked': st.parking_space is a \"marked bay\" whose **designation** the source records; the recorded municipal designation of the bay is the evidence that it is posted or marked as such (observable_reading of status)."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "standing_or_parking",
+   "span": "s2",
+   "why": "the words forbid vehicles other than City vehicles to park in spaces designated for City vehicles"
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "s4",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-320::vehicle"
+   ]
+  }
+ ],
+ "applicability": "The subject s is a vehicle (ru.aggregate DEF-NRS-484A-320::vehicle) that is not an official vehicle of kind municipal (ru.official_vehicle kind municipal false), and whose footprint overlaps some parking space (rel.occupies over st.parking_space) of designation municipal at the judged observation.",
+ "obligation": "s is not standing (drv.motion.standing, p.halt_speed_tolerance): violated where it is standing in that space, compliant where it is moving or at rest with a door open.",
+ "params": [
+  "p.halt_speed_tolerance"
+ ],
+ "narrowings": [
+  {
+   "span": "s2",
+   "why": "park is read through drv.motion.standing: the loading or unloading the definition excepts is read through the conduct that explains it, a door open while at rest",
+   "kind": "observable_reading",
+   "category": "purpose"
+  },
+  {
+   "span": "s6",
+   "why": "that the space is duly posted or marked, and designated by the Council, is read from the municipal designation the source records for the marked bay",
+   "kind": "observable_reading",
+   "category": "status"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A private passenger car stands with doors closed in a parking space of designation municipal."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "A private passenger car rolls slowly through a parking space of designation municipal at 2 m/s while manoeuvring and leaves it."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "A City maintenance pickup, an official vehicle of kind municipal, stands with doors closed in the municipal space."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A private car is at rest with doors closed, but the source does not report which regions its footprint overlaps.",
+   "masked": [
+    "rel.occupies"
+   ]
+  },
+  {
+   "name": "purpose_standing_or_parking_halt",
+   "expected": "violated",
+   "narrative": "A private car with doors closed is at rest in a parking space of designation municipal."
+  },
+  {
+   "name": "purpose_standing_or_parking_move",
+   "expected": "compliant",
+   "narrative": "The same private car in the same municipal space is moving at 1 m/s as it pulls out."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [
+  {
+   "name": "p.halt_speed_tolerance",
+   "unit": "m/s",
+   "value": 0.1,
+   "convention": "standstill detection: the largest sampled speed of a standing vehicle, the noise floor of the speed measurement",
+   "source": "speed resolution of object-tracking sources used for standstill detection"
+  }
+ ],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {},
+ "planned_on_concepts": {
+  "drv.motion.standing": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ]
+   ],
+   "params": [
+    [
+     "speed_tolerance",
+     "m/s"
+    ]
+   ],
+   "act": null
+  }
+ }
+}

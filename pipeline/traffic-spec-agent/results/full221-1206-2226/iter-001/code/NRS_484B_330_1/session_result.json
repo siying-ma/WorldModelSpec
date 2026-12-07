@@ -1,0 +1,130 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "18155f8ea2114577a027fe072ed3561b",
+ "result": {
+  "duration_api_ms": 179878,
+  "stop_reason": "end_turn",
+  "session_id": "d3ff7cfc-83e4-49d9-8805-c9ba0b227284",
+  "total_cost_usd": 1.5309685600000003,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 97445,
+   "cache_read_input_tokens": 900068,
+   "output_tokens": 21606,
+   "output_tokens_details": {
+    "thinking_tokens": 9467
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 97445,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 887,
+     "cache_read_input_tokens": 100360,
+     "cache_creation_input_tokens": 1796,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1796
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 21606,
+    "cacheReadInputTokens": 900068,
+    "cacheCreationInputTokens": 97445,
+    "webSearchRequests": 0,
+    "costUSD": 1.5309685600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9467,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 97445,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_330_1 on the second of six runs, with all 15 witnesses passing.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_330_1.lean`):\n- **Who it covers:** `s` must be in the vehicle aggregate (`DEF-NRS-484A-320::vehicle`).\n- **When it applies:** `s` occupies a travel region that a flagger's direction governs. That region must also be governed by temporary traffic control devices (cones and the like), or by a temporary-traffic-control zone sign that is not an end sign.\n- **What it requires:** the obligation selects the same region again in full. For each flagger governing it, once the same indication has held through the whole 4.5 s window (`p.immediate_stop_window`):\n\n  | Indication | What `s` must do |\n  |---|---|\n  | stop | be at rest (`drv_motion_at_rest`) |\n  | slow | not gain speed (acceleration ≤ `p.deceleration_resolution`) |\n  | turn left or U-turn | not turn right beyond `p.yaw_rate_resolution` |\n  | turn right | not turn left beyond `p.yaw_rate_resolution` |\n  | turn straight | not turn either way beyond `p.yaw_rate_resolution` |\n  | proceed | nothing |\n\n- **Case:** `flagger_directs_stop` requires a halt. It holds in that situation once a stop indication has lasted the whole window.\n\n**The witnesses** (`library/TrafficSpecWitness/NRS_484B/NRS_484B_330_1.lean`) are the seven the node plans plus eight branch witnesses I added:\n- slow, turn left, turn right and turn straight, each disobeyed (violated);\n- an area marked only by a zone sign (violated);\n- a flagger with no marked area (not applicable);\n- a proceed indication (compliant);\n- only an end sign (not applicable).\n\n**Gate runs:**\n1. **WITNESS_FAIL:** the three turn witnesses set a yaw rate while keeping the heading fixed, and the gate rejected them as impossible traces. I changed them so the heading actually turns 5° over the last second.\n2. **OK.**\n\n**One choice the node left open:** over the window I require the flagger to keep governing the region and keep its flagger role, not just keep the same indication. This follows the case's wording that the flagger \"has governed\" the region at every observation of the window. I declared no narrowings of my own and wrote no `node_report.json`, since I have no remaining doubt about the node's mapping.\n\nThe full record is in `task_result.md` in the working directory.",
+  "ttft_ms": 28713,
+  "type": "result",
+  "duration_ms": 207779,
+  "uuid": "d54579fe-1741-4120-8b74-f9ce92270e86",
+  "ttft_stream_ms": 1146,
+  "time_to_request_ms": 465,
+  "first_content_frame_ms": 1146,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 21606,
+    "cacheReadInputTokens": 900068,
+    "cacheCreationInputTokens": 97445,
+    "webSearchRequests": 0,
+    "costUSD": 1.5309685600000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9467,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 97445,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-07T19:41:58.493Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}
