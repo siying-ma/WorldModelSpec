@@ -261,14 +261,20 @@ class Cli:
         """Validator A over a blueprint file, no sessions. With `--run_id` it is the check the loop
         runs: the run's accepted nodes and concepts, mapping index and reading with its admitted
         aggregates (a claim of a definition-scoped aggregate the selection has not admitted is left
-        to the loop, which asks the selection role). Without a run it is context-free: no accepted
-        node, concept, aggregate or mapping is known."""
+        to the loop, which asks the selection role). Inside a candidate it validates against the
+        candidate's view as the candidate does (`candidate.validate_records`): no record of the
+        blueprint counts as its own accepted version, so a record planned again there is judged as
+        planned, not as a changed re-emission. Without a run it is context-free: no accepted node,
+        concept, aggregate or mapping is known."""
         from .phases import validate as validate_phase
         from .store.state import Run
+        revalidated: set[str] = set()
         if run_id:
-            run = Run.load(run_id)
-            run = _candidate_view(run)                 # a plan session run inside a candidate validates against the candidate
+            loaded = Run.load(run_id)
+            run = _candidate_view(loaded)              # a plan session run inside a candidate validates against the candidate
             bp = _p(blueprint_file) if blueprint_file else _latest_blueprint(run)
+            if run is not loaded:
+                revalidated = {n.id for n in blueprint.load(bp)} | {c.id for c in blueprint.load_concepts(bp)}
             plan_dir = bp.parent
             law_list = corpus.load_laws(run.opts.laws)
             defs = corpus.load_definitions(run.opts.laws)
@@ -324,7 +330,7 @@ class Cli:
         extra = repaired + [c for c in sib_concepts if c.id not in {r.id for r in repaired}]
         _nodes, _concepts, outcomes, c_outcomes = validate_phase.validate_a_for_run(run, plan_dir, by_id, reading_obj, defs, onto=onto, blueprint_file=bp,
                                                                                     extra_concepts=extra or None, known_nodes=sib_nodes or None,
-                                                                                    prior_nodes=prior_nodes or None)
+                                                                                    prior_nodes=prior_nodes or None, revalidated=revalidated)
         for o in c_outcomes:
             print(f"{o.kind:7s} concept {o.concept.id}")
             for r in o.reasons: print("        ", r)
