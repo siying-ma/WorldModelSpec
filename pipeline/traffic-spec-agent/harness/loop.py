@@ -1733,6 +1733,15 @@ def semantic_inputs(opts: Options) -> dict:
     return out
 
 
+def _freeze(run_id: str) -> None:
+    """Freeze the library the run leaves (`label_check.freeze`) with its generated registries of the whole
+    library: a gate writes them for its own records, and the last gate of a launch is not always followed
+    by a write of the whole registry (an iteration that codes nothing, as a run that copied every law)."""
+    from .phases import label_check
+    index_sync.write_index()
+    label_check.freeze(paths.run_dir(run_id))
+
+
 def run_loop(opts: Options) -> dict:
     """The loop, with its run-level stops: a damaged audit file (`data_integrity_failure`: the
     file is named and left as it is), an exhausted budget (`paused_budget`: resumed under the same
@@ -1751,7 +1760,7 @@ def run_loop(opts: Options) -> dict:
         with (label_check.deferred("--label_deferred" if opts.label_deferred else "--review_stage")
               if opts.label_deferred or opts.review_stage else contextlib.nullcontext()):
             result = _run_loop(opts)
-        label_check.freeze(paths.run_dir(opts.run_id))       # the library the run leaves, scored by `label_check`
+        _freeze(opts.run_id)                                  # the library the run leaves, scored by `label_check`
         return result
     except (jsonl.DataIntegrityError, RunPaused, DefectPaused, validate_a.ValidatorFault) as e:
         status = ("data_integrity_failure" if isinstance(e, jsonl.DataIntegrityError) else "paused_budget" if isinstance(e, BudgetPaused)
@@ -1765,7 +1774,7 @@ def run_loop(opts: Options) -> dict:
         run.iteration = int(snap["iteration"]) if snap else max([int(p.name.split("-")[1]) for p in run.dir.glob("iter-*") if p.is_dir()] or [0])
         summary = feedback_phase.write_status(run, ledger, status, str(e))
         if isinstance(e, (RunPaused, DefectPaused)):
-            label_check.freeze(run.dir)
+            _freeze(opts.run_id)
         print(f"[loop] status: {status} — {e}")
         return {"status": status, "stop_reason": str(e), "stops": summary.get("stops", []), "iterations": run.iteration,
                 "laws": ledger.counts()}

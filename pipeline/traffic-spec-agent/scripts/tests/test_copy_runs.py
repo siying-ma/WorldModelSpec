@@ -230,7 +230,19 @@ class EmptySubset(unittest.TestCase):
                     self.assertEqual(ledger[law]["inherited"]["from"], "S")
             from harness.tools import handoff
             self.assertEqual(copy_state()["prog"]["stage"], "done")                    # one iteration, committed
-            self.assertEqual([x for x in handoff.checkpoint_problems("N", for_transition=True) if not x.startswith("freeze: ")], [])
+            self.assertEqual(handoff.checkpoint_problems("N", for_transition=True), [])     # the freeze included
+
+    def test_the_freeze_writes_the_whole_registry_first(self):
+        """A gate writes the generated registries for its own records; the freeze a launch ends with records
+        them for the whole library (an empty subset's iteration codes nothing that would write them again)."""
+        from harness import loop
+        from harness.lean import index_sync
+        from harness.phases import label_check
+        calls = []
+        with mock.patch.object(index_sync, "write_index", lambda **k: calls.append(("index", k))), \
+                mock.patch.object(label_check, "freeze", lambda d: calls.append(("freeze", d.name))):
+            loop._freeze("N")
+        self.assertEqual(calls, [("index", {}), ("freeze", "N")])
 
 
 class EntryRefusals(unittest.TestCase):
