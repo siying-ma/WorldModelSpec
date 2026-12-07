@@ -1,6 +1,6 @@
 """Write a subset run's corpus into `results/<run>/laws/`:
 
-    python -m scripts.subset_laws <run id> <source run> <corpus laws.jsonl> <law id> [<law id> ...] [--concepts <concept id> ...]
+    python -m scripts.subset_laws <run id> <source run> <corpus laws.jsonl> [<law id> ...] [--concepts <concept id> ...]
 
 - `laws.jsonl`: every row of the source run's corpus, in its order, the row of each listed law taken
   from the named corpus file instead; a listed law the source's corpus lacks follows, in the named
@@ -11,7 +11,9 @@
   again (a concept an audit found defective): they are not copied, and the launch refuses a subset
   that copies a node or a concept reaching one of them.
 The run is then launched in its generation stage with `--copy_from <source run>`, which copies every
-law not listed from the source at its first launch.
+law not listed from the source at its first launch. A subset that lists no law copies every law: the
+run reviews and label-checks its source's plan again on today's code and data, with none of the
+source's review or label results.
 
 Rows are copied byte for byte. A listed id the named corpus lacks stops the script, and so does a
 source run that has no stage record, or whose corpus file is no longer the one its active stage was
@@ -53,8 +55,6 @@ def subset_from(run_id: str, source: str, corpus: Path, law_ids: list[str], conc
     """A subset run's three files (see the module's header); returns its `laws.jsonl`."""
     from harness.store import copy_entry, stages
     corpus = Path(corpus)
-    if not law_ids:
-        raise SystemExit("name at least one law to re-plan: a run that re-plans nothing is its source")
     try:
         stage = stages.active_stage(paths.run_dir(source))
         scorpus = copy_entry.source_corpus(source)
@@ -99,6 +99,6 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     concepts = args[args.index("--concepts") + 1:] if "--concepts" in args else []
     args = args[:args.index("--concepts")] if "--concepts" in args else args
-    if len(args) < 4 or ("--concepts" in sys.argv and not concepts):
+    if len(args) < 3 or ("--concepts" in sys.argv and not concepts):
         raise SystemExit(__doc__)
     print(subset_from(args[0], args[1], Path(args[2]), args[3:], concepts))

@@ -20,6 +20,7 @@ L-23 (`scripts.subset_laws N S <corpus> L-23`) and is launched in its generation
 - A concept the subset lists (`--concepts`) is not copied, with its files, fences and rulings, and is
   planned again by the listed laws that use it; entry refuses a listed concept that a kept node or a
   kept concept still reaches, or that is no accepted concept of the source, naming the subset that passes.
+- A subset that lists no law copies every law and plans none.
 - A copied node that fails today's gates in the generation stage (the gate changed, so no admission
   verdict is reused) makes its law join re-planning in that launch, uncharged, never held for the operator, its `inherited` moved to `inherited_history`."""
 import hashlib
@@ -208,6 +209,25 @@ class NoReviewOrLabelState(unittest.TestCase):
             self.assertFalse(ledger[D].get("inherited"))                             # a listed law is no copy
             summary = json.loads((rd / "summary.json").read_text())
             self.assertNotIn(C, json.dumps(summary.get("accepted", [])))
+
+
+class EmptySubset(unittest.TestCase):
+
+    def test_a_subset_listing_no_law_copies_every_law_and_plans_nothing(self):
+        w = world()
+        with Fixture(w, staged=True, **OPT) as f:
+            src = source(f)
+            laws = copy_laws(f)
+            w.calls.clear()
+            self.assertEqual(launch_copy(f, laws), ["awaiting_review"])
+            self.assertEqual([k for k in w.calls if k[0] == "plan"], [])               # no plan session
+            ledger = {e["law"]: e for e in copy_state()["ledger"]}
+            src_ledger = {e["law"]: e for e in src["ledger"]}
+            self.assertEqual(sorted(ledger), [A, B, C, D])
+            for law in (A, B, C, D):
+                with self.subTest(law=law):
+                    self.assertEqual((ledger[law]["state"], ledger[law]["nodes"]), ("planned", src_ledger[law]["nodes"]))
+                    self.assertEqual(ledger[law]["inherited"]["from"], "S")
 
 
 class EntryRefusals(unittest.TestCase):
