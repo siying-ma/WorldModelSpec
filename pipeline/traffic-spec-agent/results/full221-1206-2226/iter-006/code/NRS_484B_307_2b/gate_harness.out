@@ -1,0 +1,180 @@
+'TrafficSpec.Rules.NRS_484B_307_2b.rule' depends on axioms: [propext]
+'TrafficSpecWitness.NRS_484B_307_2b.scenarios' depends on axioms: [propext, Quot.sound]
+DECL	{"abstractions":[],"assumptions":[],"binders":["s"],"cases":[{"kind":"permits","name":"proceed_across_in_crosswalk"}],"facts":[],"id":"NRS_484B_307_2b","intentions":[],"laws":["NRS-484B-307-2b"],"narrowings":[],"operationalizations":[],"permission":true,"purposes":[],"residues":[],"rule_sets":[],"surrogate":false}
+RULEJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"k"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"highway"},"var":"h"},{"and":[{"body":{"and":[{"args":[{"var":"g"},{"var":"k"}],"atom":"dev_governs_crossing","params":[]},{"and":[{"args":[{"var":"g"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"g"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"g"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"exists_device":{"lit":"traffic_signal"},"var":"g"},{"not":{"body":{"and":[{"args":[{"var":"q"},{"var":"k"}],"atom":"dev_governs_crossing","params":[]},{"or":[{"and":[{"args":[{"var":"q"},{"lit":"dont_walk_flashing"}],"atom":"dev_pedestrian_signal_state","params":[]},{"not":{"args":[{"var":"q"}],"atom":"dev_pedestrian_signal_countdown","params":[]}}]},{"args":[{"var":"q"},{"lit":"dont_walk_steady"}],"atom":"dev_pedestrian_signal_state","params":[]}]}]},"exists_device":{"lit":"pedestrian_signal"},"var":"q"}}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"k"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":"permits","name":"proceed_across_in_crosswalk","shown":{"body":{"and":[{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"k"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"highway"},"var":"h"},"tt"]}]},"exists_region":{"lit":"crosswalk"},"var":"k"},"when":"tt"}],"facts":[],"id":"NRS_484B_307_2b","intentions":[],"laws":["NRS-484B-307-2b"],"narrowings":[],"obligation":"tt","permission":true,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+RULEXJSON	{"abstractions":[],"applicability":{"body":{"and":[{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"k"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"highway"},"var":"h"},{"and":[{"body":{"and":[{"args":[{"var":"g"},{"var":"k"}],"atom":"dev_governs_crossing","params":[]},{"and":[{"args":[{"var":"g"},{"lit":"circular_green"}],"atom":"dev_traffic_signal_shows","params":[]},{"not":{"or":[{"args":[{"var":"g"},{"lit":"circular_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"circular_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_red"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_yellow"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"dark"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"unknown"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"green_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"green_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"green_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"green_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"red_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"red_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"red_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"red_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_yellow_arrow(left)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_yellow_arrow(right)"}],"atom":"dev_traffic_signal_shows","params":[]},{"or":[{"args":[{"var":"g"},{"lit":"flashing_yellow_arrow(straight)"}],"atom":"dev_traffic_signal_shows","params":[]},{"args":[{"var":"g"},{"lit":"flashing_yellow_arrow(u_turn)"}],"atom":"dev_traffic_signal_shows","params":[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}]}]},"exists_device":{"lit":"traffic_signal"},"var":"g"},{"not":{"body":{"and":[{"args":[{"var":"q"},{"var":"k"}],"atom":"dev_governs_crossing","params":[]},{"or":[{"and":[{"args":[{"var":"q"},{"lit":"dont_walk_flashing"}],"atom":"dev_pedestrian_signal_state","params":[]},{"not":{"args":[{"var":"q"}],"atom":"dev_pedestrian_signal_countdown","params":[]}}]},{"args":[{"var":"q"},{"lit":"dont_walk_steady"}],"atom":"dev_pedestrian_signal_state","params":[]}]}]},"exists_device":{"lit":"pedestrian_signal"},"var":"q"}}]}]}]},"exists_region":{"lit":"crosswalk"},"var":"k"},"assumptions":[],"binders":[{"cls":{"args":[{"var":"s"},{"lit":"DEF-NRS-484A-165::pedestrian"}],"atom":"ru_aggregate","params":[]},"name":"s"}],"cases":[{"kind":"permits","name":"proceed_across_in_crosswalk","shown":{"body":{"and":[{"args":[{"var":"s"},{"var":"k"}],"atom":"rel_occupies","params":[]},{"and":[{"body":{"args":[{"var":"k"},{"var":"h"}],"atom":"st_on_way","params":[]},"exists_region":{"lit":"highway"},"var":"h"},"tt"]}]},"exists_region":{"lit":"crosswalk"},"var":"k"},"when":"tt"}],"facts":[],"id":"NRS_484B_307_2b","intentions":[],"laws":["NRS-484B-307-2b"],"narrowings":[],"obligation":"tt","permission":true,"purposes":[],"residues":[],"sampled_duration":false,"surrogate":false}
+REGIONKINDS	st_lane_enters	0	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_entrance_of	0	stop_line,crosswalk
+REGIONKINDS	st_entrance_of	1	roadway,lane,shoulder,one_way_roadway,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_lane_direction	0	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	dev_governs	1	roadway,lane,shoulder,one_way_roadway,intersection,bicycle_lane_or_path,reserved_lane,centre_turn_lane,turn_lane,ramp_lane
+REGIONKINDS	st_sight_along_way	1	highway,railway_track
+REGIONKINDS	prim_region_offset_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	prim_region_gap_along	2	lane,reserved_lane,turn_lane,ramp_lane,bicycle_lane_or_path,roadway,one_way_roadway,shoulder
+REGIONKINDS	rel_contact_structure	1	obstruction,fire_hydrant
+REGIONKINDS	dev_governs_sidewalk	1	sidewalk
+REGIONKINDS	dev_governs_parking_space	1	parking_space
+REGIONKINDS	dev_governs_crossing	1	crosswalk
+ATOMS	ru_aggregate,st_crosswalk,rel_occupies,st_highway,st_on_way,dev_traffic_signal,dev_governs_crossing,dev_traffic_signal_shows,dev_pedestrian_signal,dev_pedestrian_signal_state,dev_pedestrian_signal_countdown
+COMPOSES	
+AGGREGATES	DEF-NRS-484A-165::pedestrian
+MANIFEST	permit	
+MANIFEST	idle	
+MANIFEST	blind	dev.governs_crossing
+MANIFEST	branch_1	
+MANIFEST	branch_2	
+MANIFEST	branch_3	
+MANIFEST	branch_4	
+MANIFEST	branch_5	
+MANIFEST	branch_6	
+MANIFEST	branch_7	
+MANIFEST	branch_8	
+MANIFEST	branch_9	
+MANIFEST	branch_10	
+MANIFEST	no_effect_1_complied	
+MANIFEST	no_effect_1_broken	
+MANIFEST	no_effect_2_complied	
+MANIFEST	no_effect_2_broken	
+MANIFEST	no_effect_3_complied	
+MANIFEST	no_effect_3_broken	
+MANIFEST	no_effect_4_complied	
+MANIFEST	no_effect_4_broken	
+MANIFEST	no_effect_5_complied	
+MANIFEST	no_effect_5_broken	
+MANIFEST	no_effect_6_complied	
+MANIFEST	no_effect_6_broken	
+OCC	s	class s
+OCC	?k	applicability
+OCC	s,k	applicability
+OCC	?h	applicability
+OCC	k,h	applicability
+OCC	?g	applicability
+OCC	g,k	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	g	applicability
+OCC	?q	applicability
+OCC	q,k	applicability
+OCC	q	applicability
+OCC	q	applicability
+OCC	q	applicability
+OCC	?k	case proceed_across_in_crosswalk shown
+OCC	s,k	case proceed_across_in_crosswalk shown
+OCC	?h	case proceed_across_in_crosswalk shown
+OCC	k,h	case proceed_across_in_crosswalk shown
+TIME	occurrences	0
+TIME	checks	172
+TIME	lint	411
+SCEN	permit	compliant	compliant	ok
+TIME	scenario:permit	195
+SCEN	idle	not_applicable	not_applicable	ok
+TIME	scenario:idle	183
+SCEN	blind	unknown	unknown	ok
+TIME	scenario:blind	197
+SCEN	branch_1	not_applicable	not_applicable	ok
+TIME	scenario:branch_1	195
+SCEN	branch_2	compliant	compliant	ok
+TIME	scenario:branch_2	195
+SCEN	branch_3	not_applicable	not_applicable	ok
+TIME	scenario:branch_3	194
+SCEN	branch_4	compliant	compliant	ok
+TIME	scenario:branch_4	194
+SCEN	branch_5	not_applicable	not_applicable	ok
+TIME	scenario:branch_5	189
+SCEN	branch_6	not_applicable	not_applicable	ok
+TIME	scenario:branch_6	182
+SCEN	branch_7	not_applicable	not_applicable	ok
+TIME	scenario:branch_7	182
+SCEN	branch_8	not_applicable	not_applicable	ok
+TIME	scenario:branch_8	185
+SCEN	branch_9	compliant	compliant	ok
+TIME	scenario:branch_9	196
+SCEN	branch_10	not_applicable	not_applicable	ok
+TIME	scenario:branch_10	192
+SCEN	no_effect_1_complied	compliant	compliant	ok
+TIME	scenario:no_effect_1_complied	193
+SCEN	no_effect_1_broken	compliant	compliant	ok
+TIME	scenario:no_effect_1_broken	192
+SCEN	no_effect_2_complied	compliant	compliant	ok
+TIME	scenario:no_effect_2_complied	196
+SCEN	no_effect_2_broken	compliant	compliant	ok
+TIME	scenario:no_effect_2_broken	196
+SCEN	no_effect_3_complied	compliant	compliant	ok
+TIME	scenario:no_effect_3_complied	193
+SCEN	no_effect_3_broken	compliant	compliant	ok
+TIME	scenario:no_effect_3_broken	192
+SCEN	no_effect_4_complied	compliant	compliant	ok
+TIME	scenario:no_effect_4_complied	197
+SCEN	no_effect_4_broken	compliant	compliant	ok
+TIME	scenario:no_effect_4_broken	196
+SCEN	no_effect_5_complied	compliant	compliant	ok
+TIME	scenario:no_effect_5_complied	193
+SCEN	no_effect_5_broken	compliant	compliant	ok
+TIME	scenario:no_effect_5_broken	192
+SCEN	no_effect_6_complied	compliant	compliant	ok
+TIME	scenario:no_effect_6_complied	195
+SCEN	no_effect_6_broken	compliant	compliant	ok
+TIME	scenario:no_effect_6_broken	317
+CASE	permit	0	positive
+CASE	idle	0	outside
+CASE	branch_1	0	outside
+CASE	branch_2	0	positive
+CASE	branch_3	0	outside
+CASE	branch_4	0	positive
+CASE	branch_5	0	outside
+CASE	branch_6	0	outside
+CASE	branch_7	0	outside
+CASE	branch_8	0	outside
+CASE	branch_9	0	positive
+CASE	no_effect_1_complied	0	positive
+CASE	no_effect_1_broken	0	positive
+CASE	no_effect_2_complied	0	positive
+CASE	no_effect_2_complied	0	outside
+CASE	no_effect_2_broken	0	positive
+CASE	no_effect_2_broken	0	outside
+CASE	no_effect_3_complied	0	positive
+CASE	no_effect_3_broken	0	positive
+CASE	no_effect_4_complied	0	outside
+CASE	no_effect_4_complied	0	positive
+CASE	no_effect_4_broken	0	outside
+CASE	no_effect_4_broken	0	positive
+CASE	no_effect_5_complied	0	positive
+CASE	no_effect_5_broken	0	positive
+CASE	no_effect_6_complied	0	outside
+CASE	no_effect_6_complied	0	positive
+CASE	no_effect_6_broken	0	outside
+CASE	no_effect_6_broken	0	positive
+NOEFFECT	1	NRS_484B_283_1d1	no_effect_1_complied	no_effect_1_broken
+NOEFFECT	2	NRS_484B_283_1d2	no_effect_2_complied	no_effect_2_broken
+NOEFFECT	3	NRS_484B_283_1d3_o1	no_effect_3_complied	no_effect_3_broken
+NOEFFECT	4	NRS_484B_283_1d3_o2	no_effect_4_complied	no_effect_4_broken
+NOEFFECT	5	NRS_484B_283_1d4_o1	no_effect_5_complied	no_effect_5_broken
+NOEFFECT	6	NRS_484B_283_1d4_o2	no_effect_6_complied	no_effect_6_broken
+TIME	witnesses	13419
+DONE_WITNESSES
+'TrafficSpec.Rules.NRS_484B_307_2b.rule' depends on axioms: [propext]
+'TrafficSpecWitness.NRS_484B_307_2b.scenarios' depends on axioms: [propext, Quot.sound]
+ADEQ_SIZE	NRS_484B_307_2b	30	24
+TIME	adequacy_start	379
+TIME	adequacy	18493
+DONE

@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "ac8db7e2d89148fc8f1310c6c8656adf",
+ "result": {
+  "duration_api_ms": 211795,
+  "stop_reason": "end_turn",
+  "session_id": "e6bd24e5-cb9e-4b80-bf84-18f6ef892a68",
+  "total_cost_usd": 1.74700504,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 102702,
+   "cache_read_input_tokens": 1254752,
+   "output_tokens": 25775,
+   "output_tokens_details": {
+    "thinking_tokens": 10984
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 102702,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 855,
+     "cache_read_input_tokens": 105327,
+     "cache_creation_input_tokens": 2086,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2086
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 25775,
+    "cacheReadInputTokens": 1254752,
+    "cacheCreationInputTokens": 102702,
+    "webSearchRequests": 0,
+    "costUSD": 1.74700504,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10984,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 102702,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01NwGXXN8GMBrSHNbaco2hJy",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 26,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for `NRS_484B_307_8b` on the fourth of six runs. All 22 witnesses pass, and the gate checked all six `no_effect` pairs against their rules.\n\n**The rule** (`library/TrafficSpec/Rules/NRS_484B/NRS_484B_307_8b.lean`):\n- **Who it applies to:** pedestrians, via `ru_aggregate s \"DEF-NRS-484A-165::pedestrian\"`.\n- **When it applies:** the pedestrian overlaps a crosswalk `w`. A traffic signal head that directs `w` shows `circular_red` and nothing else. No pedestrian head directing `w` shows `walk`, or `dont_walk_flashing` with its countdown.\n- **\"Red alone\":** written as red shown and no other indication in the list shown (every circular, flashing, dark and unknown state, and every arrow in every direction). It is one negated disjunction, so one witness covers it.\n- **What it forbids:** for every crosswalk, if that same full condition holds, the pedestrian must not enter it (`drv_position_enters_region`). The \"permitted by another device\" exception names the crosswalk itself, so the obligation repeats it, as rule 3c requires.\n- I added `purposes := [.deviceInstruction]`. The node declares it, but the skeleton didn't have it.\n- I declared no narrowings of my own.\n\n**Gate runs:**\n1. **`WITNESS_FAIL`:** the gate's device-instruction check needs the `purpose_device_instruction_off` scene to have no device at all. I removed the head from that scene.\n2. **`VACUOUS`:** the pedestrian head's `dev_governs_crossing` check never changed a verdict. I added `branch_4` (violated): a walk head that directs a different crosswalk doesn't lift the duty.\n3. **`BUILD_FAIL`:** a missing space from my own edit.\n4. **`OK`.**\n\nI also added `branch_3` (not applicable): red shown together with a green arrow, so the red is not alone.\n\n**One open doubt**, recorded in `node_report.json`: the plan describes `purpose_device_instruction_off` as a red head that is present but directs no crosswalk. Because of the gate check in run 1, the witness has no device at all. A reviewer should decide whether to change that narrative or to cover the head-present case with its own witness.\n\nFiles are in `results/full221-1206-2226/iter-006/code/NRS_484B_307_8b/`:\n- `task_result.md`\n- `node_report.json`",
+  "ttft_ms": 9372,
+  "type": "result",
+  "duration_ms": 365717,
+  "uuid": "ecda91c8-dab7-4ae0-8a39-5dbd998c263e",
+  "ttft_stream_ms": 1378,
+  "time_to_request_ms": 556,
+  "first_content_frame_ms": 1378,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 30,
+    "outputTokens": 25775,
+    "cacheReadInputTokens": 1254752,
+    "cacheCreationInputTokens": 102702,
+    "webSearchRequests": 0,
+    "costUSD": 1.74700504,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 10984,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 102702,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-08T01:26:55.745Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

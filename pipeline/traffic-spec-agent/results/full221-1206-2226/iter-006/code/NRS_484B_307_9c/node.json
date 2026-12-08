@@ -1,0 +1,324 @@
+{
+ "node_id": "NRS_484B_307_9c",
+ "law_refs": [
+  "NRS-484B-307-9c"
+ ],
+ "subject": {
+  "binder": "s",
+  "class_elements": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ]
+ },
+ "segmentation": [
+  {
+   "id": "c1",
+   "text": "9. Where the signal is a steady red with a green turn arrow:",
+   "role": "trigger"
+  },
+  {
+   "id": "c2",
+   "text": "(c) Pedestrians",
+   "role": "subject"
+  },
+  {
+   "id": "c3",
+   "text": "facing such a signal",
+   "role": "condition"
+  },
+  {
+   "id": "c4",
+   "text": "shall not enter the highway,",
+   "role": "obligation"
+  },
+  {
+   "id": "c5",
+   "text": "unless permitted to proceed by another device",
+   "role": "exception"
+  },
+  {
+   "id": "c6",
+   "text": "as provided in NRS 484B.283 [NRS-484B-283-1d1, NRS-484B-283-1d2, NRS-484B-283-1d3, NRS-484B-283-1d4].",
+   "role": "reference"
+  }
+ ],
+ "elements": [
+  {
+   "span": "c1",
+   "atoms": [
+    "dev.traffic_signal"
+   ],
+   "derived": [],
+   "justification": "dev.traffic_signal: 'a signal head; state ∈ {..., circular_red, green_arrow(dir), ...} with dir ∈ {left, right, straight, u_turn}; several states may be displayed at once'. 'A steady red with a green turn arrow' is circular_red displayed together with a green_arrow of direction left, right or u_turn (a turn arrow; straight is no turn), by the head directing the crosswalk the pedestrian faces (c3)."
+  },
+  {
+   "span": "c2",
+   "atoms": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ],
+   "derived": [],
+   "justification": "'Pedestrians' uses DEF-NRS-484A-165 ('a person afoot, a person in a manual or motorized wheelchair, or a person on an electric personal assistive mobility device'), admitted as DEF-NRS-484A-165::pedestrian and claimed as ru.aggregate."
+  },
+  {
+   "span": "c3",
+   "atoms": [
+    "dev.governs_crossing",
+    "dev.traffic_signal",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "A pedestrian faces a traffic signal head where the head directs the crossing it makes: dev.governs_crossing, 'the crosswalks (st.crosswalk) whose pedestrian crossing a signal head directs, ... for a traffic signal head only where the source's record states that this head's indications direct pedestrians on that crosswalk'; 'not a stand-in for ... nearness', and no position or heading is read in its place."
+  },
+  {
+   "span": "c4",
+   "atoms": [
+    "rel.occupies",
+    "st.crosswalk"
+   ],
+   "derived": [
+    "drv.position.enters_region"
+   ],
+   "justification": "'enter' is drv.position.enters_region: 'its footprint overlaps the region (rel.occupies) here and did not overlap it at the previous observation'. The region is the crosswalk the facing head directs: the highway (DEF-NRS-484A-095, 'the entire width between the boundary lines of every way') includes the sidewalk where the pedestrian waits, and the crosswalk is 'That part of a highway at an intersection included within the connections of the lateral lines of the sidewalks' (DEF-NRS-484A-065). See the narrowing on c4."
+  },
+  {
+   "span": "c5",
+   "atoms": [
+    "dev.pedestrian_signal",
+    "dev.governs_crossing",
+    "st.crosswalk"
+   ],
+   "derived": [],
+   "justification": "'permitted to proceed by another device as provided in NRS 484B.283' borrows the words of NRS 484B.283(1)(d) (reference c6): 'While the “Walk” indication or walking person symbol is illuminated, pedestrians facing the signal may proceed across the highway in the direction of the signal'; 'While the “Don’t Walk” or “Wait” indication or an upraised hand symbol is illuminated, is flashing and is accompanied by a countdown timer, a pedestrian may proceed across the highway in the direction of the signal'; 'While the “Don’t Walk” or “Wait” indication or an upraised hand symbol is illuminated and flashing but is not accompanied by a countdown timer, a pedestrian may not proceed to cross the highway'; 'While the “Don’t Walk” or “Wait” indication or an upraised hand symbol is illuminated and steady a pedestrian may not proceed to cross the highway'. The other device is a pedestrian signal head (dev.pedestrian_signal, state ∈ {walk, dont_walk_flashing, dont_walk_steady, dark}; countdown attribute) directing the same crosswalk (dev.governs_crossing): it permits proceeding where it displays walk, or dont_walk_flashing with its countdown displayed."
+  }
+ ],
+ "operationalizations": [],
+ "assumptions": [],
+ "intentions": [],
+ "facts": [],
+ "compositions": [],
+ "no_effect": [
+  {
+   "span": "c6",
+   "rule": "NRS_484B_283_1d1",
+   "map": {
+    "p": "s"
+   },
+   "reason": "disjoint",
+   "why": "It applies only while a pedestrian head directing the pedestrian's crosswalk displays walk, where the words 'unless permitted to proceed by another device' (c5) lift this rule's duty, so the situations never meet. Its duty binds the vehicle binder s it pairs with the pedestrian p; this rule borrows only which pedestrian indication permits proceeding (walk), carried on c5 through dev.pedestrian_signal and dev.governs_crossing; whether that vehicle complies changes nothing here."
+  },
+  {
+   "span": "c6",
+   "rule": "NRS_484B_283_1d2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "It applies at the observation at which the flashing indication with countdown turns steady, to a pedestrian who was on the crosswalk during it, and requires the pedestrian to have completed the crossing; that duty stands beside this one and relieves it nowhere. Its verdicts differ on the two witnesses only through the words 'shall not enter the highway' (c4): they judge an entry into the crosswalk, so a pedestrian still within the crosswalk when the indication turns steady is judged and has not entered anew, while one who completed the crossing is outside the crosswalk and this duty does not reach it."
+  },
+  {
+   "span": "c6",
+   "rule": "NRS_484B_283_1d3_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "It forbids stepping onto a crosswalk under the flashing indication without countdown, an indication that permits no proceeding; such a display does not lift this duty, which c5's atoms already read, and its own duty adds nothing to this one. The witnesses differ because 'shall not enter the highway' (c4) forbids the same step into the crosswalk."
+  },
+  {
+   "span": "c6",
+   "rule": "NRS_484B_283_1d3_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "It requires a pedestrian already lawfully crossing to reach a place of safety before the indication turns steady; it permits no entry, so it relieves this duty nowhere."
+  },
+  {
+   "span": "c6",
+   "rule": "NRS_484B_283_1d4_o1",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "It forbids stepping onto a crosswalk under the steady indication, which permits no proceeding; such a display does not lift this duty, which c5's atoms already read, and its own duty adds nothing to this one. The witnesses differ because 'shall not enter the highway' (c4) forbids the same step into the crosswalk."
+  },
+  {
+   "span": "c6",
+   "rule": "NRS_484B_283_1d4_o2",
+   "map": {
+    "s": "s"
+   },
+   "reason": "cumulative",
+   "why": "It requires a pedestrian already crossing to proceed to a place of safety under the steady indication; it permits no entry and relieves this duty nowhere."
+  }
+ ],
+ "rule_sets": [],
+ "cases": [],
+ "purposes": [
+  {
+   "purpose": "device_instruction",
+   "span": "c4",
+   "why": "The rule states the instruction a traffic signal head showing a steady red with a green turn arrow gives the pedestrians whose crossing it directs: not to enter the highway."
+  }
+ ],
+ "residues": [],
+ "exception_kinds": [
+  {
+   "span": "c5",
+   "kind": "lifts_duty"
+  }
+ ],
+ "binders": [
+  {
+   "name": "s",
+   "class_elements": [
+    "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+   ]
+  }
+ ],
+ "applicability": "The subject, a pedestrian (DEF-NRS-484A-165::pedestrian), has its footprint overlapping (rel.occupies) a crosswalk w that a traffic signal head h directs (dev.governs_crossing), and h displays circular_red together with a green_arrow of direction left, right or u_turn at the observation; and no pedestrian signal head directing w (dev.governs_crossing) displays walk, or dont_walk_flashing with its countdown displayed, at the observation (another device permitting the pedestrian to proceed lifts the duty).",
+ "obligation": "For every crosswalk w the applicability selects (s overlaps w; a traffic signal head directing w displays circular_red with a green turn arrow; no pedestrian head directing w displays walk or dont_walk_flashing with countdown), s does not enter w at the observation: drv.position.enters_region of s and w is false. Violated where its footprint enters such a w; compliant where s is already within w from an earlier observation. Unknown where the entry, h's display or the crossing h or a pedestrian head directs is unobserved and could change the verdict.",
+ "params": [],
+ "narrowings": [
+  {
+   "span": "c4",
+   "why": "'enter the highway' is read as entering the crosswalk the facing traffic signal head directs: the highway includes the sidewalk on which the pedestrian stands, so entry is read at the crossing the facing head directs; an entry onto the roadway away from any crosswalk is not judged by this rule, since a pedestrian there faces no head that directs its crossing.",
+   "kind": "reading"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "forbid",
+   "expected": "violated",
+   "narrative": "A traffic signal head directing crosswalk w displays circular_red with green_arrow(left); no pedestrian signal head directs w. A pedestrian on the sidewalk steps into w."
+  },
+  {
+   "name": "permit",
+   "expected": "compliant",
+   "narrative": "The head directing w displays circular_red with green_arrow(left); a pedestrian who entered w earlier is still within w and does not enter it at the observation."
+  },
+  {
+   "name": "idle",
+   "expected": "not_applicable",
+   "narrative": "The head directing w displays circular_green alone; a pedestrian steps into w."
+  },
+  {
+   "name": "blind",
+   "expected": "unknown",
+   "narrative": "A head displaying circular_red with green_arrow(right) stands at the crossing and a pedestrian steps into w, but which crosswalks the head directs is not observed.",
+   "masked": [
+    "dev.governs_crossing"
+   ]
+  },
+  {
+   "name": "branch_1",
+   "expected": "not_applicable",
+   "narrative": "The traffic signal head directing w displays circular_red with green_arrow(left), and a pedestrian signal head directing w displays dont_walk_flashing with its countdown; a pedestrian steps into w."
+  },
+  {
+   "name": "branch_2",
+   "expected": "not_applicable",
+   "narrative": "The traffic signal head directing w displays circular_red with green_arrow(right), and a pedestrian signal head directing w displays walk; a pedestrian steps into w."
+  },
+  {
+   "name": "purpose_device_instruction_on",
+   "expected": "violated",
+   "narrative": "A traffic signal head whose record states it directs crosswalk w displays circular_red with green_arrow(left); no pedestrian signal head directs w; a pedestrian steps from the sidewalk into w."
+  },
+  {
+   "name": "purpose_device_instruction_off",
+   "expected": "not_applicable",
+   "narrative": "The same crossing and the same step into w, but no traffic signal head directs w: the head governs only the approach lanes, and its record states no crosswalk it directs."
+  },
+  {
+   "name": "no_effect_1_target",
+   "expected": "not_applicable",
+   "narrative": "A traffic signal head directing crosswalk w displays circular_red with green_arrow(left) and a pedestrian signal head directing w displays walk; a pedestrian steps into w while a car approaches w: the walk rule applies, this rule's duty is lifted."
+  },
+  {
+   "name": "no_effect_1_node",
+   "expected": "violated",
+   "narrative": "A traffic signal head directing w displays circular_red with green_arrow(left) and the pedestrian signal head directing w displays dont_walk_steady; a pedestrian steps into w: this rule applies, the walk rule does not."
+  },
+  {
+   "name": "no_effect_2_complied",
+   "expected": "not_applicable",
+   "narrative": "A traffic signal head directing w displays circular_red with green_arrow(right); the pedestrian head directing w shows walk, then dont_walk_flashing with its countdown, then dont_walk_steady when the countdown reaches zero; a pedestrian enters w under walk and leaves the roadway before the countdown reaches zero."
+  },
+  {
+   "name": "no_effect_2_broken",
+   "expected": "compliant",
+   "narrative": "The same heads and phases; the pedestrian is still on the roadway within w when the countdown reaches zero, and keeps walking without newly entering w."
+  },
+  {
+   "name": "no_effect_3_complied",
+   "expected": "compliant",
+   "narrative": "A traffic signal head directing w displays circular_red with green_arrow(left) and the pedestrian head displays dont_walk_flashing without countdown; a pedestrian who entered w earlier under walk keeps walking across and does not newly enter it."
+  },
+  {
+   "name": "no_effect_3_broken",
+   "expected": "violated",
+   "narrative": "The same heads; a pedestrian on the sidewalk starts to cross, stepping into w."
+  },
+  {
+   "name": "no_effect_4_complied",
+   "expected": "compliant",
+   "narrative": "A traffic signal head directing w displays circular_red with green_arrow(left); the pedestrian head shows walk, then dont_walk_flashing without countdown, then dont_walk_steady; a pedestrian enters w under walk, keeps walking during the flashing indication and reaches the far curb before it turns steady."
+  },
+  {
+   "name": "no_effect_4_broken",
+   "expected": "compliant",
+   "narrative": "The same heads and phases; the pedestrian is still on the roadway within w when the indication turns steady, and does not newly enter w."
+  },
+  {
+   "name": "no_effect_5_complied",
+   "expected": "compliant",
+   "narrative": "A traffic signal head directing w displays circular_red with green_arrow(left) and the pedestrian head displays dont_walk_steady; a pedestrian who entered w earlier under walk keeps walking and does not newly enter it."
+  },
+  {
+   "name": "no_effect_5_broken",
+   "expected": "violated",
+   "narrative": "The same heads; a pedestrian on the sidewalk steps into w to cross."
+  },
+  {
+   "name": "no_effect_6_complied",
+   "expected": "compliant",
+   "narrative": "A traffic signal head directing w displays circular_red with green_arrow(right); the pedestrian head shows walk, then dont_walk_steady; a pedestrian who entered w under walk keeps walking toward the far curb."
+  },
+  {
+   "name": "no_effect_6_broken",
+   "expected": "compliant",
+   "narrative": "The same heads and phases; after the indication turns steady the pedestrian stands still on the roadway within w for longer than the pause time, and does not newly enter w."
+  }
+ ],
+ "literals": [],
+ "param_proposals": [],
+ "gaps": [],
+ "gap_resolutions": [],
+ "planned_on": {
+  "NRS_484B_283_1d1": "c520ecd429ef1f01e60fe3049ceed67ce913860d07550d1f9246c6171166858b",
+  "NRS_484B_283_1d2": "df4d4ccbce8ac0264c28f027912ff3064e041fbb4ce792633cc37aed0cbbec16",
+  "NRS_484B_283_1d3_o1": "7bc30ea716af43b2872ae1da6cadddd13548aff0f78f5318aad2f325461075b1",
+  "NRS_484B_283_1d3_o2": "0ea0c484884222dfb1bce3e73e8508ec0bf33edc30c609079c168d653260798f",
+  "NRS_484B_283_1d4_o1": "64d334ef58f9e120794ee31f27ababa4fb579a73159420c8ee4d2e58a6148170",
+  "NRS_484B_283_1d4_o2": "c2ef46704be2760e2cde4469381ed13d85d3a6f1c661912bd276b9c1b9a6a01b"
+ },
+ "planned_on_concepts": {
+  "drv.position.enters_region": {
+   "kind": "formula",
+   "args": [
+    [
+     "s",
+     "track",
+     []
+    ],
+    [
+     "r",
+     "region",
+     []
+    ]
+   ],
+   "params": [],
+   "act": null
+  }
+ }
+}

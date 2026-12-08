@@ -1,22 +1,38 @@
-# Feedback from iteration 5
+# Feedback from iteration 6
 
-`NRS_484B_307_2b`: not coded — `NRS_484B_307_2b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_2b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_2b` was planned on another version of `NRS_484B_283_1d4_o1`: the record of `NRS_484B_283_1d4_o1` it was planned on (version 8e8745a0e3b0) was revised; its record now is version 64d334ef58f9; plan the law again with the record as it is now; no attempt counted
-`NRS_484B_307_4b`: not coded — `NRS_484B_307_4b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_4b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_4b` was planned on another version of `NRS_484B_283_1d4_o1`: the record of `NRS_484B_283_1d4_o1` it was planned on (version 8e8745a0e3b0) was revised; its record now is version 64d334ef58f9; plan the law again with the record as it is now; no attempt counted
-`NRS_484B_307_8b`: not coded — `NRS_484B_307_8b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_8b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_8b` was planned on another version of `NRS_484B_283_1d4_o1`: the record of `NRS_484B_283_1d4_o1` it was planned on (version 8e8745a0e3b0) was revised; its record now is version 64d334ef58f9; plan the law again with the record as it is now; no attempt counted
-`NRS_484B_307_9c`: not coded — `NRS_484B_307_9c` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_9c` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_9c` was planned on another version of `NRS_484B_283_1d4_o1`: the record of `NRS_484B_283_1d4_o1` it was planned on (version 8e8745a0e3b0) was revised; its record now is version 64d334ef58f9; plan the law again with the record as it is now; no attempt counted
+`NRS_484B_307_2b`: gate OK — 25 witnesses, 11 names, composes nothing; no_effect 1 of `NRS_484B_283_1d1` checked on no_effect_1_complied and no_effect_1_broken; no_effect 2 of `NRS_484B_283_1d2` checked on no_effect_2_complied and no_effect_2_broken; no_effect 3 of `NRS_484B_283_1d3_o1` checked on no_effect_3_complied and no_effect_3_broken
+`NRS_484B_307_9c`: gate OK — 26 witnesses, 10 names, composes nothing; no_effect 1 of `NRS_484B_283_1d1` checked on no_effect_1_target and no_effect_1_node; no_effect 2 of `NRS_484B_283_1d2` checked on no_effect_2_complied and no_effect_2_broken; no_effect 3 of `NRS_484B_283_1d3_o1` checked on no_effect_3_complied and no_effect_3_broken
+`NRS_484B_307_8b`: gate OK — 22 witnesses, 10 names, composes nothing; no_effect 1 of `NRS_484B_283_1d1` checked on no_effect_1_target and no_effect_1_node; no_effect 2 of `NRS_484B_283_1d2` checked on no_effect_2_complied and no_effect_2_broken; no_effect 3 of `NRS_484B_283_1d3_o1` checked on no_effect_3_complied and no_effect_3_broken
+`NRS_484B_307_4b`: gate OK — 26 witnesses, 10 names, composes nothing; no_effect 1 of `NRS_484B_283_1d1` checked on no_effect_1_target and no_effect_1_node; no_effect 2 of `NRS_484B_283_1d2` checked on no_effect_2_complied and no_effect_2_broken; no_effect 3 of `NRS_484B_283_1d3_o1` checked on no_effect_3_complied and no_effect_3_broken
+`NRS-484B-307-2b` span r1 marks accepted `NRS_484B_283_1d1` no_effect (cumulative)
+`NRS-484B-307-2b` span r1 marks accepted `NRS_484B_283_1d2` no_effect (cumulative)
+`NRS-484B-307-2b` span r1 marks accepted `NRS_484B_283_1d3_o1` no_effect (cumulative)
+`NRS-484B-307-2b` span r1 marks accepted `NRS_484B_283_1d3_o2` no_effect (cumulative)
+`NRS-484B-307-2b` span r1 marks accepted `NRS_484B_283_1d4_o1` no_effect (cumulative)
+`NRS-484B-307-2b` span r1 marks accepted `NRS_484B_283_1d4_o2` no_effect (cumulative)
+`NRS-484B-307-9c` span c6 marks accepted `NRS_484B_283_1d1` no_effect (disjoint)
+`NRS-484B-307-9c` span c6 marks accepted `NRS_484B_283_1d2` no_effect (cumulative)
+`NRS-484B-307-9c` span c6 marks accepted `NRS_484B_283_1d3_o1` no_effect (cumulative)
+`NRS-484B-307-9c` span c6 marks accepted `NRS_484B_283_1d3_o2` no_effect (cumulative)
+`NRS-484B-307-9c` span c6 marks accepted `NRS_484B_283_1d4_o1` no_effect (cumulative)
+`NRS-484B-307-9c` span c6 marks accepted `NRS_484B_283_1d4_o2` no_effect (cumulative)
+`NRS-484B-307-8b` span n6 marks accepted `NRS_484B_283_1d1` no_effect (disjoint)
+`NRS-484B-307-8b` span n6 marks accepted `NRS_484B_283_1d2` no_effect (cumulative)
+`NRS-484B-307-8b` span n6 marks accepted `NRS_484B_283_1d3_o1` no_effect (cumulative)
+`NRS-484B-307-8b` span n6 marks accepted `NRS_484B_283_1d3_o2` no_effect (cumulative)
+`NRS-484B-307-8b` span n6 marks accepted `NRS_484B_283_1d4_o1` no_effect (cumulative)
+`NRS-484B-307-8b` span n6 marks accepted `NRS_484B_283_1d4_o2` no_effect (cumulative)
+`NRS-484B-307-4b` span t6 marks accepted `NRS_484B_283_1d1` no_effect (disjoint)
+`NRS-484B-307-4b` span t6 marks accepted `NRS_484B_283_1d2` no_effect (cumulative)
+`NRS-484B-307-4b` span t6 marks accepted `NRS_484B_283_1d3_o1` no_effect (cumulative)
+`NRS-484B-307-4b` span t6 marks accepted `NRS_484B_283_1d3_o2` no_effect (cumulative)
+`NRS-484B-307-4b` span t6 marks accepted `NRS_484B_283_1d4_o1` no_effect (cumulative)
+`NRS-484B-307-4b` span t6 marks accepted `NRS_484B_283_1d4_o2` no_effect (cumulative)
 
 ## Laws by state
 
 - blocked: 23
-- planned: 238
-- returned: 4
-
-## Returned laws and why
-
-- `NRS-484B-307-2b` (attempt 0): `NRS_484B_307_2b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_2b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_2b` was planned on another version of `NRS_484B_283_1d4_o1`: the record of `NRS_484B_283_1d4_o1` it was planned on (version 8e8745a0e3b0) was revised; its record now is version 64d334ef58f9; plan the law again with the record as it is now; no attempt counted
-- `NRS-484B-307-4b` (attempt 0): `NRS_484B_307_4b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_4b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_4b` was planned on another version of `NRS_484B_283_1d4_o1`: the record of `NRS_484B_283_1d4_o1` it was planned on (version 8e8745a0e3b0) was revised; its record now is version 64d334ef58f9; plan the law again with the record as it is now; no attempt counted
-- `NRS-484B-307-8b` (attempt 0): `NRS_484B_307_8b` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_8b` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_8b` was planned on another version of `NRS_484B_283_1d4_o1`: the record of `NRS_484B_283_1d4_o1` it was planned on (version 8e8745a0e3b0) was revised; its record now is version 64d334ef58f9; plan the law again with the record as it is now; no attempt counted
-- `NRS-484B-307-9c` (attempt 0): `NRS_484B_307_9c` was planned on another version of `NRS_484B_283_1d2`: the record of `NRS_484B_283_1d2` it was planned on (version f36651566c87) was revised; its record now is version df4d4ccbce8a; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_9c` was planned on another version of `NRS_484B_283_1d3_o1`: the record of `NRS_484B_283_1d3_o1` it was planned on (version da731ea5b1cf) was revised; its record now is version 7bc30ea716af; plan the law again with the record as it is now; no attempt counted; `NRS_484B_307_9c` was planned on another version of `NRS_484B_283_1d4_o1`: the record of `NRS_484B_283_1d4_o1` it was planned on (version 8e8745a0e3b0) was revised; its record now is version 64d334ef58f9; plan the law again with the record as it is now; no attempt counted
+- planned: 242
 
 ## Concepts by state
 

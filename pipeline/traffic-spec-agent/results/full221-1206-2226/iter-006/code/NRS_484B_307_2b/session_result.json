@@ -1,0 +1,139 @@
+{
+ "code": 0,
+ "timed_out": false,
+ "attempt": 1,
+ "generation": "ac8db7e2d89148fc8f1310c6c8656adf",
+ "result": {
+  "duration_api_ms": 252278,
+  "stop_reason": "end_turn",
+  "session_id": "aa5704f8-c499-4cdb-a59e-fa2fabdf0e0b",
+  "total_cost_usd": 1.8830609600000001,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 114099,
+   "cache_read_input_tokens": 980028,
+   "output_tokens": 30149,
+   "output_tokens_details": {
+    "thinking_tokens": 15498
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 114099,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "us",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 799,
+     "cache_read_input_tokens": 116626,
+     "cache_creation_input_tokens": 2184,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2184
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 30149,
+    "cacheReadInputTokens": 980028,
+    "cacheCreationInputTokens": 114099,
+    "webSearchRequests": 0,
+    "costUSD": 1.8830609600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15498,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 114099,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01REirMmAe11Af9NJidDZLjw",
+    "tool_input": {
+     "command": "echo skip",
+     "description": "No-op placeholder"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The gate returned **OK** for NRS_484B_307_2b on its first counted run, with all 25 witnesses passing.\n\n**The rule** (`NRS_484B_307_2b.lean`):\n- **Who:** the pedestrian class (`DEF-NRS-484A-165::pedestrian`).\n- **When it applies:** all four conditions must hold:\n  - the pedestrian is in a crosswalk, marked or unmarked, that lies on a highway;\n  - a traffic signal head directs crossing on that crosswalk;\n  - that head shows `circular_green` and none of its other 22 possible states;\n  - no pedestrian signal head on that crosswalk shows don't-walk flashing without a countdown, or don't-walk steady.\n\n  That last condition is the \"unless directed otherwise\" exception, checked for the specific crosswalk the pedestrian is in.\n- **What it says:** it is a permission, so the obligation is `tt` and it is never violated. It declares the `proceed_across_in_crosswalk` case. The run before that only rejected the unedited skeleton, because the case and `permission := true` were missing; it was not counted against the budget.\n\n**Witnesses** (`NRS_484B_307_2b.lean` in the witness tree): besides the planned ones, I added `branch_3` to `branch_10` so every part of the formula is tested. They cover:\n- the flashing indication with and without a countdown;\n- green shown together with an arrow;\n- the pedestrian outside the crosswalk;\n- a crosswalk on no highway;\n- a green head, or a don't-walk head, that directs a different crosswalk;\n- a subject that is not a pedestrian.\n\nI couldn't see the run's parameter values. The six \"no effect\" scene pairs therefore use wide margins:\n- the vehicle is on an exact collision course 0.5–1.5 s ahead;\n- the neighbouring crosswalk is 5 cm from the pedestrian;\n- the pedestrian stands still for 120 s.\n\nThe gate confirmed each related NRS 484B.283 rule in those six pairs.\n\n**One open doubt**, recorded in `node_report.json` for the reviewer: the rule counts the signal state `unknown` as \"another state\". So a head recorded as showing green plus `unknown` makes the rule not apply, rather than leaving it undecided. The reviewer should decide which is right.\n\nThe full run log and choices are in `task_result.md`.",
+  "ttft_ms": 23663,
+  "type": "result",
+  "duration_ms": 310941,
+  "uuid": "59c62e31-b63a-4abd-bda5-37d38ed611f8",
+  "ttft_stream_ms": 1407,
+  "time_to_request_ms": 510,
+  "first_content_frame_ms": 1407,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "claude-opus-5-5": {
+    "inputTokens": 24,
+    "outputTokens": 30149,
+    "cacheReadInputTokens": 980028,
+    "cacheCreationInputTokens": 114099,
+    "webSearchRequests": 0,
+    "costUSD": 1.8830609600000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 15498,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 114099,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "credential_expires_at": "2026-12-13T06:05:43.654Z",
+  "written_at": "2026-12-08T01:25:43.854Z"
+ },
+ "failure": null,
+ "cut_off": null,
+ "stopped": false
+}

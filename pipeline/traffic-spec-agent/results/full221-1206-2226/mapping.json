@@ -646,6 +646,12 @@
   ],
   "node": "LVMC_11_52_040_B"
  },
+ "(b) pedestrians": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_307_4b"
+ },
  "(b) proceed": {
   "atoms": [
    "drv.motion.at_rest"
@@ -803,6 +809,12 @@
    "st.sidewalk"
   ],
   "node": "NRS_484B_297_6_o1"
+ },
+ "(c) pedestrians": {
+  "atoms": [
+   "ru.aggregate=DEF-NRS-484A-165::pedestrian"
+  ],
+  "node": "NRS_484B_307_9c"
  },
  "(c) stop and remain": {
   "atoms": [
@@ -1287,7 +1299,7 @@
   "atoms": [
    "dev.traffic_signal"
   ],
-  "node": "NRS_484B_307_2a"
+  "node": "NRS_484B_307_2b"
  },
  "2. whenever lights are displayed": {
   "atoms": [
@@ -1409,7 +1421,7 @@
   "atoms": [
    "dev.traffic_signal"
   ],
-  "node": "NRS_484B_307_4a_o1"
+  "node": "NRS_484B_307_4b"
  },
  "5. an authorized emergency vehicle": {
   "atoms": [
@@ -1446,7 +1458,7 @@
   "atoms": [
    "dev.traffic_signal"
   ],
-  "node": "NRS_484B_307_8a_o2"
+  "node": "NRS_484B_307_8b"
  },
  "80 inches or more in overall width": {
   "atoms": [
@@ -1464,7 +1476,7 @@
   "atoms": [
    "dev.traffic_signal"
   ],
-  "node": "NRS_484B_307_9b"
+  "node": "NRS_484B_307_9c"
  },
  "a bicycle": {
   "atoms": [
@@ -3354,12 +3366,11 @@
  },
  "facing such a signal": {
   "atoms": [
-   "dev.governs",
-   "rel.occupies",
-   "st.lane_enters",
-   "st.travel_region"
+   "dev.governs_crossing",
+   "dev.traffic_signal",
+   "st.crosswalk"
   ],
-  "node": "NRS_484B_307_8c"
+  "node": "NRS_484B_307_4b"
  },
  "facing the signal": {
   "atoms": [
@@ -4305,6 +4316,14 @@
    "st.travel_region"
   ],
   "node": "NRS_484B_297_6_o1"
+ },
+ "may proceed across the highway": {
+  "atoms": [
+   "rel.occupies",
+   "st.highway",
+   "st.on_way"
+  ],
+  "node": "NRS_484B_307_2b"
  },
  "may proceed across the highway in the direction of the signal,": {
   "atoms": [
@@ -5867,6 +5886,22 @@
   ],
   "node": "NRS_484B_270_4"
  },
+ "shall not enter the highway": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_4b"
+ },
+ "shall not enter the highway,": {
+  "atoms": [
+   "drv.position.enters_region",
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_8b"
+ },
  "shall not enter, stop, stand, park or drive within": {
   "atoms": [
    "dev.governs",
@@ -7228,6 +7263,14 @@
   ],
   "node": "NRS_484B_287_1d"
  },
+ "unless directed otherwise by another device": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_2b"
+ },
  "unless official traffic-control devices are erected permitting such standing or parking": {
   "atoms": [
    "dev.governs",
@@ -7247,6 +7290,14 @@
    "st.travel_region"
   ],
   "node": "LVMC_11_40_070"
+ },
+ "unless permitted to proceed by another device": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_8b"
  },
  "unless the front of the vehicle is pointed toward the direction of lawful traffic movement": {
   "atoms": [
@@ -7281,6 +7332,14 @@
    "sig.door_open"
   ],
   "node": "NRS_484B_513"
+ },
+ "until permitted to proceed by another device": {
+  "atoms": [
+   "dev.governs_crossing",
+   "dev.pedestrian_signal",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_4b"
  },
  "until such signal has stopped, raised, or been removed, or the flagman or person stationed at such pedestrian lane has given a signal to go, or has left the locality": {
   "atoms": [
@@ -8223,6 +8282,13 @@
    "st.intersection"
   ],
   "node": "NRS_484B_253_o1"
+ },
+ "within any marked or unmarked crosswalk,": {
+  "atoms": [
+   "rel.occupies",
+   "st.crosswalk"
+  ],
+  "node": "NRS_484B_307_2b"
  },
  "within seventy-five feet of such station": {
   "atoms": [
