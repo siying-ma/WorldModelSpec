@@ -2135,7 +2135,7 @@ def _initiator(txn) -> str:
 
 
 def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, list[str]], target: str | None = None,
-                goal: str | None = None, initiator: str | None = None):
+                goal: str | None = None, initiator: str | None = None, adopt: tuple[str, ...] = ()):
     """The review check of a candidate (`review_non_regression`, a `candidate.Hook`), run with the
     candidate's library in force: for every law the change reaches (and `target`) that holds a
     credential, an exemption or an s_finding result, an unchanged `check_key` passes; otherwise the law
@@ -2156,7 +2156,9 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
     retries are spent the law's review is not attempted again here and the review stage holds it
     (`hold_reason`). A request the API rejected stops every send of the run (`rejection_stop`); the
     next attempt after the operator's acknowledgement sends from a new slot (`fresh_slot`). An
-    operator's `rereview` is answered here when the law is reviewed: no carried row."""
+    operator's `rereview` is answered here when the law is reviewed: no carried row. A candidate
+    re-verified on a newer production names the initiators of its earlier verifications (`adopt`):
+    a slot of theirs answered on the very request asked now is adopted, never asked again."""
     from .candidate import CheckResult
     from ..loop import context_base, permission_only, plan_closure, semantic_inputs
 
@@ -2223,7 +2225,10 @@ def review_hook(run, ledger, prior_status: dict[str, dict], plans: dict[str, lis
                             and not rereview_pending(view.review_states, law):
                         row = _carried_row(*common, plain, prev, row_sha(prev))
                     else:
-                        op = fresh_slot(run, op_id(init, law))
+                        ops = read_ops(run) if adopt else {}
+                        op = next((o for o in (fresh_slot(run, op_id(a, law)) for a in adopt)
+                                   if (ops.get(o) or {}).get("state") == "answered" and ops[o].get("request_sha") == rendered.request_sha
+                                   and ops[o].get("s_input_key") == key), None) or fresh_slot(run, op_id(init, law))
                         state, got = call(run, reviewer, law, rendered, key, op)
                         if state == "wrong_model":
                             stop = stop_for(run, law, op, got)

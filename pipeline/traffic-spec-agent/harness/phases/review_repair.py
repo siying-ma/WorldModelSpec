@@ -298,17 +298,20 @@ def staged_row(txn, law: str) -> dict | None:
     return behaviour_review.read_rows(behaviour_review.evidence_file(txn.view)).get(ptr) if ptr else None
 
 
-def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_initiator: str, record: dict):
+def review_check(run, ledger, plans: dict, law: str, old: dict | None, attempt_initiator: str, record: dict, adopt: tuple[str, ...] = ()):
     """The candidate hook of a repair's review side: the review hook over every law the change reaches
     (`behaviour_review.review_hook`, the operations under `attempt_initiator`), the target `law` re-checked
     whole when its row `old` stands on findings, and that result judged by `s_progress` (passing when
     nothing regressed and every listed finding is still assessed), kept in `record` (`progress`) for the
-    keep rule and the next session's evidence. A target with no finding keeps the hook's own non-regression."""
+    keep rule and the next session's evidence. A target with no finding keeps the hook's own non-regression.
+    `adopt`: the initiators of the same attempt's earlier verifications, whose answers on an unchanged
+    request are adopted (`behaviour_review.review_hook`)."""
     from . import behaviour_review
     from .candidate import CheckResult
     whole = old is not None and old.get("disposition") == FINDING
     inner = behaviour_review.review_hook(run, ledger, behaviour_review.prior(run, ledger), plans, target=law,
-                                         goal="finding" if whole else None, initiator=attempt_initiator)
+                                         goal="finding" if whole else None, initiator=attempt_initiator,
+                                         **({"adopt": tuple(adopt)} if adopt else {}))
 
     def hook(txn, aff) -> list:
         out = inner(txn, aff)

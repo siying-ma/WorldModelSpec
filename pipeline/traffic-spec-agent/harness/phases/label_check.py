@@ -53,9 +53,10 @@ from __future__ import annotations
 import json
 import resource
 import subprocess
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 from recorded import dataset as dataset_mod
@@ -274,6 +275,20 @@ def run_incomplete(run, live=None) -> list[str]:
     return incomplete_sets(ledger, accepted, node_versions(run, open_))
 
 
+_SLOTS: list = []
+_SLOTS_LOCK = threading.Lock()
+
+
+def slot(lim: Limits) -> threading.BoundedSemaphore:
+    """The process-wide limit on monitor and Explain processes running at once, whatever check runs
+    them (several candidates' checks run beside one another): as many as the memory available holds
+    at the per-process cap (`jobs_for`), fixed when first asked, never below one check's `jobs`."""
+    with _SLOTS_LOCK:
+        if not _SLOTS:
+            _SLOTS.append(threading.BoundedSemaphore(max(lim.jobs, jobs_for(lim.memory_gb))))
+        return _SLOTS[0]
+
+
 def run_rule(monitor: Path, files: dict[str, Path], rule: str, reading: Path,
              lim: Limits, incomplete: list[str] | tuple = ()) -> tuple[list[str] | None, str | None]:
     """The monitor's JSON lines for one rule on one recording, with each grounding's reason-carrying
@@ -284,7 +299,8 @@ def run_rule(monitor: Path, files: dict[str, Path], rule: str, reading: Path,
            *(["--incomplete", ",".join(incomplete)] if incomplete else []),
            "--json", "--segments", str(files["trace"])]
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=lim.deadline_s, preexec_fn=_limit(lim.memory_gb))
+        with slot(lim):
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=lim.deadline_s, preexec_fn=_limit(lim.memory_gb))
     except subprocess.TimeoutExpired:
         return None, "deadline"
     if p.returncode != 0:
@@ -388,7 +404,8 @@ def run_explain(explain: Path, files: dict[str, Path], rule: str, binding: dict,
     cmd += ["--scan", "--json", str(files["trace"])]
     rid = rid or files["trace"].parent.name
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=lim.explain_s, preexec_fn=_limit(lim.memory_gb))
+        with slot(lim):
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=lim.explain_s, preexec_fn=_limit(lim.memory_gb))
     except subprocess.TimeoutExpired:
         return Evidence(rid, rule, binding, False, error=f"explain did not finish within {lim.explain_s:.0f} s")
     if p.returncode != 0:
@@ -790,7 +807,7 @@ def check_in_candidate(txn, ctx: Training, laws: dict[str, list[str]], unavailab
         index_sync.write_index()
         monitor, explain = build_tools(paths.LIBRARY)
         versions = txn.versions()
-        incomplete = run_incomplete(txn.view)
+        incomplete = run_incomplete(txn.view, live=txn.ledger)
         for law, rules in sorted(laws.items()):
             ctx.check_inputs(ctx.fixed["laws"].get(law, {}).get("recordings", []))
             chk = check_law(law, sorted(rules), {r: law for r in rules}, ctx.dataset, monitor, explain, txn.view.reading_file,
@@ -807,6 +824,21 @@ def check_in_candidate(txn, ctx: Training, laws: dict[str, list[str]], unavailab
             checks[law] = chk
             write_check(chk, out)
     return checks
+
+
+def reuse_key(txn, law: str, rules) -> str:
+    """What a law's label check on a candidate reads, as one digest: its key (`loop.label_key`: the
+    contexts of its plan's closure and its fixed recordings), the rules it runs, those not run with
+    why, and the rule sets the candidate's ledger leaves incomplete."""
+    from ..loop import context_base, label_key, semantic_inputs
+    nodes = txn.view.all_nodes()
+    unavailable = {i: ("fenced" if (nodes.get(i) or {}).get("fenced") else "not in the candidate")
+                   for i in rules if i not in nodes or (nodes.get(i) or {}).get("fenced")}
+    with txn.inside():
+        key = label_key(txn.run, law, list(rules), base=context_base(txn.view.opts, semantic_inputs(txn.view.opts)),
+                        view=txn.view, reading=txn.reading)
+        incomplete = run_incomplete(txn.view, live=txn.ledger)
+    return _digest({"label": key, "rules": sorted(rules), "unavailable": unavailable, "incomplete": sorted(incomplete)})
 
 
 def write_check(chk: LawCheck, out: Path) -> dict[str, str]:
@@ -898,7 +930,9 @@ def label_hook(ctx: Training, prior: dict[str, dict], plans: dict[str, list[str]
     it passes only when no match is lost and no decided recording becomes undecided, and for `target`
     only when its `goal` is met. The candidate must be bound to the run's label versions before it is
     verified (`Training.bind`). Each check is kept on the candidate (`label_checks`) for the caller
-    to publish with its commit."""
+    to publish with its commit. A candidate re-verifying another (`Candidate.reuse`) takes that one's
+    check of a law whose inputs are unchanged (`reuse_key`) and compares it again with the check
+    established now."""
     from .candidate import CheckResult
     from ..model.blueprint import Node
 
@@ -915,10 +949,17 @@ def label_hook(ctx: Training, prior: dict[str, dict], plans: dict[str, list[str]
         rules = {law: list(plans[law]) for law in laws}
         unavailable = {i: ("fenced" if (nodes.get(i) or {}).get("fenced") else "not in the candidate")
                        for law in laws for i in rules[law] if i not in nodes or (nodes.get(i) or {}).get("fenced")}
+        was = getattr(txn, "reuse", None)              # the candidate this one re-verifies: a check on the same inputs is its
+        kept = {law: was.label_checks[law] for law in laws if was is not None and law in was.label_checks
+                and reuse_key(was, law, was.label_checks[law].rules) == reuse_key(txn, law, rules[law])}
         try:
-            checks = check_in_candidate(txn, ctx, rules, unavailable, txn.area / "label")
+            checks = check_in_candidate(txn, ctx, {l: r for l, r in rules.items() if l not in kept}, unavailable, txn.area / "label") \
+                if len(kept) < len(laws) else {}
         except (RuntimeError, ValueError) as e:
             return [CheckResult("label_non_regression", law, "unavailable", [str(e)[:500]]) for law in laws]
+        for law, chk in kept.items():
+            checks[law] = replace(chk, versions=txn.versions())
+            write_check(checks[law], txn.area / "label")
         out = []
         for law in laws:
             cmp = compare(prior.get(law), checks[law], goal if law == target else None)
@@ -929,6 +970,8 @@ def label_hook(ctx: Training, prior: dict[str, dict], plans: dict[str, list[str]
                 details.append(f"goal `{cmp['goal']}`: {cmp['progress']}")
             if law not in prior:
                 details.append("no committed check of this law before: nothing to keep")
+            if law in kept:
+                details.append(f"reused from candidate {was.id}: what its label check reads is unchanged")
             out.append(CheckResult("label_non_regression", law, "pass" if cmp["ok"] else "fail", details))
         return out
     return hook
