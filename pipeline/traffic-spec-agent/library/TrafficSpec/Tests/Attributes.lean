@@ -145,6 +145,25 @@ def unmountedHead : Device := { id := 45, kind := .trafficSignal, governs := [7]
 #guard !Device.stateFields.contains "mounting"
 #guard reprStr mastHead.staticPart != reprStr { mastHead with mounting := some .roadside }.staticPart
 
+-- every device kind carries a mounting; the signal head's name reads the same record
+def postSign : Device := { id := 46, kind := .regulatorySign, code := some .noParking, mounting := some .roadside, governs := [7] }
+def mastBeacon : Device := { id := 47, kind := .speedLimitBeacon, flashing := some true, mounting := some .overhead, governs := [7] }
+def bareSign : Device := { id := 48, kind := .stopSign, governs := [7] }
+#guard dev_mounting (scene [] [] [postSign]) 46 = some .roadside
+#guard dev_mounting (scene [] [] [mastBeacon]) 47 = some .overhead
+#guard dev_mounting (scene [] [] [bareSign]) 48 = none
+#guard [postHead, mastHead, unmountedHead].all fun h => dev_mounting (scene [] [] [h]) h.id == dev_traffic_signal_mounting (scene [] [] [h]) h.id
+#guard atomV (scene [] [] [postSign]) "dev_mounting" [.v 46, .s "roadside"] = some (some true)
+#guard atomV (scene [] [] [mastBeacon]) "dev_mounting" [.v 47, .s "roadside"] = some (some false)
+#guard atomV (scene [] [] [bareSign]) "dev_mounting" [.v 48, .s "overhead"] = some none
+#guard atomV (scene [] [] [postSign]) "dev_mounting" [.v 46, .s "mast_arm"] = none
+#guard atomV (scene [] [] [mastHead]) "dev_mounting" [.v 44, .s "overhead"] = some (some true)
+#guard dev_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 46, \"kind\": \"regulatory_sign\", \"code\": \"no_parking\", \"mounting\": \"roadside\", \"governs\": []}]}") 46 = some .roadside
+#guard dev_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 47, \"kind\": \"speed_limit_beacon\", \"mounting\": \"overhead\", \"governs\": []}]}") 47 = some .overhead
+#guard dev_mounting (decodeScene "{\"t\": 0, \"devices\": [{\"id\": 48, \"kind\": \"stop_sign\", \"governs\": []}]}") 48 = none
+#guard dev_mounting (mask { Manifest.full "t" with entries := (Manifest.full "t").entries.filter (·.1 != "dev.mounting") } (scene [] [] [postSign])) 46 = none
+#guard dev_mounting (mask (Manifest.full "t") (scene [] [] [postSign])) 46 = some .roadside
+
 -- a disabled vehicle: true or false as the source records it, unknown otherwise, never a class
 def brokenDown : RoadUser := { track := 1, classes := some [.motorVehicle], disabled := some true, sig := { hazard := some true } }
 def running : RoadUser := { track := 2, classes := some [.motorVehicle], disabled := some false }

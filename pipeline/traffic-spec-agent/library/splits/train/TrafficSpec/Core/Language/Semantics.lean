@@ -187,7 +187,7 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   -- devices
   | "dev_traffic_signal_shows", [d, k] => pure (b (dev_traffic_signal_shows s (← ent d) (← enumLit SignalIndication.ofString k)) name)
   | "dev_traffic_signal_uncovered", [d] => pure (b (dev_traffic_signal_uncovered s (← ent d)) name)
-  | "dev_traffic_signal_mounting", [d, k] => pure (eqEnum (dev_traffic_signal_mounting s (← ent d)) (← enumLit SignalMounting.ofString k) name)
+  | "dev_traffic_signal_mounting", [d, k] => pure (eqEnum (dev_traffic_signal_mounting s (← ent d)) (← enumLit DeviceMounting.ofString k) name)
   | "dev_pedestrian_signal_state", [d, k] => pure (eqEnum (dev_pedestrian_signal_state s (← ent d)) (← enumLit PedSignalState.ofString k) name)
   | "dev_pedestrian_signal_countdown", [d] => pure (b (dev_pedestrian_signal_countdown s (← ent d)) name)
   | "dev_lane_control_signal_state", [d, k] => pure (eqEnum (dev_lane_control_signal_state s (← ent d)) (← enumLit LaneControlState.ofString k) name)
@@ -207,6 +207,7 @@ def evalAtomE (s : Scene) (name : String) (args : List DArg) (ps : List Q) : Exc
   | "dev_governs_sidewalk", [d, r] => pure (b (dev_governs_sidewalk s (← ent d) (← ent r)) name)
   | "dev_governs_parking_space", [d, r] => pure (b (dev_governs_parking_space s (← ent d) (← ent r)) name)
   | "dev_governs_crossing", [d, r] => pure (b (dev_governs_crossing s (← ent d) (← ent r)) name)
+  | "dev_mounting", [d, k] => pure (eqEnum (dev_mounting s (← ent d)) (← enumLit DeviceMounting.ofString k) name)
   | "dev_inoperative", [d] => pure (b (dev_inoperative s (← ent d)) name)
   -- signals emitted
   | "sig_turn_indicator", [x, k] => pure (eqEnum (sig_turn_indicator s (← ent x)) (← enumLit TurnIndicatorState.ofString k) name)
@@ -290,7 +291,7 @@ where
     "dev_zone_sign_kind", "dev_zone_sign_end", "dev_railway_signal_or_gate_lights",
     "dev_railway_signal_or_gate_gate", "dev_railway_signal_or_gate_bell", "dev_human_direction_role",
     "dev_human_direction_indication", "dev_governs", "dev_governs_sidewalk",
-    "dev_governs_parking_space", "dev_governs_crossing", "dev_inoperative",
+    "dev_governs_parking_space", "dev_governs_crossing", "dev_mounting", "dev_inoperative",
     "sig_turn_indicator", "sig_brake_lamp", "sig_hazard", "sig_headlamp", "sig_position_lamp",
     "sig_warning_lamp", "sig_siren", "sig_horn", "sig_hand_signal",
     "sig_door_open", "sig_compression_brake", "env_darkness", "env_precipitation", "env_wet_road",
