@@ -333,6 +333,7 @@ class CandidateScope(Base):
             (Path(cwd) / f"{label}_result.json").write_text(json.dumps({"cost_usd": 0.5}))
         with repairing(outputs=outputs) as (run, ledger, training, by_id), mock.patch.object(session, "run", repair_session):
             prod = label_repair.paths.LIBRARY
+            run.opts.workers = 1                                      # one repair at a time: a production file its session changed is its own
 
             def coding(view, n, reading, registry=None, saved=None, prior=None):
                 task = code_phase.node_dir(view, n.id)

@@ -270,6 +270,23 @@ They share an evaluation lock that only the isolated rerun of a resource failure
 Integration holds the library-wide lock throughout. `--plan_turns` caps a plan or
 repair session.
 
+**Parallel repairs.** In the labels stage `--workers N` also runs up to N label or review repairs at
+once, each of a different law, in its own candidate; `--workers 1` keeps them one at a time. The
+passes stay: each law has one turn per pass, a pass begins only once every turn of the one before
+has ended, and the repairs in flight count against `--label_repair_budget`. Every production write
+(opening a candidate, a commit, the filings and routing that end a repair) holds one commit token,
+first come first served, and the order the repairs committed in is said in `TO_USER.md`. A kept
+candidate whose production another commit moved since it opened is re-opened on production as it
+is now with the same change set and checked again there, against the label and review results
+established now; gate verdicts, label checks, review answers and concept reviews whose inputs did
+not change are reused. One that rewrote a record, a file or a reading entry another commit rewrote
+since is superseded: rolled back, not counted, its law asked again in the same pass. A change to the
+production tree that no repair's commit or filing accounts for halts every repair in flight: each
+is rolled back unpublished, no law is charged, and the run pauses on the files as on a coding
+session's scope violation. Each candidate copies the library with its build outputs, so N repairs
+need the disk of N+1 copies. The evaluation lock and the label check's monitor processes are shared
+by every candidate.
+
 **Labels and unknowns.** A label judges the ego (the trace's subject) over the whole recording
 (label contract v1, the only one: a dataset or a label that states another contract is refused).
 The fixed set, the label contract, the scoring code (with `Explain.lean`) and the limits are bound
@@ -619,7 +636,8 @@ to evaluate is `GATE_TIMEOUT`), and the run goes on. A plan session cut off befo
 that law once uncharged. A request the API rejects as such (400, 404, 422) is a harness defect,
 reported and never sent again until the effective request (its input, model, tools, effort and
 output cap) changes. `--plan_batch` (8) is the most laws one plan
-session is given; `--workers` (4) the coding sessions run at once, and the laws the review stage reviews at once;
+session is given; `--workers` (4) the coding sessions run at once, the laws the review stage reviews at once, and
+the label or review repairs the labels stage makes at once;
 `--plan_turns` (80) the turn cap of a plan or repair session; `--restart` discards an interrupted
 iteration; `--gate_budget` (6) the gate runs a coding session gets; `--concept_attempts` (3) the
 coding attempts a concept gets, its first and its repairs, separate from the laws' `--plan_attempts`
