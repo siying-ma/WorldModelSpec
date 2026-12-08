@@ -183,10 +183,11 @@ class SplitFence(unittest.TestCase):
         f = Fixture(w, **(SPLIT if split else {}))
         return w, f
 
-    def test_split_hands_the_fenced_laws_to_the_operator_and_goes_on(self):
-        """T17 (split), T16 (b): A1 rejected: no stop and no `--base_run` advice; A is held on
-        `decision:A`, B (accepted on A1 before) loses its acceptance and is held on A's token, waiting on
-        A, its label state `waiting` with the reason; C goes on; no attempt counted."""
+    def test_split_returns_the_rejected_law_to_its_planner_and_goes_on(self):
+        """T17 (split), T16 (b): A1 rejected by the admission recheck of a generation launch: no stop and
+        no `--base_run` advice; A goes back to its planner with the rejection as evidence and one attempt
+        counted, is planned and coded again, and awaits its labels; B (accepted on A1 before) loses its
+        acceptance, no attempt counted, and awaits its labels with the reason; C goes on; no fence is left."""
         w, f = self.fenced_after_generation(split=True)
         with f:
             self.assertEqual(f.drive(1, label_deferred=True, max_iterations=3), ["awaiting_labels"])
@@ -198,15 +199,17 @@ class SplitFence(unittest.TestCase):
             out = f.drive(1, label_deferred=True, max_iterations=4)
             st = f.state()
             snap = json.loads((paths.RESULTS / "r" / "state.json").read_text())
-        self.assertNotEqual(out, ["crash"])
+        self.assertEqual(out, ["awaiting_labels"])
         ledger = {e["law"]: e for e in st["ledger"]}
-        self.assertEqual((ledger["L-20"]["state"], ledger["L-20"]["gaps"]), ("blocked", ["decision:L-20"]))
-        self.assertEqual((ledger["L-21"]["state"], ledger["L-21"]["gaps"], ledger["L-21"]["waits_on"]), ("blocked", ["decision:L-20"], ["L-20"]))
+        self.assertEqual((ledger["L-20"]["state"], ledger["L-20"]["gaps"], ledger["L-20"]["attempts"]), ("planned", [], 1))
+        self.assertEqual((ledger["L-21"]["state"], ledger["L-21"]["gaps"], ledger["L-21"]["attempts"]), ("planned", [], 0))
         self.assertEqual(ledger["L-22"]["state"], "accepted")
-        self.assertEqual({k: v["attempts"] for k, v in ledger.items()}, dict.fromkeys(ledger, 0))
-        self.assertEqual(snap["label_states"]["L-21"]["state"], "waiting")
+        self.assertEqual(st.get("fenced") or {}, {})
+        self.assertIn("rejected by the admission recheck", snap["label_states"]["L-20"]["revoked_reason"]["reason"])
         self.assertIn("revoked", snap["label_states"]["L-21"]["revoked_reason"]["reason"])
+        self.assertTrue(any("`L-20` is planned again: rejected by the admission recheck" in x for x in st["to_user"]))
         self.assertFalse(any("--base_run" in x for x in st["to_user"]))
+        self.assertFalse(any("decision:" in x for x in st["to_user"]))
 
     def test_without_the_split_the_run_stops_with_the_subset_continuation(self):
         """T17 (not split): as before, the run stops before any spend with the subset continuation."""
